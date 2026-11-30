@@ -588,7 +588,7 @@ def today(f: pd.DataFrame, w: pd.DataFrame, report: dict | None, price: float, s
                   + (f" ({fl})" if fl else "") + f"; liquidati long {_musd(dv['liq_long_usd'])} · short {_musd(dv['liq_short_usd'])}"
                   + (f"; funding Binance del giorno {_it(fb * 100, 4)}%" if fb is not None else "")
                   + f" · giorno {dv.get('date')} UTC, {dv.get('source')}")
-            add("flussi_cz", "Flussi Binance + Bybit dal vivo (taker, giorno chiuso)",
+            add("flussi_cz", "Flussi Binance + Bybit + OKX dal vivo (taker, giorno chiuso)",
                 f"{_it(dv['flow_total'] * 100, 1)}%", rd,
                 "dato reale degli exchange principali; W3.2 usa il flusso perp tramite pf14z, questa riga è il riscontro diretto")
         ln = liq_near((report or {}).get("livelli"))   # mappa unica dei livelli: le stesse fasce di Oggi e del Grafico
