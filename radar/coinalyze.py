@@ -4,7 +4,10 @@ Chiave: variabile d'ambiente COINALYZE_API_KEY (GitHub Secret). Senza chiave il 
 Header di autenticazione: "api_key". Simboli: Binance BTCUSDT_PERP.A, Bybit BTCUSDT.6, OKX BTCUSDT_PERP.3.
 Salva ogni giro (orario) in data/cz_daily.csv: per giorno e exchange funding (somma dei 3 pagamenti, frazione), open interest
 in USD (chiusura), volume e volume in acquisto a mercato (base asset) → flusso = (2·bv − v)/v, liquidazioni long/short in USD;
-e in data/cz_funding_1h.csv il funding orario Binance (per i pagamenti delle 00/08/16 UTC, usato da data.live_funding_8h).
+e in data/cz_funding_8h.csv i pagamenti di funding Binance BTC ed ETH (time = ora del pagamento 00/08/16 UTC, colonne BTC, ETH),
+usati da data.fetch_funding come prima fonte per i giorni non ancora nell'archivio mensile.
+Convenzione verificata sui 93 pagamenti BTC di ottobre 2026 (errore massimo 1e-20 contro l'archivio ufficiale): il valore
+orario di Coinalyze nelle ore P..P+7 è il tasso GIÀ PAGATO al pagamento P (00, 08 o 16 UTC), non la previsione del successivo.
 Le unità di Coinalyze per il funding sono in percentuale: qui si dividono per 100.
 """
 from __future__ import annotations
@@ -19,8 +22,9 @@ from .data import DATA_DIR
 
 BASE = "https://api.coinalyze.net/v1"
 SYMBOLS = {"binance": "BTCUSDT_PERP.A", "bybit": "BTCUSDT.6", "okx": "BTCUSDT_PERP.3"}
+FUND_SYMBOLS = {"BTC": "BTCUSDT_PERP.A", "ETH": "ETHUSDT_PERP.A"}   # funding Binance per asset
 DAILY = DATA_DIR / "cz_daily.csv"
-FUND_1H = DATA_DIR / "cz_funding_1h.csv"
+FUND_8H = DATA_DIR / "cz_funding_8h.csv"
 DAYS = 30
 
 
@@ -53,7 +57,7 @@ def _hist(rows: list) -> dict[str, pd.DataFrame]:
 
 
 def fetch(key: str, days: int = DAYS, now: pd.Timestamp | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
-    now = now or pd.Timestamp.utcnow().tz_localize(None)
+    now = now or pd.Timestamp.now('UTC').tz_localize(None)
     to, fr = int(now.timestamp()), int((now - pd.Timedelta(days=days)).timestamp())
     syms = ",".join(SYMBOLS.values())
     base = {"symbols": syms, "from": fr, "to": to}
@@ -80,9 +84,24 @@ def fetch(key: str, days: int = DAYS, now: pd.Timestamp | None = None) -> tuple[
                          "liq_long_usd": float(lq[ex].loc[t, "l"]) if ex in lq and t in lq[ex].index else None,
                          "liq_short_usd": float(lq[ex].loc[t, "s"]) if ex in lq and t in lq[ex].index else None})
     daily = pd.DataFrame(rows)
-    fb = f1.get("binance")
-    f1h = (fb["c"].rename("binance") / 100).to_frame().reset_index().rename(columns={"t": "time"}) if fb is not None else pd.DataFrame()
-    return daily, f1h
+    return daily, payments(key, fr, to)
+
+
+def payments(key: str, fr: int, to: int) -> pd.DataFrame:
+    """Pagamenti di funding Binance BTC ed ETH (frazione) alle 00/08/16 UTC: valore della candela oraria che inizia all'ora del
+    pagamento (tasso già pagato). Solo pagamenti già avvenuti."""
+    inv = {v: k for k, v in FUND_SYMBOLS.items()}
+    rows = _get("funding-rate-history", {"symbols": ",".join(FUND_SYMBOLS.values()), "interval": "1hour", "from": fr, "to": to}, key)
+    cols = {}
+    for x in rows or []:
+        a = inv.get(x.get("symbol"))
+        h = pd.DataFrame(x.get("history") or [])
+        if a and len(h):
+            h = h.assign(t=pd.to_datetime(h["t"], unit="s")).set_index("t")["c"].sort_index()
+            cols[a] = h[h.index.hour.isin((0, 8, 16))] / 100
+    if not cols:
+        return pd.DataFrame()
+    return pd.DataFrame(cols).rename_axis("time").reset_index()
 
 
 def _merge(path, new: pd.DataFrame, keys: list[str]) -> pd.DataFrame:
@@ -100,12 +119,12 @@ def update(data_dir=None) -> dict | None:
     key = _key()
     if not key:
         return None
-    global DAILY, FUND_1H
+    global DAILY, FUND_8H
     if data_dir is not None:
-        DAILY, FUND_1H = data_dir / "cz_daily.csv", data_dir / "cz_funding_1h.csv"
-    daily, f1h = fetch(key)
+        DAILY, FUND_8H = data_dir / "cz_daily.csv", data_dir / "cz_funding_8h.csv"
+    daily, f8 = fetch(key)
     d = _merge(DAILY, daily, ["date", "exchange"])
-    _merge(FUND_1H, f1h, ["time"])
+    _merge(FUND_8H, f8, ["time"])
     if not len(d):
         return None
     d["date"] = d["date"].astype(str)

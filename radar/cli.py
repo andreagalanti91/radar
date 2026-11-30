@@ -205,6 +205,8 @@ def daily() -> None:
     except Exception as e:  # noqa: BLE001
         print(f"[radar] registro reale non letto: {e!r}")
     errors: dict = {}
+    # derivati Binance/Bybit/OKX (Coinalyze) PRIMA dei dati: il funding esatto dei giorni non archiviati entra già in questo giro
+    cz_summary = _soft("derivati Binance/Bybit (Coinalyze)", lambda: __import__("radar.coinalyze", fromlist=["x"]).update())
     try:
         d = update_all(errors=errors)
     except Exception as e:  # noqa: BLE001   fonte W3 senza dati né cache: niente da valutare
@@ -306,8 +308,7 @@ def daily() -> None:
     # mappa unica dei livelli (supporti, resistenze, medie, Fibonacci, liquidazioni, zone) con probabilità di tocco dal cono:
     # contesto, non segnale; nessun effetto su W3.2 (radar/livelli.py, card "Livelli e probabilità a 30 giorni")
     report["livelli"] = _soft("mappa dei livelli", lambda: mod("livelli").compute(f, report, DATA_DIR))
-    # derivati Binance/Bybit/OKX (Coinalyze): prima della pre-analisi, che ne mostra la riga dei flussi
-    report["derivati"] = _soft("derivati Binance/Bybit (Coinalyze)", lambda: mod("coinalyze").update(DATA_DIR))
+    report["derivati"] = cz_summary
     # pre-analisi della prossima decisione W3 (chiusura della domenica) con i dati di oggi: solo lettura (radar/preview.py)
     report["preview"] = _soft("pre-analisi W3", lambda: mod("preview").build(f, report)) if wcur else None
     _soft("trader seguito (esiti)", lambda: mod("xinbox").evaluate_all())

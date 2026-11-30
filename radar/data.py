@@ -7,7 +7,8 @@ Fonti:
 - Spot klines (con taker buy volume -> CVD spot): data-api.binance.vision
 - Perp klines USDT-M (taker buy volume -> CVD perp): data.binance.vision (archivio)
   con fallback OKX per gli ultimi giorni non ancora archiviati (volume riscalato sul rapporto Binance/OKX di 28 giorni)
-- Funding rate: archivio Binance mensile; dopo l'ultimo mese archiviato funding Binance ricostruito dall'indice di premio
+- Funding rate: archivio Binance mensile; dopo l'ultimo mese archiviato i pagamenti Binance esatti da Coinalyze (source
+  "coinalyze", radar/coinalyze.py), poi il funding Binance ricostruito dall'indice di premio
   (archivio giornaliero, formula pubblica; source "premio") e OKX solo per i pagamenti senza file di premio (source "okx")
 - Metrics (open interest, long/short ratio, taker ratio, 5m -> giornaliero): archivio Binance
 - Fear & Greed index: alternative.me
@@ -290,12 +291,17 @@ def fetch_funding(asset: str = "BTC") -> pd.DataFrame:
         live8 = live_funding_8h(asset)
     except Exception as e:  # noqa: BLE001
         print(f"[warn] funding dal vivo non letto: {e}"); live8 = None
-    prov = provisional_funding(prem8, okx8, days, live8)
+    try:                                                       # Coinalyze (tasso Binance esatto): mai bloccante
+        exact8 = exact_funding_8h(asset)
+    except Exception as e:  # noqa: BLE001
+        print(f"[warn] funding Coinalyze non letto: {e}"); exact8 = None
+    prov = provisional_funding(prem8, okx8, days, live8, exact8)
     if not len(prov):
         print(f"[dati] funding {asset}: nessun giorno provvisorio calcolabile (premio e OKX assenti): resta la cache")
         return out
-    n_p = int((prov["source"] == "premio").sum())
-    print(f"[dati] funding {asset}: {len(prov)} giorni provvisori ({n_p} dal premio Binance, {len(prov) - n_p} con pagamenti OKX)"
+    vc = prov["source"].value_counts()
+    print(f"[dati] funding {asset}: {len(prov)} giorni provvisori ({int(vc.get('coinalyze', 0))} esatti Coinalyze, "
+          f"{int(vc.get('premio', 0))} dal premio Binance, {int(vc.get('live', 0))} dal vivo, {int(vc.get('okx', 0))} con pagamenti OKX)"
           + (f"; mancano {len(days) - len(prov)} giorni" if len(prov) < len(days) else ""))
     return _merge_cache(name, prov)      # stessi giorni: vince il ricalcolo; i giorni non ricalcolabili restano come in cache
 
@@ -335,26 +341,26 @@ def premium_funding_8h(prem: pd.Series) -> pd.Series:
     return rate[g.size() >= PREM_MIN * 480]
 
 
-def provisional_funding(prem8: pd.Series, okx8: pd.Series, days, live8: pd.Series | None = None) -> pd.DataFrame:
-    """Funding giornaliero provvisorio (somma dei 3 pagamenti del giorno): ogni pagamento dal premio Binance se c'è, altrimenti
-    il tasso OKX dello stesso pagamento. source = "premio" se tutti e 3 dal premio, "okx" se almeno uno da OKX; un giorno con
-    un pagamento assente in entrambe le fonti NON si scrive (niente dati inventati)."""
+def provisional_funding(prem8: pd.Series, okx8: pd.Series, days, live8: pd.Series | None = None,
+                        exact8: pd.Series | None = None) -> pd.DataFrame:
+    """Funding giornaliero provvisorio (somma dei 3 pagamenti 00/08/16 del giorno). Per ogni pagamento la prima fonte
+    disponibile: Coinalyze (tasso Binance esatto) > premio Binance (ricostruito) > dal vivo (CoinGecko) > OKX.
+    source = la fonte peggiore fra i 3 pagamenti ("coinalyze", "premio", "live", "okx"); un giorno con un pagamento
+    assente in tutte le fonti NON si scrive (niente dati inventati)."""
+    order = ("coinalyze", "premio", "live", "okx")
+    srcs = (("coinalyze", exact8), ("premio", prem8), ("live", live8), ("okx", okx8))
     rows = {}
     for d in days:
         d = pd.Timestamp(d)
-        vals, src = [], "premio"
+        vals, worst = [], 0
         for h in (0, 8, 16):
             p = d + pd.Timedelta(hours=h)
-            if p in prem8.index and not pd.isna(prem8[p]):
-                vals.append(float(prem8[p]))
-            elif live8 is not None and p in live8.index and not pd.isna(live8[p]):
-                vals.append(float(live8[p]))          # tasso Binance dal vivo (aggregatore), registrato prima del pagamento
-                src = "live" if src == "premio" else src
-            elif p in okx8.index and not pd.isna(okx8[p]):
-                vals.append(float(okx8[p]))
-                src = "okx"
+            for i, (name, ser) in enumerate(srcs):
+                if ser is not None and p in ser.index and not pd.isna(ser[p]):
+                    vals.append(float(ser[p])); worst = max(worst, i)
+                    break
         if len(vals) == 3:
-            rows[d] = (sum(vals), src)
+            rows[d] = (sum(vals), order[worst])
     out = pd.DataFrame([v for v in rows.values()], index=pd.DatetimeIndex(list(rows), name="date"),
                        columns=["funding", "source"])
     return out
@@ -641,17 +647,26 @@ def record_live_funding(asset: str = "BTC", path=None) -> dict | None:
     return {"time": str(now), **rec}
 
 
+CZ_FUNDING = DATA_DIR / "cz_funding_8h.csv"
+
+
+def exact_funding_8h(asset: str = "BTC", path=None) -> pd.Series:
+    """Pagamenti Binance esatti da Coinalyze (radar/coinalyze.py, colonne BTC/ETH; indice = ora del pagamento). Identici
+    all'archivio ufficiale sui 31 giorni di ottobre 2026 (BTC ed ETH). Serie vuota se il file o la colonna mancano."""
+    path = Path(path or CZ_FUNDING)
+    if not path.exists():
+        return pd.Series(dtype=float)
+    d = pd.read_csv(path, parse_dates=["time"])
+    if asset not in d:
+        return pd.Series(dtype=float)
+    return d.set_index("time")[asset].dropna().astype(float).sort_index()
+
+
 def live_funding_8h(asset: str = "BTC", path=None) -> pd.Series:
     """Stima di ogni pagamento Binance (00/08/16 UTC) dall'ultimo campione registrato nelle 2 ore prima del pagamento
     (il tasso previsto converge a quello pagato a fine periodo). Serie vuota se il registro non c'è."""
     path = path or LIVE_FUNDING
     out = {}
-    cz = DATA_DIR / "cz_funding_1h.csv"                       # Coinalyze: tasso Binance orario reale (se la chiave c'è)
-    if asset == "BTC" and path == LIVE_FUNDING and cz.exists():
-        c = pd.read_csv(cz, parse_dates=["time"]).dropna().set_index("time")["binance"].sort_index()
-        for t, v in c.items():
-            if t.hour in (7, 15, 23):                         # ora prima del pagamento delle 08/16/00 UTC
-                out[t + pd.Timedelta(hours=1)] = float(v)
     if not Path(path).exists():
         return pd.Series(out, dtype=float)
     d = pd.read_csv(path, parse_dates=["time"])
@@ -660,8 +675,6 @@ def live_funding_8h(asset: str = "BTC", path=None) -> pd.Series:
         return pd.Series(out, dtype=float)
     pays = pd.date_range(d["time"].min().floor("8h") + pd.Timedelta(hours=8), d["time"].max().ceil("8h"), freq="8h")
     for p in pays:
-        if p in out:
-            continue                                          # Coinalyze ha la precedenza
         w = d[(d["time"] > p - pd.Timedelta(hours=2)) & (d["time"] <= p)]
         if len(w):
             out[p] = float(w["binance"].iloc[-1])
