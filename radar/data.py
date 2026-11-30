@@ -286,7 +286,7 @@ def fetch_funding(asset: str = "BTC") -> pd.DataFrame:
     with ThreadPoolExecutor(8) as ex:
         prem = [p for p in ex.map(lambda d: _premium_day(sym, d), prem_days) if p is not None]
     prem8 = premium_funding_8h(pd.concat(prem).sort_index()) if prem else pd.Series(dtype=float)
-    prov = provisional_funding(prem8, okx8, days)
+    prov = provisional_funding(prem8, okx8, days, live_funding_8h(asset))
     if not len(prov):
         print(f"[dati] funding {asset}: nessun giorno provvisorio calcolabile (premio e OKX assenti): resta la cache")
         return out
@@ -331,7 +331,7 @@ def premium_funding_8h(prem: pd.Series) -> pd.Series:
     return rate[g.size() >= PREM_MIN * 480]
 
 
-def provisional_funding(prem8: pd.Series, okx8: pd.Series, days) -> pd.DataFrame:
+def provisional_funding(prem8: pd.Series, okx8: pd.Series, days, live8: pd.Series | None = None) -> pd.DataFrame:
     """Funding giornaliero provvisorio (somma dei 3 pagamenti del giorno): ogni pagamento dal premio Binance se c'è, altrimenti
     il tasso OKX dello stesso pagamento. source = "premio" se tutti e 3 dal premio, "okx" se almeno uno da OKX; un giorno con
     un pagamento assente in entrambe le fonti NON si scrive (niente dati inventati)."""
@@ -343,6 +343,9 @@ def provisional_funding(prem8: pd.Series, okx8: pd.Series, days) -> pd.DataFrame
             p = d + pd.Timedelta(hours=h)
             if p in prem8.index and not pd.isna(prem8[p]):
                 vals.append(float(prem8[p]))
+            elif live8 is not None and p in live8.index and not pd.isna(live8[p]):
+                vals.append(float(live8[p]))          # tasso Binance dal vivo (aggregatore), registrato prima del pagamento
+                src = "live" if src == "premio" else src
             elif p in okx8.index and not pd.isna(okx8[p]):
                 vals.append(float(okx8[p]))
                 src = "okx"
@@ -601,3 +604,53 @@ def load_asset(asset: str) -> dict[str, pd.DataFrame]:
 def is_critical(key: str) -> bool:
     """Fonte usata da W3.2 (BTC: CRITICAL; altri asset: le stesse con il prefisso, es. "eth_perp")."""
     return key in CRITICAL or any(key == cache_name(n, a) for a in ASSETS if a != "BTC" for n in ASSET_SOURCES)
+
+
+# ---------------------------------------------------------------- funding Binance dal vivo (aggregatore CoinGecko)
+LIVE_FUNDING = DATA_DIR / "funding_live.csv"
+
+
+def record_live_funding(asset: str = "BTC", path=None) -> dict | None:
+    """Registra il funding corrente di Binance e Bybit (perp USDT) dall'API pubblica gratuita di CoinGecko (/derivatives):
+    Binance blocca i server USA, l'aggregatore no. Un campione per giro (orario). Unità: frazione per 8 ore."""
+    path = path or LIVE_FUNDING
+    try:
+        r = _get("https://api.coingecko.com/api/v3/derivatives", {"include_tickers": "unexpired"})
+        rows = r.json() if r is not None else []
+    except (requests.RequestException, ValueError) as e:
+        print(f"[dati] funding dal vivo: CoinGecko non disponibile ({type(e).__name__})")
+        return None
+    sym = ASSETS[asset]["symbol"]
+    want = {"Binance (Futures)": "binance", "Bybit (Futures)": "bybit"}
+    now = pd.Timestamp.utcnow().tz_localize(None).floor("min")
+    rec = {}
+    for x in rows:
+        ex = want.get(x.get("market"))
+        if ex and str(x.get("symbol", "")).upper().replace("-", "").replace("_", "") == sym and x.get("funding_rate") is not None:
+            rec[ex] = float(x["funding_rate"]) / 100          # CoinGecko riporta il tasso in percentuale
+    if not rec:
+        return None
+    line = pd.DataFrame([{"time": now, "asset": asset, **{k: rec.get(k) for k in ("binance", "bybit")}}])
+    old = pd.read_csv(path) if Path(path).exists() else None
+    out = pd.concat([old, line]) if old is not None else line
+    out.tail(20000).to_csv(path, index=False)
+    return {"time": str(now), **rec}
+
+
+def live_funding_8h(asset: str = "BTC", path=None) -> pd.Series:
+    """Stima di ogni pagamento Binance (00/08/16 UTC) dall'ultimo campione registrato nelle 2 ore prima del pagamento
+    (il tasso previsto converge a quello pagato a fine periodo). Serie vuota se il registro non c'è."""
+    path = path or LIVE_FUNDING
+    if not Path(path).exists():
+        return pd.Series(dtype=float)
+    d = pd.read_csv(path, parse_dates=["time"])
+    d = d[(d["asset"] == asset) & d["binance"].notna()].sort_values("time")
+    if d.empty:
+        return pd.Series(dtype=float)
+    pays = pd.date_range(d["time"].min().floor("8h") + pd.Timedelta(hours=8), d["time"].max().ceil("8h"), freq="8h")
+    out = {}
+    for p in pays:
+        w = d[(d["time"] > p - pd.Timedelta(hours=2)) & (d["time"] <= p)]
+        if len(w):
+            out[p] = float(w["binance"].iloc[-1])
+    return pd.Series(out, dtype=float)

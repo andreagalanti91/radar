@@ -331,6 +331,7 @@ def daily() -> None:
     # riquadro "Contesto" (regime di mercato, Fed, CPI, VIX, FOMC): descrizione senza probabilità, nessun effetto su W3.2 (radar/context.py)
     report["context"] = _soft("contesto di mercato e politica economica", lambda: mod("context").build(DATA_DIR, banks=report.get("banks")))
     # chiusura multi-asset (S&P, Nasdaq, oro, argento, dollaro, VIX, Treasury 10 anni): solo contesto (radar/macro.py)
+    _soft("funding Binance dal vivo (CoinGecko)", lambda: __import__("radar.data", fromlist=["x"]).record_live_funding("BTC"))
     report["macro"] = _soft("chiusura multi-asset", lambda: mod("macro").build(DATA_DIR, weekly=report.get("weekly")))
     # scheda "Ciclo on-chain" nella posizione di BTC (radar/onchain.py): MVRV di CoinMetrics una volta al giorno (data/mvrv.csv),
     # zone dello studio research/utxo_pl; solo contesto (lezione 125), nessun avviso e nessun effetto su W3.2; rete giù = ultimo dato
