@@ -37,6 +37,11 @@ class TestPreanalisiTelefono(unittest.TestCase):
         self.assertNotIn("ellipsis", css)                                    # "Treasury 10 anni" era tagliato a 400 px
         self.assertNotIn("nowrap", css)
 
+    def test_valori_lunghi_vanno_a_capo_su_telefono(self):
+        # "Liquidazioni più vicine": valore lungo in nowrap schiacciava l'etichetta a una lettera per riga a 400 px
+        self.assertRegex(T, r"@media \(max-width:600px\)\{\.pvCtx \.row \.v\{white-space:normal;max-width:50%")
+        self.assertIn(".pvCtx .row .k{min-width:45%}", T)
+
     def test_riga_decisione_corta_con_posizione(self):
         # con la posizione aperta "oggi short aperto" ripete il blocco sopra: su telefono resta solo la data della decisione
         self.assertIn('class="pvWhenX"', T)
