@@ -102,6 +102,8 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          # derivati Binance/Bybit (funding, OI, flusso taker, liquidazioni); senza secret il modulo resta spento
+          COINALYZE_API_KEY: ${{ secrets.COINALYZE_API_KEY }}
           # interruttore del riepilogo giornaliero (una volta al giorno, marker in data/state.json: radar.cli.brief_due)
           RADAR_DAILY_BRIEF: ${{ vars.RADAR_DAILY_BRIEF || '1' }}
           # capitale reale (variabili del repository): piani in dollari di W3 su CAPITAL×WEEKLY_SHARE

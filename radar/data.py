@@ -641,15 +641,23 @@ def live_funding_8h(asset: str = "BTC", path=None) -> pd.Series:
     """Stima di ogni pagamento Binance (00/08/16 UTC) dall'ultimo campione registrato nelle 2 ore prima del pagamento
     (il tasso previsto converge a quello pagato a fine periodo). Serie vuota se il registro non c'è."""
     path = path or LIVE_FUNDING
+    out = {}
+    cz = DATA_DIR / "cz_funding_1h.csv"                       # Coinalyze: tasso Binance orario reale (se la chiave c'è)
+    if asset == "BTC" and path == LIVE_FUNDING and cz.exists():
+        c = pd.read_csv(cz, parse_dates=["time"]).dropna().set_index("time")["binance"].sort_index()
+        for t, v in c.items():
+            if t.hour in (7, 15, 23):                         # ora prima del pagamento delle 08/16/00 UTC
+                out[t + pd.Timedelta(hours=1)] = float(v)
     if not Path(path).exists():
-        return pd.Series(dtype=float)
+        return pd.Series(out, dtype=float)
     d = pd.read_csv(path, parse_dates=["time"])
     d = d[(d["asset"] == asset) & d["binance"].notna()].sort_values("time")
     if d.empty:
-        return pd.Series(dtype=float)
+        return pd.Series(out, dtype=float)
     pays = pd.date_range(d["time"].min().floor("8h") + pd.Timedelta(hours=8), d["time"].max().ceil("8h"), freq="8h")
-    out = {}
     for p in pays:
+        if p in out:
+            continue                                          # Coinalyze ha la precedenza
         w = d[(d["time"] > p - pd.Timedelta(hours=2)) & (d["time"] <= p)]
         if len(w):
             out[p] = float(w["binance"].iloc[-1])
