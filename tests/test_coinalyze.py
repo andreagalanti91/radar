@@ -58,3 +58,18 @@ class CoinalyzeTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PreanalisiFlussiTest(unittest.TestCase):
+    def test_riga_flussi_nella_preanalisi(self):
+        from radar import preview
+        dv = {"date": "2026-11-29", "source": "Coinalyze (Binance, Bybit, OKX)", "flow_total": -0.013,
+              "liq_long_usd": 2.1e7, "liq_short_usd": 4e6, "oi_usd": 1e10,
+              "by_exchange": {"binance": {"flow": -0.0130, "funding": 0.000171}, "bybit": {"flow": 0.004, "funding": None}}}
+        f = pd.DataFrame({"close": [1.0]}, index=[pd.Timestamp("2026-11-29")])
+        w = pd.DataFrame({"sma": [None], "ema21": [None]})
+        it = {i["key"]: i for i in preview.today(f, w, {"derivati": dv}, 90000.0)["items"]}
+        self.assertIn("flussi_cz", it)
+        self.assertEqual(it["flussi_cz"]["value"], "−1,3%")
+        self.assertIn("venditori a mercato", it["flussi_cz"]["read"])
+        self.assertIn("Binance −1,3%", it["flussi_cz"]["read"])

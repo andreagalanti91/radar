@@ -306,6 +306,8 @@ def daily() -> None:
     # mappa unica dei livelli (supporti, resistenze, medie, Fibonacci, liquidazioni, zone) con probabilità di tocco dal cono:
     # contesto, non segnale; nessun effetto su W3.2 (radar/livelli.py, card "Livelli e probabilità a 30 giorni")
     report["livelli"] = _soft("mappa dei livelli", lambda: mod("livelli").compute(f, report, DATA_DIR))
+    # derivati Binance/Bybit/OKX (Coinalyze): prima della pre-analisi, che ne mostra la riga dei flussi
+    report["derivati"] = _soft("derivati Binance/Bybit (Coinalyze)", lambda: mod("coinalyze").update(DATA_DIR))
     # pre-analisi della prossima decisione W3 (chiusura della domenica) con i dati di oggi: solo lettura (radar/preview.py)
     report["preview"] = _soft("pre-analisi W3", lambda: mod("preview").build(f, report)) if wcur else None
     _soft("trader seguito (esiti)", lambda: mod("xinbox").evaluate_all())
@@ -331,7 +333,6 @@ def daily() -> None:
     # riquadro "Contesto" (regime di mercato, Fed, CPI, VIX, FOMC): descrizione senza probabilità, nessun effetto su W3.2 (radar/context.py)
     report["context"] = _soft("contesto di mercato e politica economica", lambda: mod("context").build(DATA_DIR, banks=report.get("banks")))
     # chiusura multi-asset (S&P, Nasdaq, oro, argento, dollaro, VIX, Treasury 10 anni): solo contesto (radar/macro.py)
-    report["derivati"] = _soft("derivati Binance/Bybit (Coinalyze)", lambda: mod("coinalyze").update(DATA_DIR))
     _soft("funding Binance dal vivo (CoinGecko)", lambda: __import__("radar.data", fromlist=["x"]).record_live_funding("BTC"))
     report["macro"] = _soft("chiusura multi-asset", lambda: mod("macro").build(DATA_DIR, weekly=report.get("weekly")))
     # scheda "Ciclo on-chain" nella posizione di BTC (radar/onchain.py): MVRV di CoinMetrics una volta al giorno (data/mvrv.csv),

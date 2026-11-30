@@ -577,6 +577,20 @@ def today(f: pd.DataFrame, w: pd.DataFrame, report: dict | None, price: float, s
             add("liq24h", "Liquidazioni 24h (exchange registrati)", f"long {_musd(lq['long'])} · short {_musd(lq['short'])}", rd,
                 "dicono quanta leva è stata pulita, non dove va il prezzo; dopo una cascata nessun vantaggio a comprare "
                 "(lezioni 72, 90, 92)")
+        dv = (report or {}).get("derivati")
+        if dv and dv.get("flow_total") is not None:
+            be = dv.get("by_exchange") or {}
+            fl = " · ".join(f"{n} {_it(be[k]['flow'] * 100, 1)}%" for k, n in (("binance", "Binance"), ("bybit", "Bybit"))
+                            if (be.get(k) or {}).get("flow") is not None)
+            fb = (be.get("binance") or {}).get("funding")
+            rd = (("compratori a mercato in prevalenza" if dv["flow_total"] > 0.01 else "venditori a mercato in prevalenza"
+                   if dv["flow_total"] < -0.01 else "acquisti e vendite quasi pari")
+                  + (f" ({fl})" if fl else "") + f"; liquidati long {_musd(dv['liq_long_usd'])} · short {_musd(dv['liq_short_usd'])}"
+                  + (f"; funding Binance del giorno {_it(fb * 100, 4)}%" if fb is not None else "")
+                  + f" · giorno {dv.get('date')} UTC, {dv.get('source')}")
+            add("flussi_cz", "Flussi Binance + Bybit dal vivo (taker, giorno chiuso)",
+                f"{_it(dv['flow_total'] * 100, 1)}%", rd,
+                "dato reale degli exchange principali; W3.2 usa il flusso perp tramite pf14z, questa riga è il riscontro diretto")
         ln = liq_near((report or {}).get("livelli"))   # mappa unica dei livelli: le stesse fasce di Oggi e del Grafico
         if ln:
             def _lq(side: str) -> str:
