@@ -286,7 +286,11 @@ def fetch_funding(asset: str = "BTC") -> pd.DataFrame:
     with ThreadPoolExecutor(8) as ex:
         prem = [p for p in ex.map(lambda d: _premium_day(sym, d), prem_days) if p is not None]
     prem8 = premium_funding_8h(pd.concat(prem).sort_index()) if prem else pd.Series(dtype=float)
-    prov = provisional_funding(prem8, okx8, days, live_funding_8h(asset))
+    try:                                                       # stima dal vivo: mai bloccante
+        live8 = live_funding_8h(asset)
+    except Exception as e:  # noqa: BLE001
+        print(f"[warn] funding dal vivo non letto: {e}"); live8 = None
+    prov = provisional_funding(prem8, okx8, days, live8)
     if not len(prov):
         print(f"[dati] funding {asset}: nessun giorno provvisorio calcolabile (premio e OKX assenti): resta la cache")
         return out
