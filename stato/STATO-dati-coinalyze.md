@@ -11,4 +11,4 @@ Classe: medio · Sonnet 5.5, effort medio
 
 Decisioni aperte
 - Funding del mese in corso: Coinalyze come fonte prioritaria al posto della ricostruzione dal premio (scarto max 0,0037%/giorno, media 7g 0,0169% vs 0,0163%: oggi nessun effetto sulle soglie). Cambia dati di W3: serve approvazione.
-- RADAR_CAPITAL nel workflow vale 30.000 (predefinito): se il capitale reale è diverso va impostata la variabile del repository.
+- [x] Capitale: 60.000 $ totali = 30.000 BTC (RADAR_CAPITAL) + 30.000 ETH (RADAR_ETH_CAPITAL), 50/50 come da research/peso_btc_eth: configurazione già corretta (30/11).
