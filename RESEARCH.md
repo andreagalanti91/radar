@@ -474,6 +474,12 @@ R 0,125 invece di 0,25, Holm m = 4): nessuna passa e W3.2 resta com'è.
   confronto decisivo resta con W3.2 e con il capitale.
 - I casi guida non sono coperti dai dati: BTC 01/2018 non ha OI né funding. Le perdite grandi dei long restano un rischio
   accettato da W3.2 (tetto al 25%).
+
+**Lezione 134**: timeframe di W3.2 e flusso multi-exchange (research/timeframe, PREREG 1e179aa con motore, 896 simulazioni, revisione confermata):
+- **Timeframe:** nessuna candela (4h, 1–5, 10, 14 giorni; parametri in candele o a orizzonte costante; tutte le fasi) batte la settimana chiusa la domenica. Candele brevi = 2–45 volte le operazioni e calo massimo 15–60 punti peggiore; le medie allungate in proporzione non recuperano.
+- **Giorno e ora di chiusura:** la domenica è 1ª su 7 giorni in BTC 2018/2021, ETH 2021 e BTC 2023–26 (2ª negli altri); ora per ora (42 chiusure) 1ª su BTC 2021, 2ª su ETH. Attesa realistica = mediana dei giorni (lezione 94).
+- **A posteriori, non candidati:** giornaliero su ETH (108,9k, ma 3 trade = 60% del rendimento e BTC −45%), candele 2–5 giorni nel BTC 2018–22 (crollano nel 2023–26).
+- **Flusso Binance + Bybit + OKX (Coinalyze dal 2020):** concorda con Binance al 96–98%; in W3.2 BTC meglio (60,8k contro 55,7k dal 07/2021, OOS identico), ETH peggio (18,3k contro 22,7k): non adottato.
 **Lezione 126**: la "v1 · voto di 17 indicatori" dell'utente (trend, momentum, rottura e OBV giornalieri e settimanali; long ≥
 +0,50, short ≤ −0,90, uscita a ±0,25; research/v1_confronto) si riproduce esattamente (184.406 $ dal 2018, 30 operazioni, anche
 con i dati di Radar). Batte W3.2 solo nel 2018–21, dove sono state scelte le soglie (84,5k contro 54,9k $). Nel 2022–26, mai
