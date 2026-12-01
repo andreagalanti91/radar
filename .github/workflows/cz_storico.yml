@@ -1,0 +1,24 @@
+name: cz_storico
+# Ricerca (research/timeframe): scarica una volta lo storico giornaliero Coinalyze dei perp BTC/ETH (Binance, Bybit, OKX) come artifact.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pandas requests
+      - name: Storico Coinalyze
+        env:
+          COINALYZE_API_KEY: ${{ secrets.COINALYZE_API_KEY }}
+        run: python research/timeframe/cz_fetch.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cz_storico
+          path: cz_storico.csv
