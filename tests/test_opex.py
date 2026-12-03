@@ -197,12 +197,13 @@ class TestScheda(unittest.TestCase):
         cli = (ROOT / "radar" / "cli.py").read_text()
         self.assertIn('_soft("scadenze delle opzioni (OPEX)", lambda: mod("opex").build(DATA_DIR', cli)
         self.assertIn('"opex", "onchain", "dollaro"):', cli)
-        self.assertIn('<div class="oc" id="dxBox" hidden></div><div class="oc" id="oxBox" hidden></div>', T)
-        self.assertLess(T.index('id="dxSec"'), T.index('id="oxSec"'))
-        self.assertLess(T.index('id="oxSec"'), T.index('id="v-opzioni"'))
+        # Posizioni (03/12/2026): semaforo "Scadenze" nella card del contesto (dopo il Dollaro); termometro in testa al pannello
+        self.assertNotIn('id="oxBox"', T)
+        self.assertNotIn('id="oxSec"', T)
+        self.assertLess(T.index("(function renderDollaro()"), T.index("(function renderOpex()"))
         js = T[T.index("function renderOpex"):T.index("function renderPosLine")]
-        for x in ('class="ocTap" id="oxOpen" aria-haspopup="dialog"', "OPEX · solo contesto", "Dettagli ›", 'class="oxTh"',
-                  'class="mp"', 'class="dot"', "oxChartP", "O.frase", "O.note"):
+        for x in ('ctxTap("oxOpen", "opex", "Scadenze"', "if (tap) tap.onclick = window.openOpexPanel", "OPEX · scadenze delle opzioni su BTC · solo contesto",
+                  'class="oxTh"', 'class="mp"', 'class="dot"', "${thermo}", "oxChartP", "O.frase", "O.note"):
             self.assertIn(x, js)
         for t in ("Dove siamo", "Open interest per strike", "Prossime scadenze", "Scadenze passate (studio)",
                   "Cosa significa per la posizione", "Fonte"):
@@ -234,12 +235,12 @@ class TestScheda(unittest.TestCase):
             cut("// Pannello generico: openSheet", "// telefono: sposta blocchi"),
             cut("const nfIT = window.nfIT", "const nfS = "), cut("const pct = ", "const css = "),
             next(l for l in T.splitlines() if l.startswith("const escS = ")),
-            "const R = " + json.dumps({"opex": r, "weekly": {"status": "flat"}}) + ";",
+            "const R = " + json.dumps({"opex": r, "weekly": {"status": "flat"}}) + ";",   # niente report.mercato: semaforo neutro
             cut("(function renderOpex()", "// ---- Oggi: riga di stato delle posizioni")])
+        ctx = cut('<section class="section k-card" id="ctxCard"', '<div class="psPv" id="pvCard"')
         page = Path(tmp.name) / "ox.html"
         page.write_text(f'<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
-                        f'{style}</head><body><div class="section" id="oxSec" hidden><div class="card ocCard" id="oxCard"></div></div>'
-                        f'{sheet}<script>{js}</script></body></html>')
+                        f'{style}</head><body>{ctx}{sheet}<script>{js}</script></body></html>')
         try:
             p = sync_playwright().start()
             b = p.chromium.launch()
@@ -254,11 +255,13 @@ class TestScheda(unittest.TestCase):
             pg.goto(page.as_uri())
             pg.wait_for_selector("#oxOpen", state="visible", timeout=5000)
             self.assertGreaterEqual(pg.query_selector("#oxOpen").bounding_box()["height"], 44)
-            q = lambda s: pg.evaluate(f"document.querySelectorAll('#oxOpen {s}').length")  # noqa: E731
-            self.assertEqual((q(".oxTh .dot"), q(".oxTh .mp"), q(".oxTh .wl")), (1, 1, 2))
+            self.assertEqual(pg.evaluate("document.querySelector('#oxOpen .k-light').textContent"), "=")
+            self.assertIn("nessuna posizione aperta", pg.evaluate("document.getElementById('oxOpen').getAttribute('aria-label')"))
             pg.click("#oxOpen")
             self.assertTrue(pg.evaluate("document.getElementById('sheet').open"))
             pg.wait_for_timeout(100)
+            q = lambda s: pg.evaluate(f"document.querySelectorAll('#sheetB {s}').length")  # noqa: E731
+            self.assertEqual((q(".oxTh .dot"), q(".oxTh .mp"), q(".oxTh .wl")), (1, 1, 2))
             self.assertGreater(pg.evaluate("document.querySelectorAll('#sheet #oxChartP rect').length"), 4)
             self.assertFalse(pg.evaluate("document.documentElement.scrollWidth > innerWidth"))
             self.assertEqual(errs, [])

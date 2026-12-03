@@ -86,7 +86,8 @@ class Struttura(unittest.TestCase):
         self.assertNotIn('id="pvCard"', oggi())
         p = cut('<div class="view" id="v-posizioni"', '<div class="view" id="v-opzioni"')
         self.assertIn('id="pvCard"', p)                                           # in Posizioni resta un rimando
-        self.assertIn('el.innerHTML = `<button type="button" class="wkMore" id="pvGo">', T)
+        self.assertIn('el.innerHTML = `<button type="button" class="k-row" id="pvGo">', T)   # una riga: "Cosa succede domenica?"
+        self.assertIn("Cosa succede domenica?", T)
         self.assertIn("«Pre-analisi · prossima decisione»", T)
         self.assertIn('$("qPre").scrollIntoView', T)
 

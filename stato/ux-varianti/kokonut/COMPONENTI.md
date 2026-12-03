@@ -133,3 +133,12 @@ Per i rimandi a un'altra pagina o pannello: `<button class="wkMore">` (riga con 
 - Mercato: verdetto, `k-pills` con il conteggio, `k-lights` (6 luci). Popup per luce: stato, frase, grafico (`k-spark` per MVRV e
   dollaro; `k-bar` per opzioni, VIX, Fed, flusso), "Per la posizione", regola richiusa.
 - Oggi: `k-pill` + `k-list` (prossimo evento, una notizia).
+
+## Dove sono usati (Posizioni e Opzioni, 03/12/2026)
+- Riga-pulsante: `<button class="k-row">` (stessa riga di `kRow`, toccabile, apre un popup; CSS `button.k-row` nel blocco
+  "POSIZIONI/OPZIONI pulite").
+- Posizioni: card BTC ed ETH con lo stesso schema (`k-pills` di stato, `k-stat xl`, `k-bar` stop · ingresso · ora, `k-list` con 2 righe
+  `kLight` sulle uscite); card "Il contesto aiuta la posizione?" con 3 pulsanti in `.k-lights.ctxL` (`ctxTap`) che aprono i pannelli di
+  Ciclo on-chain, Dollaro e OPEX; popup `#wkDlg` in 4 `k-sec`.
+- Opzioni: 5 `k-card` (cosa fare con pillola "sulla carta" · opzione con `k-stat xl`, 3 `k-stat` e `k-ring` dei giorni · scadenza con `k-bar`
+  basso · oggi · alto · 4 righe domanda → risposta · registro con `k-stat xl`); tabelle, regole e definizioni nei popup `kSheet`.

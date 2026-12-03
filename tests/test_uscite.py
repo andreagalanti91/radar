@@ -106,8 +106,14 @@ class TestTemplate(unittest.TestCase):
         self.assertIn("Quando esce", T)
         self.assertIn("In perdita se…", T)
         self.assertIn("In profitto se…", T)
-        self.assertIn("${qxHtml(W.uscite, px)}", T)                       # card BTC (prezzo live)
-        self.assertIn("${qxHtml(E.uscite, E.price)}", T)                  # card ETH
+        # Posizioni (03/12/2026): nelle card di BTC (prezzo live) ed ETH due righe-semaforo sulle uscite; le due colonne con i $ nel popup
+        card = block("(function renderPosizioni()", "// ---- Opzioni (pagina a sé)")
+        self.assertIn("exitRows(X, px)", card)
+        self.assertIn("Stop automatico a ${usd(tLv)}", card)
+        self.assertIn('Esce se domenica chiude ${L ? "sotto" : "sopra"} ${usd(eLv)}', card)
+        self.assertIn('body("BTC", W, r.px)', card)                        # ridisegno col prezzo live
+        self.assertIn('body("ETH", E, E.price)', card)
+        self.assertIn("qxHtml(X.uscite, px)", T)                          # popup #wkDlg, BTC ed ETH
         self.assertIn("qExitBar(tag, X, tag === \"BTC\" ? px : p)", T)      # Oggi: barra stop ↔ prezzo ↔ uscita in utile
         self.assertIn('kRow(null, "Stop mobile", `controllato ogni ora', T)  # popup della pre-analisi: tutte le uscite con i $
         self.assertIn('id="wkQxD"', T)                                    # anche nel pannello
