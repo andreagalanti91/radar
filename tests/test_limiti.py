@@ -139,9 +139,11 @@ class TestPagina(unittest.TestCase):
 
     def test_sezione_reale_contro_modello(self):
         T = (ROOT / "radar" / "dashboard_template.html").read_text()
-        mov = T[T.index('<div class="view" id="v-movimenti"'):T.index('<div class="view" id="v-notizie"')]
+        mov = T[T.index('<div class="view" id="v-simulatore"'):T.index('<div class="view" id="v-notizie"')]
         self.assertIn('id="rvmSec"', mov)
-        self.assertLess(mov.index('id="rvmSec"'), mov.index('id="wkStatSec"'))   # in testa a Movimenti
+        # dal 03/12/2026 nel pannello "Dettagli ›" in fondo al Simulatore (contenitore nascosto, aperto con sheetNodes)
+        self.assertLess(mov.index('id="simDetOpen"'), mov.index('<div id="rvmHold" hidden>'))
+        self.assertLess(mov.index('<div id="rvmHold" hidden>'), mov.index('id="rvmSec"'))
         js = T[T.index("(function renderRvm()"):T.index("// ---- Posizioni · \"Ciclo on-chain\"")]
         for w in ("Nessuna operazione vera registrata.", "/entrato 65150 0,45 btc comm 14,7", "/uscito 59800 btc comm 13,5",
                   "/registro", "Dentro i limiti storici", "Fuori dai limiti storici", "Totale: l'esecuzione reale ha"):

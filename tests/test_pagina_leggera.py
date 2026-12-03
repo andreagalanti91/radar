@@ -170,7 +170,7 @@ class CaricamentoPigro(unittest.TestCase):
 
 class LegendaGrafico(unittest.TestCase):
     def test_pulsante_su_telefono(self):
-        g = T[T.index("<!-- ============ GRAFICO"):T.index("<!-- ============ MOVIMENTI")]
+        g = T[T.index("<!-- ============ GRAFICO"):T.index("<!-- ============ SIMULATORE")]
         self.assertIn('class="lvLeg gxLeg mHide" id="gxLeg"', g)                       # da 701 px in su resta visibile
         self.assertRegex(g, r'<button type="button" class="gxLegBtn mOnly" id="gxLegBtn"[^>]*>.*Legenda</button>')
         self.assertIn('$("gxLegBtn").onclick = () => sheetNodes("Legenda del grafico", [$("gxLeg")]);', T)

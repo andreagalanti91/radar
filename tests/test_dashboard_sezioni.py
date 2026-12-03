@@ -9,7 +9,7 @@ from radar.dashboard import render
 
 ROOT = Path(__file__).resolve().parents[1]
 T = (ROOT / "radar" / "dashboard_template.html").read_text()
-MENU = [("oggi", "Oggi"), ("posizioni", "Posizioni"), ("wallet", "Wallet"), ("scanner", "Scanner"), ("grafico", "Grafico"), ("movimenti", "Movimenti"), ("notizie", "Notizie")]   # Liquidazioni fuori dal menu dal 24/11 (LIQ_ON); Wallet (posizioni reali) dal 27/11/2026
+MENU = [("oggi", "Oggi"), ("posizioni", "Posizioni"), ("wallet", "Wallet"), ("scanner", "Scanner"), ("grafico", "Grafico"), ("simulatore", "Simulatore"), ("notizie", "Notizie")]   # Simulatore (era Movimenti) dal 03/12/2026   # Liquidazioni fuori dal menu dal 24/11 (LIQ_ON); Wallet (posizioni reali) dal 27/11/2026
 CORTE = {"Liquidazioni": "Liquid."}   # etichette accorciate nella barra in basso del telefono
 
 
@@ -52,14 +52,16 @@ class TestMenu(unittest.TestCase):
 
     def test_vecchi_indirizzi(self):
         alias = re.search(r"const ALIAS = \{([^}]*)\}", T).group(1)
-        for old, new in (("storico", "movimenti"), ("simulatore", "movimenti"), ("statistiche", "movimenti")):
+        for old, new in (("movimenti", "simulatore"), ("storico", "simulatore"), ("statistiche", "simulatore")):   # #movimenti → #simulatore dal 03/12/2026
             self.assertRegex(alias, rf'\b{old}: "{new}"')
+        self.assertNotRegex(alias, r'\bsimulatore:')                            # #simulatore è la sezione, non un alias
+        self.assertNotIn("Movimenti", T.split("<script")[0].replace("ex Movimenti", ""))   # nessuna voce o titolo "Movimenti" nel markup
         self.assertNotIn("wallet:", alias)   # dal 27/11/2026 #wallet è il Wallet reale (prima portava a Oggi)
         self.assertIn('book: BOOK_ON ? "book" : "oggi"', alias)
         self.assertIn('liquidazioni: LIQ_ON ? "liquidazioni" : "grafico"', alias)   # #liquidazioni porta a Grafico finché LIQ_ON = false
         self.assertIn('history.replaceState(null, "", "#" + ok)', T)            # l'indirizzo vecchio viene riscritto
         views = re.search(r"const VIEWS = \[([^\]]*)\]", T).group(1)
-        self.assertEqual(re.findall(r'"(\w+)"', views), ["oggi", "posizioni", "wallet", "scanner", "grafico", "movimenti", "notizie", "metodo", "profilo"])   # Profilo dal 27/11/2026: dall'avatar, fuori dalla barra
+        self.assertEqual(re.findall(r'"(\w+)"', views), ["oggi", "posizioni", "wallet", "scanner", "grafico", "simulatore", "notizie", "metodo", "profilo"])   # Profilo dal 27/11/2026: dall'avatar, fuori dalla barra
         self.assertIn('.concat(OPZIONI_ON ? ["opzioni"] : [], LIQ_ON ? ["liquidazioni"] : [], BOOK_ON ? ["book"] : [])', T)
         self.assertIn('opzioni: OPZIONI_ON ? "opzioni" : "oggi"', alias)            # #opzioni porta a Oggi finché OPZIONI_ON = false
 
@@ -108,8 +110,8 @@ class TestStruttura(unittest.TestCase):
         for i in ('id="wkHero"', 'id="pvCard"', 'id="wkChart"', 'id="lvCard"'):
             self.assertNotIn(i, o)
 
-    def test_posizioni_grafico_movimenti(self):
-        p, g, m = self._view("posizioni"), self._view("grafico"), self._view("movimenti")
+    def test_posizioni_grafico_simulatore(self):
+        p, g, m = self._view("posizioni"), self._view("grafico"), self._view("simulatore")
         for i in ('id="wkHero"', 'id="ethCard"', 'id="pvCard"', 'id="wkDlg"'):
             self.assertIn(i, p)
         for i in ('id="gxCard"', 'id="gxTf"', 'id="gxSw"', 'id="gxChart"', 'id="gxTbl"'):
@@ -121,6 +123,34 @@ class TestStruttura(unittest.TestCase):
         for i in ('id="wkStatSec"', 'id="ethStatSec"', 'id="simPanel"', 'id="simTrades"'):
             self.assertIn(i, m)
         self.assertNotIn("v-storico", T)
+        self.assertNotIn("v-movimenti", T)
+
+    def test_simulatore_selettore_btc_eth(self):
+        # dal 03/12/2026: uno storico alla volta (BTC | ETH), selettore segmentato senza binario né bordo, il resto dietro "Dettagli ›"
+        m = self._view("simulatore")
+        sw = '<div class="seg flat" id="simAsset" role="group" aria-label="Storico da mostrare"><button type="button" data-a="btc" aria-pressed="true">BTC</button><button type="button" data-a="eth" aria-pressed="false">ETH</button></div>'
+        self.assertIn(sw, m)
+        self.assertLess(m.index('id="simAsset"'), m.index('id="wkStatSec"'))
+        self.assertIn('id="wkStatSec" data-a="btc"', m)
+        self.assertIn('id="ethStatSec" data-a="eth"', m)
+        self.assertIn('#v-simulatore:not([data-a="eth"]) #ethStatSec,#v-simulatore[data-a="eth"] #wkStatSec{display:none!important}', T)
+        flat = re.search(r"\.seg\.flat\{[^}]*\}", T).group(0)
+        for w in ("background:none", "border:0", "padding:0"):
+            self.assertIn(w, flat)
+        self.assertRegex(T, r"\.seg\.flat button[^{]*\{[^}]*min-height:44px")      # area di tocco
+        js = T[T.index("(function simAsset()"):T.index("(function renderRvm()")]
+        for w in ('V.dataset.a = a', 'localStorage.setItem("radarSimAsset", a)', '$("simSw").hidden = !R.weekly_eth', 'if (a !== "eth" || !R.weekly_eth) a = "btc"'):
+            self.assertIn(w, js)
+        # Dettagli in fondo: simulatore a importo, metriche, reale contro modello (pannelli già esistenti, nulla perso)
+        self.assertLess(m.index('id="ethStatSec"'), m.index('id="simDetOpen"'))
+        for h in ('<div id="rvmHold" hidden>', '<div id="stoHold" hidden>'):
+            self.assertIn(h, m)
+        self.assertLess(m.index('<div id="rvmHold" hidden>'), m.index('id="rvmSec"'))
+        for w in ('$("simDetOpen").onclick', '"Simulatore a importo"', '"Metriche e anno per anno"', '"Reale contro modello"',
+                  'sheetNodes("Simulatore a importo · W3.2 BTC", [$("simPanel")])', '[$("detPanel")]', 'sheetNodes("Reale contro modello", [$("rvmSec")])'):
+            self.assertIn(w, T)
+        for w in ('id="wkSimOpen"', 'id="wkSumMore"'):
+            self.assertNotIn(w, T)
 
     def test_card_di_oggi(self):
         # frase con l'intervallo, barra 80/50% con il prezzo, livelli ordinati per prezzo, tre tessere di contesto (senza Mercato power)
