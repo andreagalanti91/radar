@@ -195,7 +195,8 @@ class Grafico(unittest.TestCase):
 
     def test_oggi_forbice(self):
         o = block("// Oggi · \"Livelli e probabilità a 30 giorni\" = FORBICE", "// ---- Grafico (solo BTC)")
-        self.assertIn('<a class="qMore" href="#grafico" aria-label="Dettagli: apri il Grafico con tutti i livelli">Dettagli', T)
+        self.assertIn('<button type="button" class="k-more qMore" id="kConeM" aria-haspopup="dialog" hidden>Dettagli', T)
+        self.assertIn('<a class="wkMore" href="#grafico" data-close><span>Tutti i livelli nel Grafico', o)   # dal popup al Grafico
         self.assertIn("volatilità, non dalla direzione", o)
         self.assertIn("liquidazioni stimate tranne quelle on-chain", o)
         self.assertNotIn("lvChart", T)

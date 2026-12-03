@@ -157,8 +157,9 @@ class CaricamentoPigro(unittest.TestCase):
                    T[T.index("(function renderCone()"):T.index("// ---- Grafico (solo BTC)")],
                    T[T.index("(function renderContext()"):T.index("renderNews();\n")]]
         for b in blocchi:
-            for x in ("lazyData", "lazyView", ".serie", "R.scanner", "eq_dates", "trx_carta"):
+            for x in ("lazyData", "lazyView", "R.scanner", "eq_dates", "trx_carta"):
                 self.assertNotIn(x, b)
+            self.assertNotRegex(b, r"\.serie\b")   # candele del Grafico (livelli.serie, file secondario); onchain.series e dollaro.series sono nella pagina
         self.assertIn("NEWS.filter(isNoi", T[T.index("function renderToday()"):])
 
     def test_workflow_pubblica_la_cartella(self):   # i file nuovi stanno in site/ accanto a index.html: upload-pages-artifact li pubblica

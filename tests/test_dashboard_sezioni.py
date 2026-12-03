@@ -99,8 +99,8 @@ class TestStruttura(unittest.TestCase):
 
     def test_oggi(self):
         o = self._view("oggi")
-        # schede-domanda (V2): posizioni · uscite · 30 giorni · pre-analisi · Mercato power · notizie (tests/test_oggi_schede.py)
-        ids = ('id="posLine"', 'id="qExitB"', 'id="cnCard"', 'id="pvQ"', 'id="cxCard"', 'id="todayN"')
+        # dashboard (03/12): riepilogo · posizioni · pre-analisi e prossima decisione · 30 giorni · mercato · notizie (tests/test_oggi_schede.py)
+        ids = ('id="kSum"', 'id="posLine"', 'id="pvQ"', 'id="cnCard"', 'id="cxCard"', 'id="todayN"')
         for i in ids:
             self.assertIn(i, o)
         for a, b in zip(ids, ids[1:]):
@@ -123,8 +123,8 @@ class TestStruttura(unittest.TestCase):
         self.assertNotIn("v-storico", T)
 
     def test_card_di_oggi(self):
-        # frase con l'intervallo, scala 80/50% con il prezzo, livelli ordinati per prezzo, tre tessere di contesto (senza Mercato power)
-        for w in ('class="cnScale"', 'class="b80"', 'class="b50"', 'class="qL"', ".sort((a, b) => b[0].prezzo - a[0].prezzo)",
+        # frase con l'intervallo, barra 80/50% con il prezzo, livelli ordinati per prezzo, tre tessere di contesto (senza Mercato power)
+        for w in ('cls: "cone"', 'cls: "b80"', 'cls: "b50"', 'class="k-list kLv"', ".sort((a, b) => b[0].prezzo - a[0].prezzo)",
                   'class="cxTiles"', 'class="cxT"', "Dettagli ›"):
             self.assertIn(w, T)
         # le diciture arrivano dal report e restano in pagina, testuali

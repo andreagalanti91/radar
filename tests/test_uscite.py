@@ -108,8 +108,8 @@ class TestTemplate(unittest.TestCase):
         self.assertIn("In profitto se…", T)
         self.assertIn("${qxHtml(W.uscite, px)}", T)                       # card BTC (prezzo live)
         self.assertIn("${qxHtml(E.uscite, E.price)}", T)                  # card ETH
-        self.assertIn("qExitBlock(tag, X, px, W)", T)                     # scheda "Quando escono?" in Oggi
-        self.assertIn('openSheet("Quando escono", body)', T)               # Dettagli: lo stesso riquadro di Posizioni
+        self.assertIn("qExitBar(tag, X, tag === \"BTC\" ? px : p)", T)      # Oggi: barra stop ↔ prezzo ↔ uscita in utile
+        self.assertIn('kRow(null, "Stop mobile", `controllato ogni ora', T)  # popup della pre-analisi: tutte le uscite con i $
         self.assertIn('id="wkQxD"', T)                                    # anche nel pannello
 
     def test_pannello_short_senza_regole_long(self):
