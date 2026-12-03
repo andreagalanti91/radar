@@ -216,18 +216,41 @@ class Stile(unittest.TestCase):
     """6, 14, 16."""
 
     def test_pillola_unica_del_verso(self):
+        # 03/12/2026 (utente): "Short sempre badge rosso, Long sempre badge verde" in tutto il sito; le altre pillole di stato restano neutre
         self.assertIn('const kSide = window.kSide = (sd, txt) =>', T)
         side = re.search(r"\.k-side,\.scTag\.long,\.scTag\.short\{[^}]*\}", STYLE).group(0)
-        self.assertNotRegex(side, r"--green|--red")
-        self.assertIn(".status.long,.status.short{color:var(--tint)", STYLE)
+        self.assertIn("background:var(--green-bg);color:var(--green-ink)", side)
+        self.assertIn(".k-side.short,.scTag.short{background:var(--red-bg);color:var(--red-ink)}", STYLE)
+        self.assertIn(".status.long{color:var(--green-ink);background:var(--green-bg)", STYLE)        # pillola di stato in testata
+        self.assertIn(".status.short{color:var(--red-ink);background:var(--red-bg)", STYLE)
+        self.assertIn("--green-ink:#0b7a41; --red-ink:#c22b22;", STYLE)                               # chiaro: testo più scuro per l'AA
         self.assertIn(".opTag.tieni{--c:var(--tint)}", STYLE)          # TIENI non verde
-        for bad in (".scTag.long{--c:var(--green)}", ".trM .sd.long{color:var(--green)", ".status.long{color:var(--green)"):
-            self.assertNotIn(bad, STYLE)
-        self.assertNotIn(".waTag.long{color:var(--green)", WAL)
+        self.assertIn(".scTag.flat,.scTag.nd{--c:var(--label2)}", STYLE)  # flat neutro
+        self.assertIn(".scTag.carta,.scTag.oss{--c:var(--orange)}", STYLE)
+        self.assertIn(".waTag.k-side{border:0;background:var(--green-bg);color:var(--green-ink)} .waTag.k-side.short{background:var(--red-bg);color:var(--red-ink)}", WAL)
         self.assertIn('class="waTag k-side', WAL)
         self.assertIn("${kSide(t.side)}", T)                            # Simulatore
         self.assertIn("o ? `${name}${kSide(sd)}`", T)                   # Oggi
         self.assertIn('kSide(X.side, `${Sd(X.side)} aperto', T)        # Posizioni
+        self.assertIn("return kSide(r.lato, x) || kPill(x);", T)        # Scanner: chip degli ingressi
+
+    def test_contrasto_aa_del_verso(self):
+        def lum(h):
+            c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+            c = [x / 12.92 if x <= .03928 else ((x + .055) / 1.055) ** 2.4 for x in c]
+            return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]
+
+        def mix(fg, bg, a):
+            return "#" + "".join("%02x" % round(a * int(fg[i:i + 2], 16) + (1 - a) * int(bg[i:i + 2], 16)) for i in (1, 3, 5))
+
+        def cr(a, b):
+            x, y = sorted((lum(a), lum(b)))
+            return (y + .05) / (x + .05)
+        self.assertGreaterEqual(cr("#0b7a41", "#e8f6ee"), 4.5)                        # chiaro: Long
+        self.assertGreaterEqual(cr("#c22b22", "#fdecea"), 4.5)                        # chiaro: Short
+        for card in ("#15171c", "#1a1d23", "#0c0d10"):                                 # scuro: sfondo al 12% sulle superfici
+            self.assertGreaterEqual(cr("#3fd185", mix("#3fd185", card, .12)), 4.5)
+            self.assertGreaterEqual(cr("#ff6b5f", mix("#ff6b5f", card, .12)), 4.5)
 
     def test_tocchi(self):
         for sel in ("#gxLast::after", "#gxFull::after", "#gxLegBtn::after", "#waCap::after"):

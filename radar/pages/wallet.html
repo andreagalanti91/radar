@@ -86,8 +86,8 @@
 .waTag{display:inline-flex;align-items:center;font:600 .74rem/1 var(--font);padding:6px 9px;border-radius:999px;background:var(--raise);color:var(--label2);border:1px solid var(--line);white-space:nowrap}
 .waTag.sig{color:var(--tint);background:var(--tint-bg);border-color:transparent}
 .waTag.off{color:var(--orange);background:color-mix(in srgb,var(--orange) 12%,transparent);border-color:transparent}
-/* verso: pillola unica del sito (.k-side nel template: neutra con freccia), verde/rosso solo per profitto/perdita */
-.waTag.k-side{border:0;background:var(--tint-bg);color:var(--tint)}
+/* verso: pillola unica del sito (.k-side nel template: Long verde, Short rosso, con freccia) */
+.waTag.k-side{border:0;background:var(--green-bg);color:var(--green-ink)} .waTag.k-side.short{background:var(--red-bg);color:var(--red-ink)}
 .waPl{display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap}
 .waPl b{font:700 1.9rem/1 var(--font);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .waPl span{font-size:.82rem;color:var(--label2)}
@@ -115,7 +115,7 @@
 .waAccT small b{font:inherit;font-weight:650} .waAccT small b.pos{color:var(--green)} .waAccT small b.neg{color:var(--red)}
 .waAccC{width:18px;height:18px;flex:none;color:var(--label3);transition:transform .2s}
 #v-wallet .waAcc[open]>summary .waAccC{transform:rotate(90deg)}
-.waAccN{margin:0 4px}
+.waAccN{margin:0 4px} #v-wallet .waAcc>*+*{margin-top:var(--s3)}
 #v-wallet .waCmp{display:grid;gap:12px}
 .waCmpG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .waCmpG>div{display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:var(--raise);min-width:0}

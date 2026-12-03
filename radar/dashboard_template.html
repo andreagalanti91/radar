@@ -14,7 +14,8 @@
   --label:#0f1218; --label2:#555c68; --label3:#878e99;
   --s-ema:#3d5bff; --s-sma:#c26a0e;
   --tint:#2f4cf0; --violet:#7a4dff; --mint:#0ea47e; --green:#0f8a4a; --red:#d6342a; --orange:#c96a00; --teal:#0b8fb0; --indigo:#5b4dff; --pink:#c2417a;
-  --green-bg:#e8f6ee; --red-bg:#fdecea; --tint-bg:#eef1ff;
+  --green-bg:#e8f6ee; --red-bg:#fdecea; --tint-bg:#eef1ff; --green-ink:#0b7a41; --red-ink:#c22b22;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px;
   --glow-a:transparent; --glow-b:transparent; --glow-btc:transparent;
   --chrome:rgba(255,255,255,.86);
   --shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.05);
@@ -31,7 +32,7 @@
   --label:#f1f3f7; --label2:#a3aab6; --label3:#717884;
   --s-ema:#7088ff; --s-sma:#e9952c;
   --tint:#7088ff; --violet:#a184ff; --mint:#5ef0c4; --green:#3fd185; --red:#ff6b5f; --orange:#f5a23a; --teal:#3cc8e6; --indigo:#8a7dff; --pink:#f283b0;
-  --green-bg:rgba(63,209,133,.12); --red-bg:rgba(255,107,95,.12); --tint-bg:rgba(112,136,255,.14);
+  --green-bg:rgba(63,209,133,.12); --red-bg:rgba(255,107,95,.12); --tint-bg:rgba(112,136,255,.14); --green-ink:var(--green); --red-ink:var(--red);
   --chrome:rgba(21,23,28,.84);
   --shadow:0 1px 2px rgba(0,0,0,.3);
   --shadow-lg:0 20px 48px -18px rgba(0,0,0,.7);
@@ -128,15 +129,15 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 /* ---------- chip/stato */
 .chip{display:inline-flex;align-items:center;gap:6px;font:500 .78rem/1 var(--font);letter-spacing:0;padding:7px 10px;border-radius:999px;background:var(--raise);border:1px solid var(--line);color:var(--label2);white-space:nowrap}
-.chip.on.long,.chip.long.on{color:var(--green);border-color:color-mix(in srgb,var(--green) 40%,transparent);background:color-mix(in srgb,var(--green) 12%,transparent)}
-.chip.on.short{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent);background:color-mix(in srgb,var(--red) 12%,transparent)}
+.chip.on.long,.chip.long.on{color:var(--green-ink);border-color:color-mix(in srgb,var(--green) 40%,transparent);background:color-mix(in srgb,var(--green) 12%,transparent)}
+.chip.on.short{color:var(--red-ink);border-color:color-mix(in srgb,var(--red) 40%,transparent);background:color-mix(in srgb,var(--red) 12%,transparent)}
 .status{display:inline-flex;align-items:center;gap:8px;font:500 .8rem/1 var(--font);letter-spacing:0;padding:9px 13px;border-radius:999px;background:var(--raise);border:1px solid var(--line);color:var(--label2)}
 .status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .status{font-weight:600;font-size:.78rem;white-space:nowrap}
 .mbar{min-width:0}.mbar .logo{min-width:0}
 @media (max-width:440px){.mbar .logo>span{display:none}}   /* telefono: stato + tema + aggiorna + avatar; del logo resta la tile (il nome non ci sta senza sovrapporsi) */
 @media (max-width:380px){.mbar{gap:8px}.mbar .logo small{display:none}.mbar .logo b{font-size:1.02rem}.mbar .logo{gap:8px}.mbar .status{padding:8px 9px}.mbarR{gap:6px}.mbar .reload{width:34px;height:34px}}
-.status.long,.status.short{color:var(--tint);background:var(--tint-bg);border-color:transparent} .status.open{color:var(--tint);background:var(--tint-bg);border-color:transparent}
+.status.long{color:var(--green-ink);background:var(--green-bg);border-color:transparent} .status.short{color:var(--red-ink);background:var(--red-bg);border-color:transparent} .status.open{color:var(--tint);background:var(--tint-bg);border-color:transparent}
 
 /* ---------- hero prezzo */
 .hero{display:grid;gap:4px;padding:2px 4px}
@@ -192,8 +193,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .trade summary .res{text-align:right;display:grid;gap:1px}
 .trade summary .res b{font:600 1rem var(--font);font-variant-numeric:tabular-nums}
 .trade summary .res small{font:500 .72rem var(--font);letter-spacing:0;color:var(--label3)}
-.trade summary .chev{width:16px;height:16px;color:var(--label3);transition:transform .2s}
-.trade[open] summary .chev{transform:rotate(90deg)}
 .trade .body{display:grid;gap:14px;padding:0 14px 16px}
 .why{font-size:.86rem;line-height:1.5;padding:12px 14px;border-radius:14px;background:var(--raise);border:1px solid var(--line)}
 .why b{display:block;font:500 .72rem var(--font);letter-spacing:0;color:var(--label3);margin-bottom:4px}
@@ -247,7 +246,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .cev .ti{display:grid;gap:2px;min-width:0}
 .cev .ti b{font-weight:600;font-size:.92rem}
 .cev .ti small{font-size:.76rem;color:var(--label2)}
-.cev .note{padding:0 14px 14px 78px;font-size:.84rem;line-height:1.5;color:var(--label2)}
+.cev .note{padding:var(--s1) 14px 14px 78px;font-size:.84rem;line-height:1.5;color:var(--label2)}
 .cev.past{opacity:.6}
 .cev.next{border-color:color-mix(in srgb,var(--tint) 55%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--tint) 14%,transparent)}
 
@@ -256,7 +255,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .note{color:var(--label2);font-size:.86rem}
 .meter{position:relative;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--red),var(--raise) 33%,var(--raise) 67%,var(--green))}
 .meter .tick{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--label3)}
-.meter .needle{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--label);box-shadow:0 0 0 4px color-mix(in srgb,var(--label) 15%,transparent),0 0 18px color-mix(in srgb,var(--tint) 60%,transparent)}
 .scale{display:flex;justify-content:space-between;font:500 .74rem var(--font);letter-spacing:0;color:var(--label3)}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media (max-width:560px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -369,14 +367,14 @@ dialog.dlg::backdrop{background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(4px
 .ag .agRow:first-child,.ag .agHd+.agRow{border-top:0}
 .agRow .w{font:600 .9rem/1.2 var(--font);font-variant-numeric:tabular-nums} .agRow .w small{display:block;font:500 .68rem var(--font);color:var(--label3);text-transform:capitalize}
 .agRow .t{min-width:0} .agRow .t b{display:block;font:600 .92rem/1.3 var(--font)} .agRow .t small{display:block;font-size:.74rem;color:var(--label3);margin-top:1px}
-.agRow .t p{margin:4px 0 0;font-size:.8rem;line-height:1.45;color:var(--label2)}
+.agRow .t p{margin:var(--s2) 0 0;font-size:.8rem;line-height:1.45;color:var(--label2)}
 .agRow.past{opacity:.55} .agRow.next{background:color-mix(in srgb,var(--tint) 6%,transparent)}
 .agRow.after .w{color:var(--label2)}
 .ag .agEmpty{padding:12px 16px;font-size:.86rem;color:var(--label2);border-top:1px solid var(--line)} .ag .agEmpty:first-child{border-top:0}
 .ag details{border-top:1px solid var(--line)} .ag details summary{cursor:pointer;padding:10px 16px;color:var(--label2);font:600 .8rem var(--font)}
 .nwGrid{display:grid;gap:14px;min-width:0}
 @media (min-width:1000px){.nwGrid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
-.nwGrp{display:grid;gap:6px;min-width:0}
+.nwGrp{display:grid;gap:var(--s2);min-width:0}
 .nwGrp .gh{margin:0 4px;font:600 .8rem var(--font);color:var(--label2);display:flex;justify-content:space-between;gap:8px} .nwGrp .gh small{font-weight:500;color:var(--label3)}
 .nwList{padding:0}
 .nwList a{display:grid;gap:4px;padding:12px 16px;border-top:1px solid var(--line);color:var(--label);text-decoration:none;min-width:0}
@@ -431,23 +429,17 @@ table.grid.pvTbl td{padding:9px 7px} table.grid.pvTbl td:first-child{white-space
 table.grid.pvTbl th.grp{text-align:left;padding-top:12px}
 /* pre-analisi: posizione W3.2 aperta e contesto di oggi */
 .pvPos{border-left:3px solid var(--c);border-radius:0 14px 14px 0;background:color-mix(in srgb,var(--c) 8%,transparent);padding:10px 0 2px}
-.pvPos .pvPosH{padding:0 14px;font:600 .94rem/1.35 var(--font)}
-.pvPos .pvPosBig{padding:4px 14px 2px;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px}
-.pvPos .pvPosBig b{font:650 1.6rem/1.1 var(--font);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.pvPos .pvPosBig small{font-size:.8rem;color:var(--label2);font-variant-numeric:tabular-nums}
 .pvPos .list{background:transparent;border:0;box-shadow:none;border-radius:0}
 .pvPos .row{min-height:0;padding:7px 14px} .pvPos .row+.row::before{left:14px;right:14px}
 .pvPos .row .v{white-space:nowrap}
 .pvCtx .row{min-height:0;padding:9px 16px;align-items:flex-start} .pvCtx .row .v{white-space:nowrap;padding-top:1px}
 .pvCtx .rel{color:var(--label3);font-size:.7rem}
 @media (max-width:600px){.pvCtx .row .v{white-space:normal;max-width:50%;overflow-wrap:anywhere} .pvCtx .row .k{min-width:45%}}
-.pvCtx .tblW{padding:2px 8px 4px}
 table.grid.pvSR th,table.grid.pvSR td{padding-left:5px;padding-right:5px}
 table.grid.pvSR td small{display:block;color:var(--label3);font-size:.68rem;margin-top:1px}
 .pvCtx .foot{padding:8px 16px 12px;margin:0}
 @media (max-width:700px){ table.grid.pvSR .fx{display:none} }
 .pvMac{display:grid;gap:2px}
-.pvMac .mh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font:500 .72rem var(--font);letter-spacing:0;color:var(--label3)}
 .pvMac .mr{display:grid;grid-template-columns:minmax(0,1fr) 3.9rem repeat(3,2.9rem) .8rem;gap:0 4px;align-items:center;font-size:.8rem;padding:5px 0;font-variant-numeric:tabular-nums;border-top:1px solid var(--line)}
 .pvMac .mr.hd{border-top:0;padding:2px 0;font:500 .72rem var(--font);letter-spacing:0;color:var(--label3)}
 .pvMac .mr>span{text-align:right;white-space:nowrap} .pvMac .mr>b{font-weight:600;min-width:0;overflow-wrap:anywhere;line-height:1.2}
@@ -517,7 +509,7 @@ body.noscroll{overflow:hidden}
 .ocT3 span{font:500 .7rem var(--font);color:var(--label3)} .ocT3 b{font:650 1.25rem/1.15 var(--font);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .ocT3 b.cap{color:var(--teal)} .ocT3 b.eup{color:var(--orange)} .ocT3 small{font-size:.7rem;color:var(--label2)}
 .ocPc{position:relative;padding:0 0 16px}
-.ocPc .k{display:flex;justify-content:space-between;font:500 .72rem var(--font);color:var(--label3);margin-bottom:6px}
+.ocPc .k{display:flex;justify-content:space-between;font:500 .72rem var(--font);color:var(--label3);margin-bottom:var(--s2)}
 .ocPc .rail{position:relative;height:8px;border-radius:4px;background:color-mix(in srgb,var(--label3) 22%,transparent);overflow:hidden}
 .ocPc .rail i{position:absolute;top:0;bottom:0} .ocPc .rail i.c{left:0;width:10%;background:color-mix(in srgb,var(--teal) 45%,transparent)} .ocPc .rail i.e{right:0;width:10%;background:color-mix(in srgb,var(--orange) 40%,transparent)}
 .ocPc .mk{position:absolute;top:18px;width:4px;height:16px;margin-left:-2px;border-radius:2px;background:var(--label)} .ocPc .mk.cap{background:var(--teal)} .ocPc .mk.eup{background:var(--orange)}
@@ -612,10 +604,9 @@ body.noscroll{overflow:hidden}
 /* Oggi · card "Livelli e probabilità a 30 giorni" (report.livelli, radar/livelli.py + report.cone, radar/cone.py): un'unica mappa dei
    livelli con la probabilità di tocco dal cono (volatilità, non direzione). In alto prezzo, intervalli 80/50% e riepilogo; a destra
    (sotto su telefono) la scala dei livelli più vicini con la riga del prezzo; poi le zone; il resto in "mostra tutti" e nei Dettagli */
-@media (min-width:900px){.cnGrid{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-areas:"top lad" "zon lad";gap:14px 32px;align-items:start}}
 .cn .tapHead button.more{border:0;background:none;padding:0;cursor:pointer;white-space:nowrap}
-.cnScale .nowL em,.cnDiv em{font:500 .72rem var(--font);color:var(--label3);font-style:normal;margin-right:5px}
-.cnCap{margin:0 0 4px;font:500 .76rem var(--font);color:var(--label3)}
+.cnDiv em{font:500 .72rem var(--font);color:var(--label3);font-style:normal;margin-right:5px}
+.cnCap{margin:var(--s2) 0;font:500 .76rem var(--font);color:var(--label3)}
 .cnDiv{display:flex;align-items:center;gap:8px;padding:5px 0;font:600 .78rem var(--font);font-variant-numeric:tabular-nums}
 .cnDiv::after{content:"";flex:1;height:2px;border-radius:1px;background:var(--label)} .cnDiv em{margin-right:0}
 .lvL{display:grid;grid-template-columns:8px 4.6rem 3.3rem minmax(0,1fr) 5.6rem;gap:9px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
@@ -634,7 +625,7 @@ body.noscroll{overflow:hidden}
 .lvH{display:grid;grid-template-columns:8px 4.6rem 3.3rem minmax(0,1fr) 5.6rem;gap:9px;padding:0 0 4px;font:500 .68rem var(--font);color:var(--label3)}
 .lvH span:nth-child(2),.lvH span:nth-child(3),.lvH span:last-child{text-align:right}
 @media (max-width:440px){.lvL,.lvH{grid-template-columns:8px 4.3rem 2.9rem minmax(0,1fr) 2.5rem;gap:7px}.lvL .p s{display:none}}
-.lvZ{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;margin-top:6px;border-radius:10px;background:var(--raise);border-left:3px solid var(--c)}
+.lvZ{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;margin-top:var(--s2);border-radius:10px;background:var(--raise);border-left:3px solid var(--c)}
 .lvZ b{font:600 .86rem var(--font);font-variant-numeric:tabular-nums}
 .lvZ small{display:block;font-size:.72rem;color:var(--label2);line-height:1.35;font-variant-numeric:tabular-nums}
 .lvZ em{font:650 .95rem var(--font);font-style:normal;text-align:right} .lvZ em small{color:var(--label3);font-size:.64rem;font-weight:500}
@@ -642,7 +633,6 @@ body.noscroll{overflow:hidden}
 .lvLeg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.74rem;color:var(--label2)}
 .lvLeg span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap} .lvLeg i{width:12px;height:3px;border-radius:2px;background:var(--c)}
 /* Oggi: forbice (intervallo a sinistra, livelli più vicini a destra; uno sotto l'altro su telefono) */
-@media (min-width:900px){.cnGrid.cnF{grid-template-areas:"top lad"}}
 .cn .tapHead a.more{color:var(--tint);font:600 .82rem var(--font);text-decoration:none;white-space:nowrap}
 /* Grafico (solo BTC): candele e volumi, interruttori a pillola scorrevoli nel loro contenitore, riquadro dati, fasce delle zone, tabella */
 .gxTop{align-items:center;margin-bottom:10px} .gxTitle{display:inline-flex;align-items:baseline;gap:8px;min-width:0} .gxTitle b{font:600 1rem var(--font)}
@@ -654,7 +644,7 @@ body.noscroll{overflow:hidden}
 .gxLeg i.dt{background:repeating-linear-gradient(90deg,var(--c) 0 2px,transparent 2px 4px)}
 .gxSw button i.zb,.gxLeg i.zb{height:10px;border-radius:2px;background:color-mix(in srgb,var(--c) 30%,transparent)}
 .gxSw button[aria-pressed="false"]{color:var(--label3);background:transparent} .gxSw button[aria-pressed="false"] i{opacity:.35}
-.gxData{display:flex;flex-wrap:wrap;gap:2px 12px;min-height:1.3rem;font-size:.76rem;color:var(--label2);font-variant-numeric:tabular-nums;margin-bottom:4px}
+.gxData{display:flex;flex-wrap:wrap;gap:2px 12px;min-height:1.3rem;font-size:.76rem;color:var(--label2);font-variant-numeric:tabular-nums;margin-bottom:var(--s2)}
 .gxData b{color:var(--label);font-weight:600} .gxData .dt{color:var(--label);font-weight:600} .gxData .pos b{color:var(--green)} .gxData .neg b{color:var(--red)}
 .gxWrap{position:relative} #gxChart{height:440px}
 .gxBands{position:absolute;inset:0;pointer-events:none;z-index:2} .gxBands div{position:absolute;left:0;background:color-mix(in srgb,var(--c) 11%,transparent);border-top:1px solid color-mix(in srgb,var(--c) 30%,transparent);border-bottom:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
@@ -691,13 +681,10 @@ body.noscroll{overflow:hidden}
 /* Oggi · "Mercato power" (report.mercato, radar/mercato.py): prende il posto della scheda Contesto quando c'è. In testa il conteggio
    a favore / neutri / contro la posizione BTC aperta, poi una riga per semaforo (pallino, nome, valore breve). Nessun punteggio unico.
    Il tocco apre il pannello con regole, motivo di oggi, ETH se diverso e i contenuti del Contesto (report.context). */
-.mpCount .favore{color:var(--tint)} .mpCount .contro{color:var(--orange)} .mpCount .neutro{color:var(--label2)}
-.mpR .n{font:500 .9rem/1.3 var(--font);color:var(--label);min-width:0}
 .mpDot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--label3)}
 .mpDot.favore{background:var(--tint)} .mpDot.contro{background:var(--orange)}   /* verde/rosso restano per profitto/perdita */
 .mpDot.neutro{background:var(--label3)}
 .mpW3{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:999px;font:600 .66rem/1.3 var(--font);color:var(--tint);background:var(--tint-bg);white-space:nowrap;vertical-align:1px}
-@media (max-width:560px){.mpR{grid-template-columns:auto minmax(0,1fr);padding:8px 0}.mpR .v{grid-column:2;text-align:left;font-size:.82rem}}
 /* pannello: una riga per semaforo con stato, motivo di oggi e regola */
 .mpP .row{align-items:flex-start;padding:12px 16px}
 .mpP .row .mpDot{margin-top:6px}
@@ -760,7 +747,6 @@ button.k-row:hover{background:color-mix(in srgb,var(--label) 3%,transparent)} bu
 /* Posizioni: BTC ed ETH affiancati da 900 px, contesto a tutta larghezza */
 #wkSec>.psGrid{display:grid;gap:16px;min-width:0}
 @media (min-width:900px){#wkSec>.psGrid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}}
-.psBody{display:grid;gap:14px;min-width:0}
 .psExit .k-row{min-height:56px}
 .psRing .k-ring,.k-row>.ic .psRing svg{width:36px;height:36px} #v-posizioni .k-card>header .k-more,#v-opzioni .k-card>header .k-more{flex:none} .psRing .k-ring b{font-size:.8125rem} .k-row>.ic.psRing,.k-row>.ic:has(.psRing){background:none}
 #pvCard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:2px 16px;box-shadow:var(--shadow)}
@@ -775,7 +761,6 @@ button.k-row:hover{background:color-mix(in srgb,var(--label) 3%,transparent)} bu
 @media (min-width:900px){.opGrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"now sx" "reg an";align-items:start}
   .opGrid.hasPos{grid-template-areas:"now sx" "pos sx" "pos an" "reg an"}
   #opSec{grid-area:now} #opPos{grid-area:pos} #sxSec{grid-area:sx} #anSec{grid-area:an} #opReg{grid-area:reg}}
-.opNow{display:grid;gap:12px;min-width:0}
 .opLate{display:flex;gap:8px;align-items:center;margin:0;color:var(--red);font-size:.875rem} .opLate svg{flex:none;width:18px;height:18px}
 .opS3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px} .opS3 .k-stat .v{font-size:1.06rem}
 .opRing{display:flex;align-items:center;gap:8px;min-width:0} .opRing .k-ring{width:44px;height:44px} .opRing small{font:600 .875rem var(--font);font-variant-numeric:tabular-nums}
@@ -785,7 +770,7 @@ button.k-row:hover{background:color-mix(in srgb,var(--label) 3%,transparent)} bu
 .k-row.anR .rv{white-space:normal;gap:4px} .anA{max-width:8.5em;font:600 .875rem/1.3 var(--font);color:var(--label2);text-align:right} .anA.si,.anA.se{color:var(--tint)}
 .anBody{display:grid;gap:10px;min-width:0}
 .opFoot{margin:4px 4px 0;text-align:center}
-.sxC>summary{padding:8px 14px;gap:10px} .sxC>summary>span{display:grid;gap:2px;min-width:0} .sxC>summary small{font:500 .8125rem var(--font);color:var(--label2)}
+.sxC>summary{padding:var(--s3) 14px;gap:10px} .sxC>summary>span{display:grid;gap:2px;min-width:0} .sxC>summary small{font:500 .8125rem var(--font);color:var(--label2)}
 .sxC>summary>b{margin-left:auto;font:700 1rem var(--font);font-variant-numeric:tabular-nums} .sxC.on{border-color:color-mix(in srgb,var(--tint) 55%,var(--line))}
 /* Opzioni (pagina a sé, radar/opzioni.py): operatività sulla carta su BTC con i segnali di W3.2; riga sintetica in Oggi */
 .opTag{display:inline-flex;align-items:center;justify-content:center;font:700 .7rem/1 var(--font);letter-spacing:.04em;padding:6px 10px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);white-space:nowrap}
@@ -794,7 +779,7 @@ button.k-row:hover{background:color-mix(in srgb,var(--label) 3%,transparent)} bu
 .opAct .opTag{margin-top:2px} .opAct b{font:600 1rem/1.35 var(--font);letter-spacing:-.01em}
 .opRules{margin:0;padding-left:22px;display:grid;gap:5px;font-size:.88rem;line-height:1.45}
 .opMore summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 2px;font:600 .88rem var(--font);color:var(--tint)}
-.opMore summary::-webkit-details-marker{display:none} .opMore summary::after{content:"›";font-size:1.1rem;color:var(--label2);transition:transform .2s} .opMore[open] summary::after{transform:rotate(90deg)}
+details.opMore>*+*{margin-top:var(--s2)} .opMore summary::-webkit-details-marker{display:none} .opMore summary::after{content:"›";font-size:1.1rem;color:var(--label2);transition:transform .2s} .opMore[open] summary::after{transform:rotate(90deg)}
 table.grid.opT{font-size:.82rem} table.grid.opT td{padding:9px 10px} table.grid.opT th{padding:6px 10px}
 /* Oggi · riga Opzioni dentro "Come vanno le posizioni?": stessa riga .qP di BTC ed ETH, tocco → pagina Opzioni */
 a.qP.qOp{color:var(--label);text-decoration:none} .qOp .opCt2{display:none;white-space:nowrap} .qOp .opTag{padding:4px 8px;font-size:.66rem;vertical-align:1px}
@@ -854,7 +839,6 @@ a.qP.qOp{color:var(--label);text-decoration:none} .qOp .opCt2{display:none;white
 .scPills button[aria-pressed="true"]{background:var(--tint-bg);color:var(--tint);border-color:color-mix(in srgb,var(--tint) 40%,transparent)}
 .scPills button small{font-weight:500;color:var(--label3);margin-left:5px}
 .scMore{color:var(--tint);font:600 .875rem var(--font);background:none;border:0;min-height:44px;cursor:pointer;padding:0 4px;justify-self:start}
-#scPosB,#scEvidB,#scIngB,#scSumB,#scRegB{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
 #scReg>header{flex-wrap:wrap}
 .scRegR{width:100%;border:0;border-top:1px solid var(--line);background:none;font:inherit;text-align:left;cursor:pointer;grid-template-columns:52px minmax(0,1fr) auto!important}
 #scReg .scRegR>.ic{width:52px;height:52px;background:none} #scReg .ic .k-ring svg{width:100%;height:100%} #scAll svg{width:20px;height:20px;flex:none;color:var(--label2)}
@@ -862,14 +846,14 @@ a.qP.qOp{color:var(--label);text-decoration:none} .qOp .opCt2{display:none;white
 .scCoinH{display:flex;align-items:center;gap:8px;margin:-6px 0 -4px -10px} .scCoinH b{display:block;font:650 1.06rem/1.3 var(--font)} .scCoinH small{display:block;font-size:.8125rem;color:var(--label2)}
 .scWarns{display:grid;gap:6px}
 .pzWarn{display:inline-flex;gap:6px;align-items:center;font:600 .8125rem/1.35 var(--font);color:var(--orange)} .pzWarn svg{flex:0 0 15px;width:15px;height:15px}
-.pzLev{display:grid;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px} .pzLev.w{border-color:color-mix(in srgb,var(--orange) 50%,var(--line))}
+.pzLev{display:grid;gap:var(--s2);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px} .pzLev.w{border-color:color-mix(in srgb,var(--orange) 50%,var(--line))}
 .pzLev p{margin:0;font-size:.875rem;line-height:1.4;color:var(--label2)} .pzLev p b{color:var(--label);font-size:1.06rem;font-variant-numeric:tabular-nums}
 .pzLev small{font-size:.8125rem;color:var(--label3);line-height:1.35}
 .pzKv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;margin:0}
 .pzKv div{min-width:0} .pzKv dt{font:500 .8125rem var(--font);color:var(--label2)} .pzKv dd{margin:2px 0 0;font:600 .9375rem/1.3 var(--font);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .pzKv dd small{display:block;font:500 .8125rem/1.3 var(--font);color:var(--label2)}
 .pzWhy{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
-.pzWhy p{margin:0 0 4px;font-size:.875rem;line-height:1.45;color:var(--label)} .pzWhy .pzStop{margin-top:8px;color:var(--label2);font-size:.8125rem} .pzWhy .pzCap{color:var(--label3);font-size:.8125rem}
+.pzWhy p{margin:0 0 var(--s2);font-size:.875rem;line-height:1.45;color:var(--label)} .pzWhy .pzStop{margin-top:8px;color:var(--label2);font-size:.8125rem} .pzWhy .pzCap{color:var(--label3);font-size:.8125rem}
 .pzSem{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
 .pzSem li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:start;font-size:.8125rem;line-height:1.35}
 .pzSem li b{font-weight:600;color:var(--label);display:block} .pzSem li small{color:var(--label2);font-size:.8125rem}
@@ -926,11 +910,14 @@ dialog#sheet.scFull{width:min(1100px,calc(100% - 24px));height:calc(100dvh - 40p
    SISTEMA DI COMPONENTI k- (03/12/2026). Linguaggio visivo ispirato a KokonutUI (card pulite, bordo sottile, raggio ampio, molta aria,
    numeri grandi, pillole, micro-grafici, bento, popup per i dettagli), ricreato in HTML/CSS/SVG puro con i token di :root (chiaro e scuro).
    Elenco, HTML d'esempio e regole d'uso: stato/ux-varianti/kokonut/COMPONENTI.md. Funzioni JS: kStat kPill kLight kSpark kBar kRing kPbar
-   kSeg/kSegBind kRow kSheet. Regole fisse: testi ≥ 13 px (.8125rem); tocchi ≥ 44 px; verde/rosso solo profitto/perdita; semafori blu (+)
+   kSeg/kSegBind kRow kSheet. Regole fisse: testi ≥ 13 px (.8125rem); tocchi ≥ 44 px; verde/rosso solo profitto/perdita (eccezione: pillola del verso k-side, Long verde e Short rosso); semafori blu (+)
    a favore, grigio (=) neutro, arancio (−) contro, sempre con il simbolo; in vista solo l'essenziale, il resto nel popup "Dettagli".
    ===================================================================================================================================== */
 /* card: superficie, bordo 1px, raggio 24, intestazione con titolo e "Dettagli ›" */
-.k-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow);padding:20px;min-width:0;display:grid;gap:14px;align-content:start;position:relative}
+/* ritmo verticale unico (scala --s1…--s6 = 4/8/12/16/20/24 px): fra i blocchi di una card e dei suoi contenitori --s4 (intestazione → pillole →
+   risposta → contenuto → note), dentro un gruppo --s3, fra le sezioni di un popup --s5; mai margini caso per caso (test: tests/test_spaziature.py) */
+.k-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow);padding:var(--s5);min-width:0;display:grid;gap:var(--s4);align-content:start;position:relative}
+.k-card>div:not([class]),.k-card>.opNow,.k-card>.psBody{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4);min-width:0;align-content:start}
 .k-card>header{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin:-10px 0 -4px}
 .k-h{margin:0;font:600 .9375rem/1.3 var(--font);color:var(--label);letter-spacing:-.01em}
 .k-more{display:inline-flex;align-items:center;gap:2px;min-height:44px;min-width:44px;padding:0 4px 0 10px;margin-right:-8px;border:0;border-radius:12px;background:none;color:var(--tint);font:600 .875rem var(--font);text-decoration:none;white-space:nowrap;cursor:pointer}
@@ -983,21 +970,21 @@ dialog#sheet.scFull{width:min(1100px,calc(100% - 24px));height:calc(100dvh - 40p
 @media (max-width:480px){.k-row .rv>.k-spark{width:44px} .k-row .rv{gap:8px}}
 @media (max-width:359px){.k-row .rv>.k-spark{display:none}}
 /* barra di posizione fra due estremi: binario, fasce, tacche, pallino del prezzo, etichette sopra (.up) e sotto (.dn) */
-.k-bar{position:relative;height:58px;margin:0 2px}
-.k-bar.two{height:76px}
-.k-bar .trk{position:absolute;left:0;right:0;top:24px;height:8px;border-radius:4px;background:var(--raise)}
-.k-bar .bd{position:absolute;top:24px;height:8px;border-radius:4px}
+.k-bar{position:relative;height:62px;margin:0 2px}
+.k-bar.two{height:78px}
+.k-bar .trk{position:absolute;left:0;right:0;top:26px;height:8px;border-radius:4px;background:var(--raise)}
+.k-bar .bd{position:absolute;top:26px;height:8px;border-radius:4px}
 .k-bar .bd.pos{background:color-mix(in srgb,var(--green) 34%,transparent)} .k-bar .bd.neg{background:color-mix(in srgb,var(--red) 30%,transparent)}
 .k-bar .bd.b80{background:color-mix(in srgb,var(--tint) 24%,transparent)} .k-bar .bd.b50{background:color-mix(in srgb,var(--tint) 55%,transparent)}
 .k-bar .bd.tint{background:color-mix(in srgb,var(--tint) 30%,transparent)} .k-bar .bd.warn{background:color-mix(in srgb,var(--orange) 34%,transparent)} .k-bar .bd.soft{background:color-mix(in srgb,var(--label3) 28%,transparent)}
-.k-bar .tk{position:absolute;top:18px;width:2px;height:20px;margin-left:-1px;border-radius:1px;background:var(--label2)}
+.k-bar .tk{position:absolute;top:22px;width:2px;height:16px;margin-left:-1px;border-radius:1px;background:var(--label2)}
 .k-bar .tk.pos{background:var(--green)} .k-bar .tk.neg{background:var(--red)} .k-bar .tk.tint{background:var(--tint)}
-.k-bar .dot{position:absolute;top:20px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--label);border:3px solid var(--card);box-shadow:0 0 0 1px var(--line2)}
+.k-bar .dot{position:absolute;top:22px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--label);border:3px solid var(--card);box-shadow:0 0 0 1px var(--line2)}
 #sheet .k-bar .dot{border-color:var(--bg)}
 .k-bar .lb{position:absolute;display:grid;font:500 .8125rem/1.25 var(--font);color:var(--label2);white-space:nowrap}
-.k-bar .lb.up{top:0} .k-bar .lb.dn{top:40px} .k-bar .lb.c{transform:translateX(-50%);justify-items:center} .k-bar .lb.e{transform:translateX(-100%);justify-items:end}
+.k-bar .lb.up{top:0} .k-bar .lb.dn{top:44px} .k-bar .lb.c{transform:translateX(-50%);justify-items:center} .k-bar .lb.e{transform:translateX(-100%);justify-items:end}
 .k-bar .lb b{color:var(--label);font-weight:650;font-variant-numeric:tabular-nums} .k-bar .lb.up{display:block}
-.k-bar.cone{height:62px} .k-bar+.k-legend{margin-top:2px} .k-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8125rem;line-height:1.4;color:var(--label2)}
+.k-bar.cone{height:66px} .k-bar+.k-legend{margin-top:calc(var(--s2) - var(--s4))} .k-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8125rem;line-height:1.4;color:var(--label2)}
 .k-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--label3)}
 .k-legend i.b80{background:color-mix(in srgb,var(--tint) 24%,transparent)} .k-legend i.b50{background:color-mix(in srgb,var(--tint) 55%,transparent)}
 .k-legend i.tk{width:3px;border-radius:1px} .k-legend i.tk.neg{background:var(--red)} .k-legend i.tk.pos{background:var(--green)}
@@ -1006,11 +993,14 @@ dialog#sheet.scFull{width:min(1100px,calc(100% - 24px));height:calc(100dvh - 40p
 .k-bar .tk.now{background:var(--mint);width:3px;margin-left:-1.5px} .k-legend i.tk.now{background:var(--mint)}
 .k-legend i.dotL{width:10px;height:10px;border-radius:50%;background:var(--label)}
 .oxTh .nw{position:absolute;top:18px;width:3px;height:22px;margin-left:-1.5px;border-radius:2px;background:var(--mint)}
-/* k-side: pillola unica del verso, neutra con freccia (verde/rosso solo per profitto/perdita) */
-.k-side,.scTag.long,.scTag.short{display:inline-flex;align-items:center;gap:4px;padding:4px 9px 4px 7px;border-radius:999px;background:var(--tint-bg);color:var(--tint);font:600 .8125rem/1.1 var(--font);letter-spacing:0;text-transform:none;white-space:nowrap;vertical-align:1px}
+/* k-side: pillola unica del verso con freccia, Long sempre verde e Short sempre rosso (sfondo tenue + testo --green-ink/--red-ink, contrasto AA
+   in chiaro e scuro) in tutto il sito; è l'unica eccezione alla regola "verde/rosso solo per profitto/perdita": le altre pillole di stato
+   (TIENI, flat, carta, nuovo) restano neutre */
+.k-side,.scTag.long,.scTag.short{display:inline-flex;align-items:center;gap:4px;padding:4px 9px 4px 7px;border-radius:999px;background:var(--green-bg);color:var(--green-ink);font:600 .8125rem/1.1 var(--font);letter-spacing:0;text-transform:none;white-space:nowrap;vertical-align:1px}
 .scTag.long,.scTag.short{text-transform:capitalize}
 .k-side::before,.scTag.long::before,.scTag.short::before,.status.long::before,.status.short::before{content:"";flex:none;width:12px;height:12px;border-radius:0;background:currentColor;
   -webkit-mask:var(--arw) center/contain no-repeat;mask:var(--arw) center/contain no-repeat}
+.k-side.short,.scTag.short{background:var(--red-bg);color:var(--red-ink)}
 .k-side.short::before,.scTag.short::before,.status.short::before{transform:rotate(180deg)}
 .k-row .t>b .k-side{margin-left:4px;padding:2px 7px 2px 5px}
 /* anello percentuale */
@@ -1051,16 +1041,16 @@ dialog#sheet .dlgHead,dialog#wkDlg .dlgHead{border-bottom:0}
 summary{min-height:44px;box-sizing:border-box;align-content:center}
 #wkRules{display:flex;align-items:center;min-height:44px}
 #v-metodo a.more{display:inline-flex;align-items:center;min-height:44px}
-.kSheet{display:grid;gap:18px;min-width:0}
-.k-sec{display:grid;gap:10px;min-width:0} .k-sec>h3{margin:0;font:600 .8125rem var(--font);color:var(--label2);letter-spacing:.01em}
+.kSheet{display:grid;gap:var(--s5);min-width:0}
+.k-sec{display:grid;gap:var(--s3);min-width:0} .k-sec>h3{margin:0;font:600 .8125rem var(--font);color:var(--label2);letter-spacing:.01em}
 .k-sec .k-list,.kSheet>.k-list{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:2px 14px}
 .k-det{border:1px solid var(--line);border-radius:18px;background:var(--card)}
-.k-det>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 14px;font:600 .875rem var(--font);color:var(--label);cursor:pointer}
+.k-det>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:var(--s2) 14px;font:600 .875rem var(--font);color:var(--label);cursor:pointer}
 .k-det>summary::-webkit-details-marker{display:none} .k-det>summary::after{content:"›";font-size:1.2rem;color:var(--label2);transition:transform .2s} .k-det[open]>summary::after{transform:rotate(90deg)}
-.k-detB{padding:0 14px 14px;display:grid;gap:12px;min-width:0}
+.k-detB{padding:0 14px 14px;display:grid;gap:var(--s3);min-width:0}
 .kLH{display:flex;align-items:center;gap:12px} .kLH .k-light{width:44px;height:44px;font-size:1.3rem}
 .kLH b{display:block;font:650 1.06rem/1.3 var(--font)} .kLH small{display:block;font-size:.8125rem;color:var(--label2)}
-.kCh{display:grid;gap:10px;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--card);min-width:0}
+.kCh{display:grid;gap:var(--s4);padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--card);min-width:0}
 .kSimH{display:flex;align-items:center;gap:12px;font-size:.875rem;line-height:1.4;color:var(--label2)}
 /* Oggi: bento */
 #v-oggi{gap:16px}
@@ -1069,7 +1059,7 @@ summary{min-height:44px;box-sizing:border-box;align-content:center}
 @media (min-width:900px){#v-oggi .kGrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"pos pre" "mp pre" "cone today";align-items:start}
   #v-oggi #qPos{grid-area:pos} #v-oggi #qPre{grid-area:pre;align-self:stretch} #v-oggi #qMp{grid-area:mp;align-self:stretch} #v-oggi #qCone{grid-area:cone;align-self:stretch} #v-oggi #todaySec{grid-area:today;align-self:stretch}}
 .kWhen{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:.8125rem;color:var(--label2)}
-.kXs{display:grid;gap:12px}
+.kXs,.kExP,#wkPlan,#ocEpBox{display:grid;gap:var(--s3);min-width:0}
 .kX{display:grid;gap:4px;padding:12px 14px 4px;border-radius:18px;background:var(--card2);border:1px solid var(--line)}
 .kXh{display:flex;justify-content:space-between;align-items:baseline;gap:10px} .kXh b{font:700 .9375rem var(--font)} .kXh span{font:600 .875rem var(--font);color:var(--label2);font-variant-numeric:tabular-nums}
 .kX .k-bar .dot{border-color:var(--card2)}
@@ -1431,7 +1421,7 @@ const AUTH_GATE = true;   // interruttore del gate: false = tool aperto senza ac
       </div>
       <div class="card gxT" id="gxTblCard" style="margin-top:12px">
         <div class="tapHead"><b>Tutti i livelli <small id="gxTblN"></small></b></div>
-        <p class="cnCap" id="gxTblSub" style="margin-top:4px"></p>
+        <p class="cnCap" id="gxTblSub"></p>
         <div class="scroll gxScroll"><div class="gxTbl" id="gxTbl"></div></div>
         <div id="gxZon"></div>
         <div class="gxNotes" id="gxNotes"></div>
@@ -3008,7 +2998,7 @@ function renderScanner() {   // avviata da route() quando scanner.json è arriva
   const ingr = () => RW.filter(r => r.evento === "ingresso").sort((a, b) => (bv(b) === "stesso") - (bv(a) === "stesso") || (a.rk || 999) - (b.rk || 999));
   const usci = () => RW.filter(r => r.evento === "uscita");
   const drawIng = () => { const ing = ingr(), usc = usci();
-    const ch = ing.map(r => kPill(`${e(r.t)} · ${r.lato}${bv(r) === "stesso" ? " ✓" : ""}`, bv(r) === "stesso" ? "tint" : "")).concat(usc.map(r => kPill(`${e(r.t)} · uscita`)));
+    const ch = ing.map(r => { const x = `${e(r.t)} · ${r.lato}${bv(r) === "stesso" ? " ✓" : ""}`; return kSide(r.lato, x) || kPill(x); }).concat(usc.map(r => kPill(`${e(r.t)} · uscita`)));
     $("scIngB").innerHTML = `<p class="k-ans">${ing.length} ingress${ing.length === 1 ? "o" : "i"} · ${usc.length} uscit${usc.length === 1 ? "a" : "e"}</p>` +
       (ch.length ? `<div class="k-pills">${ch.slice(0, 8).join("")}${ch.length > 8 ? kPill(`+${ch.length - 8}`) : ""}</div>` : "") +
       note(`✓ = nel verso di BTC: nello studio hanno fatto meglio · chiusura del ${dIt(dom)}`); };
