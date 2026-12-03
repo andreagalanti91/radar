@@ -940,71 +940,94 @@ a.qP.qOp{color:var(--label);text-decoration:none} .qOp .opCt2{display:none;white
 .anMore{margin:auto 0 -8px;padding-top:6px} .anMore summary{justify-content:flex-end;gap:2px;min-height:40px}
 .anMore p{margin:4px 0 0;font-size:.8125rem;line-height:1.5;color:var(--label2)} .anMore p+p{margin-top:8px}
 .anNote{margin-top:12px}
-/* Scanner (pagina a sé, radar/scanner.py e radar/scommesse.py): top 200 crypto con W3.2, in evidenza, ingressi della settimana,
-   scommesse sulla carta, tabella con stella delle preferite e riga espandibile. Solo informativa. Telefono prima di tutto (360–400 px) */
-#scBody,#trxBody,#scEvid,#scIng,#scBet{display:grid;min-width:0}
-.scTrx{padding:6px 16px} .scTrx>summary{min-height:40px} .scTrx[open]{padding-bottom:16px}
-.scInfo{display:flex;gap:8px;align-items:center;margin:0 2px;padding:10px 14px;border-radius:var(--r-tile);border:1px solid color-mix(in srgb,var(--orange) 45%,transparent);background:color-mix(in srgb,var(--orange) 9%,var(--card));font-size:.86rem;line-height:1.4;color:var(--label)}
-.scInfo svg{flex:0 0 18px;width:18px;height:18px;color:var(--orange)} .scInfo b{color:var(--orange)}
-.scLeg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;margin:0;padding:14px 16px}
-.scLeg div{display:flex;gap:8px;align-items:baseline;font-size:.8rem;line-height:1.4;color:var(--label2);min-width:0}
-.scLeg dt{flex:0 0 auto;margin:0} .scLeg dd{margin:0;min-width:0}
-@media (max-width:640px){.scLeg{grid-template-columns:minmax(0,1fr);padding:12px 14px}}
-.scTag{display:inline-flex;align-items:center;justify-content:center;font:700 .68rem/1 var(--font);letter-spacing:.04em;padding:5px 9px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);white-space:nowrap;text-transform:uppercase}
+/* ---------- SCANNER pulito (03/12/2026, componenti k-): blocchi in vista, dettagli nei popup (#sheet). Telefono prima; bento da 900 px */
+#scSec{gap:16px;grid-template-columns:minmax(0,1fr)}
+.scTop{gap:6px 10px} .scTop .k-pills{align-items:center}
+.scInfo,.pzOnesta{display:flex;gap:8px;align-items:flex-start;margin:0;padding:10px 14px;border-radius:var(--r-tile);border:1px solid color-mix(in srgb,var(--orange) 40%,transparent);background:color-mix(in srgb,var(--orange) 8%,var(--card));font-size:.8125rem;line-height:1.45;color:var(--label2)}
+.scInfo svg,.pzOnesta svg{flex:0 0 17px;width:17px;height:17px;color:var(--orange);margin-top:1px} .scInfo b{color:var(--orange)} .pzOnesta b{color:var(--label)}
+.scLeg{display:grid;gap:8px;margin:0}
+.scLeg div{display:flex;gap:8px;align-items:baseline;font-size:.8125rem;line-height:1.4;color:var(--label2);min-width:0} .scLeg dt{flex:0 0 auto;margin:0} .scLeg dd{margin:0;min-width:0}
+.scTag{display:inline-flex;align-items:center;justify-content:center;font:700 .68rem/1 var(--font);letter-spacing:.04em;padding:5px 9px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);white-space:nowrap;text-transform:uppercase;vertical-align:1px}
 .scTag.long{--c:var(--green)} .scTag.short{--c:var(--red)} .scTag.flat,.scTag.nd{--c:var(--label2)} .scTag.nuovo{--c:var(--tint)} .scTag.uscita{--c:var(--orange)}
 .scTag.carta,.scTag.uso,.scTag.oss,.scTag.pref{text-transform:none;letter-spacing:0;font-weight:600}
 .scTag.carta,.scTag.oss{--c:var(--orange)} .scTag.uso{--c:var(--tint)} .scTag.pref{--c:var(--label2)}
-.scHead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px} .scHead b{font:600 1rem/1.3 var(--font);letter-spacing:-.01em}
-.scH{font:600 .74rem var(--font);letter-spacing:.04em;text-transform:uppercase;color:var(--label3);margin:6px 4px 0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;align-items:baseline}
-.scH small{font:500 .74rem var(--font);text-transform:none;letter-spacing:0;color:var(--label3)}
-/* righe compatte (In evidenza, Ingressi): una card, una riga per moneta */
-.scList{padding:6px 8px;display:grid}
-.scRow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:4px 8px;padding:8px 6px;border-top:1px solid var(--line);min-height:52px}
-.scRow:first-child{border-top:0}
-.scRow .nm{min-width:0;display:grid;gap:2px} .scRow .nm b{font:600 .95rem/1.2 var(--font);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.scRow .nm small,.scRow .rt small{font-size:.74rem;color:var(--label2);line-height:1.3}
-.scRow .rt{display:grid;justify-items:end;gap:3px;text-align:right}
-.scRow.noStar{grid-template-columns:minmax(0,1fr) auto;padding-left:10px}
-.scDet{grid-column:1/-1;margin:2px 0 4px}
-.scDet>summary{min-height:40px}
-.star{width:40px;height:40px;display:inline-grid;place-items:center;border:0;border-radius:999px;background:transparent;color:var(--label3);font-size:1.2rem;line-height:1;cursor:pointer;padding:0}
+.star{flex:none;width:44px;height:44px;display:inline-grid;place-items:center;border:0;border-radius:999px;background:transparent;color:var(--label3);font-size:1.2rem;line-height:1;cursor:pointer;padding:0}
 .star[aria-pressed="true"]{color:#e0a100} .star:hover{background:var(--raise)} .star:focus-visible{outline:2px solid var(--tint);outline-offset:1px}
-.btcY{color:var(--green);font-weight:600} .btcN{color:var(--label2)}
-.scTiles{margin-top:12px;grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}
-@media (max-width:560px){.scTiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.scTiles>div{background:var(--card2);box-shadow:none} .scTiles small{overflow-wrap:anywhere}
-.scCond{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-.scCond span{font-size:.76rem;padding:4px 9px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--label2);white-space:nowrap}
-.scCond span.ok{color:var(--green)} .scCond span.no{color:var(--red)}
-.scTools{display:grid;gap:8px;margin:2px 0 0}
-.scPills{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 2px 4px;margin:0 -2px}
+.btcY{color:var(--green);font-weight:600} .btcN{color:var(--label2)} .pzContro{color:var(--orange);font-weight:600}
+.scStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.scStack{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden}
+.scStack i.l,#scSum i.l{background:var(--green)} .scStack i.s,#scSum i.s{background:var(--red)}
+.scStack i.f,#scSum i.f{background:color-mix(in srgb,var(--label3) 70%,transparent)} .scStack i.n,#scSum i.n{background:var(--raise)}
+.scLine{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:2px;border-top:1px solid var(--line)}
+.scList>.scLine:first-child,.scList>.scRowB:first-child{border-top:0}
+.scRowB{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:56px;padding:8px 2px;border:0;border-top:1px solid var(--line);background:none;color:var(--label);font:inherit;text-align:left;cursor:pointer}
+.scLine>.scRowB{border-top:0;grid-template-columns:minmax(0,1fr) auto}
+.scRowB:hover,.scRegR:hover{background:color-mix(in srgb,var(--label) 3%,transparent)} .scRowB:focus-visible,.scRegR:focus-visible{outline:2px solid var(--tint);outline-offset:-2px;border-radius:12px}
+.scRowB>.scTag{min-width:54px}
+.scRowB .t{display:grid;gap:2px;min-width:0} .scRowB .t b{font:600 .9375rem/1.25 var(--font);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.scRowB .t small{font-size:.8125rem;line-height:1.3;color:var(--label2)} .scRowB .t small .w{color:var(--orange);font-weight:600;white-space:nowrap}
+.scRowB .rv{display:grid;justify-items:end;gap:3px;text-align:right;white-space:nowrap}
+.scRowB .rv b{font:700 1rem var(--font);font-variant-numeric:tabular-nums} .scRowB .rv small{display:flex;align-items:center;gap:6px;font:500 .8125rem var(--font);color:var(--label2);font-variant-numeric:tabular-nums}
+.scDu{display:block;width:36px;height:5px;border-radius:3px;background:var(--raise);overflow:hidden} .scDu i{display:block;height:100%;border-radius:3px;background:var(--label3)}
+.scRowB.lev .scDu i{background:var(--orange)}
+.pzDot{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;font:700 .7rem var(--font);font-style:normal;color:var(--orange);background:color-mix(in srgb,var(--orange) 15%,transparent)}
+.scBar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;min-width:0} .scBar>.scPills{flex:1 1 auto;min-width:0}
+.scOrd{display:flex;align-items:center;gap:8px;font:500 .8125rem var(--font);color:var(--label2)}
+.scOrd select{min-height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--raise);color:var(--label);font:600 .8125rem var(--font)}
+.scPills{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px;margin:0 -2px;max-width:100%}
 .scPills::-webkit-scrollbar{display:none}
-.scPills button{flex:0 0 auto;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--label2);font:600 .8rem var(--font);cursor:pointer;white-space:nowrap}
+.scPills button{flex:0 0 auto;min-height:44px;min-width:44px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--label2);font:600 .8125rem var(--font);cursor:pointer;white-space:nowrap}
 .scPills button[aria-pressed="true"]{background:var(--tint-bg);color:var(--tint);border-color:color-mix(in srgb,var(--tint) 40%,transparent)}
-.scPills button small{font-weight:500;color:var(--label3);margin-left:4px}
-.scTools input{width:100%;min-height:40px;box-sizing:border-box;font:500 .9rem var(--font);color:var(--label);background:var(--raise);border:1px solid var(--line);border-radius:999px;padding:8px 14px}
-/* tabella completa: 5 colonne sul telefono, 7 da 640 px; dettagli tecnici nella riga espandibile */
-table.scT{width:100%;border-collapse:collapse;font-size:.84rem;font-variant-numeric:tabular-nums;table-layout:auto}
-table.scT th{font:500 .72rem var(--font);color:var(--label3);text-align:left;padding:6px 6px;white-space:nowrap}
-table.scT td{padding:6px;border-top:1px solid var(--line);vertical-align:middle;text-align:left}
-table.scT th.r,table.scT td.r{text-align:right}
-table.scT td.st{width:40px;padding:2px 0}
-table.scT tr.main{cursor:pointer} table.scT tr.main:hover td{background:color-mix(in srgb,var(--label) 3%,transparent)}
-table.scT tr.nuovo td{background:var(--tint-bg)}
-table.scT .tk{font-weight:600;display:flex;align-items:center;gap:4px} table.scT .tk::after{content:"›";color:var(--label3);font-weight:400;transition:transform .2s}
-table.scT tr[aria-expanded="true"] .tk::after{transform:rotate(90deg)}
-table.scT td small{display:block;color:var(--label3);font-size:.7rem;margin-top:1px;line-height:1.25}
-table.scT tr.det td{background:var(--card2);border-top:0;padding:10px 12px 14px;white-space:normal}
-table.scT .dl{display:grid;gap:6px;font-size:.8rem;line-height:1.45;color:var(--label2)}
-table.scT .dl b{color:var(--label);font-weight:600}
-table.scT .scWide{display:none} table.scT .scNarrow{display:block}
-@media (min-width:640px){table.scT th.w,table.scT td.w{display:table-cell} table.scT .scWide{display:inline} table.scT .scNarrow{display:none}}
-@media (max-width:639px){table.scT th.w,table.scT td.w{display:none} table.scT{font-size:.8rem} table.scT td,table.scT th{padding:6px 4px}
-  table.scT .scTag.nuovo,table.scT .scTag.uscita{display:none} table.scT td.st{width:36px} table.scT .star{width:36px;height:40px}
-  table.scT .scTag{white-space:normal;text-align:center;line-height:1.15;letter-spacing:.02em}}   /* "dati insufficienti" va a capo: a 360 px la tabella resta nella card */
-#v-scanner .opMore summary{min-height:40px}
-.scMore{color:var(--tint);font:600 .86rem var(--font);background:none;border:0;min-height:40px;cursor:pointer;padding:0 4px;justify-self:start}
-@media (max-width:700px){#scSec>.sh small{display:none}}
+.scPills button small{font-weight:500;color:var(--label3);margin-left:5px}
+.scMore{color:var(--tint);font:600 .875rem var(--font);background:none;border:0;min-height:44px;cursor:pointer;padding:0 4px;justify-self:start}
+#scPosB,#scEvidB,#scIngB,#scSumB,#scRegB{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+#scReg>header{flex-wrap:wrap}
+.scRegR{width:100%;border:0;border-top:1px solid var(--line);background:none;font:inherit;text-align:left;cursor:pointer;grid-template-columns:52px minmax(0,1fr) auto!important}
+#scReg .scRegR>.ic{width:52px;height:52px;background:none} #scReg .ic .k-ring svg{width:100%;height:100%} #scAll svg{width:20px;height:20px;flex:none;color:var(--label2)}
+.scRegR .rv small{display:block}
+.scCoinH{display:flex;align-items:center;gap:8px;margin:-6px 0 -4px -10px} .scCoinH b{display:block;font:650 1.06rem/1.3 var(--font)} .scCoinH small{display:block;font-size:.8125rem;color:var(--label2)}
+.scWarns{display:grid;gap:6px}
+.pzWarn{display:inline-flex;gap:6px;align-items:center;font:600 .8125rem/1.35 var(--font);color:var(--orange)} .pzWarn svg{flex:0 0 15px;width:15px;height:15px}
+.pzLev{display:grid;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px} .pzLev.w{border-color:color-mix(in srgb,var(--orange) 50%,var(--line))}
+.pzLev p{margin:0;font-size:.875rem;line-height:1.4;color:var(--label2)} .pzLev p b{color:var(--label);font-size:1.06rem;font-variant-numeric:tabular-nums}
+.pzLev small{font-size:.8125rem;color:var(--label3);line-height:1.35}
+.pzKv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;margin:0}
+.pzKv div{min-width:0} .pzKv dt{font:500 .8125rem var(--font);color:var(--label2)} .pzKv dd{margin:2px 0 0;font:600 .9375rem/1.3 var(--font);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.pzKv dd small{display:block;font:500 .8125rem/1.3 var(--font);color:var(--label2)}
+.pzWhy{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.pzWhy p{margin:0 0 4px;font-size:.875rem;line-height:1.45;color:var(--label)} .pzWhy .pzStop{margin-top:8px;color:var(--label2);font-size:.8125rem} .pzWhy .pzCap{color:var(--label3);font-size:.8125rem}
+.pzSem{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.pzSem li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:start;font-size:.8125rem;line-height:1.35}
+.pzSem li b{font-weight:600;color:var(--label);display:block} .pzSem li small{color:var(--label2);font-size:.8125rem}
+.dl{display:grid;gap:6px;font-size:.8125rem;line-height:1.45;color:var(--label2)} .dl b{color:var(--label);font-weight:600}
+.scCond{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.scCond span{font-size:.8125rem;padding:4px 9px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--label2)}
+.scCond span.ok{color:var(--green)} .scCond span.no{color:var(--red)}
+.scRules{margin:0;padding-left:20px;display:grid;gap:5px;font-size:.8125rem;line-height:1.45}
+table.grid.scOpT{font-size:.8125rem} table.grid.scOpT td small{display:block;color:var(--label2)}
+dialog#sheet.scFull{width:min(1100px,calc(100% - 24px));height:calc(100dvh - 40px)}
+@media (max-width:700px){dialog#sheet.scFull{width:100%;height:100dvh;max-height:100dvh;border-radius:0}}
+.scTools{display:grid;gap:8px}
+.scTools input{width:100%;min-height:44px;box-sizing:border-box;font:500 .9375rem var(--font);color:var(--label);background:var(--raise);border:1px solid var(--line);border-radius:999px;padding:8px 14px}
+.scT{width:100%;border-collapse:collapse;font-size:.8125rem;font-variant-numeric:tabular-nums}
+.scT th{font:500 .8125rem var(--font);color:var(--label3);text-align:left;padding:6px;white-space:nowrap}
+.scT td{padding:4px 6px;border-top:1px solid var(--line);vertical-align:middle;text-align:left}
+.scT th.r,.scT td.r{text-align:right} .scT td.st{width:44px;padding:0}
+.scT tr.main{cursor:pointer} .scT tr.main:hover td{background:color-mix(in srgb,var(--label) 3%,transparent)} .scT tr.nuovo td{background:var(--tint-bg)}
+.scT .tk{font-weight:600;display:flex;align-items:center;gap:4px} .scT .tk::after{content:"›";color:var(--label3);font-weight:400;transition:transform .2s}
+.scT tr[aria-expanded="true"] .tk::after{transform:rotate(90deg)}
+.scT td small{display:block;color:var(--label3);font-size:.75rem;margin-top:1px;line-height:1.25}
+.scT tr.det td{background:var(--card);border-top:0;padding:10px 12px 14px;white-space:normal}
+.scT .scWide{display:none} .scT .scNarrow{display:block}
+@media (min-width:640px){.scT th.w,.scT td.w{display:table-cell} .scT .scWide{display:inline} .scT .scNarrow{display:none}}
+@media (max-width:639px){.scT th.w,.scT td.w{display:none} .scT td,.scT th{padding:4px 3px}
+  .scT .scTag.nuovo,.scT .scTag.uscita{display:none} .scT .scTag{white-space:normal;text-align:center;line-height:1.15;letter-spacing:.02em}}
+@media (min-width:900px){
+  #scSec{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"top top" "lz lz" "warn warn" "sum evid" "pos ing" "pos reg" "pos .";align-items:start}
+  #scSec>.scTop{grid-area:top} #lzScan{grid-area:lz} #scWarn{grid-area:warn} #scSum{grid-area:sum;align-self:stretch} #scEvid{grid-area:evid;align-self:stretch}
+  #scPos{grid-area:pos} #scIng{grid-area:ing} #scReg{grid-area:reg}
+}
+.pzSem .k-light,.pzKey .k-light{width:20px;height:20px;font-size:.75rem;vertical-align:-5px} .pzKey{line-height:2} .emcV{color:var(--orange);font-weight:600}
 /* ---------- Oggi: resti della variante V2 usati nei popup (short simili, pannello del Mercato power, Contesto senza semafori) */
 .qSim{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;align-items:end;height:118px}
 .qSim div{display:grid;justify-items:center;align-content:end;gap:4px;height:100%;min-width:0}
@@ -1023,98 +1046,11 @@ table.scT .scWide{display:none} table.scT .scNarrow{display:block}
   /* Oggi: bento a due colonne da 900 px, definito nel blocco "SISTEMA DI COMPONENTI k-" (#v-oggi .kGrid) */
   #wkHero{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px}
   #wkHero>:not(.oc),#wkPos>*{grid-column:1/-1}
-  #scSec{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;grid-auto-flow:row dense}
-  #scSec>*{grid-column:1/-1}
-  #scSec>#scEvid,#scSec>#trxBody{grid-column:1}
-  #scSec>#scIng{grid-column:2;grid-row:span 2}
+  /* Scanner: bento da 900 px, nel blocco "SCANNER pulito" */
   .qOp .opCt,.qOp .opSc{display:none} .qOp .opCt2{display:inline}   /* riga Opzioni in colonna stretta: 2 righe invece di 4 */
   .sxGrid{grid-template-columns:repeat(2,minmax(0,1fr))} .sxGrid>.sxC:last-child:nth-child(odd){grid-column:1/-1}   /* Opzioni: scadenze a due a due, l'ultima dispari a tutta larghezza */
   .nwGrid>.nwGrp:last-child:nth-child(odd){grid-column:1/-1}   /* Notizie: ultimo gruppo dispari a tutta larghezza (sotto 1100 px invariato) */
 }
-/* ---- Scanner · monete in posizione (#scPos) ---- */
-#scPos{display:grid;min-width:0}
-.pzCard{padding:14px 14px 12px;display:grid;gap:10px}
-.pzTiles{grid-template-columns:repeat(4,minmax(0,1fr))}
-.pzTiles>div{background:var(--card2);box-shadow:none}
-.pzTiles b .pzPlus{font:500 .74rem var(--font);color:var(--tint)}
-.pzTiles small b{font:600 .78rem var(--font)}
-@media (max-width:560px){.pzTiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.pzOnesta{display:flex;gap:8px;align-items:flex-start;margin:0;padding:9px 12px;border-radius:var(--r-tile);background:color-mix(in srgb,var(--orange) 8%,var(--card));border:1px solid color-mix(in srgb,var(--orange) 35%,transparent);font-size:.8rem;line-height:1.45;color:var(--label2)}
-.pzOnesta svg{flex:0 0 16px;width:16px;height:16px;color:var(--orange);margin-top:1px} .pzOnesta b{color:var(--label)}
-.pzTools{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
-.pzTools .seg button{padding:7px 11px;min-height:36px}
-.pzWarn{display:inline-flex;gap:6px;align-items:center;font:600 .74rem/1.3 var(--font);color:var(--orange)}
-.pzWarn svg{flex:0 0 14px;width:14px;height:14px}
-.pzContro{color:var(--orange);font-weight:600}
-/* semafori */
-.pzSem{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px}
-.pzSem li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:8px;align-items:start;font-size:.82rem;line-height:1.35}
-.pzSem li b{font-weight:600;color:var(--label);display:block} .pzSem li small{color:var(--label2);font-size:.76rem}
-.pzSem i,.pzKey i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c,var(--label3));margin-top:4px;box-shadow:0 0 0 3px color-mix(in srgb,var(--c,var(--label3)) 18%,transparent)}
-.pzSem .ok,.pzKey.ok{--c:var(--green)} .pzSem .wa,.pzKey.wa{--c:var(--orange)} .pzSem .no,.pzKey.no{--c:var(--red)} .pzSem .nd,.pzKey.nd{--c:var(--label3)}
-.pzKey{white-space:nowrap} .pzKey i{margin:0 4px 0 2px;width:8px;height:8px}
-.pzWhy{background:var(--card2);border:1px solid var(--line);border-radius:var(--r-tile);padding:12px 14px}
-.pzWhyH{font:600 .74rem var(--font);letter-spacing:.04em;text-transform:uppercase;color:var(--label3)}
-.pzWhy p{margin:6px 0 0;font-size:.84rem;line-height:1.45;color:var(--label)}
-.pzWhy .pzStop{color:var(--label2);font-size:.8rem} .pzWhy .pzCap{color:var(--label3);font-size:.74rem}
-.pzDet{margin-top:4px} .pzDet .dl{display:grid;gap:6px;font-size:.8rem;line-height:1.45;color:var(--label2)} .pzDet .dl b{color:var(--label);font-weight:600}
-/* dati della posizione */
-.pzKv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin:0}
-.pzKv div{min-width:0} .pzKv dt{font:500 .7rem var(--font);color:var(--label3)} .pzKv dd{margin:2px 0 0;font:600 .86rem/1.3 var(--font);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.pzKv dd small{display:block;font:500 .72rem/1.3 var(--font);color:var(--label2)}
-@media (max-width:560px){.pzKv{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* mini-barra stop → ingresso → oggi (a destra = a favore) */
-.pzBar{position:relative;height:16px;margin:4px 6px 0}
-.pzBar .trk{position:absolute;left:0;right:0;top:6px;height:4px;border-radius:4px;background:var(--fill);border:1px solid var(--line)}
-.pzBar .fill{position:absolute;top:6px;height:6px;border-radius:4px;opacity:.55} .pzBar .fill.pos{background:var(--green)} .pzBar .fill.neg{background:var(--red)}
-.pzBar .mk{position:absolute;top:2px;width:12px;height:12px;margin-left:-6px;border-radius:50%;box-sizing:border-box}
-.pzBar .mk.stop{width:4px;margin-left:-2px;border-radius:2px;top:0;height:16px;background:var(--red)}
-.pzBar .mk.in{background:var(--card);border:2px solid var(--label2)}
-.pzBar .mk.now.pos{background:var(--green)} .pzBar .mk.now.neg{background:var(--red)}
-.pzLeg{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:.72rem;color:var(--label2);font-variant-numeric:tabular-nums}
-.pzLeg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:0}
-.pzLeg i.stop{background:var(--red);border-radius:2px;width:4px} .pzLeg i.in{border:2px solid var(--label2);box-sizing:border-box} .pzLeg i.pos{background:var(--green)} .pzLeg i.neg{background:var(--red)}
-/* righe (accordion) */
-.pzList{display:grid;border-top:1px solid var(--line)}
-.pzHd{display:none}
-.pzRow{border-bottom:1px solid var(--line)}
-.pzRow>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto 14px;gap:8px;align-items:center;min-height:52px;padding:6px 4px}
-.pzRow>summary::-webkit-details-marker{display:none}
-.pzRow>summary:hover{background:color-mix(in srgb,var(--label) 3%,transparent)}
-.pzRow .w{display:none}
-.pzRow .nm{display:flex;gap:10px;align-items:center;min-width:0} .pzRow .nm .scTag{min-width:52px}
-.pzRow .nm>span:last-child{min-width:0;display:grid}
-.pzRow .nm b{font:600 .95rem/1.2 var(--font)}
-.pzRow>summary small{display:block;font-size:.72rem;color:var(--label2);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pzRow .res{text-align:right;display:grid;justify-items:end} .pzRow .res b{font:600 1rem/1.2 var(--font);font-variant-numeric:tabular-nums}
-.pzRow .chev{color:var(--label3);font-size:1.1rem;transition:transform .2s;text-align:center} .pzRow[open] .chev{transform:rotate(90deg)}
-.pzDot{display:inline-grid;place-items:center;width:15px;height:15px;margin-left:5px;border-radius:50%;font:700 .62rem var(--font);font-style:normal;color:var(--orange);background:color-mix(in srgb,var(--orange) 15%,transparent);vertical-align:1px}
-.pzOpen{display:grid;gap:12px;padding:4px 4px 14px}
-@media (min-width:900px){
-  .pzHd,.pzRow>summary{display:grid;grid-template-columns:minmax(150px,1.3fr) 1fr 1fr .8fr .9fr 1fr 14px;gap:10px;align-items:center}
-  .pzHd{font:500 .72rem var(--font);color:var(--label3);padding:8px 4px 6px}
-  .pzHd .r,.pzRow .r{text-align:right;justify-items:end}
-  .pzRow .w{display:block;font-size:.84rem;font-variant-numeric:tabular-nums;min-width:0}
-  .pzRow .nm small .n{display:none}
-  .pzRow .res small{display:none}
-  .pzOpen{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start;padding:6px 8px 16px}
-  .pzOpen>.pzWarn,.pzOpen>.pzBar,.pzOpen>.pzLeg{grid-column:1}
-  .pzOpen>.pzWhy{grid-column:2;grid-row:1/span 5} .pzOpen>.pzDet{grid-column:1/-1}
-  .pzOpen>.pzKv{grid-column:1}
-}
-.pzRow .tkL{display:flex;align-items:center;min-width:0}
-/* Scanner · leva massima compatibile con lo stop (lev_max, d_stop_in di scanner.py) nella riga aperta */
-.pzLev{display:grid;gap:5px;background:var(--card2);border:1px solid var(--line);border-radius:var(--r-tile);padding:10px 12px}
-.pzLev p{margin:0;font-size:.84rem;line-height:1.4;color:var(--label2)} .pzLev p b{color:var(--label);font-variant-numeric:tabular-nums}
-.pzLev small{font-size:.74rem;color:var(--label3);line-height:1.35}
-@media (min-width:900px){.pzOpen>.pzLev{grid-column:1}}
-/* Scanner · "Short emergenti sulla carta" (#scEmc, report.emergenti_carta, radar/emergenti_carta.py): registro V3, solo carta */
-#scEmc{min-width:0}
-.emcSoglie{margin:0;padding-left:20px;display:grid;gap:4px;font-size:.84rem;line-height:1.45}
-.emcL{box-shadow:none;background:var(--card2);margin-top:10px} .emcL .row{padding:8px 12px;min-height:44px} .emcL .row::before{left:12px;right:12px} .emcL .cap2{font:500 .72rem var(--font);color:var(--label3);padding:10px 12px 0}
-.emcL .row .v small{display:block;font:500 .74rem var(--font);color:var(--label2)} .emcL .row .k b{font-weight:600}
-.emcV{color:var(--orange);font-weight:600}
-.pzLeg .pzProt{color:var(--green);font-weight:600}
 /* =====================================================================================================================================
    SISTEMA DI COMPONENTI k- (03/12/2026). Linguaggio visivo ispirato a KokonutUI (card pulite, bordo sottile, raggio ampio, molta aria,
    numeri grandi, pillole, micro-grafici, bento, popup per i dettagli), ricreato in HTML/CSS/SVG puro con i token di :root (chiaro e scuro).
@@ -1570,27 +1506,27 @@ const AUTH_GATE = true;   // interruttore del gate: false = tool aperto senza ac
     </div>
   </div>
 
-<!-- ============ SCANNER (solo informativa): top 200 crypto con W3.2 · in evidenza (BTC, ETH, TRX sulla carta, preferite) · ingressi della settimana · scommesse sulla carta · tabella (report.scanner, report.trx_carta, report.scommesse; radar/scanner.py, radar/scommesse.py) ============ -->
+<!-- ============ SCANNER pulito (03/12/2026, componenti k-; solo informativa): blocchi in vista, dettagli nei popup ============ -->
   <div class="view" id="v-scanner" hidden>
     <div class="section" id="scSec">
-      <div class="sh">Scanner · top 200 crypto <small id="scSub"></small></div>
+      <div class="sh scTop"><span>Scanner · 200 crypto</span><span class="k-pills"><span class="k-pill" id="scSub"></span><span id="scProv"></span>
+        <button type="button" class="k-more" id="scInfoB" aria-haspopup="dialog">Come leggere<svg aria-hidden="true"><use href="#i-chev"/></svg></button></span></div>
       <div class="card lzBox" id="lzScan" role="status" hidden></div>
       <p class="scInfo" id="scWarn"><svg><use href="#i-warn"/></svg><span><b>Solo informativa:</b> mostra dove sarebbe W3.2 su ogni moneta, non è un segnale per mettere capitale.</span></p>
-      <dl class="card scLeg" id="scLeg">
+      <template id="scLeg"><dl class="scLeg">
         <div><dt><span class="scTag long">long</span></dt><dd>W3.2 sarebbe al rialzo: guadagna se il prezzo sale.</dd></div>
         <div><dt><span class="scTag short">short</span></dt><dd>W3.2 sarebbe al ribasso: guadagna se il prezzo scende.</dd></div>
         <div><dt><span class="scTag flat">flat</span></dt><dd>Nessuna posizione: si aspetta.</dd></div>
         <div><dt><span class="btcY">BTC ✓</span></dt><dd>Nel verso di BTC: stessa direzione di W3.2 su BTC. Nello studio solo questi ingressi hanno fatto meglio.</dd></div>
         <div><dt><b>Sett.</b></dt><dd>Settimane in posizione: chiusure della domenica (UTC) dall'ingresso.</dd></div>
         <div><dt><b>Uscita</b></dt><dd>Quanto manca, in %, all'uscita automatica (trailing stop).</dd></div>
-      </dl>
-      <div id="scEvid"></div>
-      <div id="trxBody"></div>
-      <div id="scIng"></div>
-      <div id="scPos"></div>
-      <div id="scEmc"></div>
-      <div id="scBet"></div>
-      <div id="scBody"></div>
+      </dl></template>
+      <section class="k-card" id="scSum" aria-labelledby="scSumH"><header><h2 class="k-h" id="scSumH">Com'è messo il mercato crypto?</h2></header><div id="scSumB"></div></section>
+      <section class="k-card" id="scEvid" aria-labelledby="scEvidH"><header><h2 class="k-h" id="scEvidH">Le monete che segui</h2></header><div id="scEvidB"></div></section>
+      <section class="k-card" id="scIng" aria-labelledby="scIngH"><header><h2 class="k-h" id="scIngH">Cosa è cambiato questa settimana?</h2>
+        <button type="button" class="k-more" id="scIngM" aria-haspopup="dialog">Dettagli<svg aria-hidden="true"><use href="#i-chev"/></svg></button></header><div id="scIngB"></div></section>
+      <section class="k-card" id="scPos" aria-labelledby="scPosH"><header><h2 class="k-h" id="scPosH">Monete in posizione</h2></header><div id="scPosB"></div></section>
+      <section class="k-card" id="scReg" aria-labelledby="scRegH"><header><h2 class="k-h" id="scRegH">Registri sulla carta</h2><span class="k-pill warn">Solo carta · nessun ordine</span></header><div id="scRegB"></div></section>
     </div>
   </div>
 
@@ -2974,11 +2910,8 @@ const OPZIONI_ON = true;
   sec.hidden = false;
 })();
 
-// ---- Scanner (pagina a sé): report.scanner (W3.2 con i parametri di BTC sulle prime 200 crypto, settimanale), report.trx_carta
-// (TRX sulla carta, dal 25/11/2026) e report.scommesse (registro sulla carta dal 29/11/2026); radar/scanner.py, radar/scommesse.py.
-// Solo informativa: nessun ordine, nessun avviso. Ordine: in evidenza (BTC, ETH in uso; TRX in osservazione; preferite con la ★),
-// ingressi della settimana con la spia "nel verso di BTC", scommesse sulla carta, tabella con filtri a pillole e riga espandibile.
-// Nessuna selezione per rendimento passato (lezione 123): la scheda di qualità dello studio è solo nel dettaglio della riga.
+// ---- Scanner (pagina a sé) · SCANNER pulito (03/12/2026, componenti k-): report.scanner, trx_carta, scommesse, emergenti_carta. Solo
+// informativa, nessun ordine. In vista l'essenziale e le avvertenze; il resto nei popup (kSheet). Niente selezione per rendimento passato (lezione 123).
 const SC_PREF_KEY = "radar.scanner.preferite", SC_PREF_DEF = ["SOL", "TAO"];   // preferite di default: SOL e TAO (decisione dell'utente)
 const scPref = (() => {   // localStorage in try/catch: senza storage le stelle funzionano finché la pagina resta aperta
   let s = null; try { const v = localStorage.getItem(SC_PREF_KEY); s = v ? JSON.parse(v) : null; } catch (_) { s = null; }
@@ -2986,17 +2919,20 @@ const scPref = (() => {   // localStorage in try/catch: senza storage le stelle 
   return { has: t => set.has(t), all: () => [...set], toggle(t) { set.has(t) ? set.delete(t) : set.add(t); try { localStorage.setItem(SC_PREF_KEY, JSON.stringify([...set])); } catch (_) {} } };
 })();
 function renderScanner() {   // avviata da route() quando scanner.json è arrivato (lazyView)
-  const e = escS, T = R.trx_carta, S = R.scanner, B = R.scommesse;
+  const e = escS, T = R.trx_carta, S = R.scanner, B = R.scommesse, X = R.emergenti_carta && typeof R.emergenti_carta === "object" ? R.emergenti_carta : {};
   const dIt = d => d ? new Date(String(d).slice(0, 10) + "T00:00:00Z").toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }) : "–";
   const dSh = d => dIt(d).slice(0, 5);
   const p5 = x => x == null ? "–" : nfIT(x, x >= 100 ? 2 : x >= 1 ? 4 : x >= 0.01 ? 5 : 8);
   const u2 = x => x == null ? "–" : (x < 0 ? "−" : x > 0 ? "+" : "") + "$" + nfIT(Math.abs(x), 2);
   const tag = (k, t) => `<span class="scTag ${k}">${e(t || k)}</span>`;
-  const tile = (k, v, s, c) => `<div><span>${k}</span><b class="${c || ""}">${v}</b>${s ? `<small>${s}</small>` : ""}</div>`;
-  const cls = x => x == null ? "" : x >= 0 ? "pos" : "neg";
-  const star = t => `<button type="button" class="star" data-star="${e(t)}" aria-pressed="${scPref.has(t)}" aria-label="${scPref.has(t) ? "Togli" : "Aggiungi"} ${e(t)} dalle preferite" title="Preferita">${scPref.has(t) ? "★" : "☆"}</button>`;
+  const tile = kStat, tiles = x => `<div class="k-stats scK">${x}</div>`;
+  const cls = x => x == null ? "" : x >= 0 ? "pos" : "neg", cz = x => x ? cls(x) : "";
+  const note = (x, c) => `<p class="k-note${c ? " " + c : ""}">${x}</p>`;
+  const det = (s, x) => `<details class="k-det"><summary>${s}</summary><div class="k-detB">${x}</div></details>`;
+  const rules = a => `<ol class="scRules">${(a || []).map(r => `<li>${e(r)}</li>`).join("")}</ol>`;
+  const late = D => D && D.ritardo ? kPill(e(D.nota || "dati non aggiornati"), "neg") : "";
+  const star = t => { const on = scPref.has(t); return `<button type="button" class="star" data-star="${e(t)}" aria-pressed="${on}" aria-label="${on ? "Togli" : "Aggiungi"} ${e(t)} ${on ? "dalle" : "alle"} preferite" title="Preferita">${on ? "★" : "☆"}</button>`; };
   const RW = (S && S.righe) || [], byT = Object.fromEntries(RW.map(r => [r.t, r]));
-  const btcTxt = r => r.btc === "stesso" ? `<span class="btcY">BTC ✓</span>` : r.btc === "opposto" ? `<span class="btcN">contro BTC</span>` : r.btc === "BTC flat" ? `<span class="btcN">BTC flat</span>` : `<span class="btcN">–</span>`;
   const statoTag = r => r.lato == null ? tag("nd", "dati insufficienti") : tag(r.lato, r.lato) + (r.evento === "ingresso" ? " " + tag("nuovo", "nuovo") : r.evento === "uscita" ? " " + tag("uscita", "uscita") : "");
   const daQuando = r => r.lato == null ? "" : r.evento === "ingresso" ? `ingresso lun. ${dSh(r.sig ? new Date(Date.parse(r.sig + "T00:00:00Z") + 864e5).toISOString() : null)}` :
     r.evento === "uscita" ? `uscita${r.motivo ? " · " + e(r.motivo) : ""}` : r.ing ? `dal ${dSh(r.ing)} · ${nfIT(r.sett, 0)} sett.` : "";
@@ -3019,280 +2955,274 @@ function renderScanner() {   // avviata da route() quando scanner.json è arriva
     `<div><b>${e(r.n || r.t)}</b> · ${r.lato === "flat" ? "nessuna posizione" : `${e(r.lato)} dal ${dIt(r.ing || r.sig)}${r.px_in ? ` a ${p5(r.px_in)}` : ""}`} · ultimo ${p5(r.ult)}` +
     (r.trail ? ` · trailing ${p5(r.trail)}` : "") + (r.mv != null ? ` · <span class="${cls(r.mv)}">${pct(r.mv, 1)}</span> dall'ingresso` : "") + `</div>` + condChips(r.cond)) +
     scheda(r) + `<div>Operabile: ${oper(r)} · dati ${r.fo === "okx" ? `OKX (candele, volumi taker, funding${r.fq ? ` dal ${dIt(r.fq)}: prima le uscite per distribuzione non sono valutabili` : ""})` : r.lato == null ? "–" : "Binance (archivio pubblico)"}${r.rk ? ` · #${r.rk} per capitalizzazione` : ""}.</div></div>`;
+  const dom = S && S.settimana, oggi = new Date();
+  const P = RW.filter(r => r.lato === "long" || r.lato === "short");
+  const sgn = r => r.lato === "long" ? 1 : -1;
+  const giorni = d => d ? Math.max(0, Math.round((oggi - Date.parse(String(d).slice(0, 10) + "T00:00:00Z")) / 864e5)) : null;
+  const lun = r => r.sig ? new Date(Date.parse(r.sig + "T00:00:00Z") + 864e5).toISOString().slice(0, 10) : null;
+  const aperta = r => r.evento !== "ingresso" && r.px_in != null;
+  const avg = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
+  const usd$ = x => x == null ? "–" : p5(x) + " $";
+  const storia = r => r.cl === "valutabile" ? "" : r.cl === "breve" ? "segnale non verificato: storia insufficiente" :
+    r.cl === "solo prezzo" ? "segnale non verificato: niente storia del flusso perp nello studio" : "segnale non verificato: moneta senza scheda dello studio";
+  const emLong = r => r.lato === "long" && r.top100 === false;   // long fuori dalla top 100 (moneta emergente)
+  const EML = "Long su moneta emergente: nello studio i long hanno vinto il 29% (lezione 131)";
+  const W = x => `<span class="pzWarn"><svg aria-hidden="true"><use href="#i-warn"/></svg>${x}</span>`;
+  const warn = r => (storia(r) ? W(storia(r)) : "") + (emLong(r) ? W(EML) : "");
+  const levLow = r => r.lev_max != null && r.lev_max < 2;
+  // lev_max: oltre questa leva la liquidazione arriva prima dello stop
+  const leva = r => { if (r.lev_max == null) return "";
+    const x = `${nfIT(r.lev_max, 1)}x`, d = r.d_stop_in == null ? "" : ` (stop a ${nfIT(r.d_stop_in, r.d_stop_in < 10 ? 1 : 0)}% dall'ingresso)`;
+    return `<div class="pzLev${levLow(r) ? " w" : ""}"><p>Leva massima compatibile con lo stop: <b>${x}</b>${d}</p>` + (levLow(r) ? W("a 2x la liquidazione arriva prima dello stop") : "") +
+      `<small>${r.lev_max < 5 ? "5x non compatibile · " : ""}studio research/emergenti: a 5x il budget si azzera</small></div>`; };
+  const bS = r => r.btc_sig === "stesso" || r.btc_sig === "opposto", bv = r => bS(r) ? r.btc_sig : r.btc;   // verso di BTC alla data del segnale; ripiego: oggi
+  const btcV = r => bv(r) === "stesso" ? `<span class="btcY">con BTC ✓</span>` : bv(r) === "opposto" ? `<span class="pzContro">contro BTC</span>` : r.t === "BTC" ? `<span class="btcN">riferimento</span>` : `<span class="btcN">–</span>`;
+  const il = r => r.lato === "long" ? "il long" : "lo short", del_ = r => r.lato === "long" ? "del long" : "dello short";
+  const dStop = r => r.du == null ? "–" : (r.lato === "long" ? "−" : "+") + nfIT(r.du, 1) + "%";
+  // semafori: ok sostiene, wa non sostiene ma non fa uscire, no uscita, nd dato assente
+  const semafori = r => { const c = r.cond || {}, s = sgn(r), L = r.lato === "long", out = [];
+    out.push({ c: c.px_sma * s > 0 ? "ok" : "wa", t: `Prezzo ${c.px_sma > 0 ? "sopra" : "sotto"} la media di 40 settimane${c.dsma == null ? "" : ` (${pct(c.dsma, 1)})`}${!L && c.sma_dn ? ", e la media scende" : ""}`,
+      s: c.px_sma * s > 0 ? `va nel verso ${del_(r)}` : `non sostiene più ${il(r)}: non si aprirebbe oggi` });
+    out.push({ c: c.ema21 * s > 0 ? "ok" : "no", t: `Chiusura ${c.ema21 > 0 ? "sopra" : "sotto"} la media veloce (EMA 21 settimane)`, s: c.ema21 * s > 0 ? `${il(r)} resta aperto` : "domenica si esce" });
+    out.push(c.flow == null ? { c: "nd", t: "Flusso dei perpetual non disponibile", s: "" } :
+      { c: c.flow * s > 0 ? "ok" : "wa", t: `Sui perpetual prevale chi ${c.flow > 0 ? "compra" : "vende"} (${nfIT(c.flow, 2)}σ)`, s: c.flow * s > 0 ? "conferma" : "non conferma; da solo non fa uscire" });
+    if (c.fund7 == null) out.push({ c: "nd", t: "Funding non presente nei dati dello scanner", s: "controllo della distribuzione non mostrato" });
+    else { const dist = c.dist ? !!c.dist[r.lato] : (L ? c.fund7 > 0.0009 && c.flow < 0 : c.fund7 < -0.0003 && c.flow > 0);
+      out.push({ c: dist ? "no" : "ok", t: `Funding medio 7 giorni ${nfIT(c.fund7 * 100, 3)}% al giorno`, s: dist ? "distribuzione: domenica si esce" : "nessuna distribuzione" }); }
+    out.push({ c: c.regime === r.lato ? "ok" : c.regime === "neutro" ? "wa" : "no", t: c.regime === "neutro" ? "Regime neutro" : `Regime ${c.regime}`,
+      s: c.regime === r.lato ? (L ? "media lunga sotto il prezzo ed EMA 20 in salita" : "media lunga in calo ed EMA 20 in discesa") : "non si aprirebbero posizioni nuove; questa resta fino all'uscita" });
+    return out; };
+  const frase = r => { const c = r.cond || {}, s = sgn(r), L = r.lato === "long";
+    const a = [`il prezzo è ${c.px_sma > 0 ? "sopra" : "sotto"} la media lunga`, `la chiusura è ${c.ema21 > 0 ? "sopra" : "sotto"} la media veloce`];
+    const f = c.flow == null ? "" : c.flow * s > 0 ? ` e sui perpetual prevale chi ${c.flow > 0 ? "compra" : "vende"}` : `; sui perpetual oggi prevale chi ${c.flow > 0 ? "compra" : "vende"}, ma da solo non basta per uscire`;
+    return r.evento === "ingresso" ? `Domenica ${dSh(r.sig)} si sono allineate le condizioni d'ingresso: ${a.join(", ")}${f}.` :
+      `${L ? "Long" : "Short"} dal ${dSh(r.ing)}: ${a.join(", ")}${f}.`; };
+  const LK = { ok: ["fav", "+"], wa: ["neu", "="], no: ["con", "−"], nd: ["neu", "·"] }, lt = c => `<span class="k-light ${LK[c][0]}" aria-hidden="true">${LK[c][1]}</span>`;
+  const SEMK = `<p class="k-note pzKey">Semafori: ${lt("ok")} sostiene la posizione · ${lt("wa")} non la sostiene, ma non basta per uscire · ${lt("no")} porta all'uscita · ${lt("nd")} dato assente.</p>`;
+  const perche = r => `<div class="pzWhy"><p>${frase(r)}</p><ul class="pzSem">` +
+    semafori(r).map(x => `<li class="${x.c}">${lt(x.c)}<span><b>${x.t}</b>${x.s ? `<small>${x.s}</small>` : ""}</span></li>`).join("") + `</ul>` +
+    (r.trail ? `<p class="pzStop">Uscita automatica se il prezzo ${r.lato === "long" ? "scende" : "sale"} a <b>${usd$(r.trail)}</b> (stop mobile: si sposta solo a favore)${r.du == null ? "" : `, ${dStop(r)} dalla chiusura del ${dSh(dom)}`}.</p>` : "") +
+    `<p class="pzCap">Condizioni alla chiusura del ${dIt(dom)}, non quelle del giorno d'ingresso.</p></div>` + SEMK;
+  const barra = r => { if (!aperta(r) || !r.trail) return "";
+    const v = [r.trail, r.px_in, r.ult], lo = Math.min(...v), hi = Math.max(...v), m = (hi - lo) * .06 || 1;
+    return kBar({ lo: lo - m, hi: hi + m, dot: r.ult, cls: "two", label: `Stop ${usd$(r.trail)}, ingresso ${usd$(r.px_in)}, chiusura ${usd$(r.ult)}`,
+      bands: [{ a: r.px_in, b: r.ult, cls: r.mv >= 0 ? "pos" : "neg" }], ticks: [{ v: r.trail, cls: "neg" }, { v: r.px_in }],
+      labels: [{ v: r.trail, html: `stop <b>${p5(r.trail)}</b>`, pos: "up" }, { v: r.px_in, html: `<b>${p5(r.px_in)}</b><small>ingresso</small>` }] }) +
+      `<div class="k-legend"><span>${dSh(dom)}: <b>${p5(r.ult)}</b></span>${(r.lato === "long" ? r.trail > r.px_in : r.trail < r.px_in) ? `<span class="pos">stop oltre l'ingresso: guadagno protetto</span>` : ""}</div>`; };
+  const kv = r => { const g = giorni(aperta(r) ? r.ing : lun(r));
+    return `<dl class="pzKv">` +
+      `<div><dt>Apertura</dt><dd>${aperta(r) ? `${dIt(r.ing)}<small>${usd$(r.px_in)} · ${g == null ? "–" : nfIT(g, 0) + " giorni"} · ${nfIT(r.sett, 0)} chiusure settimanali</small>` : `lun. ${dIt(lun(r))}<small>prezzo nel prossimo aggiornamento · appena aperta</small>`}</dd></div>` +
+      `<div><dt>Chiusura ${dSh(dom)}</dt><dd>${usd$(r.ult)}<small>${aperta(r) ? `<span class="${cls(r.mv)}">${pct(r.mv, 1)}</span> dall'ingresso` : "ultimo prezzo"}</small></dd></div>` +
+      `<div><dt>Stop mobile</dt><dd>${r.trail ? usd$(r.trail) : "–"}<small>${r.du == null ? "da fissare all'ingresso" : `${dStop(r)} dal prezzo`}</small></dd></div>` +
+      `<div><dt>Rispetto a BTC</dt><dd>${btcV(r)}<small>${bv(r) === "stesso" || bv(r) === "opposto" ? (bS(r) ? "alla data del segnale" : "oggi") : ""}</small></dd></div></dl>`; };
 
-  // ---- In evidenza: BTC ed ETH (in uso), TRX (osservazione sulla carta), preferite
-  const EV = $("scEvid");
-  const evRow = (r, badge, extra) => `<div class="scRow">${star(r.t)}<div class="nm"><b>${e(r.t)} ${badge}</b><small>${daQuando(r) || (r.lato == null ? e(r.nd || "") : "")}</small></div>` +
-    `<div class="rt">${statoTag(r)}<small>${r.lato == null ? "" : r.lato === "flat" ? "nessuna posizione" : `${r.t === "BTC" ? "riferimento" : btcTxt(r)} · uscita ${uscita(r)}`}</small></div>${extra || ""}</div>`;
-  const drawEv = () => {
-  let ev = "";
-  ["BTC", "ETH"].forEach(t => { if (byT[t]) ev += evRow(byT[t], tag("uso", "in uso, con capitale")); });
-  const trxRow = (() => { const st = T && T.stato; if (!st && !byT.TRX) return "";
-    const pe = st && st.pending, lato = st ? (pe && pe.tipo === "enter" ? pe.verso : st.lato) : null;
-    const txt = !st ? "registro non disponibile" : pe && pe.tipo === "enter" ? `segnale ${e(pe.verso)} del ${dSh(pe.segnale)}: ingresso lunedì` :
-      st.lato !== "flat" ? `dal ${dSh(st.ingresso)} a ${p5(st.prezzo_in)}` : `in attesa · ${e(st.perche || "")}`;
-    return `<div class="scRow">${star("TRX")}<div class="nm"><b>TRX ${tag("oss", "osservazione sulla carta")}</b><small>${txt}</small></div>` +
-      `<div class="rt">${tag(lato || "flat", lato || "flat")}<small>${T ? `capitale ${usd(T.capitale_ora)}` : ""}</small></div>` +
-      `</div>`; })();
-  ev += trxRow;
-  const prefs = scPref.all().filter(t => !["BTC", "ETH", "TRX"].includes(t) && byT[t]).sort((a, b) => (byT[a].rk || 999) - (byT[b].rk || 999));
-  prefs.forEach(t => ev += evRow(byT[t], tag("pref", "preferita")));
-  EV.innerHTML = `<div class="scH">In evidenza<small>★ = preferita, salvata in questo browser</small></div><div class="card scList">${ev ||
-    `<p class="opNote">Dati dello scanner non disponibili.</p>`}${!prefs.length ? `<p class="opNote" style="margin:6px 6px 4px">Nessuna preferita: tocca ☆ su una riga della tabella per tenerla qui.</p>` : ""}</div>`;
-  };
-  drawEv();
+  // ---- Monete in posizione: riga compatta; popup con la leva in testa
+  const coin = t => { const r = byT[t]; if (!r) return;
+    const inP = r.lato === "long" || r.lato === "short";
+    kSheet(inP ? `${t} · ${r.lato}` : t, `<div class="kSheet scCoin" data-t="${e(t)}"><div class="scCoinH">${star(t)}<span><b>${e(r.n || t)}</b><small>${r.rk ? `#${r.rk} per capitalizzazione · ` : ""}operabile: ${oper(r)}</small></span></div>` +
+      (inP ? (warn(r) ? `<div class="scWarns">${warn(r)}</div>` : "") + leva(r) + kSec("Dove è", `<div class="kCh">${barra(r)}${kv(r)}</div>`) +
+        kSec(`Perché è ${r.lato}`, perche(r)) + det("Dati tecnici", dettaglio(r)) : `<div class="kCh">${dettaglio(r)}</div>`) + `</div>`); };
+  const flag = r => [storia(r) ? "non verificato" : "", emLong(r) ? "long emergente (29%)" : "", levLow(r) ? `leva max ${nfIT(r.lev_max, 1)}x` : ""].filter(Boolean);
+  const duBar = r => r.du == null ? "" : `<span class="scDu" aria-hidden="true"><i style="width:${Math.max(4, Math.min(100, r.du)).toFixed(0)}%"></i></span>`;
+  const posRow = r => { const f = flag(r), nv = r.cl !== "valutabile" || emLong(r);
+    return `<button type="button" class="scRowB${levLow(r) ? " lev" : ""}" data-t="${e(r.t)}" aria-haspopup="dialog">${tag(r.lato, r.lato)}` +
+      `<span class="t"><b>${e(r.t)}${nv ? `<i class="pzDot" aria-hidden="true">!</i>` : ""}</b>` +
+      `<small>${f.length ? f.map(x => `<span class="w">${x}</span>`).join(" · ") : aperta(r) ? `dal ${dSh(r.ing)}${bv(r) === "opposto" ? " · contro BTC" : bv(r) === "stesso" ? " · con BTC" : ""}` : `apre lun. ${dSh(lun(r))}`}</small></span>` +
+      `<span class="rv"><b class="${cls(r.mv)}">${aperta(r) ? pct(r.mv, 1) : "nuovo"}</b><small>${r.du == null ? "" : duBar(r) + "stop " + dStop(r)}</small></span></button>`; };
+  const PS = { o: "ris", f: "tutte", all: false };
+  const FP = [["tutte", "Tutte"], ["long", "Long"], ["short", "Short"], ["nuovi", "Nuovi"], ["btc", "Con BTC"], ["pref", "★"]];
+  const passP = (r, f) => f === "tutte" || (f === "nuovi" ? !aperta(r) : f === "btc" ? bv(r) === "stesso" : f === "pref" ? scPref.has(r.t) : r.lato === f);
+  const ORD = { ris: (a, b) => (b.mv ?? -1e9) - (a.mv ?? -1e9), data: (a, b) => (b.ing || lun(b) || "").localeCompare(a.ing || lun(a) || ""), cap: (a, b) => (a.rk || 999) - (b.rk || 999) };
+  const drawPos = () => { const PO = $("scPosB"); if (!S || !RW.length) return;
+    const rs = P.filter(r => passP(r, PS.f)).sort((a, b) => ORD[PS.o](a, b) || (a.rk || 999) - (b.rk || 999)), vis = PS.all ? rs : rs.slice(0, 15);
+    PO.innerHTML = `<p class="pzOnesta"><svg aria-hidden="true"><use href="#i-warn"/></svg><span>Stato di W3.2, <b>non un segnale provato sulle altcoin</b>. Risultato: solo il movimento del prezzo.</span></p>` +
+      `<div class="scBar"><div class="scPills" id="pzF" role="group" aria-label="Filtra">${FP.map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${PS.f === k}"${k === "pref" ? ' aria-label="Preferite"' : ""}>${l}<small>${P.filter(r => passP(r, k)).length}</small></button>`).join("")}</div>` +
+      `<label class="scOrd">Ordina<select id="pzO">${[["ris", "Risultato"], ["data", "Più recenti"], ["cap", "Più grandi"]].map(([k, l]) => `<option value="${k}"${PS.o === k ? " selected" : ""}>${l}</option>`).join("")}</select></label></div>` +
+      `<div class="k-list scList">${vis.map(posRow).join("") || note("Nessuna moneta con questo filtro.")}</div>` +
+      (vis.length < rs.length ? `<button type="button" class="scMore" id="pzAll">Mostra tutte (${rs.length})</button>` : "") +
+      `<button type="button" class="wkMore" id="scAll" aria-haspopup="dialog"><span>Cerca fra tutte le monete<small>${nfIT(S.n || RW.length, 0)} della top 200 · filtri e ricerca</small></span><svg aria-hidden="true"><use href="#i-chev"/></svg></button>`;
+    PO.querySelector("#pzF").onclick = ev => { const b = ev.target.closest("button"); if (b) { PS.f = b.dataset.v; PS.all = false; drawPos(); } };
+    PO.querySelector("#pzO").onchange = ev => { PS.o = ev.target.value; drawPos(); };
+    const all = PO.querySelector("#pzAll"); if (all) all.onclick = () => { PS.all = true; drawPos(); };
+    PO.querySelector("#scAll").onclick = openAll; };
 
-  // ---- dettaglio TRX sulla carta (blocco esistente), chiuso sotto "In evidenza"
-  const TB = $("trxBody");
-  if (TB && (T || byT.TRX)) {
-    let h = "";
-    if (!T || !T.stato) h = `<p class="opNote">Registro di TRX non disponibile in questo aggiornamento${T && T.dati && T.dati.nota ? ": " + e(T.dati.nota) : "."}</p>`;
-    else {
-      const st = T.stato, OP = T.operazioni || [], F = T.rif || {}, V = T.valutazioni || [];
-      h = `<p class="opNote" style="margin-top:4px">${tag("carta", T.nota)} W3.2 su TRX entra solo se W3.2 su BTC è nello stesso verso (cancello). ${st.lato === "flat" && st.perche ? e(st.perche.charAt(0).toUpperCase() + st.perche.slice(1)) + "." : ""}</p>` +
-        `<div class="tiles scTiles" style="--n:4">` + tile("TRX", p5(st.prezzo), `chiusura del ${dIt(st.data)}`) + tile("Cancello · W3.2 su BTC", e(st.btc), `domenica ${dIt(st.domenica)}`) +
+  // ---- riepilogo
+  const drawSum = () => { const C = S.conteggi || {}, n = S.n || RW.length, L = P.filter(r => r.lato === "long"), Sh = P.filter(r => r.lato === "short");
+    const nu = x => x.filter(r => !aperta(r)).length, md = x => { const m = avg(x.filter(aperta).map(r => r.mv)); return `media <b class="${cls(m)}">${pct(m, 1)}</b>${nu(x) ? ` · +${nu(x)} nuov${nu(x) > 1 ? "i" : "o"}` : ""}`; };
+    const nf = C.flat ?? RW.filter(r => r.lato === "flat").length, nd = C.nd || 0, nB = P.filter(r => bv(r) === "stesso").length, nV = P.filter(r => r.cl !== "valutabile").length;
+    const seg = (v, c) => v ? `<i class="${c}" style="flex:${v}"></i>` : "";
+    $("scSumB").innerHTML = `<div class="scStats">${kStat("Long", nfIT(L.length, 0), md(L))}${kStat("Short", nfIT(Sh.length, 0), md(Sh))}${kStat("Flat", nfIT(nf, 0), "nessuna posizione")}</div>` +
+      `<div class="scStack" role="img" aria-label="Su ${n} monete: ${L.length} long, ${Sh.length} short, ${nf} flat, ${nd} con dati insufficienti">${seg(L.length, "l")}${seg(Sh.length, "s")}${seg(nf, "f")}${seg(nd, "n")}</div>` +
+      `<div class="k-legend"><span><i class="l"></i>long</span><span><i class="s"></i>short</span><span><i class="f"></i>flat</span>${nd ? `<span><i class="n"></i>${nd} con dati insufficienti</span>` : ""}<span>su ${n} monete</span></div>` +
+      `<div class="k-pills">${kPill(`Con BTC <b>${nB}/${P.length}</b>`, "tint")}${kPill(`Non verificati <b>${nV}</b>`, "warn")}</div>`; };
+
+  // ---- Le monete che segui
+  const rowB = (r, badge, sub, rv, reg) => `<div class="scLine">${star(r.t)}<button type="button" class="scRowB" ${reg ? `data-reg="${reg}"` : `data-t="${e(r.t)}"`} aria-haspopup="dialog">` +
+    `<span class="t"><b>${e(r.t)} ${badge}</b><small>${sub}</small></span><span class="rv">${rv}</span></button></div>`;
+  const evRv = r => r.lato === "long" || r.lato === "short" ? `<b class="${cls(r.mv)}">${aperta(r) ? pct(r.mv, 1) : "nuovo"}</b><small>${r.lato}</small>` :
+    `<b>${r.lato == null ? "–" : "flat"}</b><small>${r.lato == null ? "dati insufficienti" : "nessuna posizione"}</small>`;
+  const drawEv = () => { const EV = $("scEvidB"); let h = "";
+    ["BTC", "ETH"].forEach(t => { if (byT[t]) h += rowB(byT[t], tag("uso", "in uso, con capitale"), daQuando(byT[t]), evRv(byT[t])); });
+    const st = T && T.stato;
+    if (st || byT.TRX) { const pe = st && st.pending, lato = st ? (pe && pe.tipo === "enter" ? pe.verso : st.lato) : null;
+      const txt = !st ? "registro non disponibile" : pe && pe.tipo === "enter" ? `segnale ${e(pe.verso)} del ${dSh(pe.segnale)}: ingresso lunedì` : st.lato !== "flat" ? `dal ${dSh(st.ingresso)} a ${p5(st.prezzo_in)}` : `in attesa · ${e(st.perche || "")}`;
+      h += rowB({ t: "TRX" }, tag("oss", "osservazione sulla carta"), txt, `<b>${e(lato || "flat")}</b><small>${T ? `capitale ${usd(T.capitale_ora)}` : ""}</small>`, "trx"); }
+    const prefs = scPref.all().filter(t => !["BTC", "ETH", "TRX"].includes(t) && byT[t]).sort((a, b) => (byT[a].rk || 999) - (byT[b].rk || 999));
+    prefs.forEach(t => h += rowB(byT[t], tag("pref", "preferita"), daQuando(byT[t]) || e(byT[t].nd || ""), evRv(byT[t])));
+    EV.innerHTML = `<div class="k-list scList">${h || note("Dati dello scanner non disponibili.")}</div>` + (!prefs.length ? note("Nessuna preferita: tocca ☆ su una moneta per tenerla qui.") : ""); };
+
+  // ---- Cosa è cambiato questa settimana
+  const ingr = () => RW.filter(r => r.evento === "ingresso").sort((a, b) => (b.btc === "stesso") - (a.btc === "stesso") || (a.rk || 999) - (b.rk || 999));
+  const usci = () => RW.filter(r => r.evento === "uscita");
+  const drawIng = () => { const ing = ingr(), usc = usci();
+    const ch = ing.map(r => kPill(`${e(r.t)} · ${r.lato}${r.btc === "stesso" ? " ✓" : ""}`, r.btc === "stesso" ? "tint" : "")).concat(usc.map(r => kPill(`${e(r.t)} · uscita`)));
+    $("scIngB").innerHTML = `<p class="k-ans">${ing.length} ingress${ing.length === 1 ? "o" : "i"} · ${usc.length} uscit${usc.length === 1 ? "a" : "e"}</p>` +
+      (ch.length ? `<div class="k-pills">${ch.slice(0, 8).join("")}${ch.length > 8 ? kPill(`+${ch.length - 8}`) : ""}</div>` : "") +
+      note(`✓ = nel verso di BTC: nello studio hanno fatto meglio · chiusura del ${dIt(dom)}`); };
+  const openIng = () => { const ing = ingr(), usc = usci();
+    kSheet("Ingressi della settimana", `<div class="kSheet scPop">` + kSec(`Ingressi · chiusura del ${dIt(dom)}`, `<div class="k-list scList">` + (ing.length ? ing.map(r =>
+      rowB(r, statoTag(r), `${e(r.n || "")} · ${p5(r.ult)} $ · ingresso lunedì all'apertura`, `${r.btc === "stesso" ? `<b class="btcY">BTC ✓ sì</b>` : `<b class="btcN">BTC ✗ no</b>`}<small>${oper(r)}</small>`)).join("")
+      : note("Nessun ingresso nuovo questa settimana.")) + `</div>`) +
+      note("Nello studio solo gli ingressi nel verso di BTC hanno fatto meglio: finale mediano 12.386 $ contro 10.381 $ su 10.000, DD mediano −39% contro −56%.") +
+      (usc.length ? kSec("Uscite della settimana", note(usc.map(r => `<b>${e(r.t)}</b>${r.motivo ? ` (${e(r.motivo)})` : ""}`).join(", ") + ".")) : "") + `</div>`); };
+
+  // ---- Registri sulla carta (anello n/soglia; contenuto nel popup)
+  const ring = (n, m, what) => kRing(Math.min(100, n / m * 100), `${n}/${m}`, `${n} ${what} chiuse su ${m}${n < m ? ": non basta per giudicare" : ""}`);
+  const regRow = (k, rg, t, s, rv) => `<button type="button" class="k-row scRegR" data-reg="${k}" aria-haspopup="dialog"><span class="ic">${rg}</span><div><b>${t}</b><small>${s}</small></div><div class="rv">${rv}</div></button>`;
+  const emc = () => { const ini = X.inizio || "2026-11-30", AP = X.posizioni || [], CH = X.chiuse || [], SG = X.soglie || {};
+    const nCh = X.n_chiuse ?? CH.length, prima = Date.now() < Date.parse(ini + "T00:00:00Z");
+    return { ini, bud: X.budget || 10000, AP, CH, SG, LS: X.lista || {}, nCh, minCh: SG.min_chiuse || 20, riv: X.stato === "rivalutare",
+      vuoto: !Object.keys(X).length || (!AP.length && !CH.length && !nCh && (prima || !X.settimana)) }; };   // vuoto = registro non ancora partito
+  const drawReg = () => { let h = "";
+    if (T) { const st = T.stato || {}, ch = T.chiuse || 0;
+      h += regRow("trx", ring(ch, 3, "operazioni"), "TRX · cancello di BTC", `${e(st.lato || "–")}${ch < 3 ? " · non basta per giudicare" : ""}`,
+        `<b>${usd(T.capitale_ora)}</b><small class="${cz(T.risultato_usd)}">${u2(T.risultato_usd)}</small>`); }
+    if (B) { const F = B.filtro || {}, m = B.min_chiuse || 20;
+      h += regRow("bet", ring(F.chiuse || 0, m, "scommesse"), "Scommesse · 100 $", F.n ? `${nfIT(F.aperte, 0)} apert${F.aperte === 1 ? "a" : "e"}${(F.chiuse || 0) < m ? " · non basta per giudicare" : ""}` : "registro vuoto",
+        `<b class="${cz(F.risultato_usd)}">${u2(F.risultato_usd)}</b><small class="${cz(F.risultato_pct)}">${F.risultato_pct == null ? "" : pct(F.risultato_pct, 1)}</small>`); }
+    const M = emc();
+    h += regRow("emc", ring(M.nCh, M.minCh, "operazioni"), "Short emergenti · 101–200", M.vuoto ? `parte domenica ${dSh(M.ini)}` : `${nfIT(M.AP.length, 0)}/5 aperte${M.riv ? " · da rivalutare" : M.nCh < M.minCh ? " · non basta per giudicare" : ""}`,
+      `<b>${usd(X.valore == null ? M.bud : X.valore)}</b><small class="${cz(X.valore == null ? null : X.valore - M.bud)}">${X.valore == null ? "budget" : pct((X.valore / M.bud - 1) * 100, 1)}</small>`);
+    const lt = [T && T.dati, B && B.dati, X.dati].map(late).join("");
+    $("scRegB").innerHTML = `<div class="k-list">${h}</div>` + (lt ? `<div class="k-pills">${lt}</div>` : ""); };
+  const trxHtml = () => { if (!T || !T.stato) return note(`Registro di TRX non disponibile in questo aggiornamento${T && T.dati && T.dati.nota ? ": " + e(T.dati.nota) : "."}`);
+    const st = T.stato, OP = T.operazioni || [], F = T.rif || {}, V = T.valutazioni || [];
+    return note(`${tag("carta", T.nota)} W3.2 su TRX entra solo se W3.2 su BTC è nello stesso verso (cancello). ${st.lato === "flat" && st.perche ? e(st.perche.charAt(0).toUpperCase() + st.perche.slice(1)) + "." : ""}`) +
+      tiles(tile("TRX", p5(st.prezzo), `chiusura del ${dIt(st.data)}`) + tile("Cancello · W3.2 su BTC", e(st.btc), `domenica ${dIt(st.domenica)}`) +
         tile("Capitale sulla carta", usd(T.capitale_ora), `da ${usd(T.capitale)} il ${dIt(T.inizio)} · ${u2(T.risultato_usd)}`, cls(T.risultato_usd)) +
-        tile("Operazioni chiuse", nfIT(T.chiuse, 0), T.chiuse < 3 ? "meno di 3: il registro non basta per giudicare" : "") + `</div>` + condChips(st.cond) +
-        (OP.length ? `<div class="scroll" style="margin-top:10px"><table class="grid opT"><tr><th>Verso</th><th>Ingresso</th><th>Prezzo</th><th>Uscita</th><th>Prezzo</th><th>Motivo</th><th>Su 10.000 $</th></tr>` +
-          OP.slice().reverse().map(r => `<tr><td>${e(r.verso)}</td><td>${dIt(r.ingresso)}</td><td>${p5(r.prezzo_in)}</td><td>${r.uscita ? dIt(r.uscita) : "aperta"}</td><td>${r.uscita ? p5(r.prezzo_out) : p5(r.ultimo)}</td><td>${e(r.motivo || "")}${r.nota ? `<small>${e(r.nota)}</small>` : ""}</td><td class="${cls(r.esito_usd)}">${u2(r.esito_usd)}</td></tr>`).join("") + `</table></div>`
-          : `<p class="opNote">Registro vuoto dal ${dIt(T.inizio)}: la prima riga nasce al primo ingresso di TRX con W3.2 su BTC nello stesso verso (1–3 operazioni attese in 12 mesi).</p>`) +
-        `<p class="opNote"><b>Riferimento storico</b> (${e(F.nota || "backtest")}): dal ${dIt(F.dal).slice(3)} ${usd(F.fin)} da $10.000, DD ${pct(F.dd, 1)}, ${F.n} trade, WR ${F.wr}%; senza i due migliori ${usd(F.senza_due_migliori)}. ` +
-        `Valutazioni: ${V.map(v => `${v.cosa} il ${dIt(v.data)}`).join(" · ")}.</p>` +
-        `<details class="opMore"><summary>Regole fissate il 25/11/2026</summary><ol class="opRules">${(T.regole || []).map(r => `<li>${e(r)}</li>`).join("")}</ol></details>` +
-        ((T.dati || {}).ritardo ? `<p class="opNote"><b class="neg">${e(T.dati.nota || "dati non aggiornati")}</b></p>` : `<p class="opNote">Dati fino al ${dIt(T.dati_fino)}.</p>`);
-    }
-    TB.innerHTML = `<details class="card opMore scTrx"><summary>Dettaglio TRX sulla carta · W3.2 con il cancello di BTC</summary>${h}</details>`;
-  }
+        tile("Operazioni chiuse", nfIT(T.chiuse, 0), T.chiuse < 3 ? "meno di 3: il registro non basta per giudicare" : "")) + condChips(st.cond) +
+      (OP.length ? det(`Operazioni (${OP.length})`, `<div class="scroll"><table class="grid scOpT"><tr><th>Verso</th><th>Ingresso</th><th>Prezzo</th><th>Uscita</th><th>Prezzo</th><th>Motivo</th><th>Su 10.000 $</th></tr>` +
+        OP.slice().reverse().map(r => `<tr><td>${e(r.verso)}</td><td>${dIt(r.ingresso)}</td><td>${p5(r.prezzo_in)}</td><td>${r.uscita ? dIt(r.uscita) : "aperta"}</td><td>${r.uscita ? p5(r.prezzo_out) : p5(r.ultimo)}</td><td>${e(r.motivo || "")}${r.nota ? `<small>${e(r.nota)}</small>` : ""}</td><td class="${cls(r.esito_usd)}">${u2(r.esito_usd)}</td></tr>`).join("") + `</table></div>`)
+        : note(`Registro vuoto dal ${dIt(T.inizio)}: la prima riga nasce al primo ingresso di TRX con W3.2 su BTC nello stesso verso (1–3 operazioni attese in 12 mesi).`)) +
+      note(`<b>Riferimento storico</b> (${e(F.nota || "backtest")}): dal ${dIt(F.dal).slice(3)} ${usd(F.fin)} da $10.000, DD ${pct(F.dd, 1)}, ${F.n} trade, WR ${F.wr}%; senza i due migliori ${usd(F.senza_due_migliori)}. ` +
+        `Valutazioni: ${V.map(v => `${v.cosa} il ${dIt(v.data)}`).join(" · ")}.`) + det("Regole fissate il 25/11/2026", rules(T.regole)) +
+      ((T.dati || {}).ritardo ? note(`<b class="neg">${e(T.dati.nota || "dati non aggiornati")}</b>`) : note(`Dati fino al ${dIt(T.dati_fino)}.`)); };
 
-  // ---- Ingressi della settimana
-  const IN = $("scIng");
-  const drawIng = () => { if (!S || !RW.length) return;
-    const ing = RW.filter(r => r.evento === "ingresso").sort((a, b) => (b.btc === "stesso") - (a.btc === "stesso") || (a.rk || 999) - (b.rk || 999));
-    const usc = RW.filter(r => r.evento === "uscita");
-    IN.innerHTML = `<div class="scH">Ingressi della settimana<small>chiusura del ${dIt(S.settimana)}</small></div><div class="card scList">` +
-      (ing.length ? ing.map(r => `<div class="scRow">${star(r.t)}<div class="nm"><b>${e(r.t)} ${statoTag(r)}</b><small>${e(r.n || "")} · ${p5(r.ult)} $ · ingresso lunedì all'apertura</small></div>` +
-        `<div class="rt">${r.btc === "stesso" ? `<span class="btcY">BTC ✓ sì</span>` : `<span class="btcN">BTC ✗ no</span>`}<small>${oper(r)}</small></div></div>`).join("")
-        : `<p class="opNote" style="margin:6px">Nessun ingresso nuovo questa settimana.</p>`) +
-      `<p class="opNote" style="margin:8px 6px 4px">Nello studio solo gli ingressi nel verso di BTC hanno fatto meglio: finale mediano 12.386 $ contro 10.381 $ su 10.000, DD mediano −39% contro −56%.</p>` +
-      (usc.length ? `<p class="opNote" style="margin:0 6px 6px">Uscite della settimana: ${usc.map(r => `<b>${e(r.t)}</b>${r.motivo ? ` (${e(r.motivo)})` : ""}`).join(", ")}.</p>` : "") + `</div>`;
-  };
-  drawIng();
-
-  // ---- Monete in posizione (long/short): risultato dall'ingresso, stop mobile, perché è long/short (variante 1)
-  const PO = $("scPos");
-  const drawPos = () => { if (!PO || !S || !RW.length) return;
-    const P = RW.filter(r => r.lato === "long" || r.lato === "short");
-    const sgn = r => r.lato === "long" ? 1 : -1;
-    const dom = S.settimana, oggi = new Date();
-    const giorni = d => d ? Math.max(0, Math.round((oggi - Date.parse(String(d).slice(0, 10) + "T00:00:00Z")) / 864e5)) : null;
-    const lun = r => r.sig ? new Date(Date.parse(r.sig + "T00:00:00Z") + 864e5).toISOString().slice(0, 10) : null;
-    const aperta = r => r.evento !== "ingresso" && r.px_in != null;
-    const avg = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
-    const usd$ = x => x == null ? "–" : p5(x) + " $";
-    const storia = r => r.cl === "valutabile" ? "" : r.cl === "breve" ? "segnale non verificato: storia insufficiente" :
-      r.cl === "solo prezzo" ? "segnale non verificato: niente storia del flusso perp nello studio" : "segnale non verificato: moneta senza scheda dello studio";
-    const emLong = r => r.lato === "long" && r.top100 === false;   // long fuori dalla top 100 (moneta emergente)
-    const EML = "Long su moneta emergente: nello studio i long hanno vinto il 29% (lezione 131)";
-    const warn = r => (storia(r) ? `<span class="pzWarn"><svg><use href="#i-warn"/></svg>${storia(r)}</span>` : "") +
-      (emLong(r) ? `<span class="pzWarn pzEm"><svg><use href="#i-warn"/></svg>${EML}</span>` : "");
-    // leva massima compatibile con lo stop (lev_max: oltre questa leva la liquidazione arriva prima dello stop)
-    const leva = r => { if (r.lev_max == null) return "";
-      const x = `${nfIT(r.lev_max, 1)}x`, d = r.d_stop_in == null ? "" : ` (stop a ${nfIT(r.d_stop_in, r.d_stop_in < 10 ? 1 : 0)}% dall'ingresso)`;
-      return `<div class="pzLev"><p>Leva massima compatibile con lo stop: <b>${x}</b>${d}</p>` +
-        (r.lev_max < 2 ? `<span class="pzWarn"><svg><use href="#i-warn"/></svg>a 2x la liquidazione arriva prima dello stop</span>` : "") +
-        `<small>${r.lev_max < 5 ? "5x non compatibile · " : ""}studio research/emergenti: a 5x il budget si azzera</small></div>`; };
-    const bS = r => r.btc_sig === "stesso" || r.btc_sig === "opposto", bv = r => bS(r) ? r.btc_sig : r.btc;   // verso di BTC alla data del segnale; ripiego: oggi
-    const btcV = r => bv(r) === "stesso" ? `<span class="btcY">con BTC ✓</span>` : bv(r) === "opposto" ? `<span class="pzContro">contro BTC</span>` : r.t === "BTC" ? `<span class="btcN">riferimento</span>` : `<span class="btcN">–</span>`;
-    const lato = r => r.lato === "long" ? "long" : "short", il = r => r.lato === "long" ? "il long" : "lo short", del_ = r => r.lato === "long" ? "del long" : "dello short";
-    const dStop = r => r.du == null ? "–" : (r.lato === "long" ? "−" : "+") + nfIT(r.du, 1) + "%";
-    // semafori: ok = sostiene la posizione, wa = non la sostiene ma non basta per uscire, no = contro (uscita), nd = dato assente
-    const semafori = r => { const c = r.cond || {}, s = sgn(r), L = r.lato === "long";
-      const out = [];
-      out.push({ k: "Media lunga", c: c.px_sma * s > 0 ? "ok" : "wa",
-        t: `Prezzo ${c.px_sma > 0 ? "sopra" : "sotto"} la media di 40 settimane${c.dsma == null ? "" : ` (${pct(c.dsma, 1)})`}${!L && c.sma_dn ? ", e la media scende" : ""}`,
-        s: c.px_sma * s > 0 ? `va nel verso ${del_(r)}` : `non sostiene più ${il(r)}: non si aprirebbe oggi` });
-      out.push({ k: "Media veloce", c: c.ema21 * s > 0 ? "ok" : "no",
-        t: `Chiusura ${c.ema21 > 0 ? "sopra" : "sotto"} la media veloce (EMA 21 settimane)`,
-        s: c.ema21 * s > 0 ? `${il(r)} resta aperto` : "domenica si esce" });
-      out.push(c.flow == null ? { k: "Flusso perp", c: "nd", t: "Flusso dei perpetual non disponibile", s: "" } :
-        { k: "Flusso perp", c: c.flow * s > 0 ? "ok" : "wa", t: `Sui perpetual prevale chi ${c.flow > 0 ? "compra" : "vende"} (${nfIT(c.flow, 2)}σ)`,
-          s: c.flow * s > 0 ? "conferma" : "non conferma; da solo non fa uscire" });
-      if (c.fund7 == null) out.push({ k: "Funding", c: "nd", t: "Funding non presente nei dati dello scanner", s: "controllo della distribuzione non mostrato" });
-      else { const dist = c.dist ? !!c.dist[r.lato] : (L ? c.fund7 > 0.0009 && c.flow < 0 : c.fund7 < -0.0003 && c.flow > 0);
-        out.push({ k: "Funding", c: dist ? "no" : "ok", t: `Funding medio 7 giorni ${nfIT(c.fund7 * 100, 3)}% al giorno`, s: dist ? "distribuzione: domenica si esce" : "nessuna distribuzione" }); }
-      out.push({ k: "Regime", c: c.regime === r.lato ? "ok" : c.regime === "neutro" ? "wa" : "no",
-        t: c.regime === "neutro" ? "Regime neutro" : `Regime ${c.regime}`,
-        s: c.regime === r.lato ? (L ? "media lunga sotto il prezzo ed EMA 20 in salita" : "media lunga in calo ed EMA 20 in discesa") : "non si aprirebbero posizioni nuove; questa resta fino all'uscita" });
-      return out; };
-    const frase = r => { const c = r.cond || {}, s = sgn(r), L = r.lato === "long";
-      const a = [`il prezzo è ${c.px_sma > 0 ? "sopra" : "sotto"} la media lunga`, `la chiusura è ${c.ema21 > 0 ? "sopra" : "sotto"} la media veloce`];
-      const f = c.flow == null ? "" : c.flow * s > 0 ? ` e sui perpetual prevale chi ${c.flow > 0 ? "compra" : "vende"}` : `; sui perpetual oggi prevale chi ${c.flow > 0 ? "compra" : "vende"}, ma da solo non basta per uscire`;
-      return r.evento === "ingresso" ? `Domenica ${dIt(r.sig).slice(0, 5)} si sono allineate le condizioni d'ingresso: ${a.join(", ")}${f}.` :
-        `${L ? "Long" : "Short"} dal ${dIt(r.ing).slice(0, 5)}: ${a.join(", ")}${f}.`; };
-    const perche = r => `<div class="pzWhy"><div class="pzWhyH">Perché è ${lato(r)}</div><p>${frase(r)}</p><ul class="pzSem">` +
-      semafori(r).map(x => `<li class="${x.c}"><i></i><span><b>${x.t}</b>${x.s ? `<small>${x.s}</small>` : ""}</span></li>`).join("") + `</ul>` +
-      (r.trail ? `<p class="pzStop">Uscita automatica se il prezzo ${r.lato === "long" ? "scende" : "sale"} a <b>${usd$(r.trail)}</b> (stop mobile: si sposta solo a favore)${r.du == null ? "" : `, ${dStop(r)} dalla chiusura del ${dIt(dom).slice(0, 5)}`}.</p>` : "") +
-      `<p class="pzCap">Condizioni alla chiusura del ${dIt(dom)}, non quelle del giorno d'ingresso.</p></div>` +
-      `<details class="opMore pzDet"><summary>Dettagli</summary>${dettaglio(r)}</details>`;
-    // mini-barra: 0 = stop, a destra = a favore della posizione; segna ingresso e chiusura
-    const barra = r => { if (!aperta(r) || !r.trail) return "";
-      const s = sgn(r), a = s * (r.px_in - r.trail), b = s * (r.ult - r.trail), m0 = Math.min(0, a, b), M = Math.max(0, a, b), span = (M - m0) * 1.08 || 1;
-      const x = v => Math.max(0, Math.min(100, (v - m0) / span * 100)).toFixed(1), lo = Math.min(a, b), hi = Math.max(a, b), prot = a < 0;
-      return `<div class="pzBar" role="img" aria-label="Stop ${usd$(r.trail)}, ingresso ${usd$(r.px_in)}, chiusura ${usd$(r.ult)}">` +
-        `<span class="trk"></span><span class="fill ${r.mv >= 0 ? "pos" : "neg"}" style="left:${x(lo)}%;width:${(x(hi) - x(lo)).toFixed(1)}%"></span>` +
-        `<span class="mk stop" style="left:${x(0)}%"></span><span class="mk in" style="left:${x(a)}%"></span><span class="mk now ${r.mv >= 0 ? "pos" : "neg"}" style="left:${x(b)}%"></span></div>` +
-        `<div class="pzLeg"><span><i class="stop"></i>stop ${p5(r.trail)}</span><span><i class="in"></i>ingresso ${p5(r.px_in)}</span><span><i class="now ${r.mv >= 0 ? "pos" : "neg"}"></i>${dIt(dom).slice(0, 5)} ${p5(r.ult)}</span>${prot ? `<span class="pzProt">stop oltre l'ingresso: guadagno protetto</span>` : ""}</div>`; };
-    const kv = r => { const g = giorni(aperta(r) ? r.ing : lun(r));
-      return `<dl class="pzKv">` +
-        `<div><dt>Apertura</dt><dd>${aperta(r) ? `${dIt(r.ing)}<small>${usd$(r.px_in)}</small>` : `lun. ${dIt(lun(r))}<small>prezzo nel prossimo aggiornamento</small>`}</dd></div>` +
-        `<div><dt>Chiusura ${dIt(dom).slice(0, 5)}</dt><dd>${usd$(r.ult)}<small>${aperta(r) ? `<span class="${cls(r.mv)}">${pct(r.mv, 1)}</span> dall'ingresso` : "ultimo prezzo"}</small></dd></div>` +
-        `<div><dt>Aperta da</dt><dd>${g == null ? "–" : `${nfIT(g, 0)} giorni`}<small>${aperta(r) ? `${nfIT(r.sett, 0)} chiusure settimanali` : "appena aperta"}</small></dd></div>` +
-        `<div><dt>Stop mobile</dt><dd>${r.trail ? usd$(r.trail) : "–"}<small>${r.du == null ? "da fissare all'ingresso" : `${dStop(r)} dal prezzo`}</small></dd></div>` +
-        `<div><dt>Rispetto a BTC</dt><dd>${btcV(r)}<small>${bv(r) === "stesso" || bv(r) === "opposto" ? (bS(r) ? "alla data del segnale" : "oggi") : ""}</small></dd></div>` +
-        `<div><dt>Operabile</dt><dd>${oper(r)}<small>${r.rk ? `#${r.rk} per capitalizzazione` : ""}</small></dd></div></dl>`; };
-
-    const st = PO._st || (PO._st = { o: "ris", f: "tutte", all: false });
-    const ORD = { ris: (a, b) => (b.mv ?? -1e9) - (a.mv ?? -1e9), data: (a, b) => (b.ing || lun(b) || "").localeCompare(a.ing || lun(a) || ""), cap: (a, b) => (a.rk || 999) - (b.rk || 999) };
-    const rs = P.filter(r => st.f === "tutte" || r.lato === st.f).sort((a, b) => ORD[st.o](a, b) || (a.rk || 999) - (b.rk || 999));
-    const LIM = 15, vis = st.all ? rs : rs.slice(0, LIM);
-    const L = P.filter(r => r.lato === "long"), Sh = P.filter(r => r.lato === "short");
-    const mL = avg(L.filter(aperta).map(r => r.mv)), mS = avg(Sh.filter(aperta).map(r => r.mv));
-    const nuovi = x => x.filter(r => !aperta(r)).length;
-    const nBreve = P.filter(r => r.cl !== "valutabile").length, nBtc = P.filter(r => bv(r) === "stesso").length;
-    const head = `<div class="scH">Monete in posizione<small>${P.length} su ${RW.length} · prezzi alla chiusura del ${dIt(dom)}</small></div>` +
-      `<div class="card pzCard"><div class="tiles pzTiles">` +
-      tile("Long aperti", `${nfIT(L.length - nuovi(L), 0)}${nuovi(L) ? `<small class="pzPlus"> +${nuovi(L)} nuovi</small>` : ""}`, `media <b class="${cls(mL)}">${pct(mL, 1)}</b> dall'ingresso`) +
-      tile("Short aperti", `${nfIT(Sh.length - nuovi(Sh), 0)}${nuovi(Sh) ? `<small class="pzPlus"> +${nuovi(Sh)} nuovi</small>` : ""}`, `media <b class="${cls(mS)}">${pct(mS, 1)}</b> dall'ingresso`) +
-      tile("Con BTC", `${nfIT(nBtc, 0)} / ${nfIT(P.length, 0)}`, P.some(bS) ? "stesso verso di W3.2 su BTC alla data del segnale" : "nello stesso verso di W3.2 su BTC") +
-      tile("Non verificati", nfIT(nBreve, 0), "storia insufficiente o senza scheda dello studio") + `</div>` +
-      `<p class="pzOnesta"><svg><use href="#i-warn"/></svg><span>Lo scanner mostra lo stato di W3.2, <b>non un segnale provato sulle altcoin</b> (lezioni 111 e 123). Risultato = movimento del prezzo nel verso della posizione, senza commissioni, funding né dimensione.</span></p>` +
-      `<div class="pzTools"><div class="seg" id="pzF" role="group" aria-label="Verso">${[["tutte", "Tutte"], ["long", "Long"], ["short", "Short"]].map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${st.f === k}">${l}</button>`).join("")}</div>` +
-      `<div class="seg" id="pzO" role="group" aria-label="Ordina per">${[["ris", "Risultato"], ["data", "Più recenti"], ["cap", "Più grandi"]].map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${st.o === k}">${l}</button>`).join("")}</div></div>`;
-    const body = `<div class="pzList"><div class="pzHd" aria-hidden="true"><span>Moneta</span><span class="w">Apertura</span><span class="w">Chiusura ${dIt(dom).slice(0, 5)}</span><span class="r">Risultato</span><span class="w r">Stop</span><span class="w">BTC · operabile</span><span></span></div>` +
-      vis.map(r => `<details class="pzRow ${r.lato}" data-t="${e(r.t)}"><summary>` +
-        `<span class="nm">${tag(r.lato, r.lato)}<span><span class="tkL"><b>${e(r.t)}</b>${r.cl !== "valutabile" || emLong(r) ? `<i class="pzDot" title="${[storia(r), emLong(r) ? EML : ""].filter(Boolean).join(" · ")}">!</i>` : ""}</span><small>${aperta(r) ? `dal ${dIt(r.ing).slice(0, 5)} · ${nfIT(giorni(r.ing), 0)} g` : `apre lun. ${dIt(lun(r)).slice(0, 5)}`}<span class="n">${bv(r) === "opposto" ? " · contro BTC" : bv(r) === "stesso" ? " · con BTC" : ""}</span></small></span></span>` +
-        `<span class="w">${aperta(r) ? `${dIt(r.ing)}<small>${usd$(r.px_in)}</small>` : `lun. ${dIt(lun(r))}<small>prezzo in arrivo</small>`}</span>` +
-        `<span class="w">${usd$(r.ult)}</span>` +
-        `<span class="r res"><b class="${cls(r.mv)}">${aperta(r) ? pct(r.mv, 1) : "nuovo"}</b><small>${r.du == null ? "" : `stop ${dStop(r)}`}</small></span>` +
-        `<span class="w r">${r.trail ? `${p5(r.trail)}<small>${dStop(r)}</small>` : "–"}</span>` +
-        `<span class="w">${btcV(r)}<small>${oper(r)}</small></span><span class="chev">›</span></summary>` +
-        `<div class="pzOpen">${warn(r)}${barra(r)}${kv(r)}${leva(r)}${perche(r)}</div></details>`).join("") + `</div>`;
-    PO.innerHTML = head + body + (vis.length < rs.length ? `<button type="button" class="scMore" id="pzAll">Mostra tutte (${rs.length})</button>` : "") +
-      `<p class="opNote">Semafori: <span class="pzKey ok"><i></i>sostiene la posizione</span> <span class="pzKey wa"><i></i>non la sostiene, ma non basta per uscire</span> <span class="pzKey no"><i></i>porta all'uscita</span> <span class="pzKey nd"><i></i>dato assente</span>. ` +
-      `Nuovi = segnale di domenica, ingresso all'apertura di lunedì.</p></div>`;
-    PO.querySelector("#pzF").onclick = ev => { const b = ev.target.closest("button"); if (b) { st.f = b.dataset.v; st.all = false; drawPos(); } };
-    PO.querySelector("#pzO").onclick = ev => { const b = ev.target.closest("button"); if (b) { st.o = b.dataset.v; drawPos(); } };
-    const all = PO.querySelector("#pzAll"); if (all) all.onclick = () => { st.all = true; drawPos(); };
-  };
-  drawPos();
-
-  // ---- Short emergenti sulla carta (registro V3 dal 30/11/2026, research/emergenti/PREREG-AVANTI-V3.md): solo carta, nessun ordine
-  const EM = $("scEmc");
-  if (EM) { const X = R.emergenti_carta && typeof R.emergenti_carta === "object" ? R.emergenti_carta : {};
-    const ini = X.inizio || "2026-11-30", bud = X.budget || 10000, AP = X.posizioni || [], CH = X.chiuse || [], SG = X.soglie || {}, LS = X.lista || {};
-    const nCh = X.n_chiuse ?? CH.length, minCh = SG.min_chiuse || 20, prima = Date.now() < Date.parse(ini + "T00:00:00Z");
-    const vuoto = !Object.keys(X).length || (!AP.length && !CH.length && !nCh && (prima || !X.settimana));   // registro non ancora partito
-    const riv = X.stato === "rivalutare";
-    let h = `<div class="scH">Short emergenti sulla carta<small>registro V3 · solo carta</small></div><div class="card">` +
-      `<div class="scHead">${tag("carta", riv ? "da rivalutare" : `in raccolta dal ${dSh(ini)}`)}<b>Short di W3.2 sulle monete 101–200</b></div>`;
-    if (vuoto) h += `<p class="opNote" style="margin-top:10px"><b>Il registro parte domenica ${dSh(ini)}.</b> Budget di carta ${usd(bud)}, massimo 5 posizioni.</p>`;
+  // ---- Short emergenti sulla carta (V3 dal 30/11/2026)
+  const emcHtml = () => { const { ini, bud, AP, CH, SG, LS, nCh, minCh, riv, vuoto } = emc();
+    let h = `<div class="k-pills">${kPill(riv ? "da rivalutare" : `in raccolta dal ${dSh(ini)}`, "warn")}${kPill("Short di W3.2 sulle monete 101–200")}</div>`;
+    if (vuoto) h += note(`<b>Il registro parte domenica ${dSh(ini)}.</b> Budget di carta ${usd(bud)}, massimo 5 posizioni.`);
     else {
-      h += `<div class="tiles scTiles" style="--n:4">` +
-        tile("Budget di carta", X.valore == null ? usd(bud) : usd(X.valore), X.valore == null ? "" : `<span class="${cls(X.valore - bud)}">${pct((X.valore / bud - 1) * 100, 1)}</span> su ${usd(bud)}`) +
+      h += tiles(tile("Budget di carta", X.valore == null ? usd(bud) : usd(X.valore), X.valore == null ? "" : `<span class="${cls(X.valore - bud)}">${pct((X.valore / bud - 1) * 100, 1)}</span> su ${usd(bud)}`) +
         tile("DD", X.dd == null ? "–" : X.dd ? pct(-Math.abs(X.dd), 1) : "0%", "giornaliero, dal massimo del budget", X.dd ? "neg" : "") +
-        tile("Chiuse · WR", `${nfIT(nCh, 0)} · ${X.wr == null ? "–" : nfIT(X.wr, 0) + "%"}`, `valutazione dopo ${minCh} chiuse`) +
-        tile("Aperte", `${nfIT(AP.length, 0)} / 5`, "posizioni short") + `</div>`;
-      if (riv) h += `<p class="opNote"><span class="emcV">${nfIT(nCh, 0)} operazioni chiuse: soglie da rivalutare.</span> ${X.esito ? e(X.esito) : "La decisione spetta all'utente."}</p>`;
-      if (!AP.length && !CH.length) h += `<p class="opNote">Nessun segnale short sulle emergenti finora.</p>`;
-      // pnl = % sulla quota (costi e funding inclusi), pnl_usd = $ sulla quota; mv = movimento del prezzo a favore dello short
+        tile("Chiuse · WR", `${nfIT(nCh, 0)} · ${X.wr == null ? "–" : nfIT(X.wr, 0) + "%"}`, `valutazione dopo ${minCh} chiuse`) + tile("Aperte", `${nfIT(AP.length, 0)} / 5`, "posizioni short"));
+      if (riv) h += note(`<span class="emcV">${nfIT(nCh, 0)} operazioni chiuse: soglie da rivalutare.</span> ${X.esito ? e(X.esito) : "La decisione spetta all'utente."}`);
+      if (!AP.length && !CH.length) h += note("Nessun segnale short sulle emergenti finora.");
+      // pnl = % sulla quota (costi e funding inclusi), pnl_usd = $
       const riga = (o, sub) => { const v = o.pnl_usd ?? null, q = o.pnl ?? null;
-        return `<div class="row"><span class="k"><b>${e(o.t)}</b><small>${sub}</small></span><span class="v strong"><span class="${cls(v ?? q)}">${v != null ? u2(v) : pct(q, 1)}</span>${v != null && q != null ? `<small>${pct(q, 1)} sulla quota</small>` : ""}</span></div>`; };
-      if (AP.length) h += `<div class="list emcL"><div class="cap2">Aperte</div>` + AP.map(o => riga(o, `dal ${dSh(o.ing)} · ${p5(o.px_in)} → ${p5(o.ult)} · stop ${p5(o.trail)}`)).join("") + `</div>`;
-      if (CH.length) h += `<details class="opMore" style="margin-top:6px"><summary>Chiuse (${CH.length})</summary><div class="list emcL">` +
-        CH.slice().reverse().map(o => riga(o, `${dSh(o.ing)} → ${dSh(o.usc)} · ${p5(o.px_in)} → ${p5(o.px_out)}${o.motivo ? ` · ${e(o.motivo)}` : ""}`)).join("") + `</div></details>`;
+        return kRow("", e(o.t), sub, `<span><b class="${cls(v ?? q)}">${v != null ? u2(v) : pct(q, 1)}</b>${v != null && q != null ? `<small>${pct(q, 1)} sulla quota</small>` : ""}</span>`); };
+      if (AP.length) h += kSec("Aperte", `<div class="k-list emcL">` + AP.map(o => riga(o, `dal ${dSh(o.ing)} · ${p5(o.px_in)} → ${p5(o.ult)} · stop ${p5(o.trail)}`)).join("") + `</div>`);
+      if (CH.length) h += det(`Chiuse (${CH.length})`, `<div class="k-list emcL">` + CH.slice().reverse().map(o => riga(o, `${dSh(o.ing)} → ${dSh(o.usc)} · ${p5(o.px_in)} → ${p5(o.px_out)}${o.motivo ? ` · ${e(o.motivo)}` : ""}`)).join("") + `</div>`);
     }
     const sg = [`almeno ${minCh} operazioni chiuse`, `WR ≥ ${SG.wr_min ?? 50}%`, "rendimento del budget positivo", `DD giornaliero del budget ≥ ${pct(SG.dd_min ?? -25, 0)}`,
       `un semestre di fase non ribassista per le alt (BTC W3.2 long) senza perdita oltre ${pct(SG.fase_btc_long_perdita_max ?? -10, 0)}`];
-    h += `<details class="opMore"><summary>Soglie di rivalutazione</summary><p class="opNote" style="margin-top:4px">Si riconsidera una quota reale solo se valgono tutte; altrimenti il registro si chiude.</p><ol class="emcSoglie">${sg.map(x => `<li>${x}</li>`).join("")}</ol>` +
-      `<p class="opNote">Regola: short di W3.2 con i parametri di BTC, solo monete con rank 101–200 nella classifica di inizio anno${LS.anno ? ` (${e(String(LS.anno))}${LS.fonte ? `, ${e(LS.fonte)}` : ""}${LS.n ? `, ${nfIT(LS.n, 0)} monete` : LS.nota ? `: ${e(LS.nota)}` : ""})` : ""}; margine 1/5 del budget, esposizione ≤ 1x, costi 0,2% per lato più funding. Fonte: research/emergenti/PREREG-AVANTI-V3.md.</p></details>` +
-      `<p class="opNote"><b>Solo carta, nessun ordine</b>; studio non operabile (lezione 131).${X.aggiornato ? ` Aggiornato ${dIt(X.aggiornato)}.` : ""}</p>` +
-      ((X.dati || {}).ritardo ? `<p class="opNote"><b class="neg">${e(X.dati.nota || "dati non aggiornati")}</b></p>` : "") + `</div>`;
-    EM.innerHTML = h;
-  }
+    return h + det("Soglie di rivalutazione", note("Si riconsidera una quota reale solo se valgono tutte; altrimenti il registro si chiude.") + `<ol class="scRules">${sg.map(x => `<li>${x}</li>`).join("")}</ol>` +
+      note(`Regola: short di W3.2 con i parametri di BTC, solo monete con rank 101–200 nella classifica di inizio anno${LS.anno ? ` (${e(String(LS.anno))}${LS.fonte ? `, ${e(LS.fonte)}` : ""}${LS.n ? `, ${nfIT(LS.n, 0)} monete` : LS.nota ? `: ${e(LS.nota)}` : ""})` : ""}; margine 1/5 del budget, esposizione ≤ 1x, costi 0,2% per lato più funding. Fonte: research/emergenti/PREREG-AVANTI-V3.md.`)) +
+      note(`<b>Solo carta, nessun ordine</b>; studio non operabile (lezione 131).${X.aggiornato ? ` Aggiornato ${dIt(X.aggiornato)}.` : ""}`) + ((X.dati || {}).ritardo ? note(`<b class="neg">${e(X.dati.nota || "dati non aggiornati")}</b>`) : ""); };
 
   // ---- Scommesse sulla carta (registro dal 29/11/2026)
-  const BE = $("scBet");
-  if (B) {
-    const F = B.filtro || {}, N = B.senza_filtro || {}, OP = B.operazioni || [], RS = B.rif_studio || {};
-    const vuoto = !F.n;
-    let h = `<div class="scH">Scommesse sulla carta<small>100 $ per ingresso nel verso di BTC</small></div><div class="card">` +
-      `<div class="scHead">${tag("carta", B.nota)}</div>`;
-    if (vuoto) h += `<p class="opNote" style="margin-top:10px"><b>Registro vuoto.</b> Parte con gli ingressi della settimana che chiude domenica ${dIt(B.inizio)}: ogni ingresso nuovo nel verso di BTC, su monete operabili (esclusi BTC, ETH e TRX), vale 100 $ sulla carta dall'apertura del lunedì.</p>`;
-    else {
-      h += `<div class="tiles scTiles" style="--n:4">` + tile("Investito sulla carta", usd(F.investito), `${F.n} operazioni da 100 $`) +
-        tile("Risultato", u2(F.risultato_usd), F.risultato_pct == null ? "" : pct(F.risultato_pct, 1) + " sull'investito", cls(F.risultato_usd)) +
+  const betHtml = () => { const F = B.filtro || {}, N = B.senza_filtro || {}, OP = B.operazioni || [], RS = B.rif_studio || {};
+    let h = `<div class="k-pills">${tag("carta", B.nota)}</div>`;
+    if (!F.n) h += note(`<b>Registro vuoto.</b> Parte con gli ingressi della settimana che chiude domenica ${dIt(B.inizio)}: ogni ingresso nuovo nel verso di BTC, su monete operabili (esclusi BTC, ETH e TRX), vale 100 $ sulla carta dall'apertura del lunedì.`);
+    else h += tiles(tile("Investito sulla carta", usd(F.investito), `${F.n} operazioni da 100 $`) + tile("Risultato", u2(F.risultato_usd), F.risultato_pct == null ? "" : pct(F.risultato_pct, 1) + " sull'investito", cls(F.risultato_usd)) +
         tile("Aperte · chiuse", `${nfIT(F.aperte, 0)} · ${nfIT(F.chiuse, 0)}`, F.attesa ? `${F.attesa} in attesa del lunedì` : "") +
-        tile("In guadagno", F.in_guadagno_pct == null ? "–" : nfIT(F.in_guadagno_pct, 0) + "%", F.peggiore ? `perdita massima ${u2(F.peggiore.usd)} (${e(F.peggiore.t)})` : "delle chiuse") + `</div>` +
-        (F.chiuse < (B.min_chiuse || 20) ? `<p class="opNote">Meno di ${B.min_chiuse || 20} operazioni chiuse: il registro non basta ancora per giudicare.</p>` : "") +
-        `<details class="opMore" style="margin-top:6px"><summary>Operazioni (${OP.length})</summary><div class="scroll"><table class="grid opT"><tr><th>Moneta</th><th>Verso</th><th>Ingresso</th><th>Prezzo</th><th>Uscita</th><th>Prezzo</th><th>Motivo</th><th>Risultato</th></tr>` +
+        tile("In guadagno", F.in_guadagno_pct == null ? "–" : nfIT(F.in_guadagno_pct, 0) + "%", F.peggiore ? `perdita massima ${u2(F.peggiore.usd)} (${e(F.peggiore.t)})` : "delle chiuse")) +
+      (F.chiuse < (B.min_chiuse || 20) ? note(`Meno di ${B.min_chiuse || 20} operazioni chiuse: il registro non basta ancora per giudicare.`) : "") +
+      det(`Operazioni (${OP.length})`, `<div class="scroll"><table class="grid scOpT"><tr><th>Moneta</th><th>Verso</th><th>Ingresso</th><th>Prezzo</th><th>Uscita</th><th>Prezzo</th><th>Motivo</th><th>Risultato</th></tr>` +
         OP.slice().reverse().map(o => `<tr><td>${e(o.t)}</td><td>${e(o.v)}</td><td>${dIt(o.ing)}</td><td>${p5(o.px_in)}</td><td>${o.usc ? dIt(o.usc) : o.stato === "attesa" ? "in attesa" : "aperta"}</td><td>${o.usc ? p5(o.px_out) : p5(o.ult)}</td>` +
-          `<td>${e(o.motivo || "")}${o.nota ? `<small>${e(o.nota)}</small>` : ""}${o.nota_funding ? `<small>${e(o.nota_funding)}</small>` : ""}</td><td class="${cls(o.pnl_usd)}">${o.pnl_usd == null ? "–" : `${u2(o.pnl_usd)} (${pct(o.pnl_pct, 1)})`}</td></tr>`).join("") + `</table></div></details>`;
-    }
-    h += `<p class="opNote">Riferimento senza filtro di BTC (stessa regola su tutti gli ingressi nuovi, solo confronto): ${N.n ? `${N.n} operazioni, ${u2(N.risultato_usd)}${N.risultato_pct == null ? "" : ` (${pct(N.risultato_pct, 1)})`}` : "nessuna operazione"}. ` +
-      `Studio w32_asset2 (${e(RS.nota || "")}): nel verso di BTC finale mediano 12.386 $, DD −39%; senza filtro 10.381 $, −56%.</p>` +
-      `<details class="opMore"><summary>Regole fissate il 25/11/2026</summary><ol class="opRules">${(B.regole || []).map(r => `<li>${e(r)}</li>`).join("")}</ol></details>` +
-      ((B.dati || {}).ritardo ? `<p class="opNote"><b class="neg">${e(B.dati.nota || "dati non aggiornati")}</b></p>` : "") + `</div>`;
-    BE.innerHTML = h;
-  }
+          `<td>${e(o.motivo || "")}${o.nota ? `<small>${e(o.nota)}</small>` : ""}${o.nota_funding ? `<small>${e(o.nota_funding)}</small>` : ""}</td><td class="${cls(o.pnl_usd)}">${o.pnl_usd == null ? "–" : `${u2(o.pnl_usd)} (${pct(o.pnl_pct, 1)})`}</td></tr>`).join("") + `</table></div>`);
+    return h + note(`Riferimento senza filtro di BTC (stessa regola su tutti gli ingressi nuovi, solo confronto): ${N.n ? `${N.n} operazioni, ${u2(N.risultato_usd)}${N.risultato_pct == null ? "" : ` (${pct(N.risultato_pct, 1)})`}` : "nessuna operazione"}. ` +
+      `Studio w32_asset2 (${e(RS.nota || "")}): nel verso di BTC finale mediano 12.386 $, DD −39%; senza filtro 10.381 $, −56%.`) + det("Regole fissate il 25/11/2026", rules(B.regole)) +
+      ((B.dati || {}).ritardo ? note(`<b class="neg">${e(B.dati.nota || "dati non aggiornati")}</b>`) : ""); };
+  const REG = { trx: ["TRX sulla carta · cancello di BTC", "scTrx", trxHtml], emc: ["Short emergenti sulla carta", "scEmc", emcHtml], bet: ["Scommesse sulla carta", "scBet", betHtml] };
+  const openReg = k => { const g = REG[k]; if (g && (k !== "bet" || B)) kSheet(g[0], `<div class="kSheet scPop" id="${g[1]}">${g[2]()}</div>`); };
 
-  // ---- tabella completa
-  const TBD = $("scBody");
-  if (!S || !RW.length) {
-    TBD.innerHTML = `<div class="card"><p class="opNote" style="margin:0">Scanner non disponibile in questo aggiornamento${S && S.dati && S.dati.nota ? ": " + e(S.dati.nota) : "."}</p></div>`;
-    $("scSub").textContent = "informativa"; return;
-  }
-  const C = S.conteggi || {}, D = S.dati || {}, U = S.universo || {};
+  // ---- tutte le monete (popup a schermo intero)
+  const AS = { f: "tutte", q: "", all: false, open: new Set() };
   const FIL = [["tutte", "Tutte"], ["long", "Long"], ["short", "Short"], ["nuovi", "Nuovi"], ["btc", "Nel verso di BTC"], ["pref", "Preferite"]];
   const pass = (r, f) => f === "tutte" || (f === "nuovi" ? r.evento === "ingresso" : f === "btc" ? r.btc === "stesso" : f === "pref" ? scPref.has(r.t) : r.lato === f);
-  TBD.innerHTML = `<div class="scH">Tutte le monete<small>${nfIT(S.n, 0)} · ${nfIT(C.long, 0)} long · ${nfIT(C.short, 0)} short · ${nfIT(C.flat, 0)} flat${C.nd ? ` · ${nfIT(C.nd, 0)} dati insufficienti` : ""}</small></div>` +
-    `<div class="card" style="padding:12px 10px">` +
-    `<div class="scTools"><div class="scPills" id="scPills" role="group" aria-label="Filtro">${FIL.map(([k, l], i) => `<button type="button" data-f="${k}" aria-pressed="${i === 0}">${l}<small data-n="${k}"></small></button>`).join("")}</div>` +
-    `<input id="scQ" type="search" placeholder="Cerca moneta (es. SOL, Solana)" aria-label="Cerca moneta" autocomplete="off"></div>` +
-    `<table class="scT" id="scT"><thead><tr><th class="st"><span class="sr" style="position:absolute;left:-9999px">Preferita</span></th><th>Moneta</th><th>Stato</th><th class="w">Da quando</th><th>BTC</th><th class="r">Uscita</th><th class="w">Operabile</th></tr></thead><tbody></tbody></table>` +
-    `<button type="button" class="scMore" id="scMore" hidden></button>` +
-    `<p class="opNote">Tocca una riga per i dettagli (condizioni di W3.2 e scheda dello studio). Ordine: preferite, ingressi nuovi, poi capitalizzazione. Stato alla chiusura della domenica (UTC) con le decisioni di quel giorno: un ingresso nuovo parte all'apertura di lunedì.</p>` +
-    `<p class="opNote">Universo: prime 200 di CoinGecko${U.aggiornato ? ` del ${dIt(U.aggiornato)}` : ""} senza stablecoin, wrapped e staked, oro e argento, RWA e fondi (${Object.values(U.esclusi || {}).reduce((a, x) => a + x.length, 0) || "–"} escluse). ` +
-    `Dati: Binance (archivio pubblico) e, dove manca, OKX (candele, volumi taker, funding)${U.fonti ? ` · ${U.fonti.binance} Binance, ${U.fonti.okx} OKX, ${U.fonti.senza} senza perp` : ""} · finestra ${nfIT(S.finestra_giorni, 0)} giorni · calcolato ${e(String(S.calcolato || "").replace("T", " ").replace("+00:00", ""))} UTC` +
-    (D.richieste != null ? ` · ${nfIT(D.richieste + (U.richieste || 0), 0)} richieste, ${nfIT((D.secondi || 0) + (U.secondi || 0), 0)} s` : "") + `.` +
-    (D.ritardo || S.provvisorio ? ` <b class="neg">${e(D.nota || "risultato provvisorio")}</b>` : "") + ((U.avvisi || []).length ? ` ${e(U.avvisi.join(" "))}` : "") +
-    ((D.errori || []).length ? ` Dati non aggiornati per: ${e(D.errori.join(", "))}.` : "") + `</p></div>`;
-  const st = { f: "tutte", q: "", all: false, open: new Set() };
-  const LIM = 60;
   const ord = rs => rs.slice().sort((a, b) => (scPref.has(b.t) - scPref.has(a.t)) || ((b.evento === "ingresso") - (a.evento === "ingresso")) || ((a.rk || 999) - (b.rk || 999)) || a.t.localeCompare(b.t));
-  const row = r => { const op = st.open.has(r.t);
+  const row = r => { const op = AS.open.has(r.t);
     return `<tr class="main${r.evento === "ingresso" ? " nuovo" : ""}" data-t="${e(r.t)}" aria-expanded="${op}" tabindex="0">` +
       `<td class="st">${star(r.t)}</td><td><span class="tk">${e(r.t)}</span><small>${r.rk ? "#" + r.rk : ""}<span class="scNarrow">${r.bg || r.ok ? "" : " · non operabile"}</span></small></td>` +
       `<td>${statoTag(r)}<small class="scNarrow">${daQuando(r)}</small></td><td class="w">${daQuando(r) || "–"}</td><td>${r.t === "BTC" ? "–" : btcCell(r)}</td>` +
       `<td class="r">${uscita(r)}</td><td class="w">${oper(r)}</td></tr>` + (op ? `<tr class="det"><td colspan="7">${dettaglio(r)}</td></tr>` : ""); };
-  const draw = () => {
-    const rs = ord(RW.filter(r => pass(r, st.f)).filter(r => !st.q || (r.t + " " + (r.n || "")).toLowerCase().includes(st.q)));
-    const vis = st.all || st.q ? rs : rs.slice(0, LIM);
-    $("scT").querySelector("tbody").innerHTML = vis.length ? vis.map(row).join("") : `<tr><td colspan="7" class="opNote">Nessuna moneta con questo filtro.</td></tr>`;
+  const allDraw = () => { const tb = $("scT"); if (!tb) return;
+    const rs = ord(RW.filter(r => pass(r, AS.f)).filter(r => !AS.q || (r.t + " " + (r.n || "")).toLowerCase().includes(AS.q)));
+    const vis = AS.all || AS.q ? rs : rs.slice(0, 60);
+    tb.querySelector("tbody").innerHTML = vis.length ? vis.map(row).join("") : `<tr><td colspan="7" class="k-note">Nessuna moneta con questo filtro.</td></tr>`;
     const m = $("scMore"); m.hidden = vis.length >= rs.length; m.textContent = `Mostra tutte (${rs.length})`;
-    FIL.forEach(([k]) => { const n = $("scPills").querySelector(`[data-n="${k}"]`); if (n) n.textContent = RW.filter(r => pass(r, k)).length; });
-  };
-  draw();
-  $("scPills").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; st.f = b.dataset.f;
-    $("scPills").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); });
-  $("scQ").addEventListener("input", ev => { st.q = ev.target.value.trim().toLowerCase(); draw(); });
-  $("scMore").addEventListener("click", () => { st.all = true; draw(); });
-  const toggleRow = tr => { const t = tr.dataset.t; st.open.has(t) ? st.open.delete(t) : st.open.add(t); draw(); };
-  $("scT").addEventListener("click", ev => { if (ev.target.closest(".star")) return; const tr = ev.target.closest("tr.main"); if (tr) toggleRow(tr); });
-  $("scT").addEventListener("keydown", ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches("tr.main")) { ev.preventDefault(); toggleRow(ev.target); } });
-  // stella: in qualunque punto della pagina; ridisegna tabella e "In evidenza"
-  $("v-scanner").addEventListener("click", ev => { const b = ev.target.closest(".star"); if (!b) return; ev.stopPropagation(); scPref.toggle(b.dataset.star);
-    drawEv(); drawIng(); draw(); });
-  $("scSub").textContent = `informativa · settimana chiusa il ${dIt(S.settimana)}`;
+    FIL.forEach(([k]) => { const n = $("scPills").querySelector(`[data-n="${k}"]`); if (n) n.textContent = RW.filter(r => pass(r, k)).length; }); };
+  const openAll = () => { const C = S.conteggi || {}, D = S.dati || {}, U = S.universo || {};
+    const b = kSheet("Tutte le monete", `<div class="kSheet scPop">` + note(`${nfIT(S.n, 0)} · ${nfIT(C.long, 0)} long · ${nfIT(C.short, 0)} short · ${nfIT(C.flat, 0)} flat${C.nd ? ` · ${nfIT(C.nd, 0)} dati insufficienti` : ""} · chiusura del ${dIt(dom)}`) +
+      `<div class="scTools"><div class="scPills" id="scPills" role="group" aria-label="Filtro">${FIL.map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${AS.f === k}">${l}<small data-n="${k}"></small></button>`).join("")}</div>` +
+      `<input id="scQ" type="search" placeholder="Cerca moneta (es. SOL, Solana)" aria-label="Cerca moneta" autocomplete="off" value="${e(AS.q)}"></div>` +
+      `<table class="scT" id="scT"><thead><tr><th class="st"><span class="k-sr">Preferita</span></th><th>Moneta</th><th>Stato</th><th class="w">Da quando</th><th>BTC</th><th class="r">Uscita</th><th class="w">Operabile</th></tr></thead><tbody></tbody></table>` +
+      `<button type="button" class="scMore" id="scMore" hidden></button>` +
+      note("Tocca una riga per i dettagli (condizioni di W3.2 e scheda dello studio). Ordine: preferite, ingressi nuovi, poi capitalizzazione. Stato alla chiusura della domenica (UTC) con le decisioni di quel giorno: un ingresso nuovo parte all'apertura di lunedì.") +
+      det("Fonti", note(`Universo: prime 200 di CoinGecko${U.aggiornato ? ` del ${dIt(U.aggiornato)}` : ""} senza stablecoin, wrapped e staked, oro e argento, RWA e fondi (${Object.values(U.esclusi || {}).reduce((a, x) => a + x.length, 0) || "–"} escluse). ` +
+        `Dati: Binance (archivio pubblico) e, dove manca, OKX (candele, volumi taker, funding)${U.fonti ? ` · ${U.fonti.binance} Binance, ${U.fonti.okx} OKX, ${U.fonti.senza} senza perp` : ""} · finestra ${nfIT(S.finestra_giorni, 0)} giorni · calcolato ${e(String(S.calcolato || "").replace("T", " ").replace("+00:00", ""))} UTC` +
+        (D.richieste != null ? ` · ${nfIT(D.richieste + (U.richieste || 0), 0)} richieste, ${nfIT((D.secondi || 0) + (U.secondi || 0), 0)} s` : "") + `.` +
+        (D.ritardo || S.provvisorio ? ` <b class="neg">${e(D.nota || "risultato provvisorio")}</b>` : "") + ((U.avvisi || []).length ? ` ${e(U.avvisi.join(" "))}` : "") +
+        ((D.errori || []).length ? ` Dati non aggiornati per: ${e(D.errori.join(", "))}.` : ""))) + `</div>`, () => $("sheet").classList.remove("scFull"));
+    $("sheet").classList.add("scFull"); allDraw();
+    b.querySelector("#scPills").onclick = ev => { const x = ev.target.closest("button"); if (!x) return; AS.f = x.dataset.f;
+      b.querySelectorAll("#scPills button").forEach(y => y.setAttribute("aria-pressed", y === x)); allDraw(); };
+    b.querySelector("#scQ").oninput = ev => { AS.q = ev.target.value.trim().toLowerCase(); allDraw(); };
+    b.querySelector("#scMore").onclick = () => { AS.all = true; allDraw(); };
+    const tog = tr => { const t = tr.dataset.t; AS.open.has(t) ? AS.open.delete(t) : AS.open.add(t); allDraw(); };
+    const tt = b.querySelector("#scT");
+    tt.onclick = ev => { if (ev.target.closest(".star")) return; const tr = ev.target.closest("tr.main"); if (tr) tog(tr); };
+    tt.onkeydown = ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches("tr.main")) { ev.preventDefault(); tog(ev.target); } }; };
+
+  // ---- "Come leggere"
+  const openInfo = () => kSheet("Come leggere lo Scanner", `<div class="kSheet scPop">${$("scLeg").innerHTML}` +
+    `<p class="pzOnesta"><svg aria-hidden="true"><use href="#i-warn"/></svg><span>Lo scanner mostra lo stato di W3.2, <b>non un segnale provato sulle altcoin</b> (lezioni 111 e 123). Risultato = movimento del prezzo nel verso della posizione, senza commissioni, funding né dimensione.</span></p>` +
+    SEMK + note("Nuovi = segnale di domenica, ingresso all'apertura di lunedì. <b>!</b> = segnale non verificato (storia insufficiente o senza scheda dello studio) oppure long su moneta emergente. Barra sotto il risultato = distanza dallo stop: più è corta, più lo stop è vicino.") +
+    note("★ = preferita, salvata in questo browser.") + `</div>`);
+
+  // ---- stella: pagina e popup
+  const toggleStar = t => { scPref.toggle(t); const on = scPref.has(t);
+    document.querySelectorAll(".star[data-star]").forEach(b => { if (b.dataset.star !== t) return; b.setAttribute("aria-pressed", on); b.textContent = on ? "★" : "☆";
+      b.setAttribute("aria-label", `${on ? "Togli" : "Aggiungi"} ${t} ${on ? "dalle" : "alle"} preferite`); });
+    drawEv(); if (PS.f === "pref") drawPos(); else { const n = $("pzF") && $("pzF").querySelector('[data-v="pref"] small'); if (n) n.textContent = P.filter(r => scPref.has(r.t)).length; }
+    if (AS.f === "pref") allDraw(); };
+  const onTap = ev => { const s = ev.target.closest(".star"); if (s) { ev.stopPropagation(); toggleStar(s.dataset.star); return; }
+    const g = ev.target.closest("[data-reg]"); if (g) { openReg(g.dataset.reg); return; }
+    const c = ev.target.closest(".scRowB[data-t]"); if (c) coin(c.dataset.t); };
+  $("v-scanner").addEventListener("click", onTap);
+  $("sheetB").addEventListener("click", ev => { if (ev.target.closest(".scPop, .scCoin, .star")) onTap(ev); });
+  $("scInfoB").onclick = openInfo;
+  $("scIngM").onclick = openIng;
+
+  drawReg(); drawEv();
+  if (!S || !RW.length) {
+    const na = note(`Scanner non disponibile in questo aggiornamento${S && S.dati && S.dati.nota ? ": " + e(S.dati.nota) : "."}`);
+    $("scSumB").innerHTML = na; $("scPosB").innerHTML = ""; $("scIngB").innerHTML = ""; $("scIngM").hidden = true; $("scSub").textContent = "informativa"; return;
+  }
+  drawSum(); drawIng(); drawPos();
+  $("scSub").textContent = `settimana chiusa il ${dIt(S.settimana)}`;
+  $("scProv").innerHTML = (S.dati || {}).ritardo || S.provvisorio ? kPill(e((S.dati || {}).nota || "risultato provvisorio"), "neg") : "";
 }
 
 // ---- pre-analisi della prossima chiusura settimanale (report.preview, radar/preview.py): stima con i dati di oggi,

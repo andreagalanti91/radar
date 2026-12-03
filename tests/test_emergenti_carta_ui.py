@@ -26,8 +26,8 @@ EC = {"inizio": "2026-11-30", "budget": 10000, "aggiornato": "2026-12-21", "valo
 class Markup(unittest.TestCase):
     def test_posizione_e_testi(self):
         v = T[T.index('<div class="view" id="v-scanner"'):T.index("<!-- ============ GRAFICO")]
-        self.assertLess(v.index('id="scPos"'), v.index('id="scEmc"'))
-        self.assertLess(v.index('id="scEmc"'), v.index('id="scBet"'))
+        self.assertLess(v.index('id="scPos"'), v.index('id="scReg"'))                 # card unica "Registri sulla carta" (SCANNER pulito, 03/12/2026)
+        self.assertIn("Solo carta · nessun ordine", v)
         js = T[T.index("// ---- Short emergenti sulla carta"):T.index("// ---- Scommesse sulla carta")]
         for w in ("Short emergenti sulla carta", "Il registro parte domenica", "Soglie di rivalutazione", "Solo carta, nessun ordine",
                   "studio non operabile (lezione 131)", "PREREG-AVANTI-V3.md"):
@@ -83,7 +83,10 @@ class NelBrowser(unittest.TestCase):
         pg.on("pageerror", lambda e: self.errs.append(str(e)))
         pg.route("**/*", lambda r: r.continue_() if "127.0.0.1" in r.request.url else r.abort())
         pg.goto(f"http://127.0.0.1:{self.srv.server_port}/{nome}/index.html?demo=1#scanner", wait_until="networkidle")
-        pg.wait_for_selector("#scEmc .card", timeout=5000)
+        pg.wait_for_selector("#scReg [data-reg=emc]", timeout=5000)
+        self.riga = pg.inner_text("#scReg [data-reg=emc]")                       # riga del registro nella card (sempre in vista)
+        pg.click("#scReg [data-reg=emc]")                                         # contenuto del registro nel popup unico
+        pg.wait_for_selector("#sheetB #scEmc", timeout=3000)
         return pg
 
     def fine(self, pg):
@@ -102,7 +105,10 @@ class NelBrowser(unittest.TestCase):
             self.assertIn("−4,8%", t)                     # DD
             self.assertIn("2 · 50%", t)                   # chiuse · WR
             self.assertIn("2 / 5", t)                     # aperte su massimo 5
-            self.assertEqual(pg.eval_on_selector_all("#scEmc .emcL:not(details .emcL) .row b", "els => els.map(e => e.textContent)"), ["ZRO", "KAITO"])
+            self.assertEqual(pg.eval_on_selector_all("#scEmc .emcL:not(details .emcL) .k-row .t b", "els => els.map(e => e.textContent)"), ["ZRO", "KAITO"])
+            self.assertIn("2/20", self.riga)              # anello n/20 nella card
+            self.assertIn("non basta per giudicare", self.riga)
+            self.assertIn("2/5 aperte", self.riga)
             self.assertIn("+$238,40", t)                  # pnl_usd
             self.assertIn("+11,9% sulla quota", t)        # pnl in %
             self.assertIn("Chiuse (2)", t)
@@ -121,14 +127,14 @@ class NelBrowser(unittest.TestCase):
             t = pg.inner_text("#scEmc")
             self.assertIn("Il registro parte domenica 30/11", t)
             self.assertIn("Solo carta, nessun ordine", t)
-            self.assertEqual(pg.eval_on_selector_all("#scEmc .tiles", "els => els.length"), 0)
+            self.assertEqual(pg.eval_on_selector_all("#scEmc .k-stats", "els => els.length"), 0)
             self.fine(pg)
 
     def test_registro_iniziale_e_partito_senza_segnali(self):
         pg = self.apri("iniziale")                     # forma di _vuoto() prima dell'inizio: nessuna tessera
         t = pg.inner_text("#scEmc")
         self.assertIn("Il registro parte domenica 29/11", t)
-        self.assertEqual(pg.eval_on_selector_all("#scEmc .tiles", "els => els.length"), 0)
+        self.assertEqual(pg.eval_on_selector_all("#scEmc .k-stats", "els => els.length"), 0)
         self.fine(pg)
         pg = self.apri("partito")                      # partito, ancora nessun segnale: tessere e nota
         t = pg.inner_text("#scEmc")

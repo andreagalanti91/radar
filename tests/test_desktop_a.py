@@ -26,7 +26,7 @@ def block_a() -> str:
 class Regole(unittest.TestCase):
     def test_media_query_1100(self):
         b = block_a()
-        for r in ("#wkHero{grid-template-columns:repeat(3,minmax(0,1fr))", "#scSec>#scIng{grid-column:2;grid-row:span 2}",
+        for r in ("#wkHero{grid-template-columns:repeat(3,minmax(0,1fr))",
                   ".nwGrid>.nwGrp:last-child:nth-child(odd){grid-column:1/-1}", ".sxGrid>.sxC:last-child:nth-child(odd){grid-column:1/-1}",
                   ".qOp .opCt,.qOp .opSc{display:none} .qOp .opCt2{display:inline}"):
             self.assertIn(r, b)
@@ -43,6 +43,10 @@ class Regole(unittest.TestCase):
         self.assertIn('const TH = box && window.matchMedia && matchMedia("(min-width:1100px)").matches ? 50 : 34;', js)
         self.assertIn("Math.abs(xn - xm) < TH", js)
         self.assertIn('escS(st.slice(cut + 3)).replace(/(\\d) (?=\\S)/g, "$1&nbsp;")', js)   # "tra 27 g": numero e unità insieme
+
+    def test_scanner_bento(self):   # SCANNER pulito (03/12/2026): bento da 900 px, fuori dal blocco ≥ 1100 px
+        self.assertNotIn("#scSec>#scIng", STYLE)
+        self.assertIn('grid-template-areas:"top top" "lz lz" "warn warn" "sum evid" "pos ing" "pos reg" "pos ."', STYLE)
 
     def test_oggi_bento(self):
         self.assertIn('grid-template-areas:"pos pre" "mp pre" "cone today"', STYLE)
