@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Radar Signal · proposte per i tab (anteprima, non nel sito)</title>
+<!-- Anteprima autonoma (03/12/2026): 5 proposte per il selettore a schede, ognuna sui casi reali del sito (Simulatore BTC | ETH, Grafico
+     4h | 1D | 1W | 1M, filtri dello Scanner a 6 voci che scorrono), stati normale / attivo / hover / focus, tema chiaro e scuro (?theme=light).
+     Token copiati da :root di radar/dashboard_template.html (brand/DESIGN.md). Solo HTML/CSS + poche righe di JS per la selezione. -->
+<style>
+:root{
+  --bg:#f4f5f7; --card:#ffffff; --card2:#f8f9fb; --raise:#f2f4f7; --fill:#f2f4f7; --line:#e6e8ec; --line2:#d5d9e0;
+  --label:#0f1218; --label2:#555c68; --label3:#878e99; --tint:#2f4cf0; --tint-bg:#eef1ff; --green:#0f8a4a; --red:#d6342a;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.05);
+  --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --r-card:24px; --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px;
+  --lift:0 1px 2px rgba(16,24,40,.12),0 2px 6px rgba(16,24,40,.08); --hover:rgba(15,18,24,.05);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#0c0d10; --card:#15171c; --card2:#1a1d23; --raise:#1e2128; --fill:#1e2128; --line:#252931; --line2:#333843;
+  --label:#f1f3f7; --label2:#a3aab6; --label3:#717884; --tint:#7088ff; --tint-bg:rgba(112,136,255,.14); --green:#3fd185; --red:#ff6b5f;
+  --shadow:0 1px 2px rgba(0,0,0,.3); --lift:0 1px 2px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.06); --hover:rgba(255,255,255,.06);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--label);font:400 .95rem/1.5 var(--font);-webkit-font-smoothing:antialiased}
+#list{display:grid;gap:var(--s4)}
+main{max-width:1160px;margin:0 auto;padding:var(--s6) 16px 48px;display:grid;gap:var(--s6)}
+h1{margin:0;font:700 1.5rem/1.2 var(--font);letter-spacing:-.02em}
+.lead{margin:var(--s2) 0 0;color:var(--label2);font-size:.875rem;max-width:62em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow);padding:var(--s5);display:grid;gap:var(--s4);min-width:0}
+.card>header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--s1) var(--s3)}
+.card h2{margin:0;font:650 1.06rem/1.3 var(--font)} .card h2 b{color:var(--tint);margin-right:6px}
+.insp{font:500 .8125rem var(--font);color:var(--label2)}
+.demos{display:grid;gap:var(--s4);min-width:0}
+@media (min-width:900px){.demos{grid-template-columns:auto auto minmax(0,1fr);align-items:start;gap:var(--s6)}}
+.demo{display:grid;gap:var(--s2);min-width:0}
+.demo>span,.states>span{font:500 .8125rem var(--font);color:var(--label2)}
+.states{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3) var(--s4);padding-top:var(--s3);border-top:1px solid var(--line)}
+.st{display:grid;gap:var(--s1);justify-items:start}
+.st small{font:500 .75rem var(--font);color:var(--label3)}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s3)}
+.thm{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--label);font:600 .875rem var(--font);cursor:pointer}
+.scroller{overflow-x:auto;scrollbar-width:none;max-width:100%;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding:2px}
+.scroller::-webkit-scrollbar{display:none}
+.tabs button small{font-weight:500;color:var(--label3);margin-left:5px;font-variant-numeric:tabular-nums}
+.tabs button{font-family:var(--font);cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.tabs *,.tabs::after{transition:none!important}}
+
+/* A · segmented control (Apple HIG / iOS UISegmentedControl): binario grigio, voce attiva "sollevata" (superficie + ombra) */
+.A{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(min-content,1fr);gap:2px;padding:3px;border-radius:14px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--line)}
+.A button{min-height:44px;min-width:56px;padding:0 16px;border:0;border-radius:11px;background:none;color:var(--label2);font-size:.875rem;font-weight:600;transition:background .18s,color .18s,box-shadow .18s}
+.A button[aria-pressed="true"]{background:var(--card);color:var(--label);box-shadow:var(--lift)}
+.A button:not([aria-pressed="true"]):hover,.A button.h{color:var(--label);background:var(--hover)}
+.A button:focus-visible,.A button.f{outline:2px solid var(--tint);outline-offset:1px}
+
+/* B · tabs con sottolineatura che scorre (shadcn/ui "Tabs" nella variante line, Radix, Linear): filetto sotto la riga, indicatore 2 px */
+.B{position:relative;display:inline-flex;gap:var(--s1);border-bottom:1px solid var(--line)}
+.B button{min-height:44px;min-width:48px;padding:0 12px;border:0;background:none;color:var(--label2);font-size:.875rem;font-weight:600;border-radius:8px 8px 0 0;transition:color .18s}
+.B button[aria-pressed="true"]{color:var(--label)}
+.B button:not([aria-pressed="true"]):hover,.B button.h{color:var(--label);background:var(--hover)}
+.B button:focus-visible,.B button.f{outline:2px solid var(--tint);outline-offset:-2px}
+.B::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:var(--w,0);transform:translateX(var(--x,0));border-radius:2px;background:var(--tint);transition:transform .22s cubic-bezier(.2,.7,.2,1),width .22s}
+.B.solo::after{display:none} .B.solo button[aria-pressed="true"]{box-shadow:inset 0 -2px 0 var(--tint)}
+
+/* C · segmented buttons con bordo (Material Design 3): contorno unico, divisori, voce attiva piena tenue con spunta */
+.C{display:inline-flex;border:1px solid var(--line2);border-radius:999px;overflow:hidden}
+.C button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:60px;padding:0 16px;border:0;border-left:1px solid var(--line2);background:none;color:var(--label);font-size:.875rem;font-weight:600;transition:background .18s}
+.C button:first-child{border-left:0}
+.C button[aria-pressed="true"]{background:var(--tint-bg);color:var(--tint)}
+.C button[aria-pressed="true"]::before{content:"";width:14px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 7.4 5.6 10.5 11.5 3.8' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 7.4 5.6 10.5 11.5 3.8' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.C button:not([aria-pressed="true"]):hover,.C button.h{background:var(--hover)}
+.C button:focus-visible,.C button.f{outline:2px solid var(--tint);outline-offset:-3px}
+.scroller .C{display:inline-flex}
+
+/* D · pillola piena ad alto contrasto (Vercel Geist "Switch"/"Tabs"): nessun binario, voce attiva invertita (testo sul colore del testo) */
+.D{display:inline-flex;gap:var(--s1)}
+.D button{min-height:44px;min-width:48px;padding:0 14px;border:0;border-radius:10px;background:none;color:var(--label2);font-size:.875rem;font-weight:600;transition:background .15s,color .15s}
+.D button[aria-pressed="true"]{background:var(--label);color:var(--bg)}
+.D button[aria-pressed="true"] small{color:color-mix(in srgb,var(--bg) 70%,transparent)}
+.D button:not([aria-pressed="true"]):hover,.D button.h{background:var(--fill);color:var(--label)}
+.D button:focus-visible,.D button.f{outline:2px solid var(--tint);outline-offset:2px}
+
+/* E · tabs minimal con barretta sopra (Stripe Dashboard, Tremor "TabList" variante line rovesciata): solo testo, barra 3 px sopra l'attiva */
+.E{display:inline-flex;gap:var(--s2)}
+.E button{position:relative;min-height:44px;min-width:48px;padding:6px 10px 0;border:0;border-radius:8px;background:none;color:var(--label3);font-size:.9375rem;font-weight:600;transition:color .18s}
+.E button::before{content:"";position:absolute;top:2px;left:50%;width:0;height:3px;border-radius:2px;background:var(--tint);transform:translateX(-50%);transition:width .2s}
+.E button[aria-pressed="true"]{color:var(--label)}
+.E button[aria-pressed="true"]::before{width:18px}
+.E button:not([aria-pressed="true"]):hover,.E button.h{color:var(--label2);background:var(--hover)}
+.E button:focus-visible,.E button.f{outline:2px solid var(--tint);outline-offset:0}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>Tab: 5 proposte</h1>
+      <p class="lead">Anteprima, non nel sito. Ogni proposta è mostrata sui casi reali: Simulatore (BTC | ETH), Grafico (4h | 1D | 1W | 1M) e i filtri dello Scanner (6 voci, scorre su telefono). Tocca le voci per provarle; sotto, gli stati normale, attivo, hover e focus. Area di tocco sempre ≥ 44 px.</p></div>
+    <button type="button" class="thm" id="thm">Tema chiaro / scuro</button>
+  </div>
+  <div id="list"></div>
+</main>
+<script>
+const P = [
+  ["A", "Segmented control con binario", "ispirato a Apple HIG · iOS UISegmentedControl"],
+  ["B", "Tabs con sottolineatura che scorre", "ispirato a shadcn/ui Tabs (variante line), Radix, Linear"],
+  ["C", "Segmented buttons con bordo", "ispirato a Material Design 3 · Segmented buttons"],
+  ["D", "Pillola piena ad alto contrasto", "ispirato a Vercel Geist · Tabs/Switch"],
+  ["E", "Tabs minimal con barretta sopra", "ispirato a Stripe Dashboard e Tremor TabList"],
+];
+const CASI = [
+  ["Simulatore", [["BTC"], ["ETH"]], 0, false],
+  ["Grafico", [["4h"], ["1D"], ["1W"], ["1M"]], 1, false],
+  ["Scanner · 6 voci, scorre", [["Tutte", 46], ["Long", 5], ["Short", 41], ["Nuovi", 2], ["Uscite", 6], ["Preferite", 3]], 0, true],
+];
+const grp = (k, items, on, lab) => `<div class="tabs ${k}" role="group" aria-label="${lab}">` +
+  items.map(([t, n], i) => `<button type="button" aria-pressed="${i === on}">${t}${n != null ? `<small>${n}</small>` : ""}</button>`).join("") + `</div>`;
+const st = (k, cls, pressed, lab) => `<div class="st"><div class="tabs ${k}${k === "B" ? " solo" : ""}"><button type="button" class="${cls}" aria-pressed="${pressed}" tabindex="-1">1D</button></div><small>${lab}</small></div>`;
+document.getElementById("list").innerHTML = P.map(([k, nome, insp]) => `<section class="card" aria-labelledby="h${k}"><header><h2 id="h${k}"><b>${k}</b>${nome}</h2><span class="insp">${insp}</span></header>
+  <div class="demos">${CASI.map(([lab, items, on, sc]) => `<div class="demo"><span>${lab}</span>${sc ? `<div class="scroller">${grp(k, items, on, lab)}</div>` : `<div>${grp(k, items, on, lab)}</div>`}</div>`).join("")}</div>
+  <div class="states"><span>Stati</span>${st(k, "", false, "normale")}${st(k, "", true, "attivo")}${st(k, "h", false, "hover")}${st(k, "f", false, "focus")}</div></section>`).join("");
+const ind = g => { if (!g.classList.contains("B") || g.classList.contains("solo")) return; const b = g.querySelector('[aria-pressed="true"]'); if (!b) return;
+  g.style.setProperty("--x", b.offsetLeft + "px"); g.style.setProperty("--w", b.offsetWidth + "px"); };
+document.querySelectorAll(".demos .tabs").forEach(g => { ind(g); g.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+  g.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); ind(g); b.scrollIntoView({ block: "nearest", inline: "nearest" }); }); });
+const q = new URLSearchParams(location.search).get("theme"); if (q) document.documentElement.dataset.theme = q;
+document.getElementById("thm").onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === "dark" ? "light" : "dark"; };
+addEventListener("resize", () => document.querySelectorAll(".demos .tabs").forEach(ind));
+document.fonts && document.fonts.ready.then(() => document.querySelectorAll(".demos .tabs").forEach(ind));
+</script>
+</body>
+</html>

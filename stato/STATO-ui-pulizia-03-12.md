@@ -1,5 +1,5 @@
 # STATO · Pulizia UX/UI in stile KokonutUI (anteprime, niente online senza consenso) · 03/12/2026
-Stato: IN CORSO
+Stato: PUBBLICATO il 03/12 (restano scelte minori su Oggi)
 
 Richiesta: tool più pulito e schematico da mostrare ad amici; informazioni tecniche solo nei "Dettagli" (popup), snelle; stile
 ispirato a KokonutUI (solo linguaggio visivo/componenti ricreati in HTML/CSS, niente React); solo italiano. NIENTE DEPLOY finché
@@ -20,3 +20,4 @@ l'utente non approva le anteprime: il branch di lavoro contiene le modifiche, qu
 ## Onde
 1. Agente A: sistema di componenti + Oggi (checkout principale). In parallelo: agente C ritocchi (worktree), agente D studio Opzioni (solo documento).
 2. Dopo A: agenti in worktree per Posizioni+Scanner e Opzioni; poi unione, revisione indipendente, anteprime all'utente.
+- 03/12: pubblicate Oggi a dashboard, Posizioni (solo posizione della strategia, movimento dall'ingresso per BTC ed ETH), Opzioni, Scanner, Simulatore, ritocchi; 16 correzioni dopo il controllo indipendente; 750 test; verifica sulla pagina pubblicata ok. Aperte: prezzo BTC doppio in Oggi, storico per le luci VIX/flusso, decisioni bot, PIEVERSE nel Wallet.

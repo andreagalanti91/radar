@@ -17,19 +17,26 @@ niente React, niente Tailwind, niente librerie. Usa solo i token di `:root` (bra
    metodo, fonti, date di aggiornamento, spiegazioni del "perché". Anche lì snelli: prima la frase e una lista breve, il resto
    richiuso in `<details class="k-det">` ("Altri dati", "Regola").
 3. **Nessun numero cambia e nessuna informazione sparisce**: si sposta nel popup, non si toglie.
-4. **Colori**: verde/rosso solo profitto/perdita. Semafori: blu `+` a favore, grigio `=` neutro, arancio `−` contro, sempre con il
+4. **Colori**: verde/rosso solo profitto/perdita, con una sola eccezione: la pillola del verso (`k-side`) è **sempre verde per Long e
+   rossa per Short** (sfondo tenue + testo `--green-ink`/`--red-ink`, AA in chiaro e scuro, freccia su/giù), in ogni pagina. Le altre
+   pillole di stato (TIENI, flat, carta, nuovo, uscita) restano neutre o indaco/arancio. Semafori: blu `+` a favore, grigio `=` neutro, arancio `−` contro, sempre con il
    simbolo (mai solo colore). Indaco (`--tint`) per azioni, link, fasce di probabilità. `--mint` solo per l'ultimo punto dei grafici.
 5. **Testi ≥ 13 px** (`.8125rem`), secondari in `--label2`. **Tocchi ≥ 44 px** (pulsanti, righe toccabili, luci).
 6. **Niente gergo in vista**: "stop", "chiusura di domenica", "media a 21 settimane", non "trailing", "EMA", "σ", "W3.2".
    Le sigle restano solo nei popup quando sono il nome del dato.
 7. **Telefono prima**: niente scorrimento orizzontale a 360–400 px; etichette dei grafici agli estremi (allineate a inizio/fine)
    o sopra/sotto, mai sovrapposte. Desktop: bento a 2 colonne (`grid-template-areas`), card che si allungano alla riga.
-8. Riusa il popup unico: `kSheet(titolo, html)` (è `#sheet`, lo stesso di `openSheet`). Non creare altri `<dialog>`.
+8. **Spaziature a token** (`:root`): `--s1` 4 · `--s2` 8 · `--s3` 12 · `--s4` 16 · `--s5` 20 · `--s6` 24 px. Ritmo verticale unico:
+   dentro una `k-card` (padding `--s5`) e nei suoi contenitori di contenuto (`div` senza classe, `.opNow`, `.psBody`) i blocchi
+   fratelli stanno a `--s4` (intestazione → pillole/meta → `k-ans` → contenuto → note → piè); dentro un gruppo (`.kXs`, `.k-sec`,
+   `.k-detB`, `.kExP`) a `--s3`; fra le sezioni di un popup (`.kSheet`) a `--s5`. La legenda di una barra le sta a `--s2`.
+   Sempre `gap` sul contenitore, mai margini caso per caso; nessun blocco fratello a meno di 8 px (prova: `tests/test_spaziature.py`).
+9. Riusa il popup unico: `kSheet(titolo, html)` (è `#sheet`, lo stesso di `openSheet`). Non creare altri `<dialog>`.
 
 ## Componenti
 
 ### `k-card` · card
-Superficie con bordo 1px, raggio 24, padding 20; intestazione con titolo a sinistra e "Dettagli ›" a destra.
+Superficie con bordo 1px, raggio 24, padding `--s5` (20), blocchi a `--s4` (16); intestazione con titolo a sinistra e "Dettagli ›" a destra.
 ```html
 <section class="k-card" aria-labelledby="xH">
   <header><h2 class="k-h" id="xH">Come vanno le posizioni?</h2>
@@ -81,6 +88,16 @@ kBar({ lo: 46000, hi: 77000, dot: 58935, cls: "two", label: "BTC: prezzo …, st
   labels: [{ v: 75764, html: "<b>75.764</b><small>stop · +29%</small>", al: "e" }, { v: 47733, html: "<b>~47.700</b><small>in utile sotto · −19%</small>", al: "s" }] })
 ```
 Legenda sotto: `<div class="k-legend"><span><i class="b80"></i>8 su 10</span>…</div>`.
+Geometria (03/12/2026): binario a 26 px, tacche e pallino 22–38 px, etichette sopra fino a ~16 px e sotto da 44 px: ≥ 5 px fra
+etichetta e tacca, ≥ 10 px fra etichetta e binario. Altezza 62 px (`two` 78, `cone` 66).
+
+### `k-side` · pillola del verso
+`kSide("long" | "short", testo)`: freccia su/giù + testo; **Long verde, Short rosso** (sfondo `--green-bg`/`--red-bg`, testo
+`--green-ink`/`--red-ink`: 4,9:1 e 5,0:1 in chiaro, ≥ 5:1 in scuro). Stessi colori per `.scTag.long/.short` (Scanner), `.status.long/.short`
+(testata), `.waTag.k-side` (Wallet), `.chip.on.long/.short` (Opzioni) e i chip degli ingressi dello Scanner.
+```html
+<span class="k-side short">Short</span>
+```
 
 ### `k-ring` · anello percentuale
 `kRing(percentuale, testo, etichetta)`, 52×52, testo al centro.
