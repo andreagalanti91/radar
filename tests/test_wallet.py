@@ -504,10 +504,10 @@ class NelBrowser(unittest.TestCase):
             pg.wait_for_selector("#sheet[open] .waSteps")
             self.assertEqual(pg.get_attribute("#sheet [data-st='1']", "aria-current"), "step")
             self.assertEqual(pg.get_attribute("#sheet [data-side=short]", "aria-pressed"), "true")   # W3.2 su BTC è short
-            self.assertEqual(pg.get_attribute("#sheet [data-seg=strategia] [data-v='W3.2']", "aria-pressed"), "true")   # preselezionata
+            self.assertEqual(pg.get_attribute("#sheet [data-seg=strategia] [data-v='W3.2']", "aria-checked"), "true")   # preselezionata
             self.assertEqual(pg.input_value("#sheet input[name=segnale_data]"), "2026-11-15")  # data del segnale compilata
             pg.click("#sheet [data-side=long]")                                                # lato opposto al segnale: fuori segnale
-            self.assertEqual(pg.get_attribute("#sheet [data-seg=strategia] [data-v='fuori segnale']", "aria-pressed"), "true")
+            self.assertEqual(pg.get_attribute("#sheet [data-seg=strategia] [data-v='fuori segnale']", "aria-checked"), "true")
             self.assertEqual(pg.input_value("#sheet input[name=segnale_data]"), "")
             pg.click("#sheet [data-side=short]")
             pg.click("#sheet [data-coin=ETH]")

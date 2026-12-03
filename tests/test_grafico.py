@@ -177,9 +177,10 @@ class Grafico(unittest.TestCase):
         self.assertNotRegex(self.G + self.J, r"ETH|ETHUSDT|asset")                         # solo BTC
 
     def test_filtri_senza_contenitore(self):
-        # 03/12/2026: intervallo e livelli del grafico senza binario né bordo; voce attiva evidenziata; tocco >= 44 px
-        self.assertIn('<div class="seg flat" id="gxTf" role="group" aria-label="Intervallo">', self.G)
-        self.assertIn('.seg.flat button[aria-pressed="true"],.wkTools .seg.flat button[aria-pressed="true"]{background:var(--tint-bg);color:var(--tint)', T)
+        # 03/12/2026: intervallo col selettore a schede unico (.seg, radiogroup); livelli senza bordo (interruttori on/off); tocco >= 44 px
+        self.assertIn('<div class="seg" id="gxTf" role="radiogroup" aria-label="Intervallo">', self.G)
+        self.assertIn('<button data-v="1d" aria-checked="true">1D</button>', self.G)
+        self.assertIn('.wkTools>button{', T)                    # gli stili dei pulsanti Espandi/⇥ non toccano le voci del selettore
         sw = re.search(r"\.gxSw button\{[^}]*\}", T).group(0)
         for w in ("border:0", "min-height:44px"):
             self.assertIn(w, sw)

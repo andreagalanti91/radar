@@ -33,7 +33,8 @@ class Regole(unittest.TestCase):
         for r in ("#wkHero{grid-template-columns", ".sxGrid"):
             self.assertNotIn(r, STYLE)
         self.assertIn("@media (min-width:900px){#wkSec>.psGrid{grid-template-columns:repeat(2,minmax(0,1fr))", STYLE)
-        self.assertIn('.opGrid.hasPos{grid-template-areas:"now sx" "pos sx" "pos an" "reg an"}', STYLE)
+        self.assertIn("@media (min-width:900px){.opGrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start} .opCol{display:grid", STYLE)
+        self.assertNotIn("grid-template-areas:\"now sx\"", STYLE)          # colonne indipendenti: niente vuoti fra le card (03/12/2026)
         # nessuna regola della variante fuori dal blocco ≥ 1100 px (sotto, telefono e tablet restano come prima)
         fuori = STYLE.replace(b, "")
         self.assertNotIn("repeat(12,", fuori)

@@ -126,18 +126,16 @@ class TestStruttura(unittest.TestCase):
         self.assertNotIn("v-movimenti", T)
 
     def test_simulatore_selettore_btc_eth(self):
-        # dal 03/12/2026: uno storico alla volta (BTC | ETH), selettore segmentato senza binario né bordo, il resto dietro "Dettagli ›"
+        # dal 03/12/2026: uno storico alla volta (BTC | ETH) col selettore a schede unico (.seg, binario e voce attiva sollevata), il resto dietro "Dettagli ›"
         m = self._view("simulatore")
-        sw = '<div class="seg flat" id="simAsset" role="group" aria-label="Storico da mostrare"><button type="button" data-a="btc" aria-pressed="true">BTC</button><button type="button" data-a="eth" aria-pressed="false">ETH</button></div>'
+        sw = '<div class="seg" id="simAsset" role="radiogroup" aria-label="Storico da mostrare"><button type="button" role="radio" data-a="btc" aria-checked="true">BTC</button><button type="button" role="radio" data-a="eth" aria-checked="false">ETH</button></div>'
         self.assertIn(sw, m)
         self.assertLess(m.index('id="simAsset"'), m.index('id="wkStatSec"'))
         self.assertIn('id="wkStatSec" data-a="btc"', m)
         self.assertIn('id="ethStatSec" data-a="eth"', m)
         self.assertIn('#v-simulatore:not([data-a="eth"]) #ethStatSec,#v-simulatore[data-a="eth"] #wkStatSec{display:none!important}', T)
-        flat = re.search(r"\.seg\.flat\{[^}]*\}", T).group(0)
-        for w in ("background:none", "border:0", "padding:0"):
-            self.assertIn(w, flat)
-        self.assertRegex(T, r"\.seg\.flat button[^{]*\{[^}]*min-height:44px")      # area di tocco
+        self.assertNotIn("seg flat", T)
+        self.assertRegex(T, r"\.seg>button\{[^}]*min-height:44px")                    # area di tocco
         js = T[T.index("(function simAsset()"):T.index("(function renderRvm()")]
         for w in ('V.dataset.a = a', 'localStorage.setItem("radarSimAsset", a)', '$("simSw").hidden = !R.weekly_eth', 'if (a !== "eth" || !R.weekly_eth) a = "btc"'):
             self.assertIn(w, js)

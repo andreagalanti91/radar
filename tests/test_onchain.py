@@ -263,7 +263,7 @@ class TestScheda(unittest.TestCase):
         self.assertEqual(pg.evaluate("document.querySelectorAll('#sheetB .ocTh .dot').length"), 1)   # termometro nel pannello
         self.assertEqual(pg.evaluate("document.querySelectorAll('#ocEpBox .r.md').length"), 1)
         pg.click(".ocSeg button[data-k=eup]")
-        self.assertEqual(pg.evaluate("document.querySelector('.ocSeg button[data-k=eup]').getAttribute('aria-pressed')"), "true")
+        self.assertEqual(pg.evaluate("document.querySelector('.ocSeg button[data-k=eup]').getAttribute('aria-checked')"), "true")
         self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth"), 400)
         pg.keyboard.press("Escape")
         self.assertFalse(opened())

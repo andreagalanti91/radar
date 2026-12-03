@@ -259,7 +259,7 @@ class Stile(unittest.TestCase):
         self.assertIn("summary{min-height:44px", STYLE)
         self.assertIn("#wkRules{display:flex;align-items:center;min-height:44px}", STYLE)
         self.assertIn("#v-metodo a.more{display:inline-flex;align-items:center;min-height:44px}", STYLE)
-        self.assertIn("#v-profilo .seg button{min-height:44px", PRO)
+        self.assertIn(".seg>button{min-height:44px", STYLE)                       # selettore a schede unico, anche nel Profilo
 
     def test_raggio_comune(self):
         self.assertIn("--r-card:24px;", STYLE)

@@ -19,6 +19,7 @@
   --glow-a:transparent; --glow-b:transparent; --glow-btc:transparent;
   --chrome:rgba(255,255,255,.86);
   --shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.05);
+  --lift:0 1px 2px rgba(16,24,40,.12),0 2px 6px rgba(16,24,40,.08); --hover:rgba(15,18,24,.05);
   --shadow-lg:0 2px 4px rgba(16,24,40,.04),0 16px 40px -16px rgba(16,24,40,.22);
   --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
   --mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;
@@ -34,7 +35,7 @@
   --tint:#7088ff; --violet:#a184ff; --mint:#5ef0c4; --green:#3fd185; --red:#ff6b5f; --orange:#f5a23a; --teal:#3cc8e6; --indigo:#8a7dff; --pink:#f283b0;
   --green-bg:rgba(63,209,133,.12); --red-bg:rgba(255,107,95,.12); --tint-bg:rgba(112,136,255,.14); --green-ink:var(--green); --red-ink:var(--red);
   --chrome:rgba(21,23,28,.84);
-  --shadow:0 1px 2px rgba(0,0,0,.3);
+  --shadow:0 1px 2px rgba(0,0,0,.3); --lift:0 1px 2px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.06); --hover:rgba(255,255,255,.06);
   --shadow-lg:0 20px 48px -18px rgba(0,0,0,.7);
   color-scheme:dark;
 }
@@ -230,8 +231,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 /* notizie */
 .hscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px 4px;scrollbar-width:none}
 .hscroll::-webkit-scrollbar{display:none}
-.hscroll .seg{display:inline-flex}
-.hscroll .seg button{white-space:nowrap}
 .news{display:grid;gap:8px}
 .imp{padding:3px 7px;border-radius:999px;border:1px solid var(--line)}
 .imp.alto{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,transparent);background:color-mix(in srgb,var(--red) 10%,transparent)}
@@ -263,12 +262,17 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .tiles b{font:600 1.18rem/1.25 var(--font);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .tiles small{font-size:.72rem;color:var(--label2);line-height:1.3}
 
-/* segmented a pillola */
-.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:3px;border-radius:999px;background:var(--raise);border:1px solid var(--line);gap:2px}
-.seg button{font:600 .8rem var(--font);border:0;background:transparent;color:var(--label2);padding:7px 14px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s,transform .1s}
-.seg button[aria-pressed="true"]{background:var(--card);color:var(--label);box-shadow:0 1px 2px rgba(16,24,40,.1),0 0 0 1px var(--line)}
-.seg button:disabled{opacity:.35}
-.seg button:active,.side nav a:active,.mbar a:active,.tabbar a:active{transform:scale(.96)}
+/* .seg: selettore a schede unico (03/12/2026, COMPONENTI.md): binario, voce attiva sollevata; .scroll scorre con bordi sfumati */
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(min-content,1fr);gap:2px;padding:3px;border-radius:14px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--line);max-width:100%;justify-self:start}
+.seg>button{min-height:44px;min-width:56px;padding:0 16px;border:0;border-radius:11px;background:none;color:var(--label2);font:600 .875rem var(--font);white-space:nowrap;cursor:pointer;transition:background .18s,color .18s,box-shadow .18s,transform .1s}
+.seg>[aria-checked="true"],.seg>[aria-selected="true"]{background:var(--card);color:var(--label);box-shadow:var(--lift)}
+.seg>button:focus-visible{outline:2px solid var(--tint);outline-offset:1px}
+.seg>button:disabled{opacity:.35}
+.seg small{font-weight:500;color:var(--label3);margin-left:5px;font-variant-numeric:tabular-nums}
+.seg.scroll{display:flex;min-width:0;overflow-x:auto;scrollbar-width:none;--l:#000;--r:#000;-webkit-mask:linear-gradient(90deg,var(--l),#000 28px,#000 calc(100% - 28px),var(--r));mask:linear-gradient(90deg,var(--l),#000 28px,#000 calc(100% - 28px),var(--r))}
+.seg.scroll::-webkit-scrollbar{display:none} .seg.scroll>button{flex:none;padding:0 12px} .seg.fl{--l:transparent} .seg.fr{--r:transparent}
+@media (prefers-reduced-motion:reduce){.seg>button{transition:none}}
+.seg>button:active,.side nav a:active,.mbar a:active,.tabbar a:active{transform:scale(.96)}
 a,button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
 
@@ -318,7 +322,7 @@ footer{color:var(--label3);font-size:.76rem;max-width:72ch;margin:0 4px;line-hei
 
 @media (hover:hover) and (pointer:fine){
   .side nav a:not([aria-current="page"]):hover{background:var(--raise);color:var(--label)}
-  .seg button:not([aria-pressed="true"]):hover{color:var(--label)}
+  .seg>button:not([aria-checked="true"],[aria-selected="true"]):hover{color:var(--label);background:var(--hover)}
 }
 /* ---- segnale settimanale W3.2: stato, percorso del prezzo, grafico settimanale, condizioni */
 .wkTop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
@@ -459,8 +463,8 @@ table.grid.pvSR td small{display:block;color:var(--label3);font-size:.68rem;marg
 .dots{display:inline-flex;gap:3px;vertical-align:middle} .dots i{width:6px;height:6px;border-radius:50%;background:var(--line2)} .dots i.on{background:var(--label2)}
 .wkChartCard{position:relative}
 .wkTools{display:flex;gap:6px;align-items:center;margin-left:auto}
-.wkTools button{font:600 .72rem var(--font);color:var(--label);background:var(--raise);border:1px solid var(--line2);border-radius:10px;padding:7px 10px;cursor:pointer;min-height:34px}
-.wkTools button[aria-pressed="true"]{background:var(--card);color:var(--label);box-shadow:0 1px 2px rgba(16,24,40,.1)}
+.wkTools>button{font:600 .72rem var(--font);color:var(--label);background:var(--raise);border:1px solid var(--line2);border-radius:10px;padding:7px 10px;cursor:pointer;min-height:44px}
+.wkTools>button[aria-pressed="true"]{background:var(--card);color:var(--label);box-shadow:0 1px 2px rgba(16,24,40,.1)}
 .wkChartCard.full{position:fixed;inset:0;z-index:60;border-radius:0;margin:0!important;padding:14px 14px calc(14px + env(safe-area-inset-bottom));overflow:auto}
 .wkChartCard.full #gxChart{height:calc(100dvh - 260px)}
 body.noscroll{overflow:hidden}
@@ -530,7 +534,7 @@ body.noscroll{overflow:hidden}
 .ocLeg i.c{background:color-mix(in srgb,var(--teal) 35%,transparent)} .ocLeg i.e{background:color-mix(in srgb,var(--orange) 35%,transparent)} .ocLeg i.u{height:0;border-top:1px dashed var(--label3);border-radius:0}
 .ocLeg i.b30{background:color-mix(in srgb,var(--label2) 45%,transparent)} .ocLeg i.b90{background:var(--label2)}
 /* risultati per episodio: barre divergenti dallo zero (30 g chiara, 90 g piena), mediana evidenziata */
-.ocSeg{justify-self:start} .ocSeg button{min-height:40px;padding:7px 16px}
+.ocSeg{justify-self:start}
 .ocEp{display:grid;gap:2px;min-width:0}
 .ocEp .r{display:grid;grid-template-columns:4.3rem minmax(0,1fr) 4.4rem;gap:10px;align-items:center;padding:7px 8px;border-radius:10px}
 .ocEp .r.md{background:var(--fill);margin-top:4px}
@@ -692,10 +696,6 @@ body.noscroll{overflow:hidden}
 .mpP .row .k small.rule{color:var(--label3)}
 /* Statistiche W3.2 sul telefono: riassunto, anni a barre, trade come lista */
 .wkSumM{display:grid;gap:12px}
-/* .seg.flat (03/12/2026): solo le voci, senza binario né bordo; la voce attiva è una pillola tenue nel colore del brand; tocco ≥ 44 px */
-.seg.flat{background:none;border:0;padding:0;gap:4px}
-.seg.flat button,.wkTools .seg.flat button{min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:999px;background:none;box-shadow:none;color:var(--label2)}
-.seg.flat button[aria-pressed="true"],.wkTools .seg.flat button[aria-pressed="true"]{background:var(--tint-bg);color:var(--tint);box-shadow:none}
 .simSw{display:flex;justify-content:flex-start}
 #v-simulatore:not([data-a="eth"]) #ethStatSec,#v-simulatore[data-a="eth"] #wkStatSec{display:none!important}
 .wkSumM .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
@@ -756,11 +756,10 @@ button.k-row:hover{background:color-mix(in srgb,var(--label) 3%,transparent)} bu
 .ctxL{grid-template-columns:repeat(3,minmax(0,1fr))!important;margin:0 -6px}
 .ctxL button{min-height:96px} .ctxL button>span:not(.k-light){font-weight:650}
 .ctxL small{display:block;padding:0 4px;font:500 .8125rem/1.3 var(--font);color:var(--label2);text-align:center;overflow-wrap:anywhere}
-/* Opzioni: bento da 900 px (1 · 3 in alto, 2 · 4 al centro, 5 sotto); senza opzione aperta o proposta 1 · 3 / 4 · 5 */
-.opGrid{display:grid;gap:16px;min-width:0}
-@media (min-width:900px){.opGrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"now sx" "reg an";align-items:start}
-  .opGrid.hasPos{grid-template-areas:"now sx" "pos sx" "pos an" "reg an"}
-  #opSec{grid-area:now} #opPos{grid-area:pos} #sxSec{grid-area:sx} #anSec{grid-area:an} #opReg{grid-area:reg}}
+/* Opzioni: da 900 px due colonne indipendenti (1 · 2 · 5 | 3 · 4), sul telefono display:contents e ordine 1–5 */
+.opGrid{display:grid;gap:16px;min-width:0} .opCol{display:contents}
+#opPos{order:1} #sxSec{order:2} #anSec{order:3} #opReg{order:4}
+@media (min-width:900px){.opGrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start} .opCol{display:grid;gap:16px;min-width:0}}
 .opLate{display:flex;gap:8px;align-items:center;margin:0;color:var(--red);font-size:.875rem} .opLate svg{flex:none;width:18px;height:18px}
 .opS3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px} .opS3 .k-stat .v{font-size:1.06rem}
 .opRing{display:flex;align-items:center;gap:8px;min-width:0} .opRing .k-ring{width:44px;height:44px} .opRing small{font:600 .875rem var(--font);font-variant-numeric:tabular-nums}
@@ -830,14 +829,9 @@ a.qP.qOp{color:var(--label);text-decoration:none} .qOp .opCt2{display:none;white
 .scDu{display:block;width:36px;height:5px;border-radius:3px;background:var(--raise);overflow:hidden} .scDu i{display:block;height:100%;border-radius:3px;background:var(--label3)}
 .scRowB.lev .scDu i{background:var(--orange)}
 .pzDot{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;font:700 .7rem var(--font);font-style:normal;color:var(--orange);background:color-mix(in srgb,var(--orange) 15%,transparent)}
-.scBar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;min-width:0} .scBar>.scPills{flex:1 1 auto;min-width:0}
+.scBar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;min-width:0} .scBar>.seg{min-width:0}
 .scOrd{display:flex;align-items:center;gap:8px;font:500 .8125rem var(--font);color:var(--label2)}
 .scOrd select{min-height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--raise);color:var(--label);font:600 .8125rem var(--font)}
-.scPills{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px;margin:0 -2px;max-width:100%}
-.scPills::-webkit-scrollbar{display:none}
-.scPills button{flex:0 0 auto;min-height:44px;min-width:44px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--label2);font:600 .8125rem var(--font);cursor:pointer;white-space:nowrap}
-.scPills button[aria-pressed="true"]{background:var(--tint-bg);color:var(--tint);border-color:color-mix(in srgb,var(--tint) 40%,transparent)}
-.scPills button small{font-weight:500;color:var(--label3);margin-left:5px}
 .scMore{color:var(--tint);font:600 .875rem var(--font);background:none;border:0;min-height:44px;cursor:pointer;padding:0 4px;justify-self:start}
 #scReg>header{flex-wrap:wrap}
 .scRegR{width:100%;border:0;border-top:1px solid var(--line);background:none;font:inherit;text-align:left;cursor:pointer;grid-template-columns:52px minmax(0,1fr) auto!important}
@@ -1011,11 +1005,6 @@ dialog#sheet.scFull{width:min(1100px,calc(100% - 24px));height:calc(100dvh - 40p
 /* mini-barra di probabilità */
 .k-prob{display:grid;justify-items:end;gap:4px} .k-prob b{font:700 .9375rem var(--font);font-variant-numeric:tabular-nums}
 .k-pbar{display:block;width:56px;height:6px;border-radius:3px;background:var(--raise);overflow:hidden} .k-pbar i{display:block;height:100%;border-radius:3px;background:var(--tint)}
-/* switcher segmentato: niente sfondo né bordo attorno; voce attiva sottolineata nel colore del brand */
-.k-seg{display:flex;flex-wrap:wrap;gap:4px;padding:0;margin:0;background:none;border:0}
-.k-seg button{min-height:44px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--label2);font:600 .875rem var(--font);cursor:pointer;box-shadow:inset 0 -2px 0 transparent}
-.k-seg button[aria-pressed="true"]{color:var(--label);box-shadow:inset 0 -2px 0 var(--tint);border-radius:0}
-.k-seg button:focus-visible{outline:2px solid var(--tint);outline-offset:-2px}
 /* lista di righe compatte: icona · titolo/sottotitolo · valore */
 .k-list{display:grid;min-width:0}
 .k-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;min-height:52px;padding:8px 0;border-top:1px solid var(--line);color:var(--label);text-decoration:none}
@@ -1363,19 +1352,20 @@ const AUTH_GATE = true;   // interruttore del gate: false = tool aperto senza ac
      muoversi BTC alla prossima scadenza · 4 le opzioni prevedono BTC? · 5 come è andata finora. Tabelle, regole e definizioni nei popup;
      le avvertenze (sulla carta, premio, prezzi non aggiornati, solo contesto) restano in vista. report.opzioni, report.opex ============ -->
   <div class="view" id="v-opzioni" hidden>
-    <div class="opGrid" id="opGrid">
+    <div class="opGrid" id="opGrid"><div class="opCol">
       <section class="k-card glow" id="opSec" aria-labelledby="opNowH"><header><h2 class="k-h" id="opNowH">Cosa fare con le opzioni?</h2><button type="button" class="k-more" id="opNowM" aria-haspopup="dialog" hidden>Dettagli<svg aria-hidden="true"><use href="#i-chev"/></svg></button></header>
         <div class="opNow" id="opNow"><p class="k-ans">Dati delle opzioni non disponibili in questo aggiornamento.</p></div>
         <div class="k-pills"><span class="k-pill warn" id="opPaper"><svg aria-hidden="true"><use href="#i-warn"/></svg>Sulla carta · nessun ordine viene inviato</span></div></section>
       <section class="k-card" id="opPos" aria-labelledby="opPosH" hidden><header><h2 class="k-h" id="opPosH">L'opzione</h2><button type="button" class="k-more" id="opPosM" aria-haspopup="dialog">Dettagli<svg aria-hidden="true"><use href="#i-chev"/></svg></button></header>
         <div class="opNow" id="opPosB"></div></section>
+      <section class="k-card" id="opReg" aria-labelledby="opRegH"><header><h2 class="k-h" id="opRegH">Come è andata finora?</h2><button type="button" class="k-more" id="opRegM" aria-haspopup="dialog" hidden>Dettagli<svg aria-hidden="true"><use href="#i-chev"/></svg></button></header>
+        <div class="opNow" id="opRegB"><p class="k-ans">Il registro parte al prossimo segnale.</p></div></section>
+    </div><div class="opCol">
       <section class="k-card" id="sxSec" aria-labelledby="sxH" hidden><header><h2 class="k-h" id="sxH">Quanto può muoversi BTC alla prossima scadenza?</h2><button type="button" class="k-more" id="sxMore" aria-haspopup="dialog">Dettagli<svg aria-hidden="true"><use href="#i-chev"/></svg></button></header>
         <div class="opNow" id="sxList"></div></section>
       <section class="k-card" id="anSec" aria-labelledby="anH"><header><h2 class="k-h" id="anH">Le opzioni prevedono BTC?</h2></header>
         <div class="k-list" id="anGrid"></div><p class="k-note">Studio dal 2021: tocca una domanda per i numeri.</p></section>
-      <section class="k-card" id="opReg" aria-labelledby="opRegH"><header><h2 class="k-h" id="opRegH">Come è andata finora?</h2><button type="button" class="k-more" id="opRegM" aria-haspopup="dialog" hidden>Dettagli<svg aria-hidden="true"><use href="#i-chev"/></svg></button></header>
-        <div class="opNow" id="opRegB"><p class="k-ans">Il registro parte al prossimo segnale.</p></div></section>
-    </div>
+    </div></div>
     <p class="k-note opFoot anNote">Sulla carta · solo contesto · non è consulenza.</p>
   </div>
 
@@ -1409,7 +1399,7 @@ const AUTH_GATE = true;   // interruttore del gate: false = tool aperto senza ac
     <div class="section" id="grSec" hidden>
       <div class="card wkChartCard gx" id="gxCard">
         <div class="wkTop gxTop"><span class="gxTitle"><b>BTC</b><span class="cap" id="gxSub"></span></span>
-          <div class="wkTools"><div class="seg flat" id="gxTf" role="group" aria-label="Intervallo"><button data-v="4h">4h</button><button data-v="1d" aria-pressed="true">1D</button><button data-v="1w">1W</button><button data-v="1m">1M</button></div>
+          <div class="wkTools"><div class="seg" id="gxTf" role="radiogroup" aria-label="Intervallo"><button data-v="4h">4h</button><button data-v="1d" aria-checked="true">1D</button><button data-v="1w">1W</button><button data-v="1m">1M</button></div>
           <button id="gxLast" type="button" title="Torna all'ultimo prezzo" aria-label="Torna all'ultimo prezzo">⇥</button><button id="gxFull" type="button" aria-pressed="false" title="Schermo intero">⤢ Espandi</button></div></div>
         <div class="gxSw" id="gxSw" role="group" aria-label="Livelli sul grafico"></div>
         <div class="gxData" id="gxData" aria-live="off"></div>
@@ -1432,7 +1422,7 @@ const AUTH_GATE = true;   // interruttore del gate: false = tool aperto senza ac
   <!-- ============ SIMULATORE (ex Movimenti, ex Storico): storico W3.2 di BTC o di ETH, uno alla volta (selettore BTC | ETH);
        simulatore a importo, metriche complete, reale contro modello e limiti storici nel pannello "Dettagli ›" in fondo ============ -->
   <div class="view" id="v-simulatore" hidden>
-    <div class="simSw" id="simSw"><div class="seg flat" id="simAsset" role="group" aria-label="Storico da mostrare"><button type="button" data-a="btc" aria-pressed="true">BTC</button><button type="button" data-a="eth" aria-pressed="false">ETH</button></div></div>
+    <div class="simSw" id="simSw"><div class="seg" id="simAsset" role="radiogroup" aria-label="Storico da mostrare"><button type="button" role="radio" data-a="btc" aria-checked="true">BTC</button><button type="button" role="radio" data-a="eth" aria-checked="false">ETH</button></div></div>
     <div class="section" id="wkStatSec" data-a="btc" hidden>
       <div class="sh">Storico W3.2 <small id="wkStatSub"></small></div>
       <div class="card wkSumM" id="wkSumM"></div>
@@ -1750,10 +1740,10 @@ function seg(id, onChange) {
   const el = $(id);
   el.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
     if (b.disabled) return;
-    el.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    el.querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", x === b));
     onChange(b.dataset.v);
   }));
-  return { set(v) { el.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === String(v))); },
+  return { set(v) { el.querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", x.dataset.v === String(v))); },
            disable(flag) { el.querySelectorAll("button").forEach(x => x.disabled = flag && x.dataset.v !== "1"); } };
 }
 
@@ -1969,7 +1959,7 @@ function qxHtml(U, px) {   // "Quando esce" in due colonne: popup #wkDlg (#wkQxD
 (function simAsset() {
   const V = $("v-simulatore"), S = $("simAsset"); if (!V || !S) return;
   const set = a => { if (a !== "eth" || !R.weekly_eth) a = "btc"; V.dataset.a = a;
-    S.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.a === a))); try { localStorage.setItem("radarSimAsset", a); } catch (_) {} };
+    S.querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", String(b.dataset.a === a))); try { localStorage.setItem("radarSimAsset", a); } catch (_) {} };
   let a0 = "btc"; try { a0 = localStorage.getItem("radarSimAsset") || "btc"; } catch (_) {}
   $("simSw").hidden = !R.weekly_eth; $("simDetOpen").parentNode.hidden = !R.weekly; set(a0);
   S.addEventListener("click", e => { const b = e.target.closest("button[data-a]"); if (b) set(b.dataset.a); });
@@ -2073,7 +2063,7 @@ function qxHtml(U, px) {   // "Quando esce" in due colonne: popup #wkDlg (#wkQxD
       <div class="ocEp" role="img" aria-label="Variazione di BTC dopo ogni ingresso in ${ZN[k]}: mediana a 30 giorni ${m30 == null ? "n.d." : pct(m30, 1)}, a 90 giorni ${m90 == null ? "n.d." : pct(m90, 1)}">${rows}${row("Mediana", "", m30, m90, "md")}</div>${up}`;
   };
   const k0 = Z === "eup" ? "eup" : "cap";
-  const after = `<div class="seg ocSeg" role="group" aria-label="Zona"><button type="button" data-k="cap" aria-pressed="${k0 === "cap"}">Capitolazione</button><button type="button" data-k="eup" aria-pressed="${k0 === "eup"}">Euforia</button></div>
+  const after = `<div class="seg ocSeg" role="radiogroup" aria-label="Zona"><button type="button" data-k="cap" aria-checked="${k0 === "cap"}">Capitolazione</button><button type="button" data-k="eup" aria-checked="${k0 === "eup"}">Euforia</button></div>
     <div id="ocEpBox">${epHtml(k0)}</div>`;
   const src = `<p class="ocNote">${escS(O.note)} Dato del ${dmy(O.date)}.${O.source_note ? " " + escS(O.source_note) + "." : ""}</p>`;
   const panel = `<div class="ocP">${sec("Dove siamo", where)}${sec("Ultimi 2 anni", chart)}${sec("Cosa è successo dopo", after)}` +
@@ -2101,7 +2091,7 @@ function qxHtml(U, px) {   // "Quando esce" in due colonne: popup #wkDlg (#wkQxD
   window.openOcPanel = () => {
     const B = openSheet("Ciclo on-chain di BTC", panel), C = B.querySelector("#ocChartP");
     B.querySelectorAll(".ocSeg button").forEach(bt => bt.onclick = () => {
-      B.querySelectorAll(".ocSeg button").forEach(o => o.setAttribute("aria-pressed", o === bt));
+      B.querySelectorAll(".ocSeg button").forEach(o => o.setAttribute("aria-checked", o === bt));
       B.querySelector("#ocEpBox").innerHTML = epHtml(bt.dataset.k); });
     requestAnimationFrame(() => draw(C));
     if (window.ResizeObserver) new ResizeObserver(() => C.isConnected && draw(C)).observe(C);
@@ -2357,10 +2347,34 @@ const kRing = window.kRing = (p, txt, label) => { const r = 18, c = 2 * Math.PI 
   return `<span class="k-ring" role="img" aria-label="${kE(label || t)}"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="bg" cx="22" cy="22" r="${r}"/><circle class="fg" cx="22" cy="22" r="${r}" stroke-dasharray="${(c * f).toFixed(1)} ${c.toFixed(1)}"/></svg><b>${t}</b></span>`; };
 // mini-barra di probabilità (accanto al numero, che resta sempre scritto)
 const kPbar = window.kPbar = p => p == null ? "" : `<span class="k-pbar" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, p))}%"></i></span>`;
-// switcher segmentato senza sfondo né bordo attorno: kSeg([[chiave, testo]], attiva, etichetta) + kSegBind(contenitore, (chiave, gruppo) => …)
-const kSeg = window.kSeg = (opts, cur, label) => `<div class="k-seg" role="group" aria-label="${kE(label || "")}">${opts.map(([k, t]) => `<button type="button" data-k="${k}" aria-pressed="${k === cur}">${t}</button>`).join("")}</div>`;
-const kSegBind = window.kSegBind = (root, onPick) => root.querySelectorAll(".k-seg").forEach(g => g.addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return;
-  g.querySelectorAll("button[data-k]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); onPick(b.dataset.k, g); }));
+// selettore a schede (componente unico .seg): kSeg([[chiave, testo]], attiva, etichetta) + kSegBind(contenitore, (chiave, gruppo) => …)
+const kSeg = window.kSeg = (opts, cur, label) => `<div class="seg" role="radiogroup" aria-label="${kE(label || "")}">${opts.map(([k, t]) => `<button type="button" role="radio" data-k="${k}" aria-checked="${k === cur}">${t}</button>`).join("")}</div>`;
+const kSegBind = window.kSegBind = (root, onPick) => root.querySelectorAll(".seg").forEach(g => g.addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return;
+  g.querySelectorAll("button[data-k]").forEach(x => x.setAttribute("aria-checked", String(x === b))); onPick(b.dataset.k, g); }));
+// comportamento comune di ogni .seg: ruoli, un solo tab stop, frecce/Home/Fine, .scroll con voce attiva in vista e bordi sfumati
+(() => { if (typeof MutationObserver != "function") return;
+  const on = b => b.getAttribute("aria-checked") === "true" || b.getAttribute("aria-selected") === "true", cl = (g, c) => g.classList && g.classList.contains(c);
+  const fade = g => { g.classList.toggle("fl", g.scrollLeft > 2); g.classList.toggle("fr", g.scrollWidth - g.clientWidth - g.scrollLeft > 2); };
+  const ro = window.ResizeObserver && new ResizeObserver(es => es.forEach(e => fade(e.target)));
+  const pass = () => document.querySelectorAll(".seg").forEach(g => {
+    const tab = g.getAttribute("role") === "tablist", bs = [...g.children].filter(b => b.tagName === "BUTTON"), a = bs.find(on) || bs.find(b => !b.disabled);
+    if (!tab) g.setAttribute("role", "radiogroup");
+    bs.forEach(b => { b.type = "button"; if (!tab) { b.setAttribute("role", "radio"); b.hasAttribute("aria-checked") || b.setAttribute("aria-checked", "false"); } b.tabIndex = b === a ? 0 : -1; });
+    if (!cl(g, "scroll") || g.dataset.sv) return; g.dataset.sv = 1; ro && ro.observe(g);
+    const r = a && a.getBoundingClientRect(), q = g.getBoundingClientRect();
+    if (r && r.width && (r.right > q.right - 28 || r.left < q.left)) g.scrollLeft += r.left - q.left - (q.width - r.width) / 2; fade(g); });
+  let t = 0; const run = () => { t = 0; pass(); };
+  new MutationObserver(() => t || (t = requestAnimationFrame(run))).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-checked", "aria-selected"] });
+  document.addEventListener("scroll", e => { if (cl(e.target, "scroll") && cl(e.target, "seg")) fade(e.target); }, true);
+  document.addEventListener("keydown", e => {
+    const b = e.target, g = b.parentNode, k = e.key; if (b.tagName !== "BUTTON" || !cl(g, "seg") || e.altKey || e.ctrlKey || e.metaKey) return;
+    const bs = [...g.children].filter(x => x.tagName === "BUTTON" && !x.disabled), i = bs.indexOf(b), n = bs.length;
+    const j = /^Arrow(Right|Down)$/.test(k) ? (i + 1) % n : /^Arrow(Left|Up)$/.test(k) ? (i + n - 1) % n : k === "Home" ? 0 : k === "End" ? n - 1 : -1;
+    if (j < 0) return; e.preventDefault();
+    const x = bs[j], ix = [...g.children].indexOf(x), G = g.id && (() => document.getElementById(g.id)); x.click();
+    const f = x.isConnected ? x : G && G() && G().children[ix]; f && f.focus(); });
+  run();
+})();
 // riga compatta: icona (o semaforo) · titolo e sottotitolo · valore a destra
 const kRow = window.kRow = (ic, t, s, rv, cls) => `<div class="k-row${cls ? " " + cls : ""}">${ic ? `<span class="ic">${ic}</span>` : ""}<div class="t"><b>${t}</b>${s ? `<small>${s}</small>` : ""}</div>${rv != null ? `<div class="rv">${rv}</div>` : ""}</div>`;
 const kNote = t => `<p class="k-note">${t}</p>`;
@@ -2675,7 +2689,7 @@ const OPZIONI_ON = true;
     $("opPosB").innerHTML = pos + `<div class="k-pills">${kPill(`<svg aria-hidden="true"><use href="#i-warn"/></svg>Puoi perdere tutto il premio`, "warn")}</div>`;
     const html = `<div class="kSheet">${posSheet}${ex}${kSec("Capitale e prezzi", kNote(prezzi))}</div>`;
     $("opPosM").onclick = () => kSheet(P ? "L'opzione aperta" : "L'opzione proposta", html);
-    $("opPos").hidden = false; $("opGrid").classList.add("hasPos");
+    $("opPos").hidden = false;
   }
   // ---- 5 · registro su carta e storico con i prezzi veri
   const RG = O.registro || [], ch = RG.filter(r => r.risultato != null && r.stato !== "aperta"), tot = ch.reduce((a, r) => a + r.risultato, 0);
@@ -2959,7 +2973,7 @@ function renderScanner() {   // avviata da route() quando scanner.json è arriva
   const drawPos = () => { const PO = $("scPosB"); if (!S || !RW.length) return;
     const rs = P.filter(r => passP(r, PS.f)).sort((a, b) => ORD[PS.o](a, b) || (a.rk || 999) - (b.rk || 999)), vis = PS.all ? rs : rs.slice(0, 15);
     PO.innerHTML = `<p class="pzOnesta"><svg aria-hidden="true"><use href="#i-warn"/></svg><span>Stato di W3.2, <b>non un segnale provato sulle altcoin</b>. Risultato: solo il movimento del prezzo.</span></p>` +
-      `<div class="scBar"><div class="scPills" id="pzF" role="group" aria-label="Filtra">${FP.map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${PS.f === k}"${k === "pref" ? ' aria-label="Preferite"' : ""}>${l}<small>${P.filter(r => passP(r, k)).length}</small></button>`).join("")}</div>` +
+      `<div class="scBar"><div class="seg scroll" id="pzF" role="radiogroup" aria-label="Filtra">${FP.map(([k, l]) => `<button type="button" data-v="${k}" aria-checked="${PS.f === k}"${k === "pref" ? ' aria-label="Preferite"' : ""}>${l}<small>${P.filter(r => passP(r, k)).length}</small></button>`).join("")}</div>` +
       `<label class="scOrd">Ordina<select id="pzO">${[["ris", "Risultato"], ["data", "Più recenti"], ["cap", "Più grandi"]].map(([k, l]) => `<option value="${k}"${PS.o === k ? " selected" : ""}>${l}</option>`).join("")}</select></label></div>` +
       `<div class="k-list scList">${vis.map(posRow).join("") || note("Nessuna moneta con questo filtro.")}</div>` +
       (vis.length < rs.length ? `<button type="button" class="scMore" id="pzAll">Mostra tutte (${rs.length})</button>` : "") +
@@ -3098,7 +3112,7 @@ function renderScanner() {   // avviata da route() quando scanner.json è arriva
     FIL.forEach(([k]) => { const n = $("scPills").querySelector(`[data-n="${k}"]`); if (n) n.textContent = RW.filter(r => pass(r, k)).length; }); };
   const openAll = () => { const C = S.conteggi || {}, D = S.dati || {}, U = S.universo || {};
     const b = kSheet("Tutte le monete", `<div class="kSheet scPop">` + note(`${nfIT(S.n, 0)} · ${nfIT(C.long, 0)} long · ${nfIT(C.short, 0)} short · ${nfIT(C.flat, 0)} flat${C.nd ? ` · ${nfIT(C.nd, 0)} dati insufficienti` : ""} · chiusura del ${dIt(dom)}`) +
-      `<div class="scTools"><div class="scPills" id="scPills" role="group" aria-label="Filtro">${FIL.map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${AS.f === k}">${l}<small data-n="${k}"></small></button>`).join("")}</div>` +
+      `<div class="scTools"><div class="seg scroll" id="scPills" role="radiogroup" aria-label="Filtro">${FIL.map(([k, l]) => `<button type="button" data-f="${k}" aria-checked="${AS.f === k}">${l}<small data-n="${k}"></small></button>`).join("")}</div>` +
       `<input id="scQ" type="search" placeholder="Cerca moneta (es. SOL, Solana)" aria-label="Cerca moneta" autocomplete="off" value="${e(AS.q)}"></div>` +
       `<table class="scT" id="scT"><thead><tr><th class="st"><span class="k-sr">Preferita</span></th><th>Moneta</th><th>Stato</th><th class="w">Da quando</th><th>BTC<small class="scWide"> al segnale</small></th><th class="r">Uscita</th><th class="w">Operabile</th></tr></thead><tbody></tbody></table>` +
       `<button type="button" class="scMore" id="scMore" hidden></button>` +
@@ -3110,7 +3124,7 @@ function renderScanner() {   // avviata da route() quando scanner.json è arriva
         ((D.errori || []).length ? ` Dati non aggiornati per: ${e(D.errori.join(", "))}.` : ""))) + `</div>`, () => $("sheet").classList.remove("scFull"));
     $("sheet").classList.add("scFull"); allDraw();
     b.querySelector("#scPills").onclick = ev => { const x = ev.target.closest("button"); if (!x) return; AS.f = x.dataset.f;
-      b.querySelectorAll("#scPills button").forEach(y => y.setAttribute("aria-pressed", y === x)); allDraw(); };
+      b.querySelectorAll("#scPills button").forEach(y => y.setAttribute("aria-checked", y === x)); allDraw(); };
     b.querySelector("#scQ").oninput = ev => { AS.q = ev.target.value.trim().toLowerCase(); allDraw(); };
     b.querySelector("#scMore").onclick = () => { AS.all = true; allDraw(); };
     const tog = tr => { const t = tr.dataset.t; AS.open.has(t) ? AS.open.delete(t) : AS.open.add(t); allDraw(); };
@@ -3772,7 +3786,7 @@ function renderChart() {   // avviata da route() quando grafico.json è arrivato
     throw new Error("nessuna fonte");
   };
   const go = async v => {
-    tf = v; st.tf = v; save(); $("gxTf").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
+    tf = v; st.tf = v; save(); $("gxTf").querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", b.dataset.v === v));
     if (v !== "4h") { msg(""); show(TF[v].bars); return; }
     if (k4busy) return; k4busy = true; msg(`<span class="spin"></span>Caricamento delle candele a 4 ore…`); sub();
     try { const k = await load4h(); if (tf === "4h") { msg(""); show(k); } }

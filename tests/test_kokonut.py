@@ -23,14 +23,15 @@ def oggi() -> str:
 class Componenti(unittest.TestCase):
     def test_classi_nel_css(self):
         for c in (".k-card{", ".k-stat{", ".k-stats{", ".k-pill{", ".k-light{", ".k-lights{", ".k-spark{", ".k-bar{", ".k-ring{",
-                  ".k-pbar{", ".k-seg{", ".k-list{", ".k-row{", ".k-more{", ".k-det{", ".k-sec{", ".k-x{", ".k-legend{"):
+                  ".k-pbar{", ".k-list{", ".k-row{", ".k-more{", ".k-det{", ".k-sec{", ".k-x{", ".k-legend{"):
             self.assertIn(c, CSS_K, c)
-        # switcher senza sfondo né bordo attorno; voce attiva sottolineata
-        self.assertIn(".k-seg{display:flex;flex-wrap:wrap;gap:4px;padding:0;margin:0;background:none;border:0}", CSS_K)
+        # selettore a schede unico (03/12/2026): .seg al posto di .k-seg, che non esiste più
+        self.assertNotIn(".k-seg", STYLE)
+        self.assertIn('class="seg" role="radiogroup"', T[T.index("const kSeg = window.kSeg"):][:300])
         # semaforo: colore + simbolo, verde/rosso mai usati per i semafori
         self.assertNotRegex(re.search(r"\.k-light\.fav\{[^}]*\}[^\n]*", CSS_K).group(0), r"--green|--red")
         # tocchi ≥ 44 px e testi ≥ 13 px nel blocco
-        for sel in (".k-more{", ".k-seg button{", ".k-x{"):
+        for sel in (".k-more{", ".k-x{"):
             blk = CSS_K[CSS_K.index(sel):CSS_K.index("}", CSS_K.index(sel))]
             self.assertRegex(blk, r"min-height:44px|height:44px", sel)
         for px in re.findall(r"font:[^;]*?([\d.]+)rem", CSS_K) + re.findall(r"font-size:([\d.]+)rem", CSS_K):
@@ -44,7 +45,7 @@ class Componenti(unittest.TestCase):
 
     def test_documentazione(self):
         d = DOC.read_text()
-        for c in ("k-card", "k-stat", "k-pill", "k-light", "k-spark", "k-bar", "k-ring", "k-seg", "k-list", "kSheet"):
+        for c in ("k-card", "k-stat", "k-pill", "k-light", "k-spark", "k-bar", "k-ring", ".seg", "k-list", "kSheet"):
             self.assertIn(c, d, c)
         self.assertIn("Dettagli", d)
 
@@ -149,9 +150,9 @@ class NelBrowser(unittest.TestCase):
             self.assertEqual(pg.evaluate("$('sheetX').getAttribute('aria-label')"), "Chiudi")
             self.assertIn("Stop mobile", pg.inner_text("#sheetB"))
             self.assertEqual(pg.evaluate("[...document.querySelectorAll('#sheetB .kExP')].filter(p => !p.hidden).map(p => p.dataset.a)"), ["BTC"])
-            pg.click("#sheetB .k-seg button[data-k=ETH]")
+            pg.click("#sheetB .seg button[data-k=ETH]")
             self.assertEqual(pg.evaluate("[...document.querySelectorAll('#sheetB .kExP')].filter(p => !p.hidden).map(p => p.dataset.a)"), ["ETH"])
-            self.assertEqual(pg.evaluate("document.querySelector('#sheetB .k-seg button[data-k=ETH]').getAttribute('aria-pressed')"), "true")
+            self.assertEqual(pg.evaluate("document.querySelector('#sheetB .seg button[data-k=ETH]').getAttribute('aria-checked')"), "true")
             pg.focus("#sheetX")
             pg.keyboard.press("Shift+Tab")                                                              # dal primo all'ultimo
             self.assertTrue(pg.evaluate("$('sheet').contains(document.activeElement)"))
