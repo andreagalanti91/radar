@@ -26,10 +26,14 @@ def block_a() -> str:
 class Regole(unittest.TestCase):
     def test_media_query_1100(self):
         b = block_a()
-        for r in ("#wkHero{grid-template-columns:repeat(3,minmax(0,1fr))",
-                  ".nwGrid>.nwGrp:last-child:nth-child(odd){grid-column:1/-1}", ".sxGrid>.sxC:last-child:nth-child(odd){grid-column:1/-1}",
+        for r in (".nwGrid>.nwGrp:last-child:nth-child(odd){grid-column:1/-1}",
                   ".qOp .opCt,.qOp .opSc{display:none} .qOp .opCt2{display:inline}"):
             self.assertIn(r, b)
+        # Posizioni e Opzioni (03/12/2026): bento a due colonne da 900 px nel blocco "POSIZIONI/OPZIONI pulite", non più regole qui
+        for r in ("#wkHero{grid-template-columns", ".sxGrid"):
+            self.assertNotIn(r, STYLE)
+        self.assertIn("@media (min-width:900px){#wkSec>.psGrid{grid-template-columns:repeat(2,minmax(0,1fr))", STYLE)
+        self.assertIn('.opGrid.hasPos{grid-template-areas:"now sx" "pos sx" "pos an" "reg an"}', STYLE)
         # nessuna regola della variante fuori dal blocco ≥ 1100 px (sotto, telefono e tablet restano come prima)
         fuori = STYLE.replace(b, "")
         self.assertNotIn("repeat(12,", fuori)
@@ -38,9 +42,9 @@ class Regole(unittest.TestCase):
         self.assertNotIn("#qExitB", T)
         self.assertIn(".qOp .opCt2{display:none;white-space:nowrap}", fuori)          # "· su carta" solo su desktop
 
-    def test_etichette_opex_colonna_stretta(self):   # termometro OPEX nella card di BTC su tre colonne: etichette unite prima
+    def test_etichette_opex_colonna_stretta(self):   # termometro OPEX solo nel pannello (03/12/2026): soglia fissa per unire le etichette
         js = T[T.index("(function renderOpex() {"):T.index("// ---- pannello", T.index("(function renderOpex() {"))]
-        self.assertIn('const TH = box && window.matchMedia && matchMedia("(min-width:1100px)").matches ? 50 : 34;', js)
+        self.assertIn("const TH = 34;", js)
         self.assertIn("Math.abs(xn - xm) < TH", js)
         self.assertIn('escS(st.slice(cut + 3)).replace(/(\\d) (?=\\S)/g, "$1&nbsp;")', js)   # "tra 27 g": numero e unità insieme
 

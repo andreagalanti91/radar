@@ -120,14 +120,17 @@ class Pagina(unittest.TestCase):
         self.assertIn("const OPZIONI_ON = true;", T)
         self.assertIn("riattivata il 27/11/2026", T)
         v = T[T.index('<div class="view" id="v-opzioni"'):T.index('<div class="view" id="v-scanner"')]
-        self.assertLess(v.index('id="sxSec"'), v.index('id="opSec"'))              # Scadenze maggiori in testa
+        # 03/12/2026: in testa "Cosa fare con le opzioni?", poi l'opzione aperta, poi la prossima scadenza grande
+        self.assertLess(v.index('id="opSec"'), v.index('id="opPos"'))
+        self.assertLess(v.index('id="opPos"'), v.index('id="sxSec"'))
         q = T[T.index('id="qPos"'):T.index("</section>", T.index('id="qPos"'))]
         self.assertLess(q.index('id="posLine"'), q.index('id="opLine" href="#opzioni"'))   # riga dentro "Come vanno le posizioni?"
         js = T[T.index("(function renderScadenze()"):T.index("// ---- Scanner (pagina a sé)")]
         for x in ("BIG = 1e9", "DAYS = 120", "mov_atteso_pct", "c.skew", "la più vicina", "non una calamita", "W3.2 non cambia",
                   "openOpexPanel"):
             self.assertIn(x, js)
-        self.assertIn('$("oxOpen").onclick = window.openOpexPanel = ', T)
+        self.assertIn("  window.openOpexPanel = () => {", T)               # definito sempre da renderOpex, anche senza la card di Posizioni
+        self.assertIn("if (tap) tap.onclick = window.openOpexPanel;", T)
 
     def test_sezione_nel_browser(self):
         try:
@@ -145,17 +148,20 @@ class Pagina(unittest.TestCase):
             c["exp"] = (datetime.fromisoformat(c["exp"]) + shift).isoformat()
         cut = lambda a, b: T[T.index(a):T.index(b)]  # noqa: E731
         style = cut("<style>", "</style>") + "</style>"
-        sec = cut('<div class="section" id="sxSec" hidden>', '<div class="section" id="opSec">')
+        sec = cut('<section class="k-card" id="sxSec"', '<section class="k-card" id="anSec"')
+        sheet = next(l for l in T.splitlines() if '<dialog class="dlg" id="sheet"' in l)
         js = "\n".join([
             "const $ = id => document.getElementById(id);",
+            cut("// Pannello generico: openSheet", "// telefono: sposta blocchi"),
             cut("const nfIT = window.nfIT", "const nfS = "), cut("const pct = ", "const css = "),
             next(l for l in T.splitlines() if l.startswith("const escS = ")),
             "const OPZIONI_ON = true; window.openOpexPanel = () => { window.__opened = 1; };",
             "const R = " + json.dumps({"opex": r}) + ";",
+            cut("const kE = ", "// ---- Oggi · funzioni comuni"),
             cut("(function renderScadenze()", "// ---- Scanner (pagina a sé)")])
         page = Path(tmp.name) / "sx.html"
         page.write_text(f'<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
-                        f'{style}</head><body><main style="padding:16px">{sec}</main><script>{js}</script></body></html>')
+                        f'{style}</head><body><main style="padding:16px">{sec}</main>{sheet}<script>{js}</script></body></html>')
         try:
             p = sync_playwright().start()
             b = p.chromium.launch()
@@ -169,15 +175,27 @@ class Pagina(unittest.TestCase):
             pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.goto(page.as_uri())
             pg.wait_for_selector("#sxSec", state="visible", timeout=5000)
-            n = pg.evaluate("document.querySelectorAll('#sxList .sxC').length")
-            self.assertEqual(n, 2)                                                   # 25/12 e 29/01 (≥ 1 mld $)
-            self.assertEqual(pg.evaluate("document.querySelectorAll('#sxList .sxC.on').length"), 1)
+            # in vista: solo la più vicina (25/12, trimestrale) con il movimento atteso e la barra basso · oggi · alto
             txt = pg.inner_text("#sxList")
             self.assertIn("trimestrale", txt)
-            self.assertIn("Il mercato prezza ±", txt)
-            self.assertIn("protezione dal ribasso", txt)
+            self.assertIn("Movimento atteso entro ven ", txt)                       # date spostate a partire da oggi
+            self.assertIn("Dice quanto, non dove.", txt)
+            self.assertEqual(pg.evaluate("document.querySelectorAll('#sxList .k-bar .lb').length"), 3)
             self.assertFalse(pg.evaluate("document.documentElement.scrollWidth > innerWidth"))
+            self.assertGreaterEqual(pg.query_selector("#sxMore").bounding_box()["height"], 44)
+            # popup: tutte le scadenze grandi (2: 25/12 e 29/01, ≥ 1 mld $), la più vicina aperta, definizioni, pannello OPEX completo
             pg.click("#sxMore")
+            self.assertTrue(pg.evaluate("document.getElementById('sheet').open"))
+            self.assertEqual(pg.evaluate("document.querySelectorAll('#sheetB .sxC').length"), 2)
+            self.assertEqual(pg.evaluate("document.querySelectorAll('#sheetB .sxC.on[open]').length"), 1)
+            ptxt = pg.inner_text("#sheetB")
+            self.assertIn("la più vicina", ptxt)
+            self.assertIn("Il mercato prezza ±", ptxt)
+            self.assertIn("protezione dal ribasso", ptxt)
+            self.assertIn("non una calamita", ptxt)
+            self.assertFalse(pg.evaluate("document.getElementById('sheetB').scrollWidth > document.getElementById('sheetB').clientWidth"))
+            pg.click("#sheetB [data-opex]")
+            pg.wait_for_timeout(150)
             self.assertEqual(pg.evaluate("window.__opened"), 1)
             self.assertEqual(errs, [])
             pg.close()

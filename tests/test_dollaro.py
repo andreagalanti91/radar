@@ -287,16 +287,17 @@ class TestScheda(unittest.TestCase):
         cli = (ROOT / "radar" / "cli.py").read_text()
         self.assertIn('_soft("dollaro (DXY)", lambda: mod("dollaro").build(DATA_DIR', cli)
         self.assertIn('"onchain", "dollaro"):', cli)
-        self.assertIn('<div class="oc" id="ocBox" hidden></div><div class="oc" id="dxBox" hidden></div>', T)
-        self.assertLess(T.index('id="ocSec"'), T.index('id="dxSec"'))
-        self.assertLess(T.index('id="dxSec"'), T.index('id="v-opzioni"'))
+        # Posizioni (03/12/2026): semaforo "Dollaro" nella card del contesto, dopo il Ciclo on-chain (stesso ordine di esecuzione)
+        self.assertNotIn('id="dxBox"', T)
+        self.assertNotIn('id="dxSec"', T)
+        self.assertLess(T.index("(function renderOnchain()"), T.index("(function renderDollaro()"))
         js = T[T.index("function renderDollaro"):T.index("function renderPosLine")]
-        for x in ('class="ocTap" id="dxOpen" aria-haspopup="dialog"', "Dettagli ›", "dxChartP", "dxChartR", "D.frase", "D.note"):
+        for x in ('ctxTap("dxOpen", "dollaro", "Dollaro"', "if (tap) tap.onclick = window.openDxPanel", "dxChartP", "dxChartR", "D.frase", "D.note"):
             self.assertIn(x, js)
         for t in ("Dove siamo", "Ultimi 6 mesi", "Divergenza", "Livelli di conferma", "Dopo le divergenze passate (studio)",
                   "Dollaro e BTC", "Cosa significa per la posizione", "Fonte"):
             self.assertIn(f'sec("{t}"', js)
-        # scheda chiusa come il Ciclo on-chain: termometro (fasce, soglie, tacca EMA20, punto), niente cifre fuori dal pannello
+        # termometro (fasce, soglie, tacca EMA20, punto) in testa al pannello
         for x in ('class="ocTh dxTh"', 'class="tick"', 'class="dot ${S}"', "calo confermato", "rialzo confermato", "${thermo}"):
             self.assertIn(x, js)
         self.assertNotIn("dxVal", T)
@@ -327,12 +328,13 @@ class TestScheda(unittest.TestCase):
             cut("// Pannello generico: openSheet", "// telefono: sposta blocchi"),
             cut("const nfIT = window.nfIT", "const nfS = "), cut("const pct = ", "const css = "),
             next(l for l in T.splitlines() if l.startswith("const escS = ")),
-            "const R = " + json.dumps({"dollaro": r, "weekly": {"status": "flat"}}) + ";",
+            "const R = " + json.dumps({"dollaro": r, "weekly": {"status": "flat"},
+                                       "mercato": {"assets": {"BTC": {"lato": "short", "items": [{"key": "dollaro", "stato": "neutro"}]}}}}) + ";",
             cut("(function renderDollaro()", "// ---- Oggi: riga di stato delle posizioni")])
+        ctx = cut('<section class="section k-card" id="ctxCard"', '<div class="psPv" id="pvCard"')
         page = Path(tmp.name) / "dx.html"
         page.write_text(f'<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
-                        f'{style}</head><body><div class="section" id="dxSec" hidden><div class="card ocCard" id="dxCard"></div></div>'
-                        f'{sheet}<script>{js}</script></body></html>')
+                        f'{style}</head><body>{ctx}{sheet}<script>{js}</script></body></html>')
         try:
             p = sync_playwright().start()
             b = p.chromium.launch()
@@ -348,17 +350,18 @@ class TestScheda(unittest.TestCase):
             pg.wait_for_selector("#dxOpen", state="visible", timeout=5000)
             pg.wait_for_timeout(50)
             self.assertGreaterEqual(pg.query_selector("#dxOpen").bounding_box()["height"], 44)
-            q = lambda s: pg.evaluate(f"document.querySelectorAll('#dxOpen {s}').length")  # noqa: E731
-            self.assertEqual((q(".dxTh .bar i"), q(".dxTh .thr:not(.ema)"), q(".dxTh .tick"), q(".dxTh .dot"), q(".dxTh .zn")), (3, 2, 1, 1, 3))
-            self.assertEqual(q(".dxTh .zn.on"), 1)                                   # una sola fascia evidenziata
+            self.assertEqual(pg.evaluate("document.querySelector('#dxOpen .k-light').textContent"), "=")   # neutro: simbolo, non solo colore
             txt = pg.evaluate("document.getElementById('dxOpen').innerText")
             self.assertNotIn("RSI", txt)                                              # cifre e data solo nel pannello
             self.assertNotIn("20 giorni", txt)
-            box, dot = pg.query_selector("#dxOpen .dxTh").bounding_box(), pg.query_selector("#dxOpen .dxTh .dot").bounding_box()
-            self.assertTrue(box["x"] <= dot["x"] and dot["x"] + dot["width"] <= box["x"] + box["width"] + 1)
             pg.click("#dxOpen")
             self.assertTrue(pg.evaluate("document.getElementById('sheet').open"))
             pg.wait_for_timeout(100)
+            q = lambda s: pg.evaluate(f"document.querySelectorAll('#sheetB {s}').length")  # noqa: E731
+            self.assertEqual((q(".dxTh .bar i"), q(".dxTh .thr:not(.ema)"), q(".dxTh .tick"), q(".dxTh .dot"), q(".dxTh .zn")), (3, 2, 1, 1, 3))
+            self.assertEqual(q(".dxTh .zn.on"), 1)                                   # una sola fascia evidenziata
+            box, dot = pg.query_selector("#sheetB .dxTh").bounding_box(), pg.query_selector("#sheetB .dxTh .dot").bounding_box()
+            self.assertTrue(box["x"] <= dot["x"] and dot["x"] + dot["width"] <= box["x"] + box["width"] + 1)
             self.assertEqual(pg.evaluate("[...document.querySelectorAll('#sheetB .ocSec h3')].map(h => h.textContent)"),
                              ["Dove siamo", "Ultimi 6 mesi", "Divergenza", "Livelli di conferma", "Dopo le divergenze passate (studio)",
                               "Dollaro e BTC", "Cosa significa per la posizione", "Fonte"])

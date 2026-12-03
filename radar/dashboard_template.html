@@ -178,23 +178,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 /* regione prevista */
 .zone{display:grid;gap:16px}
-.ladder{position:relative;height:56px;margin:6px 4px 0}
-.ladder .rail{position:absolute;left:0;right:0;top:26px;height:4px;border-radius:2px;background:var(--raise)}
-.ladder .band{position:absolute;top:18px;height:20px;border-radius:8px}
-.ladder .band.buy{background:color-mix(in srgb,var(--green) 28%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--green) 55%,transparent)}
-.ladder .band.sell{background:color-mix(in srgb,var(--red) 24%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--red) 50%,transparent)}
-.ladder .now{position:absolute;top:8px;width:2px;height:40px;margin-left:-1px;border-radius:1px;background:var(--label)}
-.ladder .now span{position:absolute;bottom:44px;left:50%;transform:translateX(-50%);font:500 .66rem var(--mono);letter-spacing:.06em;color:var(--label);white-space:nowrap}
-.ladder .tk{position:absolute;top:44px;font:500 .62rem var(--mono);color:var(--label3);transform:translateX(-50%);white-space:nowrap}
-.zrows{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.zrows>div{display:grid;gap:3px;padding:12px 14px;border-radius:16px;background:var(--raise);border:1px solid var(--line);min-width:0}
-.zrows b{font:600 1.08rem/1.25 var(--font);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.zrows>div:first-child b{color:var(--green)} .zrows>div:last-child b{color:var(--red)}
-.zrows small{font-size:.74rem;color:var(--label2);line-height:1.35}
 
 /* anatomia */
-.stack{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px}
-.stack i{display:block;height:100%}
 .anaLegend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 @media (max-width:640px){.anaLegend{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .anaLegend div{display:grid;gap:2px;padding:10px 12px;border-radius:14px;background:var(--raise);border:1px solid var(--line)}
@@ -352,33 +337,12 @@ footer{color:var(--label3);font-size:.76rem;max-width:72ch;margin:0 4px;line-hei
   .seg button:not([aria-pressed="true"]):hover{color:var(--label)}
 }
 /* ---- segnale settimanale W3.2: stato, percorso del prezzo, grafico settimanale, condizioni */
-.wkHero{display:grid;gap:14px}
 .wkTop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
-.wkBadge{display:inline-flex;align-items:center;gap:7px;font:600 .8rem var(--font);letter-spacing:0;padding:6px 10px;border-radius:999px;border:1px solid var(--line2);background:var(--raise)}
-.wkBadge i{width:8px;height:8px;border-radius:50%;background:var(--label3)}
-.wkBadge.long i{background:var(--green)} .wkBadge.short i{background:var(--red)} .wkBadge.sig i{background:var(--tint);box-shadow:0 0 0 4px var(--tint-bg)}
-.wkBadge.long{color:var(--green);background:var(--green-bg);border-color:transparent} .wkBadge.short{color:var(--red);background:var(--red-bg);border-color:transparent}
 .wkBig{font:700 2.5rem/1 var(--font);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .wkBig small{display:block;font:500 .78rem var(--font);letter-spacing:0;color:var(--label2);margin-top:6px}
-.wkBig small.wkPxLab{margin-top:4px;font-weight:600;color:var(--label3)} .wkBig small.wkPxLab+small{margin-top:10px}
 .wkFacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .wkFacts div{display:grid;gap:2px;min-width:0} .wkFacts span{font:500 .72rem var(--font);letter-spacing:0;color:var(--label3)}
 .wkFacts b{font:600 1rem var(--font);font-variant-numeric:tabular-nums}
-.ethCard .wkBig{font-size:1.9rem} .ethCard .ethTag{font:700 .78rem var(--font);letter-spacing:.02em;color:var(--label2)}
-.track{position:relative;height:100px;margin:4px 12px 0}
-.track .rail{position:absolute;left:0;right:0;top:46px;height:6px;border-radius:3px;background:var(--line2)}
-.track .risk{position:absolute;top:46px;height:6px;border-radius:3px 0 0 3px;background:repeating-linear-gradient(135deg,rgba(255,90,82,.55) 0 4px,rgba(255,90,82,.2) 4px 8px)}
-.track .gain{position:absolute;top:46px;height:6px;background:rgba(52,215,123,.45)}
-.track .loss{position:absolute;top:46px;height:6px;background:rgba(255,90,82,.35)}
-.track .pt{position:absolute;top:49px;width:10px;height:10px;border-radius:50%;transform:translate(-50%,-50%);background:var(--label2);box-shadow:0 0 0 3px var(--card);z-index:1}
-.track .pt.now{width:16px;height:16px;background:var(--label);z-index:2}
-.track .pt.stop{background:var(--red)} .track .pt.best{background:var(--green)}
-.track .lab{position:absolute;display:grid;gap:1px;white-space:nowrap;transform:translateX(-50%);text-align:center}
-.track .lab.l{transform:none;text-align:left} .track .lab.r{transform:translateX(-100%);text-align:right}
-.track .lab.up{top:0} .track .lab.dn{top:64px}
-.track .lab em{font:500 .72rem var(--font);letter-spacing:0;color:var(--label3);font-style:normal}
-.track .lab b{font:600 .74rem var(--font);font-variant-numeric:tabular-nums}
-.track .lab.now b{font-size:.84rem}
 .nw{white-space:nowrap}
 .wkMore{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line2);background:var(--fill);color:var(--label);font:600 .9rem var(--font);cursor:pointer;text-align:left}
 .wkMore small{display:block;font:500 .74rem var(--font);color:var(--label2);margin-top:2px}
@@ -437,14 +401,7 @@ dialog.dlg::backdrop{background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(4px
 .atag.k{background:var(--tint-bg);color:var(--tint)}
 .nwList details summary{cursor:pointer;padding:10px 16px;border-top:1px solid var(--line);color:var(--label2);font:600 .8rem var(--font)}
 .nwOther>.nwList{margin-top:6px}
-.wkCush{display:flex;justify-content:space-between;gap:10px;font-size:.8rem;color:var(--label2);flex-wrap:wrap}
-.wkCush b{color:var(--label);font-variant-numeric:tabular-nums}
 #wkPos{display:contents}
-.wkPx{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--label2);font-variant-numeric:tabular-nums} .wkPx b{color:var(--label)}
-.wkLeg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.74rem;color:var(--label2);margin-bottom:8px;font-variant-numeric:tabular-nums}
-.wkLeg span{display:inline-flex;align-items:center;gap:6px} .wkLeg i{width:14px;height:2px;border-radius:1px;display:inline-block}
-.wkLeg i.dash{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px)!important}
-.wkLeg .hov{margin-left:auto;color:var(--label)}
 .checks .row{min-height:46px} .checks .ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;font:700 .72rem var(--font)}
 .checks .ok .ic{background:rgba(52,215,123,.16);color:var(--green)} .checks .no .ic{background:rgba(255,90,82,.14);color:var(--red)}
 .checks .k{flex:1;min-width:0;display:grid;gap:1px} .checks .k small{color:var(--label2);font-size:.72rem}
@@ -452,9 +409,6 @@ dialog.dlg::backdrop{background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(4px
 .meter{height:5px;border-radius:3px;background:var(--line2);overflow:hidden;width:72px;margin-top:5px;margin-left:auto}
 .meter i{display:block;height:100%;border-radius:3px;background:var(--label2)}
 .meter.hot i{background:var(--red)}
-.wkGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
-@media (max-width:899px){.wkGrid{grid-template-columns:minmax(0,1fr)}}
-.wkGrid .cap2{font:500 .72rem var(--font);letter-spacing:0;color:var(--label3);padding:12px 16px 2px}
 /* pre-analisi della prossima chiusura settimanale: scala dei prezzi con le fasce degli scenari */
 .pv{display:grid;gap:14px}
 .pv .pvWhen{font-size:.86rem;color:var(--label2);line-height:1.45} .pv .pvWhen b{color:var(--label)}
@@ -523,41 +477,8 @@ table.grid.pvSR td small{display:block;color:var(--label3);font-size:.68rem;marg
 .pvMac>summary::after{content:"›";font-size:1.1rem;line-height:1;color:var(--label2);transition:transform .2s;align-self:center} .pvMac[open]>summary::after{transform:rotate(90deg)}
 .pvMacF{display:grid;gap:2px} .pvMacF .fl{font-size:.8rem;line-height:1.4;color:var(--orange);display:flex;gap:6px} .pvMacF .fl::before{content:"⚠";flex:none}
 @media (max-width:700px){ .pvWhenX{display:none} .pvPos .x{display:none} .pvMac .mr{grid-template-columns:minmax(0,1fr) 3.6rem repeat(3,2.8rem) .7rem;gap:0 3px} }
-.pvCtxS{display:grid;gap:0}
-.pvCtxS .cr{display:flex;justify-content:space-between;gap:10px;font-size:.84rem;padding:5px 0;border-top:1px solid var(--line);white-space:nowrap}
-.pvCtxS .cr span:first-child{color:var(--label2);overflow:hidden;text-overflow:ellipsis;min-width:0} .pvCtxS .cr b{font-weight:600;font-variant-numeric:tabular-nums}
 .sr{display:grid;gap:12px}
-.srTop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.srTile{border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:3px;background:var(--raise)}
-.srTile span{font:500 .72rem var(--font);letter-spacing:0;color:var(--label3)}
-.srTile b{font:600 1.25rem var(--font);font-variant-numeric:tabular-nums}
-.srTile small{font-size:.74rem;color:var(--label2);font-variant-numeric:tabular-nums}
-.srTile.r{border-left:3px solid var(--red)} .srTile.s{border-left:3px solid var(--green)}
-.srBrk{font:600 .72rem var(--font);letter-spacing:0;color:var(--orange);font-style:normal;white-space:nowrap}
 .dots{display:inline-flex;gap:3px;vertical-align:middle} .dots i{width:6px;height:6px;border-radius:50%;background:var(--line2)} .dots i.on{background:var(--label2)}
-.srAll summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;padding:10px 2px;font:600 .86rem var(--font);color:var(--tint)}
-.srAll summary::-webkit-details-marker{display:none}
-.srRow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 2px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
-.srRow .t{font:600 .72rem var(--font);letter-spacing:0} .srRow.r .t{color:var(--red)} .srRow.s .t{color:var(--green)}
-.srRow .p b{font-weight:600} .srRow .p small{display:block;color:var(--label2);font-size:.72rem}
-.srRow .d{text-align:right;font-size:.82rem} .srRow .d small{display:block;color:var(--label3);font-size:.7rem}
-.srNow{display:flex;align-items:center;gap:10px;padding:8px 2px;border-top:1px solid var(--line);font:600 .8rem var(--font)}
-.srNow i{flex:1;height:2px;background:var(--label)} 
-.srMap{position:relative;height:96px;margin:4px 2px 2px}
-.srMap .ax{position:absolute;left:0;right:0;bottom:22px;height:1px;background:var(--line2)}
-.srMap .z{position:absolute;bottom:23px;border-radius:4px 4px 0 0;min-width:4px}
-.srMap .z.r{background:rgba(255,90,82,.5)} .srMap .z.s{background:rgba(52,215,123,.5)}
-.srMap .now{position:absolute;bottom:14px;top:0;width:2px;background:var(--label);transform:translateX(-1px)}
-.srMap .now b{position:absolute;top:-2px;left:6px;font:600 .7rem var(--font);white-space:nowrap;font-variant-numeric:tabular-nums}
-.srMap .tk{position:absolute;bottom:0;transform:translateX(-50%);font:500 .62rem var(--mono);color:var(--label3);white-space:nowrap}
-.lqCard{display:block;color:inherit;text-decoration:none}
-.srTile.lu{border-left:3px solid var(--teal)} .srTile.ld{border-left:3px solid var(--violet)}
-.srTile.lu b{color:var(--teal)} .srTile.ld b{color:var(--violet)}
-.lqCard .more{font:600 .8rem var(--font);color:var(--tint)}
-.sbar{display:inline-grid;grid-template-columns:54px auto;align-items:center;gap:6px;font-size:.7rem;color:var(--label2)}
-.sbar span{height:6px;border-radius:3px;background:var(--line2);overflow:hidden;display:block}
-.sbar i{display:block;height:100%;border-radius:3px}
-.r .sbar i,.srTile.r .sbar i{background:var(--red)} .s .sbar i,.srTile.s .sbar i{background:var(--green)}
 .wkChartCard{position:relative}
 .wkTools{display:flex;gap:6px;align-items:center;margin-left:auto}
 .wkTools button{font:600 .72rem var(--font);color:var(--label);background:var(--raise);border:1px solid var(--line2);border-radius:10px;padding:7px 10px;cursor:pointer;min-height:34px}
@@ -583,7 +504,6 @@ body.noscroll{overflow:hidden}
 .tapHead b small{font:500 .76rem var(--font);color:var(--label3)}
 /* Posizioni · "Quando esce": le tre uscite di W3.2 divise tra perdita e profitto (report.weekly[_eth].uscite) */
 .qx{margin-top:14px;display:grid;gap:8px;min-width:0}
-.qx .qxH{font:600 .8rem var(--font);color:var(--label2)}
 .qxG{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 @media (min-width:701px){.qxG{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .qxC{border-radius:14px;padding:8px 12px 4px;background:var(--red-bg);min-width:0} .qxC.gain{background:var(--green-bg)}
@@ -592,17 +512,9 @@ body.noscroll{overflow:hidden}
 .qxR .k{min-width:0;font:500 .86rem/1.3 var(--font);color:var(--label)} .qxR .k small{display:block;margin-top:2px;font-size:.72rem;color:var(--label3)}
 .qxR .v{flex:none;text-align:right;font-variant-numeric:tabular-nums;line-height:1.3} .qxR .v b{font:600 .9rem var(--font)} .qxR .v small{display:block;font-size:.72rem;color:var(--label3)}
 .qxC.loss .qxR .v b{color:var(--red)} .qxC.gain .qxR .v b{color:var(--green)}
-/* Posizioni · "Ciclo on-chain" (report.onchain, radar/onchain.py): MVRV di CoinMetrics con le zone dello studio research/utxo_pl; solo contesto.
-   Scheda chiusa (.ocTap): stato, termometro a tre fasce, una riga; al tocco il pannello (openSheet) con le sezioni (.ocSec) */
-.oc{min-width:0;padding-top:14px;border-top:1px solid var(--line)}
-.ocCard .oc{padding-top:0;border-top:0}
-.ocTap{display:grid;gap:8px;width:100%;min-width:0;min-height:44px;margin:0;padding:0;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer;border-radius:12px}
-.ocTap:focus-visible{outline:2px solid var(--tint);outline-offset:4px}
-.ocHead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.ocHead b{font:600 .8rem var(--font);color:var(--label2)} .ocHead .more{margin-left:auto;color:var(--tint);font:600 .82rem var(--font);white-space:nowrap}
+/* Posizioni · pannelli di Ciclo on-chain, Dollaro e OPEX (openSheet, sezioni .ocSec; termometro in testa). Solo contesto */
 .ocBig{font:700 1.35rem/1.15 var(--font);letter-spacing:-.02em;color:var(--label)} .ocBig small{font:500 .86rem var(--font);color:var(--label2);letter-spacing:0;margin-left:6px}
 .ocBig.cap{color:var(--teal)} .ocBig.eup{color:var(--orange)}
-.ocLine{margin:0;font-size:.84rem;line-height:1.4;color:var(--label2)}
 /* termometro: tre fasce (25/50/25 della larghezza; dentro ogni fascia la posizione segue il percentile a 4 anni) */
 .ocTh{display:block;position:relative;padding:16px 0 18px;min-width:0;max-width:560px}
 .ocTh .bar{display:grid;grid-template-columns:1fr 2fr 1fr;gap:3px;height:10px}
@@ -658,8 +570,6 @@ body.noscroll{overflow:hidden}
 .ocUp{font-size:.76rem;color:var(--label2);font-variant-numeric:tabular-nums} .ocUp b{color:var(--label)}
 .ocTxt{margin:0;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:.88rem;line-height:1.45;color:var(--label)}
 .ocNote{margin:0;font-size:.72rem;line-height:1.45;color:var(--label3)}
-/* Posizioni · "Dollaro" (report.dollaro, radar/dollaro.py): DXY giornaliero, trend, RSI e divergenza come research/dxy_divergenza.
-   Solo contesto (W3.2 non cambia). Stessi componenti della scheda on-chain (.ocTap, .ocSec, .ocT3, .ocChart, .ocLeg, .ocTxt) */
 .ocBig.forte{color:var(--violet)} .ocBig.indeb{color:var(--orange)} .ocBig.debole{color:var(--teal)}
 /* termometro del dollaro (.ocTh): fascia sinistra "calo confermato" (teal, come Debole), destra "rialzo confermato" (viola, come Forte),
    tacca della EMA20 nella fascia centrale, punto di oggi col colore dello stato */
@@ -858,12 +768,7 @@ body.noscroll{overflow:hidden}
 @media (max-width:700px){
   .mHide:not(.inSheet){display:none!important}
   .hero>.cap,#sub{display:none}
-  #wkSec>.sh{display:none}
-  .wkHero{gap:12px}
-  .wkHero:not(.ethCard)>.wkTop{display:none}
   .wkBig{font-size:2.6rem}
-  .track{height:84px;margin:0 8px}
-  .track .lab.dn{top:62px}
   .wkMore small{display:none}
   #gxCard .wkTools{margin-left:0;width:100%;justify-content:space-between}
   #gxChart{height:360px}
@@ -874,58 +779,59 @@ body.noscroll{overflow:hidden}
   #simTrades td:first-child,#simTrades th:first-child{position:sticky;left:0;z-index:1;background:var(--card)}
   #simTrades td:first-child{background:color-mix(in srgb,var(--label) 4%,var(--card))}
 }
+/* ==================== POSIZIONI/OPZIONI pulite (03/12/2026, componenti k-; stato/ux-varianti/kokonut/PIANO-pagine.md §1 e §3): una domanda per card,
+   dettagli nei popup (kSheet), avvertenze sempre in vista; telefono una colonna, bento da 900 px ==================== */
+button.k-row{width:100%;margin:0;padding:8px 0;background:none;border:0;border-top:1px solid var(--line);border-radius:0;font:inherit;color:var(--label);text-align:left;cursor:pointer}
+button.k-row:hover{background:color-mix(in srgb,var(--label) 3%,transparent)} button.k-row:focus-visible{outline:2px solid var(--tint);outline-offset:-2px}
+.k-list>button.k-row:first-child{border-top:0}
+.psChev{width:18px;height:18px;color:var(--label3)}
+/* Posizioni: BTC ed ETH affiancati da 900 px, contesto a tutta larghezza */
+#wkSec>.psGrid{display:grid;gap:16px;min-width:0}
+@media (min-width:900px){#wkSec>.psGrid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}}
+.psBody{display:grid;gap:14px;min-width:0}
+.psExit .k-row{min-height:56px}
+.psRing .k-ring,.k-row>.ic .psRing svg{width:36px;height:36px} #v-posizioni .k-card>header .k-more,#v-opzioni .k-card>header .k-more{flex:none} .psRing .k-ring b{font-size:.8125rem} .k-row>.ic.psRing,.k-row>.ic:has(.psRing){background:none}
+#pvCard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:2px 16px;box-shadow:var(--shadow)}
+#pvCard>button.k-row{border-top:0}
+#ctxCard{gap:12px}
+#wkWhy p{font-size:.9375rem;line-height:1.55} #wkDlg .k-sec>h3{font-size:.875rem}
+.ctxL{grid-template-columns:repeat(3,minmax(0,1fr))!important;margin:0 -6px}
+.ctxL button{min-height:96px} .ctxL button>span:not(.k-light){font-weight:650}
+.ctxL small{display:block;padding:0 4px;font:500 .8125rem/1.3 var(--font);color:var(--label2);text-align:center;overflow-wrap:anywhere}
+/* Opzioni: bento da 900 px (1 · 3 in alto, 2 · 4 al centro, 5 sotto); senza opzione aperta o proposta 1 · 3 / 4 · 5 */
+.opGrid{display:grid;gap:16px;min-width:0}
+@media (min-width:900px){.opGrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"now sx" "reg an";align-items:start}
+  .opGrid.hasPos{grid-template-areas:"now sx" "pos sx" "pos an" "reg an"}
+  #opSec{grid-area:now} #opPos{grid-area:pos} #sxSec{grid-area:sx} #anSec{grid-area:an} #opReg{grid-area:reg}}
+.opNow{display:grid;gap:12px;min-width:0}
+.opLate{display:flex;gap:8px;align-items:center;margin:0;color:var(--red);font-size:.875rem} .opLate svg{flex:none;width:18px;height:18px}
+.opS3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px} .opS3 .k-stat .v{font-size:1.06rem}
+.opRing{display:flex;align-items:center;gap:8px;min-width:0} .opRing .k-ring{width:44px;height:44px} .opRing small{font:600 .875rem var(--font);font-variant-numeric:tabular-nums}
+.anIc{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font:700 .95rem/1 var(--font)}
+.anIc.no{background:var(--raise);color:var(--label2);box-shadow:inset 0 0 0 1px var(--line2)} .anIc.si{background:var(--tint);color:#fff} .anIc.se{background:var(--tint-bg);color:var(--tint)}
+.k-row>.ic:has(.anIc){background:none}
+.k-row.anR .rv{white-space:normal;gap:4px} .anA{max-width:8.5em;font:600 .875rem/1.3 var(--font);color:var(--label2);text-align:right} .anA.si,.anA.se{color:var(--tint)}
+.anBody{display:grid;gap:10px;min-width:0}
+.opFoot{margin:4px 4px 0;text-align:center}
+.sxC>summary{padding:8px 14px;gap:10px} .sxC>summary>span{display:grid;gap:2px;min-width:0} .sxC>summary small{font:500 .8125rem var(--font);color:var(--label2)}
+.sxC>summary>b{margin-left:auto;font:700 1rem var(--font);font-variant-numeric:tabular-nums} .sxC.on{border-color:color-mix(in srgb,var(--tint) 55%,var(--line))}
 /* Opzioni (pagina a sé, radar/opzioni.py): operatività sulla carta su BTC con i segnali di W3.2; riga sintetica in Oggi */
-#opBody{display:grid;min-width:0}
 .opTag{display:inline-flex;align-items:center;justify-content:center;font:700 .7rem/1 var(--font);letter-spacing:.04em;padding:6px 10px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);white-space:nowrap}
 .opTag.compra{--c:var(--tint)} .opTag.tieni{--c:var(--green)} .opTag.vendi{--c:var(--orange)} .opTag.fuori,.opTag.attesa{--c:var(--label2)}
-.opPaper{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border-radius:var(--r-tile);border:1px solid color-mix(in srgb,var(--orange) 45%,transparent);background:color-mix(in srgb,var(--orange) 9%,var(--card));color:var(--label);font-size:.86rem;line-height:1.45}
-.opPaper b{color:var(--orange)} .opPaper svg{flex:0 0 18px;width:18px;height:18px;color:var(--orange);margin-top:1px}
 .opAct{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start}
-.opAct .opTag{margin-top:2px} .opAct b{font:600 1rem/1.35 var(--font);letter-spacing:-.01em} .opAct p{grid-column:2;margin:0;font-size:.86rem;line-height:1.5;color:var(--label2)}
-.opTiles{margin-top:14px;grid-template-columns:repeat(var(--n,3),minmax(0,1fr))}
-@media (max-width:560px){.opTiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.opTiles>div{background:var(--card2);box-shadow:none} .opTiles small{overflow-wrap:anywhere}
-.opH{font:600 .74rem var(--font);letter-spacing:.04em;text-transform:uppercase;color:var(--label3);margin:18px 2px 6px}
+.opAct .opTag{margin-top:2px} .opAct b{font:600 1rem/1.35 var(--font);letter-spacing:-.01em}
 .opNote{margin:10px 2px 0;font-size:.78rem;line-height:1.5;color:var(--label2)}
 .opRules{margin:0;padding-left:22px;display:grid;gap:5px;font-size:.88rem;line-height:1.45}
 .opMore summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 2px;font:600 .88rem var(--font);color:var(--tint)}
 .opMore summary::-webkit-details-marker{display:none} .opMore summary::after{content:"›";font-size:1.1rem;color:var(--label2);transition:transform .2s} .opMore[open] summary::after{transform:rotate(90deg)}
 table.grid.opT{font-size:.82rem} table.grid.opT td{padding:9px 10px} table.grid.opT th{padding:6px 10px}
-@media (max-width:700px){#opSec>.sh small{display:none}}
 /* Oggi · riga Opzioni dentro "Come vanno le posizioni?": stessa riga .qP di BTC ed ETH, tocco → pagina Opzioni */
 a.qP.qOp{color:var(--label);text-decoration:none} .qOp .opCt2{display:none;white-space:nowrap} .qOp .opTag{padding:4px 8px;font-size:.66rem;vertical-align:1px}
 .qOp .rv svg{width:16px;height:16px;color:var(--tint);vertical-align:-3px;margin-left:2px}
-/* Opzioni · "Scadenze maggiori" (report.opex.calendar, radar/opex.py): scadenze BTC Deribit con nozionale ≥ 1 mld $ entro 120 giorni,
-   una tessera ciascuna (data, valore, barra call/put, movimento atteso, massimo dolore, muri, frase). Solo contesto: W3.2 non cambia */
-#sxSec{margin-bottom:8px}
-.sxGrid{display:grid;gap:12px;min-width:0}
-@media (min-width:900px){.sxGrid{grid-template-columns:repeat(auto-fill,minmax(380px,1fr));align-items:start}}
-.sxC{padding:16px 18px;display:grid;gap:12px;container-type:inline-size}
-.sxC.on{border-color:color-mix(in srgb,var(--tint) 60%,var(--line));box-shadow:0 0 0 1px color-mix(in srgb,var(--tint) 45%,transparent),var(--shadow)}
-.sxTop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;min-width:0}
-.sxD{font:700 1.22rem/1.2 var(--font);letter-spacing:-.02em;min-width:0} .sxD small{display:block;margin-top:4px;font:500 .8125rem/1.3 var(--font);color:var(--label2);letter-spacing:0}
-.sxV{text-align:right;font:700 1.22rem/1.2 var(--font);letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums} .sxV small{display:block;margin-top:4px;font:500 .8125rem var(--font);color:var(--label2);letter-spacing:0}
-.sxK{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;font:600 .72rem/1.4 var(--font);background:var(--fill);color:var(--label2);vertical-align:2px}
-.sxK.tq{color:var(--orange);background:color-mix(in srgb,var(--orange) 13%,transparent)} .sxK.nx{color:var(--tint);background:var(--tint-bg)}
-.sxBar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--fill);gap:2px}
-.sxBar i{display:block;height:100%} .sxBar i.c{background:var(--green);opacity:.8} .sxBar i.p{background:var(--red);opacity:.8}
-.sxBarL{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:.8125rem;color:var(--label2);font-variant-numeric:tabular-nums}
-.sxBarL b{font-weight:650} .sxBarL .c b{color:var(--green)} .sxBarL .p b{color:var(--red)}
+/* Opzioni · tessere dello studio (popup di "Le opzioni prevedono BTC?") */
 .tiles.sxT{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-@container (min-width:560px){.tiles.sxT{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .tiles.sxT>div{background:var(--card2);box-shadow:none;padding:10px 12px}
 .tiles.sxT b{font-size:1.02rem;white-space:nowrap} .tiles.sxT small{font-size:.75rem}
-.sxF{margin:0;font-size:.875rem;line-height:1.5;color:var(--label)} .sxF+.sxF{margin-top:-6px;color:var(--label2)}
-.sxN{padding:14px 18px;display:grid;gap:6px} .sxN p{margin:0;font-size:.8125rem;line-height:1.5;color:var(--label2)}
-.sxN .qF{margin-top:0}
-/* Opzioni · "La nostra analisi" (research/opzioni_direzione, research/opzioni_scadenze, lezione 128): quattro domande, risposta in una
-   frase, pochi numeri, "Dettagli ›" per il resto. Righe "Oggi" dinamiche da report.opzioni e report.opex.calendar. Solo contesto */
-#anSec{margin-bottom:8px}
-.anGrid{display:grid;gap:12px;min-width:0}
-@media (min-width:900px){.anGrid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}}
-.anC{container-type:inline-size;min-width:0;display:flex;flex-direction:column}
-.anC .qA{margin-bottom:6px}
-.anC .qFoot{margin:0 0 12px}
 .anBars{display:grid;gap:8px;margin:2px 0 4px}
 .anBar{display:grid;grid-template-columns:minmax(86px,auto) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:.8125rem;color:var(--label2)}
 .anBar>b{font-weight:650;color:var(--label);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
@@ -937,9 +843,6 @@ a.qP.qOp{color:var(--label);text-decoration:none} .qOp .opCt2{display:none;white
 .anRule{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .anNow{margin:12px 0 0;padding:10px 12px;border-radius:var(--r-tile);background:var(--tint-bg);color:var(--label);font-size:.86rem;line-height:1.45}
 .anNow b:first-child{color:var(--tint)}
-.anMore{margin:auto 0 -8px;padding-top:6px} .anMore summary{justify-content:flex-end;gap:2px;min-height:40px}
-.anMore p{margin:4px 0 0;font-size:.8125rem;line-height:1.5;color:var(--label2)} .anMore p+p{margin-top:8px}
-.anNote{margin-top:12px}
 /* ---------- SCANNER pulito (03/12/2026, componenti k-): blocchi in vista, dettagli nei popup (#sheet). Telefono prima; bento da 900 px */
 #scSec{gap:16px;grid-template-columns:minmax(0,1fr)}
 .scTop{gap:6px 10px} .scTop .k-pills{align-items:center}
@@ -1044,11 +947,8 @@ dialog#sheet.scFull{width:min(1100px,calc(100% - 24px));height:calc(100dvh - 40p
    interne; affiancate solo schede di altezza simile. Solo ≥1100 px: telefono e tablet invariati. */
 @media (min-width:1100px){
   /* Oggi: bento a due colonne da 900 px, definito nel blocco "SISTEMA DI COMPONENTI k-" (#v-oggi .kGrid) */
-  #wkHero{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px}
-  #wkHero>:not(.oc),#wkPos>*{grid-column:1/-1}
-  /* Scanner: bento da 900 px, nel blocco "SCANNER pulito" */
+  /* Scanner: bento da 900 px nel blocco "SCANNER pulito"; Posizioni e Opzioni nel blocco "POSIZIONI/OPZIONI pulite" */
   .qOp .opCt,.qOp .opSc{display:none} .qOp .opCt2{display:inline}   /* riga Opzioni in colonna stretta: 2 righe invece di 4 */
-  .sxGrid{grid-template-columns:repeat(2,minmax(0,1fr))} .sxGrid>.sxC:last-child:nth-child(odd){grid-column:1/-1}   /* Opzioni: scadenze a due a due, l'ultima dispari a tutta larghezza */
   .nwGrid>.nwGrp:last-child:nth-child(odd){grid-column:1/-1}   /* Notizie: ultimo gruppo dispari a tutta larghezza (sotto 1100 px invariato) */
 }
 /* =====================================================================================================================================
@@ -1447,63 +1347,53 @@ const AUTH_GATE = true;   // interruttore del gate: false = tool aperto senza ac
     </div>
   </div>
 
-<!-- ============ POSIZIONI: posizioni aperte BTC ed ETH, pre-analisi della prossima chiusura ============ -->
+<!-- ============ POSIZIONI (03/12/2026, componenti k-): una card per asset con lo stesso schema (pillole di stato, risultato grande, traccia
+     stop · ingresso · ora, due righe-semaforo sulle uscite), poi una sola card "Il contesto aiuta la posizione?" con tre semafori che aprono
+     i popup di Ciclo on-chain, Dollaro e Scadenze. Il resto (perché, condizioni, piano, storico) nel popup #wkDlg. ============ -->
   <div class="view" id="v-posizioni" hidden>
     <div class="section" id="wkSec" hidden>
-      <div class="sh">Posizione · W3.2 <small id="wkSub"></small></div>
-      <div class="card glow wkHero" id="wkHero"></div>
-      <div class="card wkHero ethCard" id="ethCard" style="margin-top:12px" hidden></div>
-      <div class="card pv" id="pvCard" style="margin-top:12px" hidden></div>
+      <div class="sh">Posizioni <small id="wkSub"></small></div>
+      <div class="psGrid">
+        <section class="k-card glow wkHero" id="wkHero" aria-labelledby="wkHeroH"></section>
+        <section class="k-card wkHero ethCard" id="ethCard" aria-labelledby="ethH" hidden></section>
+      </div>
       <dialog class="dlg" id="sheet" aria-labelledby="sheetT" aria-modal="true"><div class="dlgHead"><b id="sheetT"></b><button type="button" id="sheetX" class="k-x" aria-label="Chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div><div class="dlgBody" id="sheetB"></div></dialog>
       <dialog class="dlg" id="wkDlg" aria-labelledby="wkDlgT">
         <div class="dlgHead"><b id="wkDlgT">Perché la posizione è aperta e quando si chiude</b><button type="button" id="wkDlgX">Chiudi</button></div>
-        <div class="dlgBody">
-          <div class="card prose" id="wkWhy"></div>
-          <div class="card" id="wkQxD" style="margin-top:12px" hidden></div>
-      <div class="wkGrid">
-        <div class="list checks"><div class="cap2" id="wkCondH">Condizioni d'ingresso long</div><div id="wkConds"></div></div>
-        <div class="list checks"><div class="cap2" id="wkExitH">Uscite da sorvegliare</div><div id="wkExits"></div></div>
-      </div>
-      <div id="wkPlan" style="margin-top:12px"></div>
-      <div class="tiles" id="wkKv" hidden></div>
-      <p class="foot" id="wkNote"></p>
-          <h3>Tutti i trade W3.2 dal 2021 <small class="cap" id="wkTrN"></small></h3>
-          <div class="card" style="padding:4px 6px"><div class="scroll"><table class="grid" id="wkTrAll"></table></div></div>
-          <a class="more" href="#metodo" id="wkRules" style="color:var(--tint);font-weight:600;text-decoration:none">Regole complete della strategia →</a>
+        <div class="dlgBody kSheet">
+          <section class="k-sec"><h3>Perché è aperta</h3><div class="prose" id="wkWhy"></div></section>
+          <section class="k-sec"><h3 id="wkExitH">Quando esce</h3><div id="wkQxD" hidden></div><div class="list checks" id="wkExits"></div><div id="wkPlan"></div></section>
+          <section class="k-sec"><h3 id="wkCondH">Condizioni d'ingresso long</h3><div class="list checks" id="wkConds"></div></section>
+          <section class="k-sec"><h3>Storico</h3><p class="k-note" id="wkNote"></p>
+            <details class="k-det"><summary>Tutti i trade W3.2 dal 2021 <small class="cap" id="wkTrN"></small></summary><div class="k-detB"><div class="scroll"><table class="grid" id="wkTrAll"></table></div></div></details>
+            <a class="more" href="#metodo" id="wkRules" style="color:var(--tint);font-weight:600;text-decoration:none">Regole complete della strategia →</a></section>
         </div>
       </dialog>
     </div>
-    <div class="section" id="ocSec" hidden>
-      <div class="sh">Ciclo on-chain <small>solo contesto</small></div>
-      <div class="card ocCard" id="ocCard"></div>
-    </div>
-    <div class="section" id="dxSec" hidden>
-      <div class="sh">Dollaro <small>solo contesto</small></div>
-      <div class="card ocCard" id="dxCard"></div>
-    </div>
-    <div class="section" id="oxSec" hidden>
-      <div class="sh">OPEX <small>solo contesto</small></div>
-      <div class="card ocCard" id="oxCard"></div>
-    </div>
+    <section class="section k-card" id="ctxCard" aria-labelledby="ctxH" hidden><header><h2 class="k-h" id="ctxH">Il contesto aiuta la posizione?</h2></header>
+      <div class="k-lights ctxL" id="ctxL"></div>
+      <div class="k-pills"><span class="k-pill">solo contesto: W3.2 non cambia</span></div></section>
+    <div class="psPv" id="pvCard" hidden></div>
   </div>
 
-<!-- ============ OPZIONI (solo BTC, sulla carta): l'opzione che esegue il segnale di W3.2 a rischio definito (report.opzioni, radar/opzioni.py) ============ -->
+<!-- ============ OPZIONI (03/12/2026, componenti k-; solo BTC, sulla carta): 1 cosa fare · 2 l'opzione aperta o proposta · 3 quanto può
+     muoversi BTC alla prossima scadenza · 4 le opzioni prevedono BTC? · 5 come è andata finora. Tabelle, regole e definizioni nei popup;
+     le avvertenze (sulla carta, premio, prezzi non aggiornati, solo contesto) restano in vista. report.opzioni, report.opex ============ -->
   <div class="view" id="v-opzioni" hidden>
-    <div class="section" id="sxSec" hidden>
-      <div class="sh">Scadenze maggiori <small id="sxSub"></small></div>
-      <div class="sxGrid" id="sxList"></div>
-      <div class="card sxN" id="sxNote"></div>
+    <div class="opGrid" id="opGrid">
+      <section class="k-card glow" id="opSec" aria-labelledby="opNowH"><header><h2 class="k-h" id="opNowH">Cosa fare con le opzioni?</h2><button type="button" class="k-more" id="opNowM" aria-haspopup="dialog" hidden>Dettagli<svg aria-hidden="true"><use href="#i-chev"/></svg></button></header>
+        <div class="opNow" id="opNow"><p class="k-ans">Dati delle opzioni non disponibili in questo aggiornamento.</p></div>
+        <div class="k-pills"><span class="k-pill warn" id="opPaper"><svg aria-hidden="true"><use href="#i-warn"/></svg>Sulla carta · nessun ordine viene inviato</span></div></section>
+      <section class="k-card" id="opPos" aria-labelledby="opPosH" hidden><header><h2 class="k-h" id="opPosH">L'opzione</h2><button type="button" class="k-more" id="opPosM" aria-haspopup="dialog">Dettagli<svg aria-hidden="true"><use href="#i-chev"/></svg></button></header>
+        <div class="opNow" id="opPosB"></div></section>
+      <section class="k-card" id="sxSec" aria-labelledby="sxH" hidden><header><h2 class="k-h" id="sxH">Quanto può muoversi BTC alla prossima scadenza?</h2><button type="button" class="k-more" id="sxMore" aria-haspopup="dialog">Dettagli<svg aria-hidden="true"><use href="#i-chev"/></svg></button></header>
+        <div class="opNow" id="sxList"></div></section>
+      <section class="k-card" id="anSec" aria-labelledby="anH"><header><h2 class="k-h" id="anH">Le opzioni prevedono BTC?</h2></header>
+        <div class="k-list" id="anGrid"></div><p class="k-note">Studio dal 2021: tocca una domanda per i numeri.</p></section>
+      <section class="k-card" id="opReg" aria-labelledby="opRegH"><header><h2 class="k-h" id="opRegH">Come è andata finora?</h2><button type="button" class="k-more" id="opRegM" aria-haspopup="dialog" hidden>Dettagli<svg aria-hidden="true"><use href="#i-chev"/></svg></button></header>
+        <div class="opNow" id="opRegB"><p class="k-ans">Il registro parte al prossimo segnale.</p></div></section>
     </div>
-    <div class="section" id="anSec">
-      <div class="sh">La nostra analisi <small>studio dal 2021 · solo contesto</small></div>
-      <div class="anGrid" id="anGrid"></div>
-      <p class="opNote anNote">Studio preregistrato con revisione critica (lezione 128). Solo contesto: W3.2 non cambia. Non è consulenza.</p>
-    </div>
-    <div class="section" id="opSec">
-      <div class="sh">Opzioni · W3.2 a rischio definito <small id="opSub"></small></div>
-      <div class="opPaper" id="opPaper"><svg><use href="#i-warn"/></svg><span><b>Operatività sulla carta: nessun ordine viene inviato.</b> Radar segue l'opzione su un registro con i prezzi pubblici di OKX; comprare o vendere resta una decisione manuale.</span></div>
-      <div id="opBody"></div>
-    </div>
+    <p class="k-note opFoot anNote">Sulla carta · solo contesto · non è consulenza.</p>
   </div>
 
 <!-- ============ SCANNER pulito (03/12/2026, componenti k-; solo informativa): blocchi in vista, dettagli nei popup ============ -->
@@ -1896,75 +1786,21 @@ function qxParts(U, px) {
   (dn.esito === "profitto" ? gain : loss).push(["Distribuzione", `funding 7g ${qxFz(D.fund7)} (serve ${L ? "&gt;" : "&lt;"} ${qxFz(D.fund_soglia)}) ${D.fund_ok ? "✓" : "✕"} · flusso ${sgn(D.flow)}σ (serve ${L ? "&lt;" : "&gt;"} 0) ${D.flow_ok ? "✓" : "✕"} · alla chiusura della domenica`, out(dn)]);
   return { loss, gain, L, T, E, dn, r100 };
 }
-function qxHtml(U, px, head = true) {
+function qxHtml(U, px) {   // "Quando esce" in due colonne: popup #wkDlg (#wkQxD)
   if (!U || !U.calc) return "";
   const P = qxParts(U, px), row = r => `<div class="qxR"><span class="k">${r[0]}<small>${r[1]}</small></span><span class="v">${r[2]}</span></div>`;
   const col = (cls, t, list) => `<div class="qxC ${cls}"><div class="qxT">${t}</div>${list.length ? list.map(row).join("") : `<div class="qxR"><span class="k"><small>nessuna uscita da questo lato</small></span></div>`}</div>`;
-  return `<div class="qx">${head ? `<div class="qxH">Quando esce · ingresso ${usd(U.entry_px)}</div>` : ""}<div class="qxG">${col("loss", "In perdita se…", P.loss)}${col("gain", "In profitto se…", P.gain)}</div></div>`;
+  return `<div class="qx"><div class="qxG">${col("loss", "In perdita se…", P.loss)}${col("gain", "In profitto se…", P.gain)}</div></div>`;
 }
 (function renderWeekly() {
   const W = R.weekly; if (!W) return;
   const side = x => x === "long" ? "Long" : "Short", why = { trail: "trailing", stop: "stop iniziale", ema: "EMA 21", dist: "distribuzione", open: "aperto" };
   const mkt = (m, e) => m === "spot" ? (e < 0.995 ? `spot ${Math.round(e * 100)}%` : "spot 1x") : `perp ${e.toFixed(2).replace(".", ",")}x`;
   $("wkSec").hidden = false;
-  $("wkSub").textContent = `chiusura ${artD("del", fmtD(W.week))} · regime ${W.regime}`;
+  $("wkSub").textContent = `chiusura ${artD("del", fmtD(W.week))}`;   // il regime è nel popup (#wkWhy)
   const pc1 = x => pct(x, 1);
-  const open = W.status === "aperto" || W.status === "uscita", sg = W.side === "short" ? -1 : 1;
-  // W3.2: esposizione ridotta quando lo stop iniziale costerebbe più del 25% del capitale (tetto di rischio, long e short)
-  const part = open && W.expo < 0.995, expoP = x => Math.round(x * 100) + "%";
-  const expoRow = () => part ? `<div class="wkCush"><span>Esposizione <b>${expoP(W.expo)} del capitale</b> (${usd(W.notional)} su ${usd(W.capital)}) · tetto di rischio 25% allo stop, il resto in liquidità</span></div>` : "";
-  const nextSun = (() => { const d = new Date(W.week); d.setDate(d.getDate() + 7); return d; })();
-  const weeksIn = open ? Math.max(1, Math.round((new Date(W.date) - new Date(W.entry)) / 6.048e8)) : 0;
-  const tUsd = W.uscite ? W.uscite.trail.usd : W.trail_usd;   // trailing in $: costi e funding inclusi (stesso numero di "Quando esce")
-  // --- stato
-  let hero = "";
-  // posizione aperta: tutto (punto "Ora", % dall'ingresso, valore, cuscinetto) sullo stesso prezzo di riferimento, ridisegnato al massimo ogni 5 s
-  const posHtml = r => {
-    const px = r.px, move = sg * (px / W.entry_px - 1) * 100, val = W.notional * (1 + move / 100), diff = val - W.notional;
-    const best = sg > 0 ? Math.max(W.best, px) : Math.min(W.best, px);
-    const lo = Math.min(W.trail, W.entry_px, px, best), hi = Math.max(W.trail, W.entry_px, px, best);
-    const pad = (hi - lo) * 0.08, L = lo - pad, H = hi + pad, X = v => ((v - L) / (H - L) * 100).toFixed(2) + "%";
-    const cush = (W.trail / px - 1) * 100;   // movimento dal prezzo di riferimento al trailing (− per i long, + per gli short)
-    const M = isMobile();   // telefono: solo trailing, ingresso e ora; una riga sotto la traccia
-    const pts = [["stop", "Trailing", W.trail], ["entry", "Ingresso", W.entry_px], ["best", sg > 0 ? "Massimo" : "Minimo", best], ["now", "Ora", px]].filter(q => !M || q[0] !== "best");
-    // righe delle etichette: "Ora" sempre sopra; le altre sopra se lontane da quelle già sopra (≥ 30%), altrimenti sotto
-    const xs = v => (v - L) / (H - L) * 100, up = [xs(px)], row = {};
-    pts.filter(q => q[0] !== "now").sort((a, b) => xs(a[2]) - xs(b[2])).forEach(q => { const x = xs(q[2]);
-      if (up.every(u => Math.abs(u - x) >= 30)) { row[q[0]] = "up"; up.push(x); } else row[q[0]] = "dn"; });
-    row.now = "up";
-    const lab = q => { const x = xs(q[2]), al = x < 10 ? " l" : x > 90 ? " r" : "";
-      return `<div class="lab ${row[q[0]]}${al}${q[0] === "now" ? " now" : ""}" style="left:${x.toFixed(2)}%">${row[q[0]] === "up" ? `<em>${q[1]}</em><b>${usd(q[2])}</b>` : `<b>${usd(q[2])}</b><em>${q[1]}</em>`}</div>`; };
-    const dot = q => `<i class="pt ${q[0]}" style="left:${xs(q[2]).toFixed(2)}%"></i>`;
-    const a = Math.min(px, W.entry_px), b = Math.max(px, W.entry_px);
-    if (M) return `<div class="wkBig">${pc1(move)}<small>${W.side === "long" ? "Long" : "Short"} dall'ingresso a ${usd(W.entry_px)} · ${weeksIn} settimane</small></div>
-      <div class="track" role="img" aria-label="Trailing ${usd(W.trail)}, ingresso ${usd(W.entry_px)}, prezzo ${usd(px)}">
-        <div class="rail"></div><div class="risk" style="${sg > 0 ? `left:0;width:${X(W.trail)}` : `left:${X(W.trail)};right:0`}"></div>
-        <div class="${move >= 0 ? "gain" : "loss"}" style="left:${X(a)};width:calc(${X(b)} - ${X(a)})"></div>
-        ${pts.map(dot).join("")}${pts.map(lab).join("")}</div>
-      <div class="wkCush"><span>Trailing a <b>${pc1(cush)}</b> dal prezzo${tUsd >= 0 ? ", in guadagno" : ""}</span></div>${expoRow()}${qxHtml(W.uscite, px)}`;
-    return `<div class="wkBig">${pc1(move)}<small>dall'ingresso a ${usd(W.entry_px)} · su ${usd(W.notional)} oggi <span class="nw">${usd(val)} (${(diff >= 0 ? "+" : "−") + usd(Math.abs(diff))})</span></small></div>
-      <div class="track" role="img" aria-label="Percorso del prezzo: trailing ${usd(W.trail)}, ingresso ${usd(W.entry_px)}, prezzo ${usd(px)}, ${sg > 0 ? "massimo" : "minimo"} ${usd(best)}">
-        <div class="rail"></div><div class="risk" style="${sg > 0 ? `left:0;width:${X(W.trail)}` : `left:${X(W.trail)};right:0`}"></div>
-        <div class="${move >= 0 ? "gain" : "loss"}" style="left:${X(a)};width:calc(${X(b)} - ${X(a)})"></div>
-        ${pts.map(dot).join("")}${pts.map(lab).join("")}</div>
-      <div class="wkCush"><span>Cuscinetto fino al trailing <b>${pc1(cush)}</b> · ${tUsd >= 0 ? "a quel livello resti in guadagno di" : "a quel livello perdi"} <b>${usd(Math.abs(tUsd))}</b></span><span>Prossima decisione: domenica ${nextSun.toLocaleDateString("it-IT", { day: "numeric", month: "short" })}</span></div>${expoRow()}${qxHtml(W.uscite, px)}`;
-  };
-  if (open) {
-    hero = `<div class="wkTop"><span class="wkBadge ${W.side}"><i></i>${W.side === "long" ? "Long" : "Short"} ${W.status === "uscita" ? "· uscita lunedì" : "aperto"} · ${mkt(W.market, W.expo)}</span>
-        <span class="cap">${artD("dal", fmtD(W.entry))} · ${weeksIn} settimane</span></div>
-      <div id="wkPos">${posHtml(REF)}</div><div class="oc" id="ocBox" hidden></div><div class="oc" id="dxBox" hidden></div><div class="oc" id="oxBox" hidden></div>`;
-    window.onRef(r => { $("wkPos").innerHTML = posHtml(r); });
-  } else if (W.status === "segnale") {
-    const p = W.plan;
-    hero = `<div class="wkTop"><span class="wkBadge sig"><i></i>Segnale ${W.side} · ingresso lunedì</span><span class="cap">chiusura ${artD("del", fmtD(W.signal_date))}</span></div>
-      <div class="wkBig">${usd(p.entry_est)}<small>prezzo di riferimento · ${p.market === "spot" ? (p.expo < 0.995 ? `compra in spot con il ${expoP(p.expo)} del capitale` : "compra in spot 1x") : "perp " + p.expo.toFixed(2).replace(".", ",") + "x"} ${usd(p.notional)} (${p.btc.toFixed(4).replace(".", ",")} BTC)</small></div>
-      <div class="wkFacts"><div><span>Stop iniziale</span><b>${usd(p.stop)}</b></div><div><span>Rischio allo stop</span><b>−${nfS(p.stop_pct)}% · ${usd(p.loss_usd)}</b></div><div><span>Trailing</span><b>${usd(p.trail_dist)}</b></div></div>`;
-  } else {
-    hero = `<div class="wkTop"><span class="wkBadge"><i></i>Flat · nessuna posizione</span><span class="cap">prossima decisione: domenica ${nextSun.toLocaleDateString("it-IT", { day: "numeric", month: "short" })}</span></div>
-      <div class="wkBig">${usd(W.price)}<small class="wkPxLab">prezzo BTC alla chiusura ${artD("del", new Date(W.date || R.date).toLocaleDateString("it-IT", { day: "numeric", month: "short" }))}</small><small>Si entra solo quando tutte le condizioni qui sotto sono verdi alla chiusura della domenica (circa 2–3 volte l'anno).</small></div>`;
-  }
-  hero += `<button type="button" class="wkMore" id="wkMore"><span>${open ? "Perché è aperta e quando si chiude" : W.status === "segnale" ? "Perché c'è il segnale e come si esegue" : "Cosa serve per entrare"}<small>${open ? "condizioni, uscite, piano in dollari e tutti i trade dal 2021" : "condizioni, uscite e tutti i trade dal 2021"}</small></span><span aria-hidden="true" style="font-size:1.3rem;color:var(--label2)">›</span></button>`;
-  $("wkHero").innerHTML = hero;
+  const expoP = x => Math.round(x * 100) + "%";
+  // card di BTC: renderPosizioni (dopo i componenti k-); qui restano il popup #wkDlg e lo storico
   // --- overlay con condizioni, uscite, piano e storico: stesso pannello per BTC (W) ed ETH (R.weekly_eth, dal pulsante della card ETH).
   // Testi, condizioni e uscite seguono il lato della posizione (o del segnale; da flat il lato del regime, entrambi se neutro).
   const dlg = $("wkDlg");
@@ -1998,10 +1834,10 @@ function qxHtml(U, px, head = true) {
   function drawEx() {
     if (!DX) return;
     const X = DX.X, xo = X.status === "aperto" || X.status === "uscita", xs = X.side === "short" ? -1 : 1, px = pxOf();
-    if (!xo) { $("wkExitH").textContent = "Uscite (con posizione aperta)";
+    if (!xo) { $("wkExitH").textContent = "Quando esce (con posizione aperta)";
       $("wkExits").innerHTML = `<div class="row"><span class="k">Trailing 2,5 ATR settimanali, chiusura oltre la EMA 21 o distribuzione<small>Long: chiusura sotto la EMA 21, distribuzione con funding 7g sopra 0,09% e flusso negativo. Short: chiusura sopra la EMA 21, distribuzione con funding 7g sotto −0,03% e flusso positivo. Si attivano solo con una posizione aperta.</small></span></div>`;
       $("wkQxD").hidden = true; return; }
-    $("wkExitH").textContent = "Uscite da sorvegliare";
+    $("wkExitH").textContent = `Quando esce · ingresso ${usd(X.entry_px)}`;
     const mT = X.trail / px - 1, dT = -xs * mT, fT = 1 - Math.min(1, Math.max(0, dT) / 0.25);
     const mE = X.ema21 / px - 1, dE = -xs * mE, fE = 1 - Math.min(1, Math.max(0, dE) / 0.25), past = dE < 0;
     const fD = xs > 0 ? Math.max(0, X.fund7) / 0.0009 : Math.max(0, -X.fund7) / 0.0003;
@@ -2013,6 +1849,9 @@ function qxHtml(U, px, head = true) {
     ].join("");
     if (X.uscite) { $("wkQxD").innerHTML = qxHtml(X.uscite, px).replace('class="qx"', 'class="qx" style="margin-top:0"'); $("wkQxD").hidden = false; } else $("wkQxD").hidden = true;
   }
+  // condizioni verdi per la card da flat (renderPosizioni): del lato del regime, entrambe se neutro
+  window.wkCondN = X => { const s = X.side || (X.regime === "short" ? "short" : X.regime === "long" ? "long" : null);
+    return (s ? [s] : ["long", "short"]).map(k => { const h = condsHtml(X, k); return { side: k, ok: (h.match(/class="row ok"/g) || []).length, n: (h.match(/class="row (ok|no)"/g) || []).length }; }); };
   window.onRef(() => { if (DX && DX.live) drawEx(); });
   window.wkDlgOpen = (X, tag, live) => {
     DX = { X, tag, live };
@@ -2020,18 +1859,20 @@ function qxHtml(U, px, head = true) {
     const xpart = xo && X.expo < 0.995, qty = X.btc != null ? X.btc : X.qty;
     $("wkDlgT").textContent = (tag === "BTC" ? "" : tag + " · ") + (xo ? "Perché la posizione è aperta e quando si chiude" : X.status === "segnale" ? "Il segnale di questa settimana" : "Cosa serve per entrare");
     $("wkWhy").innerHTML = xo
-      ? `<p><b>Perché è aperta.</b> ${artD("Alla chiusura del", fmtD(X.signal_date || X.entry))} ${tag} ha chiuso ${L ? "sopra" : "sotto"} la EMA 21 settimanale con il trend ${L ? "rialzista (sopra la SMA 40, EMA 20 in salita)" : "ribassista (sotto la SMA 40 in calo, EMA 20 in calo)"}, il flusso dei perp ${L ? "positivo e il filtro MACD a posto" : "negativo"}: ingresso ${L ? "long in spot" : "short in perp"} all'apertura del lunedì ${fmtD(X.entry)} a ${usd(X.entry_px)}.</p>
-       <p><b>Quanto capitale.</b> ${xpart ? `Il ${expoP(X.expo)} del capitale (${usd(X.notional)} su ${usd(X.capital)}): con lo stop iniziale a ${usd(X.stop0)} l'esposizione piena avrebbe rischiato più del 25% del capitale, quindi W3.2 entra con meno e tiene il resto in liquidità (tetto di rischio 25% allo stop, long e short).` : `Esposizione piena: lo stop iniziale a ${usd(X.stop0)} costa meno del 25% del capitale (tetto di rischio di W3.2).`}</p>
-       <p><b>Quando si chiude.</b> Alla prima di queste: il prezzo ${L ? "scende al" : "sale al"} trailing a ${usd(X.trail)} (controllo ogni ora, alert subito); una chiusura settimanale ${L ? "sotto" : "sopra"} la EMA 21, oggi ${usd(X.ema21)} (si esce il lunedì); un segnale di distribuzione (${L ? "funding 7g sopra 0,09%/giorno con flusso perp negativo" : "funding 7g sotto −0,03%/giorno con flusso perp positivo"}, si esce il lunedì). Il trailing è <b>a cricchetto</b>: ${L ? "sale con il prezzo e non scende mai" : "scende con il prezzo e non sale mai"}, ricalcolato a ogni aggiornamento (su Telegram quando si sposta).</p>`
+      ? `<p class="k-note">${xpart ? `Il ${expoP(X.expo)} del capitale (${usd(X.notional)} su ${usd(X.capital)}): con lo stop iniziale a ${usd(X.stop0)} l'esposizione piena avrebbe rischiato più del 25% del capitale, quindi W3.2 entra con meno e tiene il resto in liquidità (tetto di rischio 25% allo stop, long e short).` : `Esposizione piena: lo stop iniziale a ${usd(X.stop0)} costa meno del 25% del capitale (tetto di rischio di W3.2).`}${tag === "ETH" ? " Stesse regole di BTC, sul capitale ETH separato." : ""}</p>
+       <p>${artD("Alla chiusura del", fmtD(X.signal_date || X.entry))} ${tag} ha chiuso ${L ? "sopra" : "sotto"} la EMA 21 settimanale con il trend ${L ? "rialzista (sopra la SMA 40, EMA 20 in salita)" : "ribassista (sotto la SMA 40 in calo, EMA 20 in calo)"}, il flusso dei perp ${L ? "positivo e il filtro MACD a posto" : "negativo"}: ingresso ${L ? "long in spot" : "short in perp"} all'apertura del lunedì ${fmtD(X.entry)} a ${usd(X.entry_px)}. Regime ${X.regime || "–"}.</p>`
       : `<p>Si entra alla chiusura della domenica solo con tutte le condizioni verdi qui sotto, circa 2–3 volte l'anno. Il segnale arriva su Telegram con importo e stop.</p>
        <p>Lo stop iniziale costa al massimo il 25% del capitale (tetto di rischio di W3.2, long e short): se è più lontano si entra con una parte del capitale. Poi il trailing è a cricchetto: si sposta solo a favore.</p>`;
+    const qnd = xo ? `<p class="k-note">Alla prima di queste: il prezzo ${L ? "scende al" : "sale al"} trailing a ${usd(X.trail)} (controllo ogni ora, alert subito); una chiusura settimanale ${L ? "sotto" : "sopra"} la EMA 21, oggi ${usd(X.ema21)} (si esce il lunedì); un segnale di distribuzione (${L ? "funding 7g sopra 0,09%/giorno con flusso perp negativo" : "funding 7g sotto −0,03%/giorno con flusso perp positivo"}, si esce il lunedì). Il trailing è <b>a cricchetto</b>: ${L ? "sale con il prezzo e non scende mai" : "scende con il prezzo e non sale mai"}, ricalcolato a ogni aggiornamento (su Telegram quando si sposta).</p>` : "";
     // condizioni: del lato della posizione o del segnale; da flat quelle del regime (entrambe se neutro)
     const sd = X.side || (X.regime === "short" ? "short" : X.regime === "long" ? "long" : null);
     if (sd) { $("wkCondH").textContent = `Condizioni d'ingresso ${sd}`; $("wkConds").innerHTML = condsHtml(X, sd); }
     else { $("wkCondH").textContent = "Condizioni d'ingresso long e short";
       $("wkConds").innerHTML = `<div class="cap2">Long</div>${condsHtml(X, "long")}<div class="cap2">Short</div>${condsHtml(X, "short")}`; }
     drawEx();
-    if (xo) $("wkPlan").innerHTML = rows([[`Su ${usd(X.capital)}<small>${String(qty).replace(".", ",")} ${tag} · stop iniziale ${usd(X.stop0)}</small>`, `${usd(X.notional)}`],
+    const vNow = xo && live ? X.notional * (1 + (X.side === "short" ? -1 : 1) * (REF.px / X.entry_px - 1)) : null;
+    if (xo) $("wkPlan").innerHTML = qnd + rows([[`Su ${usd(X.capital)}<small>${String(qty).replace(".", ",")} ${tag} · stop iniziale ${usd(X.stop0)}</small>`, `${usd(X.notional)}`],
+        ...(vNow != null ? [["Valore di oggi", `${usd(vNow)} (${(vNow >= X.notional ? "+" : "−") + usd(Math.abs(vNow - X.notional))})`]] : []),
         ...(X.status === "uscita" ? [["Uscita", `all'apertura di lunedì · ${why[X.reason] || X.reason}`, true]] : [])]);
     else $("wkPlan").innerHTML = "";
     const XT = (X.history || {}).trades || [], XM = (X.history || {}).m1;
@@ -2042,7 +1883,6 @@ function qxHtml(U, px, head = true) {
     if (XM) $("wkNote").textContent = `${tag} · storico dal 2021: ${XM.n} trade, ${nfS(XM.per_year)} l'anno, WR ${nfS(XM.win_rate)}%, medio ${pct(XM.avg_pct, 1)}, peggiore ${pct(XM.worst_pct, 1)}, DD giornaliero ${pct(XM.max_dd_pct, 1)}. Long in spot, short in perp con tetto di rischio.`;
     openDlg();
   };
-  $("wkMore").onclick = () => window.wkDlgOpen(W, "BTC", true);
   // supporti, resistenze e liquidazioni: sezione Grafico (tabella completa sotto il grafico, mappa unica report.livelli)
   const H = W.history, M = H.m1;
   // "Limiti" in Come funziona: numeri dello storico del report (W3.2), così il testo non resta indietro quando cambia la strategia
@@ -2102,34 +1942,13 @@ function qxHtml(U, px, head = true) {
   drawStatM();
 })();
 
-// ---- W3.2 su ETH (report.weekly_eth, radar/weekly.py con asset="ETH"): card compatta in Oggi, storico in Storico
+// ---- W3.2 su ETH (report.weekly_eth, radar/weekly.py con asset="ETH"): storico nel Simulatore (la card in Posizioni è in renderPosizioni)
 (function renderEth() {
   const E = R.weekly_eth; if (!E) return;
   const side = x => x === "long" ? "Long" : "Short", why = { trail: "trailing", stop: "stop iniziale", ema: "EMA 21", dist: "distribuzione", open: "aperto" };
   const mkt = (m, e) => m === "spot" ? (e < 0.995 ? `spot ${Math.round(e * 100)}%` : "spot 1x") : `perp ${e.toFixed(2).replace(".", ",")}x`;
   const pc1 = x => pct(x, 1);
-  const quota = `capitale ETH ${usd(E.capital)}`;
-  const open = E.status === "aperto" || E.status === "uscita";
-  const nextSun = (() => { const d = new Date(E.week); d.setDate(d.getDate() + 7); return d.toLocaleDateString("it-IT", { day: "numeric", month: "short" }); })();
-  let h = "";
-  if (open) {
-    const pnlUsd = E.capital * E.pnl_pct / 100, weeks = Math.max(1, Math.round((new Date(E.date) - new Date(E.entry)) / 6.048e8));
-    h = `<div class="wkTop"><span class="wkBadge ${E.side}"><i></i>ETH · ${side(E.side)} ${E.status === "uscita" ? "· uscita lunedì" : "aperto"} · ${mkt(E.market, E.expo)}</span><span class="cap">${artD("dal", fmtD(E.entry))} · ${weeks} sett.</span></div>
-      <div class="wkBig">${pct(E.pnl_pct, 1)}<small>sul ${quota}: ${(pnlUsd >= 0 ? "+" : "−") + usd(Math.abs(pnlUsd))} · prezzo ${pc1(E.move_pct)} dall'ingresso a ${usd(E.entry_px)}</small></div>
-      <div class="wkFacts"><div><span>Stop/trailing</span><b>${usd(E.trail)}</b></div><div><span>Esposizione</span><b>${Math.round(E.expo * 100)}% · ${usd(E.notional)}</b></div><div><span>Chiusura ETH</span><b>${usd(E.price)}</b></div></div>${qxHtml(E.uscite, E.price)}`;
-  } else if (E.status === "segnale") {
-    const p = E.plan;
-    h = `<div class="wkTop"><span class="wkBadge sig"><i></i>ETH · segnale ${E.side} · ingresso lunedì</span><span class="cap">chiusura ${artD("del", fmtD(E.signal_date))}</span></div>
-      <div class="wkBig">${usd(p.entry_est)}<small>${p.market === "spot" ? "spot" : "perp"} ${Math.round(p.expo * 100)}% della ${quota} = ${usd(p.notional)} (${String(p.qty).replace(".", ",")} ETH)</small></div>
-      <div class="wkFacts"><div><span>Stop iniziale</span><b>${usd(p.stop)}</b></div><div><span>Rischio allo stop</span><b>−${nfS(p.stop_pct)}% · ${usd(p.loss_usd)}</b></div><div><span>Esposizione</span><b>${Math.round(p.expo * 100)}%</b></div></div>`;
-  } else {
-    h = `<div class="wkTop"><span class="wkBadge"><i></i>ETH · flat · nessuna posizione</span><span class="cap">prossima decisione: domenica ${nextSun}</span></div>
-      <div class="wkBig">${usd(E.price)}<small>chiusura ETH ${artD("del", fmtD(E.date))} · regime ${E.regime} · ${quota}</small></div>`;
-  }
-  h += `<p class="foot" style="margin:0">Stesse regole di BTC (rischio 25% allo stop sul capitale ETH). Dal 2021: ${E.history.m1.n} trade, WR ${nfS(E.history.m1.win_rate)}%, DD ${pc1(E.history.m1.max_dd_pct)}.</p>`;
-  h += `<button type="button" class="wkMore" id="ethMore"><span>${open ? "Perché è aperta e quando si chiude" : E.status === "segnale" ? "Perché c'è il segnale e come si esegue" : "Cosa serve per entrare"}<small>condizioni, uscite e tutti i trade ETH dal 2021</small></span><span aria-hidden="true" style="font-size:1.3rem;color:var(--label2)">›</span></button>`;
-  $("ethCard").innerHTML = h; $("ethCard").hidden = false;
-  $("ethMore").onclick = () => window.wkDlgOpen && window.wkDlgOpen(E, "ETH", false);
+  // card ETH in Posizioni: renderPosizioni (stesso componente della card BTC); qui resta lo Storico
   // --- Storico
   const H = E.history, M = H.m1, CE = chiuseW(H);
   $("ethStatSec").hidden = false;
@@ -2203,15 +2022,10 @@ function qxHtml(U, px, head = true) {
   $("rvmSec").hidden = false;
 })();
 
-// ---- Posizioni · "Ciclo on-chain" (report.onchain, radar/onchain.py): MVRV di CoinMetrics, zone dello studio research/utxo_pl
-// (10% più basso/alto dei 4 anni precedenti). Scheda chiusa: stato con colore, termometro a tre fasce col punto di oggi e una riga
-// sul verso della posizione; tutta toccabile, apre il pannello (openSheet: dal basso su telefono, modale su desktop) con
-// Dove siamo · Ultimi 2 anni · Dopo i fondi/le euforie passate · Cosa significa per la posizione · Fonte.
-// Con la posizione aperta sta nella card di BTC sotto "Quando esce"; da flat è una card in fondo alla pagina. Solo contesto: non cambia W3.2.
+// ---- Posizioni · "Ciclo on-chain" (report.onchain, radar/onchain.py): MVRV di CoinMetrics, zone dello studio research/utxo_pl. In pagina il
+// semaforo della card del contesto (ctxTap); pannello: Dove siamo (termometro) · Ultimi 2 anni · Cosa è successo dopo · Per la posizione · Fonte.
 (function renderOnchain() {
   const O = R.onchain; if (!O || !O.series || !O.series.v || !O.series.v.length) return;
-  const W = R.weekly, open = W && (W.status === "aperto" || W.status === "uscita"), box = open && $("ocBox");
-  const el = box || $("ocCard"); if (!el) return;
   const dm = d => new Date(d).toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit" });
   const dmy = d => new Date(d).toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric" });
   const my = d => new Date(d).toLocaleDateString("it-IT", { month: "2-digit", year: "numeric" });
@@ -2220,7 +2034,7 @@ function qxHtml(U, px, head = true) {
   const BREVE = { cap: { short: "Vicino ai minimi di ciclo: rischio di rimbalzo più alto", long: "Vicino ai minimi di ciclo, ma il fondo può durare mesi", "": "Storicamente vicino ai minimi di ciclo" },
     eup: { long: "Spesso a inizio rally: nei test uscire prima è costato", short: "Vicino ai massimi di ciclo, ma l'euforia può durare mesi", "": "Storicamente vicino ai massimi di ciclo" } };
   const breve = O.breve || (BREVE[Z] ? BREVE[Z][O.side || ""] : "Nessuna indicazione dal ciclo");
-  // termometro: fasce 25/50/25; dentro ogni fascia il punto segue il percentile (0–10, 10–90, 90–100), ristretto alla fascia della zona
+  // termometro: fasce 25/50/25, il punto segue il percentile dentro la fascia della zona
   const pc = Math.max(0, Math.min(100, +O.pctile || 0));
   let x = pc <= 10 ? pc * 2.5 : pc >= 90 ? 75 + (pc - 90) * 2.5 : 25 + (pc - 10) * 50 / 80;
   x = Z === "cap" ? Math.min(x, 22) : Z === "eup" ? Math.max(x, 78) : Math.max(28, Math.min(72, x));
@@ -2229,15 +2043,12 @@ function qxHtml(U, px, head = true) {
       <span class="thr" style="left:25%">${n2(O.lo)}</span><span class="thr" style="left:75%">${n2(O.hi)}</span>
       <span class="bar"><i class="c"></i><i></i><i class="e"></i></span><span class="dot ${Z}" style="left:${x.toFixed(1)}%"></span>
       <span class="zn ${Z === "cap" ? "on cap" : ""}" style="left:0">capitolazione</span><span class="zn ${Z === "norm" ? "on norm" : ""}" style="left:50%;transform:translateX(-50%)">normale</span><span class="zn ${Z === "eup" ? "on eup" : ""}" style="right:0">euforia</span></span>`;
-  const big = Z === "norm" ? "Normale" : `${O.zone_name}<small>dal ${dm(O.since)}</small>`;
-  el.innerHTML = `<button type="button" class="ocTap" id="ocOpen" aria-haspopup="dialog">
-      ${box ? `<span class="ocHead"><b>Ciclo on-chain</b><span class="more">Dettagli ›</span></span><span class="ocBig ${Z}">${big}</span>`
-        : `<span class="ocHead"><span class="ocBig ${Z}">${big}</span><span class="more">Dettagli ›</span></span>`}${thermo}<span class="ocLine">${escS(breve)}</span></button>`;
-  el.hidden = false; if (!box) $("ocSec").hidden = false;
+  const tap = ctxTap("ocOpen", "onchain", "Ciclo", Z === "norm" ? "Normale" : `${escS(O.zone_name)} dal ${dm(O.since)}`);
 
   // ---- pannello
   const sec = (t, h) => `<section class="ocSec"><h3>${t}</h3>${h}</section>`;
-  const where = `<div class="ocT3"><div><span>MVRV oggi</span><b class="${Z}">${n2(O.mvrv)}</b><small>${O.below_1 ? "sotto 1,0" : O.above_3 ? "sopra 3,0" : "zona " + ZN[Z]}</small></div>
+  const where = `<p class="ocTxt"><b class="ocBig ${Z}">${Z === "norm" ? "Normale" : escS(O.zone_name)}</b> · ${escS(breve)}</p>${thermo}
+    <div class="ocT3"><div><span>MVRV oggi</span><b class="${Z}">${n2(O.mvrv)}</b><small>${O.below_1 ? "sotto 1,0" : O.above_3 ? "sopra 3,0" : "zona " + ZN[Z]}</small></div>
       <div><span>In zona dal</span><b>${dm(O.since)}</b><small>${days} ${days === 1 ? "giorno" : "giorni"}</small></div>
       <div><span>Percentile 4 anni</span><b>${nfIT(pc, 0)}%</b><small>giorni sotto oggi</small></div></div>
     <div class="ocPc" role="img" aria-label="Percentile a 4 anni: ${nfIT(pc, 0)} per cento">
@@ -2290,7 +2101,7 @@ function qxHtml(U, px, head = true) {
       <circle class="td ${Z}" cx="${xl}" cy="${yl}" r="4.5"/><text class="tl ${Z}" x="${+xl + 7}" y="${ly}">${n2(O.mvrv)}</text>
       <text class="ax" x="${+xl + 7}" y="${ly + 11}">oggi</text></svg>`;
   };
-  $("ocOpen").onclick = () => {
+  window.openOcPanel = () => {
     const B = openSheet("Ciclo on-chain di BTC", panel), C = B.querySelector("#ocChartP");
     B.querySelectorAll(".ocSeg button").forEach(bt => bt.onclick = () => {
       B.querySelectorAll(".ocSeg button").forEach(o => o.setAttribute("aria-pressed", o === bt));
@@ -2298,25 +2109,19 @@ function qxHtml(U, px, head = true) {
     requestAnimationFrame(() => draw(C));
     if (window.ResizeObserver) new ResizeObserver(() => C.isConnected && draw(C)).observe(C);
   };
+  if (tap) tap.onclick = window.openOcPanel;
 })();
-// ---- Posizioni · "Dollaro" (report.dollaro, radar/dollaro.py): DXY giornaliero (Yahoo; ripiego FRED DTWEXBGS), trend con EMA20/50,
-// RSI(14) e divergenza con la definizione di research/dxy_divergenza/check.py. Scheda chiusa come il Ciclo on-chain: stato in grande,
-// termometro con le soglie di conferma, la EMA20 e il punto di oggi, una riga corta; le cifre stanno nel pannello (openSheet): Dove siamo ·
-// Ultimi 6 mesi · Divergenza · Livelli di conferma · Dopo le divergenze passate (studio) · Dollaro e BTC · Cosa significa · Fonte. Con la posizione aperta sta nella card di BTC sotto il Ciclo
-// on-chain; da flat è una card in fondo alla pagina. Solo contesto: non cambia W3.2, nessun avviso.
+// ---- Posizioni · "Dollaro" (report.dollaro, radar/dollaro.py): DXY, EMA20/50, RSI(14), divergenza (research/dxy_divergenza). In pagina il
+// semaforo della card del contesto (ctxTap); stato, termometro e riga in testa al pannello. Solo contesto.
 (function renderDollaro() {
   const D = R.dollaro; if (!D || !D.series || !D.series.c || !D.series.c.length) return;
-  const W = R.weekly, open = W && (W.status === "aperto" || W.status === "uscita"), box = open && $("dxBox");
-  const el = box || $("dxCard"); if (!el) return;
   const dm = d => new Date(d).toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit" });
   const dmy = d => new Date(d).toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric" });
   const n2 = x => nfIT(x, 2), S = D.state;
   const NM = { forte: "Forte", indeb: "In indebolimento", debole: "Debole" };
   const big = S === "indeb" ? `${NM.indeb}<small>da confermare</small>` : NM[S] || escS(D.state_name);
   const lbl = D.src === "fred" ? "Indice Fed" : "DXY";
-  // termometro come il Ciclo on-chain: fasce 25/50/25 con le soglie di conferma sopra (calo: chiusura sotto EMA20 e minimo dei 30 giorni,
-  // cioè sotto il più basso dei due; rialzo: sopra il più alto fra EMA20 e massimo). Nella fascia centrale la scala è lineare fra le due
-  // soglie (dentro c'è la tacca della EMA20); le fasce esterne valgono metà di quella distanza; punto ristretto alla fascia giusta
+  // termometro: fasce 25/50/25 con le soglie di conferma (calo sotto il più basso fra EMA20 e minimo, rialzo sopra il più alto fra EMA20 e massimo)
   const xd = Math.min(D.ema20, D.lo30), xu = Math.max(D.ema20, D.hi30), spn = (xu - xd) || 1;
   const P = v => v < xd ? 25 - (xd - v) / (spn / 2) * 25 : v > xu ? 75 + (v - xu) / (spn / 2) * 25 : 25 + (v - xd) / spn * 50;
   let x = P(D.close); x = D.break_dn ? Math.min(x, 22) : D.break_up ? Math.max(x, 78) : Math.max(27, Math.min(73, x)); x = Math.max(4, Math.min(96, x));
@@ -2326,19 +2131,17 @@ function qxHtml(U, px, head = true) {
       ${Math.abs(xe - 25) >= 14 && Math.abs(xe - 75) >= 14 ? `<span class="thr ema" style="left:${xe.toFixed(1)}%">EMA20</span>` : ""}
       <span class="bar"><i class="c"></i><i></i><i class="e"></i></span><span class="tick" style="left:${xe.toFixed(1)}%"></span><span class="dot ${S}" style="left:${x.toFixed(1)}%"></span>
       <span class="zn ${zk === "dn" ? "on dn" : ""}" style="left:0">calo confermato</span><span class="zn ${zk === "mid" ? "on norm" : ""}" style="left:50%;transform:translateX(-50%)">neutro</span><span class="zn ${zk === "up" ? "on up" : ""}" style="right:0">rialzo confermato</span></span>`;
-  // una riga corta: la frase senza il soggetto già detto dallo stato ("Dollaro forte: vento a favore dello short" → "Vento a favore dello short")
+  // riga corta: la frase senza il soggetto già detto dallo stato
   const fr = String(D.frase || "").replace(" sul dollaro", ""), cut = fr.indexOf(": "), cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const riga = cut > 0 && (/^Dollaro /.test(fr) || (S === "indeb" && /^Divergenza ribassista/.test(fr))) ? cap(fr.slice(cut + 2)) : fr;
-  el.innerHTML = `<button type="button" class="ocTap" id="dxOpen" aria-haspopup="dialog">
-      ${box ? `<span class="ocHead"><b>Dollaro · solo contesto</b><span class="more">Dettagli ›</span></span><span class="ocBig ${S}">${big}</span>`
-        : `<span class="ocHead"><span class="ocBig ${S}">${big}</span><span class="more">Dettagli ›</span></span>`}${thermo}<span class="ocLine">${escS(riga)}</span></button>`;
-  el.hidden = false; if (!box) $("dxSec").hidden = false;
+  const tap = ctxTap("dxOpen", "dollaro", "Dollaro", S === "indeb" ? "In indebolimento · da confermare" : NM[S] || escS(D.state_name));
 
   // ---- pannello
   const sec = (t, h) => `<section class="ocSec"><h3>${t}</h3>${h}</section>`;
   const B = D.bear, U = D.bull;
   const dvTxt = v => !v ? "" : v.active ? "da confermare" : v.confirmed ? `confermata il ${dm(v.confirmed)}` : "scaduta senza conferma";
-  const where = `<div class="ocT3"><div><span>${lbl} ${dm(D.date)}</span><b class="${S}">${n2(D.close)}</b><small>chiusura</small></div>
+  const where = `<p class="ocTxt"><span class="ocBig ${S}">${big}</span> ${escS(riga)}</p>${thermo}
+    <div class="ocT3"><div><span>${lbl} ${dm(D.date)}</span><b class="${S}">${n2(D.close)}</b><small>chiusura</small></div>
       <div><span>20 giorni</span><b>${pct(D.ch20, 1)}</b><small>variazione</small></div>
       <div><span>RSI 14</span><b>${nfIT(D.rsi, 0)}</b><small>${D.rsi >= 70 ? "ipercomprato" : D.rsi <= 30 ? "ipervenduto" : "neutro"}</small></div></div>
     <div class="ocChips"><span class="chip">${D.above20 ? "sopra" : "sotto"} EMA20 ${n2(D.ema20)}</span><span class="chip">${D.above50 ? "sopra" : "sotto"} EMA50 ${n2(D.ema50)}</span>
@@ -2414,37 +2217,32 @@ function qxHtml(U, px, head = true) {
       <path class="rsi" d="${line(Sr.rsi)}"/>${dv(Sr.bear || [], "dvb", "b")}${dv(Sr.bull || [], "dvu", "u")}${ticks(g, X)}
       <circle class="td norm" cx="${xr}" cy="${yl}" r="3.5"/></svg>`;
   };
-  $("dxOpen").onclick = () => {
+  window.openDxPanel = () => {
     const P = openSheet(`Dollaro (${lbl}) · solo contesto`, panel), C = P.querySelector("#dxChartP"), CR = P.querySelector("#dxChartR");
     requestAnimationFrame(() => { draw(C); drawR(CR); });
     if (window.ResizeObserver) new ResizeObserver(() => { if (C.isConnected) { draw(C); drawR(CR); } }).observe(C);
   };
+  if (tap) tap.onclick = window.openDxPanel;
 })();
-// ---- Posizioni · "OPEX" (report.opex, radar/opex.py): scadenze delle opzioni su BTC da Deribit (ripiego OKX, poi ultimo file).
-// Scheda chiusa come Ciclo on-chain e Dollaro: stato in grande (scadenza principale e tempo che manca), termometro con il prezzo di oggi
-// fra il muro put e il muro call e la tacca del massimo dolore, una riga per la posizione. Pannello (openSheet): Dove siamo · Open
-// interest per strike · Prossime scadenze · Scadenze passate (studio) · Cosa significa per la posizione · Fonte. Con la posizione
-// aperta sta nella card di BTC sotto il Dollaro; da flat è una card in fondo alla pagina. Solo contesto: non cambia W3.2, nessun avviso.
+// ---- Posizioni · "OPEX" (report.opex, radar/opex.py): scadenze delle opzioni su BTC (Deribit, ripiego OKX). In pagina il semaforo "Scadenze"
+// della card del contesto (ctxTap); window.openOpexPanel esiste sempre (serve anche a Opzioni). Solo contesto: non cambia W3.2.
 (function renderOpex() {
   const X0 = R.opex; if (!X0 || !X0.exp || X0.max_pain == null) return;
-  const W = R.weekly, open = W && (W.status === "aperto" || W.status === "uscita"), box = open && $("oxBox");
-  const el = box || $("oxCard"); if (!el) return;
   const O = X0, px = O.price, mp = O.max_pain, cw = O.call_wall, pw = O.put_wall;
   const WD = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"];
   const dm = d => new Date(d).toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", timeZone: "UTC" });
   const wdm = d => `${WD[new Date(d).getUTCDay()]} ${dm(d)}`;
   const n0 = x => nfIT(x, 0), bn = x => x == null ? "–" : x >= 1e9 ? `${nfIT(x / 1e9, 1)} mld $` : x >= 1e6 ? `${nfIT(x / 1e6, 0)} mln $` : `${n0(x)} $`;
   const KN = { trimestrale: "trimestrale", mensile: "mensile", settimanale: "settimanale", giornaliera: "giornaliera" };
-  // "Scadenza venerdì 27/11 · tra 14 h": la data in grande, il tempo che manca e il tipo accanto in piccolo (a 400 px resta su una riga)
+  // "Scadenza venerdì 27/11 · tra 14 h": data in grande, tempo e tipo in piccolo
   const st = String(O.status || ""), cut = st.indexOf(" · ");
   const big = `${escS(cut > 0 ? st.slice(0, cut) : st)}<small>${cut > 0 ? escS(st.slice(cut + 3)).replace(/(\d) (?=\S)/g, "$1&nbsp;") : ""}${O.quarterly ? ` · <span class="qt">trimestrale</span>` : ""}</small>`;
-  // termometro: scala lineare fra il più basso e il più alto di muro put, massimo dolore, prezzo e muro call (margine 8%)
+  // termometro: scala lineare fra muro put, massimo dolore, prezzo e muro call (margine 8%)
   const vs = [pw, cw, mp, px].filter(v => v != null), lo0 = Math.min(...vs), hi0 = Math.max(...vs), pad = (hi0 - lo0) * 0.08 || px * 0.02;
   const P = v => Math.max(3, Math.min(97, (v - lo0 + pad) / (hi0 - lo0 + 2 * pad) * 100));
   const lab = (x, cls, row, h) => `<span class="lb ${row} ${cls}" style="left:${x.toFixed(1)}%;transform:translateX(-${x.toFixed(1)}%)">${h}</span>`;
   const xn = P(px), xm = P(mp), xp = pw != null ? P(pw) : null, xc = cw != null ? P(cw) : null;
-  // etichette unite sotto una certa distanza: 34% della barra; nella colonna stretta del layout desktop A (≥ 1100 px, card di BTC su tre colonne) 50%
-  const TH = box && window.matchMedia && matchMedia("(min-width:1100px)").matches ? 50 : 34;
+  const TH = 34;   // etichette unite sotto il 34% della barra (il termometro sta solo nel pannello)
   const bottom = Math.abs(xn - xm) < TH ? lab((xn + xm) / 2, "n", "b", `oggi <b>${n0(px)}</b> · dolore <b style="color:var(--violet)">${n0(mp)}</b>`)
     : lab(xn, "n", "b", `oggi <b>${n0(px)}</b>`) + lab(xm, "m", "b", `massimo dolore <b>${n0(mp)}</b>`);
   const top = (xp != null && xc != null && Math.abs(xc - xp) < TH) ? lab((xp + xc) / 2, "", "t", `muri put <b style="color:var(--red)">${n0(pw)}</b> · call <b style="color:var(--green)">${n0(cw)}</b>`)
@@ -2455,15 +2253,13 @@ function qxHtml(U, px, head = true) {
       <span class="mp" style="left:${xm.toFixed(1)}%"></span><span class="dot" style="left:${xn.toFixed(1)}%"></span>${top}${bottom}</span>`;
   // una riga corta: la frase senza il "solo contesto" finale (già nel titolo)
   const riga = String(O.frase || "").replace(/ — solo contesto$/, "");
-  el.innerHTML = `<button type="button" class="ocTap" id="oxOpen" aria-haspopup="dialog">
-      ${box ? `<span class="ocHead"><b>OPEX · solo contesto</b><span class="more">Dettagli ›</span></span><span class="ocBig">${big}</span>`
-        : `<span class="ocHead"><span class="ocBig">${big}</span><span class="more">Dettagli ›</span></span>`}${thermo}<span class="ocLine">${escS(riga)}</span></button>`;
-  el.hidden = false; if (!box) $("oxSec").hidden = false;
+  const tap = ctxTap("oxOpen", "opex", "Scadenze", `${wdm(O.exp)}${cut > 0 ? " · " + escS(st.slice(cut + 3)).replace(/(\d) (?=\S)/g, "$1&nbsp;") : ""}`);
 
   // ---- pannello
   const sec = (t, h) => `<section class="ocSec"><h3>${t}</h3>${h}</section>`;
   const hrs = O.hours, left = hrs == null ? "–" : hrs < 24 ? (Math.round(hrs) <= 1 ? "1 ora" : `${Math.round(hrs)} ore`) : `${nfIT(hrs / 24, 1)} giorni`;
-  const where = `<div class="ocT3"><div><span>In scadenza ${dm(O.exp)}</span><b>${bn(O.notional)}</b><small>nozionale${O.share != null ? ` · ${nfIT(O.share, 0)}% dell'OI` : ""}</small></div>
+  const where = `<p class="ocTxt"><span class="ocBig">${big}</span></p>${thermo}
+    <div class="ocT3"><div><span>In scadenza ${dm(O.exp)}</span><b>${bn(O.notional)}</b><small>nozionale${O.share != null ? ` · ${nfIT(O.share, 0)}% dell'OI` : ""}</small></div>
       <div><span>Put/call (OI)</span><b>${O.put_call == null ? "–" : nfIT(O.put_call, 2)}</b><small>${O.put_call == null ? "" : O.put_call > 1 ? "più put che call" : "più call che put"}</small></div>
       <div><span>Massimo dolore</span><b style="color:var(--violet)">${n0(mp)}</b><small>${pct(O.dist_pct, 1)} dal prezzo</small></div></div>
     <div class="ocT3"><div><span>Muro put</span><b style="color:var(--red)">${pw == null ? "–" : n0(pw)}</b><small>più OI put sotto il prezzo</small></div>
@@ -2508,12 +2304,26 @@ function qxHtml(U, px, head = true) {
       <line class="oxMp" x1="${xm}" x2="${xm}" y1="${top - 4}" y2="${bot}"/><line class="oxNow" x1="${xn}" x2="${xn}" y1="${top - 4}" y2="${bot}"/>
       <text class="ax" x="${lft + 2}" y="${top - 4}">call · max ${n0(mx)} BTC</text><text class="ax" x="${lft + 2}" y="${bot - 2}">put</text>${tk}</svg>`;
   };
-  $("oxOpen").onclick = window.openOpexPanel = () => {
+  window.openOpexPanel = () => {
     const Pn = openSheet(`OPEX · scadenze delle opzioni su BTC · solo contesto`, panel), C = Pn.querySelector("#oxChartP");
     requestAnimationFrame(() => draw(C));
     if (window.ResizeObserver) new ResizeObserver(() => C.isConnected && draw(C)).observe(C);
   };
+  if (tap) tap.onclick = window.openOpexPanel;
 })();
+// Posizioni · "Il contesto aiuta la posizione?": semaforo toccabile (stato del Mercato power, report.mercato, rispetto al lato di BTC) e parola
+// di stato. Funzione dichiarata (hoisting): la chiamano renderOnchain, renderDollaro e renderOpex. Solo contesto: W3.2 non cambia.
+function ctxTap(id, key, nome, word) {
+  const L = document.getElementById("ctxL"); if (!L) return null;
+  const M = R.mercato && R.mercato.assets ? (R.mercato.assets.BTC || R.mercato.assets.ETH) : null, side = M && M.lato;
+  const it = M && (M.items || []).find(i => i && i.key === key);
+  const K = { favore: ["fav", "+", "a favore"], neutro: ["neu", "=", "neutro"], contro: ["con", "−", "contro"] }, k = K[it && it.stato] || K.neutro;
+  const pos = side ? `${k[2]} per ${side === "short" ? "lo short" : "il long"}` : "nessuna posizione aperta";
+  L.insertAdjacentHTML("beforeend", `<button type="button" class="ctxB" id="${id}" aria-haspopup="dialog" aria-label="${nome}: ${String(word).replace(/<[^>]+>|&nbsp;/g, " ")}, ${pos}. Apri il dettaglio">` +
+    `<span class="k-light ${k[0]}" aria-hidden="true">${k[1]}</span><span>${nome}</span><small>${word}</small></button>`);
+  const c = document.getElementById("ctxCard"); if (c) c.hidden = false;
+  return document.getElementById(id);
+}
 // ---- Oggi: riga di stato delle posizioni e schede della dashboard (03/12/2026). Prima il sistema di componenti, poi le funzioni comuni.
 // ---- Sistema di componenti k- (03/12/2026; documentazione: stato/ux-varianti/kokonut/COMPONENTI.md). Funzioni piccole che restituiscono
 // HTML/SVG già pronto, con le classi del blocco CSS "SISTEMA DI COMPONENTI k-". Nessuna dipendenza: solo i token del tema.
@@ -2726,74 +2536,168 @@ const kOggiDraw = () => window.kOggi.forEach(f => { try { f(REF); } catch (e) { 
   $("kPreM").onclick = qPreSheet;
 })();
 
-// ---- Opzioni (pagina a sé) e riga sintetica in Oggi: report.opzioni (radar/opzioni.py). Solo BTC, sulla carta: nessun ordine.
-// Etichette: COMPRA (giorno del segnale), TIENI, VENDI (W3.2 esce), FUORI (opzione già chiusa o mai registrata: non si rinnova), ATTESA.
-// OPZIONI_ON: spenta il 25/11/2026 ("la riprendiamo successivamente"), riattivata il 27/11/2026 su richiesta dell'utente: voce di menu
-// (prima di Scanner), pagina #opzioni con in testa "Scadenze maggiori" e riga Opzioni dentro "Come vanno le posizioni?" in Oggi.
-// false = niente voce, niente riga, #opzioni porta a Oggi.
+// ---- Posizioni · card di BTC e di ETH (03/12/2026, stesso componente): pillole di stato, risultato grande, traccia stop · ingresso · ora,
+// due righe-semaforo sulle uscite. BTC ridisegnata col prezzo live (window.onRef); ETH sull'ultima chiusura. Il resto nel popup #wkDlg.
+(function renderPosizioni() {
+  const mkt = (m, e) => m === "spot" ? (e < 0.995 ? `spot ${Math.round(e * 100)}%` : "spot 1x") : `perp ${e.toFixed(2).replace(".", ",")}x`;
+  const Sd = s => s === "long" ? "Long" : "Short", cal = `<svg aria-hidden="true"><use href="#i-cal"/></svg>`;
+  const head = (hid, tag, id) => `<header><h2 class="k-h" id="${hid}">Come va ${tag === "BTC" ? "Bitcoin" : "Ethereum"}?</h2>` +
+    `<button type="button" class="k-more" id="${id}" aria-haspopup="dialog" aria-label="Dettagli ${tag}: perché, uscite, condizioni e storico">Dettagli<svg aria-hidden="true"><use href="#i-chev"/></svg></button></header>`;
+  // traccia: "ora" sopra; stop e ingresso sotto se distanti ≥ 30%, altrimenti l'ingresso sopra o solo la tacca; oltre lo stop la zona di rischio
+  const track = (tag, X, px, T) => {
+    const st = X.trail, en = X.entry_px, vs = [st, en, px], lo = Math.min(...vs), hi = Math.max(...vs), pad = (hi - lo) * 0.06 || px * 0.02;
+    const L0 = lo - pad, H0 = hi + pad, P = v => (v - L0) / (H0 - L0) * 100, up = X.side === "short";
+    const ok = T ? T.esito === "profitto" : (X.side === "short" ? st < en : st > en);
+    const labels = [{ v: px, html: `<b>${usd(px)}</b> ${tag === "BTC" ? "ora" : "chiusura"}`, pos: "up" }, { v: st, html: `<b>${usd(st)}</b><small>stop</small>`, pos: "dn" }];
+    if (Math.abs(P(st) - P(en)) >= 30) labels.push({ v: en, html: `<b>${usd(en)}</b><small>ingresso</small>`, pos: "dn" });
+    else if (Math.abs(P(en) - P(px)) >= 34) labels.push({ v: en, html: `<b>${usd(en)}</b> ingresso`, pos: "up" });
+    return kBar({ lo: L0, hi: H0, dot: px, cls: "two", labels,
+      bands: [{ a: en, b: px, cls: (px - en) * (up ? -1 : 1) >= 0 ? "pos" : "neg" }, { a: st, b: up ? H0 : L0, cls: "warn" }],
+      ticks: [{ v: st, cls: ok ? "pos" : "neg" }, { v: en }],
+      label: `${tag}: stop ${usd(st)}, ingresso ${usd(en)}, ${tag === "BTC" ? "prezzo" : "chiusura"} ${usd(px)}; oltre lo stop la zona di uscita` });
+  };
+  // righe-semaforo: stop (controllo orario) e chiusura di domenica oltre la media a 21 settimane
+  const exitRows = (X, px) => {
+    const U = X.uscite && X.uscite.calc ? X.uscite : null, T = U && U.trail, E = U && U.ema21, L = X.side === "long";
+    const tLv = T ? T.level : X.trail, eLv = E ? E.level : X.ema21, dT = (tLv / px - 1) * 100, dE = (eLv / px - 1) * 100, past = L ? px < eLv : px > eLv;
+    const sT = T && T.esito === "profitto" ? "favore" : Math.abs(dT) < 5 ? "contro" : "neutro", sE = past ? "contro" : Math.abs(dE) < 5 ? "neutro" : "favore";
+    const val = o => o ? `<span><b class="${o.usd >= 0 ? "pos" : "neg"}">${usdS(o.usd)}</b><small>${o.esito === "profitto" ? "in guadagno" : "in perdita"}</small></span>` : `<span><small>–</small></span>`;
+    return `<div class="k-list psExit">` +
+      kRow(kLight(sT, "Stop"), `Stop automatico a ${usd(tLv)}`, `${pct(dT, 1)} dal prezzo · controllato ogni ora`, val(T)) +
+      kRow(kLight(sE, "Chiusura di domenica"), `Esce se domenica chiude ${L ? "sotto" : "sopra"} ${usd(eLv)}`, `${pct(dE, 1)} · media a 21 settimane${past ? " · oggi è già oltre" : ""}`, val(E)) + `</div>`;
+  };
+  const weeksOf = X => Math.max(1, Math.round((new Date(X.date) - new Date(X.entry)) / 6.048e8));
+  const pills = (tag, X) => {
+    const o = isOpenX(X), p = [];
+    if (o) { p.push(kPill(`${Sd(X.side)} ${X.status === "uscita" ? "· uscita lunedì" : "aperto"} · ${mkt(X.market, X.expo)}`, X.status === "uscita" ? "warn" : "tint"));
+      const w = weeksOf(X); p.push(kPill(`da ${w} ${w === 1 ? "settimana" : "settimane"}`));
+      if (X.expo < 0.995) p.push(kPill(`${Math.round(X.expo * 100)}% del capitale`)); }
+    else if (X.status === "segnale") p.push(kPill(`Segnale ${X.side} · ingresso lunedì`, "tint"), kPill(mkt(X.plan.market, X.plan.expo)));
+    else p.push(kPill("Flat · nessuna posizione"));
+    if (tag === "ETH") p.push(kPill(`capitale ETH ${usd(X.capital)}`));
+    if (X.status !== "uscita") p.push(kPill(`${cal}decisione dom ${sunQ(X) || ""}`));
+    return `<div class="k-pills">${p.join("")}</div>`;
+  };
+  const body = (tag, X, px) => {
+    if (isOpenX(X)) {
+      const U = X.uscite && X.uscite.calc ? X.uscite : null, sg = X.side === "short" ? -1 : 1;
+      let st;
+      if (tag === "BTC") { const mv = sg * (px / X.entry_px - 1) * 100, diff = X.notional * mv / 100, c = mv >= 0 ? "pos" : "neg";
+        st = kStat(`Dall'ingresso a ${usd(X.entry_px)}`, pct(mv, 1), `<span class="${c}">${usdS(diff)}</span> sull'esposizione`, c, "xl"); }
+      else { const pu = X.capital * X.pnl_pct / 100, c = pu >= 0 ? "pos" : "neg";
+        st = kStat(`Sul capitale ETH · ingresso ${usd(X.entry_px)}`, pct(X.pnl_pct, 1), `<span class="${c}">${usdS(pu)}</span> · prezzo ${pct(X.move_pct, 1)}`, c, "xl"); }
+      return st + track(tag, X, px, U && U.trail) + exitRows(X, px);
+    }
+    if (X.status === "segnale") { const p = X.plan, q = tag === "BTC" ? p.btc : p.qty;
+      return kStat("Prezzo d'ingresso stimato", usd(p.entry_est), `${p.market === "spot" ? (p.expo < 0.995 ? `spot con il ${Math.round(p.expo * 100)}% del capitale` : "spot 1x") : "perp " + p.expo.toFixed(2).replace(".", ",") + "x"} · ${usd(p.notional)} (${q == null ? "–" : String(tag === "BTC" ? (+q).toFixed(4) : q).replace(".", ",")} ${tag})`, "", "xl") +
+        `<div class="k-list psExit">` + kRow(kLight("neutro", "Stop iniziale"), `Stop iniziale a ${usd(p.stop)}`, `rischio allo stop −${nfS(p.stop_pct)}%`, `<span><b class="neg">−${usd(p.loss_usd)}</b><small>se scatta</small></span>`) +
+        (tag === "BTC" ? kRow(kLight("neutro", "Stop mobile"), "Stop mobile", "si sposta solo a favore, controllato ogni ora", `<span><b>${usd(p.trail_dist)}</b><small>di distanza</small></span>`)
+          : kRow(kLight("neutro", "Esposizione"), "Esposizione", "tetto di rischio 25% allo stop", `<span><b>${Math.round(p.expo * 100)}%</b><small>del capitale</small></span>`)) + `</div>`; }
+    let cn = null; try { cn = window.wkCondN ? window.wkCondN(X) : null; } catch (e) { cn = null; }
+    return `<p class="k-ans">Nessuna posizione</p>` + kNote(`${tag} alla chiusura ${artD("del", fmtD(X.date || R.date))}: ${usd(X.price)}${X.regime ? ` · regime ${X.regime}` : ""}`) +
+      (cn && cn.length ? `<div class="k-list psExit">${cn.map(c => kRow(`<span class="psRing">${kRing(c.n ? c.ok / c.n * 100 : 0, `${c.ok}/${c.n}`, `${c.ok} condizioni su ${c.n}`)}</span>`,
+        `Condizioni ${c.side} verdi: ${c.ok} su ${c.n}`, "si entra solo con tutte verdi alla chiusura della domenica (2–3 volte l'anno)", null)).join("")}</div>` : "");
+  };
+  const W = R.weekly, E = R.weekly_eth;
+  if (W) {
+    $("wkHero").innerHTML = head("wkHeroH", "BTC", "wkMore") + pills("BTC", W) + `<div class="psBody" id="wkPos">${body("BTC", W, isOpenX(W) ? REF.px : W.price)}</div>`;
+    if (isOpenX(W)) window.onRef(r => { $("wkPos").innerHTML = body("BTC", W, r.px); });
+    $("wkMore").onclick = () => window.wkDlgOpen && window.wkDlgOpen(W, "BTC", true);
+  }
+  if (E) {
+    $("ethCard").innerHTML = head("ethH", "ETH", "ethMore") + pills("ETH", E) + `<div class="psBody">${body("ETH", E, E.price)}</div>`;
+    $("ethCard").hidden = false;
+    $("ethMore").onclick = () => window.wkDlgOpen && window.wkDlgOpen(E, "ETH", false);
+  }
+})();
+
+// ---- Opzioni (pagina a sé) e riga sintetica in Oggi: report.opzioni (radar/opzioni.py). Solo BTC, sulla carta: nessun ordine. Etichette:
+// COMPRA, TIENI, VENDI (W3.2 esce), FUORI, ATTESA. OPZIONI_ON: spenta il 25/11/2026, riattivata il 27/11/2026 su richiesta dell'utente.
 const OPZIONI_ON = true;
+// Pagina (03/12/2026): 1 cosa fare · 2 opzione aperta o proposta · 3 scadenza (renderScadenze) · 4 analisi (renderAnalisi) · 5 registro.
 (function renderOpzioni() {
-  const O = R.opzioni; if (!O || !O.azione) { const b = $("opBody"); if (b) b.innerHTML = `<div class="card"><p class="opNote" style="margin:0">Dati delle opzioni non disponibili in questo aggiornamento.</p></div>`; return; }
+  const O = R.opzioni; if (!O || !O.azione) return;   // resta la frase "Dati delle opzioni non disponibili" del markup
   const e = escS, TAG = { compra: "COMPRA", tieni: "TIENI", vendi: "VENDI", fuori: "FUORI", attesa: "ATTESA" };
   const tag = a => `<span class="opTag ${a}">${TAG[a] || e(a).toUpperCase()}</span>`;
   const px = x => x == null ? "–" : usd(x), cls = x => x == null ? "" : x >= 0 ? "pos" : "neg";
   const sg = x => x == null ? "–" : (x > 0 ? "+" : "") + usd(x);
   const kName = c => `${c.tipo === "call" ? "Call" : "Put"} ${px(c.strike)}`;
   const dIt = d => d ? new Date(d + "T00:00:00Z").toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }) : "–";
-  const tile = (k, v, s, c) => `<div><span>${k}</span><b class="${c || ""}">${v}</b>${s ? `<small>${s}</small>` : ""}</div>`;
-  const P = O.posizione, Q = O.proposta, cap = O.capitale;
-  let h = `<div class="card"><div class="opAct">${tag(O.azione)}<b>${e(O.titolo)}</b><p>${e(O.testo || "")}</p></div>`;
+  const row = (k, v, s, c) => kRow(null, k, s || null, `<span><b class="${c || ""}">${v}</b></span>`);
+  const list = rs => `<div class="k-list">${rs.join("")}</div>`;
+  const tbl = (head, rows) => `<div class="scroll"><table class="grid opT"><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>${rows.join("")}</table></div>`;
+  const P = O.posizione, Q = O.proposta, cap = O.capitale, D = O.dati || {};
+  const prezzi = `Capitale di W3.2 su BTC ${px(cap)} · quota ${nfIT(O.quota_pct, 1)}% = ${px(O.budget)} per operazione · prezzi OKX (opzioni lineari, in dollari)` +
+    (D.ritardo ? ` · <b class="neg">${e(D.nota || "prezzi non aggiornati")}</b>` : ` · aggiornati ${e(String(D.aggiornati || O.aggiornato || "").replace("T", " ").replace("+00:00", ""))} UTC`) + `.`;
+  // ---- 1 · cosa fare
+  $("opNow").innerHTML = `<div class="opAct">${tag(O.azione)}<b>${e(O.titolo)}</b></div>${O.testo ? kNote(e(O.testo)) : ""}` +
+    (!P && !Q ? kNote("Nessuna opzione fino al prossimo segnale di W3.2.") : "") +
+    (D.ritardo ? `<p class="opLate"><svg aria-hidden="true"><use href="#i-warn"/></svg><b>${e(D.nota || "prezzi non aggiornati")}</b></p>` : "");
+  const ex = O.esempio ? (() => { const rows = ["long", "short"].map(v => [v, O.esempio[v]]).filter(([, x]) => x);
+    return rows.length ? kSec("Per riferimento: cosa si comprerebbe oggi", tbl(["Segnale", "Contratto", "Scadenza", "Lettera", "Contratti", "Spesa"],
+      rows.map(([v, x]) => `<tr><td>${v}</td><td>${kName(x.contratto)}</td><td>${dIt(x.contratto.scadenza)}</td><td>${px(x.contratto.lettera)}</td><td>${x.quantita.contratti}</td><td>${px(x.quantita.spesa)}</td></tr>`)))
+      : kNote("Nessun contratto quotato fra 20 e 50 giorni in questo aggiornamento."); })() : "";
+  const nowSheet = `<div class="kSheet">${kSec("", `<p class="k-ans sm">${e(O.titolo)}</p>${O.testo ? kNote(e(O.testo)) : ""}` +
+      `<p class="k-note"><b>Operatività sulla carta: nessun ordine viene inviato.</b> Radar segue l'opzione su un registro con i prezzi pubblici di OKX; comprare o vendere resta una decisione manuale.</p>`)}` +
+    kSec("Come funziona", `<ol class="opRules">${(O.regole || []).map(r => `<li>${e(r)}</li>`).join("")}</ol>` +
+      kNote(`Nel backtest con prezzi veri dal 2018 questa strategia non rende più di W3.2: rende circa quanto W3.2 a metà dimensione, con la perdita per operazione fissata al ${nfIT(O.quota_pct, 1)}%. Perde anche quando BTC resta fermo e si può perdere tutto il premio. <b>Sulla carta: Radar non invia ordini.</b>`)) +
+    (!P && !Q ? ex : "") + kSec("Capitale e prezzi", kNote(prezzi)) + `</div>`;
+  $("opNowM").hidden = false; $("opNowM").onclick = () => kSheet("Cosa fare con le opzioni", nowSheet);
+  // ---- 2 · l'opzione aperta o quella proposta
+  let pos = "", posSheet = "";
   if (P) {
-    h += `<div class="tiles opTiles" style="--n:3">` + tile("Contratto", kName(P), e(P.id)) + tile("Scadenza", dIt(P.scadenza), `fra ${nfIT(P.giorni, 0)} giorni`) +
-      tile("Comprata a", px(P.prezzo_in), `il ${dIt(P.entra)} · ${P.contratti} contratti (${nfIT(P.btc, 2)} BTC)`) +
-      tile(P.prezzo_indicativo ? "Vale ora (indicativo)" : "Vale ora (denaro)", px(P.prezzo_ora), P.prezzo_indicativo ? "prezzo indicativo dal contratto inverso" : `valore ${px(P.valore)}`) +
-      tile("Risultato", sg(P.risultato), P.risultato_pct == null ? "" : `${pct(P.risultato_pct, 1)} del capitale`, cls(P.risultato)) +
-      tile("Spesa = perdita massima", px(P.spesa), `${nfIT((P.quota || 0) * 100, 1)}% di ${px(P.capitale)}`) + `</div>`;
-    if (P.nota) h += `<p class="opNote">Nota: ${e(P.nota)}</p>`;
+    const tot = Math.max(1, (Date.parse(P.scadenza + "T00:00:00Z") - Date.parse(P.entra + "T00:00:00Z")) / 864e5), g = Math.max(0, Math.round(P.giorni));
+    pos = kStat("Risultato", sg(P.risultato), P.risultato_pct == null ? "" : `<span class="${cls(P.risultato)}">${pct(P.risultato_pct, 1)}</span> del capitale`, cls(P.risultato), "xl") +
+      `<div class="opS3">${kStat("Perdita massima", px(P.spesa), "la spesa")}` +
+      `<div class="k-stat"><span class="l">Scadenza</span><span class="opRing">${kRing(g / tot * 100, `${g} g`, `scadenza fra ${g} giorni`)}<small>${dIt(P.scadenza).slice(0, 5)}</small></span></div>` +
+      `${kStat("Contratto", kName(P), `${P.contratti} contratti`)}</div>`;
+    posSheet = kSec("Opzione su carta", list([row("Contratto", kName(P), e(P.id)), row("Scadenza", dIt(P.scadenza), `fra ${nfIT(P.giorni, 0)} giorni`),
+      row("Comprata a", px(P.prezzo_in), `il ${dIt(P.entra)} · ${P.contratti} contratti (${nfIT(P.btc, 2)} BTC)`),
+      row(P.prezzo_indicativo ? "Vale ora (indicativo)" : "Vale ora (denaro)", px(P.prezzo_ora), P.prezzo_indicativo ? "prezzo indicativo dal contratto inverso" : `valore ${px(P.valore)}`),
+      row("Risultato", sg(P.risultato), P.risultato_pct == null ? "" : `${pct(P.risultato_pct, 1)} del capitale`, cls(P.risultato)),
+      row("Spesa = perdita massima", px(P.spesa), `${nfIT((P.quota || 0) * 100, 1)}% di ${px(P.capitale)}`)])) + (P.nota ? kNote(`Nota: ${e(P.nota)}`) : "");
   }
   if (Q) {
     const c = Q.contratto, q = Q.quantita;
-    h += `<div class="tiles opTiles" style="--n:4">` + tile("Contratto", kName(c), e(c.id)) + tile("Scadenza", dIt(c.scadenza), `${nfIT(c.giorni, 0)} giorni · ore ${e(c.scadenza_ora_utc)} UTC`) +
-      tile("Prezzo (lettera)", px(c.lettera), `denaro ${px(c.denaro)} · differenza ${nfIT(q.differenziale_pct, 1)}%`) +
-      tile("Da comprare", `${q.contratti} contratti`, `${nfIT(q.btc, 2)} BTC · controvalore ${px(q.controvalore)}`) +
-      tile("Spesa", px(q.spesa), `${nfIT(q.quota * 100, 1)}% di ${px(cap)} · commissioni ${px(q.commissioni)}`) +
-      tile("Perdita massima", px(q.perdita_massima), `${nfIT(q.perdita_massima_pct, 2)}% del capitale: tutto il premio`, "neg") +
-      tile("Pareggio a scadenza", px(q.pareggio), `BTC ${pct(q.pareggio_pct, 1)}`) + tile("Volatilità implicita", c.vol_pct == null ? "–" : c.vol_pct + "%", "più è alta, più l'opzione costa") + `</div>`;
-    h += `<div class="opH">Cosa succede alla scadenza</div><div class="scroll"><table class="grid opT"><tr><th>BTC alla scadenza</th><th>Variazione</th><th>Valore delle opzioni</th><th>Guadagno o perdita</th><th>Sul capitale</th></tr>` +
-      Q.scenari.map(s => `<tr><td>${px(s.btc)}</td><td>${s.mossa_pct ? pct(s.mossa_pct, 0) : "invariato"}</td><td>${px(s.valore)}</td><td class="${cls(s.risultato)}">${sg(s.risultato)}</td><td class="${cls(s.sul_capitale_pct)}">${pct(s.sul_capitale_pct, 1)}</td></tr>`).join("") + `</table></div>`;
+    pos += `<p class="k-ans">${kName(c)} · scadenza ${dIt(c.scadenza).slice(0, 5)}</p><div class="opS3">${kStat("Spesa = perdita massima", px(q.perdita_massima), `${nfIT(q.perdita_massima_pct, 2)}% del capitale`, "neg")}` +
+      `${kStat("Pareggio a scadenza", px(q.pareggio), `BTC ${pct(q.pareggio_pct, 1)}`)}${kStat("Contratti", String(q.contratti), `${nfIT(q.btc, 2)} BTC`)}</div>`;
+    posSheet += kSec("Da comprare (sulla carta)", list([row("Contratto", kName(c), e(c.id)), row("Scadenza", dIt(c.scadenza), `${nfIT(c.giorni, 0)} giorni · ore ${e(c.scadenza_ora_utc)} UTC`),
+      row("Prezzo (lettera)", px(c.lettera), `denaro ${px(c.denaro)} · differenza ${nfIT(q.differenziale_pct, 1)}%`),
+      row("Da comprare", `${q.contratti} contratti`, `${nfIT(q.btc, 2)} BTC · controvalore ${px(q.controvalore)}`),
+      row("Spesa", px(q.spesa), `${nfIT(q.quota * 100, 1)}% di ${px(cap)} · commissioni ${px(q.commissioni)}`),
+      row("Perdita massima", px(q.perdita_massima), `${nfIT(q.perdita_massima_pct, 2)}% del capitale: tutto il premio`, "neg"),
+      row("Pareggio a scadenza", px(q.pareggio), `BTC ${pct(q.pareggio_pct, 1)}`), row("Volatilità implicita", c.vol_pct == null ? "–" : c.vol_pct + "%", "più è alta, più l'opzione costa")])) +
+      kSec("Cosa succede alla scadenza", tbl(["BTC alla scadenza", "Variazione", "Valore delle opzioni", "Guadagno o perdita", "Sul capitale"],
+        Q.scenari.map(s => `<tr><td>${px(s.btc)}</td><td>${s.mossa_pct ? pct(s.mossa_pct, 0) : "invariato"}</td><td>${px(s.valore)}</td><td class="${cls(s.risultato)}">${sg(s.risultato)}</td><td class="${cls(s.sul_capitale_pct)}">${pct(s.sul_capitale_pct, 1)}</td></tr>`)));
   }
+  if (P || Q) {
+    $("opPosH").textContent = P ? "Com'è andata l'opzione aperta?" : "Cosa si comprerebbe?";
+    $("opPosB").innerHTML = pos + `<div class="k-pills">${kPill(`<svg aria-hidden="true"><use href="#i-warn"/></svg>Puoi perdere tutto il premio`, "warn")}</div>`;
+    const html = `<div class="kSheet">${posSheet}${ex}${kSec("Capitale e prezzi", kNote(prezzi))}</div>`;
+    $("opPosM").onclick = () => kSheet(P ? "L'opzione aperta" : "L'opzione proposta", html);
+    $("opPos").hidden = false; $("opGrid").classList.add("hasPos");
+  }
+  // ---- 5 · registro su carta e storico con i prezzi veri
+  const RG = O.registro || [], ch = RG.filter(r => r.risultato != null && r.stato !== "aperta"), tot = ch.reduce((a, r) => a + r.risultato, 0);
+  const cum = []; ch.reduce((a, r) => { a += r.risultato; cum.push(a); return a; }, 0);
+  $("opRegB").innerHTML = !RG.length ? `<p class="k-ans">Il registro parte al prossimo segnale.</p>`
+    : kStat("Operazioni sulla carta", String(RG.length), `${ch.length} ${ch.length === 1 ? "chiusa" : "chiuse"}${ch.length ? ` · <span class="${cls(tot)}">${sg(tot)}</span>` : ""}${P && P.risultato != null ? ` · aperta <span class="${cls(P.risultato)}">${sg(P.risultato)}</span>` : ""}`, "", "xl") +
+      (cum.length >= 2 ? kSpark(cum, { w: 320, h: 56, cls: tot >= 0 ? "pos" : "neg", label: "Risultato cumulato delle operazioni chiuse sulla carta" })
+        : `<div class="k-pills">${kPill(`${RG.length} ${RG.length === 1 ? "operazione" : "operazioni"}: troppo poche per giudicare`)}</div>`);
   if (O.ultima) { const u = O.ultima;
-    h += `<p class="opNote">Ultima opzione di questa operazione: ${e(u.id || "")} · ${e(u.stato)} il ${dIt(u.chiusa)} · risultato <b class="${cls(u.risultato)}">${sg(u.risultato)}</b>${u.risultato_pct == null ? "" : ` (${pct(u.risultato_pct, 1)} del capitale)`}.</p>`; }
-  if (O.esempio) {
-    const rows = ["long", "short"].map(v => [v, O.esempio[v]]).filter(([, x]) => x);
-    h += rows.length ? `<div class="opH">Per riferimento: cosa si comprerebbe oggi</div><div class="scroll"><table class="grid opT"><tr><th>Segnale</th><th>Contratto</th><th>Scadenza</th><th>Lettera</th><th>Contratti</th><th>Spesa</th></tr>` +
-      rows.map(([v, x]) => `<tr><td>${v}</td><td>${kName(x.contratto)}</td><td>${dIt(x.contratto.scadenza)}</td><td>${px(x.contratto.lettera)}</td><td>${x.quantita.contratti}</td><td>${px(x.quantita.spesa)}</td></tr>`).join("") + `</table></div>`
-      : `<p class="opNote">Nessun contratto quotato fra 20 e 50 giorni in questo aggiornamento.</p>`;
-  }
-  const D = O.dati || {};
-  h += `<p class="opNote">Capitale di W3.2 su BTC ${px(cap)} · quota ${nfIT(O.quota_pct, 1)}% = ${px(O.budget)} per operazione · prezzi OKX (opzioni lineari, in dollari)` +
-    (D.ritardo ? ` · <b class="neg">${e(D.nota || "prezzi non aggiornati")}</b>` : ` · aggiornati ${e(String(D.aggiornati || O.aggiornato || "").replace("T", " ").replace("+00:00", ""))} UTC`) + `.</p></div>`;
-  // registro su carta
-  const RG = O.registro || [];
-  h += `<div class="card" style="margin-top:12px"><div class="opH" style="margin-top:0">Registro su carta</div>` + (RG.length ? `<div class="scroll"><table class="grid opT"><tr><th>Segnale</th><th>Verso</th><th>Stato</th><th>Spesa</th><th>Risultato</th><th>Sul capitale</th><th>Comprata a</th><th>Chiusa a</th><th>Contratti</th><th>Contratto</th></tr>` +
-    RG.slice().reverse().map(r => `<tr><td>${dIt(r.segnale)}</td><td>${e(r.verso)}</td><td>${e(r.stato)}</td><td>${px(r.spesa)}</td><td class="${cls(r.risultato)}">${sg(r.risultato)}</td><td class="${cls(r.risultato_pct)}">${r.risultato_pct == null ? "–" : pct(r.risultato_pct, 1)}</td><td>${px(r.prezzo_in)}</td><td>${px(r.prezzo_out)}</td><td>${r.contratti ?? "–"}</td><td>${e(r.id || "–")}</td></tr>`).join("") + `</table></div>`
-    : `<p class="opNote" style="margin-top:0">Registro vuoto: la prima riga nasce al prossimo ingresso di W3.2.</p>`) +
-    `<p class="opNote">L'acquisto si registra alla lettera al primo aggiornamento dopo l'ingresso di W3.2, la vendita al denaro quando W3.2 esce, la scadenza al prezzo di regolamento di OKX.</p></div>`;
-  // storico con prezzi veri (chiuso di default)
+    $("opRegB").innerHTML += kNote(`Ultima: ${e(u.id || "")} · ${e(u.stato)} il ${dIt(u.chiusa)} · <b class="${cls(u.risultato)}">${sg(u.risultato)}</b>${u.risultato_pct == null ? "" : ` (${pct(u.risultato_pct, 1)} del capitale)`}`); }
   const S = O.storico || [];
-  if (S.length) {
-    const tot = (k, f) => 10000 * S.reduce((a, x) => a * (1 + x[k] / 100 * f), 1), lose = k => S.filter(x => x[k] < 0).length;
-    h += `<div class="card" style="margin-top:12px"><details class="opMore"><summary>Storico dal 2018 con i prezzi veri (${S.length} operazioni)</summary>` +
-      `<p class="opNote">Da 10.000 $: opzione al 5% <b>${px(tot("opzione_pct", 1))}</b> · W3.2 a metà dimensione <b>${px(tot("w32_pct", .5))}</b> · W3.2 intera ${px(tot("w32_pct", 1))}. Operazioni in perdita: ${lose("opzione_pct")} su ${S.length} con l'opzione, ${lose("w32_pct")} su ${S.length} con W3.2. Prezzi veri di Deribit; l'ultima operazione è ancora aperta.</p>` +
-      `<div class="scroll" style="margin-top:8px"><table class="grid opT"><tr><th>#</th><th>Verso</th><th>Entra</th><th>Esce</th><th>Contratto</th><th>Giorni</th><th>Volatilità</th><th>W3.2</th><th>Opzione</th></tr>` +
-      S.map(x => `<tr><td>${x.n}</td><td>${e(x.verso)}</td><td>${dIt(x.entra)}</td><td>${/^\d{4}-/.test(x.esce) ? dIt(x.esce) : e(x.esce)}</td><td>${e(x.contratto)}</td><td>${x.giorni}</td><td>${x.vol_pct}%</td><td class="${cls(x.w32_pct)}">${pct(x.w32_pct, 1)}</td><td class="${cls(x.opzione_pct)}">${pct(x.opzione_pct, 1)}</td></tr>`).join("") +
-      `</table></div><p class="opNote">Percentuali sul capitale. Ricerca su dati storici, non una raccomandazione.</p></details></div>`;
-  }
-  // le 7 regole e la nota fissa
-  h += `<div class="card" style="margin-top:12px"><div class="opH" style="margin-top:0">Regole</div><ol class="opRules">${(O.regole || []).map(r => `<li>${e(r)}</li>`).join("")}</ol>` +
-    `<p class="opNote" style="margin-top:12px">Nel backtest con prezzi veri dal 2018 questa strategia non rende più di W3.2: rende circa quanto W3.2 a metà dimensione, con la perdita per operazione fissata al ${nfIT(O.quota_pct, 1)}%. Perde anche quando BTC resta fermo e si può perdere tutto il premio. <b>Sulla carta: Radar non invia ordini.</b></p></div>`;
-  $("opBody").innerHTML = h;
-  $("opSub").textContent = `solo BTC · sulla carta · ${String(O.aggiornato || "").slice(0, 10)}`;
+  const stor = S.length ? (() => { const t = (k, f) => 10000 * S.reduce((a, x) => a * (1 + x[k] / 100 * f), 1), lose = k => S.filter(x => x[k] < 0).length;
+    return `<details class="opMore"><summary>Storico dal 2018 con i prezzi veri (${S.length} operazioni)</summary>` +
+      kNote(`Da 10.000 $: opzione al 5% <b>${px(t("opzione_pct", 1))}</b> · W3.2 a metà dimensione <b>${px(t("w32_pct", .5))}</b> · W3.2 intera ${px(t("w32_pct", 1))}. Operazioni in perdita: ${lose("opzione_pct")} su ${S.length} con l'opzione, ${lose("w32_pct")} su ${S.length} con W3.2. Prezzi veri di Deribit; l'ultima operazione è ancora aperta.`) +
+      tbl(["#", "Verso", "Entra", "Esce", "Contratto", "Giorni", "Volatilità", "W3.2", "Opzione"], S.map(x => `<tr><td>${x.n}</td><td>${e(x.verso)}</td><td>${dIt(x.entra)}</td><td>${/^\d{4}-/.test(x.esce) ? dIt(x.esce) : e(x.esce)}</td><td>${e(x.contratto)}</td><td>${x.giorni}</td><td>${x.vol_pct}%</td><td class="${cls(x.w32_pct)}">${pct(x.w32_pct, 1)}</td><td class="${cls(x.opzione_pct)}">${pct(x.opzione_pct, 1)}</td></tr>`)) +
+      kNote("Percentuali sul capitale. Ricerca su dati storici, non una raccomandazione: nel backtest non rende più di W3.2.") + `</details>`; })() : "";
+  const regSheet = `<div class="kSheet">` + kSec("Registro su carta", (RG.length ? tbl(["Segnale", "Verso", "Stato", "Spesa", "Risultato", "Sul capitale", "Comprata a", "Chiusa a", "Contratti", "Contratto"],
+      RG.slice().reverse().map(r => `<tr><td>${dIt(r.segnale)}</td><td>${e(r.verso)}</td><td>${e(r.stato)}</td><td>${px(r.spesa)}</td><td class="${cls(r.risultato)}">${sg(r.risultato)}</td><td class="${cls(r.risultato_pct)}">${r.risultato_pct == null ? "–" : pct(r.risultato_pct, 1)}</td><td>${px(r.prezzo_in)}</td><td>${px(r.prezzo_out)}</td><td>${r.contratti ?? "–"}</td><td>${e(r.id || "–")}</td></tr>`))
+      : kNote("Registro vuoto: la prima riga nasce al prossimo ingresso di W3.2.")) +
+      kNote("L'acquisto si registra alla lettera al primo aggiornamento dopo l'ingresso di W3.2, la vendita al denaro quando W3.2 esce, la scadenza al prezzo di regolamento di OKX.")) +
+    (stor ? kSec("Storico", stor) : "") + `</div>`;
+  $("opRegM").hidden = false; $("opRegM").onclick = () => kSheet("Come è andata finora", regSheet);
   // Oggi: riga sintetica sotto la riga delle posizioni W3.2
   const L = $("opLine"); if (!L || !OPZIONI_ON) return;
   const K = P || (Q && { tipo: Q.contratto.tipo, strike: Q.contratto.strike, scadenza: Q.contratto.scadenza });
@@ -2805,18 +2709,16 @@ const OPZIONI_ON = true;
   L.hidden = false;
 })();
 
-// ---- Opzioni · "La nostra analisi" (research/opzioni_direzione, research/opzioni_scadenze, lezione 128 in RESEARCH.md): quattro domande
-// con la risposta in una frase e pochi numeri dello studio; "Dettagli ›" apre il resto. Due righe "Oggi" dinamiche: la posizione in
-// opzioni di adesso (report.opzioni: tieni/compra/vendi → put o call di W3.2; altrimenti nessuna opzione) e il movimento atteso della
-// prossima scadenza grande (report.opex.calendar, stessa regola di "Scadenze maggiori": ≥ 1 mld $ entro 120 giorni). Solo contesto.
+// ---- Opzioni · "Le opzioni prevedono BTC?" (research/opzioni_direzione, research/opzioni_scadenze, lezione 128): quattro righe domanda →
+// risposta; ogni riga apre il suo popup (studio, riga "Oggi", paragrafo). window.anPop = contenuti dei popup.
 (function renderAnalisi() {
   const box = $("anGrid"); if (!box) return;
   const e = escS, O = R.opzioni || {}, W = R.weekly || {}, P = O.posizione, Q = O.proposta;
   const dm = d => new Date(d).toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", timeZone: "UTC" });
   const tile = (k, v, s, col) => `<div><span>${k}</span><b${col ? ` style="color:var(--${col})"` : ""}>${v}</b><small>${s || "&nbsp;"}</small></div>`;
-  const more = (...ps) => `<details class="opMore anMore"><summary>Dettagli</summary>${ps.map(x => `<p>${x}</p>`).join("")}</details>`;
-  const card = (id, q, a, sub, body) => `<section class="card q anC" id="${id}" aria-label="${q}"><h3 class="qH">${q}</h3><p class="qA">${a}</p>` +
-    (sub ? `<p class="qFoot">${sub}</p>` : "") + body + `</section>`;
+  const NOTA = `<p class="k-note">Studio preregistrato con revisione critica (lezione 128). Solo contesto: W3.2 non cambia. Non è consulenza.</p>`;
+  const pop = (q, a, sub, body, ...ps) => `<div class="kSheet"><section class="k-sec"><p class="k-ans sm">${a}</p>${sub ? `<p class="k-note">${sub}</p>` : ""}</section>` +
+    `<div class="anBody">${body}</div><p class="k-note anP">${ps.join(" ")}</p>${NOTA}</div>`;
   // posizione in opzioni di oggi
   const side = (P && P.verso) || (isOpenX(W) ? W.side : null), kind = v => v === "long" ? "call" : "put";
   const kTxt = c => c ? ` ${c.tipo === "call" ? "Call" : "Put"} ${usd(c.strike)}, scadenza ${dm(c.scadenza + "T00:00:00Z")}.` : "";
@@ -2835,37 +2737,42 @@ const OPZIONI_ON = true;
     ? `il mercato prezza <b>±${nfIT(nx.mov_atteso_pct, 1)}%</b> entro il ${dm(nx.exp)} (prossima scadenza grande, ${bn(nx.notional)}): quanto, non dove.`
     : `prossima scadenza grande il ${dm(nx.exp)} (${bn(nx.notional)}); movimento atteso non disponibile in questo aggiornamento.`;
   const W32 = 84330, sc = x => (x / W32 * 100).toFixed(1) + "%";
-  box.innerHTML =
-    card("anDir", "Le opzioni dicono dove va BTC?", "No.", "Skew, put/call e variazione del DVOL: il segno cambia fra 2021–23 e 2024–26.",
+  const AN = {
+    dir: { r: "Dicono dove va BTC?", a: "No", ic: "no", q: "Le opzioni dicono dove va BTC?", html: pop("Le opzioni dicono dove va BTC?", "No.", "Skew, put/call e variazione del DVOL: il segno cambia fra 2021–23 e 2024–26.",
       `<div class="anBars" role="img" aria-label="Da 10.000 dollari nel 2021: W3.2 84.330, regole sulle opzioni fra 2.000 e 19.000">` +
       `<div class="anBar"><span>W3.2</span><span class="anTr"><i class="w" style="width:100%"></i></span><b>${usd(W32)}</b></div>` +
       `<div class="anBar"><span>Regole opzioni</span><span class="anTr"><i class="r" style="left:${sc(2000)};width:${sc(17000)}"></i><s style="left:${sc(10000)}"></s></span><b>$2.000–19.000</b></div></div>` +
-      `<p class="anCap">Da $10.000 nel 2021 (tacca: capitale di partenza).</p>` +
-      more("Test preregistrati su BTC, domeniche 2021–26: soglie scelte sul 2021–23, verifica sul 2024–26. Skew 25-delta, rapporto put/call e variazione del DVOL non predicono la direzione a 7 né a 30 giorni: nel 2024–26 il segno si inverte o la correlazione resta sotto 0,10. Su ETH nemmeno.",
-        "Usati come regole long/short da $10.000 dal 2021 finiscono fra circa $2.000 e $19.000; W3.2 fa $84.330 (DD −21%). Lo skew a 30 giorni va bene solo nel 2024–26 e perde nel 2021–23, dove sono state scelte le soglie: non è un vantaggio stabile.")) +
-    card("anPain", "Il prezzo va verso il massimo dolore?", "No.", "Ci va nel 31–44% delle scadenze: come un livello a caso.",
-      `<div class="tiles sxT">${tile("Massimo dolore 27/11", "$70.000", "13,8% sopra il prezzo", "violet")}${tile("Regolamento 27/11", "$61.600", "il prezzo è rimasto dov'era")}</div>` +
-      more("70 scadenze mensili e trimestrali dal 2021: nell'ultima settimana il prezzo si è avvicinato al massimo dolore nel 31% dei casi (2021–23) e nel 44% (2024–26), non più spesso che verso uno strike a caso entro ±15% (placebo p 0,64).",
-        "Il 27/11/2026 il massimo dolore era $70.000 con BTC a $61.527 22 minuti prima; il regolamento Deribit è stato $61.600. Lo storico del massimo dolore è ricostruito dai volumi (errore mediano circa 3 punti); l'open interest vero si raccoglie dal 26/11/2026.")) +
-    card("anAmp", "A cosa servono allora?", "A misurare quanto si muove BTC, non dove.", "",
+      `<p class="anCap">Da $10.000 nel 2021 (tacca: capitale di partenza).</p>`,
+      "Test preregistrati su BTC, domeniche 2021–26: soglie scelte sul 2021–23, verifica sul 2024–26. Skew 25-delta, rapporto put/call e variazione del DVOL non predicono la direzione a 7 né a 30 giorni: nel 2024–26 il segno si inverte o la correlazione resta sotto 0,10. Su ETH nemmeno.",
+      "Usati come regole long/short da $10.000 dal 2021 finiscono fra circa $2.000 e $19.000; W3.2 fa $84.330 (DD −21%). Lo skew a 30 giorni va bene solo nel 2024–26 e perde nel 2021–23, dove sono state scelte le soglie: non è un vantaggio stabile.") },
+    pain: { r: "Il prezzo va verso il massimo dolore?", a: "No", ic: "no", q: "Il prezzo va verso il massimo dolore?", html: pop("", "No.", "Ci va nel 31–44% delle scadenze: come un livello a caso.",
+      `<div class="tiles sxT">${tile("Massimo dolore 27/11", "$70.000", "13,8% sopra il prezzo", "violet")}${tile("Regolamento 27/11", "$61.600", "il prezzo è rimasto dov'era")}</div>`,
+      "70 scadenze mensili e trimestrali dal 2021: nell'ultima settimana il prezzo si è avvicinato al massimo dolore nel 31% dei casi (2021–23) e nel 44% (2024–26), non più spesso che verso uno strike a caso entro ±15% (placebo p 0,64).",
+      "Il 27/11/2026 il massimo dolore era $70.000 con BTC a $61.527 22 minuti prima; il regolamento Deribit è stato $61.600. Lo storico del massimo dolore è ricostruito dai volumi (errore mediano circa 3 punti); l'open interest vero si raccoglie dal 26/11/2026.") },
+    amp: { r: "Misurano quanto si muove?", a: "Sì, quanto (non dove)", ic: "si", q: "A cosa servono allora?", html: pop("", "A misurare quanto si muove BTC, non dove.", "",
       `<div class="tiles sxT">${tile("Dentro ±1σ a 7 giorni", "78%", "dei casi · teoria 68%")}${tile("Dentro ±2σ a 7 giorni", "94%", "dei casi · teoria 95%")}` +
       `${tile("Rialzo o ribasso", "50/50", "il verso non si vede")}${tile("Opzioni care", "72%", "settimane con DVOL sopra il realizzato")}</div>` +
-      (nxTxt ? `<p class="anNow"><b>Oggi</b> · ${nxTxt}</p>` : "") +
-      more("Il livello del DVOL predice l'ampiezza del movimento nei 30 giorni successivi (correlazione 0,48 nel 2024–26), mai il verso. Su 2.062 settimane dal 2021, a 7 giorni BTC è rimasto dentro ±1 deviazione standard nel 78% dei casi e dentro ±2 nel 94%; a 28 giorni 72% e 92%. Il movimento normale è sovrastimato, le code estreme capitano un po' più spesso del previsto.",
-        "Il DVOL supera la volatilità poi realizzata nel 72% delle settimane (in media circa il 20% in più): comprare opzioni senza un segnale costa.")) +
-    card("anUse", "Quando comprare put o call?", "Solo con il segnale di W3.2.", "",
+      (nxTxt ? `<p class="anNow"><b>Oggi</b> · ${nxTxt}</p>` : ""),
+      "Il livello del DVOL predice l'ampiezza del movimento nei 30 giorni successivi (correlazione 0,48 nel 2024–26), mai il verso. Su 2.062 settimane dal 2021, a 7 giorni BTC è rimasto dentro ±1 deviazione standard nel 78% dei casi e dentro ±2 nel 94%; a 28 giorni 72% e 92%. Il movimento normale è sovrastimato, le code estreme capitano un po' più spesso del previsto.",
+      "Il DVOL supera la volatilità poi realizzata nel 72% delle settimane (in media circa il 20% in più): comprare opzioni senza un segnale costa.") },
+    use: { r: "Quando comprarle?", a: "Solo col segnale di W3.2", ic: "se", q: "Quando comprare put o call?", html: pop("", "Solo con il segnale di W3.2.", "",
       `<div class="anRule">${["long", "short"].map(v => `<span class="chip${onSide === v ? ` on ${v}` : ""}">W3.2 ${v} → ${kind(v)}</span>`).join("")}</div>` +
       `<div class="tiles sxT">${tile("Scadenza", "20–50 giorni", "circa 30")}${tile("Prezzo d'esercizio", "alla pari", "vicino al prezzo di BTC")}` +
       `${tile("Spesa", "5%", "del capitale = perdita massima")}${tile("Uscita", "con W3.2", "nessun rinnovo")}</div>` +
-      `<p class="anNow"><b>Oggi</b> · ${now}</p>` +
-      more("Quando no: fra un segnale e l'altro, con scadenza sotto 20 giorni, per giocare la scadenza o il massimo dolore. Saltare il segnale quando le opzioni sono care non aiuta: nel 2021–23 avrebbe tolto 3 operazioni vincenti, nel 2024–26 non avrebbe cambiato nulla.",
-        "Dal 2021, da $10.000: put o call sul segnale di W3.2 (regola B0r) $29.856 con DD −9,8%; W3.2 a 1x $84.330 con DD −21%. Si guadagna meno, ma la perdita per operazione è fissata al premio."));
+      `<p class="anNow"><b>Oggi</b> · ${now}</p>`,
+      "Quando no: fra un segnale e l'altro, con scadenza sotto 20 giorni, per giocare la scadenza o il massimo dolore. Saltare il segnale quando le opzioni sono care non aiuta: nel 2021–23 avrebbe tolto 3 operazioni vincenti, nel 2024–26 non avrebbe cambiato nulla.",
+      "Dal 2021, da $10.000: put o call sul segnale di W3.2 (regola B0r) $29.856 con DD −9,8%; W3.2 a 1x $84.330 con DD −21%. Si guadagna meno, ma la perdita per operazione è fissata al premio.") },
+  };
+  const IC = { no: "✕", si: "✓", se: "!" };
+  window.anPop = AN;
+  box.innerHTML = Object.keys(AN).map(k => { const x = AN[k];
+    return `<button type="button" class="k-row anR" data-an="${k}" aria-haspopup="dialog" aria-label="${x.r} ${x.a}. Apri i numeri dello studio"><span class="ic"><span class="anIc ${x.ic}" aria-hidden="true">${IC[x.ic]}</span></span>` +
+      `<div class="t"><b>${x.r}</b></div><div class="rv"><span class="anA ${x.ic}">${x.a}</span><svg class="psChev" aria-hidden="true"><use href="#i-chev"/></svg></div></button>`; }).join("");
+  box.onclick = ev => { const b = ev.target.closest && ev.target.closest("[data-an]"); if (b && AN[b.dataset.an]) kSheet(AN[b.dataset.an].q, AN[b.dataset.an].html); };
 })();
 
-// ---- Opzioni · "Scadenze maggiori" (report.opex.calendar, radar/opex.py; Deribit, ripiego OKX senza volatilità): le scadenze BTC con
-// nozionale ≥ 1 mld $ entro 120 giorni, per data; la più vicina evidenziata. Per ognuna: valore, barra call/put, put/call, movimento
-// atteso a 1 deviazione standard (≈ 68%) da iv_atm, massimo dolore (riferimento, non calamita: research/opex non trova effetto
-// robusto), muri, frase d'impatto. Solo contesto: W3.2 non cambia, nessun avviso. "Dettagli ›" apre il pannello OPEX completo.
+// ---- Opzioni · "Quanto può muoversi BTC alla prossima scadenza?" (report.opex.calendar): la scadenza ≥ 1 mld $ più vicina entro 120 giorni,
+// movimento atteso (≈ 2 volte su 3) e barra; popup: tutte le scadenze, massimo dolore (non una calamita), muri, pannello OPEX. Solo contesto.
 (function renderScadenze() {
   const X = R.opex, sec = $("sxSec"); if (!sec || !OPZIONI_ON || !X || !Array.isArray(X.calendar)) return;
   const now = Date.now(), BIG = 1e9, DAYS = 120, px = X.price;
@@ -2878,35 +2785,41 @@ const OPZIONI_ON = true;
   const dist = v => v == null || !px ? "" : `${pct((v / px - 1) * 100, 1)} dal prezzo`;
   const left = e => { const h = (new Date(e) - now) / 36e5; const g = Math.round(h / 24); return h < 24 ? `tra ${Math.max(1, Math.round(h))} ${Math.round(h) <= 1 ? "ora" : "ore"}` : `tra ${g} ${g === 1 ? "giorno" : "giorni"}`; };
   const KN = { trimestrale: "trimestrale", mensile: "mensile", settimanale: "settimanale", giornaliera: "giornaliera" };
-  const card = (c, i) => {
-    const oc = c.oi_call, op = c.oi_put, tot = (oc || 0) + (op || 0), m = c.mov_atteso_pct, days = (new Date(c.exp) - now) / 864e5;
-    const bar = tot > 0 ? `<div><div class="sxBar" role="img" aria-label="Open interest: call ${n0(oc)} BTC, put ${n0(op)} BTC"><i class="c" style="width:${(oc / tot * 100).toFixed(1)}%"></i><i class="p" style="width:${(op / tot * 100).toFixed(1)}%"></i></div>` +
-      `<div class="sxBarL"><span class="c"><b>call</b> ${n0(oc)} BTC · ${nfIT(oc / tot * 100, 0)}%</span><span class="p">${nfIT(op / tot * 100, 0)}% · ${n0(op)} BTC <b>put</b></span></div></div>` : "";
-    const t = (k, v, sm, col) => `<div><span>${k}</span><b${col ? ` style="color:var(--${col})"` : ""}>${v}</b><small>${sm || "&nbsp;"}</small></div>`;
-    const tiles = `<div class="tiles sxT">` +
-      t("Movimento atteso", m == null ? "–" : `±${nfIT(m, 1)}%`, m == null ? "volatilità non disponibile" : `±${n0(r100(px * m / 100))} $`) +
-      t("Massimo dolore", c.max_pain == null ? "–" : n0(c.max_pain), dist(c.max_pain), "violet") +
-      t("Muro put", c.put_wall == null ? "–" : n0(c.put_wall), dist(c.put_wall), "red") +
-      t("Muro call", c.call_wall == null ? "–" : n0(c.call_wall), dist(c.call_wall), "green") + `</div>`;
-    const f = [];
+  const frasi = c => { const m = c.mov_atteso_pct, days = (new Date(c.exp) - now) / 864e5, f = [];
     if (m != null) f.push(`Il mercato prezza <b>±${nfIT(m, 1)}%</b> entro il ${dm(c.exp)}: circa 2 volte su 3 BTC resta fra ${n0(r100(px * (1 - m / 100)))} e ${n0(r100(px * (1 + m / 100)))} $.`);
     if (c.skew != null && days >= 2) f.push(c.skew >= 2 ? `Le put costano più delle call (${nfIT(c.skew, 1)} punti di volatilità): il mercato paga protezione dal ribasso.`
       : c.skew <= -2 ? `Le call costano più delle put (${nfIT(-c.skew, 1)} punti di volatilità): il mercato paga per il rialzo.` : `Put e call costano quasi uguale: nessuna inclinazione marcata.`);
     if (!f.length) f.push(`${c.put_call == null ? "" : c.put_call > 1 ? "Più put che call in scadenza." : "Più call che put in scadenza."} Volatilità non disponibile da questa fonte.`);
-    return `<div class="card sxC${i ? "" : " on"}"><div class="sxTop"><div class="sxD">${WD[new Date(c.exp).getUTCDay()]} ${dm(c.exp)}` +
-      `<small>${left(c.exp)}<span class="sxK${c.kind === "trimestrale" ? " tq" : ""}">${KN[c.kind] || escS(c.kind)}</span>${i ? "" : `<span class="sxK nx">la più vicina</span>`}</small></div>` +
-      `<div class="sxV">${bn(c.notional)}<small>put/call ${c.put_call == null ? "–" : nfIT(c.put_call, 2)}</small></div></div>${bar}${tiles}` +
-      f.map(x => `<p class="sxF">${x}</p>`).join("") + `</div>`;
-  };
-  $("sxList").innerHTML = big.length ? big.map(card).join("")
-    : `<div class="card sxC"><p class="sxF" style="margin:0">Nessuna scadenza sopra 1 mld $ nei prossimi ${DAYS} giorni in questo aggiornamento.</p></div>`;
-  $("sxSub").textContent = `${X.src === "okx" ? "OKX" : "Deribit"} · ≥ 1 mld $ entro ${DAYS} giorni · solo contesto`;
+    return f; };
+  // una scadenza nel popup, richiudibile
+  const det = (c, i) => { const oc = c.oi_call, op = c.oi_put, tot = (oc || 0) + (op || 0), m = c.mov_atteso_pct;
+    const r = (k, v, s, col) => kRow(null, k, s || null, `<span><b${col ? ` style="color:var(--${col})"` : ""}>${v}</b></span>`);
+    return `<details class="k-det sxC${i ? "" : " on"}"${i ? "" : " open"}><summary><span>${WD[new Date(c.exp).getUTCDay()]} ${dm(c.exp)} · ${KN[c.kind] || escS(c.kind)}${i ? "" : " · la più vicina"}` +
+      `<small>${left(c.exp)} · ${bn(c.notional)}</small></span><b>${m == null ? "–" : `±${nfIT(m, 1)}%`}</b></summary><div class="k-detB"><div class="k-list">` +
+      r("Valore in scadenza", bn(c.notional), `put/call ${c.put_call == null ? "–" : nfIT(c.put_call, 2)}`) +
+      (tot > 0 ? r("Open interest", `${nfIT(oc / tot * 100, 0)}% call`, `call ${n0(oc)} BTC · put ${n0(op)} BTC (${nfIT(op / tot * 100, 0)}%)`) : "") +
+      r("Movimento atteso", m == null ? "–" : `±${nfIT(m, 1)}%`, m == null ? "volatilità non disponibile" : `±${n0(r100(px * m / 100))} $`) +
+      r("Massimo dolore", c.max_pain == null ? "–" : n0(c.max_pain), dist(c.max_pain), "violet") + r("Muro put", c.put_wall == null ? "–" : n0(c.put_wall), dist(c.put_wall), "red") +
+      r("Muro call", c.call_wall == null ? "–" : n0(c.call_wall), dist(c.call_wall), "green") + `</div>${frasi(c).map(x => `<p class="k-note sxF">${x}</p>`).join("")}</div></details>`; };
+  const c0 = big[0];
+  if (!c0) $("sxList").innerHTML = `<p class="k-ans">Nessuna scadenza sopra 1 mld $ nei prossimi ${DAYS} giorni in questo aggiornamento.</p>`;
+  else { const m = c0.mov_atteso_pct, d0 = `${WD[new Date(c0.exp).getUTCDay()]} ${dm(c0.exp)}`;
+    let bar = "", txt = kNote("Volatilità non disponibile da questa fonte: il movimento atteso manca in questo aggiornamento.");
+    if (m != null && px) { const lo = px * (1 - m / 100), hi = px * (1 + m / 100), pd = (hi - lo) * 0.12;
+      bar = kBar({ lo: lo - pd, hi: hi + pd, dot: px, cls: "two", bands: [{ a: lo, b: hi, cls: "b80" }], ticks: [{ v: lo, cls: "tint" }, { v: hi, cls: "tint" }],
+        labels: [{ v: px, html: `<b>${n0(px)}</b> oggi`, pos: "up" }, { v: lo, html: `<b>${n0(r100(lo))}</b><small>basso</small>`, pos: "dn", al: "s" }, { v: hi, html: `<b>${n0(r100(hi))}</b><small>alto</small>`, pos: "dn", al: "e" }],
+        label: `Circa 2 volte su 3 BTC resta fra ${n0(r100(lo))} e ${n0(r100(hi))} dollari entro il ${dm(c0.exp)}; oggi ${n0(px)}` });
+      txt = kNote(`Circa 2 volte su 3 BTC resta fra ${n0(r100(lo))} e ${n0(r100(hi))} $. Dice quanto, non dove.`); }
+    $("sxList").innerHTML = `<div class="k-pills">${kPill(`<svg aria-hidden="true"><use href="#i-cal"/></svg>${d0} · ${left(c0.exp)}`, "tint")}${kPill(KN[c0.kind] || escS(c0.kind), c0.kind === "trimestrale" ? "warn" : "")}${kPill(bn(c0.notional))}</div>` +
+      kStat(`Movimento atteso entro ${d0}`, m == null ? "–" : `±${nfIT(m, 1)}%`, m == null ? "" : `±${n0(r100(px * m / 100))} $ dal prezzo`, "", "xl") + bar + txt; }
   const ts = X.ts ? new Date(X.ts).toLocaleString("it-IT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) : "";
-  $("sxNote").innerHTML = `<p><b>Movimento atteso</b>: una deviazione standard dalla volatilità implicita delle opzioni allo strike più vicino al prezzo; circa 2 volte su 3 il prezzo alla scadenza resta dentro. Misura l'ampiezza, non la direzione.</p>` +
-    `<p><b>Massimo dolore</b>: il prezzo al quale le opzioni in scadenza valgono meno per chi le ha comprate. È un riferimento, non una calamita: lo studio sulle scadenze dal 2019 non ha trovato un effetto robusto sul prezzo. <b>Muri</b>: gli strike con più open interest call sopra il prezzo e put sotto.</p>` +
-    `<p>Prezzo ${n0(px)} $ · ${escS(X.src_name || X.src || "")}${ts ? `, dato del ${ts} UTC` : ""}${X.source_note ? ` · ${escS(X.source_note)}` : ""}. Solo contesto: W3.2 non cambia.</p>` +
-    (window.openOpexPanel ? `<div class="qF"><button type="button" class="qMore" id="sxMore" aria-haspopup="dialog">Dettagli<svg aria-hidden="true"><use href="#i-chev"/></svg></button></div>` : "");
-  if ($("sxMore")) $("sxMore").onclick = () => window.openOpexPanel();
+  const html = `<div class="kSheet">` + kSec(`Tutte le scadenze grandi (≥ 1 mld $ entro ${DAYS} giorni)`, big.length ? big.map(det).join("") : kNote("Nessuna in questo aggiornamento.")) +
+    kSec("Massimo dolore e muri", kNote("<b>Movimento atteso</b>: una deviazione standard dalla volatilità implicita allo strike più vicino al prezzo; circa 2 volte su 3 il prezzo alla scadenza resta dentro. Misura l'ampiezza, non la direzione.") +
+      kNote("<b>Massimo dolore</b>: il prezzo al quale le opzioni in scadenza valgono meno per chi le ha comprate. È un riferimento, non una calamita: lo studio sulle scadenze dal 2019 non ha trovato un effetto robusto sul prezzo. <b>Muri</b>: gli strike con più open interest call sopra il prezzo e put sotto.")) +
+    (window.openOpexPanel ? `<button type="button" class="wkMore" data-opex><span>Pannello OPEX completo<small>open interest per strike, calendario, studio sulle scadenze</small></span><span aria-hidden="true" style="font-size:1.3rem;color:var(--label2)">›</span></button>` : "") +
+    kNote(`Prezzo ${n0(px)} $ · ${escS(X.src_name || X.src || "")}${ts ? `, dato del ${ts} UTC` : ""}${X.source_note ? ` · ${escS(X.source_note)}` : ""}. Solo contesto: W3.2 non cambia.`) + `</div>`;
+  $("sxMore").onclick = () => { const B = kSheet("Scadenze delle opzioni su BTC", html), o = B.querySelector("[data-opex]");
+    if (o) o.onclick = () => { closeSheet(); setTimeout(() => window.openOpexPanel(), 50); }; };
   sec.hidden = false;
 })();
 
@@ -3338,7 +3251,7 @@ function renderScanner() {   // avviata da route() quando scanner.json è arriva
   const whenX = PB ? `<span class="pvWhenX"> · oggi <b>${posT}</b></span>` : ` · oggi <b>${posT}</b>`;
   const whenS = sun ? `Decisione alla chiusura di <b>domenica ${sun.toLocaleDateString("it-IT", { day: "numeric", month: "long", timeZone: "UTC" })}</b>${whenX}` : `Decisione alla prossima chiusura settimanale${whenX}`;
   // Posizioni: rimando alla scheda di Oggi (la pre-analisi è stata spostata lì, 26/11); scala, soglie e dettagli nel pannello
-  el.innerHTML = `<button type="button" class="wkMore" id="pvGo"><span>Pre-analisi della prossima chiusura<small>è in Oggi, nella scheda «Pre-analisi · prossima decisione»: uscite di domenica, distribuzione e short simili</small></span><span aria-hidden="true" style="font-size:1.3rem;color:var(--label2)">›</span></button>`;
+  el.innerHTML = `<button type="button" class="k-row" id="pvGo"><span class="ic"><svg aria-hidden="true"><use href="#i-cal"/></svg></span><div class="t"><b>Cosa succede domenica?</b><small>in Oggi, scheda «Pre-analisi · prossima decisione»</small></div><div class="rv"><svg class="psChev" aria-hidden="true"><use href="#i-chev"/></svg></div></button>`;
   el.hidden = false;
   $("pvGo").onclick = () => { location.hash = "#oggi"; setTimeout(() => $("qPre").scrollIntoView({ block: "start" }), 80); };
   // Oggi · "Pre-analisi · prossima decisione" (qPreHtml / qPreSheet): qui solo i dati che servono alla scheda e al popup, in PVX.
