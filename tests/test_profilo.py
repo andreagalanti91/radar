@@ -265,6 +265,27 @@ class NelBrowser(unittest.TestCase):
         self.assertEqual(pg.evaluate("location.hash"), "#notizie")               # l'indirizzo esplicito vince
         ctx.close()
 
+    def test_simulatore_alias_e_selettore(self):
+        # 03/12/2026: #movimenti (vecchio indirizzo) porta a #simulatore; il selettore BTC | ETH mostra uno storico alla volta
+        ctx, pg = self.pagina("off/index.html?demo=1#movimenti")
+        pg.wait_for_timeout(300)
+        self.assertEqual(pg.evaluate("location.hash"), "#simulatore")
+        self.assertFalse(pg.evaluate("$('v-simulatore').hidden"))                # vista attiva (vuota senza storico)
+        self.assertEqual(pg.get_attribute("#v-simulatore", "data-a"), "btc")
+        self.assertTrue(pg.evaluate("$('simSw').hidden"))                                 # report senza ETH: niente selettore
+        pg.evaluate("R.weekly_eth = {}; $('simSw').hidden = false")              # ETH disponibile: il selettore cambia storico
+        pg.click('#simAsset button[data-a="eth"]')
+        self.assertEqual(pg.get_attribute("#v-simulatore", "data-a"), "eth")
+        self.assertEqual(pg.get_attribute('#simAsset button[data-a="eth"]', "aria-pressed"), "true")
+        self.assertEqual(pg.get_attribute('#simAsset button[data-a="btc"]', "aria-pressed"), "false")
+        self.assertEqual(pg.evaluate("localStorage.getItem('radarSimAsset')"), "eth")
+        h = pg.evaluate("[...document.querySelectorAll('#simAsset button')].map(b => b.getBoundingClientRect().height)")
+        self.assertTrue(all(x >= 44 for x in h), h)                               # area di tocco
+        bg = pg.evaluate("getComputedStyle(document.querySelector('#simAsset')).backgroundColor + '|' + getComputedStyle(document.querySelector('#simAsset')).borderTopWidth")
+        self.assertEqual(bg, "rgba(0, 0, 0, 0)|0px")                              # senza binario né bordo
+        self.assertEqual(self.errs, [])
+        ctx.close()
+
     def test_barra_in_basso_scorre_solo_lei(self):
         for w in (360, 400):
             ctx, pg = self.pagina("off/index.html?demo=1#notizie", w)
@@ -279,7 +300,7 @@ class NelBrowser(unittest.TestCase):
             self.assertTrue(r["inView"])                                           # voce attiva (Notizie, l'ultima) portata in vista
             self.assertGreater(r["x"], 0)
             self.assertIn("fl", r["cls"])                                          # sfumatura sul bordo sinistro
-            self.assertEqual([x[0] for x in r["labels"]], ["Oggi", "Posizioni", "Wallet", "Opzioni", "Scanner", "Grafico", "Movimenti", "Notizie"])
+            self.assertEqual([x[0] for x in r["labels"]], ["Oggi", "Posizioni", "Wallet", "Opzioni", "Scanner", "Grafico", "Simulatore", "Notizie"])
             for name, wd, ht, fits in r["labels"]:
                 self.assertGreaterEqual(wd, 64, name)
                 self.assertGreaterEqual(ht, 44, name)

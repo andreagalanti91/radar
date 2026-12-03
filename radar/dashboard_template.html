@@ -799,12 +799,12 @@ body.noscroll{overflow:hidden}
 .gxTop{align-items:center;margin-bottom:10px} .gxTitle{display:inline-flex;align-items:baseline;gap:8px;min-width:0} .gxTitle b{font:600 1rem var(--font)}
 .gxSw{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;padding:2px 0 8px;margin:0 -2px}
 .gxSw::-webkit-scrollbar{display:none}
-.gxSw button{flex:none;display:inline-flex;align-items:center;gap:6px;font:600 .74rem var(--font);color:var(--label);background:var(--raise);border:1px solid var(--line2);border-radius:999px;padding:6px 11px;cursor:pointer;white-space:nowrap}
+.gxSw button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;font:600 .74rem var(--font);color:var(--label);background:var(--tint-bg);border:0;border-radius:999px;padding:0 12px;cursor:pointer;white-space:nowrap}
 .gxSw button i{width:14px;height:3px;border-radius:2px;background:var(--c)}
 .gxSw button i.ds,.gxLeg i.ds{background:repeating-linear-gradient(90deg,var(--c) 0 4px,transparent 4px 7px)}
 .gxLeg i.dt{background:repeating-linear-gradient(90deg,var(--c) 0 2px,transparent 2px 4px)}
 .gxSw button i.zb,.gxLeg i.zb{height:10px;border-radius:2px;background:color-mix(in srgb,var(--c) 30%,transparent)}
-.gxSw button[aria-pressed="false"]{color:var(--label3);background:transparent;border-style:dashed} .gxSw button[aria-pressed="false"] i{opacity:.35}
+.gxSw button[aria-pressed="false"]{color:var(--label3);background:transparent} .gxSw button[aria-pressed="false"] i{opacity:.35}
 .gxData{display:flex;flex-wrap:wrap;gap:2px 12px;min-height:1.3rem;font-size:.76rem;color:var(--label2);font-variant-numeric:tabular-nums;margin-bottom:4px}
 .gxData b{color:var(--label);font-weight:600} .gxData .dt{color:var(--label);font-weight:600} .gxData .pos b{color:var(--green)} .gxData .neg b{color:var(--red)}
 .gxWrap{position:relative} #gxChart{height:440px}
@@ -866,6 +866,12 @@ body.noscroll{overflow:hidden}
 .tdRow small{display:block;color:var(--label2);font-size:.74rem;margin-top:2px}
 /* Statistiche W3.2 sul telefono: riassunto, anni a barre, trade come lista */
 .wkSumM{display:grid;gap:12px}
+/* .seg.flat (03/12/2026): solo le voci, senza binario né bordo; la voce attiva è una pillola tenue nel colore del brand; tocco ≥ 44 px */
+.seg.flat{background:none;border:0;padding:0;gap:4px}
+.seg.flat button,.wkTools .seg.flat button{min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:999px;background:none;box-shadow:none;color:var(--label2)}
+.seg.flat button[aria-pressed="true"],.wkTools .seg.flat button[aria-pressed="true"]{background:var(--tint-bg);color:var(--tint);box-shadow:none}
+.simSw{display:flex;justify-content:flex-start}
+#v-simulatore:not([data-a="eth"]) #ethStatSec,#v-simulatore[data-a="eth"] #wkStatSec{display:none!important}
 .wkSumM .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .wkSumM .kpi{font:700 2.1rem/1 var(--font);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .wkSumM .kpi small{display:block;font:500 .8rem var(--font);letter-spacing:0;color:var(--label2);margin-top:6px}
@@ -1138,9 +1144,6 @@ table.scT .scWide{display:none} table.scT .scNarrow{display:block}
   #pvQ>.qSub{break-before:column;margin-top:10px}
   #wkHero{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px}
   #wkHero>:not(.oc),#wkPos>*{grid-column:1/-1}
-  #v-movimenti{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;align-items:start}
-  #v-movimenti>*{grid-column:1/-1}
-  #v-movimenti>#wkStatSec,#v-movimenti>#ethStatSec{grid-column:auto}
   #scSec{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;grid-auto-flow:row dense}
   #scSec>*{grid-column:1/-1}
   #scSec>#scEvid,#scSec>#trxBody{grid-column:1}
@@ -1446,7 +1449,7 @@ const AUTH_GATE = true;   // interruttore del gate: false = tool aperto senza ac
     <a href="#wallet" data-v="wallet"><svg><use href="#i-wal"/></svg>Wallet</a>
     <a href="#scanner" data-v="scanner"><svg><use href="#i-scan"/></svg>Scanner</a>
     <a href="#grafico" data-v="grafico"><svg><use href="#i-graf"/></svg>Grafico</a>
-    <a href="#movimenti" data-v="movimenti"><svg><use href="#i-stat"/></svg>Movimenti</a>
+    <a href="#simulatore" data-v="simulatore"><svg><use href="#i-stat"/></svg>Simulatore</a>
     <a href="#notizie" data-v="notizie"><svg><use href="#i-news"/></svg>Notizie</a>
   </nav>
   <a class="me" href="#profilo" data-v="profilo" aria-label="Profilo e impostazioni"><span class="meAv" data-me-ini><svg aria-hidden="true"><use href="#i-user"/></svg></span><span class="meTx"><b>Profilo</b><small data-me-mail>impostazioni</small></span><svg aria-hidden="true"><use href="#i-chev"/></svg></a>
@@ -1580,7 +1583,7 @@ const AUTH_GATE = true;   // interruttore del gate: false = tool aperto senza ac
     <div class="section" id="grSec" hidden>
       <div class="card wkChartCard gx" id="gxCard">
         <div class="wkTop gxTop"><span class="gxTitle"><b>BTC</b><span class="cap" id="gxSub"></span></span>
-          <div class="wkTools"><div class="seg" id="gxTf" role="group" aria-label="Intervallo"><button data-v="4h">4h</button><button data-v="1d" aria-pressed="true">1D</button><button data-v="1w">1W</button><button data-v="1m">1M</button></div>
+          <div class="wkTools"><div class="seg flat" id="gxTf" role="group" aria-label="Intervallo"><button data-v="4h">4h</button><button data-v="1d" aria-pressed="true">1D</button><button data-v="1w">1W</button><button data-v="1m">1M</button></div>
           <button id="gxLast" type="button" title="Torna all'ultimo prezzo" aria-label="Torna all'ultimo prezzo">⇥</button><button id="gxFull" type="button" aria-pressed="false" title="Schermo intero">⤢ Espandi</button></div></div>
         <div class="gxSw" id="gxSw" role="group" aria-label="Livelli sul grafico"></div>
         <div class="gxData" id="gxData" aria-live="off"></div>
@@ -1600,25 +1603,30 @@ const AUTH_GATE = true;   // interruttore del gate: false = tool aperto senza ac
     </div>
   </div>
 
-  <!-- ============ MOVIMENTI (ex Storico): storico BTC ed ETH, simulatore ============ -->
-  <div class="view" id="v-movimenti" hidden>
+  <!-- ============ SIMULATORE (ex Movimenti, ex Storico): storico W3.2 di BTC o di ETH, uno alla volta (selettore BTC | ETH);
+       simulatore a importo, metriche complete, reale contro modello e limiti storici nel pannello "Dettagli ›" in fondo ============ -->
+  <div class="view" id="v-simulatore" hidden>
+    <div class="simSw" id="simSw"><div class="seg flat" id="simAsset" role="group" aria-label="Storico da mostrare"><button type="button" data-a="btc" aria-pressed="true">BTC</button><button type="button" data-a="eth" aria-pressed="false">ETH</button></div></div>
+    <div class="section" id="wkStatSec" data-a="btc" hidden>
+      <div class="sh">Storico W3.2 <small id="wkStatSub"></small></div>
+      <div class="card wkSumM" id="wkSumM"></div>
+      <div class="sh" style="margin-top:14px">Trade del backtest <small id="wkTrMN"></small></div>
+      <div class="list"><div class="trM" id="wkTrM"></div></div>
+    </div>
+    <div class="section" id="ethStatSec" data-a="eth" hidden>
+      <div class="sh">Storico W3.2 · ETH <small id="ethStatSub"></small></div>
+      <div class="card wkSumM" id="ethSumM"></div>
+      <div class="sh" style="margin-top:14px">Trade ETH del backtest <small id="ethTrMN"></small></div>
+      <div class="list"><div class="trM" id="ethTrM"></div></div>
+    </div>
+    <button type="button" class="wkMore" id="simDetOpen"><span>Dettagli<small>simulatore a importo, metriche anno per anno, reale contro modello</small></span><span aria-hidden="true" style="font-size:1.3rem;color:var(--label2)">›</span></button>
+    <div id="rvmHold" hidden>
     <!-- Reale contro modello (radar/journal.real_vs_model) e stato dei limiti storici (radar/limiti.py): solo lettura -->
     <div class="section" id="rvmSec" hidden>
       <div class="sh">Reale contro modello <small id="rvmSub"></small></div>
       <div class="list rvm" id="rvmList"></div>
       <p class="foot" id="rvmFoot"></p>
     </div>
-    <div class="section" id="wkStatSec" hidden>
-      <div class="sh">Storico W3.2 <small id="wkStatSub"></small></div>
-      <div class="card wkSumM" id="wkSumM"></div>
-      <div class="sh" style="margin-top:14px">Trade del backtest <small id="wkTrMN"></small></div>
-      <div class="list"><div class="trM" id="wkTrM"></div></div>
-    </div>
-    <div class="section" id="ethStatSec" hidden>
-      <div class="sh">Storico W3.2 · ETH <small id="ethStatSub"></small></div>
-      <div class="card wkSumM" id="ethSumM"></div>
-      <div class="sh" style="margin-top:14px">Trade ETH del backtest <small id="ethTrMN"></small></div>
-      <div class="list"><div class="trM" id="ethTrM"></div></div>
     </div>
     <div id="stoHold" hidden>
       <div id="simPanel" style="display:grid;gap:14px;min-width:0">
@@ -1734,7 +1742,7 @@ const AUTH_GATE = true;   // interruttore del gate: false = tool aperto senza ac
   <a href="#wallet" data-v="wallet"><svg><use href="#i-wal"/></svg>Wallet</a>
   <a href="#scanner" data-v="scanner"><svg><use href="#i-scan"/></svg>Scanner</a>
   <a href="#grafico" data-v="grafico"><svg><use href="#i-graf"/></svg>Grafico</a>
-  <a href="#movimenti" data-v="movimenti"><svg><use href="#i-stat"/></svg>Movimenti</a>
+  <a href="#simulatore" data-v="simulatore"><svg><use href="#i-stat"/></svg>Simulatore</a>
   <a href="#notizie" data-v="notizie"><svg><use href="#i-news"/></svg>Notizie</a>
 </div></nav>
 
@@ -2092,11 +2100,18 @@ function qxHtml(U, px, head = true) {
     const X2 = M, fin = H.final_10k_1x;
     $("wkSumM").innerHTML = `<div class="top"><div class="kpi ${X2.total_pct >= 0 ? "pos" : "neg"}">${pc1(X2.total_pct)}<small>rendimento ${artD("dal", fmtD(H.start))}: $10.000 diventano ${usd(fin)}</small></div>
 </div>
-      <div class="facts"><div><span>Max drawdown</span><b>${pc1(X2.max_dd_pct)}</b></div><div><span>Trade</span><b>${C.n}${C.open ? "<small> + 1 aperta</small>" : ""}</b></div><div><span>Vinti</span><b>${nfS(C.wr)}%<small> delle chiuse</small></b></div></div>
-      <button type="button" class="wkMore" id="wkSimOpen"><span>Simulatore<small>capitale, data di partenza, obiettivo</small></span><span aria-hidden="true" style="font-size:1.3rem;color:var(--label2)">›</span></button>
-      <button type="button" class="wkMore" id="wkSumMore"><span>Dettagli<small>tutte le metriche, anno per anno, equity</small></span><span aria-hidden="true" style="font-size:1.3rem;color:var(--label2)">›</span></button>`;
-    $("wkSimOpen").onclick = () => { sheetNodes("Simulatore W3.2", [$("simPanel")]); window.movData && movData(); [80, 400].forEach(ms => setTimeout(() => simChart && simChart.timeScale().fitContent(), ms)); };
-    $("wkSumMore").onclick = () => { sheetNodes(artD("Dettagli W3.2 dal", fmtD(H.start)), [$("detPanel")]); window.movData && movData(); setTimeout(drawDetEq, 30); setTimeout(() => detChart && detChart.timeScale().fitContent(), 400); };
+      <div class="facts"><div><span>Max drawdown</span><b>${pc1(X2.max_dd_pct)}</b></div><div><span>Trade</span><b>${C.n}${C.open ? "<small> + 1 aperta</small>" : ""}</b></div><div><span>Vinti</span><b>${nfS(C.wr)}%<small> delle chiuse</small></b></div></div>`;
+    // pannello "Dettagli ›" in fondo al Simulatore: simulatore a importo, metriche complete ed equity, reale contro modello e limiti
+    const simOpen = () => { sheetNodes("Simulatore a importo · W3.2 BTC", [$("simPanel")]); window.movData && movData(); [80, 400].forEach(ms => setTimeout(() => simChart && simChart.timeScale().fitContent(), ms)); };
+    const detOpen = () => { sheetNodes(artD("Dettagli W3.2 BTC dal", fmtD(H.start)), [$("detPanel")]); window.movData && movData(); setTimeout(drawDetEq, 30); setTimeout(() => detChart && detChart.timeScale().fitContent(), 400); };
+    const rvmOpen = () => sheetNodes("Reale contro modello", [$("rvmSec")]);
+    $("simDetOpen").onclick = () => {
+      const it = [["Simulatore a importo", "capitale, data di partenza, obiettivo · W3.2 su BTC", simOpen], ["Metriche e anno per anno", "tutte le metriche, rendimento per anno, equity · BTC", detOpen]]
+        .concat($("rvmSec").hidden ? [] : [["Reale contro modello", "operazioni vere contro W3.2 e limiti storici di BTC ed ETH", rvmOpen]]);
+      const box = document.createElement("div"); box.style.cssText = "display:grid;gap:10px;min-width:0";
+      it.forEach(([t, d, f]) => { const b = document.createElement("button"); b.type = "button"; b.className = "wkMore"; b.onclick = f;
+        b.innerHTML = `<span>${t}<small>${d}</small></span><span aria-hidden="true" style="font-size:1.3rem;color:var(--label2)">›</span>`; box.appendChild(b); });
+      openSheet("Dettagli", box); };
     const Yv = Y.map(y => M.years[y]), lo = Math.min(0, ...Yv), hi = Math.max(0, ...Yv), sp = (hi - lo) || 1;
     $("wkYearsMB").innerHTML = Y.map((y, i) => { const v = Yv[i], col = v >= 0 ? "var(--green)" : "var(--red)";
       return `<div class="yBar"><span>${y}</span><span class="tr"><i style="left:${((Math.min(v, 0) - lo) / sp * 100).toFixed(1)}%;width:${Math.max(1, Math.abs(v) / sp * 100).toFixed(1)}%;background:${col}"></i></span><b class="${v >= 0 ? "pos" : "neg"}">${pc1(v)}</b></div>`; }).join("");
@@ -2169,7 +2184,17 @@ function qxHtml(U, px, head = true) {
       r("Sul capitale ETH", pc1(t.pnl_pct), t.pnl_pct >= 0 ? "pos" : "neg") + `</div>`); });
 })();
 
-// ---- Movimenti · "Reale contro modello" (report.journal.rvm, radar/journal.real_vs_model) e limiti storici (report.limiti,
+// ---- Simulatore · selettore BTC | ETH: uno storico alla volta (CSS su #v-simulatore[data-a]); scelta in localStorage radarSimAsset
+(function simAsset() {
+  const V = $("v-simulatore"), S = $("simAsset"); if (!V || !S) return;
+  const set = a => { if (a !== "eth" || !R.weekly_eth) a = "btc"; V.dataset.a = a;
+    S.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.a === a))); try { localStorage.setItem("radarSimAsset", a); } catch (_) {} };
+  let a0 = "btc"; try { a0 = localStorage.getItem("radarSimAsset") || "btc"; } catch (_) {}
+  $("simSw").hidden = !R.weekly_eth; $("simDetOpen").hidden = !R.weekly; set(a0);
+  S.addEventListener("click", e => { const b = e.target.closest("button[data-a]"); if (b) set(b.dataset.a); });
+})();
+
+// ---- Simulatore (pannello Dettagli) · "Reale contro modello" (report.journal.rvm, radar/journal.real_vs_model) e limiti storici (report.limiti,
 // radar/limiti.py): per ogni operazione vera di W3.2 prezzo e data del modello contro l'eseguito, slittamento, risultato reale
 // contro quello del modello alla stessa quantità ed effetto dell'esecuzione; in testa una riga per asset "Dentro / Fuori"
 (function renderRvm() {
@@ -3449,7 +3474,7 @@ function goal(cap, lev) {
 }
 ["simCap", "simStart", "goalCap", "goalDate"].forEach(id => $(id).addEventListener("input", simulate));
 
-// Movimenti: simulatore e grafico dell'equity nei Dettagli leggono l'equity giornaliera da movimenti.json (scaricato aprendo Movimenti)
+// Simulatore: simulatore a importo e grafico dell'equity nei Dettagli leggono l'equity giornaliera da movimenti.json (scaricato aprendo Simulatore)
 const movWait = on => { $("simPanel").classList.toggle("lzWait", on); $("detEq").hidden = on; };
 window.movData = () => { if (lazyPending("movimenti")) movWait(true);
   lazyView("movimenti", ["lzSim", "lzDet"], "dello storico giornaliero", () => { movWait(false); simulate();
@@ -4026,21 +4051,21 @@ function startLive() {
 }
 startLive();
 
-// ---- sezioni: Oggi · Posizioni · Scanner · Grafico · Movimenti · Notizie. "Come funziona" (#metodo) si apre da "Regole complete" nella card della posizione e dal Profilo (Info)
+// ---- sezioni: Oggi · Posizioni · Scanner · Grafico · Simulatore · Notizie. "Come funziona" (#metodo) si apre da "Regole complete" nella card della posizione e dal Profilo (Info)
 const BOOK_ON = false;   // true = riattiva la sezione Book (voce di menu e #book); false = nessuna voce, #book porta a Oggi e la pagina non apre connessioni
 // true = riattiva la pagina Liquidazioni (radar/pages/liquidazioni.html: voce di menu dopo Grafico e #liquidazioni); false = nessuna voce,
 // #liquidazioni porta a Grafico, la pagina resta nel codice ma non si inizializza e non apre connessioni. Le liquidazioni mostrate sono
 // quelle della mappa unica (report.livelli) in Oggi e in Grafico; la pagina, se riaccesa, le ricalcola nel browser con dati live.
 const LIQ_ON = false;
-const VIEWS = ["oggi", "posizioni", "wallet", "scanner", "grafico", "movimenti", "notizie", "metodo", "profilo"].concat(OPZIONI_ON ? ["opzioni"] : [], LIQ_ON ? ["liquidazioni"] : [], BOOK_ON ? ["book"] : []);   // Wallet = posizioni reali (radar/pages/wallet.html); il vecchio Wallet Hyperliquid (radar/pages/hyperliquid.html) resta nel repo non raggiungibile
-const ALIAS = { storico: "movimenti", simulatore: "movimenti", statistiche: "movimenti", book: BOOK_ON ? "book" : "oggi", opzioni: OPZIONI_ON ? "opzioni" : "oggi", liquidazioni: LIQ_ON ? "liquidazioni" : "grafico" };   // vecchi indirizzi
+const VIEWS = ["oggi", "posizioni", "wallet", "scanner", "grafico", "simulatore", "notizie", "metodo", "profilo"].concat(OPZIONI_ON ? ["opzioni"] : [], LIQ_ON ? ["liquidazioni"] : [], BOOK_ON ? ["book"] : []);   // Wallet = posizioni reali (radar/pages/wallet.html); il vecchio Wallet Hyperliquid (radar/pages/hyperliquid.html) resta nel repo non raggiungibile
+const ALIAS = { movimenti: "simulatore", storico: "simulatore", statistiche: "simulatore", book: BOOK_ON ? "book" : "oggi", opzioni: OPZIONI_ON ? "opzioni" : "oggi", liquidazioni: LIQ_ON ? "liquidazioni" : "grafico" };   // vecchi indirizzi
 const PAGE_OF = Object.assign({ wallet: "wallet", profilo: "profilo" }, LIQ_ON ? { liquidazioni: "liquidazioni" } : {}, BOOK_ON ? { book: "book" } : {});   // sezione → pagina di radar/pages (window.PAGES) da avviare e fermare con lei
 const viewEl = v => $("v-" + v) || (v === "book" ? $("book") : null);   // la pagina Book può usare id "book" o "v-book"
-(function () {   // Opzioni, Liquidazioni o Book riaccesi: la voce torna nel menu (Opzioni prima di Scanner, Liquidazioni prima di Movimenti, Book prima di Notizie)
+(function () {   // Opzioni, Liquidazioni o Book riaccesi: la voce torna nel menu (Opzioni prima di Scanner, Liquidazioni prima di Simulatore, Book prima di Notizie)
   if (OPZIONI_ON && viewEl("opzioni")) document.querySelectorAll(".side nav, .tabbar").forEach(n => { const a = document.createElement("a"); a.href = "#opzioni"; a.dataset.v = "opzioni";
     a.innerHTML = `<svg><use href="#i-opz"/></svg>Opzioni`; const ref = n.querySelector('[data-v="scanner"]'); ref.parentNode.insertBefore(a, ref); });
   if (LIQ_ON && viewEl("liquidazioni")) document.querySelectorAll(".side nav, .tabbar").forEach(n => { const a = document.createElement("a"); a.href = "#liquidazioni"; a.dataset.v = "liquidazioni";
-    a.innerHTML = `<svg><use href="#i-liq"/></svg>Liquidazioni`; const ref = n.querySelector('[data-v="movimenti"]'); ref.parentNode.insertBefore(a, ref); });
+    a.innerHTML = `<svg><use href="#i-liq"/></svg>Liquidazioni`; const ref = n.querySelector('[data-v="simulatore"]'); ref.parentNode.insertBefore(a, ref); });
   if (BOOK_ON && viewEl("book")) document.querySelectorAll(".side nav, .tabbar").forEach(n => { const a = document.createElement("a"); a.href = "#book"; a.dataset.v = "book";
     a.innerHTML = `<svg><use href="#i-book"/></svg>Book`; const ref = n.querySelector('[data-v="notizie"]'); ref.parentNode.insertBefore(a, ref); });
 })();
@@ -4062,7 +4087,7 @@ function route() {
   if (ok === "grafico") lazyView("grafico", "lzGraf", "del grafico", grReady);
   if (ok === "grafico" && window.grInit && !lazyPending("grafico")) try { window.grInit(); } catch (e) { console.error(e); }
   if (ok === "scanner") lazyView("scanner", "lzScan", "dello Scanner", renderScanner);
-  if (ok === "movimenti") movData();
+  if (ok === "simulatore") movData();
   if (ok === "notizie") newsData();
   // pagine in file separati (radar/pages/*.html): si registrano in window.PAGES e si inizializzano alla prima visita
   const pk = PAGE_OF[ok], PG = pk && (window.PAGES || {})[pk]; if (PG) { try { if (!PG._done) { PG._done = true; PG.init && PG.init(); } PG.show && PG.show(); } catch (e) { console.error(e); } }

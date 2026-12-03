@@ -15,7 +15,7 @@
   <div class="section" id="waGate"><div class="card waGate"><span class="spin" aria-hidden="true"></span><span>Caricamento del Wallet…</span></div></div>
   <div class="waApp" id="waApp" hidden>
     <div class="section">
-      <div class="sh">Il mio conto <small class="waWho"><span id="waUser"></span><button type="button" class="waCta ter sm" id="waOut" aria-label="Esci dall'account"><svg class="waI" aria-hidden="true"><use href="#i-out"/></svg><span>Esci</span></button></small></div>
+      <div class="sh">Il mio conto</div>
       <div class="card waHero" id="waHero"></div>
     </div>
     <div class="section">
@@ -48,8 +48,6 @@
 #v-wallet .waLogin .waLogo{display:flex;align-items:center;gap:10px}
 #v-wallet .waLogin .waLogo svg{width:34px;height:34px;padding:6.5px;border-radius:7.5px;color:#fff;background:#2f4cf0;flex:none}
 #v-wallet .waApp{display:grid;gap:22px;min-width:0}
-#v-wallet .waWho{display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:100%}
-#v-wallet .waWho span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* pulsanti d'azione (CTA) con icona: primario (pieno indaco), secondario (indaco tenue), terziario (neutro), distruttivo (rosso);
    area di tocco di almeno 44 px; su telefono le etichette corte restano con l'icona (.waL lunga, .waS corta) */
 .waCta{--h:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:var(--h);min-width:44px;padding:0 16px;border-radius:999px;border:1px solid transparent;font:600 .86rem/1 var(--font);white-space:nowrap;cursor:pointer;text-decoration:none;transition:background .15s,border-color .15s,color .15s,filter .15s;-webkit-tap-highlight-color:transparent}
@@ -724,7 +722,6 @@
   }
   async function afterLogin() {
     capital = store.capital(user);
-    $w("waUser").textContent = user.email || "";
     $w("waGate").hidden = true; $w("waApp").hidden = false;
     await reload();
   }
@@ -1415,8 +1412,7 @@
   let timer = null, started = false;
   async function init() {
     if (started) return; started = true;
-    if (!$w("waOut")) return;
-    $w("waOut").onclick = async () => { try { if (store && !store.demo && window.RadarAuth) await window.RadarAuth.signOut(); else await store.logout(); } catch (_) {} user = null; POS = []; MOV = []; showLogin(); };
+    if (!$w("waNew")) return;   // email ed "Esci" stanno solo nel Profilo (03/12/2026): l'uscita arriva da RadarAuth
     $w("waNew").onclick = newForm;
     if (window.onRef) window.onRef(() => { if (!$w("v-wallet").hidden && POS.some(p => p.asset === "BTC")) render(); });
     const ok = await ensureStore().catch(e => e);
