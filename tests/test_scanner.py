@@ -429,11 +429,11 @@ class TestUniversoEPagina(unittest.TestCase):
         for w in ("Com'è messo il mercato crypto?", "Le monete che segui", "Cosa è cambiato questa settimana?", "Registri sulla carta"):
             self.assertIn(w, v)
         for w in ("Ingressi della settimana", "Scommesse sulla carta", '"Tutte le monete"', "TRX sulla carta · cancello di BTC", "Cerca fra tutte le monete",
-                  '"in uso, con capitale"', '"osservazione sulla carta"', "12.386 $ contro 10.381 $", "−39% contro −56%", "Come leggere lo Scanner"):
+                  '"in uso, con capitale"', '"osservazione sulla carta"', "$12.386 contro $10.381", "−39% contro −56%", "Come leggere lo Scanner"):
             self.assertIn(w, js)
         for k, l in (("tutte", "Tutte"), ("long", "Long"), ("short", "Short"), ("nuovi", "Nuovi"), ("btc", "Nel verso di BTC"), ("pref", "Preferite")):
             self.assertIn(f'["{k}", "{l}"]', js)                                              # filtri a pillole
-        for col in ("<th>Moneta</th>", "<th>Stato</th>", '<th class="w">Da quando</th>', "<th>BTC</th>", '<th class="r">Uscita</th>', '<th class="w">Operabile</th>'):
+        for col in ("<th>Moneta</th>", "<th>Stato</th>", '<th class="w">Da quando</th>', "<th>BTC<small class=\"scWide\"> al segnale</small></th>", '<th class="r">Uscita</th>', '<th class="w">Operabile</th>'):
             self.assertIn(col, js)
         self.assertNotIn("CAGR/DD", js)                                                       # niente classifica per rendimento passato (lezione 123)
         self.assertIn('tr class="det"', js)                                                   # dettagli tecnici nella riga espandibile

@@ -54,7 +54,7 @@ class Oggi(unittest.TestCase):
         o = oggi()
         self.assertIn('<div class="k-stats" id="kSum" aria-label="Riepilogo"></div>', o)
         js = T[T.index("(function renderSum() {"):T.index("// Oggi: riassunto coerente")]
-        for x in ('kStat("Prezzo BTC"', 'kStat("Risultato"', 'kStat("Prossima decisione"', 'kStat("Mercato"'):
+        for x in ('kStat("Prezzo BTC"', 'kStat("Risultato"', 'kStat("Prossima decisione"', 'kStat("Mercato · contesto"'):
             self.assertIn(x, js)
 
     def test_scheda_unita_uscite_e_pre_analisi(self):

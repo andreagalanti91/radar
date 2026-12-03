@@ -68,7 +68,7 @@ class Struttura(unittest.TestCase):
                   "X0.kv(px)", "X0.more()", "Altri dati della pre-analisi", "Uscite di W3.2"):
             self.assertIn(x, ps)
         self.assertIn("${drBox}${cond}${sig}${ctx}${macroBox}${macFlags}${ctxD}${hist}${flow}${liq}", T)
-        self.assertIn('$("qMpM").onclick = () => openSheet("Mercato power · perché ogni semaforo", body)', T)
+        self.assertIn('$("qMpM").onclick = () => openSheet("Il mercato è con noi? · perché ogni semaforo", body)', T)
         self.assertIn('const B = kSheet(`Dove può andare BTC in ${H} giorni`, html);', T)
 
     def test_tocchi_testi_e_colori(self):
@@ -127,8 +127,8 @@ console.log(JSON.stringify({{ pos: strip(qPosHtml().split('<div class="k-list">'
         o = self.run_case(R, BTC["price"], mp={"side": "short", "c": {"favore": 1, "neutro": 3, "contro": 2}})
         # 30.000 $ × 7,23% = 2.169 $ (BTC) + 4.971 $ (ETH) = 7.140 $ su 60.000 $: gli stessi numeri del report e di Posizioni
         self.assertEqual(o["pos"], "Risultato in tutto +$7.140 +11,9% sul capitale")
-        self.assertIn("Bitcoin · short dal 16/11 · ingresso $65.286 +$2.169 +7,2%", o["pos_html"])
-        self.assertIn("Ethereum · short dal 09/11 · ingresso $2.125 +$4.971 +16,6%", o["pos_html"])
+        self.assertIn("Bitcoin Short dal 16/11 · ingresso $65.286 +$2.169 +7,2%", o["pos_html"])   # verso nella pillola unica (k-side)
+        self.assertIn("Ethereum Short dal 09/11 · ingresso $2.125 +$4.971 +16,6%", o["pos_html"])
         self.assertEqual(o["exit"], "Non prima di domenica 29/11, a meno che BTC salga del 25% e tocchi lo stop mobile.")
         u = R["weekly"]["uscite"]
         self.assertEqual((round(u["ema21"]["usd"]), round(u["trail"]["usd"])), (-4051, -4718))

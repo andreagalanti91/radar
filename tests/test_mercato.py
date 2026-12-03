@@ -160,7 +160,7 @@ class SchedaOggi(unittest.TestCase):
         self.assertNotRegex(self.J.lower(), r"punteggio\s*[:=]|score|probabilit|prevision")
 
     def test_pannello_regole_eth_e_contesto(self):
-        self.assertIn('$("qMpM").onclick = () => openSheet("Mercato power · perché ogni semaforo", body)', self.J)
+        self.assertIn('$("qMpM").onclick = () => openSheet("Il mercato è con noi? · perché ogni semaforo", body)', self.J)
         self.assertIn('Regola: ${esc(i.regola || "")}', self.J)
         self.assertIn('Oggi ${COL[i.stato] || "neutro"}', self.J)                            # perché oggi a favore/neutro/contro
         self.assertIn("Diversi da BTC:", self.J)                                              # semafori di ETH se diversi

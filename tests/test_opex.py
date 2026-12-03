@@ -202,7 +202,7 @@ class TestScheda(unittest.TestCase):
         self.assertNotIn('id="oxSec"', T)
         self.assertLess(T.index("(function renderDollaro()"), T.index("(function renderOpex()"))
         js = T[T.index("function renderOpex"):T.index("function renderPosLine")]
-        for x in ('ctxTap("oxOpen", "opex", "Scadenze"', "if (tap) tap.onclick = window.openOpexPanel", "OPEX · scadenze delle opzioni su BTC · solo contesto",
+        for x in ('ctxTap("oxOpen", "opex", "Scadenza opzioni"', "if (tap) tap.onclick = window.openOpexPanel", "Scadenza opzioni · OPEX · solo contesto",
                   'class="oxTh"', 'class="mp"', 'class="dot"', "${thermo}", "oxChartP", "O.frase", "O.note"):
             self.assertIn(x, js)
         for t in ("Dove siamo", "Open interest per strike", "Prossime scadenze", "Scadenze passate (studio)",

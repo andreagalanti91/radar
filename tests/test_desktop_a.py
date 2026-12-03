@@ -27,7 +27,7 @@ class Regole(unittest.TestCase):
     def test_media_query_1100(self):
         b = block_a()
         for r in (".nwGrid>.nwGrp:last-child:nth-child(odd){grid-column:1/-1}",
-                  ".qOp .opCt,.qOp .opSc{display:none} .qOp .opCt2{display:inline}"):
+                  ".qOp .opSc{display:none}"):
             self.assertIn(r, b)
         # Posizioni e Opzioni (03/12/2026): bento a due colonne da 900 px nel blocco "POSIZIONI/OPZIONI pulite", non più regole qui
         for r in ("#wkHero{grid-template-columns", ".sxGrid"):

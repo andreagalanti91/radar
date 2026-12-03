@@ -109,7 +109,8 @@ class NelBrowser(unittest.TestCase):
             self.assertIn("2/20", self.riga)              # anello n/20 nella card
             self.assertIn("non basta per giudicare", self.riga)
             self.assertIn("2/5 aperte", self.riga)
-            self.assertIn("+$238,40", t)                  # pnl_usd
+            self.assertIn("+$238", t)                     # pnl_usd (decimali solo sotto 100 $, come nel resto del sito)
+            self.assertNotIn("+$238,40", t)
             self.assertIn("+11,9% sulla quota", t)        # pnl in %
             self.assertIn("Chiuse (2)", t)
             pg.evaluate("document.querySelectorAll('#scEmc details').forEach(d => d.open = true)")
