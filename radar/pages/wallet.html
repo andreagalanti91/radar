@@ -15,7 +15,7 @@
   <div class="section" id="waGate"><div class="card waGate"><span class="spin" aria-hidden="true"></span><span>Caricamento del Wallet…</span></div></div>
   <div class="waApp" id="waApp" hidden>
     <div class="section">
-      <div class="sh">Il mio conto <small class="waWho"><span id="waUser"></span><button type="button" class="waCta ter sm" id="waOut" aria-label="Esci dall'account"><svg class="waI" aria-hidden="true"><use href="#i-out"/></svg><span>Esci</span></button></small></div>
+      <div class="sh">Il mio conto</div>
       <div class="card waHero" id="waHero"></div>
     </div>
     <div class="section">
@@ -48,8 +48,6 @@
 #v-wallet .waLogin .waLogo{display:flex;align-items:center;gap:10px}
 #v-wallet .waLogin .waLogo svg{width:34px;height:34px;padding:6.5px;border-radius:7.5px;color:#fff;background:#2f4cf0;flex:none}
 #v-wallet .waApp{display:grid;gap:22px;min-width:0}
-#v-wallet .waWho{display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:100%}
-#v-wallet .waWho span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* pulsanti d'azione (CTA) con icona: primario (pieno indaco), secondario (indaco tenue), terziario (neutro), distruttivo (rosso);
    area di tocco di almeno 44 px; su telefono le etichette corte restano con l'icona (.waL lunga, .waS corta) */
 .waCta{--h:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:var(--h);min-width:44px;padding:0 16px;border-radius:999px;border:1px solid transparent;font:600 .86rem/1 var(--font);white-space:nowrap;cursor:pointer;text-decoration:none;transition:background .15s,border-color .15s,color .15s,filter .15s;-webkit-tap-highlight-color:transparent}
@@ -88,8 +86,8 @@
 .waTag{display:inline-flex;align-items:center;font:600 .74rem/1 var(--font);padding:6px 9px;border-radius:999px;background:var(--raise);color:var(--label2);border:1px solid var(--line);white-space:nowrap}
 .waTag.sig{color:var(--tint);background:var(--tint-bg);border-color:transparent}
 .waTag.off{color:var(--orange);background:color-mix(in srgb,var(--orange) 12%,transparent);border-color:transparent}
-.waTag.long{color:var(--green);background:var(--green-bg);border-color:transparent}
-.waTag.short{color:var(--red);background:var(--red-bg);border-color:transparent}
+/* verso: pillola unica del sito (.k-side nel template: neutra con freccia), verde/rosso solo per profitto/perdita */
+.waTag.k-side{border:0;background:var(--tint-bg);color:var(--tint)}
 .waPl{display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap}
 .waPl b{font:700 1.9rem/1 var(--font);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .waPl span{font-size:.82rem;color:var(--label2)}
@@ -724,7 +722,6 @@
   }
   async function afterLogin() {
     capital = store.capital(user);
-    $w("waUser").textContent = user.email || "";
     $w("waGate").hidden = true; $w("waApp").hidden = false;
     await reload();
   }
@@ -883,7 +880,7 @@
       : `<p class="waNote">Nessun segnale ${esc(p.strategia)} trovato per questa posizione.</p>`;
     return `<article class="card waPos" id="waP-${esc(p.id)}">
       <div class="waTop"><div><b class="t">${esc(nameOf(p.asset))}</b><small>${p.lato === "short" ? "Short" : "Long"} ${fLev(p.leva)} · ${esc(p.mercato)} · ${esc(p.exchange)} · dal ${fDay(st.first)}</small></div>
-        <span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><span class="waTag ${p.lato}">${p.lato}</span>${tag}</span></div>
+        <span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><span class="waTag k-side ${p.lato === "short" ? "short" : "long"}">${p.lato === "short" ? "Short" : "Long"}</span>${tag}</span></div>
       <div class="waPl"><b class="${cls(pl.usd)}">${px ? fUsd(pl.usd, true) : "–"}</b><span><span class="${cls(pl.usd)}">${pl.pctMargin != null ? fPct(pl.pctMargin) + " sul margine" : ""}</span>${pl.movePct != null ? " · prezzo " + fPct(pl.movePct) : ""}${st.realized ? ` · ${st.gross ? "realizzato" : "costi"} ${fUsd(st.realized, true)}` : ""}</span></div>
       <div class="kvs">
         <div><span>prezzo medio</span><b>${fPx(st.avg)}</b><small>${st.nIn > 1 ? st.nIn + " ingressi" : "1 ingresso"}</small></div>
@@ -1415,8 +1412,7 @@
   let timer = null, started = false;
   async function init() {
     if (started) return; started = true;
-    if (!$w("waOut")) return;
-    $w("waOut").onclick = async () => { try { if (store && !store.demo && window.RadarAuth) await window.RadarAuth.signOut(); else await store.logout(); } catch (_) {} user = null; POS = []; MOV = []; showLogin(); };
+    if (!$w("waNew")) return;   // email ed "Esci" stanno solo nel Profilo (03/12/2026): l'uscita arriva da RadarAuth
     $w("waNew").onclick = newForm;
     if (window.onRef) window.onRef(() => { if (!$w("v-wallet").hidden && POS.some(p => p.asset === "BTC")) render(); });
     const ok = await ensureStore().catch(e => e);

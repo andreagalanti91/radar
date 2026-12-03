@@ -199,8 +199,9 @@ class Pagina(unittest.TestCase):
         self.assertNotIn('<details class="calPast nwOther" id="nwOther" open', T)   # "Altre notizie" chiuse di default
         self.assertNotIn('id="newsSeg"', T)
         # Oggi: riassunto ("Cosa succede oggi?") con "Dettagli" verso la sezione Notizie, nessun pannello
-        self.assertIn('<a class="qMore" href="#notizie" aria-label="Dettagli: apri calendario e notizie">Dettagli', T)
-        self.assertIn('$("todayN").innerHTML = `<p class="qA">${ans}</p>`', T)
+        self.assertIn('<a class="k-more qMore" href="#notizie" aria-label="Dettagli: apri calendario e notizie">Dettagli', T)
+        self.assertIn('$("todayN").innerHTML = `<div class="k-pills">', T)
+        self.assertIn('<p class="k-sr">${ans}</p>', T)                    # la frase resta per i lettori di schermo
 
 
 if __name__ == "__main__":

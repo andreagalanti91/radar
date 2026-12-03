@@ -15,7 +15,7 @@ from radar.dashboard import LAZY_FILES, render, split
 ROOT = Path(__file__).resolve().parents[1]
 T = (ROOT / "radar" / "dashboard_template.html").read_text()
 PAGES = "".join(f.read_text() for f in sorted((ROOT / "radar" / "pages").glob("*.html")))
-SOGLIA_INDEX = 850_000   # byte; misura col report pubblicato del 26/11/2026: 1.463.028 prima, 652.781 dopo (template e pagine ~510 KB); 27/11: +~30 KB di codice (accesso al tool e pagina Profilo), nessun dato in più; 27/11 sera: +~35 KB di codice del Wallet (Apri posizione a passi, Aumenta/Riduci, tasse), nessun dato in più
+SOGLIA_INDEX = 850_000   # byte; misura col report pubblicato del 26/11/2026: 1.463.028 prima, 652.781 dopo (template e pagine ~510 KB); 27/11: +~30 KB di codice (accesso al tool e pagina Profilo), nessun dato in più; 27/11 sera: +~35 KB di codice del Wallet (Apri posizione a passi, Aumenta/Riduci, tasse), nessun dato in più; 03/12: +~1 KB dopo l'unione di Oggi a dashboard e Simulatore ; 03/12: pulizia di Posizioni e Opzioni (CSS e JS morti tolti) → 843.695, soglia di nuovo 850 KB
 
 
 def report() -> dict:
@@ -157,8 +157,9 @@ class CaricamentoPigro(unittest.TestCase):
                    T[T.index("(function renderCone()"):T.index("// ---- Grafico (solo BTC)")],
                    T[T.index("(function renderContext()"):T.index("renderNews();\n")]]
         for b in blocchi:
-            for x in ("lazyData", "lazyView", ".serie", "R.scanner", "eq_dates", "trx_carta"):
+            for x in ("lazyData", "lazyView", "R.scanner", "eq_dates", "trx_carta"):
                 self.assertNotIn(x, b)
+            self.assertNotRegex(b, r"\.serie\b")   # candele del Grafico (livelli.serie, file secondario); onchain.series e dollaro.series sono nella pagina
         self.assertIn("NEWS.filter(isNoi", T[T.index("function renderToday()"):])
 
     def test_workflow_pubblica_la_cartella(self):   # i file nuovi stanno in site/ accanto a index.html: upload-pages-artifact li pubblica
@@ -169,7 +170,7 @@ class CaricamentoPigro(unittest.TestCase):
 
 class LegendaGrafico(unittest.TestCase):
     def test_pulsante_su_telefono(self):
-        g = T[T.index("<!-- ============ GRAFICO"):T.index("<!-- ============ MOVIMENTI")]
+        g = T[T.index("<!-- ============ GRAFICO"):T.index("<!-- ============ SIMULATORE")]
         self.assertIn('class="lvLeg gxLeg mHide" id="gxLeg"', g)                       # da 701 px in su resta visibile
         self.assertRegex(g, r'<button type="button" class="gxLegBtn mOnly" id="gxLegBtn"[^>]*>.*Legenda</button>')
         self.assertIn('$("gxLegBtn").onclick = () => sheetNodes("Legenda del grafico", [$("gxLeg")]);', T)

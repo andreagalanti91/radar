@@ -85,7 +85,9 @@ def prepare(daily: pd.DataFrame, unit: str = "1d", intraday: pd.DataFrame | None
 
 
 def simulate(u: pd.DataFrame, n: int, phase: int, mode: str = "a", unit: str = "1d", start: str = "2021-01-01",
-             end: str | None = None) -> dict:
+             end: str | None = None, best_daily: bool = False) -> dict:
+    """best_daily (solo esplorativo, fuori dal PREREG): con unità 4h il massimo/minimo favorevole del trailing si aggiorna
+    solo sulla chiusura giornaliera (unità delle 20:00 UTC), come in W3.2; il controllo dello stop resta su ogni unità."""
     P = params(n, unit, mode)
     if end:
         u = u[u.index <= pd.Timestamp(end) + pd.Timedelta(hours=23, minutes=59)]
@@ -131,7 +133,8 @@ def simulate(u: pd.DataFrame, n: int, phase: int, mode: str = "a", unit: str = "
                 close_all(px, i, "stop" if stop == tr["stop0"] else "trail")
             else:
                 cash -= fperp * qty * C[i] * FU[i]
-                tr["best"] = max(tr["best"], C[i]) if side > 0 else min(tr["best"], C[i])
+                if not best_daily or idx[i].hour == 20:
+                    tr["best"] = max(tr["best"], C[i]) if side > 0 else min(tr["best"], C[i])
         eq[i] = cash + (qty * C[i] - cost if side else 0.0)
         if idx[i] in ends:
             wk = w.loc[idx[i]]

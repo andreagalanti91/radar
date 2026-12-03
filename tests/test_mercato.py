@@ -139,17 +139,19 @@ class Giro(unittest.TestCase):
 
 
 class SchedaOggi(unittest.TestCase):
-    """Oggi: scheda "Il mercato è con noi?" (Mercato power: frase con il conteggio + 6 righe); il pannello ha regole, motivo, ETH e il Contesto."""
+    """Oggi: scheda "Il mercato è con noi?" (Mercato power: verdetto, conteggio a pillole, riga di 6 luci con popup ciascuna); il pannello
+"Dettagli" ha regole, motivo, ETH e il Contesto."""
     T = (ROOT / "radar" / "dashboard_template.html").read_text()
     J = T[T.index("(function renderMercato()"):T.index("// Oggi: riassunto coerente")]
 
     def test_scheda_con_conteggio_e_sei_righe(self):
-        self.assertIn('$("cxCard").innerHTML = `<p class="qA">${ans}', self.J)              # stesso posto della scheda Contesto
+        self.assertIn('$("cxCard").innerHTML = `<p class="k-ans">${side ? esc(verdict) : esc(ans)}', self.J)   # stesso posto della scheda Contesto
         self.assertIn("ans = qMpAns(side, c)", self.J)                                        # frase con il conteggio
         self.assertIn('${x.contro || 0} contro</span> ${verso(s)}', self.J)                 # "… 2 contro lo short" (pannello)
         self.assertIn('"nessuna posizione aperta"', self.J)
-        self.assertIn('items.map(i => `<div class="qM"><span class="s st-${esc(i.stato)}" aria-hidden="true">${SYM[i.stato] || "="}</span>', self.J)   # una riga per semaforo
-        self.assertIn('<span class="qTag">usato dalla strategia</span>', self.J)
+        self.assertIn('<div class="k-lights" id="kMpL">${items.map(i => `<button type="button" data-k="${esc(i.key)}" aria-haspopup="dialog"', self.J)   # una luce per semaforo
+        self.assertIn('${kLight(i.stato, null, true)}', self.J)
+        self.assertIn('title="usato dalla strategia"', self.J)
         self.assertNotIn("--green", self.J)                                                   # verde/rosso solo per profitto/perdita
         self.assertNotIn("--red", self.J)
         for k in ("onchain", "dollaro", "opex", "vix", "fed", "flusso"):                     # valore breve per ognuno dei sei
@@ -158,7 +160,7 @@ class SchedaOggi(unittest.TestCase):
         self.assertNotRegex(self.J.lower(), r"punteggio\s*[:=]|score|probabilit|prevision")
 
     def test_pannello_regole_eth_e_contesto(self):
-        self.assertIn('$("qMpM").onclick = () => openSheet("Mercato power · perché ogni semaforo", body)', self.J)
+        self.assertIn('$("qMpM").onclick = () => openSheet("Il mercato è con noi? · perché ogni semaforo", body)', self.J)
         self.assertIn('Regola: ${esc(i.regola || "")}', self.J)
         self.assertIn('Oggi ${COL[i.stato] || "neutro"}', self.J)                            # perché oggi a favore/neutro/contro
         self.assertIn("Diversi da BTC:", self.J)                                              # semafori di ETH se diversi

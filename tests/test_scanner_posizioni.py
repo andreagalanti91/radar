@@ -57,17 +57,18 @@ REPORT = {"date": "2026-11-25", "price": 1.0,
 class Markup(unittest.TestCase):
     def test_blocco_e_codice(self):
         v = T[T.index('<div class="view" id="v-scanner"'):T.index("<!-- ============ GRAFICO")]
-        self.assertIn('<div id="scPos"></div>', v)
+        self.assertIn('id="scPosB"', v)
         self.assertLess(v.index('id="scIng"'), v.index('id="scPos"'))
-        self.assertLess(v.index('id="scPos"'), v.index('id="scBet"'))
-        js = T[T.index("// ---- Monete in posizione"):T.index("// ---- Scommesse sulla carta")]
+        self.assertLess(v.index('id="scPos"'), v.index('id="scReg"'))
+        js = T[T.index("function renderScanner()"):T.index("// ---- Scommesse sulla carta")]
         self.assertNotIn("VAR", js)                       # solo la variante 1: niente ramo delle tessere
-        self.assertNotIn("pzGrid", T)
-        self.assertNotRegex(T, r"pzTile\b")              # (pzTiles = tessere del riepilogo, restano)
-        for w in ("Long aperti", "Short aperti", "Non verificati", "non un segnale provato sulle altcoin", "Leva massima compatibile con lo stop",
+        for vecchio in ("pzGrid", "pzRow", "pzTiles", "pzOpen", "pzHd"):
+            self.assertNotIn(vecchio, T)                   # vecchia lista a righe espandibili: tolta (dettaglio nel popup)
+        for w in ("Non verificati", "non un segnale provato sulle altcoin", "Leva massima compatibile con lo stop",
                   "a 2x la liquidazione arriva prima dello stop", "5x non compatibile", "studio research/emergenti: a 5x il budget si azzera",
                   "Long su moneta emergente: nello studio i long hanno vinto il 29% (lezione 131)", "alla data del segnale",
-                  "segnale non verificato: storia insufficiente", "Funding medio 7 giorni", "Mostra tutte"):
+                  "segnale non verificato: storia insufficiente", "Funding medio 7 giorni", "Mostra tutte", "long emergente (29%)", "leva max ",
+                  "Dati tecnici", "Dove è"):
             self.assertIn(w, js)
 
 
@@ -135,34 +136,57 @@ class NelBrowser(unittest.TestCase):
         pg.on("pageerror", lambda e: self.errs.append(str(e)))
         pg.route("**/*", lambda r: r.continue_() if "127.0.0.1" in r.request.url else r.abort())
         pg.goto(f"http://127.0.0.1:{self.srv.server_port}/index.html?demo=1#scanner", wait_until="networkidle")
-        pg.wait_for_selector("#scPos .pzRow", timeout=5000)
+        pg.wait_for_selector("#scPosB .scRowB", timeout=5000)
         return pg
 
     def righe(self, pg):
-        return pg.eval_on_selector_all("#scPos .pzRow", "els => els.map(e => e.dataset.t)")
+        return pg.eval_on_selector_all("#scPosB .scRowB", "els => els.map(e => e.dataset.t)")
+
+    def apri(self, pg, t):   # dettaglio della moneta nel popup unico (#sheet)
+        pg.click(f"#scPosB .scRowB[data-t={t}]")
+        pg.wait_for_selector("#sheet[open] .scCoin", timeout=3000)
+        return pg.inner_text("#sheetB")
+
+    def chiudi(self, pg):
+        pg.keyboard.press("Escape")
+        pg.wait_for_function("!document.querySelector('#sheet[open]')", timeout=3000)
 
     def test_riepilogo_semafori_avviso(self):
         pg = self.pagina(400)
-        tiles = pg.inner_text("#scPos .pzTiles")
-        self.assertIn("Long aperti\n2", tiles)
-        self.assertIn("+15,0%", tiles)                                # media dei long aperti (10 e 20)
-        self.assertIn("Short aperti\n2", tiles)                       # BTC e CCC aperti, NEW nuovo
-        self.assertIn("+1 nuovi", tiles)
-        self.assertIn("+0,5%", tiles)                                 # media degli short aperti (6 e −5)
+        s = " ".join(pg.inner_text("#scSum").split())
+        self.assertIn("Long 2", s)
+        self.assertIn("+15,0%", s)                                    # media dei long aperti (10 e 20)
+        self.assertIn("Short 3", s)                                 # BTC e CCC aperti, NEW nuovo
+        self.assertIn("+1 nuovo", s)
+        self.assertIn("+0,5%", s)                                     # media degli short aperti (6 e −5)
+        self.assertIn("Flat 1", s)
+        self.assertIn("Con BTC 3/5", s)                               # AAA opposto al segnale; CCC stesso al segnale; BBB, NEW stesso oggi
+        self.assertIn("Non verificati 1", s)
+        self.assertEqual(pg.eval_on_selector_all("#scSum .scStack i", "els => els.length"), 3)   # long, short, flat (nessun dato insufficiente)
         self.assertNotIn("FLT", self.righe(pg))                       # solo monete in posizione
-        # moneta con storia breve: punto arancio nella riga e avviso nella riga aperta
-        self.assertEqual(pg.eval_on_selector_all("#scPos .pzRow .pzDot", "els => els.map(e => e.closest('.pzRow').dataset.t)"), ["BBB"])
-        self.assertIn("Con BTC\n3 / 5", tiles)                      # AAA opposto al segnale; CCC stesso al segnale; BBB, NEW stesso oggi
-        pg.evaluate("document.querySelector('#scPos .pzRow[data-t=BBB]').open = true")
-        bbb = pg.inner_text("#scPos .pzRow[data-t=BBB] .pzOpen")
+        # avvertenze sempre in vista
+        self.assertIn("non è un segnale per mettere capitale", pg.inner_text("#scWarn"))
+        self.assertIn("non un segnale provato sulle altcoin", pg.inner_text("#scPosB .pzOnesta"))
+        self.assertIn("Solo carta · nessun ordine", pg.inner_text("#scReg"))
+        # moneta con storia breve: "!" e avvisi nella riga chiusa, dettaglio nel popup
+        self.assertEqual(pg.eval_on_selector_all("#scPosB .scRowB .pzDot", "els => els.map(e => e.closest('.scRowB').dataset.t)"), ["BBB"])
+        row = pg.inner_text("#scPosB .scRowB[data-t=BBB]")
+        for w in ("non verificato", "long emergente (29%)", "leva max 1,5x"):
+            self.assertIn(w, row)
+        self.assertEqual(pg.eval_on_selector_all("#scPosB .scRowB.lev", "els => els.map(e => e.dataset.t)"), ["BBB"])   # badge leva solo se lev_max < 2
+        bbb = self.apri(pg, "BBB")
+        self.assertEqual(pg.inner_text("#sheetT"), "BBB · long")
         self.assertIn("segnale non verificato: storia insufficiente", bbb)
-        sem = pg.eval_on_selector_all("#scPos .pzRow[data-t=BBB] .pzSem li", "els => els.map(e => e.className)")
-        self.assertEqual(sem, ["ok", "ok", "wa", "nd", "ok"])         # flusso contrario = arancio, funding assente = grigio
-        self.assertNotIn("non verificato", pg.inner_text("#scPos .pzRow[data-t=AAA] .pzOpen"))
-        # funding presente: semaforo acceso, testo del funding medio
-        sem = pg.eval_on_selector_all("#scPos .pzRow[data-t=CCC] .pzSem li", "els => els.map(e => e.className)")
+        sem = pg.eval_on_selector_all("#sheetB .pzSem li", "els => els.map(e => e.className)")
+        self.assertEqual(sem, ["ok", "ok", "wa", "nd", "ok"])         # flusso contrario = neutro, funding assente = dato assente
+        self.chiudi(pg)
+        self.assertNotIn("non verificato", self.apri(pg, "AAA"))
+        self.chiudi(pg)
+        self.apri(pg, "CCC")                                          # funding presente: semaforo acceso, testo del funding medio
+        sem = pg.eval_on_selector_all("#sheetB .pzSem li", "els => els.map(e => e.className)")
         self.assertEqual(sem[3], "ok")
-        self.assertIn("Funding medio 7 giorni −0,050% al giorno", pg.text_content("#scPos .pzRow[data-t=CCC] .pzSem"))
+        self.assertIn("Funding medio 7 giorni −0,050% al giorno", pg.text_content("#sheetB .pzSem"))
+        self.chiudi(pg)
         self.assertEqual(self.errs, [])
         sw = pg.evaluate("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
         self.assertEqual(sw[0], sw[1])
@@ -170,14 +194,20 @@ class NelBrowser(unittest.TestCase):
 
     def test_leva_emergente_btc_al_segnale(self):
         pg = self.pagina(400)
-        txt = lambda t: pg.text_content(f"#scPos .pzRow[data-t={t}] .pzOpen")
-        bbb, aaa, ccc, btc = txt("BBB"), txt("AAA"), txt("CCC"), txt("BTC")
+        txt = {}
+        for t in ("BBB", "AAA", "CCC", "BTC"):
+            txt[t] = self.apri(pg, t)
+            if t == "BBB":
+                self.assertEqual(pg.eval_on_selector_all("#sheetB .pzLev .pzWarn", "els => els.length"), 1)
+                first = pg.eval_on_selector("#sheetB .scCoin", "e => [...e.children].map(c => c.className)")
+                self.assertLess(first.index("pzLev w"), first.index("k-sec"))   # leva massima compatibile in testa, prima di "Dove è"
+            self.chiudi(pg)
+        bbb, aaa, ccc, btc = txt["BBB"], txt["AAA"], txt["CCC"], txt["BTC"]
         # BBB: long fuori top 100, leva 1,5x → avviso emergente, avviso arancio 2x, 5x non compatibile
         self.assertIn("Long su moneta emergente: nello studio i long hanno vinto il 29% (lezione 131)", bbb)
         self.assertIn("Leva massima compatibile con lo stop: 1,5x (stop a 38% dall'ingresso)", bbb)
         self.assertIn("a 2x la liquidazione arriva prima dello stop", bbb)
         self.assertIn("5x non compatibile", bbb)
-        self.assertEqual(pg.eval_on_selector_all("#scPos .pzRow[data-t=BBB] .pzLev .pzWarn", "els => els.length"), 1)
         # AAA: in top 100, leva 6,2x → nessun avviso, solo la nota dello studio
         self.assertNotIn("moneta emergente", aaa)
         self.assertIn("6,2x", aaa)
@@ -189,11 +219,15 @@ class NelBrowser(unittest.TestCase):
         self.assertIn("5x non compatibile", ccc)
         self.assertNotIn("liquidazione", ccc)
         # rispetto a BTC: verso al segnale (btc_sig) se c'è, altrimenti quello di oggi
-        kv = lambda t: pg.text_content(f"#scPos .pzRow[data-t={t}] .pzKv div:nth-child(5) dd")
+        def kv(t):
+            self.apri(pg, t)
+            v = pg.text_content("#sheetB .pzKv div:nth-child(4) dd")
+            self.chiudi(pg)
+            return v
         self.assertEqual(kv("AAA"), "contro BTCalla data del segnale")     # oggi "stesso", al segnale "opposto"
         self.assertEqual(kv("CCC"), "con BTC ✓alla data del segnale")      # oggi "opposto", al segnale "stesso"
         self.assertEqual(kv("NEW"), "con BTC ✓oggi")                        # btc_sig assente: ripiego sul campo btc
-        self.assertNotIn("Leva massima", btc)                               # lev_max assente: nessuna tessera
+        self.assertNotIn("Leva massima", btc)                               # lev_max assente: nessuna sezione
         self.assertEqual(self.errs, [])
         pg.close()
 
@@ -206,7 +240,7 @@ class NelBrowser(unittest.TestCase):
             sc = json.loads((Path(t) / "scanner.json").read_text())
         self.assertIn('"scanner": "scanner.json?v=', html)
         self.assertEqual(sc["scanner"]["righe"][1]["cond"]["dist"], {"long": True, "short": False})
-        js = T[T.index("// ---- Monete in posizione"):T.index("// ---- Scommesse sulla carta")]
+        js = T[T.index("function renderScanner()"):T.index("// ---- Scommesse sulla carta")]
         self.assertIn('const dist = c.dist ? !!c.dist[r.lato]', js)   # usa il campo dello scanner quando c'è
         self.assertIn('c: dist ? "no" : "ok"', js)
 
@@ -217,11 +251,49 @@ class NelBrowser(unittest.TestCase):
         self.assertEqual(self.righe(pg), ["BBB", "AAA"])
         pg.click("#pzF button[data-v=short]")
         self.assertEqual(self.righe(pg), ["BTC", "CCC", "NEW"])
-        pg.click("#pzO button[data-v=cap]")
+        pg.select_option("#pzO", "cap")
         self.assertEqual(self.righe(pg), ["BTC", "CCC", "NEW"])
         pg.click("#pzF button[data-v=tutte]")
         self.assertEqual(self.righe(pg), ["BTC", "CCC", "AAA", "BBB", "NEW"])   # per capitalizzazione
-        self.assertEqual(pg.get_attribute("#pzO button[data-v=cap]", "aria-pressed"), "true")
+        self.assertEqual(pg.eval_on_selector("#pzO", "e => e.value"), "cap")
+        pg.click("#pzF button[data-v=nuovi]")
+        self.assertEqual(self.righe(pg), ["NEW"])
+        pg.click("#pzF button[data-v=btc]")
+        self.assertEqual(self.righe(pg), ["CCC", "BBB", "NEW"])                 # verso di BTC al segnale (AAA opposto), BTC escluso
+        self.assertEqual(self.errs, [])
+        pg.close()
+
+    def test_preferite_nei_popup_e_tutte_le_monete(self):
+        pg = self.pagina(400)
+        pg.evaluate("localStorage.removeItem('radar.scanner.preferite')")
+        self.assertNotIn("AAA", pg.inner_text("#scEvidB"))
+        self.apri(pg, "AAA")
+        pg.click("#sheetB .star[data-star=AAA]")                       # stella dentro il popup della moneta
+        self.assertEqual(pg.get_attribute("#sheetB .star[data-star=AAA]", "aria-pressed"), "true")
+        self.assertIn("AAA", pg.inner_text("#scEvidB"))                # "Le monete che segui" ridisegnata
+        self.chiudi(pg)
+        pg.click("#pzF button[data-v=pref]")
+        self.assertEqual(self.righe(pg), ["AAA"])
+        # tutte le monete: popup a schermo intero con filtri, ricerca e riga espandibile
+        pg.click("#scAll")
+        pg.wait_for_selector("#sheet.scFull[open] #scT tbody tr.main", timeout=3000)
+        rows = lambda: pg.eval_on_selector_all("#scT tr.main", "els => els.map(e => e.dataset.t)")
+        self.assertEqual(len(rows()), 6)
+        self.assertEqual(rows()[0], "AAA")                             # preferite in testa
+        pg.fill("#scQ", "flt")
+        self.assertEqual(rows(), ["FLT"])
+        pg.click("#scT tr.main[data-t=FLT]")
+        self.assertEqual(pg.eval_on_selector_all("#scT tr.det", "els => els.length"), 1)
+        pg.fill("#scQ", "")
+        pg.click("#scPills button[data-f=pref]")
+        self.assertEqual(rows(), ["AAA"])
+        pg.click("#scT .star[data-star=AAA]")                          # stella nella tabella del popup: tolta dalle preferite
+        self.assertEqual(rows(), [])
+        self.assertNotIn("AAA", pg.inner_text("#scEvidB"))
+        self.chiudi(pg)
+        pg.wait_for_function("!document.getElementById('sheet').classList.contains('scFull')", timeout=3000)   # schermo intero solo per questo popup
+        sw = pg.evaluate("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
+        self.assertEqual(sw[0], sw[1])
         self.assertEqual(self.errs, [])
         pg.close()
 

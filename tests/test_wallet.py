@@ -83,8 +83,15 @@ class Markup(unittest.TestCase):
         self.assertIn("Deriva totale", PAGE)
         self.assertIn("driftSum(cmps)", PAGE)
 
+    def test_intestazione_senza_email_ne_esci(self):
+        # dal 03/12/2026 email dell'utente e "Esci" stanno solo nel Profilo: l'intestazione del Wallet ha solo il titolo
+        self.assertIn('<div class="sh">Il mio conto</div>', PAGE)
+        for x in ('id="waUser"', 'id="waOut"', "Esci dall'account", "user.email ||"):
+            self.assertNotIn(x, PAGE)
+        self.assertIn('ev === "SIGNED_OUT" && user', PAGE)      # l'uscita dal Profilo riporta comunque all'accesso
+
     def test_pulsanti_con_icona_e_aria_label(self):
-        for icon, label in (("plus", "Apri posizione"), ("out", "Esci dall'account")):
+        for icon, label in (("plus", "Apri posizione"),):
             self.assertRegex(PAGE, rf'<button type="button" class="waCta [a-z ]+" id="wa\w+" aria-label="{label}"><svg class="waI" aria-hidden="true"><use href="#i-{icon}"/></svg>')
         # etichette d'azione dal 27/11/2026: Aumenta (era Tranche), Riduci o chiudi, Storico (era Movimenti), Modifica, Elimina
         for icon, label, aria in (("plus", "Aumenta", "Aumenta la posizione"), ("minus", "Riduci o chiudi", "Riduci o chiudi la posizione"), ("list", "Storico", "Storico della posizione"),

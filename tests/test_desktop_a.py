@@ -1,6 +1,7 @@
-"""Layout desktop, variante A (scelta dell'utente il 27/11/2026; anteprima in stato/ux-varianti/desktop): da 1100 px griglia a 12
-colonne con le schede di Oggi a tutta larghezza e il contenuto in colonne interne (posizioni BTC | ETH | Opzioni, uscite BTC | ETH);
-la barra delle uscite misura la propria colonna (qc in renderPosLine). Sotto 1100 px nessuna regola nuova: telefono invariato."""
+"""Layout desktop, variante A (scelta dell'utente il 27/11/2026; anteprima in stato/ux-varianti/desktop): da 1100 px regole per le
+pagine Posizioni, Movimenti, Scanner, Opzioni e Notizie. Oggi dal 03/12/2026 è una dashboard a bento su due colonne da 900 px
+(blocco "SISTEMA DI COMPONENTI k-", tests/test_kokonut.py): a sinistra posizioni e mercato, a destra la pre-analisi, sotto 30 giorni
+e oggi. Telefono: una colonna."""
 import re
 import tempfile
 import unittest
@@ -25,31 +26,35 @@ def block_a() -> str:
 class Regole(unittest.TestCase):
     def test_media_query_1100(self):
         b = block_a()
-        for r in (".qGrid{grid-template-columns:repeat(12,minmax(0,1fr));align-items:stretch}", ".qGrid>.q{grid-column:1/-1}",
-                  "#qPos:has(>#opLine:not([hidden])){grid-template-columns:repeat(3,minmax(0,1fr))}", "#posLine{display:contents}",
-                  "#qExitB{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}",
-                  "#wkHero{grid-template-columns:repeat(3,minmax(0,1fr))", "#scSec>#scIng{grid-column:2;grid-row:span 2}",
-                  ".nwGrid>.nwGrp:last-child:nth-child(odd){grid-column:1/-1}", ".sxGrid>.sxC:last-child:nth-child(odd){grid-column:1/-1}",
-                  ".qOp .opCt,.qOp .opSc{display:none} .qOp .opCt2{display:inline}"):
+        for r in (".nwGrid>.nwGrp:last-child:nth-child(odd){grid-column:1/-1}",
+                  ".qOp .opSc{display:none}"):
             self.assertIn(r, b)
+        # Posizioni e Opzioni (03/12/2026): bento a due colonne da 900 px nel blocco "POSIZIONI/OPZIONI pulite", non più regole qui
+        for r in ("#wkHero{grid-template-columns", ".sxGrid"):
+            self.assertNotIn(r, STYLE)
+        self.assertIn("@media (min-width:900px){#wkSec>.psGrid{grid-template-columns:repeat(2,minmax(0,1fr))", STYLE)
+        self.assertIn('.opGrid.hasPos{grid-template-areas:"now sx" "pos sx" "pos an" "reg an"}', STYLE)
         # nessuna regola della variante fuori dal blocco ≥ 1100 px (sotto, telefono e tablet restano come prima)
         fuori = STYLE.replace(b, "")
         self.assertNotIn("repeat(12,", fuori)
         self.assertNotIn("nwGrp:last-child:nth-child(odd)", fuori)
-        self.assertNotIn("#posLine{display:contents}", fuori)
+        self.assertNotIn("#posLine{display:contents}", T)                            # vecchia Oggi a colonne interne: tolta
+        self.assertNotIn("#qExitB", T)
         self.assertIn(".qOp .opCt2{display:none;white-space:nowrap}", fuori)          # "· su carta" solo su desktop
 
-    def test_etichette_opex_colonna_stretta(self):   # termometro OPEX nella card di BTC su tre colonne: etichette unite prima
+    def test_etichette_opex_colonna_stretta(self):   # termometro OPEX solo nel pannello (03/12/2026): soglia fissa per unire le etichette
         js = T[T.index("(function renderOpex() {"):T.index("// ---- pannello", T.index("(function renderOpex() {"))]
-        self.assertIn('const TH = box && window.matchMedia && matchMedia("(min-width:1100px)").matches ? 50 : 34;', js)
+        self.assertIn("const TH = 34;", js)
         self.assertIn("Math.abs(xn - xm) < TH", js)
         self.assertIn('escS(st.slice(cut + 3)).replace(/(\\d) (?=\\S)/g, "$1&nbsp;")', js)   # "tra 27 g": numero e unità insieme
 
-    def test_larghezza_barra_uscite(self):
-        js = T[T.index("(function renderPosLine() {"):T.index("// ---- Opzioni (pagina a sé)")]
-        self.assertIn('const qb = $("qExitB"), qc = getComputedStyle(qb).gridTemplateColumns.split(" ").length || 1;', js)
-        self.assertIn("const W = Math.max(240, ((qb.clientWidth || 320) - 28 * (qc - 1)) / qc - 4);", js)
-        self.assertNotIn('const W = Math.max(240, ($("qExitB").clientWidth || 320) - 4);', js)
+    def test_scanner_bento(self):   # SCANNER pulito (03/12/2026): bento da 900 px, fuori dal blocco ≥ 1100 px
+        self.assertNotIn("#scSec>#scIng", STYLE)
+        self.assertIn('grid-template-areas:"top top" "lz lz" "warn warn" "sum evid" "pos ing" "pos reg" "pos ."', STYLE)
+
+    def test_oggi_bento(self):
+        self.assertIn('grid-template-areas:"pos pre" "mp pre" "cone today"', STYLE)
+        self.assertIn("@media (min-width:900px){#v-oggi .kGrid{grid-template-columns:repeat(2,minmax(0,1fr))", STYLE)
 
     def test_nel_browser(self):
         try:
@@ -64,10 +69,9 @@ class Regole(unittest.TestCase):
                '<small>Put $65.000 · <span class="opSc">scadenza </span>11/12<span class="opCt2"> · su carta</span></small></div><div class="rv"><b>+$774</b></div>')
         js = ("const $ = id => document.getElementById(id);"
               f"$('posLine').innerHTML = {posl!r}; $('opLine').innerHTML = {opl!r};"
-              "$('qExitB').innerHTML = '<p class=\"qA\">x</p><div class=\"qX\">BTC</div><div class=\"qX\">ETH</div>';"
-              "const qb = $('qExitB'), qc = getComputedStyle(qb).gridTemplateColumns.split(' ').length || 1;"
-              "window.__r = { qc, pos: getComputedStyle($('qPos')).gridTemplateColumns.split(' ').length,"
-              " q: getComputedStyle(document.querySelector('.qGrid')).gridTemplateColumns.split(' ').length,"
+              "const r = id => $(id).getBoundingClientRect();"
+              "window.__r = { q: getComputedStyle(document.querySelector('.kGrid')).gridTemplateColumns.split(' ').length,"
+              " preRight: r('qPre').left > r('qPos').right, mpUnderPos: r('qMp').top >= r('qPos').bottom - 1 && Math.abs(r('qMp').left - r('qPos').left) < 2,"
               " opH: $('opLine').querySelector('div').getBoundingClientRect().height, sw: document.documentElement.scrollWidth };")
         with tempfile.TemporaryDirectory() as t:
             page = Path(t) / "a.html"
@@ -86,9 +90,9 @@ class Regole(unittest.TestCase):
                 pg.goto(page.as_uri())
                 res[w] = pg.evaluate("window.__r")
                 pg.close()
-        self.assertEqual((res[400]["qc"], res[1099]["qc"]), (1, 1))         # telefono e tablet: barra a tutta larghezza
-        self.assertEqual(res[1099]["q"], 2)                                  # 900–1099 px: due schede affiancate come prima
-        self.assertEqual((res[1280]["q"], res[1280]["pos"], res[1280]["qc"]), (12, 3, 2))   # BTC | ETH | Opzioni; uscite BTC | ETH
+        self.assertEqual((res[400]["q"], res[1099]["q"], res[1280]["q"]), (1, 2, 2))   # telefono una colonna; da 900 px bento a due
+        self.assertFalse(res[400]["preRight"])
+        self.assertTrue(res[1280]["preRight"] and res[1280]["mpUnderPos"])         # pre-analisi a destra, mercato sotto le posizioni
         self.assertLess(res[1280]["opH"], 70)                                # testo della riga Opzioni su 3 righe, non 4
         for w in res:
             self.assertLessEqual(res[w]["sw"], w)

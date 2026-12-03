@@ -139,7 +139,7 @@ class Navigazione(unittest.TestCase):
     def test_menu_sei_voci(self):   # Scanner dal 25/11/2026; Opzioni (OPZIONI_ON, attiva dal 27/11/2026) aggiunta dal JS, non nel markup
         side = re.findall(r'data-v="(\w+)"', T[T.index('<nav aria-label="Sezioni">'):T.index("</nav>")])
         tab = re.findall(r'data-v="(\w+)"', T[T.index('<nav class="tabbar"'):T.index("</nav>", T.index('<nav class="tabbar"'))])
-        self.assertEqual(side, ["oggi", "posizioni", "wallet", "scanner", "grafico", "movimenti", "notizie"])   # Wallet dal 27/11/2026
+        self.assertEqual(side, ["oggi", "posizioni", "wallet", "scanner", "grafico", "simulatore", "notizie"])   # Wallet dal 27/11/2026
         self.assertEqual(tab, side)
 
     def test_liquidazioni_spenta_e_reindirizzata(self):
@@ -158,7 +158,7 @@ class Navigazione(unittest.TestCase):
 
 
 class Grafico(unittest.TestCase):
-    G = block("<!-- ============ GRAFICO", "<!-- ============ MOVIMENTI")
+    G = block("<!-- ============ GRAFICO", "<!-- ============ SIMULATORE")
     J = block("// ---- Grafico (solo BTC)", "// Contesto (report.context")
 
     def test_niente_macd(self):
@@ -175,6 +175,16 @@ class Grafico(unittest.TestCase):
         self.assertIn("api.exchange.coinbase.com/products/BTC-USD/candles?granularity=3600", self.J)
         self.assertIn("non disponibili", self.J)                                          # stato d'errore del 4h
         self.assertNotRegex(self.G + self.J, r"ETH|ETHUSDT|asset")                         # solo BTC
+
+    def test_filtri_senza_contenitore(self):
+        # 03/12/2026: intervallo e livelli del grafico senza binario né bordo; voce attiva evidenziata; tocco >= 44 px
+        self.assertIn('<div class="seg flat" id="gxTf" role="group" aria-label="Intervallo">', self.G)
+        self.assertIn('.seg.flat button[aria-pressed="true"],.wkTools .seg.flat button[aria-pressed="true"]{background:var(--tint-bg);color:var(--tint)', T)
+        sw = re.search(r"\.gxSw button\{[^}]*\}", T).group(0)
+        for w in ("border:0", "min-height:44px"):
+            self.assertIn(w, sw)
+        off = T[T.index('.gxSw button[aria-pressed="false"]'):]
+        self.assertNotIn("border-style:dashed", off[:off.index("}")])
 
     def test_interruttori(self):
         for k in ("res", "sup", "lls", "llo", "lss", "lso", "med", "fib", "sto", "trl", "zon"):
@@ -195,7 +205,8 @@ class Grafico(unittest.TestCase):
 
     def test_oggi_forbice(self):
         o = block("// Oggi · \"Livelli e probabilità a 30 giorni\" = FORBICE", "// ---- Grafico (solo BTC)")
-        self.assertIn('<a class="qMore" href="#grafico" aria-label="Dettagli: apri il Grafico con tutti i livelli">Dettagli', T)
+        self.assertIn('<button type="button" class="k-more qMore" id="kConeM" aria-haspopup="dialog" hidden>Dettagli', T)
+        self.assertIn('<a class="wkMore" href="#grafico" data-close><span>Tutti i livelli nel Grafico', o)   # dal popup al Grafico
         self.assertIn("volatilità, non dalla direzione", o)
         self.assertIn("liquidazioni stimate tranne quelle on-chain", o)
         self.assertNotIn("lvChart", T)

@@ -190,18 +190,21 @@ class TestFrase(unittest.TestCase):
 
 class TestScheda(unittest.TestCase):
     def test_scheda_nel_template(self):
-        self.assertIn('<div class="oc" id="ocBox" hidden></div>', T)   # nella card della posizione di BTC
-        self.assertIn('id="ocSec" hidden', T)                         # da flat: card compatta in fondo a Posizioni
+        # Posizioni (03/12/2026): una sola card "Il contesto aiuta la posizione?" con tre semafori; il Ciclo on-chain apre il suo pannello
+        p = T[T.index('id="v-posizioni"'):T.index('id="v-opzioni"')]
+        self.assertIn('id="ctxCard"', p)
+        self.assertIn('<div class="k-lights ctxL" id="ctxL"></div>', p)
+        self.assertIn("solo contesto: W3.2 non cambia", p)
+        for x in ('id="ocSec"', 'id="ocBox"', 'id="ocCard"'):
+            self.assertNotIn(x, T)
         self.assertIn("function renderOnchain", T)
         self.assertIn("R.onchain", T)
         self.assertIn(":root[data-theme=\"dark\"]", T)
-        i = T.index('id="v-posizioni"')
-        self.assertLess(i, T.index('id="ocSec"'), T.index('id="v-opzioni"'))
 
     def test_scheda_chiusa_e_pannello(self):
         js = T[T.index("function renderOnchain"):T.index("function renderPosLine")]
-        for x in ('class="ocTap" id="ocOpen" aria-haspopup="dialog"', 'class="ocTh" role="img"', "Dettagli ›", "O.breve",
-                  'openSheet("Ciclo on-chain di BTC"', 'class="seg ocSeg"', "ocChartP", "Mediana"):
+        for x in ('ctxTap("ocOpen", "onchain", "Ciclo"', "if (tap) tap.onclick = window.openOcPanel", 'class="ocTh" role="img"', "O.breve",
+                  "${thermo}", 'openSheet("Ciclo on-chain di BTC"', 'class="seg ocSeg"', "ocChartP", "Mediana", "function ctxTap(id, key, nome, word)"):
             self.assertIn(x, js)
         for t in ("Dove siamo", "Ultimi 2 anni", "Cosa è successo dopo", "Cosa significa per la posizione", "Fonte"):
             self.assertIn(f'sec("{t}"', js)
@@ -212,8 +215,8 @@ class TestScheda(unittest.TestCase):
         self.assertIn("min-height:40px", T[T.index(".dlgHead button{"):T.index(".dlgHead button{") + 80])
 
     def test_apre_e_chiude_nel_browser(self):
-        """Pagina minima con i pezzi veri del template (stile, pannello generico, helper, renderOnchain): scheda chiusa →
-        pannello con 5 sezioni → chiusura con Esc, tocco fuori e pulsante."""
+        """Pagina minima con i pezzi veri del template (stile, pannello generico, helper, renderOnchain, card del contesto): semaforo
+        toccabile (≥ 44 px, simbolo e parola di stato) → pannello con 5 sezioni e termometro → chiusura con Esc, tocco fuori e pulsante."""
         try:
             from playwright.sync_api import sync_playwright
         except ImportError:
@@ -225,17 +228,18 @@ class TestScheda(unittest.TestCase):
         cut = lambda a, b: T[T.index(a):T.index(b)]  # noqa: E731
         style = cut("<style>", "</style>") + "</style>"
         sheet = next(l for l in T.splitlines() if '<dialog class="dlg" id="sheet"' in l)
+        ctx = cut('<section class="section k-card" id="ctxCard"', '<div class="psPv" id="pvCard"')
+        mp = {"assets": {"BTC": {"lato": "short", "items": [{"key": "onchain", "stato": "contro"}]}}}
         js = "\n".join([
             "const $ = id => document.getElementById(id);",
             cut("// Pannello generico: openSheet", "// telefono: sposta blocchi"),
             cut("const nfIT = window.nfIT", "const nfS = "), cut("const pct = ", "const css = "),
             next(l for l in T.splitlines() if l.startswith("const escS = ")),
-            "const R = " + json.dumps({"onchain": r, "weekly": {"status": "flat"}}) + ";",
+            "const R = " + json.dumps({"onchain": r, "weekly": {"status": "flat"}, "mercato": mp}) + ";",
             cut("(function renderOnchain()", "// ---- Oggi: riga di stato delle posizioni")])
         page = Path(tmp.name) / "oc.html"
         page.write_text(f'<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
-                        f'{style}</head><body><div class="section" id="ocSec" hidden><div class="card ocCard" id="ocCard"></div></div>'
-                        f'{sheet}<script>{js}</script></body></html>')
+                        f'{style}</head><body>{ctx}{sheet}<script>{js}</script></body></html>')
         try:
             p = sync_playwright().start()
             b = p.chromium.launch()
@@ -248,13 +252,15 @@ class TestScheda(unittest.TestCase):
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(page.as_uri())
         pg.wait_for_selector("#ocOpen", state="visible", timeout=5000)
-        pg.wait_for_timeout(50)   # aggancio dei listener del pannello (setTimeout 0)
-        self.assertGreaterEqual(pg.query_selector("#ocOpen").bounding_box()["height"], 40)
-        self.assertEqual(pg.evaluate("document.querySelectorAll('#ocOpen .ocTh .dot').length"), 1)
+        self.assertGreaterEqual(pg.query_selector("#ocOpen").bounding_box()["height"], 44)
+        self.assertEqual(pg.evaluate("document.querySelector('#ocOpen .k-light').className"), "k-light con")   # contro lo short: −
+        self.assertEqual(pg.evaluate("document.querySelector('#ocOpen .k-light').textContent"), "−")
+        self.assertIn("contro per lo short", pg.evaluate("document.getElementById('ocOpen').getAttribute('aria-label')"))
         opened = lambda: pg.evaluate("document.getElementById('sheet').open")  # noqa: E731
         pg.click("#ocOpen")
         self.assertTrue(opened())
         self.assertEqual(pg.evaluate("document.querySelectorAll('#sheetB .ocSec').length"), 5)
+        self.assertEqual(pg.evaluate("document.querySelectorAll('#sheetB .ocTh .dot').length"), 1)   # termometro nel pannello
         self.assertEqual(pg.evaluate("document.querySelectorAll('#ocEpBox .r.md').length"), 1)
         pg.click(".ocSeg button[data-k=eup]")
         self.assertEqual(pg.evaluate("document.querySelector('.ocSeg button[data-k=eup]').getAttribute('aria-pressed')"), "true")
