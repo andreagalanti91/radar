@@ -108,12 +108,28 @@ kRing(100, "4/4", "4 su 4 in utile")
 ### `k-pbar` · mini-barra di probabilità
 `kPbar(p)` accanto al numero, che resta sempre scritto: `<span class="k-prob"><b>74%</b>${kPbar(74)}</span>`.
 
-### `k-seg` · switcher segmentato
-Nessuno sfondo né bordo attorno; voce attiva sottolineata in `--tint`; pulsanti ≥ 44 px con `aria-pressed`.
+### `.seg` · selettore a schede (componente unico; ex `k-seg`, `.seg.flat`, `.scPills`)
+Dal 03/12/2026 (proposta A di `stato/ux-varianti/tab/`, ispirata al segmented control di Apple iOS) un solo componente per tutti i
+selettori "uno fra N" del sito: binario `--fill` con filetto `--line`, voce attiva "sollevata" (`--card` + ombra `--lift`, testo `--label`),
+le altre in `--label2`; hover `--hover`, focus anello `--tint` 2 px. Tocco ≥ 44 px (min-width 56 px), testo .875rem.
+- Markup: `<div class="seg" role="radiogroup" aria-label="…"><button type="button" role="radio" aria-checked="true">…</button>…</div>`;
+  lo stato è `aria-checked` (o `aria-selected` nelle `role="tablist"` con `role="tab"`). Niente `aria-pressed`: quello resta agli
+  interruttori on/off (livelli del Grafico, Espandi, stella delle preferite).
+- Script comune (template, "selettore a schede"): completa ruoli e `aria-checked`, un solo tab stop (voce attiva), frecce ←→↑↓,
+  Home e Fine scelgono la voce, anche quando il gruppo viene ridisegnato.
+- `.seg.scroll`: per molte voci (filtri dello Scanner, 6 voci con conteggio in `<small>`): scorre dentro il binario, la voce attiva
+  viene portata in vista e i bordi sfumano (`.fl`/`.fr`) solo dove c'è altro da scorrere.
+- Varianti locali solo di larghezza: Profilo (colonne uguali, a tutta riga sotto 440 px), moduli del Wallet (a tutta larghezza, voci
+  strette), Leva e "Quanto chiudi" del Wallet (binario + campo libero).
 ```js
 html += kSeg([["BTC", "BTC · short"], ["ETH", "ETH · short"]], "BTC", "Posizione");
 kSegBind(contenitore, (chiave, gruppo) => { /* mostra il pannello di chiave */ });
 ```
+Dove: Simulatore (BTC | ETH), Grafico (4h | 1D | 1W | 1M), Scanner (filtri di "Monete in posizione" e del popup "Tutte le monete"),
+popup Pre-analisi (BTC | ETH), popup Ciclo on-chain (Capitolazione | Euforia), Wallet (Inserisci l'importo come, Mercato, Exchange,
+Strategia, Tipo, Leva, Quanto chiudi), Profilo (Tema, Pagina iniziale); pagine spente o in pausa (Liquidazioni, Book, Hyperliquid).
+Eccezioni: Long/Short grandi del Wallet (restano verde/rosso, sono la scelta del verso), monete del Wallet (chip con icona, molte voci
+che vanno a capo), interruttori dei livelli del Grafico (on/off), barra di navigazione in basso, sorgenti del Book (`.bkSrc`).
 
 ### `k-list` / `k-row` · righe compatte
 `kRow(icona, titolo, sottotitolo, valoreHtml, cls)`: icona (SVG o `kLight`) · titolo e sottotitolo · valore a destra (testo, `<b>`+`<small>`,
@@ -145,7 +161,7 @@ Per i rimandi a un'altra pagina o pannello: `<button class="wkMore">` (riga con 
 - Riepilogo: `.k-stats` con 4 `k-stat` (prezzo, risultato, prossima decisione + esito, mercato).
 - Posizioni: `k-stat xl` + `k-list` con `k-spark` (ultime chiusure settimanali + prezzo) per BTC ed ETH, riga Opzioni.
 - Pre-analisi · prossima decisione: `k-pill` con la data, frase, `k-bar` stop ↔ prezzo ↔ uscita in utile per posizione, 2–3 righe con `k-light`.
-  Popup: frase, `k-seg` BTC | ETH con le uscite in `k-list`, short simili con `k-ring`, "Altri dati" richiuso.
+  Popup: frase, `.seg` BTC | ETH con le uscite in `k-list`, short simili con `k-ring`, "Altri dati" richiuso.
 - 30 giorni: `k-bar` con fasce 8/10 e 5/10, prezzo e stop; 4 livelli con `k-pbar`. Popup: intervalli in cifre e tutti i livelli.
 - Mercato: verdetto, `k-pills` con il conteggio, `k-lights` (6 luci). Popup per luce: stato, frase, grafico (`k-spark` per MVRV e
   dollaro; `k-bar` per opzioni, VIX, Fed, flusso), "Per la posizione", regola richiusa.

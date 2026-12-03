@@ -33,9 +33,13 @@ CAL = [{"exp": iso(4), "notional": 3e8, "mov_atteso_pct": 5.0},                 
 class Struttura(unittest.TestCase):
     def test_ordine_dei_blocchi(self):
         v = cut('<div class="view" id="v-opzioni"', '<div class="view" id="v-scanner"')
-        ids = ['id="opSec"', 'id="opPos"', 'id="sxSec"', 'id="anSec"', 'id="opReg"']   # 1 cosa fare · 2 opzione · 3 scadenza · 4 analisi · 5 registro
-        for x, y in zip(ids, ids[1:]):
-            self.assertLess(v.index(x), v.index(y))
+        # 03/12/2026: due colonne indipendenti da 900 px (sinistra 1 · 2 · 5, destra 3 · 4), sul telefono display:contents e CSS order
+        # rimettono l'ordine 1 cosa fare · 2 opzione · 3 scadenza · 4 analisi · 5 registro
+        sx, dx = v.split('</div><div class="opCol">')
+        for col, ids in ((sx, ['id="opSec"', 'id="opPos"', 'id="opReg"']), (dx, ['id="sxSec"', 'id="anSec"'])):
+            for x, y in zip(ids, ids[1:]):
+                self.assertLess(col.index(x), col.index(y))
+        self.assertIn("#opPos{order:1} #sxSec{order:2} #anSec{order:3} #opReg{order:4}", T)
         self.assertIn("Le opzioni prevedono BTC?", v)
         self.assertIn('<p class="k-note opFoot anNote">Sulla carta · solo contesto · non è consulenza.</p>', v)   # piè di pagina sempre in vista
         self.assertIn("Sulla carta · nessun ordine viene inviato", v)                                         # pillola sempre in vista
@@ -121,7 +125,7 @@ class Oggi(unittest.TestCase):
         except ImportError:
             self.skipTest("playwright non installato")
         style = cut("<style>", "</style>") + "</style>"
-        sec = cut('<section class="k-card" id="anSec"', '<section class="k-card" id="opReg"')
+        sec = cut('<section class="k-card" id="anSec"', '<p class="k-note opFoot anNote">').replace("</div></div>", "")
         sheet = next(l for l in T.splitlines() if '<dialog class="dlg" id="sheet"' in l)
         R = {"weekly": {"status": "aperto", "side": "short"}, "opzioni": {"azione": "tieni", "posizione": PUT}, "opex": {"calendar": CAL}}
         js = ("const $ = id => document.getElementById(id);\n" + cut("// Pannello generico: openSheet", "// telefono: sposta blocchi") + "\n" +

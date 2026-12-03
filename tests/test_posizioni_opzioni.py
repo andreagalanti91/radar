@@ -168,6 +168,11 @@ class NelBrowser(unittest.TestCase):
             pg, errs = self.page(w, "opzioni")
             for s in ("#opSec", "#opPos", "#anSec", "#opReg"):
                 self.assertTrue(pg.evaluate(f"!document.querySelector('{s}').hidden"), s)
+            top = pg.evaluate("Object.fromEntries(['opSec', 'opPos', 'anSec', 'opReg'].map(i => { const r = $(i).getBoundingClientRect(); return [i, [r.top, r.bottom]]; }))")
+            if w < 900:                                                          # telefono: 1 · 2 · 4 · 5 una sotto l'altra
+                self.assertTrue(top["opSec"][1] <= top["opPos"][0] <= top["anSec"][0] <= top["opReg"][0], top)
+            else:                                                                # colonne indipendenti: registro subito sotto l'opzione
+                self.assertLessEqual(top["opReg"][0] - top["opPos"][1], 17, top)
             self.assertIn("TIENI", pg.inner_text("#opNow"))
             self.assertIn("Sulla carta · nessun ordine viene inviato", pg.inner_text("#opSec"))
             self.assertIn("Puoi perdere tutto il premio", pg.inner_text("#opPos"))

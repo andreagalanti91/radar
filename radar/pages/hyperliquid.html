@@ -30,8 +30,8 @@
       <div class="tiles wl-pnl" id="wlPnl"></div>
       <div class="card" style="display:grid;gap:10px">
         <div class="wl-bar">
-          <div class="seg" id="wlMetric" role="group" aria-label="Grafico"><button data-v="pnl" aria-pressed="true">PnL</button><button data-v="av">Valore conto</button></div>
-          <div class="seg" id="wlRange" role="group" aria-label="Periodo"><button data-v="day">24h</button><button data-v="week">7g</button><button data-v="month" aria-pressed="true">30g</button><button data-v="allTime">Tutto</button></div>
+          <div class="seg" id="wlMetric" role="radiogroup" aria-label="Grafico"><button data-v="pnl" aria-checked="true">PnL</button><button data-v="av">Valore conto</button></div>
+          <div class="seg" id="wlRange" role="radiogroup" aria-label="Periodo"><button data-v="day">24h</button><button data-v="week">7g</button><button data-v="month" aria-checked="true">30g</button><button data-v="allTime">Tutto</button></div>
         </div>
         <div id="wlChart" class="chart wl-chart" role="img" aria-label="Andamento del conto"></div>
         <div class="legend" id="wlChartLeg"></div>
@@ -41,7 +41,7 @@
 
   <div class="section">
     <div class="sh">Dettaglio <small id="wlTabSub"></small></div>
-    <div class="hscroll"><div class="seg wl-tabs" id="wlTabs" role="tablist" aria-label="Tabelle"></div></div>
+    <div class="seg scroll wl-tabs" id="wlTabs" role="tablist" aria-label="Tabelle"></div>
     <div class="wl-filters" id="wlFilt"></div>
     <div class="card wl-tbl"><div class="scroll" id="wlTable"></div></div>
     <p class="foot wl-dk" id="wlTabNote"></p>
@@ -120,7 +120,6 @@
 :is(#v-hyperliquid,.wl-sheet) .wl-bar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 :is(#v-hyperliquid,.wl-sheet) .wl-chart{height:280px}
 @media (max-width:560px){:is(#v-hyperliquid,.wl-sheet) .wl-chart{height:230px}}
-:is(#v-hyperliquid,.wl-sheet) .wl-tabs button{white-space:nowrap}
 :is(#v-hyperliquid,.wl-sheet) .wl-tabs button em{font-style:normal;opacity:.6;margin-left:4px;font-variant-numeric:tabular-nums}
 :is(#v-hyperliquid,.wl-sheet) .wl-filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 :is(#v-hyperliquid,.wl-sheet) .wl-filters:empty{display:none}
@@ -482,7 +481,7 @@ const DIR_IT = { "Open Long": "Apre long", "Open Short": "Apre short", "Close Lo
 /* ─────────── render: selettore e panoramica ─────────── */
 const prov = (w) => w.status === "provvisorio";
 function renderPicker() {
-  el("wlSeg").innerHTML = WL.map((w) => `<button role="tab" data-a="${w.a}" aria-pressed="${w.a === S.sel}" aria-selected="${w.a === S.sel}"${prov(w) ? ' title="Provvisorio, da approvare"' : ""}>${esc(w.n)}${prov(w) ? "<i></i>" : ""}</button>`).join("");
+  el("wlSeg").innerHTML = WL.map((w) => `<button role="tab" data-a="${w.a}" aria-selected="${w.a === S.sel}"${prov(w) ? ' title="Provvisorio, da approvare"' : ""}>${esc(w.n)}${prov(w) ? "<i></i>" : ""}</button>`).join("");
   renderOv();
 }
 function renderOv() {
@@ -777,7 +776,7 @@ function renderTabs() {
   const d = D();
   const n = d ? { pos: d.pos.length, ord: d.ord.length, trade: null, fund: null, mov: null } : {};
   const mob = isMob();
-  el("wlTabs").innerHTML = TABS.map(([k, l, ls]) => `<button role="tab" data-tab="${k}" aria-pressed="${k === S.tab}" aria-selected="${k === S.tab}">${mob ? ls : l}${n[k] ? `<em>${n[k]}</em>` : ""}</button>`).join("");
+  el("wlTabs").innerHTML = TABS.map(([k, l, ls]) => `<button role="tab" data-tab="${k}" aria-selected="${k === S.tab}">${mob ? ls : l}${n[k] ? `<em>${n[k]}</em>` : ""}</button>`).join("");
   el("wlFilt").innerHTML = ""; el("wlTabNote").textContent = ""; el("wlTabSub").textContent = "";
   if (!d) { el("wlTable").innerHTML = `<div style="padding:14px;display:grid;gap:10px">${SK(90)}${SK(80)}${SK(85)}</div>`; return; }
   const eq = d.eq || 1;
@@ -913,7 +912,7 @@ function alertHtml() {
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
       <button class="wl-btn ${AL.on ? "on" : ""}" type="button" data-al="toggle">${AL.on ? "Disattiva" : "Attiva notifiche"}</button>
       <button class="wl-btn" type="button" data-al="test">Prova</button>
-      <div class="seg" role="group" aria-label="Soglia">${[10000, 50000, 250000, 1000000].map((v) => `<button type="button" data-almin="${v}" aria-pressed="${AL.min === v}">${m$(v)}</button>`).join("")}</div>
+      <div class="seg" role="radiogroup" aria-label="Soglia">${[10000, 50000, 250000, 1000000].map((v) => `<button type="button" data-almin="${v}" aria-checked="${AL.min === v}">${m$(v)}</button>`).join("")}</div>
     </div>
     ${!canNotify() ? `<p class="neg">Questo browser non supporta le notifiche: gli avvisi compaiono solo dentro la pagina.</p>` : perm === "denied" ? `<p class="neg">Le notifiche sono bloccate nelle impostazioni del sito.</p>` : ""}
     <div class="list">${WL.map((w) => `<label class="row"><input type="checkbox" data-alw="${w.a}"${AL.wallets.includes(w.a) ? " checked" : ""}><span class="k">${esc(w.n)}<small>Posto ${w.slot}</small></span></label>`).join("")}</div>
@@ -1139,8 +1138,8 @@ async function onClick(e) {
   if (t.dataset.scout != null) return openScout();
   if (t.dataset.mall != null) { S.mAll = true; return renderTabs(); }
   if (t.dataset.tab) { S.mAll = false; S.tab = t.dataset.tab; store.set("radarWl.tab", S.tab); return renderTabs(); }
-  if (t.closest("#wlMetric") && t.dataset.v) { S.metric = t.dataset.v; el("wlMetric").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b === t)); return renderPerf(); }
-  if (t.closest("#wlRange") && t.dataset.v) { S.range = t.dataset.v; el("wlRange").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b === t)); return renderPerf(); }
+  if (t.closest("#wlMetric") && t.dataset.v) { S.metric = t.dataset.v; el("wlMetric").querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", b === t)); return renderPerf(); }
+  if (t.closest("#wlRange") && t.dataset.v) { S.range = t.dataset.v; el("wlRange").querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", b === t)); return renderPerf(); }
   if (t.dataset.copy != null) {
     const lbl = t.textContent;
     const ok = await (navigator.clipboard ? navigator.clipboard.writeText(t.dataset.copy).then(() => true, () => false) : Promise.resolve(false));

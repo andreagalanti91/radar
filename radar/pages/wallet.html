@@ -138,8 +138,7 @@
 .waForm textarea{min-height:64px;resize:vertical}
 .waForm input:focus,.waForm select:focus,.waForm textarea:focus{outline:2px solid var(--tint);outline-offset:0;border-color:transparent}
 .waForm input[readonly]{background:var(--raise);color:var(--label2)}
-.waForm .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
-.waForm .seg button{padding:9px 8px}
+.waForm .seg{display:grid;grid-auto-columns:minmax(0,1fr);justify-self:stretch}
 .waForm .grp{display:grid;gap:6px;font:500 .78rem var(--font);color:var(--label2)}
 .waForm .prev{font-size:.84rem;color:var(--label2);background:var(--raise);border-radius:12px;padding:10px 12px;line-height:1.45}
 .waForm .prev b{color:var(--label)}
@@ -167,7 +166,7 @@
 @media (prefers-reduced-motion:reduce){.waAccC{transition:none} .waCta:active{transform:none}}
 @media (prefers-reduced-motion:reduce){#v-wallet .waGate .spin{animation:none}}
 /* Apri posizione a passi (Cosa · Quanto · Riepilogo), Aumenta, Riduci o chiudi: aree di tocco ≥ 44 px, nessuna riga più larga del pannello */
-.waForm .seg button{min-height:44px;padding:8px 6px}
+.waForm .seg>button{min-width:0;padding:0 6px}
 .waForm .grp>span{font:500 .78rem var(--font);color:var(--label2)}
 .waForm .pos{color:var(--green)} .waForm .neg{color:var(--red)}
 .waSteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -182,7 +181,7 @@
 .waCoins{display:flex;flex-wrap:wrap;gap:8px}
 .waChip{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px 0 7px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--label);font:600 .84rem var(--font);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .waChip[aria-pressed="true"]{border-color:var(--tint);background:var(--tint-bg);color:var(--tint)}
-.waChip:focus-visible,.waSide button:focus-visible,.waLev button:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+.waChip:focus-visible,.waSide button:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
 .waCoin{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--raise);color:var(--label2);font:700 .58rem/1 var(--font);letter-spacing:-.02em;flex:none;overflow:hidden;text-transform:uppercase}
 .waCoin svg{width:18px;height:18px}
 .waChip[aria-pressed="true"] .waCoin{background:var(--card);color:var(--tint)}
@@ -197,12 +196,8 @@
 @media (min-width:560px){.waTwo{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}
 .waSrc{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;font-size:.8rem;color:var(--label2);margin-top:-4px}
 .waSrc b{color:var(--label);font-weight:600;font-variant-numeric:tabular-nums}
-.waLev{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.waLev button{min-width:46px;min-height:44px;padding:0 10px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--label);font:600 .86rem var(--font);cursor:pointer;font-variant-numeric:tabular-nums}
-.waLev button[aria-pressed="true"]{background:var(--tint);border-color:var(--tint);color:#fff}
-:root[data-theme="dark"] .waLev button[aria-pressed="true"]{color:#0c0d10}
+.waLev{display:flex;gap:8px;align-items:center} .waForm .waLev>.seg{flex:1 1 auto}
 .waForm .waLev input{width:68px;flex:0 0 68px;min-height:44px}
-.waPct button{flex:1 1 0}
 .waCalc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .waCalc div,.waSumG div{display:grid;gap:2px;align-content:start;padding:10px 12px;border-radius:12px;background:var(--raise);min-width:0}
 .waCalc span,.waSumG span{font:500 .72rem var(--font);color:var(--label3)}
@@ -921,10 +916,10 @@
   }
 
   // ---------------------------------------------------------------- moduli
-  const segH = (name, opts, val) => `<div class="seg" role="group" data-seg="${name}">${opts.map(([v, l]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${v === val}">${esc(l)}</button>`).join("")}</div>`;
-  const segVal = (f, n) => { const b = f.querySelector(`[data-seg="${n}"] [aria-pressed="true"]`); return b ? b.dataset.v : null; };
+  const segH = (name, opts, val) => `<div class="seg" role="radiogroup" data-seg="${name}">${opts.map(([v, l]) => `<button type="button" role="radio" data-v="${esc(v)}" aria-checked="${v === val}">${esc(l)}</button>`).join("")}</div>`;
+  const segVal = (f, n) => { const b = f.querySelector(`[data-seg="${n}"] [aria-checked="true"]`); return b ? b.dataset.v : null; };
   const segWire = (f, cb) => f.querySelectorAll("[data-seg]").forEach(g => g.querySelectorAll("button").forEach(b => b.onclick = () => {
-    g.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); cb && cb(g.dataset.seg, b.dataset.v); }));
+    g.querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", x === b)); cb && cb(g.dataset.seg, b.dataset.v); }));
   const numIn = (n, v, ph) => `<input type="text" inputmode="decimal" autocomplete="off" name="${n}" value="${v == null ? "" : esc(String(v).replace(".", ","))}" placeholder="${esc(ph || "")}">`;
   function sheetForm(title, html) {
     const box = document.createElement("form"); box.className = "waForm"; box.noValidate = true; box.innerHTML = html;
@@ -1022,8 +1017,8 @@
   const LEVS = [1, 2, 3, 5, 10];
   const qtyHtml = o => `<div class="grp"><span>Inserisci l'importo come</span>${segH("by", [["margine", "Margine $"], ["quantita", "Quantità"], ["valore", "Valore $"]], "margine")}</div>
       <label><span data-amtl></span>${numIn("importo", "", "")}</label>
-      ${o.levFixed ? `<p class="waNote">Leva <b>${fLev(o.lev)}</b>, quella della posizione.</p>` : `<div class="grp" data-levg><span>Leva</span><div class="waLev">${LEVS.map(l =>
-        `<button type="button" data-lev="${l}" aria-pressed="${l === o.lev}">${l}x</button>`).join("")}<input type="text" inputmode="decimal" autocomplete="off" name="leva" value="${esc(String(o.lev).replace(".", ","))}" aria-label="Leva, valore libero"></div></div>`}
+      ${o.levFixed ? `<p class="waNote">Leva <b>${fLev(o.lev)}</b>, quella della posizione.</p>` : `<div class="grp" data-levg><span>Leva</span><div class="waLev"><div class="seg" role="radiogroup" aria-label="Leva">${LEVS.map(l =>
+        `<button type="button" role="radio" data-lev="${l}" aria-checked="${l === o.lev}">${l}x</button>`).join("")}</div><input type="text" inputmode="decimal" autocomplete="off" name="leva" value="${esc(String(o.lev).replace(".", ","))}" aria-label="Leva, valore libero"></div></div>`}
       <div class="waCalc" data-calc></div>
       <div class="waFee"><label><span>Commissione <small>% stimata</small></span>${numIn("fee", o.fee)}</label><p class="waNote" data-feev></p></div>`;
   // legge il blocco: prezzo, leva, dimensione e commissione
@@ -1040,7 +1035,7 @@
     f.querySelector("[data-calc]").innerHTML = cell("margine", "margine", d.sz ? fUsd(d.sz.margin) : "–", "calcolato") + cell("quantita", "quantità", d.sz ? fQty(d.sz.qty) : "–", esc(asset || "")) +
       cell("valore", "valore", d.sz ? fUsd(d.sz.value) : "–", "calcolato");
     f.querySelector("[data-feev]").innerHTML = d.sz ? `≈ <b>${fUsd(d.fee)}</b> su ${fUsd(d.sz.value)}: stima, taker ${esc(ex === "altro" ? "generico" : ex)} ${esc(mercato)}` : `Stima: taker ${esc(ex === "altro" ? "generico" : ex)} ${esc(mercato)}, modificabile.`;
-    if (f.leva) f.querySelectorAll("[data-lev]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.lev === d.lev)));
+    if (f.leva) f.querySelectorAll("[data-lev]").forEach(b => b.setAttribute("aria-checked", String(+b.dataset.lev === d.lev)));
   }
   const qtyCheck = d => !(d.px > 0) ? "Prezzo mancante o non valido." : !(d.lev >= 1 && d.lev <= 125) ? "Leva tra 1 e 125." : !(d.val > 0) ? "Inserisci l'importo (margine, quantità o valore)."
     : !(d.rate >= 0 && d.rate <= 2) ? "Commissione tra 0% e 2%." : null;
@@ -1077,7 +1072,7 @@
       <div class="bar waBar"><button type="button" class="waCta ter" data-back>Annulla</button><button type="submit" class="waCta pri" data-next>Avanti</button></div>`);
     const q = s => f.querySelector(s);
     const P = () => ({ asset: f.asset.value.trim().toUpperCase(), lato: S.lato, mercato: segVal(f, "mercato"), exchange: segVal(f, "exchange"), strategia: segVal(f, "strategia") });
-    const setSeg = (n, v) => f.querySelectorAll(`[data-seg="${n}"] button`).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
+    const setSeg = (n, v) => f.querySelectorAll(`[data-seg="${n}"] button`).forEach(b => b.setAttribute("aria-checked", String(b.dataset.v === v)));
     // passo 1: monete suggerite, lato, strategia preselezionata e data del segnale
     const paintCoins = () => {
       const a = P().asset;
@@ -1247,7 +1242,7 @@
       <label><span>Prezzo di uscita <small>$</small></span>${numIn("prezzo", "", "")}</label>
       <div class="waSrc" data-src></div>
       <label>Data e ora<input type="datetime-local" name="data" value="${localDT()}"></label>
-      <div class="grp"><span>Quanto chiudi</span><div class="waLev waPct">${[25, 50, 75, 100].map(p => `<button type="button" data-pct="${p}" aria-pressed="false">${p === 100 ? "Tutto" : p + "%"}</button>`).join("")}</div></div>
+      <div class="grp"><span>Quanto chiudi</span><div class="seg" role="radiogroup" aria-label="Quanto chiudi">${[25, 50, 75, 100].map(p => `<button type="button" role="radio" data-pct="${p}" aria-checked="false">${p === 100 ? "Tutto" : p + "%"}</button>`).join("")}</div></div>
       <label><span>Quantità <small>${esc(pos.asset)}, aperta ${fQty(st.qty)}</small></span>${numIn("quantita", "", "")}</label>
       <div class="f2"><label><span>Commissione <small>% stimata</small></span>${numIn("fee", C.feeRate(pos.exchange, pos.mercato))}</label>
         <label><span>Funding <small>$ pagato, facoltativo</small></span>${numIn("funding", "", "0")}</label></div>
@@ -1260,7 +1255,7 @@
       return { px, qty, rate, fund, rd: C.reducePreview(st, px, qty, rate >= 0 ? rate : 0) }; };
     const prev = () => {
       const d = read(), box = q("[data-prev]"), sub = f.querySelector("button[type=submit]");
-      f.querySelectorAll("[data-pct]").forEach(b => { const v = C.qtyOfPct(st.qty, +b.dataset.pct); b.setAttribute("aria-pressed", String(!!(d.qty > 0 && v && Math.abs(d.qty - v) <= st.qty * 1e-6))); });
+      f.querySelectorAll("[data-pct]").forEach(b => { const v = C.qtyOfPct(st.qty, +b.dataset.pct); b.setAttribute("aria-checked", String(!!(d.qty > 0 && v && Math.abs(d.qty - v) <= st.qty * 1e-6))); });
       const rd = d.rd; if (!sub.disabled) sub.textContent = rd && rd.full ? "Chiudi posizione" : "Riduci posizione";
       if (!rd) { box.innerHTML = `<p class="waNote">Scegli la quota da chiudere: il risultato realizzato si calcola prima di salvare.</p>`; return; }
       const net = rd.net - d.fund;

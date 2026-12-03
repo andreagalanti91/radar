@@ -56,8 +56,7 @@
 #v-profilo .row .k small{font-size:.78rem;color:var(--label2);line-height:1.4;overflow-wrap:anywhere}
 #v-profilo .row .v{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
 #v-profilo .row .v b{font:650 1.05rem var(--font);font-variant-numeric:tabular-nums}
-#v-profilo .seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr}
-#v-profilo .seg button{min-height:44px;padding:8px 12px}
+#v-profilo .seg{grid-auto-columns:1fr}
 @media (max-width:440px){#v-profilo .row .v{margin-left:0;width:100%;justify-content:flex-start} #v-profilo .seg{width:100%}}
 #v-profilo a.row{color:inherit;text-decoration:none}
 #v-profilo a.row:hover{background:var(--raise)}
@@ -132,7 +131,7 @@
   const fD = d => { const x = new Date(String(d).length <= 10 ? d + "T12:00:00" : d); return isNaN(x) ? "–" : x.toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" }); };
   const themeMode = () => { const t = ls.get("radarTheme"); return t === "dark" || t === "light" ? t : "auto"; };
   const startPage = () => { const s = ls.get("radarStart"); return s === "wallet" || s === "posizioni" ? s : "oggi"; };
-  const seg = (id, label, opts, val) => `<div class="seg" role="group" aria-label="${esc(label)}" id="${id}">${opts.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${v === val}">${esc(l)}</button>`).join("")}</div>`;
+  const seg = (id, label, opts, val) => `<div class="seg" role="radiogroup" aria-label="${esc(label)}" id="${id}">${opts.map(([v, l]) => `<button type="button" role="radio" data-v="${v}" aria-checked="${v === val}">${esc(l)}</button>`).join("")}</div>`;
 
   function paint() {
     const RA = A(), mail = u && u.email;
@@ -166,7 +165,7 @@
       if (window.setTheme) window.setTheme(v); else { ls.set("radarTheme", v === "auto" ? null : v); location.reload(); } });
     $p("prStart").querySelectorAll("button").forEach(b => b.onclick = () => {
       ls.set("radarStart", b.dataset.v === "oggi" ? null : b.dataset.v);
-      $p("prStart").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+      $p("prStart").querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", x === b)); });
     // Dati
     const rp = getR() || {}, B = window.RADAR_BUILD || {};
     $p("prDatiB").innerHTML = `

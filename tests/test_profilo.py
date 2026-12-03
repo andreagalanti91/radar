@@ -276,13 +276,13 @@ class NelBrowser(unittest.TestCase):
         pg.evaluate("R.weekly_eth = {}; $('simSw').hidden = false")              # ETH disponibile: il selettore cambia storico
         pg.click('#simAsset button[data-a="eth"]')
         self.assertEqual(pg.get_attribute("#v-simulatore", "data-a"), "eth")
-        self.assertEqual(pg.get_attribute('#simAsset button[data-a="eth"]', "aria-pressed"), "true")
-        self.assertEqual(pg.get_attribute('#simAsset button[data-a="btc"]', "aria-pressed"), "false")
+        self.assertEqual(pg.get_attribute('#simAsset button[data-a="eth"]', "aria-checked"), "true")
+        self.assertEqual(pg.get_attribute('#simAsset button[data-a="btc"]', "aria-checked"), "false")
         self.assertEqual(pg.evaluate("localStorage.getItem('radarSimAsset')"), "eth")
         h = pg.evaluate("[...document.querySelectorAll('#simAsset button')].map(b => b.getBoundingClientRect().height)")
         self.assertTrue(all(x >= 44 for x in h), h)                               # area di tocco
         bg = pg.evaluate("getComputedStyle(document.querySelector('#simAsset')).backgroundColor + '|' + getComputedStyle(document.querySelector('#simAsset')).borderTopWidth")
-        self.assertEqual(bg, "rgba(0, 0, 0, 0)|0px")                              # senza binario né bordo
+        self.assertNotEqual(bg.split("|")[0], "rgba(0, 0, 0, 0)")                # selettore a schede unico: binario --fill (03/12/2026)
         self.assertEqual(self.errs, [])
         ctx.close()
 

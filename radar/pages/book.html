@@ -68,7 +68,7 @@
     <div class="sh">Book <small>storia dalla apertura della pagina</small></div>
     <div class="card bkCard">
       <div class="bkHead">
-        <div class="bkT"><h2 id="bkSym">BTCUSDT</h2><div class="seg" id="bkPair" role="group" aria-label="Coppia"></div></div>
+        <div class="bkT"><h2 id="bkSym">BTCUSDT</h2><div class="seg" id="bkPair" role="radiogroup" aria-label="Coppia"></div></div>
         <div class="bkLive"><span class="bkDot" id="bkDot"></span><b id="bkPx">–</b><span id="bkAge"></span></div>
       </div>
       <p class="bkDemo" id="bkDemo" hidden>Modalità demo: dati sintetici generati nel browser, non sono dati di mercato.</p>
@@ -926,14 +926,14 @@
   /* ---------- controlli e ciclo di vita ---------- */
   function buildCtl() {
     const pb = H("bkPair"), sb = H("bkSrc");
-    pb.innerHTML = Object.keys(PAIRS).map(k => `<button type="button" data-v="${k}" aria-pressed="${k === sel.sym}">${PAIRS[k].lab}</button>`).join("");
+    pb.innerHTML = Object.keys(PAIRS).map(k => `<button type="button" data-v="${k}" aria-checked="${k === sel.sym}">${PAIRS[k].lab}</button>`).join("");
     sb.innerHTML = `<button type="button" data-v="agg" aria-pressed="${sel.view === "agg"}">Aggregato</button>` +
       SRC.map(d => `<button type="button" data-v="${d.id}" aria-pressed="${sel.view === d.id}" class="wait"><i></i>${d.short}</button>`).join("");
     const save = () => { try { localStorage.setItem("radar_book_sel", JSON.stringify(sel)); } catch (_) {} };
     pb.onclick = e => {
       const b = e.target.closest("button"); if (!b || b.dataset.v === sel.sym) return;
       sel.sym = b.dataset.v; save();
-      pb.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+      pb.querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", x === b));
       frame = null; refMid = 0; midLo = midHi = null; nextAt = 0; seen.clear();
       const st = store(); st.tr = BK.newTracker(); st.key = "";
       if (running) { stopSources(); startSources(); if (DEMO) demoFill(); }
