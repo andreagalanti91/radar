@@ -51,7 +51,7 @@ class Struttura(unittest.TestCase):
         self.assertIn("window.wkDlgOpen = (X, tag, live) =>", T)                   # usato anche da Oggi: nome invariato
         js = cut("(function renderPosizioni()", "// ---- Opzioni (pagina a sé)")
         for x in ('"uscita lunedì"', "del capitale`", "kBar(", "kLight(sT", "kLight(sE", "Stop automatico a", "controllato ogni ora",
-                  "media a 21 settimane", "window.onRef(r =>", "capitale ETH ${usd(X.capital)}", "window.wkCondN"):
+                  "media a 21 settimane", "window.onRef(r =>", "sull'esposizione", "window.wkCondN"):
             self.assertIn(x.replace('"uscita lunedì"', "uscita lunedì"), js)
         for w in ("trailing", "Trailing", "EMA"):                                   # niente gergo in vista
             self.assertNotIn(w, js)
@@ -133,7 +133,8 @@ class NelBrowser(unittest.TestCase):
                 self.assertEqual(pg.evaluate(f"document.querySelectorAll('{c} .psExit .k-row .k-light').length"), 2, c)
                 self.assertTrue(pg.evaluate(f"document.querySelector('{c} .k-pills').offsetHeight > 0"), c)   # pillole visibili anche su telefono
             self.assertIn("del capitale", pg.inner_text("#wkHero .k-pills"))         # esposizione parziale in vista
-            self.assertIn("capitale ETH", pg.inner_text("#ethCard .k-pills"))
+            self.assertNotIn("capitale ETH", pg.inner_text("#ethCard .k-pills"))   # 03/12: in Posizioni solo la posizione della strategia, niente capitale
+            self.assertIn("Dall'ingresso a", pg.inner_text("#ethCard"))
             # report sintetico senza serie on-chain/dollaro/OPEX: niente semafori e card del contesto nascosta (i semafori: test_onchain,
             # test_dollaro, test_opex)
             self.assertEqual(pg.evaluate("document.querySelectorAll('#ctxL button').length"), 0)

@@ -2586,7 +2586,6 @@ const kOggiDraw = () => window.kOggi.forEach(f => { try { f(REF); } catch (e) { 
       if (X.expo < 0.995) p.push(kPill(`${Math.round(X.expo * 100)}% del capitale`)); }
     else if (X.status === "segnale") p.push(kSide(X.side, `Segnale ${X.side} · ingresso lunedì`), kPill(mkt(X.plan.market, X.plan.expo)));
     else p.push(kPill("Flat · nessuna posizione"));
-    if (tag === "ETH") p.push(kPill(`capitale ETH ${usd(X.capital)}`));
     if (X.status !== "uscita") p.push(kPill(`${cal}decisione dom ${sunQ(X) || ""}`));
     return `<div class="k-pills">${p.join("")}</div>`;
   };
@@ -2594,10 +2593,9 @@ const kOggiDraw = () => window.kOggi.forEach(f => { try { f(REF); } catch (e) { 
     if (isOpenX(X)) {
       const U = X.uscite && X.uscite.calc ? X.uscite : null, sg = X.side === "short" ? -1 : 1;
       let st;
-      if (tag === "BTC") { const mv = sg * (px / X.entry_px - 1) * 100, diff = X.notional * mv / 100, c = mv >= 0 ? "pos" : "neg";
-        st = kStat(`Dall'ingresso a ${usd(X.entry_px)}`, pct(mv, 1), `<span class="${c}">${usdS(diff)}</span> sull'esposizione`, c, "xl"); }
-      else { const pu = X.capital * X.pnl_pct / 100, c = pu >= 0 ? "pos" : "neg";
-        st = kStat(`Sul capitale ETH · ingresso ${usd(X.entry_px)}`, pct(X.pnl_pct, 1), `<span class="${c}">${usdS(pu)}</span> · prezzo ${pct(X.move_pct, 1)}`, c, "xl"); }
+      // 03/12/2026 (utente): in Posizioni solo la posizione della strategia, stesso criterio per BTC ed ETH = movimento del prezzo dall'ingresso (il risultato sul capitale è in Oggi)
+      const mv = sg * (px / X.entry_px - 1) * 100, c = mv >= 0 ? "pos" : "neg", diff = X.notional ? X.notional * mv / 100 : null;
+      st = kStat(`Dall'ingresso a ${usd(X.entry_px)}`, pct(mv, 1), diff == null ? `prezzo ${usd(px)}` : `<span class="${c}">${usdS(diff)}</span> sull'esposizione`, c, "xl");
       return st + track(tag, X, px, U && U.trail) + exitRows(X, px);
     }
     if (X.status === "segnale") { const p = X.plan, q = tag === "BTC" ? p.btc : p.qty;
