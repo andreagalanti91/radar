@@ -1,0 +1,51 @@
+== FETTA 2023-> della corsa continua (insieme 20k; BTC; ETH)
+W3.2 {'fin': 57184, 'rend': 185.9, 'cagr': 30.9, 'dd': -20.1, 'mar': 9.25, 'cd': 1.539} [(37023, -21.1, 1.888), (20161, -27.5, 0.716)]
+  W3.2 R 0.225 55190 -18.5 1.607
+  W3.2 R 0.2 52191 -16.9 1.653
+  W3.2 R 0.175 48548 -15.2 1.684
+  W3.2 R 0.15 43245 -13.3 1.64
+F0       fin  57914 rapp 1.013 (vs F0 1.000) dd  -20.1 (d +0.0) cd 1.562 | BTC rapp 1.000 dd +0.0 | ETH rapp 1.036 dd +2.2
+F1-G1    fin  51321 rapp 0.897 (vs F0 0.886) dd  -12.5 (d +7.6) cd 2.188 | BTC rapp 0.851 dd +9.1 | ETH rapp 0.982 dd +4.3
+F1-G2    fin  41227 rapp 0.721 (vs F0 0.712) dd  -17.3 (d +2.8) cd 1.179 | BTC rapp 0.667 dd -0.1 | ETH rapp 0.820 dd +4.3
+F2       fin  48401 rapp 0.846 (vs F0 0.836) dd  -21.9 (d -1.8) cd 1.163 | BTC rapp 0.734 dd -6.6 | ETH rapp 1.053 dd +0.6
+F3-T33   fin  35018 rapp 0.612 (vs F0 0.605) dd  -24.7 (d -4.6) cd 0.624 | BTC rapp 0.520 dd -5.2 | ETH rapp 0.783 dd -7.1
+F3-T50   fin  46565 rapp 0.814 (vs F0 0.804) dd  -19.8 (d +0.3) cd 1.225 | BTC rapp 0.850 dd -6.8 | ETH rapp 0.750 dd -1.0
+F3-M33   fin  59262 rapp 1.036 (vs F0 1.023) dd  -15.5 (d +4.6) cd 2.078 | BTC rapp 1.042 dd +3.1 | ETH rapp 1.026 dd +4.2
+F3-M50   fin  61842 rapp 1.081 (vs F0 1.068) dd  -16.4 (d +3.7) cd 2.049 | BTC rapp 1.089 dd +2.4 | ETH rapp 1.067 dd +4.3
+F4-FLOW  fin  72612 rapp 1.270 (vs F0 1.254) dd  -15.4 (d +4.7) cd 2.541 | BTC rapp 1.268 dd +3.1 | ETH rapp 1.273 dd +4.3
+F4-DVOL  fin  63548 rapp 1.111 (vs F0 1.097) dd  -19.0 (d +1.1) cd 1.815 | BTC rapp 1.059 dd +0.0 | ETH rapp 1.207 dd +4.3
+F4-MVRV  fin  62616 rapp 1.095 (vs F0 1.081) dd  -17.6 (d +2.5) cd 1.936 | BTC rapp 1.056 dd +2.4 | ETH rapp 1.167 dd +2.2
+F4-OI    fin  62776 rapp 1.098 (vs F0 1.084) dd  -19.0 (d +1.1) cd 1.799 | BTC rapp 1.102 dd +2.8 | ETH rapp 1.089 dd +4.3
+F4-LIQ   fin  66899 rapp 1.170 (vs F0 1.155) dd  -16.4 (d +3.7) cd 2.217 | BTC rapp 1.150 dd +3.1 | ETH rapp 1.207 dd +4.3
+F5       fin  41227 rapp 0.721 (vs F0 0.712) dd  -17.3 (d +2.8) cd 1.179 | BTC rapp 0.667 dd -0.1 | ETH rapp 0.820 dd +4.3
+== PREREG (OOS da flat 01/01/2023)
+orig F0       a:S b:N c:S d:N g:N h:S | OOS ins fin 55148 rapp 1.062 ddgain 3.9 restgain 0.0 cd 1.441 w32fin 51936 w32dd -24.5 | BTC 1.048 3.5 ETH 1.086 2.2 ridotto 49022
+orig F1-G1    a:N b:S c:S d:N g:N h:N | OOS ins fin 46720 rapp 0.9 ddgain 6.7 restgain 5.1 cd 1.368 w32fin 51936 w32dd -24.5 | BTC 0.843 8.8 ETH 0.999 4.3 ridotto 45638
+orig F1-G2    a:N b:S c:N d:N g:N h:N | OOS ins fin 39304 rapp 0.757 ddgain 6.0 restgain 27.8 cd 1.024 w32fin 51936 w32dd -24.5 | BTC 0.709 5.8 ETH 0.84 4.3 ridotto 47087
+orig F2       a:N b:S c:N d:N g:N h:N | OOS ins fin 45520 rapp 0.876 ddgain 2.5 restgain 23.3 cd 1.066 w32fin 51936 w32dd -24.5 | BTC 0.747 -0.7 ETH 1.103 0.6 ridotto 50344
+orig F3-T33   a:N b:S c:N d:N g:N h:N | OOS ins fin 33748 rapp 0.65 ddgain -0.3 restgain 25.7 cd 0.581 w32fin 51936 w32dd -24.5 | BTC 0.553 0.7 ETH 0.82 -7.1 ridotto 51936
+orig F3-T50   a:N b:N c:N d:N g:N h:N | OOS ins fin 44686 rapp 0.86 ddgain 3.9 restgain 12.4 cd 1.111 w32fin 51936 w32dd -24.5 | BTC 0.903 -0.9 ETH 0.785 -1.0 ridotto 49022
+orig F3-M33   a:N b:N c:S d:N g:N h:N | OOS ins fin 54896 rapp 1.057 ddgain 3.9 restgain 10.4 cd 1.434 w32fin 51936 w32dd -24.5 | BTC 1.047 3.5 ETH 1.075 4.2 ridotto 49022
+orig F3-M50   a:N b:N c:S d:N g:N h:N | OOS ins fin 57296 rapp 1.103 ddgain 3.9 restgain 2.7 cd 1.503 w32fin 51936 w32dd -24.5 | BTC 1.095 3.5 ETH 1.118 4.3 ridotto 49022
+orig F4-FLOW  a:S b:N c:S d:N g:N h:S | OOS ins fin 67257 rapp 1.295 ddgain 3.9 restgain 13.7 cd 1.77 w32fin 51936 w32dd -24.5 | BTC 1.273 3.5 ETH 1.333 4.3 ridotto 49022
+orig F4-DVOL  a:S b:N c:S d:N g:N h:S | OOS ins fin 59001 rapp 1.136 ddgain 3.9 restgain 12.6 cd 1.551 w32fin 51936 w32dd -24.5 | BTC 1.062 3.5 ETH 1.265 4.3 ridotto 49022
+orig F4-MVRV  a:N b:N c:S d:N g:N h:S | OOS ins fin 58140 rapp 1.119 ddgain 3.9 restgain 6.1 cd 1.527 w32fin 51936 w32dd -24.5 | BTC 1.061 3.5 ETH 1.222 2.2 ridotto 49022
+orig F4-OI    a:S b:N c:S d:N g:N h:S | OOS ins fin 59747 rapp 1.15 ddgain 3.9 restgain 1.0 cd 1.572 w32fin 51936 w32dd -24.5 | BTC 1.156 3.5 ETH 1.141 4.3 ridotto 49022
+orig F4-LIQ   a:S b:N c:S d:N g:N h:S | OOS ins fin 62890 rapp 1.211 ddgain 3.9 restgain 17.4 cd 1.657 w32fin 51936 w32dd -24.5 | BTC 1.18 3.5 ETH 1.265 4.3 ridotto 49022
+orig F5       a:N b:S c:N d:N g:N h:N | OOS ins fin 39304 rapp 0.757 ddgain 6.0 restgain 27.8 cd 1.024 w32fin 51936 w32dd -24.5 | BTC 0.709 5.8 ETH 0.84 4.3 ridotto 47087
+== OOS da flat 17/01/2023 (W3.2 flat nella storia continua)
+W32 {'regola': 'W3.2', 'asset': 'BTC+ETH', 'periodo': 'OOS', 'fin': 62475, 'rend': 212.4, 'cagr': 34.4, 'dd': -20.1, 'mar': 10.57, 'cd': 1.713, 'n': 19, 'wr': 78.9, 'peggiore': -21.4, 'rest_med': 65.4}
+17/1 F0       a:S b:N c:S d:N g:N h:S | OOS ins fin 63146 rapp 1.011 ddgain 0.0 restgain 0.0 cd 1.733 w32fin 62475 w32dd -20.1 | BTC 1.0 0.0 ETH 1.03 2.2 ridotto 62475
+17/1 F1-G1    a:N b:S c:S d:N g:N h:N | OOS ins fin 53412 rapp 0.855 ddgain 7.5 restgain 5.1 cd 2.306 w32fin 62475 w32dd -20.1 | BTC 0.804 9.1 ETH 0.948 4.3 ridotto 43418
+17/1 F1-G2    a:N b:S c:N d:N g:N h:N | OOS ins fin 44934 rapp 0.719 ddgain 2.8 restgain 27.8 cd 1.352 w32fin 62475 w32dd -20.1 | BTC 0.676 -0.1 ETH 0.797 4.3 ridotto 56857
+17/1 F2       a:N b:S c:N d:N g:N h:N | OOS ins fin 51903 rapp 0.831 ddgain -1.8 restgain 23.3 cd 1.28 w32fin 62475 w32dd -20.1 | BTC 0.713 -6.6 ETH 1.047 0.6 ridotto 62475
+17/1 F3-T33   a:N b:S c:N d:N g:N h:N | OOS ins fin 38478 rapp 0.616 ddgain -4.6 restgain 25.7 cd 0.749 w32fin 62475 w32dd -20.1 | BTC 0.527 -5.2 ETH 0.778 -7.1 ridotto 62475
+17/1 F3-T50   a:N b:N c:N d:N g:N h:N | OOS ins fin 51266 rapp 0.821 ddgain 0.3 restgain 12.4 cd 1.397 w32fin 62475 w32dd -20.1 | BTC 0.862 -6.8 ETH 0.745 -1.0 ridotto 61946
+17/1 F3-M33   a:N b:N c:S d:N g:N h:N | OOS ins fin 62864 rapp 1.006 ddgain 5.1 restgain 10.4 cd 2.309 w32fin 62475 w32dd -20.1 | BTC 0.999 3.1 ETH 1.02 4.2 ridotto 50463
+17/1 F3-M50   a:N b:N c:S d:N g:N h:N | OOS ins fin 65616 rapp 1.05 ddgain 3.7 restgain 2.7 cd 2.201 w32fin 62475 w32dd -20.1 | BTC 1.044 2.4 ETH 1.061 4.3 ridotto 54537
+17/1 F4-FLOW  a:S b:N c:S d:N g:N h:S | OOS ins fin 77001 rapp 1.233 ddgain 5.1 restgain 13.7 cd 2.794 w32fin 62475 w32dd -20.1 | BTC 1.214 3.1 ETH 1.265 4.3 ridotto 50463
+17/1 F4-DVOL  a:S b:N c:S d:N g:N h:S | OOS ins fin 67448 rapp 1.08 ddgain 1.1 restgain 12.6 cd 1.949 w32fin 62475 w32dd -20.1 | BTC 1.013 0.0 ETH 1.201 4.3 ridotto 60358
+17/1 F4-MVRV  a:N b:N c:S d:N g:N h:S | OOS ins fin 66490 rapp 1.064 ddgain 2.6 restgain 6.1 cd 2.087 w32fin 62475 w32dd -20.1 | BTC 1.012 2.4 ETH 1.16 2.2 ridotto 57642
+17/1 F4-OI    a:S b:N c:S d:N g:N h:S | OOS ins fin 68449 rapp 1.096 ddgain 1.2 restgain 1.0 cd 1.986 w32fin 62475 w32dd -20.1 | BTC 1.102 2.8 ETH 1.083 4.3 ridotto 60358
+17/1 F4-LIQ   a:S b:N c:S d:N g:N h:S | OOS ins fin 71982 rapp 1.152 ddgain 5.1 restgain 17.4 cd 2.626 w32fin 62475 w32dd -20.1 | BTC 1.126 3.1 ETH 1.201 4.3 ridotto 50463
+17/1 F5       a:N b:S c:N d:N g:N h:N | OOS ins fin 44934 rapp 0.719 ddgain 2.8 restgain 27.8 cd 1.352 w32fin 62475 w32dd -20.1 | BTC 0.676 -0.1 ETH 0.797 4.3 ridotto 56857

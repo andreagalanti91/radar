@@ -1,0 +1,75 @@
+{'BTC dal 2018': 23, 'ETH dal 2021': 15, 'BTC dal 2021': 14} {('BTC dal 2018', 'IS'): 14, ('BTC dal 2018', 'OOS'): 9, ('BTC dal 2021', 'IS'): 5, ('BTC dal 2021', 'OOS'): 9, ('ETH dal 2021', 'IS'): 5, ('ETH dal 2021', 'OOS'): 10}
+scarto max con percorsi.csv: mfe 0.05 punti; uscita 0.05 punti; aperte: 2
+Empty DataFrame
+Columns: [camp, segnale, mfe, d_mfe, d_fin]
+Index: []
+
+=== BTC IS 2018-2022 (n=14, chiuse in utile 10, pnl>0 10)
+  toccato +10%: 11/14 | esito finale mediana +28% (min -44, 25° +11, 75° +46, max +73) | chiuse sotto +10%: 3 | chiuse sotto +5%: 2 | chiuse in perdita: 1 | durante: tornate sotto +5% 1, sotto l'ingresso 1 | salite di altri >=10 punti dopo il tocco: 10
+  toccato +20%: 10/14 | esito finale mediana +30% (min +1, 25° +17, 75° +49, max +73) | chiuse sotto +20%: 3 | chiuse sotto +5%: 1 | chiuse in perdita: 0 | durante: tornate sotto +5% 1, sotto l'ingresso 1 | salite di altri >=10 punti dopo il tocco: 10
+  toccato +30%: 10/14 | esito finale mediana +30% (min +1, 25° +17, 75° +49, max +73) | chiuse sotto +30%: 5 | chiuse sotto +5%: 1 | chiuse in perdita: 0 | durante: tornate sotto +5% 1, sotto l'ingresso 1 | salite di altri >=10 punti dopo il tocco: 5
+  toccato +50%: 4/14 | esito finale mediana +62% (min +28, 25° +46, 75° +72, max +73) | chiuse sotto +50%: 1 | chiuse sotto +5%: 0 | chiuse in perdita: 0 | durante: tornate sotto +5% 0, sotto l'ingresso 0 | salite di altri >=10 punti dopo il tocco: 3
+  toccato -5%: 7/14 | esito finale mediana -3% (min -44, max +28) | chiuse in utile 3 | chiuse meglio di -5%: 4 | poi una chiusura giornaliera sopra l'ingresso: 4 | poi toccato +10%: 3
+  toccato -10%: 4/14 | esito finale mediana -24% (min -44, max +28) | chiuse in utile 1 | chiuse meglio di -10%: 2 | poi una chiusura giornaliera sopra l'ingresso: 1 | poi toccato +10%: 1
+  toccato -15%: 3/14 | esito finale mediana -41% (min -44, max +28) | chiuse in utile 1 | chiuse meglio di -15%: 1 | poi una chiusura giornaliera sopra l'ingresso: 1 | poi toccato +10%: 1
+  toccato -20%: 3/14 | esito finale mediana -41% (min -44, max +28) | chiuse in utile 1 | chiuse meglio di -20%: 1 | poi una chiusura giornaliera sopra l'ingresso: 1 | poi toccato +10%: 1
+
+=== BTC OOS 2023-> (n=9, chiuse in utile 8, pnl>0 8)
+  toccato +10%: 9/9 | esito finale mediana +13% (min -4, 25° +8, 75° +34, max +42) | chiuse sotto +10%: 3 | chiuse sotto +5%: 2 | chiuse in perdita: 1 | durante: tornate sotto +5% 1, sotto l'ingresso 1 | salite di altri >=10 punti dopo il tocco: 7
+  toccato +20%: 7/9 | esito finale mediana +14% (min +5, 25° +12, 75° +37, max +42) | chiuse sotto +20%: 4 | chiuse sotto +5%: 1 | chiuse in perdita: 0 | durante: tornate sotto +5% 1, sotto l'ingresso 0 | salite di altri >=10 punti dopo il tocco: 6
+  toccato +30%: 6/9 | esito finale mediana +24% (min +12, 25° +13, 75° +39, max +42) | chiuse sotto +30%: 3 | chiuse sotto +5%: 0 | chiuse in perdita: 0 | durante: tornate sotto +5% 0, sotto l'ingresso 0 | salite di altri >=10 punti dopo il tocco: 3
+  toccato +50%: 1/9 | esito finale mediana +34% (min +34, 25° +34, 75° +34, max +34) | chiuse sotto +50%: 1 | chiuse sotto +5%: 0 | chiuse in perdita: 0 | durante: tornate sotto +5% 0, sotto l'ingresso 0 | salite di altri >=10 punti dopo il tocco: 1
+  toccato -5%: 4/9 | esito finale mediana +14% (min -4, max +34) | chiuse in utile 3 | chiuse meglio di -5%: 4 | poi una chiusura giornaliera sopra l'ingresso: 3 | poi toccato +10%: 3
+  toccato -10%: 1/9 | esito finale mediana +14% (min +14, max +14) | chiuse in utile 1 | chiuse meglio di -10%: 1 | poi una chiusura giornaliera sopra l'ingresso: 1 | poi toccato +10%: 1
+  toccato -15%: 0
+  toccato -20%: 0
+
+=== ETH IS 2021-2022 (n=5, chiuse in utile 2, pnl>0 2)
+  toccato +10%: 4/5 | esito finale mediana +13% (min -17, 25° -7, 75° +50, max +107) | chiuse sotto +10%: 2 | chiuse sotto +5%: 2 | chiuse in perdita: 2 | durante: tornate sotto +5% 4, sotto l'ingresso 4 | salite di altri >=10 punti dopo il tocco: 2
+  toccato +20%: 2/5 | esito finale mediana +69% (min +31, 25° +50, 75° +88, max +107) | chiuse sotto +20%: 0 | chiuse sotto +5%: 0 | chiuse in perdita: 0 | durante: tornate sotto +5% 0, sotto l'ingresso 0 | salite di altri >=10 punti dopo il tocco: 2
+  toccato +30%: 2/5 | esito finale mediana +69% (min +31, 25° +50, 75° +88, max +107) | chiuse sotto +30%: 0 | chiuse sotto +5%: 0 | chiuse in perdita: 0 | durante: tornate sotto +5% 0, sotto l'ingresso 0 | salite di altri >=10 punti dopo il tocco: 1
+  toccato +50%: 1/5 | esito finale mediana +107% (min +107, 25° +107, 75° +107, max +107) | chiuse sotto +50%: 0 | chiuse sotto +5%: 0 | chiuse in perdita: 0 | durante: tornate sotto +5% 0, sotto l'ingresso 0 | salite di altri >=10 punti dopo il tocco: 1
+  toccato -5%: 4/5 | esito finale mediana -7% (min -17, max +107) | chiuse in utile 1 | chiuse meglio di -5%: 2 | poi una chiusura giornaliera sopra l'ingresso: 3 | poi toccato +10%: 3
+  toccato -10%: 4/5 | esito finale mediana -7% (min -17, max +107) | chiuse in utile 1 | chiuse meglio di -10%: 3 | poi una chiusura giornaliera sopra l'ingresso: 3 | poi toccato +10%: 3
+  toccato -15%: 2/5 | esito finale mediana -10% (min -17, max -4) | chiuse in utile 0 | chiuse meglio di -15%: 1 | poi una chiusura giornaliera sopra l'ingresso: 2 | poi toccato +10%: 2
+  toccato -20%: 1/5 | esito finale mediana -17% (min -17, max -17) | chiuse in utile 0 | chiuse meglio di -20%: 1 | poi una chiusura giornaliera sopra l'ingresso: 1 | poi toccato +10%: 1
+
+=== ETH OOS 2023-> (n=10, chiuse in utile 7, pnl>0 7)
+  toccato +10%: 9/10 | esito finale mediana +14% (min -8, 25° +7, 75° +21, max +58) | chiuse sotto +10%: 4 | chiuse sotto +5%: 2 | chiuse in perdita: 2 | durante: tornate sotto +5% 1, sotto l'ingresso 1 | salite di altri >=10 punti dopo il tocco: 8
+  toccato +20%: 8/10 | esito finale mediana +18% (min -7, 25° +7, 75° +23, max +58) | chiuse sotto +20%: 4 | chiuse sotto +5%: 1 | chiuse in perdita: 1 | durante: tornate sotto +5% 1, sotto l'ingresso 1 | salite di altri >=10 punti dopo il tocco: 6
+  toccato +30%: 6/10 | esito finale mediana +18% (min +7, 25° +9, 75° +26, max +58) | chiuse sotto +30%: 5 | chiuse sotto +5%: 0 | chiuse in perdita: 0 | durante: tornate sotto +5% 0, sotto l'ingresso 0 | salite di altri >=10 punti dopo il tocco: 3
+  toccato +50%: 3/10 | esito finale mediana +21% (min +14, 25° +18, 75° +40, max +58) | chiuse sotto +50%: 2 | chiuse sotto +5%: 0 | chiuse in perdita: 0 | durante: tornate sotto +5% 0, sotto l'ingresso 0 | salite di altri >=10 punti dopo il tocco: 2
+  toccato -5%: 5/10 | esito finale mediana -7% (min -23, max +58) | chiuse in utile 2 | chiuse meglio di -5%: 2 | poi una chiusura giornaliera sopra l'ingresso: 4 | poi toccato +10%: 3
+  toccato -10%: 4/10 | esito finale mediana -0% (min -23, max +58) | chiuse in utile 2 | chiuse meglio di -10%: 3 | poi una chiusura giornaliera sopra l'ingresso: 2 | poi toccato +10%: 2
+  toccato -15%: 2/10 | esito finale mediana -8% (min -23, max +7) | chiuse in utile 1 | chiuse meglio di -15%: 1 | poi una chiusura giornaliera sopra l'ingresso: 1 | poi toccato +10%: 1
+  toccato -20%: 1/10 | esito finale mediana -23% (min -23, max -23) | chiuse in utile 0 | chiuse meglio di -20%: 0 | poi una chiusura giornaliera sopra l'ingresso: 0 | poi toccato +10%: 0
+
+=== BTC tutte (n=23, chiuse in utile 18, pnl>0 18)
+  toccato +10%: 20/23 | esito finale mediana +19% (min -44, 25° +8, 75° +41, max +73) | chiuse sotto +10%: 6 | chiuse sotto +5%: 4 | chiuse in perdita: 2 | durante: tornate sotto +5% 1, sotto l'ingresso 1 | salite di altri >=10 punti dopo il tocco: 17
+  toccato +20%: 17/23 | esito finale mediana +28% (min +1, 25° +13, 75° +41, max +73) | chiuse sotto +20%: 7 | chiuse sotto +5%: 2 | chiuse in perdita: 0 | durante: tornate sotto +5% 1, sotto l'ingresso 1 | salite di altri >=10 punti dopo il tocco: 16
+  toccato +30%: 16/23 | esito finale mediana +30% (min +1, 25° +14, 75° +41, max +73) | chiuse sotto +30%: 8 | chiuse sotto +5%: 1 | chiuse in perdita: 0 | durante: tornate sotto +5% 1, sotto l'ingresso 1 | salite di altri >=10 punti dopo il tocco: 8
+  toccato +50%: 5/23 | esito finale mediana +51% (min +28, 25° +34, 75° +72, max +73) | chiuse sotto +50%: 2 | chiuse sotto +5%: 0 | chiuse in perdita: 0 | durante: tornate sotto +5% 0, sotto l'ingresso 0 | salite di altri >=10 punti dopo il tocco: 4
+  toccato -5%: 11/23 | esito finale mediana +8% (min -44, max +34) | chiuse in utile 6 | chiuse meglio di -5%: 8 | poi una chiusura giornaliera sopra l'ingresso: 7 | poi toccato +10%: 6
+  toccato -10%: 5/23 | esito finale mediana -8% (min -44, max +28) | chiuse in utile 2 | chiuse meglio di -10%: 3 | poi una chiusura giornaliera sopra l'ingresso: 2 | poi toccato +10%: 2
+  toccato -15%: 3/23 | esito finale mediana -41% (min -44, max +28) | chiuse in utile 1 | chiuse meglio di -15%: 1 | poi una chiusura giornaliera sopra l'ingresso: 1 | poi toccato +10%: 1
+  toccato -20%: 3/23 | esito finale mediana -41% (min -44, max +28) | chiuse in utile 1 | chiuse meglio di -20%: 1 | poi una chiusura giornaliera sopra l'ingresso: 1 | poi toccato +10%: 1
+
+=== ETH tutte (n=15, chiuse in utile 9, pnl>0 9)
+  toccato +10%: 13/15 | esito finale mediana +14% (min -17, 25° -4, 75° +27, max +107) | chiuse sotto +10%: 6 | chiuse sotto +5%: 4 | chiuse in perdita: 4 | durante: tornate sotto +5% 8, sotto l'ingresso 7 | salite di altri >=10 punti dopo il tocco: 10
+  toccato +20%: 10/15 | esito finale mediana +21% (min -7, 25° +9, 75° +30, max +107) | chiuse sotto +20%: 4 | chiuse sotto +5%: 1 | chiuse in perdita: 1 | durante: tornate sotto +5% 1, sotto l'ingresso 1 | salite di altri >=10 punti dopo il tocco: 8
+  toccato +30%: 8/15 | esito finale mediana +24% (min +7, 25° +12, 75° +38, max +107) | chiuse sotto +30%: 5 | chiuse sotto +5%: 0 | chiuse in perdita: 0 | durante: tornate sotto +5% 0, sotto l'ingresso 0 | salite di altri >=10 punti dopo il tocco: 4
+  toccato +50%: 4/15 | esito finale mediana +40% (min +14, 25° +20, 75° +70, max +107) | chiuse sotto +50%: 2 | chiuse sotto +5%: 0 | chiuse in perdita: 0 | durante: tornate sotto +5% 0, sotto l'ingresso 0 | salite di altri >=10 punti dopo il tocco: 3
+  toccato -5%: 9/15 | esito finale mediana -7% (min -23, max +107) | chiuse in utile 3 | chiuse meglio di -5%: 4 | poi una chiusura giornaliera sopra l'ingresso: 7 | poi toccato +10%: 6
+  toccato -10%: 8/15 | esito finale mediana -6% (min -23, max +107) | chiuse in utile 3 | chiuse meglio di -10%: 6 | poi una chiusura giornaliera sopra l'ingresso: 5 | poi toccato +10%: 5
+  toccato -15%: 4/15 | esito finale mediana -10% (min -23, max +7) | chiuse in utile 1 | chiuse meglio di -15%: 2 | poi una chiusura giornaliera sopra l'ingresso: 3 | poi toccato +10%: 3
+  toccato -20%: 2/15 | esito finale mediana -20% (min -23, max -17) | chiuse in utile 0 | chiuse meglio di -20%: 1 | poi una chiusura giornaliera sopra l'ingresso: 1 | poi toccato +10%: 1
+
+=== TUTTE (23+15) (n=38, chiuse in utile 27, pnl>0 27)
+  toccato +10%: 33/38 | esito finale mediana +14% (min -44, 25° +7, 75° +34, max +107) | chiuse sotto +10%: 12 | chiuse sotto +5%: 8 | chiuse in perdita: 6 | durante: tornate sotto +5% 1, sotto l'ingresso 1 | salite di altri >=10 punti dopo il tocco: 27
+  toccato +20%: 27/38 | esito finale mediana +24% (min -7, 25° +12, 75° +41, max +107) | chiuse sotto +20%: 11 | chiuse sotto +5%: 3 | chiuse in perdita: 1 | durante: tornate sotto +5% 1, sotto l'ingresso 1 | salite di altri >=10 punti dopo il tocco: 24
+  toccato +30%: 24/38 | esito finale mediana +28% (min +1, 25° +14, 75° +41, max +107) | chiuse sotto +30%: 13 | chiuse sotto +5%: 1 | chiuse in perdita: 0 | durante: tornate sotto +5% 1, sotto l'ingresso 1 | salite di altri >=10 punti dopo il tocco: 12
+  toccato +50%: 9/38 | esito finale mediana +51% (min +14, 25° +28, 75° +72, max +107) | chiuse sotto +50%: 4 | chiuse sotto +5%: 0 | chiuse in perdita: 0 | durante: tornate sotto +5% 0, sotto l'ingresso 0 | salite di altri >=10 punti dopo il tocco: 7
+  toccato -5%: 20/38 | esito finale mediana -3% (min -44, max +107) | chiuse in utile 9 | chiuse meglio di -5%: 12 | poi una chiusura giornaliera sopra l'ingresso: 14 | poi toccato +10%: 12
+  toccato -10%: 13/38 | esito finale mediana -8% (min -44, max +107) | chiuse in utile 5 | chiuse meglio di -10%: 9 | poi una chiusura giornaliera sopra l'ingresso: 7 | poi toccato +10%: 7
+  toccato -15%: 7/38 | esito finale mediana -17% (min -44, max +28) | chiuse in utile 2 | chiuse meglio di -15%: 3 | poi una chiusura giornaliera sopra l'ingresso: 4 | poi toccato +10%: 4
+  toccato -20%: 5/38 | esito finale mediana -23% (min -44, max +28) | chiuse in utile 1 | chiuse meglio di -20%: 2 | poi una chiusura giornaliera sopra l'ingresso: 2 | poi toccato +10%: 2

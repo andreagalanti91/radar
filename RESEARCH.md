@@ -480,6 +480,15 @@ R 0,125 invece di 0,25, Holm m = 4): nessuna passa e W3.2 resta com'è.
 - **Giorno e ora di chiusura:** la domenica è 1ª su 7 giorni in BTC 2018/2021, ETH 2021 e BTC 2023–26 (2ª negli altri); ora per ora (42 chiusure) 1ª su BTC 2021, 2ª su ETH. Attesa realistica = mediana dei giorni (lezione 94).
 - **A posteriori, non candidati:** giornaliero su ETH (108,9k, ma 3 trade = 60% del rendimento e BTC −45%), candele 2–5 giorni nel BTC 2018–22 (crollano nel 2023–26).
 - **Flusso Binance + Bybit + OKX (Coinalyze dal 2020):** concorda con Binance al 96–98%; in W3.2 BTC meglio (60,8k contro 55,7k dal 07/2021, OOS identico), ETH peggio (18,3k contro 22,7k): non adottato.
+**Lezione 135**: strategia di uscita per W3.2 (research/uscite, PREREG 9e60cb9 con motore, 14 regole, due revisioni di cui una con simulatore indipendente: 0 scarti su 81 righe):
+- **0/14 passano il criterio "via di mezzo"** (capitale ≥ 90% di W3.2 e DD migliore di ≥ 3 punti o restituzione −15 punti). W3.2 non cambia.
+- **Stop −20% dall'ingresso:** su BTC dal 2021 non scatta mai; BTC 2018 ×0,90 (DD −40,1 contro −37,3), ETH ×0,94 (DD −29,7 contro −27,5). Aiuta in 2 episodi su 38, costa in 3. È una scelta di rischio, non una protezione.
+- **Prese parziali a livelli fissi:** G1 (1/3 a +10%, 1/3 a +20%) dimezza il DD su BTC 2021 (−12,0%) ma ×0,67 dal 2021 e ×0,33 dal 2018; 27 operazioni su 33 salgono di altri 10 punti dopo +10%.
+- **Stop a scalini (+30/−10 scelto in IS):** ×0,69–0,73 su BTC; perdono i rientri (6 su 7). Senza rientro BTC 2018 323k ma ETH ×0,83: a posteriori.
+- **Limite di restituzione:** metà al −50% dal massimo pari sull'insieme (×1,00, DD −18,8) ma ETH ×0,80 e BTC 2018 ×0,84; uscita totale ×0,31–0,83.
+- **Uscite dai dati** (flusso perp 3 exchange, DVOL, MVRV, OI, liquidazioni): FLOW ×1,25 sull'insieme, ma "metà 30 giorni dopo la prima chiusura a +15%" senza dati fa ×1,24–1,32 e un giorno a caso sulle stesse operazioni ×1,27–1,41 (FLOW sotto la mediana, p 0,75–0,82). Effetto di periodo: ×0,92–0,99 fino al 2022, ×1,26–1,42 dal 2023.
+- **Metodo:** (1) un'uscita informata da un dato si confronta con la stessa uscita a calendario e con un placebo sul solo giorno, a operazioni fissate; se tutte le fonti "funzionano" insieme e solo dal 2023, è il periodo. (2) L'OOS è una fetta della corsa continua: ripartire da flat crea operazioni mai esistite (short fantasma del 02/01/2023).
+- **Descrittivo (38 operazioni):** dopo +30% 13 su 24 chiudono sotto +30% ma una sola sotto +5%; a −10% se ne riprendono 5 su 13, da −15% 2 su 7.
 **Lezione 126**: la "v1 · voto di 17 indicatori" dell'utente (trend, momentum, rottura e OBV giornalieri e settimanali; long ≥
 +0,50, short ≤ −0,90, uscita a ±0,25; research/v1_confronto) si riproduce esattamente (184.406 $ dal 2018, 30 operazioni, anche
 con i dati di Radar). Batte W3.2 solo nel 2018–21, dove sono state scelte le soglie (84,5k contro 54,9k $). Nel 2022–26, mai
