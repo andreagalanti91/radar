@@ -285,8 +285,10 @@ def _num(x: float, d: int) -> str:
     return f"{x:,.{d}f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
-def telegram_lines(m: dict | None, max_flags: int = 2) -> list[str]:
-    """Riga "Mercati: …" per il riepilogo giornaliero + al massimo `max_flags` righe di flag. Mai eccezioni."""
+def telegram_lines(m: dict | None, max_flags: int = 2, giorno: str | None = None) -> list[str]:
+    """Riga "Mercati: …" per il riepilogo giornaliero + al massimo `max_flags` righe di flag. Mai eccezioni.
+    `giorno` (AAAA-MM-GG): il giorno dichiarato dal riepilogo; un valore di un altro giorno porta la sua data ("al 27/11"):
+    FRED pubblica il dollaro con giorni di ritardo e le borse sono chiuse nel fine settimana."""
     try:
         if not m or not m.get("assets"):
             return []
@@ -297,8 +299,11 @@ def telegram_lines(m: dict | None, max_flags: int = 2) -> list[str]:
             if not x or x.get("close") is None:
                 continue
             ch = x.get("d1_pct")
-            chs = "" if ch is None else (f" ({ch:+.1f})" if key in POINTS else f" ({ch:+.1f}%)").replace(".", ",").replace("-", "−")
-            parts.append(f"{lab} {_num(x['close'], d)}{chs}")
+            chs = "" if ch is None else (f"{ch:+.1f}" if key in POINTS else f"{ch:+.1f}%").replace(".", ",").replace("-", "−")
+            dt = str(x.get("date") or "")
+            al = f"al {dt[8:10]}/{dt[5:7]}" if giorno and len(dt) >= 10 and dt[:10] != str(giorno)[:10] else ""
+            nota = ", ".join(v for v in (chs, al) if v)
+            parts.append(f"{lab} {_num(x['close'], d)}" + (f" ({nota})" if nota else ""))
         out = ["Mercati: " + " · ".join(parts)] if parts else []
         return out + [f"Da rivedere: {f}" for f in (m.get("flags") or [])[:max_flags]]
     except Exception as e:  # noqa: BLE001
