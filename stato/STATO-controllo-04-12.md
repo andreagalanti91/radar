@@ -36,7 +36,7 @@ cambiano dati o decisioni di W3.2 si presentano all'utente prima.
 | C5 M3 (riepilogo Telegram: valori di giorni diversi) | radar/macro.py, radar/telegram.py | corretto e pubblicato (12a9b86) |
 | C4 L2 (funding senza unità) | radar/mercato.py | corretto e pubblicato (12a9b86), verificato sul sito |
 | C4 M3 (supporto già rotto in giornata) | radar/livelli.py, radar/cli.py | corretto e pubblicato (2f0fd42); la nota in pagina è la voce A20 |
-| C3 G1, G2, M1 (prezzi piccoli, monete senza spot, funding provvisorio) | radar/scanner.py | agente al lavoro (cartella scratchpad/fix_scanner) |
+| C3 G1, G2, M1 (prezzi piccoli, monete senza spot, funding provvisorio) | radar/scanner.py | corretto, commit 0f00f66 sul ramo di lavoro (suite 827 verde); NON ancora sul ramo di pubblicazione: ci va con la prossima unione (nessun effetto visibile fino al ricalcolo di lunedì 07/12 00:06 UTC, o prima se l'utente chiede di rigenerare); la pagina: voci A23–A26 e B4 |
 | C1 M1, M2, L1–L5, L7 e rischi (ETH alla chiusura sommato a BTC live; ETH mancante tolto in silenzio; prezzo nullo = +100%) | template | agente UI blocco A al lavoro |
 | C2 D4, D5 (riga in Oggi), L1, L3, L4, L5 | template, radar/opzioni_storico.json | agente UI blocco A al lavoro |
 | C4 M1, M2, M3, M4, L1, L3, L4 | template, radar/livelli.py | DA FARE |
@@ -48,7 +48,10 @@ cambiano dati o decisioni di W3.2 si presentano all'utente prima.
 - C5 M2: nel messaggio di uscita/ingresso vince il lato della posizione corrente (radar/weekly.py:656): solo testo, ma il file è weekly.py.
 - C5 L3 e C1 L6: testi fissi e arrotondamento dell'esposizione in radar/weekly.py.
 - C5 M4: avviso "W3.2 ETH non calcolato" anche dopo le 07:00 UTC (è un avviso Telegram in più).
-- C3 G2: la riga STABLE short del 30/11 mancata nel registro Scommesse (aggiungerla a ritroso oppure no).
+- C3 G2: la riga STABLE short del 30/11 mancata nel registro Scommesse: con la correzione dello Scanner entra da sola al primo
+  ricalcolo (regola del registro: accetta le settimane saltate), cioè lunedì 07/12 o prima se si rigenera lo Scanner. Chiesto all'utente.
+- Scanner: il funding provvisorio ora si legge per intero (prima una pagina sola): cambia gli ingressi di W3.2 applicata alle altre
+  monete (POL da short a flat, SPX short dal 18/10 e non ingresso nuovo). BTC ed ETH della strategia non sono toccati. Da dire all'utente.
 - C6: correttezza fiscale (33% sui perp, costo medio) da confermare con un commercialista.
 
 Prossima azione: attendere i tre agenti (Scanner, blocco A, blocco B); per ciascuno leggere il diff, suite completa in copia
