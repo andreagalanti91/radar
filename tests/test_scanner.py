@@ -332,7 +332,7 @@ class TestScannerGiro(unittest.TestCase):
     def test_provvisorio_si_ricalcola(self):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
-            (d / "scanner.json").write_text(json.dumps({"settimana": "2026-11-29", "provvisorio": True, "righe": []}))
+            (d / "scanner.json").write_text(json.dumps({"settimana": "2026-11-29", "provvisorio": True, "righe": [], "regole": SC.REGOLE}))
             net = FakeNet({}, {}, {}, fail=True)
             r = SC.giro(None, d, datetime(2026, 11, 30, 5, tzinfo=UTC), net=SC.Rete(net, pausa=0), universo=universo_finto(), cache=d / "c", seed_dir=None)
             self.assertTrue(net.calls)                               # provvisorio entro 2 giorni: si riprova
