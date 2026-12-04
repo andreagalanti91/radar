@@ -1,0 +1,175 @@
+
+##### M50 con F0
+BTC18              n=23 rapporto tutti=0.844 | senza i 2 episodi migliori=0.773 | senza i 2 peggiori=1.099 | meglio/peggio/uguale=6/5/12 | top2 dlog=+0.052,+0.036 bottom2=-0.153,-0.111
+BTC21              n=14 rapporto tutti=1.093 | senza i 2 episodi migliori=1.021 | senza i 2 peggiori=1.115 | meglio/peggio/uguale=5/2/7 | top2 dlog=+0.036,+0.033 bottom2=-0.010,-0.010
+ETH21              n=15 rapporto tutti=0.803 | senza i 2 episodi migliori=0.720 | senza i 2 peggiori=1.089 | meglio/peggio/uguale=5/5/5 | top2 dlog=+0.080,+0.030 bottom2=-0.211,-0.093
+INS21 (somma log)  n=29 rapporto tutti=0.878 | senza i 2 episodi migliori=0.782 | senza i 2 peggiori=1.190 | meglio/peggio/uguale=10/7/12 | top2 dlog=+0.080,+0.036 bottom2=-0.211,-0.093
+BTC18+ETH21        n=38 rapporto tutti=0.678 | senza i 2 episodi migliori=0.594 | senza i 2 peggiori=0.976 | meglio/peggio/uguale=11/10/17 | top2 dlog=+0.080,+0.052 bottom2=-0.211,-0.153
+peggiori:
+  camp    segnale lato  w32   var  d_punti   mfe
+ETH21 2021-03-07    L 74.5  41.2    -33.3 153.0
+BTC18 2019-05-12    L 51.1  29.7    -21.4 100.3
+BTC18 2018-10-14    S 16.7   4.4    -12.3  50.2
+ETH21 2022-09-18    S -5.4 -13.8     -8.4  19.5
+migliori:
+  camp    segnale lato   w32   var  d_punti  mfe
+BTC18 2026-05-24    S   5.7   9.2      3.5 24.9
+BTC18 2022-01-02    S   1.0   4.7      3.7 30.3
+BTC18 2018-01-07    L -25.1 -21.1      4.0  0.5
+ETH21 2024-11-10    L  -5.7   2.1      7.8 28.9
+BTC18 per anno W3.2: ['2018:-10', '2019:+41', '2020:+97', '2021:+118', '2022:+19', '2023:+46', '2024:+103', '2025:+5', '2026:+19']
+BTC18 per anno var : ['2018:-15', '2019:+22', '2020:+88', '2021:+123', '2022:+17', '2023:+54', '2024:+103', '2025:+4', '2026:+24'] anni meglio/peggio: 3 / 5
+ETH21 per anno W3.2: ['2021:+104', '2022:-4', '2023:+22', '2024:+28', '2025:+14', '2026:+14']
+ETH21 per anno var : ['2021:+65', '2022:-11', '2023:+16', '2024:+36', '2025:+16', '2026:+17'] anni meglio/peggio: 3 / 3
+
+##### M50 senza F0
+BTC18              n=23 rapporto tutti=0.938 | senza i 2 episodi migliori=0.876 | senza i 2 peggiori=1.104 | meglio/peggio/uguale=5/3/15 | top2 dlog=+0.036,+0.033 bottom2=-0.153,-0.010
+BTC21              n=14 rapporto tutti=1.093 | senza i 2 episodi migliori=1.021 | senza i 2 peggiori=1.115 | meglio/peggio/uguale=5/2/7 | top2 dlog=+0.036,+0.033 bottom2=-0.010,-0.010
+ETH21              n=15 rapporto tutti=0.893 | senza i 2 episodi migliori=0.790 | senza i 2 peggiori=1.187 | meglio/peggio/uguale=5/4/6 | top2 dlog=+0.080,+0.043 bottom2=-0.211,-0.073
+INS21 (somma log)  n=29 rapporto tutti=0.976 | senza i 2 episodi migliori=0.863 | senza i 2 peggiori=1.298 | meglio/peggio/uguale=10/6/13 | top2 dlog=+0.080,+0.043 bottom2=-0.211,-0.073
+BTC18+ETH21        n=38 rapporto tutti=0.838 | senza i 2 episodi migliori=0.741 | senza i 2 peggiori=1.206 | meglio/peggio/uguale=10/7/21 | top2 dlog=+0.080,+0.043 bottom2=-0.211,-0.153
+peggiori:
+  camp    segnale lato  w32  var  d_punti   mfe
+ETH21 2021-03-07    L 74.5 41.2    -33.3 153.0
+BTC18 2019-05-12    L 51.1 29.7    -21.4 100.3
+ETH21 2023-10-29    L 26.6 17.7     -9.0  36.1
+ETH21 2025-07-13    L 15.3 12.9     -2.3  66.6
+migliori:
+  camp    segnale lato  w32  var  d_punti  mfe
+BTC18 2026-05-24    S  5.7  9.2      3.5 24.9
+BTC18 2022-01-02    S  1.0  4.7      3.7 30.3
+ETH21 2022-09-18    S -5.4 -1.2      4.2 19.5
+ETH21 2024-11-10    L -5.7  2.1      7.8 28.9
+BTC18 per anno W3.2: ['2018:-10', '2019:+41', '2020:+97', '2021:+118', '2022:+19', '2023:+46', '2024:+103', '2025:+5', '2026:+19']
+BTC18 per anno var : ['2018:-10', '2019:+21', '2020:+97', '2021:+123', '2022:+17', '2023:+54', '2024:+103', '2025:+4', '2026:+24'] anni meglio/peggio: 3 / 3
+ETH21 per anno W3.2: ['2021:+104', '2022:-4', '2023:+22', '2024:+28', '2025:+14', '2026:+14']
+ETH21 per anno var : ['2021:+65', '2022:-2', '2023:+21', '2024:+32', '2025:+16', '2026:+17'] anni meglio/peggio: 4 / 1
+
+##### G1 con F0
+BTC18              n=23 rapporto tutti=0.328 | senza i 2 episodi migliori=0.293 | senza i 2 peggiori=0.514 | meglio/peggio/uguale=9/12/2 | top2 dlog=+0.057,+0.055 bottom2=-0.250,-0.201
+BTC21              n=14 rapporto tutti=0.667 | senza i 2 episodi migliori=0.597 | senza i 2 peggiori=0.938 | meglio/peggio/uguale=8/6/0 | top2 dlog=+0.057,+0.055 bottom2=-0.202,-0.138
+ETH21              n=15 rapporto tutti=0.681 | senza i 2 episodi migliori=0.573 | senza i 2 peggiori=1.101 | meglio/peggio/uguale=7/7/1 | top2 dlog=+0.116,+0.057 bottom2=-0.282,-0.199
+INS21 (somma log)  n=29 rapporto tutti=0.454 | senza i 2 episodi migliori=0.382 | senza i 2 peggiori=0.737 | meglio/peggio/uguale=15/13/1 | top2 dlog=+0.116,+0.057 bottom2=-0.282,-0.202
+BTC18+ETH21        n=38 rapporto tutti=0.223 | senza i 2 episodi migliori=0.188 | senza i 2 peggiori=0.379 | meglio/peggio/uguale=16/19/3 | top2 dlog=+0.116,+0.057 bottom2=-0.282,-0.250
+peggiori:
+  camp    segnale lato  w32  var  d_punti   mfe
+ETH21 2021-03-07    L 74.5 31.6    -42.8 153.0
+BTC18 2020-12-13    L 71.5 33.6    -37.9  81.2
+BTC18 2021-01-31    L 52.1 24.4    -27.8  76.2
+ETH21 2024-01-21    L 57.3 28.9    -28.4  62.4
+migliori:
+  camp    segnale lato  w32  var  d_punti  mfe
+BTC18 2022-01-02    S  1.0  6.7      5.7 30.3
+BTC18 2026-05-24    S  5.7 11.9      6.2 24.9
+ETH21 2026-08-23    L -7.4 -1.9      5.4 13.8
+ETH21 2024-11-10    L -5.7  5.9     11.6 28.9
+BTC18 per anno W3.2: ['2018:-10', '2019:+41', '2020:+97', '2021:+118', '2022:+19', '2023:+46', '2024:+103', '2025:+5', '2026:+19']
+BTC18 per anno var : ['2018:-23', '2019:+24', '2020:+39', '2021:+59', '2022:+19', '2023:+36', '2024:+52', '2025:+13', '2026:+34'] anni meglio/peggio: 2 / 6
+ETH21 per anno W3.2: ['2021:+104', '2022:-4', '2023:+22', '2024:+28', '2025:+14', '2026:+14']
+ETH21 per anno var : ['2021:+46', '2022:-7', '2023:+22', '2024:+14', '2025:+19', '2026:+21'] anni meglio/peggio: 2 / 3
+
+##### G1 senza F0
+BTC18              n=23 rapporto tutti=0.383 | senza i 2 episodi migliori=0.333 | senza i 2 peggiori=0.602 | meglio/peggio/uguale=9/11/3 | top2 dlog=+0.085,+0.057 bottom2=-0.250,-0.201
+BTC21              n=14 rapporto tutti=0.667 | senza i 2 episodi migliori=0.597 | senza i 2 peggiori=0.938 | meglio/peggio/uguale=8/6/0 | top2 dlog=+0.057,+0.055 bottom2=-0.202,-0.138
+ETH21              n=15 rapporto tutti=0.693 | senza i 2 episodi migliori=0.583 | senza i 2 peggiori=1.121 | meglio/peggio/uguale=7/6/2 | top2 dlog=+0.116,+0.057 bottom2=-0.282,-0.199
+INS21 (somma log)  n=29 rapporto tutti=0.463 | senza i 2 episodi migliori=0.389 | senza i 2 peggiori=0.750 | meglio/peggio/uguale=15/12/2 | top2 dlog=+0.116,+0.057 bottom2=-0.282,-0.202
+BTC18+ETH21        n=38 rapporto tutti=0.266 | senza i 2 episodi migliori=0.217 | senza i 2 peggiori=0.452 | meglio/peggio/uguale=16/17/5 | top2 dlog=+0.116,+0.085 bottom2=-0.282,-0.250
+peggiori:
+  camp    segnale lato  w32  var  d_punti   mfe
+ETH21 2021-03-07    L 74.5 31.6    -42.8 153.0
+BTC18 2020-12-13    L 71.5 33.6    -37.9  81.2
+BTC18 2021-01-31    L 52.1 24.4    -27.8  76.2
+ETH21 2024-01-21    L 57.3 28.9    -28.4  62.4
+migliori:
+  camp    segnale lato   w32   var  d_punti  mfe
+BTC18 2026-05-24    S   5.7  11.9      6.2 24.9
+ETH21 2026-08-23    L  -7.4  -1.9      5.4 13.8
+BTC18 2020-03-15    S -17.9 -10.6      7.3 17.0
+ETH21 2024-11-10    L  -5.7   5.9     11.6 28.9
+BTC18 per anno W3.2: ['2018:-10', '2019:+41', '2020:+97', '2021:+118', '2022:+19', '2023:+46', '2024:+103', '2025:+5', '2026:+19']
+BTC18 per anno var : ['2018:-17', '2019:+24', '2020:+52', '2021:+59', '2022:+19', '2023:+36', '2024:+52', '2025:+13', '2026:+34'] anni meglio/peggio: 2 / 6
+ETH21 per anno W3.2: ['2021:+104', '2022:-4', '2023:+22', '2024:+28', '2025:+14', '2026:+14']
+ETH21 per anno var : ['2021:+46', '2022:-2', '2023:+21', '2024:+10', '2025:+19', '2026:+21'] anni meglio/peggio: 3 / 2
+
+##### FLOW con F0
+BTC18              n=23 rapporto tutti=1.209 | senza i 2 episodi migliori=1.077 | senza i 2 peggiori=1.369 | meglio/peggio/uguale=9/4/10 | top2 dlog=+0.060,+0.056 bottom2=-0.078,-0.047
+BTC21              n=14 rapporto tutti=1.301 | senza i 2 episodi migliori=1.159 | senza i 2 peggiori=1.301 | meglio/peggio/uguale=8/1/5 | top2 dlog=+0.060,+0.056 bottom2=-0.000,+0.000
+ETH21              n=15 rapporto tutti=1.142 | senza i 2 episodi migliori=0.970 | senza i 2 peggiori=1.320 | meglio/peggio/uguale=6/3/6 | top2 dlog=+0.093,+0.070 bottom2=-0.093,-0.052
+INS21 (somma log)  n=29 rapporto tutti=1.486 | senza i 2 episodi migliori=1.262 | senza i 2 peggiori=1.717 | meglio/peggio/uguale=14/4/11 | top2 dlog=+0.093,+0.070 bottom2=-0.093,-0.052
+BTC18+ETH21        n=38 rapporto tutti=1.381 | senza i 2 episodi migliori=1.173 | senza i 2 peggiori=1.637 | meglio/peggio/uguale=15/7/16 | top2 dlog=+0.093,+0.070 bottom2=-0.093,-0.078
+peggiori:
+  camp    segnale lato   w32   var  d_punti  mfe
+ETH21 2022-09-18    S  -5.4 -13.8     -8.4 19.5
+BTC18 2018-10-14    S  16.7   8.0     -8.7 50.2
+ETH21 2023-10-29    L  26.6  20.2     -6.4 36.1
+BTC18 2020-03-15    S -17.9 -21.6     -3.7 17.0
+migliori:
+  camp    segnale lato  w32  var  d_punti  mfe
+BTC18 2025-11-30    S 11.9 18.4      6.5 33.5
+BTC18 2024-09-22    L 30.8 38.8      8.0 72.2
+ETH21 2026-05-03    S  4.9 12.6      7.7 35.1
+ETH21 2024-11-10    L -5.7  3.5      9.2 28.9
+BTC18 per anno W3.2: ['2018:-10', '2019:+41', '2020:+97', '2021:+118', '2022:+19', '2023:+46', '2024:+103', '2025:+5', '2026:+19']
+BTC18 per anno var : ['2018:-15', '2019:+47', '2020:+88', '2021:+126', '2022:+19', '2023:+57', '2024:+106', '2025:+10', '2026:+32'] anni meglio/peggio: 6 / 3
+ETH21 per anno W3.2: ['2021:+104', '2022:-4', '2023:+22', '2024:+28', '2025:+14', '2026:+14']
+ETH21 per anno var : ['2021:+102', '2022:-13', '2023:+19', '2024:+38', '2025:+28', '2026:+22'] anni meglio/peggio: 3 / 3
+
+##### FLOW senza F0
+BTC18              n=23 rapporto tutti=1.346 | senza i 2 episodi migliori=1.198 | senza i 2 peggiori=1.348 | meglio/peggio/uguale=9/2/12 | top2 dlog=+0.060,+0.056 bottom2=-0.001,-0.000
+BTC21              n=14 rapporto tutti=1.301 | senza i 2 episodi migliori=1.159 | senza i 2 peggiori=1.301 | meglio/peggio/uguale=8/1/5 | top2 dlog=+0.060,+0.056 bottom2=-0.000,+0.000
+ETH21              n=15 rapporto tutti=1.216 | senza i 2 episodi migliori=1.033 | senza i 2 peggiori=1.293 | meglio/peggio/uguale=5/2/8 | top2 dlog=+0.093,+0.070 bottom2=-0.052,-0.010
+INS21 (somma log)  n=29 rapporto tutti=1.582 | senza i 2 episodi migliori=1.344 | senza i 2 peggiori=1.683 | meglio/peggio/uguale=13/3/13 | top2 dlog=+0.093,+0.070 bottom2=-0.052,-0.010
+BTC18+ETH21        n=38 rapporto tutti=1.637 | senza i 2 episodi migliori=1.390 | senza i 2 peggiori=1.740 | meglio/peggio/uguale=14/4/20 | top2 dlog=+0.093,+0.070 bottom2=-0.052,-0.010
+peggiori:
+  camp    segnale lato  w32  var  d_punti  mfe
+ETH21 2023-10-29    L 26.6 20.2     -6.4 36.1
+ETH21 2021-08-08    L 17.1 16.0     -1.1 33.6
+BTC18 2020-05-03    L 16.0 15.9     -0.2 36.2
+BTC18 2021-10-03    L 20.9 20.8     -0.0 38.9
+migliori:
+  camp    segnale lato  w32  var  d_punti  mfe
+BTC18 2025-11-30    S 11.9 18.4      6.5 33.5
+BTC18 2024-09-22    L 30.8 38.8      8.0 72.2
+ETH21 2026-05-03    S  4.9 12.6      7.7 35.1
+ETH21 2024-11-10    L -5.7  3.5      9.2 28.9
+BTC18 per anno W3.2: ['2018:-10', '2019:+41', '2020:+97', '2021:+118', '2022:+19', '2023:+46', '2024:+103', '2025:+5', '2026:+19']
+BTC18 per anno var : ['2018:-10', '2019:+47', '2020:+96', '2021:+126', '2022:+19', '2023:+57', '2024:+106', '2025:+10', '2026:+32'] anni meglio/peggio: 6 / 1
+ETH21 per anno W3.2: ['2021:+104', '2022:-4', '2023:+22', '2024:+28', '2025:+14', '2026:+14']
+ETH21 per anno var : ['2021:+102', '2022:-4', '2023:+18', '2024:+34', '2025:+28', '2026:+22'] anni meglio/peggio: 3 / 2
+
+##### F0
+BTC18              n=23 rapporto tutti=0.900 | senza i 2 episodi migliori=0.854 | senza i 2 peggiori=1.054 | meglio/peggio/uguale=1/2/20 | top2 dlog=+0.052,+0.000 bottom2=-0.111,-0.047
+BTC21              n=14 rapporto tutti=1.000 | senza i 2 episodi migliori=1.000 | senza i 2 peggiori=1.000 | meglio/peggio/uguale=0/0/14 | top2 dlog=+0.000,+0.000 bottom2=+0.000,+0.000
+ETH21              n=15 rapporto tutti=0.939 | senza i 2 episodi migliori=0.911 | senza i 2 peggiori=1.030 | meglio/peggio/uguale=1/1/13 | top2 dlog=+0.030,+0.000 bottom2=-0.093,-0.000
+INS21 (somma log)  n=29 rapporto tutti=0.939 | senza i 2 episodi migliori=0.911 | senza i 2 peggiori=1.030 | meglio/peggio/uguale=1/1/27 | top2 dlog=+0.030,+0.000 bottom2=-0.093,-0.000
+BTC18+ETH21        n=38 rapporto tutti=0.845 | senza i 2 episodi migliori=0.778 | senza i 2 peggiori=1.036 | meglio/peggio/uguale=2/3/33 | top2 dlog=+0.052,+0.030 bottom2=-0.111,-0.093
+peggiori:
+  camp    segnale lato   w32   var  d_punti  mfe
+BTC18 2018-10-14    S  16.7   4.4    -12.3 50.2
+ETH21 2022-09-18    S  -5.4 -13.8     -8.4 19.5
+BTC18 2020-03-15    S -17.9 -21.6     -3.7 17.0
+BTC18 2021-01-31    L  52.1  52.1     -0.0 76.2
+migliori:
+  camp    segnale lato   w32   var  d_punti  mfe
+ETH21 2026-05-03    S   4.9   4.9      0.0 35.1
+BTC18 2025-11-30    S  11.9  11.9      0.0 33.5
+ETH21 2024-06-02    L -21.4 -19.0      2.4  2.7
+BTC18 2018-01-07    L -25.1 -21.1      4.0  0.5
+BTC18 per anno W3.2: ['2018:-10', '2019:+41', '2020:+97', '2021:+118', '2022:+19', '2023:+46', '2024:+103', '2025:+5', '2026:+19']
+BTC18 per anno var : ['2018:-15', '2019:+42', '2020:+88', '2021:+118', '2022:+19', '2023:+46', '2024:+103', '2025:+5', '2026:+19'] anni meglio/peggio: 0 / 2
+ETH21 per anno W3.2: ['2021:+104', '2022:-4', '2023:+22', '2024:+28', '2025:+14', '2026:+14']
+ETH21 per anno var : ['2021:+104', '2022:-13', '2023:+22', '2024:+32', '2025:+14', '2026:+14'] anni meglio/peggio: 2 / 1
+
+##### restituzione del guadagno massimo (MFE al tocco dell'operazione originale W3.2, MFE>=10%)
+M50 senza F0   BTC18        n=20 agisce su 8 | restituzione mediana W3.2 51% -> 56% | media 64% -> 63% | movimento realizzato medio 23.2 -> 22.8 punti (MFE medio 43.6) | somma realizzata 465 -> 457 | op. con realizzato migliore/peggiore 5/3
+M50 senza F0   BTC21        n=14 agisce su 7 | restituzione mediana W3.2 62% -> 60% | media 56% -> 53% | movimento realizzato medio 20.9 -> 21.8 punti (MFE medio 38.6) | somma realizzata 292 -> 305 | op. con realizzato migliore/peggiore 5/2
+M50 senza F0   ETH21        n=13 agisce su 9 | restituzione mediana W3.2 73% -> 67% | media 76% -> 68% | movimento realizzato medio 19.8 -> 17.9 punti (MFE medio 44.3) | somma realizzata 258 -> 233 | op. con realizzato migliore/peggiore 5/4
+M50 senza F0   BTC18+ETH21  n=33 agisce su 17 | restituzione mediana W3.2 62% -> 61% | media 69% -> 65% | movimento realizzato medio 21.9 -> 20.9 punti (MFE medio 43.9) | somma realizzata 722 -> 690 | op. con realizzato migliore/peggiore 10/7
+G1 senza F0    BTC18        n=20 agisce su 20 | restituzione mediana W3.2 51% -> 59% | media 64% -> 69% | movimento realizzato medio 23.2 -> 16.0 punti (MFE medio 43.6) | somma realizzata 465 -> 320 | op. con realizzato migliore/peggiore 10/10
+G1 senza F0    BTC21        n=14 agisce su 14 | restituzione mediana W3.2 62% -> 59% | media 56% -> 59% | movimento realizzato medio 20.9 -> 16.0 punti (MFE medio 38.6) | somma realizzata 292 -> 225 | op. con realizzato migliore/peggiore 9/5
+G1 senza F0    ETH21        n=13 agisce su 13 | restituzione mediana W3.2 73% -> 70% | media 76% -> 73% | movimento realizzato medio 19.8 -> 14.3 punti (MFE medio 44.3) | somma realizzata 258 -> 186 | op. con realizzato migliore/peggiore 7/6
+G1 senza F0    BTC18+ETH21  n=33 agisce su 33 | restituzione mediana W3.2 62% -> 61% | media 69% -> 70% | movimento realizzato medio 21.9 -> 15.3 punti (MFE medio 43.9) | somma realizzata 722 -> 506 | op. con realizzato migliore/peggiore 17/16
+FLOW senza F0  BTC18        n=20 agisce su 11 | restituzione mediana W3.2 51% -> 44% | media 64% -> 58% | movimento realizzato medio 23.2 -> 25.5 punti (MFE medio 43.6) | somma realizzata 465 -> 510 | op. con realizzato migliore/peggiore 9/2
+FLOW senza F0  BTC21        n=14 agisce su 9 | restituzione mediana W3.2 62% -> 48% | media 56% -> 49% | movimento realizzato medio 20.9 -> 23.6 punti (MFE medio 38.6) | somma realizzata 292 -> 331 | op. con realizzato migliore/peggiore 8/1
+FLOW senza F0  ETH21        n=13 agisce su 7 | restituzione mediana W3.2 73% -> 58% | media 76% -> 69% | movimento realizzato medio 19.8 -> 22.2 punti (MFE medio 44.3) | somma realizzata 258 -> 289 | op. con realizzato migliore/peggiore 5/2
+FLOW senza F0  BTC18+ETH21  n=33 agisce su 18 | restituzione mediana W3.2 62% -> 47% | media 69% -> 63% | movimento realizzato medio 21.9 -> 24.2 punti (MFE medio 43.9) | somma realizzata 722 -> 799 | op. con realizzato migliore/peggiore 14/4

@@ -1,0 +1,36 @@
+camp segnale lato | attivazione(+15% chiusura) | uscita FLOW | giorni dall'attivazione | striscia contro al segnale | mov uscita% | MFE% | mov finale W3.2% | meta' meglio del resto?
+BTC18 2018-10-14 S | 2018-11-19 | 2019-02-09 | 81 | 14 | 42.1 | 50.2 | 28.1 | si
+BTC18 2020-05-03 L | 2020-07-27 | 2020-07-28 | 0 | 16 | 23.8 | 36.2 | 24.2 | NO
+BTC18 2021-08-01 L | 2021-08-09 | 2021-09-19 | 40 | 14 | 20.9 | 32.7 | 8.1 | si
+BTC18 2021-10-03 L | 2021-10-11 | 2021-11-03 | 22 | 14 | 30.9 | 38.9 | 31.0 | NO
+BTC18 2022-01-02 S | 2022-01-21 | 2022-02-08 | 17 | 14 | 7.1 | 30.3 | 0.8 | si
+BTC18 2022-08-14 S | 2022-08-26 | 2022-09-25 | 29 | 14 | 22.0 | 36.3 | 13.9 | si
+BTC18 2023-01-22 L | 2023-03-17 | 2023-03-18 | 0 | 44 | 20.4 | 39.9 | 14.2 | si
+BTC18 2024-09-22 L | 2024-11-06 | 2024-12-11 | 34 | 14 | 51.6 | 72.2 | 34.0 | si
+BTC18 2025-04-27 L | 2025-05-21 | 2025-06-14 | 23 | 14 | 12.9 | 34.5 | 11.6 | si
+BTC18 2025-11-30 S | 2026-02-03 | 2026-03-02 | 26 | 14 | 27.1 | 33.5 | 12.8 | si
+BTC18 2026-05-24 S | 2026-06-03 | 2026-07-24 | 50 | 14 | 15.4 | 24.9 | 4.8 | si
+ETH21 2021-08-08 L | 2021-09-01 | 2021-09-02 | 0 | 14 | 26.8 | 33.6 | 30.9 | NO
+ETH21 2023-01-22 L | 2023-04-05 | 2023-05-05 | 29 | 14 | 15.1 | 31.5 | 7.5 | si
+ETH21 2023-10-29 L | 2023-11-09 | 2023-12-01 | 21 | 14 | 14.1 | 36.1 | 26.9 | NO
+ETH21 2024-11-10 L | 2024-11-30 | 2024-12-01 | 0 | 18 | 16.1 | 28.9 | -6.9 | si
+ETH21 2025-02-02 S | 2025-02-26 | 2025-03-04 | 5 | 14 | 25.0 | 51.7 | 14.1 | si
+ETH21 2025-07-13 L | 2025-07-17 | 2025-08-09 | 22 | 14 | 34.6 | 66.6 | 21.5 | si
+ETH21 2026-05-03 S | 2026-06-02 | 2026-07-02 | 29 | 14 | 30.6 | 35.1 | 6.8 | si
+uscite FLOW scattate il giorno stesso dell'attivazione (flusso gia' contro da >=14 g): 4 su 18
+
+meta' venduta N giorni dopo la prima chiusura >= +15% (nessun dato): rapporto capitale su W3.2 e DD
+N= 0: BTC18 0.546 (DD -31.5) | BTC21 0.802 (DD -18.0) | ETH21 0.885 (DD -25.4)
+N= 3: BTC18 0.622 (DD -31.9) | BTC21 0.930 (DD -18.0) | ETH21 0.889 (DD -25.4)
+N= 7: BTC18 0.752 (DD -31.7) | BTC21 1.049 (DD -18.0) | ETH21 0.954 (DD -25.4)
+N=14: BTC18 1.029 (DD -31.3) | BTC21 1.196 (DD -18.0) | ETH21 1.060 (DD -25.4)
+N=21: BTC18 1.139 (DD -31.6) | BTC21 1.256 (DD -18.0) | ETH21 1.032 (DD -25.4)
+N=30: BTC18 1.243 (DD -31.2) | BTC21 1.320 (DD -18.0) | ETH21 1.303 (DD -25.4)
+N=45: BTC18 1.381 (DD -37.3) | BTC21 1.339 (DD -18.0) | ETH21 1.280 (DD -27.5)
+N=60: BTC18 1.389 (DD -37.3) | BTC21 1.338 (DD -18.0) | ETH21 1.292 (DD -27.5)
+FLOW senza F0: BTC18 1.346 | BTC21 1.301 | ETH21 1.216
+
+placebo proprio (300 estrazioni; stesse operazioni toccate, giorno a caso fra attivazione e fine): rapporto capitale su W3.2
+BTC18 FLOW 1.346 placebo mediana 1.408 5-95% [1.287 1.571] p = 0.817 | quota placebo > 1: 1.0
+BTC21 FLOW 1.301 placebo mediana 1.371 5-95% [1.247 1.49 ] p = 0.797 | quota placebo > 1: 1.0
+ETH21 FLOW 1.216 placebo mediana 1.266 5-95% [1.151 1.385] p = 0.751 | quota placebo > 1: 1.0

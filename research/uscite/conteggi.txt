@@ -1,0 +1,61 @@
+COPERTURA DEI DATI F4 (primo giorno con valore valido del segnale, cioè dopo finestre e ritardi; frame fino al 24/11/2026)
+cz_oi_liq.csv: BTC/binance 2022-10-25→2026-12-04 (oi 1502, liq 1502) · BTC/bybit 2022-10-17→2026-12-04 (oi 1502, liq 1509) · BTC/okx 2022-10-20→2026-12-04 (oi 1502, liq 1505) · ETH/binance 2022-10-25→2026-12-04 (oi 1502, liq 1502) · ETH/bybit 2022-10-20→2026-12-04 (oi 1502, liq 1505) · ETH/okx 2022-10-24→2026-12-04 (oi 1502, liq 1503)
+BTC: flusso aggregato z valido dal 2020-07-15 · OI aggregato dal 2022-10-25 (soglia a 365 g con 180 minimi: segnale dal 2023-04-27) · liquidazioni dal 2022-10-25 (mediana a 90 g con 60 minimi: segnale dal 2022-12-25)
+   FLOW  giorni-segnale dal 2021: contro i long  570 · contro gli short  564 (su 2154) · primo 2021-01-01
+   OI    giorni-segnale dal 2021: contro i long   39 · contro gli short   20 (su 2154) · primo 2023-04-27
+   LIQ   giorni-segnale dal 2021: contro i long  100 · contro gli short   72 (su 2154) · primo 2023-01-12
+   DVOL  giorni-segnale dal 2021: contro i long  113 · contro gli short  113 (su 2154) · primo 2022-05-13
+   MVRV  giorni-segnale dal 2021: contro i long   97 · contro gli short  124 (su 2154) · primo 2021-01-01
+ETH: flusso aggregato z valido dal 2021-01-31 · OI aggregato dal 2022-10-25 (soglia a 365 g con 180 minimi: segnale dal 2023-04-27) · liquidazioni dal 2022-10-25 (mediana a 90 g con 60 minimi: segnale dal 2022-12-25)
+   FLOW  giorni-segnale dal 2021: contro i long  534 · contro gli short  554 (su 2154) · primo 2021-01-01
+   OI    giorni-segnale dal 2021: contro i long   36 · contro gli short   10 (su 2154) · primo 2023-07-17
+   LIQ   giorni-segnale dal 2021: contro i long   61 · contro gli short   49 (su 2154) · primo 2023-01-05
+   DVOL  giorni-segnale dal 2021: contro i long  181 · contro gli short  181 (su 2154) · primo 2022-05-13
+   MVRV  giorni-segnale dal 2021: contro i long   82 · contro gli short   47 (su 2154) · primo 2021-01-04
+
+OPERAZIONI TOCCATE (conteggi: operazioni della variante con rientro A · operazioni con almeno un'uscita aggiunta · numero di uscite aggiunte per tipo)
+F2 è contata sull'esempio dell'incarico (+20→+5 …): la configurazione giudicata si sceglie in IS in fase 2. F5 dipende dalle scelte in IS.
+famiglia                    regola                             BTC2018                             BTC2021                             ETH2021                               BTCIS                           ETHIS                             BTCOOS                             ETHOOS
+      F0              F0 stop −20%         27op(W3.2 23) toccate 5 sl5            14op(W3.2 14) toccate 0          16op(W3.2 15) toccate 3 sl3         18op(W3.2 14) toccate 5 sl5       6op(W3.2 5) toccate 1 sl1        10op(W3.2 10) toccate 1 sl1        11op(W3.2 11) toccate 2 sl2
+      F1                     F1 G1   27op(W3.2 23) toccate 24 sl5,tp37       14op(W3.2 14) toccate 14 tp26   16op(W3.2 15) toccate 15 sl3,tp24   18op(W3.2 14) toccate 15 sl5,tp21   6op(W3.2 5) toccate 5 sl1,tp7  10op(W3.2 10) toccate 10 sl1,tp16  11op(W3.2 11) toccate 11 sl2,tp17
+      F1                     F1 G2   41op(W3.2 23) toccate 33 sl6,tp93   24op(W3.2 14) toccate 19 sl1,tp57   23op(W3.2 15) toccate 20 sl4,tp54   26op(W3.2 14) toccate 20 sl5,tp58  9op(W3.2 5) toccate 8 sl1,tp21  16op(W3.2 10) toccate 13 sl1,tp35  15op(W3.2 11) toccate 13 sl3,tp33
+      F2      F2 scalini +20%/−15% 31op(W3.2 23) toccate 16 scal11,sl5       18op(W3.2 14) toccate 9 scal9  19op(W3.2 15) toccate 12 scal7,sl5   19op(W3.2 14) toccate 9 scal4,sl5 7op(W3.2 5) toccate 3 scal2,sl1  13op(W3.2 10) toccate 7 scal6,sl1  13op(W3.2 11) toccate 9 scal5,sl4
+      F3 F3 restituzione 33% tutto 42op(W3.2 23) toccate 27 rest20,sl7 26op(W3.2 14) toccate 15 rest13,sl2 21op(W3.2 15) toccate 18 rest13,sl5 26op(W3.2 14) toccate 17 rest12,sl5 8op(W3.2 5) toccate 5 rest4,sl1 17op(W3.2 10) toccate 10 rest8,sl2 14op(W3.2 11) toccate 13 rest9,sl4
+      F3 F3 restituzione 50% tutto 34op(W3.2 23) toccate 17 rest11,sl6  20op(W3.2 14) toccate 10 rest9,sl1  21op(W3.2 15) toccate 14 rest9,sl5  22op(W3.2 14) toccate 11 rest6,sl5 8op(W3.2 5) toccate 4 rest3,sl1  13op(W3.2 10) toccate 6 rest5,sl1 14op(W3.2 11) toccate 10 rest6,sl4
+      F3  F3 restituzione 33% metà 27op(W3.2 23) toccate 21 rest16,sl5     14op(W3.2 14) toccate 11 rest11 16op(W3.2 15) toccate 13 rest10,sl3  18op(W3.2 14) toccate 14 rest9,sl5 6op(W3.2 5) toccate 3 rest2,sl1  10op(W3.2 10) toccate 8 rest7,sl1 11op(W3.2 11) toccate 10 rest8,sl2
+      F3  F3 restituzione 50% metà  27op(W3.2 23) toccate 13 rest8,sl5       14op(W3.2 14) toccate 7 rest7  16op(W3.2 15) toccate 11 rest8,sl3   18op(W3.2 14) toccate 9 rest4,sl5 6op(W3.2 5) toccate 3 rest2,sl1  10op(W3.2 10) toccate 5 rest4,sl1  11op(W3.2 11) toccate 8 rest6,sl2
+      F4              F4 FLOW n=14 27op(W3.2 23) toccate 16 dati11,sl5       14op(W3.2 14) toccate 9 dati9  16op(W3.2 15) toccate 10 dati7,sl3  18op(W3.2 14) toccate 11 dati6,sl5 6op(W3.2 5) toccate 2 dati1,sl1  10op(W3.2 10) toccate 6 dati5,sl1  11op(W3.2 11) toccate 8 dati6,sl2
+      F4          F4 OI q=0.05,n=3   27op(W3.2 23) toccate 9 dati4,sl5       14op(W3.2 14) toccate 4 dati4   16op(W3.2 15) toccate 5 dati2,sl3         18op(W3.2 14) toccate 5 sl5       6op(W3.2 5) toccate 1 sl1  10op(W3.2 10) toccate 5 dati4,sl1  11op(W3.2 11) toccate 4 dati2,sl2
+      F4         F4 LIQ k=5,win=90  27op(W3.2 23) toccate 13 dati8,sl5       14op(W3.2 14) toccate 8 dati8   16op(W3.2 15) toccate 9 dati6,sl3         18op(W3.2 14) toccate 5 sl5       6op(W3.2 5) toccate 1 sl1  10op(W3.2 10) toccate 8 dati7,sl1  11op(W3.2 11) toccate 8 dati6,sl2
+      F4             F4 DVOL q=0.9   27op(W3.2 23) toccate 9 dati4,sl5       14op(W3.2 14) toccate 4 dati4   16op(W3.2 15) toccate 9 dati6,sl3   18op(W3.2 14) toccate 6 dati1,sl5 6op(W3.2 5) toccate 2 dati1,sl1  10op(W3.2 10) toccate 4 dati3,sl1  11op(W3.2 11) toccate 7 dati5,sl2
+      F4             F4 MVRV q=0.1  27op(W3.2 23) toccate 10 dati5,sl5       14op(W3.2 14) toccate 3 dati3   16op(W3.2 15) toccate 8 dati5,sl3   18op(W3.2 14) toccate 9 dati4,sl5 6op(W3.2 5) toccate 3 dati2,sl1  10op(W3.2 10) toccate 2 dati1,sl1  11op(W3.2 11) toccate 5 dati3,sl2
+
+CASO FINTO · W3.2 a rischio ridotto (R allo stop iniziale) contro i criteri (a) capitale ≥ 90% e (b) DD migliore di ≥ 3 punti
+(la restituzione mediana non cambia con R: è una grandezza di prezzo). Se una riga passasse a+b, il criterio premierebbe il solo effetto scala.
+    R                            BTC2018                          BTC2021                           ETH2021                       insieme2021
+0.250  242,755 (1.00) DD -37.3 (Δ+0.0) — 84,820 (1.00) DD -21.1 (Δ+0.0) —  39,572 (1.00) DD -27.5 (Δ+0.0) — 124,392 (1.00) DD -20.2 (Δ+0.0) —
+0.225  215,389 (0.89) DD -35.0 (Δ+2.3) — 74,408 (0.88) DD -19.4 (Δ+1.7) —  37,658 (0.95) DD -24.9 (Δ+2.6) — 112,066 (0.90) DD -18.6 (Δ+1.6) —
+0.200  182,587 (0.75) DD -32.3 (Δ+5.0) — 65,003 (0.77) DD -17.7 (Δ+3.4) —  33,918 (0.86) DD -22.3 (Δ+5.2) —  98,921 (0.80) DD -16.9 (Δ+3.3) —
+0.175  142,139 (0.59) DD -29.4 (Δ+7.9) — 55,815 (0.66) DD -15.8 (Δ+5.3) —  29,914 (0.76) DD -19.6 (Δ+7.9) —  85,729 (0.69) DD -15.2 (Δ+5.0) —
+0.150 102,425 (0.42) DD -26.3 (Δ+11.0) — 44,698 (0.53) DD -13.9 (Δ+7.2) — 26,210 (0.66) DD -16.9 (Δ+10.6) —  70,908 (0.57) DD -13.4 (Δ+6.8) —
+0.125  72,715 (0.30) DD -22.9 (Δ+14.4) — 35,552 (0.42) DD -11.9 (Δ+9.2) — 22,803 (0.58) DD -14.2 (Δ+13.3) —  58,355 (0.47) DD -11.4 (Δ+8.8) —
+0.100  50,802 (0.21) DD -19.2 (Δ+18.1) — 28,070 (0.33) DD -9.8 (Δ+11.3) — 19,689 (0.50) DD -11.4 (Δ+16.1) —  47,759 (0.38) DD -9.4 (Δ+10.8) —
+
+RIFERIMENTI W3.2 (motore di regole.py, identico a radar.weekly) e buy & hold
+    regola   asset periodo    fin   rend  cagr    dd   mar     cd    n   wr  peggiore  rest_med
+      W3.2     BTC    2018 242755 2327.5  43.1 -37.3 62.46  1.157 23.0 78.3     -25.1      50.9
+      W3.2     BTC    2021  84820  748.2  43.7 -21.1 35.41  2.069 14.0 92.9      -4.1      61.7
+      W3.2     ETH    2021  39572  295.7  26.4 -27.5 10.75  0.960 15.0 60.0     -21.4      72.7
+      W3.2     BTC      IS  65568  555.7  45.7 -37.3 14.91  1.226 14.0 71.4     -25.1      33.0
+      W3.2     ETH      IS  19628   96.3  40.9 -17.8  5.41  2.297  5.0 60.0      -5.5      38.6
+      W3.2     BTC     OOS  33046  230.5  35.9 -27.0  8.53  1.328 10.0 80.0     -18.2      61.9
+      W3.2     ETH     OOS  18890   88.9  17.7 -27.5  3.23  0.644 11.0 63.6     -21.4      72.7
+      W3.2 BTC+ETH    2021 124392  522.0  36.5 -20.2 25.85  1.810 29.0 75.9     -21.4      64.3
+      W3.2 BTC+ETH     OOS  51936  159.7  27.8 -24.5  6.52  1.134 21.0 71.4     -21.4      65.4
+Buy & hold     BTC    2018  43492  334.9  18.0 -81.2  4.13  0.221  NaN  NaN       NaN       NaN
+Buy & hold     BTC    2021  20624  106.2  13.1 -76.6  1.39  0.171  NaN  NaN       NaN       NaN
+Buy & hold     ETH    2021  13355   33.6   5.1 -79.3  0.42  0.064  NaN  NaN       NaN       NaN
+Buy & hold     BTC      IS  12025   20.2   3.8 -81.2  0.25  0.046  NaN  NaN       NaN       NaN
+Buy & hold     ETH      IS   9508   -4.9  -2.5 -79.3 -0.06 -0.032  NaN  NaN       NaN       NaN
+Buy & hold     BTC     OOS  36062  260.6  39.0 -53.0  4.92  0.736  NaN  NaN       NaN       NaN
+Buy & hold     ETH     OOS  14004   40.0   9.0 -67.6  0.59  0.134  NaN  NaN       NaN       NaN
