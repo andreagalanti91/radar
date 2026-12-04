@@ -988,10 +988,14 @@ def _archivio_ha(net: Rete, simboli: list[str], giorno: date) -> bool:
     return False
 
 
+REGOLE = 2   # versione del calcolo: un risultato salvato con un'altra versione si ricalcola al primo giro (2 = correzioni del 04/12/2026)
+
+
 def giro(f_btc: pd.DataFrame | None, data_dir: Path, now: datetime | None = None, net: Rete | None = None,
          cache: Path = CACHE_DIR, universo: list[dict] | None = None, seed_dir: Path | None = SEED_DIR) -> dict:
     """Un giro orario: se c'è una settimana nuova completa (o l'ultimo risultato era provvisorio, entro 2 giorni dalla domenica)
     ricalcola e salva data/scanner.json; altrimenti restituisce il risultato salvato. Errori di rete: ultimo risultato + avviso.
+    Un risultato della stessa settimana salvato con un'altra versione del calcolo (REGOLE) si ricalcola una volta.
     Provvisorio perché la domenica di alcuni perp senza spot non era ancora nell'archivio (dati.attesa): prima di ricalcolare una
     sonda di poche richieste guarda se l'archivio l'ha pubblicata; finché non c'è resta il risultato salvato.
     f_btc non serve allo scanner (BTC è una riga come le altre): resta per simmetria con trx_giro."""
@@ -1006,11 +1010,13 @@ def giro(f_btc: pd.DataFrame | None, data_dir: Path, now: datetime | None = None
             path.write_text(json.dumps(prev, ensure_ascii=False, separators=(",", ":"), default=str))
         return prev
     stessa = bool(prev) and prev.get("settimana") == str(dom)
-    if prev and ((stessa and (not prev.get("provvisorio") or pd.Timestamp(now).date() > dom + timedelta(days=PROVV_FINO_GIORNI)))
-                 or (prev.get("settimana") or "") > str(dom)):
+    vecchie = stessa and prev.get("regole") != REGOLE
+    if prev and not vecchie and ((stessa and (not prev.get("provvisorio")
+                                              or pd.Timestamp(now).date() > dom + timedelta(days=PROVV_FINO_GIORNI)))
+                                 or (prev.get("settimana") or "") > str(dom)):
         return salvato()
     net = net or Rete()
-    if stessa:   # provvisorio, entro la finestra
+    if stessa and not vecchie:   # provvisorio, entro la finestra
         d0 = prev.get("dati") or {}
         if d0.get("attesa") and not d0.get("perp_in_ritardo") and not _archivio_ha(net, d0["attesa"], dom):
             return salvato()
@@ -1029,6 +1035,7 @@ def giro(f_btc: pd.DataFrame | None, data_dir: Path, now: datetime | None = None
                 + (f"risultato della settimana del {date.fromisoformat(prev['settimana']):%d/%m/%Y}." if prev and prev.get("settimana")
                    else "nessun risultato salvato."))
         return dict(base, dati=dict(base.get("dati") or {}, ritardo=True, nota=nota, errore=f"{type(e).__name__}: {str(e)[:120]}"))
+    out["regole"] = REGOLE
     data_dir.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":"), default=str))
     d = out["dati"]

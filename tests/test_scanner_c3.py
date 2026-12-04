@@ -7,7 +7,7 @@ M1: fonte del funding sulla riga, uscite per distribuzione provvisorie, funding 
 import json
 import tempfile
 import unittest
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import numpy as np
@@ -446,6 +446,29 @@ class FundingProvvisorio(unittest.TestCase):
         self.assertEqual((rows["UPX"]["ff"], rows["UPX"]["ffg"]), (None, 0))
         self.assertFalse(out["provvisorio"])                                 # il funding provvisorio non rende provvisorio il giro
         json.dumps(out)
+
+    def test_risultato_di_un_altra_versione_si_ricalcola_una_volta(self):
+        """Il risultato del 30/11 è stato calcolato prima delle correzioni del 04/12: senza questo resterebbe in pagina fino a lunedì."""
+        up, btc = serie(end="2026-11-29", drift=1.0, seed=2, p0=0.01), serie(end="2026-11-29", drift=1.0, seed=4, p0=20000)
+        fund = {"BTCUSDT": pd.DataFrame({"funding": 0.0001}, index=btc.index)}
+        net = ReteLunedi({"BTCUSDT": btc, "UPXUSDT": up}, {"BTCUSDT": btc}, fund, "2026-11-29")
+        uni = [c for c in universo_finto() if c["ticker"] in ("BTC", "UPX")]
+        now = datetime(2026, 12, 4, 23, 6, tzinfo=UTC)
+        with tempfile.TemporaryDirectory() as d:
+            dd, cache = Path(d) / "data", Path(d) / "cache"
+            dd.mkdir()
+            vecchio = {"settimana": "2026-11-29", "provvisorio": False, "righe": [{"t": "VECCHIA", "lato": "flat"}], "dati": {}}
+            (dd / "scanner.json").write_text(json.dumps(vecchio))
+            out = SC.giro(None, dd, now, SC.Rete(net, pausa=0), cache, uni, None)
+            self.assertEqual(out["regole"], SC.REGOLE)
+            self.assertNotIn("VECCHIA", [r["t"] for r in out["righe"]])
+            self.assertEqual(json.loads((dd / "scanner.json").read_text())["regole"], SC.REGOLE)
+
+            class Muta:   # nessuna richiesta: il risultato con la versione corrente resta quello salvato
+                def __getattr__(self, n):
+                    raise AssertionError(f"richiesta non attesa: {n}")
+            again = SC.giro(None, dd, now + timedelta(hours=1), Muta(), cache, uni, None)
+            self.assertEqual(again["calcolato"], out["calcolato"])
 
 
 if __name__ == "__main__":
