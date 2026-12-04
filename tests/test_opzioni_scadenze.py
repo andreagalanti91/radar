@@ -143,7 +143,8 @@ class Pagina(unittest.TestCase):
         b0 = book()
         # sposta le scadenze in avanti rispetto a oggi: il filtro della pagina usa l'ora del browser
         r = O.build(Path(tmp.name), get=lambda u, p=None: b0, now=min(now, NOW))
-        shift = max(timedelta(0), now - NOW) + timedelta(days=1)
+        # a settimane intere, così il giorno della settimana delle scadenze (venerdì) non cambia con la data in cui gira il test
+        shift = timedelta(weeks=-(-max(timedelta(0), now - NOW) // timedelta(weeks=1)) + 1)
         for c in r["calendar"]:
             c["exp"] = (datetime.fromisoformat(c["exp"]) + shift).isoformat()
         cut = lambda a, b: T[T.index(a):T.index(b)]  # noqa: E731
