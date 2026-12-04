@@ -130,6 +130,29 @@ def _gemello(catena: list[dict], ident: str) -> dict | None:
     return next((c for c in catena if c["id"] == ident.replace("BTC-USD_UM-", "BTC-USD-")), None) if "_UM-" in ident else None
 
 
+DENARO_MIN = 0.8        # un denaro sotto l'80% del riferimento (gemello inverso, valore intrinseco) è un segnaposto, non un prezzo
+
+
+def denaro_credibile(catena: list[dict], ident: str) -> tuple[float | None, bool, dict | None]:
+    """Prezzo a cui si può valutare o vendere l'opzione: (dollari per 1 BTC, indicativo, contratto usato per termine e volatilità).
+    04/12/2026: sui contratti lineari molto dentro al denaro i market maker lasciano un denaro segnaposto (5 $ su una put che
+    ne valeva 13.200): preso alla lettera dava −1.478 $ invece di circa +5.500 $. Il denaro del lineare vale solo se è almeno
+    DENARO_MIN del denaro del gemello inverso e del valore intrinseco; altrimenti si usa il gemello, poi l'intrinseco (indicativi)."""
+    c, g = _trova(catena, ident), _gemello(catena, ident)
+    den, dg = (_usd(c, "denaro") if c else None), (_usd(g, "denaro") if g else None)
+    b = c or g
+    intr = 0.0
+    if b and b.get("termine") and b.get("strike"):
+        intr = max(0.0, (1 if b["tipo"] == "C" else -1) * (b["termine"] - b["strike"]))
+    if den is not None and den >= DENARO_MIN * max(dg or 0.0, intr):
+        return den, False, c
+    if dg is not None and dg >= DENARO_MIN * intr:
+        return dg, True, c or g
+    if intr > 0:
+        return intr, True, b
+    return den, False, c
+
+
 def black(F: float, K: float, tau: float, vol: float, cp: int) -> float:
     """Formula di Black sul prezzo a termine, senza sconto. cp = +1 call, -1 put. Serve solo come controllo e per i contratti senza quotazione."""
     if tau <= 0 or vol <= 0:
@@ -224,10 +247,11 @@ def aggiorna_registro(registro: list[dict], w3: dict, catena: list[dict], adesso
         aperta = None
     # 2) W3.2 e' uscita: vendita al denaro
     if aperta and aperta["chiave"] != key:
-        c = _trova(catena, aperta["id"])
-        den = _usd(c, "denaro") if c else None
+        den, indic, c = denaro_credibile(catena, aperta["id"])
         if den is not None:
             val = aperta["btc"] * max(0.0, den - min(FEE * (c.get("termine") or aperta["strike"]), FEE_CAP * den))
+            if indic:
+                aperta["prezzo_indicativo"] = True
             aperta.update(stato="venduta", chiusa=adesso.strftime("%Y-%m-%d"), prezzo_out=round(den, 2), incasso=round(val, 2),
                           prezzo_btc_out=w3.get("price"), risultato=round(val - aperta["spesa"], 2),
                           risultato_pct=round((val - aperta["spesa"]) / aperta["capitale"] * 100, 2))
@@ -279,12 +303,7 @@ def build(w3: dict, catena: list[dict], registro: list[dict], adesso: datetime |
                    testo="Prezzi indicativi di adesso: all'apertura vanno riletti. Ordine limite a metà fra denaro e lettera." if p else
                          "Nessun contratto quotato fra 20 e 50 giorni: controllare a mano sulla piattaforma.", proposta=p)
     elif st in ("aperto", "uscita") and aperta and aperta["chiave"] == key:
-        c = _trova(catena, aperta["id"])
-        den = _usd(c, "denaro") if c else None
-        indicativo = False
-        if den is None and _gemello(catena, aperta["id"]):     # lineare senza denaro: prezzo del gemello inverso in dollari
-            den = _usd(_gemello(catena, aperta["id"]), "denaro")
-            indicativo = den is not None
+        den, indicativo, c = denaro_credibile(catena, aperta["id"])     # lineare senza denaro o con denaro segnaposto: gemello inverso, poi intrinseco
         gg = (datetime.fromisoformat(aperta["scadenza_iso"]) - adesso).total_seconds() / 86400
         val = aperta["btc"] * den if den is not None else None
         pos = aperta | {"giorni": round(gg, 1), "prezzo_ora": den, "prezzo_indicativo": indicativo, "valore": round(val, 2) if val is not None else None,

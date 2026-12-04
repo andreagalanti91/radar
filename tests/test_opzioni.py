@@ -170,6 +170,39 @@ class TestGiro(unittest.TestCase):
         self.assertTrue(p["prezzo_indicativo"])
         self.assertAlmostEqual(p["prezzo_ora"], 0.095 * 60050.72048733233, places=2)
 
+    def test_denaro_segnaposto_non_e_un_prezzo(self):
+        """04/12/2026: la put 65.000 molto dentro al denaro (BTC a 51.800 $) aveva sul contratto lineare un denaro segnaposto di 5 $
+        (valore vero ≈ 13.200 $): la pagina mostrava −1.478 $ invece di circa +5.500 $. Un denaro sotto l'80% del gemello inverso o
+        del valore intrinseco non è un prezzo: si usa il gemello (o l'intrinseco) e lo si dichiara indicativo."""
+        reg = json.loads((self.d / "opzioni_carta.json").read_text())
+        ID, F = "BTC-USD_UM-261211-65000-P", 51800.0
+        def cat(lin, inv):
+            out = []
+            for c in CAT:
+                if c["id"] == ID:
+                    c = c | {"denaro": lin, "termine": F}
+                elif c["id"] == ID.replace("_UM", ""):
+                    c = c | {"denaro": inv, "termine": F}
+                out.append(c)
+            return out
+        w3 = W3_OGGI | {"price": F}
+        p = O.build(w3, cat(5.0, 0.254), reg, ORA)["posizione"]                       # segnaposto → gemello inverso
+        self.assertTrue(p["prezzo_indicativo"])
+        self.assertAlmostEqual(p["prezzo_ora"], 0.254 * F, places=2)
+        self.assertGreater(p["risultato"], 5000)
+        p = O.build(w3, cat(5.0, None), reg, ORA)["posizione"]                        # senza gemello → valore intrinseco
+        self.assertTrue(p["prezzo_indicativo"])
+        self.assertAlmostEqual(p["prezzo_ora"], 65000.0 - F, places=2)
+        p = O.build(w3, cat(12900.0, 0.254), reg, ORA)["posizione"]                   # denaro vero (≥ 80% del riferimento): resta il denaro
+        self.assertFalse(p["prezzo_indicativo"])
+        self.assertEqual(p["prezzo_ora"], 12900.0)
+        # W3.2 esce con il denaro segnaposto: la vendita sulla carta non si registra a 5 $
+        r = O.aggiorna_registro(reg, {"status": "nessuno", "price": F, "capital": 30000.0}, cat(5.0, 0.254), ORA)[0]
+        self.assertEqual(r["stato"], "venduta")
+        self.assertAlmostEqual(r["prezzo_out"], 0.254 * F, places=2)
+        self.assertTrue(r["prezzo_indicativo"])
+        self.assertGreater(r["risultato"], 5000)
+
     def test_scadenza_attende_il_regolamento_okx(self):
         dopo = datetime(2026, 12, 11, 9, 0, tzinfo=UTC)
         O.giro(W3_OGGI, self.d, dopo, get=_get_da(CAT), quota=0.05)                           # regolamento non pubblicato: si aspetta
