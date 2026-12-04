@@ -1,4 +1,4 @@
-# Lavori in corso · indice per la ripresa (aggiornato 04/12/2026 18:15 UTC)
+# Lavori in corso · indice per la ripresa (aggiornato 04/12/2026 23:00 UTC)
 
 Se la sessione si è fermata (limite d'uso, compattazione), riparti da qui: per ogni lavoro leggi il file di stato e prosegui
 dalla "Prossima azione". Prima cosa: `git status` (file non committati = lavoro di agenti rimasto a metà) e controllo degli
@@ -6,9 +6,9 @@ agenti ancora vivi; un agente fermo si riprende con un messaggio o si rilancia c
 
 | Lavoro | File di stato | A che punto |
 |---|---|---|
-| Controllo complessivo dei numeri (priorità 1) | stato/STATO-controllo-04-12.md | sei rapporti consegnati (stato/controllo/C1–C6.md); corretti e pubblicati: opzioni, scadenze, VIX in punti, workflow, riepilogo Telegram, livelli toccati in giornata; agenti al lavoro: Scanner (radar/scanner.py), pagina blocco A (template), Wallet/Profilo blocco B; elenco in stato/controllo/CORREZIONI-PAGINA.md, avanzamento in stato/controllo/AVANZAMENTO-A.md e -B.md |
+| Controllo complessivo dei numeri (priorità 1) | stato/STATO-controllo-04-12.md | pubblicati e verificati anche: Scanner (ricalcolato alle 22:49 UTC), messaggio di uscita e avviso ETH, anti-duplicato degli avvisi tecnici; sul ramo di lavoro: formato dell'allarme, pulizia dello stato; agenti UI al lavoro: blocco A (template, `a083a78721545e058`) e blocco B (Wallet e Profilo, `a671088a3e94356fc`), ripresi alle 22:38 UTC dopo il limite d'uso; poi unione completa, pubblicazione unica della pagina, rilancio di un controllo, elenco finale |
 | Capitale impostabile in Oggi/Posizioni | stato/STATO-capitale-04-12.md | fatto e salvato sul ramo di lavoro (c325b2f), suite verde, immagini mandate all'utente; NON pubblicato: uscirà insieme alle correzioni della pagina (stesso file), dopo la correzione dei contratti interi delle opzioni (voce A21) |
-| Wallet seguiti (Hyperliquid) | stato/STATO-wallet-seguiti-04-12.md | ricostruzione, analisi, anteprime e ricerca dei simili fatte (e253e9d); in attesa delle decisioni dell'utente (quali 2 simili, variante A/B) |
+| Wallet seguiti (Hyperliquid) | stato/STATO-wallet-seguiti-04-12.md | due simili scelti con i filtri 9 e 10 (834e90f); in attesa delle scelte dell'utente sulle anteprime (variante A/B, menu, sequenza, frasi) |
 | Strategia di uscita | stato/STATO-uscite-04-12.md | studio concluso; tre decisioni dell'utente aperte |
 
 Regole sempre valide: risposte in italiano; W3.2 non si tocca senza ok; niente pubblicazione senza test che riproduce, suite
