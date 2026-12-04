@@ -30,17 +30,18 @@ cambiano dati o decisioni di W3.2 si presentano all'utente prima.
 ## Correzioni (aggiornare a ogni passo)
 | Difetto | Dove | Stato |
 |---|---|---|
-| C2 D1, D3, R1, R2, R3, R4, L7; D5 (parte archivio); D2 e L2 (lato dati) | radar/opzioni.py, radar/opex.py | corretto, commit 6f2bb68, in pubblicazione (giro delle 17:48) |
+| C2 D1, D3, R1, R2, R3, R4, L7; D5 (parte archivio); D2 e L2 (lato dati) | radar/opzioni.py, radar/opex.py | corretto e pubblicato (6f2bb68), verificato sul sito alle 17:49 UTC |
 | C4 G1 (VIX/Treasury in punti scritti come %) | semaforo: radar/mercato.py (6f2bb68); tabella "Chiusura di ieri": template, usa il campo nuovo `unita` | semaforo corretto; tabella DA FARE nel template |
-| C5 M1 (giro accodato sullo stato vecchio) | .github/workflows/daily.yml | corretto, commit dc1ba07, da portare sul ramo di pubblicazione |
-| C5 M3 (riepilogo Telegram: valori di giorni diversi) | radar/macro.py, radar/telegram.py | corretto in locale (test in tests/test_macro.py), da committare dopo la suite |
-| C4 L2 (funding senza unità) | radar/mercato.py | corretto in locale |
+| C5 M1 (giro accodato sullo stato vecchio) | .github/workflows/daily.yml | corretto e pubblicato (dc1ba07); giro delle 17:53 riuscito con il workflow nuovo |
+| C5 M3 (riepilogo Telegram: valori di giorni diversi) | radar/macro.py, radar/telegram.py | corretto e pubblicato (12a9b86) |
+| C4 L2 (funding senza unità) | radar/mercato.py | corretto e pubblicato (12a9b86), verificato sul sito |
+| C4 M3 (supporto già rotto in giornata) | radar/livelli.py, radar/cli.py | corretto e pubblicato (2f0fd42); la nota in pagina è la voce A20 |
 | C3 G1, G2, M1 (prezzi piccoli, monete senza spot, funding provvisorio) | radar/scanner.py | agente al lavoro (cartella scratchpad/fix_scanner) |
-| C1 M1, M2, L1–L5, L7 e rischi (ETH alla chiusura sommato a BTC live; ETH mancante tolto in silenzio; prezzo nullo = +100%) | template | DA FARE dopo l'agente del capitale |
-| C2 D4, D5 (riga in Oggi), L1, L3, L4, L5 | template, radar/opzioni_storico.json | DA FARE dopo l'agente del capitale |
+| C1 M1, M2, L1–L5, L7 e rischi (ETH alla chiusura sommato a BTC live; ETH mancante tolto in silenzio; prezzo nullo = +100%) | template | agente UI blocco A al lavoro |
+| C2 D4, D5 (riga in Oggi), L1, L3, L4, L5 | template, radar/opzioni_storico.json | agente UI blocco A al lavoro |
 | C4 M1, M2, M3, M4, L1, L3, L4 | template, radar/livelli.py | DA FARE |
 | C3 M2, L1–L3 (righe dello Scanner senza data, BTC/ETH fermi a domenica) | pagina Scanner | DA FARE |
-| C6 M1, M2, M3 e lievi (prezzo da una sola fonte, numeri con il punto, aliquota non valida) | radar/pages/wallet.html, profilo.html | DA FARE dopo l'agente del capitale (tocca profilo.html) |
+| C6 M1, M2, M3 e lievi (prezzo da una sola fonte, numeri con il punto, aliquota non valida) | radar/pages/wallet.html, profilo.html | agente UI blocco B al lavoro |
 | C5 M5, L1, L2, L4, L5, L6 | workflow, radar/cli.py, radar/guard.py, profilo.html | DA FARE |
 
 ## Da presentare all'utente prima di toccare (file della strategia, avvisi Telegram, registri)
@@ -50,6 +51,6 @@ cambiano dati o decisioni di W3.2 si presentano all'utente prima.
 - C3 G2: la riga STABLE short del 30/11 mancata nel registro Scommesse (aggiungerla a ritroso oppure no).
 - C6: correttezza fiscale (33% sui perp, costo medio) da confermare con un commercialista.
 
-Prossima azione: verificare sul sito il giro delle 17:48; suite completa e commit di C5 M3 e C4 L2; attendere agente scanner e
-agente capitale; poi un solo agente UI per tutte le correzioni del template e uno per wallet/profilo; rilancio dei controlli
-sulle aree corrette; elenco finale all'utente.
+Prossima azione: attendere i tre agenti (Scanner, blocco A, blocco B); per ciascuno leggere il diff, suite completa in copia
+pulita (scratchpad/deploy), commit; poi pubblicazione unica della pagina (con il capitale impostabile), verifica sul sito a
+400/1280; poi le voci operative di C5 (M5, L2, L4, L5, L6); rilancio di un controllo sulle aree corrette; elenco finale all'utente.
