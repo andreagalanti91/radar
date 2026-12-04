@@ -653,7 +653,9 @@ def _state_plain(w: dict | None) -> str:
 def format_event(ev: dict) -> str:
     t, w = ev["type"], ev["w"]
     a = asset_of(w)
-    side = ev.get("side") or w.get("side") or ev.get("trade", {}).get("side", "")
+    tr = ev.get("trade") or {}
+    # ingresso e uscita raccontano l'operazione dell'evento: il suo lato vince su quello della posizione in corso
+    side = ev.get("side") or (tr.get("side") if t in ("w_exit", "w_entry") else None) or w.get("side") or tr.get("side", "")
     S, ic, L = tg.side_up(side), tg.ICON.get(side, "⚪"), side == "long"
     H, M, foot = tg.head, tg.msg, tg.foot()
     usd, dm, gdm, pc = tg.usd, tg.dm, tg.gdm, tg.pc
