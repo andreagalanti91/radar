@@ -19,10 +19,10 @@ Poco drawdown, buon p&l. La mia strategia la conosci. Poche mosse ma buone. Avvi
 - Criteri fissati prima dei risultati: research/wallet_seguiti/CRITERI.md.
 
 ## Fasi
-1. Raccolta e ricostruzione del wallet di riferimento (agente A). [ ]
+1. Raccolta e ricostruzione del wallet di riferimento (agente A). [x] radar/seguiti.py, data/seguiti/, research/wallet_seguiti/RICOSTRUZIONE.md (26.682 esecuzioni dal 19/11/2025, 126 operazioni)
 2. Ricerca di 2 wallet simili secondo CRITERI.md (agente B, in parallelo). [ ]
 3. Analisi del wallet (dopo 1). [ ]
 4. Anteprima della sezione a 400/1280 (dopo 1). [ ]
 5. Revisione, test, aggiornamento automatico, pubblicazione dopo la scelta dell'utente. [ ]
 
-Prossima azione: attendere gli agenti A e B.
+Prossima azione: attendere gli agenti B (simili), C (analisi: research/wallet_seguiti/ANALISI.md) e D (anteprime: stato/ux-varianti/seguiti/); poi revisione, sintesi all'utente, scelta della variante.
