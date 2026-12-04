@@ -140,6 +140,14 @@ Il grafico usa `report["livelli"]["serie"]` (giornaliero completo con volumi; 1W
 dal browser da Binance (`api.binance.com`, poi `data-api.binance.vision`) o, in riserva, da Coinbase (orarie aggregate a 4 ore).
 `radar/levels.py` resta interno: confluenza della mappa liquidazioni (liqmap), liqcascade e livelli della card storica del cono.
 
+**Giornata in corso (dal 04/12/2026).** I livelli nascono dalle candele giornaliere complete, cioè fino a ieri. A ogni giro
+`livelli.intraday()` legge minimo e massimo dall'ultima chiusura a ora (candele da 1–5 minuti di `orderbook.price_range`: Binance
+spot via `data-api.binance.vision`, riserva OKX spot e Coinbase). Un supporto, una resistenza, una media, un Fibonacci o il
+livello storico già attraversato esce da `report["livelli"]["livelli"]` e va in `report["livelli"]["toccati"]` con il campo
+`toccato` (lato, estremo, intervallo, fonte) e senza probabilità: non resta "primo supporto" o "prima resistenza". Toccato non è
+rotto (rompe solo la chiusura giornaliera). `report["livelli"]["intraday"]` dichiara sempre `stato` (`ok`, `assente`,
+`incoerente`) e `candele_fino`; `nota_intraday` è la stessa cosa in una frase. Fonte giù: la mappa resta quella delle chiusure.
+
 La card **Livelli e probabilità a 30 giorni** (dal 24/11 la scala completa, le zone e il grafico sono nel Grafico) unisce la mappa dei livelli ([`radar/livelli.py`](radar/livelli.py),
 `report["livelli"]`) e il cono ([`radar/cone.py`](radar/cone.py), `report["cone"]`), solo BTC. In alto: prezzo (ultima chiusura
 giornaliera completa), intervallo probabile all'80% e al 50% fra 30 giorni, primo supporto e prima resistenza, prime liquidazioni

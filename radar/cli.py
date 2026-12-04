@@ -306,8 +306,10 @@ def daily() -> None:
     # card "Fra 30 giorni": cono di probabilità dalla volatilità, non dalla direzione; solo lettura, nessun effetto su W3.2 (radar/cone.py)
     report["cone"] = _soft("cono a 30 giorni", lambda: mod("cone").build(f, report, DATA_DIR))
     # mappa unica dei livelli (supporti, resistenze, medie, Fibonacci, liquidazioni, zone) con probabilità di tocco dal cono:
-    # contesto, non segnale; nessun effetto su W3.2 (radar/livelli.py, card "Livelli e probabilità a 30 giorni")
-    report["livelli"] = _soft("mappa dei livelli", lambda: mod("livelli").compute(f, report, DATA_DIR))
+    # contesto, non segnale; nessun effetto su W3.2 (radar/livelli.py, card "Livelli e probabilità a 30 giorni"). intraday():
+    # minimo e massimo dopo l'ultima chiusura giornaliera (candele spot Binance, riserva OKX e Coinbase; mai eccezioni): un
+    # livello già attraversato oggi va in "toccati" e non resta primo supporto / prima resistenza; fonte giù = mappa delle chiusure
+    report["livelli"] = _soft("mappa dei livelli", lambda: mod("livelli").compute(f, report, DATA_DIR, intraday=mod("livelli").intraday(f)))
     report["derivati"] = cz_summary
     # pre-analisi della prossima decisione W3 (chiusura della domenica) con i dati di oggi: solo lettura (radar/preview.py)
     report["preview"] = _soft("pre-analisi W3", lambda: mod("preview").build(f, report)) if wcur else None
