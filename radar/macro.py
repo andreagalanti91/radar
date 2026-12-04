@@ -164,7 +164,8 @@ def asset_row(key: str, name: str, s: pd.Series) -> dict | None:
     ma = float(s.iloc[-200:].mean()) if len(s) >= 200 else None
     return {"key": key, "name": name, "close": round(float(s.iloc[-1]), 4), "d1_pct": _chg(s, 1, pts),
             "d5_pct": _chg(s, 5, pts), "d20_pct": _chg(s, 20, pts),
-            "above_ma200": None if ma is None else bool(float(s.iloc[-1]) > ma), "date": str(s.index[-1].date())}
+            "above_ma200": None if ma is None else bool(float(s.iloc[-1]) > ma), "date": str(s.index[-1].date()),
+            "unita": "punti" if pts else "%"}        # d*_pct di VIX e Treasury sono differenze in punti, non percentuali
 
 
 def regime(a: dict) -> dict:

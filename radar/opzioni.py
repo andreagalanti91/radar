@@ -107,7 +107,9 @@ def _usd(c: dict, campo: str) -> float | None:
     v = c.get(campo)
     if v is None or v <= 0:
         return None
-    return v if c["famiglia"] == "linear" else v * (c.get("termine") or 0)
+    if c["famiglia"] == "linear":
+        return v
+    return v * c["termine"] if c.get("termine") else None     # inversa senza prezzo a termine: nessun prezzo, non 0 $
 
 
 def _exp(c: dict) -> datetime:
@@ -130,27 +132,89 @@ def _gemello(catena: list[dict], ident: str) -> dict | None:
     return next((c for c in catena if c["id"] == ident.replace("BTC-USD_UM-", "BTC-USD-")), None) if "_UM-" in ident else None
 
 
-DENARO_MIN = 0.8        # un denaro sotto l'80% del riferimento (gemello inverso, valore intrinseco) è un segnaposto, non un prezzo
+DENARO_MIN, LETTERA_MAX = 0.9, 1.1    # denaro e lettera valgono solo entro il 10% dal riferimento: fuori è un segnaposto o un book vuoto
+SCARTO = 0.03                         # senza un prezzo vero: valore teorico meno (vendita) o più (acquisto) il 3% per lato dello studio
 
 
-def denaro_credibile(catena: list[dict], ident: str) -> tuple[float | None, bool, dict | None]:
-    """Prezzo a cui si può valutare o vendere l'opzione: (dollari per 1 BTC, indicativo, contratto usato per termine e volatilità).
-    04/12/2026: sui contratti lineari molto dentro al denaro i market maker lasciano un denaro segnaposto (5 $ su una put che
-    ne valeva 13.200): preso alla lettera dava −1.478 $ invece di circa +5.500 $. Il denaro del lineare vale solo se è almeno
-    DENARO_MIN del denaro del gemello inverso e del valore intrinseco; altrimenti si usa il gemello, poi l'intrinseco (indicativi)."""
+def teorico(c: dict | None, adesso: datetime, g: dict | None = None) -> float | None:
+    """Valore teorico in dollari per 1 BTC: Black con la volatilità e il prezzo a termine pubblicati da OKX per il contratto (o per
+    il gemello inverso). Il 04/12/2026 coincideva con il mark di OKX entro lo 0,7% su 568 contratti lineari. None se manca un dato."""
+    for x in (c, g):
+        if x and x.get("termine") and x.get("vol") and x.get("strike"):
+            tau = (_exp(x) - adesso).total_seconds() / 86400 / 365
+            if tau > 0:
+                return black(x["termine"], x["strike"], tau, x["vol"], 1 if x["tipo"] == "C" else -1)
+    return None
+
+
+def stima_vendita(catena: list[dict], ident: str, adesso: datetime | None = None) -> tuple[float | None, str, dict | None]:
+    """Prezzo a cui si può valutare o vendere l'opzione: (dollari per 1 BTC, origine, contratto usato per termine e volatilità).
+    Origine: "denaro" (del contratto lineare, prezzo vero), "gemello" (denaro del contratto inverso), "teorico" (valore teorico meno
+    SCARTO, mai sotto l'intrinseco), "intrinseco", "non verificato" (nessun riferimento per controllarlo), "assente".
+    04/12/2026: sui lineari molto dentro al denaro i market maker lasciano un denaro segnaposto (5 $ su una put che ne valeva
+    13.200: −1.478 $ in pagina invece di circa +5.500 $). Un prezzo vale solo se sta entro il 10% dal valore teorico: la soglia
+    all'80% del solo gemello lasciava passare il segnaposto fuori dal denaro e faceva saltare il valore del 20% da un giro all'altro."""
+    adesso = adesso or datetime.now(UTC)
     c, g = _trova(catena, ident), _gemello(catena, ident)
     den, dg = (_usd(c, "denaro") if c else None), (_usd(g, "denaro") if g else None)
     b = c or g
     intr = 0.0
     if b and b.get("termine") and b.get("strike"):
         intr = max(0.0, (1 if b["tipo"] == "C" else -1) * (b["termine"] - b["strike"]))
-    if den is not None and den >= DENARO_MIN * max(dg or 0.0, intr):
-        return den, False, c
-    if dg is not None and dg >= DENARO_MIN * intr:
-        return dg, True, c or g
+    teo = teorico(c, adesso, g)
+    rif = max(teo, intr) if teo is not None else max(dg or 0.0, intr)
+    if rif <= 0:
+        return den, ("assente" if den is None else "non verificato"), c
+    vale = lambda v: v is not None and v >= DENARO_MIN * rif     # un denaro sopra il teorico è un compratore vero: nessun tetto
+    if vale(den):
+        return den, "denaro", c
+    if vale(dg):
+        return dg, "gemello", c or g
+    if teo is not None:
+        return max(intr, teo * (1 - SCARTO)), "teorico", b
     if intr > 0:
-        return intr, True, b
-    return den, False, c
+        return intr, "intrinseco", b
+    return den, ("assente" if den is None else "non verificato"), c
+
+
+def denaro_credibile(catena: list[dict], ident: str, adesso: datetime | None = None) -> tuple[float | None, bool, dict | None]:
+    """Come stima_vendita, con "indicativo" (vero se il prezzo non è il denaro del contratto) al posto dell'origine."""
+    p, origine, c = stima_vendita(catena, ident, adesso)
+    return p, p is not None and origine != "denaro", c
+
+
+def stima_acquisto(catena: list[dict], c: dict, adesso: datetime) -> tuple[float | None, str]:
+    """Prezzo a cui il registro compra: (dollari per 1 BTC, origine). La lettera del lineare vale solo entro il 10% dal valore
+    teorico (04/12/2026: lettera 4.475 $ contro 3.772 $ teorici, differenziale 36%: il registro sarebbe nato il 16% sopra e al
+    primo giro avrebbe segnato −31% del premio a BTC fermo). Altrimenti la lettera del gemello inverso, poi il teorico più SCARTO."""
+    g = _gemello(catena, c["id"])
+    la, lg = _usd(c, "lettera"), (_usd(g, "lettera") if g else None)
+    teo = teorico(c, adesso, g)
+    rif = teo if teo is not None else lg
+    if not rif:
+        return la, "non verificata"
+    vale = lambda v: v is not None and DENARO_MIN * rif <= v <= LETTERA_MAX * rif
+    if vale(la):
+        return la, "lettera"
+    if vale(lg):
+        return lg, "gemello"
+    if teo is not None:
+        return teo * (1 + SCARTO), "teorico"
+    return la, "non verificata"
+
+
+def _netto_vendita(btc: float, prezzo: float, termine: float) -> float:
+    """Incasso della vendita di `btc` al prezzo dato, tolta la commissione."""
+    return btc * max(0.0, prezzo - min(FEE * termine, FEE_CAP * prezzo))
+
+
+def indice_okx(scadenza_iso: str, get=_get) -> float | None:
+    """Media dell'indice BTC-USD di OKX nei 30 minuti prima della scadenza (candele da 1 minuto): è il modo in cui OKX calcola il
+    regolamento (04/12/2026: 50.929,61 contro 50.946,89 pubblicato). Serve solo se il regolamento non viene pubblicato."""
+    ts = int(datetime.fromisoformat(scadenza_iso).timestamp() * 1000)
+    righe = get(f"market/history-index-candles?instId=BTC-USD&bar=1m&after={ts}&limit=30")
+    px = [v for v in (_f(r[4]) for r in righe if len(r) > 4 and ts - 1_800_000 <= int(r[0]) < ts) if v]
+    return sum(px) / len(px) if len(px) >= 20 else None
 
 
 def black(F: float, K: float, tau: float, vol: float, cp: int) -> float:
@@ -177,10 +241,11 @@ def scegli(catena: list[dict], verso: str, prezzo: float, adesso: datetime, fami
     return min((c for c in ok if c["scadenza"] == exp), key=lambda c: abs(c["strike"] / prezzo - 1))
 
 
-def dimensiona(c: dict, capitale: float, quota: float = QUOTA) -> dict:
-    """Quanti contratti comprare con `quota` del capitale, spesa, perdita massima, pareggio a scadenza."""
+def dimensiona(c: dict, capitale: float, quota: float = QUOTA, lettera: float | None = None, denaro: float | None = None) -> dict:
+    """Quanti contratti comprare con `quota` del capitale, spesa, perdita massima, pareggio a scadenza. `lettera` e `denaro`:
+    prezzi già verificati (stima_acquisto, stima_vendita); senza, quelli del contratto."""
     cp = 1 if c["tipo"] == "C" else -1
-    lettera, denaro, F, K = _usd(c, "lettera"), _usd(c, "denaro"), c.get("termine") or c["strike"], c["strike"]
+    lettera, denaro, F, K = lettera or _usd(c, "lettera"), denaro or _usd(c, "denaro"), c.get("termine") or c["strike"], c["strike"]
     fee = min(FEE * F, FEE_CAP * lettera)
     n = int(capitale * quota / ((lettera + fee) * CONTRATTO_BTC))
     btc = n * CONTRATTO_BTC
@@ -238,20 +303,24 @@ def aggiorna_registro(registro: list[dict], w3: dict, catena: list[dict], adesso
     aperta = next((r for r in reg if r.get("stato") == "aperta"), None)
     # 1) scadenza
     if aperta and adesso >= datetime.fromisoformat(aperta["scadenza_iso"]):
-        s = (regolamento(aperta["scadenza_iso"]) if regolamento else None) or float(w3.get("price") or 0)
-        cp = 1 if aperta["tipo"] == "call" else -1
-        intr = max(0.0, cp * (s - aperta["strike"]))
-        val = aperta["btc"] * (intr - min(FEE_ESERCIZIO * s, FEE_CAP * intr))
-        aperta.update(stato="scaduta", chiusa=aperta["scadenza"], prezzo_btc_out=round(s, 2), incasso=round(val, 2),
-                      risultato=round(val - aperta["spesa"], 2), risultato_pct=round((val - aperta["spesa"]) / aperta["capitale"] * 100, 2))
+        vero = regolamento(aperta["scadenza_iso"]) if regolamento else None
+        s = vero or float(w3.get("price") or 0)
+        if s > 0:           # senza alcun prezzo non si chiude: a 0 $ una put risulterebbe incassata per intero
+            cp = 1 if aperta["tipo"] == "call" else -1
+            intr = max(0.0, cp * (s - aperta["strike"]))
+            val = aperta["btc"] * (intr - min(FEE_ESERCIZIO * s, FEE_CAP * intr))
+            if not vero and regolamento:
+                aperta["regolamento_indicativo"] = True      # prezzo di ripiego, non il regolamento pubblicato
+            aperta.update(stato="scaduta", chiusa=aperta["scadenza"], prezzo_btc_out=round(s, 2), incasso=round(val, 2),
+                          risultato=round(val - aperta["spesa"], 2), risultato_pct=round((val - aperta["spesa"]) / aperta["capitale"] * 100, 2))
         aperta = None
     # 2) W3.2 e' uscita: vendita al denaro
     if aperta and aperta["chiave"] != key:
-        den, indic, c = denaro_credibile(catena, aperta["id"])
+        den, origine, c = stima_vendita(catena, aperta["id"], adesso)
         if den is not None:
-            val = aperta["btc"] * max(0.0, den - min(FEE * (c.get("termine") or aperta["strike"]), FEE_CAP * den))
-            if indic:
-                aperta["prezzo_indicativo"] = True
+            val = _netto_vendita(aperta["btc"], den, (c or {}).get("termine") or aperta["strike"])
+            if origine != "denaro":
+                aperta.update(prezzo_indicativo=True, prezzo_out_origine=origine)
             aperta.update(stato="venduta", chiusa=adesso.strftime("%Y-%m-%d"), prezzo_out=round(den, 2), incasso=round(val, 2),
                           prezzo_btc_out=w3.get("price"), risultato=round(val - aperta["spesa"], 2),
                           risultato_pct=round((val - aperta["spesa"]) / aperta["capitale"] * 100, 2))
@@ -262,14 +331,18 @@ def aggiorna_registro(registro: list[dict], w3: dict, catena: list[dict], adesso
         base = {"chiave": key, "verso": w3["side"], "segnale": w3["signal_date"], "entra": str(w3["entry"]), "prezzo_btc_in": w3.get("entry_px"),
                 "capitale": round(capitale, 2), "quota": quota}
         c = scegli(catena, w3["side"], float(w3.get("price") or w3["entry_px"]), adesso)
+        la, origine = stima_acquisto(catena, c, adesso) if c else (None, "")
+        d = dimensiona(c, capitale, quota, lettera=la) if c and la and capitale > 0 else None
         if (adesso - entra).total_seconds() / 86400 > tardivo_giorni or c is None or capitale <= 0:
             reg.append(base | {"stato": "non registrata", "nota": "ingresso di W3.2 precedente all'avvio del registro" if c else "nessun contratto quotato"})
+        elif d is None or d["contratti"] < 1:
+            reg.append(base | {"stato": "non registrata", "nota": "il capitale non basta per un contratto"})
         else:
-            d = dimensiona(c, capitale, quota)
             reg.append(base | {"stato": "aperta", "id": c["id"], "tipo": "call" if c["tipo"] == "C" else "put", "strike": c["strike"],
                                "scadenza": _exp(c).strftime("%Y-%m-%d"), "scadenza_iso": c["scadenza"], "registrata": adesso.isoformat(timespec="minutes"),
-                               "prezzo_in": round(_usd(c, "lettera"), 2), "vol_in_pct": round(c["vol"] * 100) if c.get("vol") else None,
-                               "contratti": d["contratti"], "btc": d["btc"], "spesa": d["spesa"]})
+                               "prezzo_in": round(la, 2), "vol_in_pct": round(c["vol"] * 100) if c.get("vol") else None,
+                               "contratti": d["contratti"], "btc": d["btc"], "spesa": d["spesa"]}
+                       | ({} if origine == "lettera" else {"prezzo_in_origine": origine}))
     return reg
 
 
@@ -294,8 +367,10 @@ def build(w3: dict, catena: list[dict], registro: list[dict], adesso: datetime |
         c = scegli(catena, verso, prezzo, adesso)
         if c is None or capitale <= 0:
             return None
-        d = dimensiona(c, capitale, quota)
-        return {"contratto": descrivi(c, adesso), "quantita": d, "scenari": scenari(c, d, capitale)}
+        la, origine = stima_acquisto(catena, c, adesso)      # lo stesso prezzo che il registro userebbe
+        d = dimensiona(c, capitale, quota, lettera=la, denaro=stima_vendita(catena, c["id"], adesso)[0])
+        con = descrivi(c, adesso) | ({} if origine == "lettera" else {"lettera": la, "lettera_origine": origine})
+        return {"contratto": con, "quantita": d, "scenari": scenari(c, d, capitale)}
 
     if st == "segnale":
         p = proposta(w3["side"])
@@ -303,10 +378,12 @@ def build(w3: dict, catena: list[dict], registro: list[dict], adesso: datetime |
                    testo="Prezzi indicativi di adesso: all'apertura vanno riletti. Ordine limite a metà fra denaro e lettera." if p else
                          "Nessun contratto quotato fra 20 e 50 giorni: controllare a mano sulla piattaforma.", proposta=p)
     elif st in ("aperto", "uscita") and aperta and aperta["chiave"] == key:
-        den, indicativo, c = denaro_credibile(catena, aperta["id"])     # lineare senza denaro o con denaro segnaposto: gemello inverso, poi intrinseco
+        den, origine, c = stima_vendita(catena, aperta["id"], adesso)   # denaro vero, altrimenti gemello inverso, teorico, intrinseco
+        indicativo = den is not None and origine != "denaro"
         gg = (datetime.fromisoformat(aperta["scadenza_iso"]) - adesso).total_seconds() / 86400
-        val = aperta["btc"] * den if den is not None else None
-        pos = aperta | {"giorni": round(gg, 1), "prezzo_ora": den, "prezzo_indicativo": indicativo, "valore": round(val, 2) if val is not None else None,
+        val = _netto_vendita(aperta["btc"], den, (c or {}).get("termine") or aperta["strike"]) if den is not None else None   # come la vendita
+        pos = aperta | {"giorni": round(gg, 1), "prezzo_ora": den, "prezzo_indicativo": indicativo, "prezzo_origine": origine,
+                        "valore": round(val, 2) if val is not None else None,
                         "risultato": round(val - aperta["spesa"], 2) if val is not None else None,
                         "risultato_pct": round((val - aperta["spesa"]) / aperta["capitale"] * 100, 2) if val is not None else None,
                         "vol_ora_pct": round(c["vol"] * 100) if c and c.get("vol") else None}
@@ -340,14 +417,15 @@ def _riga_csv(c: dict) -> dict:
             "fwdPx": v(c.get("termine")), "scadenza": _exp(c).astimezone(UTC).strftime("%Y-%m-%d %H:%M:%S")}
 
 
-def archivia(catena: list[dict], cartella: Path, adesso: datetime, prezzo: float) -> Path | None:
+def archivia(catena: list[dict], cartella: Path, adesso: datetime, prezzo: float, sempre: tuple = ()) -> Path | None:
     """Una volta al giorno: data/opzioni/catena_AAAA-MM-GG.csv.gz con i contratti entro ±20% dal prezzo e con almeno 7 giorni
-    (lineari e inverse; colonne leggibili da carica_catena). OKX non conserva lo storico dei contratti scaduti."""
+    (lineari e inverse; colonne leggibili da carica_catena), più quelli in `sempre` (il contratto aperto e il suo gemello: con
+    OKX fermo la pagina legge da qui). OKX non conserva lo storico dei contratti scaduti."""
     out = Path(cartella) / f"catena_{adesso.strftime('%Y-%m-%d')}.csv.gz"
     if out.exists() or not catena or not prezzo:
         return None
-    righe = [c for c in catena if c.get("strike") and abs(c["strike"] / prezzo - 1) <= ARCHIVIO_BANDA
-             and (_exp(c) - adesso).total_seconds() / 86400 >= ARCHIVIO_GG_MIN]
+    righe = [c for c in catena if c.get("strike") and (c["id"] in sempre or (abs(c["strike"] / prezzo - 1) <= ARCHIVIO_BANDA
+             and (_exp(c) - adesso).total_seconds() / 86400 >= ARCHIVIO_GG_MIN))]
     if not righe:
         return None
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -420,12 +498,12 @@ def giro(w3: dict, data_dir: Path, adesso: datetime | None = None, get=_get, quo
     else:
         termini = sorted(c["termine"] for c in catena if c.get("termine"))
         prezzo = termini[len(termini) // 2] if termini else float(w3.get("price") or 0)   # prezzo a termine di adesso (mediana)
+        aperta = next((r for r in registro if r.get("stato") == "aperta"), None)
         try:
-            archivia(catena, cartella, adesso, prezzo)
+            archivia(catena, cartella, adesso, prezzo, sempre=(aperta["id"], aperta["id"].replace("_UM-", "-")) if aperta else ())
         except Exception as e:  # noqa: BLE001
             print(f"[radar] opzioni: archivio della catena non salvato ({e!r})")
 
-        aperta = next((r for r in registro if r.get("stato") == "aperta"), None)
         scad = datetime.fromisoformat(aperta["scadenza_iso"]) if aperta else None
         s_px = None
         if scad and adesso >= scad:
@@ -435,7 +513,15 @@ def giro(w3: dict, data_dir: Path, adesso: datetime | None = None, get=_get, quo
                 print(f"[radar] opzioni: prezzo di regolamento non letto ({e!r})")
         if scad and adesso >= scad and s_px is None and adesso - scad < timedelta(hours=24):
             print("[radar] opzioni: opzione scaduta, regolamento OKX non ancora pubblicato: registro al prossimo giro")
-        else:   # dopo 24 ore senza regolamento vale la regola dell'originale: prezzo di W3.2
+        else:   # dopo 24 ore senza regolamento: indice OKX dei 30 minuti prima della scadenza, poi il prezzo di W3.2 (dichiarati)
+            if scad and adesso >= scad and s_px is None:
+                try:
+                    s_ind = indice_okx(aperta["scadenza_iso"], get)
+                except Exception as e:  # noqa: BLE001
+                    s_ind = None
+                    print(f"[radar] opzioni: indice OKX alla scadenza non letto ({e!r})")
+                if s_ind:
+                    w3 = dict(w3, price=s_ind)     # solo per la chiusura: aggiorna_registro lo segna come regolamento indicativo
             registro = aggiorna_registro(registro, w3, catena, adesso, quota=quota, regolamento=lambda iso: s_px)
             salva_registro(reg_file, registro)
     out = build(w3, catena, registro, adesso, quota=quota, storico=carica_storico())

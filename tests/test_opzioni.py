@@ -277,3 +277,122 @@ class TestPagina(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestControllo0412(unittest.TestCase):
+    """Difetti trovati dal controllo del 04/12/2026 (stato/controllo/C2.md): stessa famiglia del denaro segnaposto. Il riferimento di
+    ogni prezzo è il valore teorico (Black con volatilità e prezzo a termine pubblicati da OKX: entro lo 0,7% dal mark di OKX su 568
+    contratti il 04/12); denaro e lettera del contratto lineare valgono solo entro il 10% da quel riferimento."""
+
+    def setUp(self):
+        self.c = O.scegli(CAT, "short", 60144.0, ORA)                 # BTC-USD_UM-261225-60000-P: denaro 3.340, lettera 3.370
+        self.teo = O.teorico(self.c, ORA)
+
+    def _cat(self, ident, **campi):
+        return [c | campi if c["id"] == ident else c for c in CAT]
+
+    def test_teorico_vicino_ai_prezzi_veri(self):
+        self.assertLess(abs(self.teo / 3355.0 - 1), 0.03)             # fra denaro e lettera di un contratto ben quotato
+
+    def test_acquisto_con_lettera_larga_usa_il_gemello(self):
+        """D1: lettera del lineare +20% sul valore teorico (dal vivo il 04/12: 4.475 $ contro 3.772 $). Il registro non nasce a quel
+        prezzo: si usa la lettera del gemello inverso e lo si dichiara."""
+        gem = next(c for c in CAT if c["id"] == self.c["id"].replace("_UM", ""))
+        larga = self._cat(self.c["id"], lettera=round(self.teo * 1.2))
+        r = O.aggiorna_registro([], W3, larga, ORA)[0]
+        self.assertEqual(r["stato"], "aperta")
+        self.assertAlmostEqual(r["prezzo_in"], gem["lettera"] * gem["termine"], places=2)
+        self.assertEqual(r["prezzo_in_origine"], "gemello")
+        self.assertLessEqual(r["spesa"], 45000.0 * O.QUOTA)
+        p = O.build(W3, larga, [r], ORA)["posizione"]                 # al primo giro il risultato non crolla senza che BTC si muova
+        self.assertGreater(p["risultato"], -0.10 * r["spesa"])
+        senza = [c | {"lettera": None} if c["id"] == gem["id"] else c for c in larga]     # senza gemello: valore teorico + 3%
+        r = O.aggiorna_registro([], W3, senza, ORA)[0]
+        self.assertAlmostEqual(r["prezzo_in"], self.teo * 1.03, places=2)
+        self.assertEqual(r["prezzo_in_origine"], "teorico")
+        prop = O.build(W3 | {"status": "segnale"}, larga, [], ORA)["proposta"]            # la proposta mostra lo stesso prezzo del registro
+        self.assertAlmostEqual(prop["contratto"]["lettera"], gem["lettera"] * gem["termine"], places=2)
+        self.assertEqual(prop["contratto"]["lettera_origine"], "gemello")
+        self.assertNotIn("prezzo_in_origine", O.aggiorna_registro([], W3, CAT, ORA)[0])   # lettera vera: nessuna dichiarazione
+
+    def test_denaro_fuori_dal_denaro_e_soglia(self):
+        """R1 e D3: fuori dal denaro l'intrinseco è zero e senza gemello il segnaposto da 5 $ passava per prezzo vero; un denaro
+        all'81% del riferimento era "credibile" e al 79% no (salto del 20%). Ora la soglia è il 10% dal valore teorico."""
+        reg = O.aggiorna_registro([], W3, CAT, ORA)
+        gid = self.c["id"].replace("_UM", "")
+        vuota = [c | {"denaro": None} if c["id"] == gid else c for c in self._cat(self.c["id"], denaro=5.0)]
+        p = O.build(W3, vuota, reg, ORA)["posizione"]
+        self.assertTrue(p["prezzo_indicativo"])
+        self.assertEqual(p["prezzo_origine"], "teorico")
+        self.assertAlmostEqual(p["prezzo_ora"], self.teo * 0.97, places=2)
+        p = O.build(W3, self._cat(self.c["id"], denaro=round(self.teo * 0.85)), reg, ORA)["posizione"]   # 85%: non è un prezzo
+        self.assertEqual(p["prezzo_origine"], "gemello")
+        p = O.build(W3, CAT, reg, ORA)["posizione"]                                                       # denaro vero
+        self.assertEqual((p["prezzo_ora"], p["prezzo_indicativo"], p["prezzo_origine"]), (3340.0, False, "denaro"))
+
+    def test_gemello_senza_prezzo_a_termine(self):
+        """R2: lineare senza denaro e gemello senza prezzo a termine dava prezzo 0,0 e risultato −100%."""
+        gid = self.c["id"].replace("_UM", "")
+        cat = [c | {"termine": None} if c["id"] == gid else c for c in self._cat(self.c["id"], denaro=None)]
+        self.assertIsNone(O._usd(next(c for c in cat if c["id"] == gid), "denaro"))
+        p = O.build(W3, cat, O.aggiorna_registro([], W3, CAT, ORA), ORA)["posizione"]
+        self.assertGreater(p["prezzo_ora"], 3000)
+        self.assertGreater(p["risultato_pct"], -1)
+
+    def test_valore_al_netto_della_commissione_di_vendita(self):
+        """L7: il valore dell'opzione aperta è quello che la vendita registrerebbe adesso."""
+        reg = O.aggiorna_registro([], W3, CAT, ORA)
+        p = O.build(W3, CAT, reg, ORA)["posizione"]
+        v = O.aggiorna_registro(reg, {"status": "nessuno", "price": 60144.0, "capital": 45000.0}, CAT, ORA)[0]
+        self.assertEqual(p["valore"], v["incasso"])
+        self.assertEqual(p["risultato"], v["risultato"])
+
+    def test_scadenza_senza_alcun_prezzo_non_chiude(self):
+        """R3: scadenza passata, regolamento non pubblicato e prezzo di W3.2 assente: la put si chiudeva con BTC a 0 $ (+109,9%)."""
+        reg = O.aggiorna_registro([], W3, CAT, ORA)
+        dopo = datetime(2026, 12, 26, 9, 0, tzinfo=UTC)
+        r = O.aggiorna_registro(reg, W3 | {"price": None}, CAT, dopo, regolamento=lambda iso: None)[0]
+        self.assertEqual(r["stato"], "aperta")
+        r = O.aggiorna_registro(reg, W3 | {"price": 52000.0}, CAT, dopo, regolamento=lambda iso: None)[0]   # ripiego: dichiarato
+        self.assertEqual((r["stato"], r["regolamento_indicativo"]), ("scaduta", True))
+        r = O.aggiorna_registro(reg, W3 | {"price": 52000.0}, CAT, dopo, regolamento=lambda iso: 52100.0)[0]
+        self.assertNotIn("regolamento_indicativo", r)
+
+    def test_indice_okx_alla_scadenza(self):
+        """Regolamento non pubblicato dopo 24 ore: media dell'indice OKX nei 30 minuti prima della scadenza (04/12: 50.929,61 contro
+        il regolamento vero 50.946,89), non il prezzo di W3.2 di un giorno dopo."""
+        ts = int(datetime(2026, 12, 11, 8, tzinfo=UTC).timestamp() * 1000)
+        visti = []
+        def get(path):
+            visti.append(path)
+            return [[str(ts - 60000 * (i + 1)), "0", "0", "0", str(58000 + i), "1"] for i in range(30)]
+        self.assertAlmostEqual(O.indice_okx("2026-12-11T08:00:00+00:00", get), 58014.5)
+        self.assertIn(f"after={ts}", visti[0])
+        self.assertIsNone(O.indice_okx("2026-12-11T08:00:00+00:00", lambda p: []))
+        d = Path(tempfile.mkdtemp())
+        (d / "opzioni").mkdir()
+        (d / "opzioni_carta.json").write_text((ROOT / "data" / "opzioni_carta.json").read_text())
+        base = _get_da(CAT)
+        O.giro(W3_OGGI, d, datetime(2026, 12, 12, 9, 0, tzinfo=UTC), get=lambda p: get(p) if "index-candles" in p else base(p), quota=0.05)
+        r = json.loads((d / "opzioni_carta.json").read_text())[0]
+        self.assertEqual((r["stato"], r["prezzo_btc_out"], r["regolamento_indicativo"]), ("scaduta", 58014.5, True))
+
+    def test_capitale_sotto_il_costo_di_un_contratto(self):
+        """R4: con un capitale piccolo nasceva una riga "aperta" con 0 contratti e spesa 0."""
+        r = O.aggiorna_registro([], W3 | {"capital": 500.0}, CAT, ORA)[0]
+        self.assertEqual(r["stato"], "non registrata")
+        self.assertIn("un contratto", r["nota"])
+
+    def test_archivio_tiene_il_contratto_aperto(self):
+        """D5: con OKX fermo la pagina legge l'ultima catena salvata, ma il contratto aperto ne usciva (fuori dal ±20% o sotto i 7
+        giorni) e valore e risultato sparivano."""
+        d = Path(tempfile.mkdtemp())
+        ID = "BTC-USD_UM-261211-65000-P"
+        f = O.archivia(CAT, d, datetime(2026, 12, 6, 0, 5, tzinfo=UTC), 50000.0, sempre=(ID, ID.replace("_UM", "")))
+        ids = {c["id"] for c in O.carica_catena(str(f))}
+        self.assertTrue({ID, ID.replace("_UM", "")} <= ids)
+        d2 = Path(tempfile.mkdtemp())
+        (d2 / "opzioni").mkdir()
+        (d2 / "opzioni_carta.json").write_text((ROOT / "data" / "opzioni_carta.json").read_text())
+        O.giro(W3_OGGI | {"price": 50000.0}, d2, datetime(2026, 12, 6, 0, 5, tzinfo=UTC), get=_get_da([c | {"termine": 50000.0} for c in CAT]), quota=0.05)
+        self.assertIn(ID, {c["id"] for c in O.carica_catena(str(d2 / "opzioni" / "catena_2026-12-06.csv.gz"))})

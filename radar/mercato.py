@@ -125,7 +125,7 @@ def s_vix(macro: dict | None, ctx: dict | None, side: str | None) -> dict | None
     fl = False if v > VIX_ALTO else True if v < VIX_BASSO else None
     lab = f"paura alta (sopra {VIX_ALTO:.0f})" if v > VIX_ALTO else f"mercato tranquillo (sotto {VIX_BASSO:.0f})" if v < VIX_BASSO \
         else f"normale ({VIX_BASSO:.0f}–{VIX_ALTO:.0f})"
-    pr = (f"Tensione {'in aumento' if d20 > 0 else 'in calo'} ({'+' if d20 > 0 else ''}{_n(d20, 1)}% in 20 g)" if d20 is not None else "Volatilità attesa sulle azioni USA")
+    pr = (f"Tensione {'in aumento' if d20 > 0 else 'in calo'} ({'+' if d20 > 0 else ''}{_n(d20, 1)} punti in 20 g)" if d20 is not None else "Volatilità attesa sulle azioni USA")
     pr += ", sopra la soglia di paura" if v > VIX_ALTO else ", sotto la soglia di paura" if v >= VIX_BASSO else ", mercato tranquillo"
     return {"stato": _pro(side, fl), "valore": _n(v, 1), "etichetta": lab, "perche": pr, "data": date}
 

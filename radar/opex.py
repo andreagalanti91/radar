@@ -357,7 +357,7 @@ def status_line(r: dict, now: datetime) -> str:
     """"Scadenza venerdì 27/11 · tra 1 g" (sotto le 24 ore: "tra 20 h")."""
     e = datetime.fromisoformat(r["exp"])
     h = max(0.0, (e - now).total_seconds() / 3600)
-    t = f"tra {max(1, round(h))} h" if h < 24 else f"tra {int(h // 24)} g"
+    t = f"tra {max(1, round(h))} h" if h < 24 else f"tra {(e.date() - now.date()).days} g"     # giorni di calendario
     return f"Scadenza {WD[e.weekday()]} {e:%d/%m} · {t}"
 
 
@@ -397,6 +397,9 @@ def due(last: dict | None, now: datetime) -> bool:
         return True
     if ts.date() != now.date() or e <= now:
         return True
+    altre = [(last.get("weekly") or {}).get("exp")] + [c.get("exp") for c in last.get("calendar") or []]
+    if any(x and datetime.fromisoformat(x) <= now for x in altre):   # settimanale o riga del calendario già scaduta: riscarica
+        return True
     if any("iv_atm" not in c for c in last.get("calendar") or []):   # file di prima del calendario esteso (27/11/2026): riscarica
         return True
     return (e - now) <= timedelta(hours=FAST_HOURS) and (now - ts) >= timedelta(hours=FAST_EVERY) - timedelta(minutes=5)
@@ -412,6 +415,10 @@ def finish(r: dict, side: str | None, now: datetime, note: str | None) -> dict:
                 "source_note": note, "study": STUDY})
     out["calendar"] = [dict(c, mov_atteso_pct=mov_pct(c.get("iv_atm"), (datetime.fromisoformat(c["exp"]) - now).total_seconds() / 86400))
                        if c.get("iv_atm") is not None else c for c in (out.get("calendar") or [])]
+    futura = lambda x: datetime.fromisoformat(x["exp"]) > now      # fonti giù: una scadenza già passata non resta "fra le prossime"
+    out["calendar"] = [c for c in out["calendar"] if futura(c)]
+    if out.get("weekly") and not futura(out["weekly"]):
+        out["weekly"] = None
     if out.get("weekly"):
         out["weekly"] = dict(out["weekly"], hours=round((datetime.fromisoformat(out["weekly"]["exp"]) - now).total_seconds() / 3600, 1))
     return out

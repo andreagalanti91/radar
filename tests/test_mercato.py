@@ -65,6 +65,15 @@ class Regole(unittest.TestCase):
         self.assertEqual(stati(report("long", vix=13, flow=1.0))["vix"], "favore")
         self.assertEqual(stati(report("long", vix=20, flow=1.0))["vix"], "neutro")
 
+    def test_vix_variazione_in_punti_non_in_percento(self):
+        """Controllo del 04/12/2026 (C4 · G1): radar/macro.py dà le variazioni di VIX e Treasury in PUNTI; il semaforo scriveva
+        "+1,8% in 20 g" per un VIX salito di 1,77 punti, cioè del 10,7%."""
+        r = report(vix=18.4)
+        r["macro"]["assets"][0]["d20_pct"] = 1.77
+        v = next(i for i in M.build(r, now=NOW)["assets"]["BTC"]["items"] if i["key"] == "vix")
+        self.assertIn("+1,8 punti in 20 g", v["perche"])
+        self.assertNotIn("%", v["perche"])
+
     def test_fed_contro_a_ridosso_per_entrambi(self):
         self.assertEqual(stati(report("short", fomc="2026-11-28"))["fed"], "contro")
         self.assertEqual(stati(report("long", fomc="2026-11-28", flow=1.0))["fed"], "contro")
