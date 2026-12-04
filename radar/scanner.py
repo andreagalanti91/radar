@@ -22,6 +22,17 @@ Se la cache manca si parte dai file dello studio (research/w32_asset2/crypto/dat
 Errori di rete: si tiene l'ultimo risultato con un avviso; il giro orario non si rompe (radar.cli._soft).
 Campi informativi delle righe in posizione (research/emergenti/README.md §6, dal 27/11/2026): d_stop_in, lev_max = 1/(d + 0,05)
 compatibile con lo stop, btc_sig (verso di BTC alla data del segnale della moneta), top100 (campi_posizione).
+
+Dal controllo C3 del 04/12/2026 (stato/controllo/C3.md):
+- prezzi delle righe (ult, px_in, trail) a 6 cifre significative e mai meno di 6 decimali (_px); d_in = distanza dello stop
+  dall'ingresso calcolata prima di arrotondare, da cui d_stop_in e lev_max;
+- perp Binance senza spot: alle 00:06 del lunedì l'archivio è fermo al sabato, la candela della domenica viene dal perp OKX o
+  Bitget (scarica_riserva, riga con ris = "okx"/"bitget", mai in cache). Finché l'archivio non pubblica la domenica di queste
+  monete (dati.attesa) il risultato è provvisorio; giro() ricalcola appena la sonda _archivio_ha trova il file;
+- funding: il mese non ancora archiviato viene da OKX o Bitget (provvisorio), letto a pagine fino a coprire tutti i giorni; sulla
+  riga ff (fonte dei 7 giorni di fund7), ff_dal (primo giorno provvisorio), ff_manc (giorni dopo l'archivio senza funding), ffg
+  (giorni validi su 7, solo se meno di 7; con 0 cond.fund7 = None), usc_provv + usc_dist (uscita per distribuzione decisa su
+  funding provvisorio: può cambiare quando arriva l'archivio). radar.weekly conta zero i giorni senza funding: qui lo si dichiara.
 """
 from __future__ import annotations
 
@@ -53,16 +64,21 @@ OKX_CANDLES = "https://www.okx.com/api/v5/market/history-candles"
 OKX_TAKER = "https://www.okx.com/api/v5/rubik/stat/taker-volume-contract"
 OKX_INSTR = "https://www.okx.com/api/v5/public/instruments"
 BITGET_CONTRACTS = "https://api.bitget.com/api/v2/mix/market/contracts"
+BITGET_CANDLES = "https://api.bitget.com/api/v2/mix/market/candles"
 CG_MARKETS = "https://api.coingecko.com/api/v3/coins/markets"
 BN_TICKER = "https://data-api.binance.vision/api/v3/ticker/price"
 S3_LIST = "https://s3-ap-northeast-1.amazonaws.com/data.binance.vision"
 # pausa minima fra due richieste allo stesso servizio (limiti pubblici: CoinGecko senza chiave ~10–30/min, OKX rubik 5 ogni 2 s,
 # OKX candele 20 ogni 2 s, funding 10 ogni 2 s); con più thread le richieste si mettono in fila
-PACE = {"https://api.coingecko.com/": 8.0, OKX_TAKER: 0.45, OKX_CANDLES: 0.12, OKX_FUND: 0.22, OKX_INSTR: 0.2}
+PACE = {"https://api.coingecko.com/": 8.0, OKX_TAKER: 0.45, OKX_CANDLES: 0.12, OKX_FUND: 0.22, OKX_INSTR: 0.2, BITGET_CANDLES: 0.1}
 WINDOW_DAYS = 1000          # ≈ 2,7 anni: SMA 40 settimane + z-score 180 giorni + un anno di simulazione (una sola richiesta spot)
 THREADS = 12
 MAX_ERR = 25                # oltre questi errori di rete il giro dello scanner si ferma e resta l'ultimo risultato
 PROVV_FINO_GIORNI = 2       # risultato provvisorio (perp dell'archivio in ritardo): si riprova fino a 2 giorni dopo la domenica
+RISERVA_GIORNI = 3          # perp senza spot: la fonte viva copre al massimo 3 giorni non ancora in archivio (oltre = perp fermo)
+RISERVA_TOLL = 0.02         # scarto massimo fra riserva e archivio sulla chiusura dell'ultimo giorno in comune (scala, omonimi)
+FUND_PAGINE = 10            # funding provvisorio: al più 10 pagine da 100 pagamenti (41 giorni a un pagamento l'ora)
+SONDA_PERP = 3              # risultato provvisorio: prima di ricalcolare si guarda se l'archivio ha il file di al più 3 perp attesi
 COLS = ["open", "high", "low", "close", "volume", "tbv"]
 
 AVVISO = "Solo informativa: mostra dove sarebbe W3.2 su ogni moneta, non è un segnale per mettere capitale."   # lezione 123
@@ -243,7 +259,10 @@ def scarica_perp(net: Rete, sym: str, da: date, oggi: date) -> pd.DataFrame:
 
 def scarica_funding(net: Rete, c: dict, da: date, oggi: date) -> pd.DataFrame:
     """Funding giornaliero (somma): archivio mensile Binance per i mesi chiusi; i giorni dopo l'ultimo mese archiviato da OKX
-    (o da Bitget se la moneta non ha il perp OKX). Colonna source = binance / okx / bitget."""
+    (o da Bitget se la moneta non ha il perp OKX). Colonna source = binance / okx / bitget.
+    La fonte viva si legge a pagine finché copre tutti i giorni dopo l'archivio (al più FUND_PAGINE): con una pagina sola, 100
+    pagamenti, chi paga ogni 4 ore arrivava a 16 giorni e il resto del mese restava senza funding, cioè zero per il motore
+    (47 monete su 106 il 30/11/2026). Solo giorni chiusi."""
     sym, mese, frames = c["perp"], date(oggi.year, oggi.month, 1), []
     for m in [m for m in _months(da, oggi) if m < mese]:
         df = net.zip_csv(f"{ARCHIVE}/monthly/fundingRate/{sym}/{sym}-fundingRate-{m:%Y-%m}.zip")
@@ -256,16 +275,30 @@ def scarica_funding(net: Rete, c: dict, da: date, oggi: date) -> pd.DataFrame:
     out = pd.concat(frames) if frames else pd.DataFrame(columns=["funding", "source"])
     last = out.index.max() if len(out) else pd.Timestamp(da) - pd.Timedelta(days=1)
     rec = None
+    dal = (pd.Timestamp(last) + pd.Timedelta(days=1)).date()
     if c.get("okx"):
-        j = net.json(OKX_FUND, {"instId": c["okx"], "limit": 100}) or {}
-        x = pd.DataFrame(j.get("data") or [])
+        try:
+            rows = _okx_pagine(net, OKX_FUND, {"instId": c["okx"], "limit": 100}, "after", dal, ts=lambda r: r["fundingTime"], pagine=FUND_PAGINE)
+        except ReteNonDisponibile:
+            raise
+        except RuntimeError:      # OKX risponde con un codice d'errore (perp non più quotato): nessun provvisorio, lo dice ff_manc
+            rows = []
+        x = pd.DataFrame(rows)
         if len(x):
             d = pd.to_datetime(pd.to_numeric(x["fundingTime"]), unit="ms").dt.normalize()
-            rec = pd.to_numeric(x["realizedRate"]).groupby(d.values).sum().to_frame("funding").assign(source="okx")
+            r = pd.to_numeric(x["realizedRate"].replace("", None), errors="coerce").fillna(pd.to_numeric(x["fundingRate"], errors="coerce"))
+            rec = r.groupby(d.values).sum().to_frame("funding").assign(source="okx")
     elif c.get("bitget"):
-        j = net.json(BITGET_FUND, {"symbol": c["bitget"], "productType": "usdt-futures", "pageSize": 100}) or {}
-        x = pd.DataFrame(j.get("data") or [])
+        rows = []
+        for pg in range(1, FUND_PAGINE + 1):
+            j = net.json(BITGET_FUND, {"symbol": c["bitget"], "productType": "usdt-futures", "pageSize": 100, "pageNo": pg}) or {}
+            d = j.get("data") or []
+            rows += d
+            if len(d) < 100 or int(d[-1]["fundingTime"]) < _ms(dal):
+                break
+        x = pd.DataFrame(rows)
         if len(x):
+            x = x.drop_duplicates(subset="fundingTime")
             d = pd.to_datetime(pd.to_numeric(x["fundingTime"]), unit="ms").dt.normalize()
             rec = pd.to_numeric(x["fundingRate"]).groupby(d.values).sum().to_frame("funding").assign(source="bitget")
     if rec is not None:
@@ -347,6 +380,70 @@ def scarica_okx_funding(net: Rete, inst: str, da: date, oggi: date) -> pd.DataFr
     out = r.groupby(d.values).sum().to_frame("funding").assign(source="okx")
     out.index = pd.DatetimeIndex(out.index, name="date")
     return out[(out.index.date >= da) & (out.index.date < oggi)].sort_index()
+
+
+# ------------------------------------------------------------------ riserva viva per i perp senza spot (archivio in ritardo)
+def scarica_bitget_candele(net: Rete, sym: str, da: date, oggi: date) -> pd.DataFrame:
+    """Candele giornaliere UTC (1Dutc) chiuse del perp USDT di Bitget, ultime 10: solo prezzi e volume in moneta (tbv vuoto).
+    La candela del giorno in corso arriva insieme alle altre e si toglie con la data."""
+    j = net.json(BITGET_CANDLES, {"symbol": sym, "productType": "usdt-futures", "granularity": "1Dutc", "limit": 10}) or {}
+    if str(j.get("code", "00000")) != "00000":
+        raise RuntimeError(f"Bitget {j.get('code')}: {str(j.get('msg'))[:60]}")
+    rows = j.get("data") or []
+    if not rows:
+        return _klines([])
+    x = pd.DataFrame([r[:6] for r in rows], columns=["t", "open", "high", "low", "close", "volume"])
+    idx = pd.DatetimeIndex(pd.to_datetime(pd.to_numeric(x["t"]), unit="ms").dt.normalize().values, name="date")
+    out = pd.DataFrame({k: pd.to_numeric(x[k]).values for k in ("open", "high", "low", "close", "volume")}, index=idx)
+    out["tbv"] = np.nan
+    out = out[~out.index.duplicated(keep="last")].sort_index()
+    return out[(out.index.date >= da) & (out.index.date < oggi)]
+
+
+def _perp_vivo(perp: pd.DataFrame | None) -> pd.DataFrame | None:
+    pp = None if perp is None or not len(perp) else perp[perp["volume"] > 0]
+    return pp if pp is not None and len(pp) else None
+
+
+def scarica_riserva(net: Rete, c: dict, perp: pd.DataFrame | None, dom: date, oggi: date) -> tuple[pd.DataFrame | None, str | None, str | None]:
+    """Perp Binance senza spot con l'archivio fermo prima della domenica `dom` (il file giornaliero della domenica esce il lunedì
+    verso le 08–13 UTC, il giro è alle 00:06): candele chiuse dei giorni mancanti dal perp della stessa moneta su una fonte viva,
+    OKX (c["okx"]) e poi Bitget (c["bitget"]). Solo prezzi: il flusso resta quello dell'archivio fino al sabato, come per le monete
+    con lo spot (radar.weekly.live_flow è ritardato di un giorno). Controlli: l'ultimo giorno dell'archivio deve esserci anche
+    nella riserva con la chiusura entro RISERVA_TOLL (altra scala o moneta omonima = scartata); tutti i giorni fino a `dom`
+    presenti e con volume. Ritorna (candele dopo l'ultimo giorno dell'archivio, fonte, None) oppure (None, None, motivo);
+    (None, None, None) se la riserva non serve (archivio già alla domenica) o il perp è fermo da oltre RISERVA_GIORNI."""
+    pp = _perp_vivo(perp)
+    fin = pd.Timestamp(dom)
+    if pp is None or pp.index[-1] >= fin or (fin - pp.index[-1]).days > RISERVA_GIORNI:
+        return None, None, None
+    last = pp.index[-1]
+    fonti = [(k, fn) for k, fn in (("okx", scarica_okx_candele), ("bitget", scarica_bitget_candele)) if c.get(k)]
+    if not fonti:
+        return None, None, "nessuna fonte di riserva: perp né su OKX né su Bitget"
+    note = []
+    for k, fn in fonti:
+        try:
+            x = fn(net, c[k], last.date(), oggi)
+        except ReteNonDisponibile:
+            raise
+        except Exception as e:  # noqa: BLE001   una fonte rotta non ferma il giro: si prova la successiva
+            note.append(f"riserva {k} non disponibile ({type(e).__name__})")
+            continue
+        x = x[x["volume"] > 0] if len(x) else x
+        if last not in x.index:
+            note.append(f"riserva {k} senza la candela del {last:%d/%m}: non confrontabile con l'archivio")
+            continue
+        sc = float(x.loc[last, "close"]) / float(pp.loc[last, "close"]) - 1
+        if not np.isfinite(sc) or abs(sc) > RISERVA_TOLL:
+            note.append(f"riserva {k} scartata: chiusura del {last:%d/%m} diversa del {abs(sc) * 100:.1f}% dall'archivio")
+            continue
+        new = x[x.index > last]
+        if any(d not in new.index for d in pd.date_range(last + pd.Timedelta(days=1), fin)):
+            note.append(f"riserva {k} senza la candela del {fin:%d/%m}")
+            continue
+        return new[COLS], k, None
+    return None, None, "; ".join(note)
 
 
 # ------------------------------------------------------------------ cache
@@ -444,8 +541,8 @@ def aggiorna_moneta(net: Rete, c: dict, cache: Path, oggi: date, da: date, seed_
                 a = (ob.index.max().date() - timedelta(days=45)) if ob is not None and len(ob) else lim.date()
             a = max(a, lim.date())
             new = _scarica(net, c, kind, a, oggi) if (kind == "funding" or a < oggi - timedelta(days=1)) else None
-            if kind == "funding" and not okx and old is not None and "source" in old and new is not None and len(new):
-                old = old[(old["source"] == "binance") | (old.index < new.index.min())]   # provvisori sostituiti
+            # funding provvisorio già in cache: _merge lo sostituisce giorno per giorno con quello nuovo (archivio del mese appena
+            # pubblicato o fonte viva); i giorni che la fonte viva non restituisce più restano, non diventano buchi
         except ReteNonDisponibile:
             raise
         except Exception as e:  # noqa: BLE001
@@ -466,16 +563,24 @@ def _z(s: pd.Series, n: int) -> pd.Series:
     return (s - s.rolling(n, min_periods=n // 2).mean()) / s.rolling(n, min_periods=n // 2).std()
 
 
-def feats(spot: pd.DataFrame | None, perp: pd.DataFrame | None, fund: pd.DataFrame | None, fine: date | None = None) -> pd.DataFrame | None:
+def feats(spot: pd.DataFrame | None, perp: pd.DataFrame | None, fund: pd.DataFrame | None, fine: date | None = None,
+          riserva: pd.DataFrame | None = None) -> pd.DataFrame | None:
     """Giornaliero per radar.weekly: prezzi dallo spot (dal perp dove manca), pf14z dal perp con taker buy, funding (ffill 3 giorni).
     Come lo studio; in più dal vivo la fine è l'ultimo giorno dei prezzi (il perp dell'archivio arriva un giorno dopo: il flusso
     usato dalla domenica arriva fino al sabato). Un perp fermo da oltre 7 giorni (delistato) chiude la serie come nello studio.
-    Giorni a volume zero tolti (prezzi congelati dopo un delisting)."""
+    Giorni a volume zero tolti (prezzi congelati dopo un delisting).
+    `riserva` (scarica_riserva): solo senza spot, prezzi dei giorni dopo l'ultimo del perp; niente flusso da quei giorni."""
     sp = None if spot is None or not len(spot) else spot[spot["volume"] > 0]
     pp = None if perp is None or not len(perp) else perp[perp["volume"] > 0]
+    sp = sp if sp is None or len(sp) else None
+    pp = pp if pp is None or len(pp) else None
     if sp is None and pp is None:
         return None
-    end = max(x.index[-1] for x in (sp, pp) if x is not None)
+    rs = None
+    if riserva is not None and len(riserva) and sp is None:
+        rs = riserva[(riserva["volume"] > 0) & (riserva.index > pp.index[-1])]
+        rs = rs if len(rs) else None
+    end = max(x.index[-1] for x in (sp, pp, rs) if x is not None)
     if pp is not None and end - pp.index[-1] > pd.Timedelta(days=7):
         end = pp.index[-1]
     if fine is not None:
@@ -486,6 +591,8 @@ def feats(spot: pd.DataFrame | None, perp: pd.DataFrame | None, fund: pd.DataFra
         px = pp[["open", "high", "low", "close"]].reindex(idx)
     if sp is not None:
         px = sp[["open", "high", "low", "close"]].reindex(idx).combine_first(px)
+    if rs is not None:
+        px = px.combine_first(rs[["open", "high", "low", "close"]].reindex(idx))
     f = px.copy()
     if pp is not None:
         q = pp.reindex(idx)
@@ -578,6 +685,19 @@ def _r(x, n=5):
     return None if x is None or (isinstance(x, float) and not np.isfinite(x)) else round(float(x), n)
 
 
+def _px(x, cifre: int = 6):
+    """Prezzo per le righe pubblicate: `cifre` cifre significative e mai meno di 6 decimali. Sopra 0,1 $ non cambia niente
+    (75764.123457); sotto, i 6 decimali fissi lasciavano una cifra sola (SHIB 4,83516e-06 -> 5e-06, controllo C3 del 04/12/2026)."""
+    if x is None:
+        return None
+    x = float(x)
+    if not np.isfinite(x):
+        return None
+    if x == 0:
+        return 0.0
+    return round(x, max(6, cifre - 1 - int(np.floor(np.log10(abs(x))))))
+
+
 def _sett(entry: str, dom: date) -> int:
     """Chiusure settimanali dall'ingresso (lunedì) alla domenica `dom` compresa."""
     return max(0, ((dom - date.fromisoformat(entry)).days + 1) // 7)
@@ -604,17 +724,28 @@ def stato_moneta(f: pd.DataFrame | None, dom: date) -> dict:
     c = condizioni(w)
     c["dsma"] = round((c.pop("close") / c.pop("sma") - 1) * 100, 1)
     c.pop("ema21_v")
-    out = {"lato": "flat", "evento": None, "cond": c, "ult": _r(float(f["close"].iloc[-1]), 6)}
+    out = {"lato": "flat", "evento": None, "cond": c, "ult": _px(float(f["close"].iloc[-1]))}
+    if "funding" in f:   # weekly_bars conta zero i giorni senza funding: qui lo si dichiara (ffg = giorni validi su 7)
+        fg = int(f["funding"][f.index > pd.Timestamp(dom) - pd.Timedelta(days=7)].notna().sum())
+        if fg < 7:
+            out["ffg"] = fg
+        if fg == 0:
+            c["fund7"] = None   # n.d., non 0,000%: il controllo della distribuzione non è valutabile
     op, pe = o["open"], o["pending"]
     if op:
         sg = 1 if op["side"] == "long" else -1
         px0 = _entry_px(f, op)
         last = float(f["close"].iloc[-1])
-        out.update(lato=op["side"], ing=op["entry"], sig=op["signal"], sett=_sett(op["entry"], dom), px_in=_r(px0, 6),
-                   trail=_r(op["trail"], 6), mv=round((last / px0 - 1) * sg * 100, 1),
-                   du=round((last - float(op["trail"])) / last * sg * 100, 1) if op.get("trail") and last else None)
+        tr = float(op["trail"]) if op.get("trail") else None
+        out.update(lato=op["side"], ing=op["entry"], sig=op["signal"], sett=_sett(op["entry"], dom), px_in=_px(px0),
+                   trail=_px(tr), mv=round((last / px0 - 1) * sg * 100, 1),
+                   du=round((last - tr) / last * sg * 100, 1) if tr and last else None)
+        if tr and px0:   # distanza dello stop dall'ingresso sui valori NON arrotondati: da qui d_stop_in e lev_max
+            out["d_in"] = _r((px0 - tr) / px0 * sg, 6)
         if pe and pe["kind"] == "exit":
             out.update(lato="flat", evento="uscita", motivo=MOTIVO_BREVE.get(pe["arg"], pe["arg"]), da=op["side"])
+            if pe["arg"] == "dist":
+                out["usc_dist"] = str(dom + timedelta(days=1))
     elif pe and pe["kind"] == "enter":
         out.update(lato="long" if pe["arg"] > 0 else "short", evento="ingresso", sig=pe["date"], sett=0)
         wk = w.iloc[-1]   # ingresso al lunedì: distanza dello stop iniziale stimata sulla chiusura della domenica (2,5 ATRw)
@@ -623,7 +754,60 @@ def stato_moneta(f: pd.DataFrame | None, dom: date) -> dict:
     last = o["trades"][-1] if o["trades"] else None
     if out["evento"] is None and last and last["reason"] in ("trail", "stop") and pd.Timestamp(last["exit"]) > pd.Timestamp(dom) - pd.Timedelta(days=7):
         out.update(evento="uscita", motivo=MOTIVO_BREVE.get(last["reason"], last["reason"]), da=last["side"], uscita=last["exit"])
+    if "usc_dist" not in out and last and last["reason"] == "dist":
+        out["usc_dist"] = last["exit"]   # ultima operazione chiusa per distribuzione: campi_funding la tiene solo se provvisoria
     return out
+
+
+def fonte_funding(fund: pd.DataFrame | None, dom: date, okx: bool = False) -> dict:
+    """Da dove viene il funding dei 7 giorni che fanno fund7 alla domenica `dom`: ff = "binance" (archivio mensile), "okx" o
+    "bitget" (giorni non ancora archiviati: provvisori, l'archivio li sostituisce al primo giro dopo la pubblicazione del mese),
+    più fonti unite da "+", None se in quei giorni non c'è funding. ff_dal = primo giorno provvisorio (dopo l'ultimo
+    dell'archivio); ff_manc = giorni dopo l'archivio, fino a `dom`, senza funding da nessuna fonte (solo se ce ne sono: per
+    radar.weekly valgono zero). Per una moneta su fonte OKX (`okx`) il funding OKX è il dato definitivo: nessun ff_dal né
+    ff_manc. Una serie senza la colonna source (file dello studio, cache vecchie) conta come archivio. I 3 giorni portati
+    avanti come in feats."""
+    out = {"ff": None}
+    if fund is None or not len(fund) or "funding" not in fund:
+        return out
+    fin = pd.Timestamp(dom)
+    x = fund[(fund.index <= fin) & pd.to_numeric(fund["funding"], errors="coerce").notna().values]
+    if not len(x):
+        return out
+    src = x["source"].fillna("binance").astype(str) if "source" in x else pd.Series("okx" if okx else "binance", index=x.index)
+    src = src[~src.index.duplicated(keep="last")].sort_index()
+    g = src.reindex(pd.date_range(fin - pd.Timedelta(days=9), fin)).ffill(limit=3).iloc[-7:].dropna()
+    out["ff"] = "+".join(sorted(set(g))) or None
+    if not okx:
+        bn = src[src == "binance"]
+        pr = src[src != "binance"]
+        pr = pr[pr.index > bn.index[-1]] if len(bn) else pr
+        if len(pr):
+            out["ff_dal"] = str(pr.index[0].date())
+        if len(bn):   # giorni dopo l'archivio senza funding da nessuna fonte: per il motore valgono zero
+            manc = len(pd.date_range(bn.index[-1] + pd.Timedelta(days=1), fin).difference(src.index))
+            if manc:
+                out["ff_manc"] = manc
+    return out
+
+
+def campi_funding(st: dict, fund: pd.DataFrame | None, dom: date, okx: bool = False) -> dict:
+    """Fonte del funding sulla riga (fonte_funding) e uscite per distribuzione provvisorie: usc_provv = True con usc_dist (giorno
+    dell'uscita, il lunedì) quando l'ultima uscita della moneta, quella decisa questa domenica oppure l'ultima operazione chiusa,
+    è per distribuzione su funding non ancora d'archivio (domenica della decisione ≥ ff_dal) o, per quella di questa domenica,
+    incompleto (ffg). Vale per la riga flat, per l'ingresso nuovo e per la posizione riaperta dopo quell'uscita: con il funding
+    Binance del mese, che arriva dopo, l'uscita può sparire o cambiare data (controllo C3 del 04/12/2026: 5 stati su 90).
+    Un'uscita decisa su funding d'archivio non porta né usc_provv né usc_dist. Le righe senza stato restano come sono."""
+    if st.get("lato") is None:
+        return st
+    info = fonte_funding(fund, dom, okx)
+    st.update(info)
+    ud = st.pop("usc_dist", None)
+    if ud:
+        decisa = str(date.fromisoformat(ud) - timedelta(days=1))
+        if (info.get("ff_dal") and decisa >= info["ff_dal"]) or (decisa == str(dom) and st.get("ffg") is not None):
+            st.update(usc_provv=True, usc_dist=ud)
+    return st
 
 
 def lev_max(d: float | None) -> float | None:
@@ -646,12 +830,14 @@ def lev_max(d: float | None) -> float | None:
 def campi_posizione(r: dict) -> dict:
     """Campi informativi delle righe in posizione (lato long/short): d_stop_in (% dello stop dal prezzo d'ingresso: trailing
     attuale; per un ingresso del lunedì lo stop iniziale stimato), lev_max, btc_sig (verso di W3.2 su BTC alla domenica del
-    segnale della moneta: "stesso", "opposto", None se BTC flat o ignoto), top100 (rank attuale ≤ 100)."""
+    segnale della moneta: "stesso", "opposto", None se BTC flat o ignoto), top100 (rank attuale ≤ 100).
+    La distanza è d_in di stato_moneta (calcolata prima di arrotondare i prezzi); dai prezzi pubblicati solo per le righe
+    salvate prima che d_in esistesse."""
     if r.get("lato") not in ("long", "short"):
         return r
     sg = 1 if r["lato"] == "long" else -1
     px, tr = r.get("px_in"), r.get("trail")
-    d = (px - tr) / px * sg if px and tr is not None else r.get("d0")
+    d = r["d_in"] if r.get("d_in") is not None else (px - tr) / px * sg if px and tr is not None else r.get("d0")
     g = r.get("g")
     r.update(d_stop_in=None if d is None else round(d * 100, 1), lev_max=lev_max(d),
              btc_sig=None if g not in ("long", "short") else "stesso" if g == r["lato"] else "opposto",
@@ -699,11 +885,21 @@ def calcola_scanner(universo: list[dict], net: Rete, now: datetime, cache: Path 
         if not c.get("perp"):                      # nessun perp con taker buy: niente da scaricare
             return c, {"spot": None, "perp": None, "funding": None, "errore": None}, None
         s = aggiorna_moneta(net, c, cache, oggi, da, seed_dir)
-        return c, s, feats(s["spot"], s["perp"], s["funding"])
+        ris = None
+        s["solo_perp"] = c.get("fonte") != "okx" and (s["spot"] is None or not len(s["spot"]))
+        if s["solo_perp"]:                         # archivio fermo al sabato: domenica da OKX o Bitget (mai in cache)
+            try:
+                ris, s["ris"], s["ris_nota"] = scarica_riserva(net, c, s["perp"], dom, oggi)
+            except ReteNonDisponibile:
+                raise
+            except Exception as e:  # noqa: BLE001
+                s["ris_nota"] = f"riserva non riuscita ({type(e).__name__})"
+        return c, s, feats(s["spot"], s["perp"], s["funding"], riserva=ris)
     with ThreadPoolExecutor(threads) as ex:
         res = list(ex.map(uno, universo))
     t_dl = time.time() - t0
     rows, errori, perp_ok, f_btc = [], [], 0, None
+    attesa, ris_n, fermi = [], {}, []
     for c, s, f in res:
         st = stato_moneta(f, dom) if c.get("perp") else {"lato": None, "nd": c.get("nd") or "nessuna fonte dati"}
         if c["ticker"] == "BTC":
@@ -714,6 +910,18 @@ def calcola_scanner(universo: list[dict], net: Rete, now: datetime, cache: Path 
         if pp is not None and len(pp) and pp.index[-1] >= pd.Timestamp(dom) - pd.Timedelta(days=1):
             perp_ok += 1
         extra = {}
+        pv = _perp_vivo(pp) if s.get("solo_perp") else None
+        if pv is not None and 0 < (pd.Timestamp(dom) - pv.index[-1]).days <= RISERVA_GIORNI:
+            attesa.append(c["perp"])               # domenica non ancora nell'archivio: si ricalcola quando arriva
+            if s.get("ris"):
+                extra["ris"] = s["ris"]            # chiusura della domenica da questa fonte viva, non dall'archivio
+                ris_n[s["ris"]] = ris_n.get(s["ris"], 0) + 1
+            else:
+                fermi.append(c["ticker"])
+                if st.get("lato") is None and st.get("nd", "").startswith("dati fermi"):
+                    st["nd"] += f" (domenica non ancora nell'archivio Binance; {s.get('ris_nota') or 'riserva non disponibile'}: si riprova)"
+        if c.get("perp"):
+            campi_funding(st, s.get("funding"), dom, c.get("fonte") == "okx")
         if c.get("fonte") == "okx":
             fu = s.get("funding")
             extra["fo"] = "okx"
@@ -743,34 +951,69 @@ def calcola_scanner(universo: list[dict], net: Rete, now: datetime, cache: Path 
         campi_posizione(r)
     n_ok = sum(r["lato"] is not None for r in rows)
     cnt = {k: sum(r["lato"] == k for r in rows) for k in ("long", "short", "flat")} | {"nd": len(rows) - n_ok}
-    provv = perp_ok < 0.9 * max(n_ok, 1)
+    in_ritardo = perp_ok < 0.9 * max(n_ok, 1)
+    provv = in_ritardo or bool(attesa)
+    nota = None
+    if in_ritardo:
+        nota = "Flusso perp dell'archivio non ancora completo per tutte le monete: risultato provvisorio, si ricalcola al prossimo giro."
+    elif attesa:
+        da_ris = ", ".join(f"{n} da {k.upper() if k == 'okx' else k.capitalize()}" for k, n in sorted(ris_n.items()))
+        nota = (f"Risultato provvisorio: la domenica non è ancora nell'archivio Binance per {len(attesa)} monete senza spot"
+                + (f" (chiusura {da_ris})" if da_ris else "") + (f"; senza dati della domenica: {', '.join(fermi)}" if fermi else "")
+                + ". Si ricalcola quando l'archivio la pubblica.")
+    fp = [r for r in rows if r.get("ff_dal")]
+    funding = {"provv": len(fp), "provv_dal": min((r["ff_dal"] for r in fp), default=None),
+               "nd": [r["t"] for r in rows if r.get("ffg") == 0], "parziale": [r["t"] for r in rows if (r.get("ffg") or 0) > 0],
+               "buchi": [r["t"] for r in rows if r.get("ff_manc")],
+               "usc_provv": [r["t"] for r in rows if r.get("usc_provv")]}
     return {"settimana": str(dom), "calcolato": pd.Timestamp(now).isoformat(timespec="minutes"), "n": len(rows), "conteggi": cnt,
             "nuovi": [r["t"] for r in rows if r.get("evento") == "ingresso"],
             "uscite": [r["t"] for r in rows if r.get("evento") == "uscita"], "btc": btc, "btc_cancello": g_dom, "provvisorio": provv,
             "finestra_giorni": WINDOW_DAYS, "righe": rows, "avviso": AVVISO,
-            "dati": {"ritardo": False, "nota": ("Flusso perp dell'archivio non ancora completo per tutte le monete: risultato "
-                                                "provvisorio, si ricalcola al prossimo giro.") if provv else None,
+            "dati": {"ritardo": False, "nota": nota, "attesa": attesa, "perp_in_ritardo": in_ritardo, "riserva": ris_n,
+                     "fermi": fermi, "funding": funding,
                      "errori": errori, "richieste": net.n, "mb": round(net.byte / 1e6, 2),
                      "secondi_download": round(t_dl, 1), "secondi": round(time.time() - t0, 1)}}
+
+
+def _archivio_ha(net: Rete, simboli: list[str], giorno: date) -> bool:
+    """Sonda leggera prima di ricalcolare un risultato provvisorio: l'archivio ha pubblicato il file giornaliero di `giorno`
+    per almeno uno dei primi SONDA_PERP perp attesi? Errore di rete = non ancora (si riprova al giro dopo)."""
+    for sym in simboli[:SONDA_PERP]:
+        try:
+            if net.get(f"{ARCHIVE}/daily/klines/{sym}/1d/{sym}-1d-{giorno:%Y-%m-%d}.zip") is not None:
+                return True
+        except Exception:  # noqa: BLE001
+            return False
+    return False
 
 
 def giro(f_btc: pd.DataFrame | None, data_dir: Path, now: datetime | None = None, net: Rete | None = None,
          cache: Path = CACHE_DIR, universo: list[dict] | None = None, seed_dir: Path | None = SEED_DIR) -> dict:
     """Un giro orario: se c'è una settimana nuova completa (o l'ultimo risultato era provvisorio, entro 2 giorni dalla domenica)
     ricalcola e salva data/scanner.json; altrimenti restituisce il risultato salvato. Errori di rete: ultimo risultato + avviso.
+    Provvisorio perché la domenica di alcuni perp senza spot non era ancora nell'archivio (dati.attesa): prima di ricalcolare una
+    sonda di poche richieste guarda se l'archivio l'ha pubblicata; finché non c'è resta il risultato salvato.
     f_btc non serve allo scanner (BTC è una riga come le altre): resta per simmetria con trx_giro."""
     now = now or datetime.now(timezone.utc)
     data_dir = Path(data_dir)
     path = data_dir / "scanner.json"
     prev = _load(path)
     dom = ultima_domenica(now)
-    if prev and ((prev.get("settimana") == str(dom) and (not prev.get("provvisorio")
-                                                         or pd.Timestamp(now).date() > dom + timedelta(days=PROVV_FINO_GIORNI)))
-                 or (prev.get("settimana") or "") > str(dom)):
+
+    def salvato():
         if _arricchisci(prev):   # campi nuovi sulle righe salvate, senza ricalcolo né richieste
             path.write_text(json.dumps(prev, ensure_ascii=False, separators=(",", ":"), default=str))
         return prev
+    stessa = bool(prev) and prev.get("settimana") == str(dom)
+    if prev and ((stessa and (not prev.get("provvisorio") or pd.Timestamp(now).date() > dom + timedelta(days=PROVV_FINO_GIORNI)))
+                 or (prev.get("settimana") or "") > str(dom)):
+        return salvato()
     net = net or Rete()
+    if stessa:   # provvisorio, entro la finestra
+        d0 = prev.get("dati") or {}
+        if d0.get("attesa") and not d0.get("perp_in_ritardo") and not _archivio_ha(net, d0["attesa"], dom):
+            return salvato()
     try:
         meta = None
         if universo is None:
@@ -791,6 +1034,15 @@ def giro(f_btc: pd.DataFrame | None, data_dir: Path, now: datetime | None = None
     d = out["dati"]
     print(f"[radar] scanner {out['settimana']}: {out['conteggi']} · nuovi {out['nuovi']} · {d['richieste']} richieste, "
           f"{d['mb']} MB, download {d['secondi_download']} s, totale {d['secondi']} s" + (" · PROVVISORIO" if out["provvisorio"] else ""))
+    if d.get("attesa"):
+        print(f"[radar] scanner: domenica non ancora nell'archivio per {len(d['attesa'])} perp senza spot · riserva {d.get('riserva') or {}}"
+              f" · fermi al sabato {d.get('fermi') or []}")
+    fu = d.get("funding") or {}
+    parti = ([f"provvisorio (non d'archivio) su {fu['provv']} monete dal {fu.get('provv_dal')}"] if fu.get("provv") else []) + \
+        [f"{k} {fu[v]}" for k, v in (("assente negli ultimi 7 giorni", "nd"), ("parziale", "parziale"), ("giorni mancanti dopo l'archivio", "buchi"),
+                                      ("uscite per distribuzione provvisorie", "usc_provv")) if fu.get(v)]
+    if parti:
+        print("[radar] scanner: funding " + " · ".join(parti))
     return out
 
 

@@ -306,8 +306,8 @@ class TestScannerGiro(unittest.TestCase):
             self.assertEqual(rows["DNX"]["lato"], "short")
             self.assertEqual(rows["UPX"]["btc"], "stesso")
             self.assertEqual(rows["DNX"]["btc"], "opposto")
-            self.assertAlmostEqual(rows["UPX"]["ult"], round(float(up["close"].iloc[-1]), 6))   # prezzo spot, non il perp × 1000
-            self.assertAlmostEqual(rows["DNX"]["ult"], round(float(dn["close"].iloc[-1]), 6))   # senza spot: prezzo dal perp
+            self.assertAlmostEqual(rows["UPX"]["ult"], SC._px(float(up["close"].iloc[-1])))   # prezzo spot, non il perp × 1000 (6 cifre significative sotto 0,1 $)
+            self.assertAlmostEqual(rows["DNX"]["ult"], SC._px(float(dn["close"].iloc[-1])))   # senza spot: prezzo dal perp
             self.assertEqual(out["conteggi"], {"long": 2, "short": 1, "flat": 0, "nd": 0})
             self.assertFalse(out["provvisorio"])
             pc = pd.read_csv(d / "c" / "UPX_perp.csv.gz", index_col=0, parse_dates=True)
