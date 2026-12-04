@@ -255,7 +255,7 @@ def today_brief(report: dict, day: str | None = None, health: str | None = None)
         print(f"[telegram] contesto non composto: {e!r}")
     try:   # chiusura multi-asset (radar/macro.py): una riga "Mercati: …" e al massimo 2 flag da rivedere
         from .macro import telegram_lines
-        mk = [esc(x) for x in telegram_lines(report.get("macro"))]
+        mk = [esc(x) for x in telegram_lines(report.get("macro"), giorno=wk.get("date") or report.get("date"))]   # i valori di un altro giorno portano la data
     except Exception as e:  # noqa: BLE001
         print(f"[telegram] riga mercati non composta: {e!r}")
         mk = []

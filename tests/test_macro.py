@@ -151,6 +151,17 @@ class TestTelegram(unittest.TestCase):
         self.assertEqual(M.telegram_lines(None), [])
         self.assertEqual(M.telegram_lines({"assets": [{"key": "spx"}]}), [])
 
+    def test_valori_di_un_altro_giorno_portano_la_data(self):
+        """Controllo del 04/12/2026 (C5 · M3): sotto "Prezzi alla chiusura del 03/12" il riepilogo dava il dollaro FRED del 27/11
+        (sette giorni prima) e S&P, Nasdaq e VIX del 02/12, senza dirlo."""
+        m = {"assets": [{"key": "spx", "close": 7401.0, "d1_pct": 0.3, "date": "2026-12-02"}, {"key": "gold", "close": 3550.2, "d1_pct": 0.1, "date": "2026-12-03"},
+                        {"key": "usd", "close": 124.0, "d1_pct": -0.1, "date": "2026-11-27"}, {"key": "vix", "close": 18.4, "d1_pct": -0.9, "date": "2026-12-02"}]}
+        self.assertEqual(M.telegram_lines(m, giorno="2026-12-03")[0],
+                         "Mercati: S&P 7.401 (+0,3%, al 02/12) · oro 3.550 (+0,1%) · dollaro 124,0 (−0,1%, al 27/11) · VIX 18,4 (−0,9, al 02/12)")
+        self.assertNotIn("al ", M.telegram_lines(m)[0])                       # senza giorno di riferimento: come prima
+        t = telegram.today_brief({"macro": m, "weekly": {"date": "2026-12-03"}}, "2026-12-04")
+        self.assertIn("dollaro 124,0 (−0,1%, al 27/11)", t)
+
     def test_nel_riepilogo(self):
         t = telegram.today_brief({"macro": self.M}, "2026-11-22").splitlines()
         self.assertTrue(t[-5].startswith("<blockquote expandable>Mercati: S&amp;P"))      # nei dettagli, con escape di &

@@ -159,7 +159,7 @@ def s_flusso(w: dict | None, side: str | None) -> dict | None:
     else:
         stato = "neutro"
     fund = U.get("fund7", w.get("fund7"))
-    pr = f"flusso perp {_n(f, 2)}σ" + (f" · funding 7 g {_n(fund * 100, 3)}%" if fund is not None else "")
+    pr = f"flusso perp {_n(f, 2)}σ" + (f" · funding 7 g {_n(fund * 100, 3)}% al giorno" if fund is not None else "")
     pr += " · distribuzione attiva" if attiva else " · nessuna uscita per distribuzione"
     return {"stato": stato, "valore": f"{_n(f, 2)}σ", "etichetta": "in vendita" if f < 0 else "in acquisto", "perche": pr, "w3": True}
 
