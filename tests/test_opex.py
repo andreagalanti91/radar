@@ -133,7 +133,7 @@ class TestCalcolo(unittest.TestCase):
         self.assertIn("verso il basso", O.frase(None, dict(r, dist_pct=-4), NOW))
         self.assertIn("più di una settimana", O.frase(None, r, NOW - timedelta(days=10)))
         self.assertEqual(O.status_line(r, NOW), "Scadenza venerdì 27/11 · tra 15 h")
-        self.assertEqual(O.status_line(r, NOW - timedelta(days=2)), "Scadenza venerdì 27/11 · tra 2 g")
+        self.assertEqual(O.status_line(r, NOW - timedelta(days=2)), "Scadenza venerdì 27/11 · tra 3 g")   # martedì 24 → venerdì 27: giorni di calendario
 
 
 class TestFontiERitmo(unittest.TestCase):
@@ -171,6 +171,26 @@ class TestFontiERitmo(unittest.TestCase):
         self.assertFalse(O.due(last, NOW + timedelta(hours=2)))
         self.assertTrue(O.due(last, NOW + timedelta(hours=4)))
         self.assertTrue(O.due({"ts": NOW.isoformat(), "exp": NOW.isoformat()}, NOW + timedelta(minutes=1)))   # scadenza passata
+
+    def test_settimanale_scaduta_non_resta_fra_le_prossime(self):
+        """Controllo del 04/12/2026 (C2 · D2): il venerdì non mensile, dalle 08:00 alle 24:00 UTC, la settimanale già scaduta restava
+        nel pannello ("settimanale ven 04/12: 1,6 mld $") perché si guardava solo la scadenza principale."""
+        ven = datetime(2026, 12, 4, 8, 0, tzinfo=UTC)
+        cal = [{"exp": ven.isoformat(), "iv_atm": 0.7}, {"exp": "2026-12-25T08:00:00+00:00", "iv_atm": 0.7}]
+        last = {"ts": (ven - timedelta(hours=7)).isoformat(), "exp": "2026-12-25T08:00:00+00:00", "kind": "trimestrale", "src": "deribit",
+                "price": 52000.0, "max_pain": 59000.0, "weekly": {"exp": ven.isoformat(), "notional": 1.6e9, "max_pain": 61000.0}, "calendar": cal}
+        self.assertFalse(O.due(last, ven - timedelta(hours=1)))
+        self.assertTrue(O.due(last, ven + timedelta(hours=1)))                         # settimanale passata: si riscarica
+        r = O.finish(last, None, ven + timedelta(hours=6), "fonti non raggiungibili")  # rete giù: almeno non la si mostra
+        self.assertIsNone(r["weekly"])
+        self.assertEqual([c["exp"] for c in r["calendar"]], ["2026-12-25T08:00:00+00:00"])
+
+    def test_giorni_alla_scadenza_arrotondati(self):
+        """C2 · L2: "tra 20 g" in Oggi e Posizioni contro "tra 21 giorni" nella pagina Opzioni per la stessa scadenza (20,7 giorni)."""
+        r = {"exp": "2026-12-25T08:00:00+00:00"}
+        self.assertTrue(O.status_line(r, datetime(2026, 12, 4, 14, 27, tzinfo=UTC)).endswith("tra 21 g"))
+        self.assertTrue(O.status_line(r, datetime(2026, 12, 24, 2, 0, tzinfo=UTC)).endswith("tra 1 g"))
+        self.assertTrue(O.status_line(r, datetime(2026, 12, 24, 12, 0, tzinfo=UTC)).endswith("tra 20 h"))
 
     def test_ripiego_okx(self):
         r = O.build(self.dir, side=None, get=okx_get(), now=NOW)

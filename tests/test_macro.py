@@ -11,7 +11,7 @@ from radar import macro as M
 from radar import telegram
 
 TODAY = pd.Timestamp("2026-11-22")
-ASSET_KEYS = {"key", "name", "close", "d1_pct", "d5_pct", "d20_pct", "above_ma200", "date"}
+ASSET_KEYS = {"key", "name", "close", "d1_pct", "d5_pct", "d20_pct", "above_ma200", "date", "unita"}
 
 
 def series(n=260, start=100.0, step=0.1, end="2026-11-20"):
@@ -52,6 +52,7 @@ class TestSchema(unittest.TestCase):
             self.assertTrue((d / M.FILE).exists())
             a = {x["key"]: x for x in m["assets"]}
             self.assertEqual(a["vix"]["d20_pct"], 0.0)                     # VIX e 10 anni in punti
+            self.assertEqual((a["vix"]["unita"], a["us10y"]["unita"], a["spx"]["unita"]), ("punti", "punti", "%"))   # dichiarata: la pagina non scrive "%" sui punti (controllo 04/12/2026, C4 · G1)
             self.assertAlmostEqual(a["spx"]["d1_pct"], (series().iloc[-1] / series().iloc[-2] - 1) * 100, places=2)
 
     def test_storia_corta_ma200_null(self):
