@@ -35,6 +35,11 @@ jobs:
           # la testa del ramo, non il commit di quando il giro è stato creato: un giro rimasto in coda lavorava sullo stato
           # del giro precedente e al salvataggio lo sovrascriveva (controllo del 04/12/2026, stato/controllo/C5.md · M1)
           ref: ${{ github.ref_name }}
+      - name: Fascia di 6 ore degli avvisi tecnici
+        # anti-duplicato degli avvisi tecnici: al massimo uno per tipo in ogni fascia di 6 ore UTC; il marcatore è una voce di
+        # cache per tipo e fascia. Se la cache non risponde l'avviso parte comunque (controllo del 04/12/2026, C5 · M5)
+        id: fascia
+        run: echo "f=$(date -u +%F)-$(( 10#$(date -u +%H) / 6 ))" >> "$GITHUB_OUTPUT"
       - name: Stato salvato in cache da un giro con push fallito
         # se un giro non è riuscito a spingere data/state.json (marker degli avvisi già inviati) l'ha salvato in cache:
         # si ripristina se più recente (last_run) di quello del repository, così gli avvisi non si ripetono
@@ -158,8 +163,18 @@ jobs:
         with:
           path: .state-cache/state.json
           key: radar-state-${{ github.run_id }}
-      - name: Avviso push fallito
+      - name: Avviso già inviato in questa fascia (push)?
+        id: dup_push
         if: steps.push.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: .avvisi/push
+          key: radar-avviso-push-${{ steps.fascia.outputs.f }}
+          lookup-only: true
+      - name: Avviso push fallito
+        id: avviso_push
+        if: steps.push.outcome == 'failure' && steps.dup_push.outputs.cache-hit != 'true'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -173,14 +188,32 @@ jobs:
             --data-urlencode "parse_mode=HTML" \
             --data-urlencode "text=${text}") || true
           echo "avviso push fallito: HTTP ${code}"
+          if [ "$code" = "200" ]; then mkdir -p .avvisi && date -u > .avvisi/push && echo "inviato=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Marcatore dell'avviso inviato (push)
+        if: steps.avviso_push.outputs.inviato == 'true' && steps.fascia.outputs.f != ''
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: .avvisi/push
+          key: radar-avviso-push-${{ steps.fascia.outputs.f }}
       - name: Test del motore di backtest
         # i test girano e riportano l'esito, ma non bloccano alert, salvataggio e dashboard (avviso Telegram se falliscono)
         id: tests
         if: steps.gate.outputs.skip != 'true'
         continue-on-error: true
         run: python -m radar.cli test
-      - name: Avviso test falliti
+      - name: Avviso già inviato in questa fascia (test)?
+        id: dup_test
         if: steps.gate.outputs.skip != 'true' && steps.tests.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: .avvisi/test
+          key: radar-avviso-test-${{ steps.fascia.outputs.f }}
+          lookup-only: true
+      - name: Avviso test falliti
+        id: avviso_test
+        if: steps.gate.outputs.skip != 'true' && steps.tests.outcome == 'failure' && steps.dup_test.outputs.cache-hit != 'true'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -194,12 +227,25 @@ jobs:
             --data-urlencode "parse_mode=HTML" \
             --data-urlencode "text=${text}") || true
           echo "avviso test falliti: HTTP ${code}"
+          if [ "$code" = "200" ]; then mkdir -p .avvisi && date -u > .avvisi/test && echo "inviato=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Marcatore dell'avviso inviato (test)
+        if: steps.avviso_test.outputs.inviato == 'true' && steps.fascia.outputs.f != ''
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: .avvisi/test
+          key: radar-avviso-test-${{ steps.fascia.outputs.f }}
       - uses: actions/configure-pages@v5
         if: steps.gate.outputs.skip != 'true'
       - uses: actions/upload-pages-artifact@v3
         if: steps.gate.outputs.skip != 'true'
         with:
           path: site
+      - name: Attesa prima della pubblicazione
+        # il primo tentativo falliva in un giro su tre ("No artifacts named github-pages were found"): l'artefatto appena
+        # caricato non era ancora visibile (controllo del 04/12/2026, C5 · L2)
+        if: steps.gate.outputs.skip != 'true'
+        run: sleep 10
       - id: deploy
         # primo tentativo: se fallisce non ferma il job; secondo tentativo dopo 30 s, avviso solo se fallisce anche quello
         uses: actions/deploy-pages@v4
@@ -211,8 +257,18 @@ jobs:
       - id: deploy_retry
         uses: actions/deploy-pages@v4
         if: steps.gate.outputs.skip != 'true' && steps.deploy.outcome == 'failure'
-      - name: Avviso workflow fallito
+      - name: Avviso già inviato in questa fascia (giro)?
+        id: dup_giro
         if: failure()
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: .avvisi/giro
+          key: radar-avviso-giro-${{ steps.fascia.outputs.f }}
+          lookup-only: true
+      - name: Avviso workflow fallito
+        id: avviso_giro
+        if: failure() && steps.dup_giro.outputs.cache-hit != 'true'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -227,3 +283,11 @@ jobs:
             --data-urlencode "parse_mode=HTML" \
             --data-urlencode "text=${text}") || true
           echo "avviso workflow fallito: HTTP ${code}"
+          if [ "$code" = "200" ]; then mkdir -p .avvisi && date -u > .avvisi/giro && echo "inviato=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Marcatore dell'avviso inviato (giro)
+        if: failure() && steps.avviso_giro.outputs.inviato == 'true' && steps.fascia.outputs.f != ''
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: .avvisi/giro
+          key: radar-avviso-giro-${{ steps.fascia.outputs.f }}
