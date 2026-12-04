@@ -65,7 +65,7 @@ class Struttura(unittest.TestCase):
         js = cut("(function renderOpzioni() {", "// ---- Opzioni · \"Le opzioni prevedono BTC?\"")
         self.assertIn("Puoi perdere tutto il premio", js)
         self.assertIn('<p class="opLate">', js)                                    # prezzi non aggiornati: riga rossa in vista
-        self.assertIn('kStat("Perdita massima", px(P.spesa)', js)
+        self.assertIn('kStat("Perdita massima", px(am(P.spesa))', js)
         self.assertIn('kStat("Spesa = perdita massima"', js)
         for x in ("table", "opRules"):                                            # tabelle e regole solo nei popup
             self.assertNotIn(x, v)

@@ -90,7 +90,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .agLink{justify-self:center;min-height:44px;padding:10px 14px;border:0;background:none;color:var(--tint);font:600 .88rem var(--font);cursor:pointer;border-radius:999px}
 .agLink:hover{background:var(--tint-bg)} .agLink:disabled{opacity:.5;cursor:default}
 .agWait{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--label2);font-size:.9rem;padding:28px}
-.agWait .spin{width:18px;height:18px;flex:none;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--tint);animation:rspin .8s linear infinite}
+.agWait .spin,.waGate .spin{width:18px;height:18px;flex:none;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--tint);animation:rspin .8s linear infinite}
 @media (max-width:440px){.agCard{padding:32px 22px 20px;border-radius:24px}}
 @media (prefers-reduced-motion:reduce){.agWait .spin,.agBgM{animation:none}}
 /* ---------- sidebar desktop */
@@ -176,7 +176,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 /* icone setup: tile scura con glifo colorato e bagliore */
 .ico{width:36px;height:36px;flex:none;border-radius:12px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--card))}
 .ico svg{width:19px;height:19px}
-.ico.dim{color:var(--label3);border-color:var(--line);box-shadow:none;background:var(--raise)}
 
 /* regione prevista */
 .zone{display:grid;gap:16px}
@@ -229,8 +228,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 #price.up{color:var(--green)} #price.down{color:var(--red)}
 
 /* notizie */
-.hscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px 4px;scrollbar-width:none}
-.hscroll::-webkit-scrollbar{display:none}
 .news{display:grid;gap:8px}
 .imp{padding:3px 7px;border-radius:999px;border:1px solid var(--line)}
 .imp.alto{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,transparent);background:color-mix(in srgb,var(--red) 10%,transparent)}
@@ -442,7 +439,6 @@ table.grid.pvTbl th.grp{text-align:left;padding-top:12px}
 table.grid.pvSR th,table.grid.pvSR td{padding-left:5px;padding-right:5px}
 table.grid.pvSR td small{display:block;color:var(--label3);font-size:.68rem;margin-top:1px}
 .pvCtx .foot{padding:8px 16px 12px;margin:0}
-@media (max-width:700px){ table.grid.pvSR .fx{display:none} }
 .pvMac{display:grid;gap:2px}
 .pvMac .mr{display:grid;grid-template-columns:minmax(0,1fr) 3.9rem repeat(3,2.9rem) .8rem;gap:0 4px;align-items:center;font-size:.8rem;padding:5px 0;font-variant-numeric:tabular-nums;border-top:1px solid var(--line)}
 .pvMac .mr.hd{border-top:0;padding:2px 0;font:500 .72rem var(--font);letter-spacing:0;color:var(--label3)}
@@ -458,7 +454,7 @@ table.grid.pvSR td small{display:block;color:var(--label3);font-size:.68rem;marg
 .pvMac>summary b{font-weight:600;margin-left:auto;text-align:right}
 .pvMac>summary::after{content:"›";font-size:1.1rem;line-height:1;color:var(--label2);transition:transform .2s;align-self:center} .pvMac[open]>summary::after{transform:rotate(90deg)}
 .pvMacF{display:grid;gap:2px} .pvMacF .fl{font-size:.8rem;line-height:1.4;color:var(--orange);display:flex;gap:6px} .pvMacF .fl::before{content:"⚠";flex:none}
-@media (max-width:700px){ .pvWhenX{display:none} .pvPos .x{display:none} .pvMac .mr{grid-template-columns:minmax(0,1fr) 3.6rem repeat(3,2.8rem) .7rem;gap:0 3px} }
+@media (max-width:700px){ .pvPos .x{display:none} .pvMac .mr{grid-template-columns:minmax(0,1fr) 3.6rem repeat(3,2.8rem) .7rem;gap:0 3px} }
 .sr{display:grid;gap:12px}
 .dots{display:inline-flex;gap:3px;vertical-align:middle} .dots i{width:6px;height:6px;border-radius:50%;background:var(--line2)} .dots i.on{background:var(--label2)}
 .wkChartCard{position:relative}
@@ -655,7 +651,7 @@ body.noscroll{overflow:hidden}
 .gxMsg{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;font-size:.86rem;color:var(--label2);background:color-mix(in srgb,var(--card) 82%,transparent)}
 .gxMsg.err{color:var(--label)} .gxMsgB{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .gxMsg button{font:600 .8rem var(--font);color:var(--tint);background:var(--raise);border:1px solid var(--line2);border-radius:999px;padding:7px 14px;cursor:pointer}
-.gxMsg .spin{width:18px;height:18px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--tint);animation:gxs .8s linear infinite;display:block}
+.gxMsg .spin{display:block}
 @keyframes gxs{to{transform:rotate(360deg)}}
 .gxLeg{margin-top:8px}
 /* C2 · telefono: la legenda del Grafico è un pulsante che apre il pannello (sheetNodes); da 701 px resta visibile sotto il grafico */
@@ -664,7 +660,7 @@ body.noscroll{overflow:hidden}
 .gxLeg.inSheet{margin-top:0;display:grid;gap:10px;font-size:.84rem;color:var(--label)} .gxLeg.inSheet i{width:18px}
 /* pagine secondarie in attesa del loro file JSON (lazyView): caricamento, oppure messaggio con Riprova */
 .lzBox{display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;padding:16px;font-size:.86rem;color:var(--label2);margin-bottom:12px}
-.lzBox .spin{width:18px;height:18px;flex:none;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--tint);animation:gxs .8s linear infinite}
+.gxMsg .spin,.lzBox .spin{width:18px;height:18px;flex:none;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--tint);animation:gxs .8s linear infinite}
 .lzBox.err{color:var(--label)} .lzBox.err span{flex:1 1 220px;min-width:0}
 .lzBox button{font:600 .8rem var(--font);color:var(--tint);background:var(--raise);border:1px solid var(--line2);border-radius:999px;padding:7px 14px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.lzBox .spin{animation:none}}
@@ -901,11 +897,11 @@ dialog#sheet.scFull{width:min(1100px,calc(100% - 24px));height:calc(100dvh - 40p
   .nwGrid>.nwGrp:last-child:nth-child(odd){grid-column:1/-1}   /* Notizie: ultimo gruppo dispari a tutta larghezza (sotto 1100 px invariato) */
 }
 /* =====================================================================================================================================
-   SISTEMA DI COMPONENTI k- (03/12/2026). Linguaggio visivo ispirato a KokonutUI (card pulite, bordo sottile, raggio ampio, molta aria,
-   numeri grandi, pillole, micro-grafici, bento, popup per i dettagli), ricreato in HTML/CSS/SVG puro con i token di :root (chiaro e scuro).
-   Elenco, HTML d'esempio e regole d'uso: stato/ux-varianti/kokonut/COMPONENTI.md. Funzioni JS: kStat kPill kLight kSpark kBar kRing kPbar
-   kSeg/kSegBind kRow kSheet. Regole fisse: testi ≥ 13 px (.8125rem); tocchi ≥ 44 px; verde/rosso solo profitto/perdita (eccezione: pillola del verso k-side, Long verde e Short rosso); semafori blu (+)
-   a favore, grigio (=) neutro, arancio (−) contro, sempre con il simbolo; in vista solo l'essenziale, il resto nel popup "Dettagli".
+   SISTEMA DI COMPONENTI k- (03/12/2026). Linguaggio visivo ispirato a KokonutUI (card pulite, bordo sottile, raggio ampio, numeri grandi,
+   pillole, micro-grafici, popup per i dettagli), in HTML/CSS/SVG puro con i token di :root (chiaro e scuro). Elenco, esempi e regole d'uso:
+   stato/ux-varianti/kokonut/COMPONENTI.md. Funzioni JS: kStat kPill kLight kSpark kBar kRing kPbar kSeg/kSegBind kRow kSheet. Regole fisse:
+   testi ≥ 13 px (.8125rem); tocchi ≥ 44 px; verde/rosso solo profitto/perdita (eccezione: pillola del verso k-side, Long verde e Short rosso);
+   semafori blu (+) a favore, grigio (=) neutro, arancio (−) contro, sempre con il simbolo; in vista l'essenziale, il resto in "Dettagli".
    ===================================================================================================================================== */
 /* card: superficie, bordo 1px, raggio 24, intestazione con titolo e "Dettagli ›" */
 /* ritmo verticale unico (scala --s1…--s6 = 4/8/12/16/20/24 px): fra i blocchi di una card e dei suoi contenitori --s4 (intestazione → pillole →
@@ -924,7 +920,7 @@ dialog#sheet.scFull{width:min(1100px,calc(100% - 24px));height:calc(100dvh - 40p
 /* risposta in una frase (grande) e note */
 .k-ans{margin:0;font:650 1.25rem/1.3 var(--font);letter-spacing:-.02em;color:var(--label);text-wrap:pretty} .k-ans b{font-weight:750}
 .k-ans.sm{font-size:1.06rem;font-weight:600}
-.k-note{margin:0;font-size:.8125rem;line-height:1.45;color:var(--label2)}
+.k-note{margin:0;font-size:.8125rem;line-height:1.45;color:var(--label2)} .capL a{color:var(--tint);font-weight:600;text-decoration:none;white-space:nowrap;padding:14px 4px}
 .k-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .k-card .pos,#sheet .pos{color:var(--green)} .k-card .neg,#sheet .neg{color:var(--red)}
 /* stat: etichetta, numero grande, delta; .k-stats = riga-riepilogo (2 colonne su telefono, 4 da 900 px) */
@@ -1097,14 +1093,12 @@ summary{min-height:44px;box-sizing:border-box;align-content:center}
 </defs></svg>
 
 <!-- ============ ACCESSO AL TOOL (27/11/2026) ============
-     Schermata di accesso a pagina intera: senza una sessione Supabase si vede solo questa (logo, email, password, "Accedi",
-     "Password dimenticata?"; nessuna registrazione). Dopo l'accesso il tool è quello di sempre.
-     ATTENZIONE · protezione "di facciata", dichiarata all'utente: la pagina è statica e pubblica, i dati del report restano nel
-     sorgente (const R) e nei file JSON accanto a index.html, leggibili da chiunque senza accedere. Il gate nasconde solo l'interfaccia;
-     i dati personali (Wallet) sono protetti davvero dalla Row Level Security di Supabase (supabase/schema.sql).
-     AUTH_GATE = false lo spegne; senza Supabase configurato (radar/wallet_config.json) si spegne da solo; in locale con ?demo=1
-     (file:// o localhost, test e anteprime) si salta. Un solo client Supabase per tutto il tool (window.RadarAuth.client(), caricato
-     al primo bisogno, sessione persistente in localStorage "radarWallet.auth", la stessa del Wallet). -->
+     Schermata di accesso a pagina intera: senza una sessione Supabase si vede solo questa (email, password, "Accedi", "Password dimenticata?";
+     nessuna registrazione). ATTENZIONE · protezione "di facciata", dichiarata all'utente: la pagina è statica e pubblica, i dati del report
+     restano nel sorgente (const R) e nei file JSON accanto a index.html. Il gate nasconde solo l'interfaccia; i dati personali (Wallet) sono
+     protetti davvero dalla Row Level Security di Supabase (supabase/schema.sql).
+     AUTH_GATE = false lo spegne; senza Supabase configurato (radar/wallet_config.json) si spegne da solo; in locale con ?demo=1 si salta.
+     Un solo client Supabase (window.RadarAuth.client(), caricato al primo bisogno, sessione in localStorage "radarWallet.auth"). -->
 <div class="authGate" id="authGate" hidden></div>
 <script>
 const AUTH_GATE = true;   // interruttore del gate: false = tool aperto senza accesso (il Wallet chiede comunque il suo accesso)
@@ -1159,7 +1153,7 @@ const AUTH_GATE = true;   // interruttore del gate: false = tool aperto senza ac
     if (/fetch|network|CDN/i.test(m)) return "Connessione non riuscita. Controlla la rete e riprova.";
     return "Operazione non riuscita: " + m.slice(0, 140); };
   const A = window.RadarAuth = {
-    gate: ON, configured: CONF, demo: DEMO, errIT, client,
+    gate: ON, configured: CONF, demo: DEMO, errIT, client, esc,
     user: () => user,
     isDemo: () => isDemoUser,
     async session() {
@@ -1181,7 +1175,7 @@ const AUTH_GATE = true;   // interruttore del gate: false = tool aperto senza ac
     short(e) { const [l, d] = String(e || "").split("@"); return (l.length > 14 ? l.slice(0, 13) + "…" : l) + (d ? "@" + d : ""); },
   };
 
-  // ---------------------------------------------------------------- schermata di accesso
+  // ---- schermata di accesso
   const G = () => document.getElementById("authGate");
   const lock = on => { document.documentElement.classList.toggle("authLock", on); const g = G(); if (g) g.hidden = !on; };
   const logo = `<div class="agLogo"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#mark"/></svg><b>radar<span>signal</span></b></div>`;
@@ -1293,10 +1287,9 @@ const AUTH_GATE = true;   // interruttore del gate: false = tool aperto senza ac
     <p><span class="live" id="liveTag">chiusura</span><span id="chg24" class="num"></span><span id="sub"></span></p>
   </div>
 
-<!-- ============ OGGI · DASHBOARD (03/12/2026, sistema di componenti "k-", stato/ux-varianti/kokonut/COMPONENTI.md): visione d'insieme a colpo
-     d'occhio. In testa quattro numeri (prezzo, risultato, prossima decisione, mercato); sotto cinque schede con solo l'essenziale e un grafico
-     ciascuna; tutto il resto (importi, condizioni, regole, tabelle, note) nel popup "Dettagli" (kSheet). Ordine fisso: posizioni ·
-     pre-analisi e prossima decisione · 30 giorni · mercato · oggi. Ogni dato una volta sola; verde/rosso solo profitto/perdita. ============ -->
+<!-- ============ OGGI · DASHBOARD (03/12/2026, componenti "k-", stato/ux-varianti/kokonut/COMPONENTI.md): in testa quattro numeri (prezzo,
+     risultato, prossima decisione, mercato); sotto cinque schede con l'essenziale e un grafico ciascuna, il resto nel popup "Dettagli" (kSheet).
+     Ordine fisso: posizioni · pre-analisi · 30 giorni · mercato · oggi. Ogni dato una volta sola; verde/rosso solo profitto/perdita. ============ -->
   <div class="view" id="v-oggi">
     <div class="k-stats" id="kSum" aria-label="Riepilogo"></div>
     <div class="qGrid kGrid">
@@ -1325,6 +1318,7 @@ const AUTH_GATE = true;   // interruttore del gate: false = tool aperto senza ac
   <div class="view" id="v-posizioni" hidden>
     <div class="section" id="wkSec" hidden>
       <div class="sh">Posizioni <small id="wkSub"></small></div>
+      <div id="psCap"></div>
       <div class="psGrid">
         <section class="k-card glow wkHero" id="wkHero" aria-labelledby="wkHeroH"></section>
         <section class="k-card wkHero ethCard" id="ethCard" aria-labelledby="ethH" hidden></section>
@@ -1696,7 +1690,10 @@ const REF = window.REF = (() => {
 // S/R riclassificati sul prezzo di riferimento: sopra = resistenza, sotto = supporto; "rotto" se il prezzo l'ha attraversato
 // dall'ultimo aggiornamento del server (es. un supporto a 74.258 con il prezzo a 73.000 diventa resistenza, supporto rotto).
 // Fonte: la mappa unica dei livelli (report.livelli, radar/livelli.py), la stessa della card in Oggi; report.levels solo se manca
-const escS = t => String(t).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);   // esc è dichiarato più in basso
+const escS = t => String(t).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]), CHV = `<span aria-hidden="true" style="font-size:1.3rem;color:var(--label2)">›</span>`;   // esc è dichiarato più in basso; CHV = freccia "›"
+// comuni a più blocchi: mercato ed esposizione, motivi d'uscita
+const mkt = (m, e) => m === "spot" ? (e < 0.995 ? `spot ${Math.round(e * 100)}%` : "spot 1x") : `perp ${e.toFixed(2).replace(".", ",")}x`;
+const WHY_X = { trail: "trailing", stop: "stop iniziale", ema: "EMA 21", dist: "distribuzione", open: "aperto" };
 const NEWLV = R.livelli && Array.isArray(R.livelli.livelli) ? R.livelli : null;
 const SRSRC = NEWLV ? { date: NEWLV.data, supports: NEWLV.livelli.filter(o => o.tipo === "supporto"), resistances: NEWLV.livelli.filter(o => o.tipo === "resistenza") } : R.levels;
 window.srLevels = px => {
@@ -1778,8 +1775,7 @@ function qxHtml(U, px) {   // "Quando esce" in due colonne: popup #wkDlg (#wkQxD
 }
 (function renderWeekly() {
   const W = R.weekly; if (!W) return;
-  const side = x => x === "long" ? "Long" : "Short", why = { trail: "trailing", stop: "stop iniziale", ema: "EMA 21", dist: "distribuzione", open: "aperto" };
-  const mkt = (m, e) => m === "spot" ? (e < 0.995 ? `spot ${Math.round(e * 100)}%` : "spot 1x") : `perp ${e.toFixed(2).replace(".", ",")}x`;
+  const side = x => x === "long" ? "Long" : "Short", why = WHY_X;
   $("wkSec").hidden = false;
   $("wkSub").textContent = `chiusura ${artD("del", fmtD(W.week))}`;   // il regime è nel popup (#wkWhy)
   const pc1 = x => pct(x, 1);
@@ -1843,10 +1839,10 @@ function qxHtml(U, px) {   // "Quando esce" in due colonne: popup #wkDlg (#wkQxD
   window.wkDlgOpen = (X, tag, live) => {
     DX = { X, tag, live };
     const xo = X.status === "aperto" || X.status === "uscita", L = X.side === "long";
-    const xpart = xo && X.expo < 0.995, qty = X.btc != null ? X.btc : X.qty;
+    const xpart = xo && X.expo < 0.995, k = CapU.k(tag, X.capital), qty = +((X.btc != null ? X.btc : X.qty) * k).toFixed(4);
     $("wkDlgT").textContent = (tag === "BTC" ? "" : tag + " · ") + (xo ? "Perché la posizione è aperta e quando si chiude" : X.status === "segnale" ? "Il segnale di questa settimana" : "Cosa serve per entrare");
     $("wkWhy").innerHTML = xo
-      ? `<p class="k-note">${xpart ? `Il ${expoP(X.expo)} del capitale (${usd(X.notional)} su ${usd(X.capital)}): con lo stop iniziale a ${usd(X.stop0)} l'esposizione piena avrebbe rischiato più del 25% del capitale, quindi W3.2 entra con meno e tiene il resto in liquidità (tetto di rischio 25% allo stop, long e short).` : `Esposizione piena: lo stop iniziale a ${usd(X.stop0)} costa meno del 25% del capitale (tetto di rischio di W3.2).`}${tag === "ETH" ? " Stesse regole di BTC, sul capitale ETH separato." : ""}</p>
+      ? `<p class="k-note">${xpart ? `Il ${expoP(X.expo)} del capitale${k ? ` (${usd(X.notional * k)} su ${usd(X.capital * k)})` : ""}: con lo stop iniziale a ${usd(X.stop0)} l'esposizione piena avrebbe rischiato più del 25% del capitale, quindi W3.2 entra con meno e tiene il resto in liquidità (tetto di rischio 25% allo stop, long e short).` : `Esposizione piena: lo stop iniziale a ${usd(X.stop0)} costa meno del 25% del capitale (tetto di rischio di W3.2).`}${tag === "ETH" ? " Stesse regole di BTC, sul capitale ETH separato." : ""}</p>
        <p>${artD("Alla chiusura del", fmtD(X.signal_date || X.entry))} ${tag} ha chiuso ${L ? "sopra" : "sotto"} la EMA 21 settimanale con il trend ${L ? "rialzista (sopra la SMA 40, EMA 20 in salita)" : "ribassista (sotto la SMA 40 in calo, EMA 20 in calo)"}, il flusso dei perp ${L ? "positivo e il filtro MACD a posto" : "negativo"}: ingresso ${L ? "long in spot" : "short in perp"} all'apertura del lunedì ${fmtD(X.entry)} a ${usd(X.entry_px)}. Regime ${X.regime || "–"}.</p>`
       : `<p>Si entra alla chiusura della domenica solo con tutte le condizioni verdi qui sotto, circa 2–3 volte l'anno. Il segnale arriva su Telegram con importo e stop.</p>
        <p>Lo stop iniziale costa al massimo il 25% del capitale (tetto di rischio di W3.2, long e short): se è più lontano si entra con una parte del capitale. Poi il trailing è a cricchetto: si sposta solo a favore.</p>`;
@@ -1857,9 +1853,9 @@ function qxHtml(U, px) {   // "Quando esce" in due colonne: popup #wkDlg (#wkQxD
     else { $("wkCondH").textContent = "Condizioni d'ingresso long e short";
       $("wkConds").innerHTML = `<div class="cap2">Long</div>${condsHtml(X, "long")}<div class="cap2">Short</div>${condsHtml(X, "short")}`; }
     drawEx();
-    const vNow = xo && live ? X.notional * (1 + (X.side === "short" ? -1 : 1) * (REF.px / X.entry_px - 1)) : null;
-    if (xo) $("wkPlan").innerHTML = qnd + rows([[`Su ${usd(X.capital)}<small>${String(qty).replace(".", ",")} ${tag} · stop iniziale ${usd(X.stop0)}</small>`, `${usd(X.notional)}`],
-        ...(vNow != null ? [["Valore di oggi", `${usd(vNow)} (${(vNow >= X.notional ? "+" : "−") + usd(Math.abs(vNow - X.notional))})`]] : []),
+    const N = X.notional * k, vNow = xo && live ? N * (1 + (X.side === "short" ? -1 : 1) * (REF.px / X.entry_px - 1)) : null;
+    if (xo) $("wkPlan").innerHTML = qnd + rows([k ? [`Su ${usd(X.capital * k)}<small>${String(qty).replace(".", ",")} ${tag} · stop iniziale ${usd(X.stop0)}</small>`, usd(N)] : [cap1(NOCAP) + `<small>stop iniziale ${usd(X.stop0)}</small>`, "–"],
+        ...(vNow != null && k ? [["Valore di oggi", `${usd(vNow)} (${(vNow >= N ? "+" : "−") + usd(Math.abs(vNow - N))})`]] : []),
         ...(X.status === "uscita" ? [["Uscita", `all'apertura di lunedì · ${why[X.reason] || X.reason}`, true]] : [])]);
     else $("wkPlan").innerHTML = "";
     const XT = (X.history || {}).trades || [], XM = (X.history || {}).m1;
@@ -1902,7 +1898,7 @@ function qxHtml(U, px) {   // "Quando esce" in due colonne: popup #wkDlg (#wkQxD
         .concat($("rvmSec").hidden ? [] : [["Reale contro modello", "operazioni vere contro W3.2 e limiti storici di BTC ed ETH", rvmOpen]]);
       const box = document.createElement("div"); box.style.cssText = "display:grid;gap:10px;min-width:0";
       it.forEach(([t, d, f]) => { const b = document.createElement("button"); b.type = "button"; b.className = "wkMore"; b.onclick = f;
-        b.innerHTML = `<span>${t}<small>${d}</small></span><span aria-hidden="true" style="font-size:1.3rem;color:var(--label2)">›</span>`; box.appendChild(b); });
+        b.innerHTML = `<span>${t}<small>${d}</small></span>${CHV}`; box.appendChild(b); });
       openSheet("Dettagli", box); };
     const Yv = Y.map(y => M.years[y]), lo = Math.min(0, ...Yv), hi = Math.max(0, ...Yv), sp = (hi - lo) || 1;
     $("wkYearsMB").innerHTML = Y.map((y, i) => { const v = Yv[i], col = v >= 0 ? "var(--green)" : "var(--red)";
@@ -1932,8 +1928,7 @@ function qxHtml(U, px) {   // "Quando esce" in due colonne: popup #wkDlg (#wkQxD
 // ---- W3.2 su ETH (report.weekly_eth, radar/weekly.py con asset="ETH"): storico nel Simulatore (la card in Posizioni è in renderPosizioni)
 (function renderEth() {
   const E = R.weekly_eth; if (!E) return;
-  const side = x => x === "long" ? "Long" : "Short", why = { trail: "trailing", stop: "stop iniziale", ema: "EMA 21", dist: "distribuzione", open: "aperto" };
-  const mkt = (m, e) => m === "spot" ? (e < 0.995 ? `spot ${Math.round(e * 100)}%` : "spot 1x") : `perp ${e.toFixed(2).replace(".", ",")}x`;
+  const side = x => x === "long" ? "Long" : "Short", why = WHY_X;
   const pc1 = x => pct(x, 1);
   // card ETH in Posizioni: renderPosizioni (stesso componente della card BTC); qui resta lo Storico
   // --- Storico
@@ -2380,15 +2375,32 @@ const kRow = window.kRow = (ic, t, s, rv, cls) => `<div class="k-row${cls ? " " 
 const kNote = t => `<p class="k-note">${t}</p>`;
 const kSec = (h, x) => `<section class="k-sec">${h ? `<h3>${h}</h3>` : ""}${x}</section>`;
 
-// ---- Oggi · funzioni comuni: P&L sul capitale al prezzo mostrato (stessa base di pnl_pct del server: P&L al prezzo del server +
-// movimento fino a px, senza i costi d'uscita), date brevi, segni. BTC sul prezzo di riferimento (live), ETH sull'ultima chiusura del
-// report (come la card ETH in Posizioni).
+// ---- Oggi · funzioni comuni: P&L sul capitale al prezzo mostrato (base di pnl_pct del server: P&L al prezzo del server + movimento fino
+// a px, senza i costi d'uscita), date brevi, segni. BTC sul prezzo di riferimento (live), ETH sull'ultima chiusura del report.
 const isOpenX = X => !!X && (X.status === "aperto" || X.status === "uscita");
 const usdS = x => (Math.round(x) > 0 ? "+" : Math.round(x) < 0 ? "−" : "") + usd(Math.abs(x));
 const dmQ = t => new Date(t).toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", timeZone: "UTC" });
-const capAt = (X, px) => { const U = X.uscite, c = U && U.calc;
-  if (c && px > 0 && U.entry_px > 0) { const f = c.pnl_pct / 100 + c.sg * c.expo * (px - c.px0) / U.entry_px; return { pct: f * 100, usd: c.capital * f, cap: c.capital }; }
-  return X.pnl_pct != null && X.capital > 0 ? { pct: X.pnl_pct, usd: X.capital * X.pnl_pct / 100, cap: X.capital } : null; };
+// Capitale dell'utente per W3.2 (Profilo): user_metadata.strategia = { cap, btc } (totale in $, % su BTC), copia in localStorage per il primo
+// disegno e senza sessione. Non impostato = esempio del report. Importi × k = capitale dell'utente sull'asset / capitale del report (0 = fuori).
+const CapU = window.CapU = {
+  get() { let s = null; try { s = JSON.parse(localStorage.getItem("radarCapS")); } catch (_) {}
+    return s && s.cap > 0 ? { cap: +s.cap, btc: Math.min(100, Math.max(0, s.btc == null ? 50 : +s.btc)) } : null; },
+  of(t) { const s = this.get(); return s ? s.cap * (t === "ETH" ? 100 - s.btc : s.btc) / 100 : null; },
+  k(t, base) { const c = this.of(t); return c == null || !(base > 0) ? 1 : c / base; },
+  put(s) { s = s && s.cap > 0 ? JSON.stringify(s) : null; let o = null;
+    try { o = localStorage.getItem("radarCapS"); s ? localStorage.setItem("radarCapS", s) : localStorage.removeItem("radarCapS"); } catch (_) {}
+    if (s !== o) [kOggiDraw, window.psDraw, window.opDraw].forEach(f => f && f()); },
+  async set(s) { const A = window.RadarAuth, u = A && A.user(); if (u && !A.isDemo()) await A.updateMeta({ strategia: s }); this.put(s); },
+  line() { const s = this.get(), ex = [R.weekly, R.weekly_eth].reduce((a, X) => a + (X && X.capital || 0), 0);
+    return `<p class="k-note capL">${s ? `Sul tuo capitale: ${usd(s.cap)} (BTC ${usd(this.of("BTC"))} · ETH ${usd(this.of("ETH"))})` : `Esempio su ${usd(ex)}`} · <a href="#profilo">${s ? "Modifica" : "Imposta il tuo capitale"}</a></p>`; },
+};
+// dall'account alla pagina: a ogni evento di accesso e all'avvio; all'uscita la copia locale si toglie
+{ const A = window.RadarAuth, sync = (ev, u) => { if (!A.isDemo() && (u || ev === "SIGNED_OUT")) CapU.put(u && u.user_metadata && u.user_metadata.strategia); };
+  if (A) { A.onChange(sync); setTimeout(() => sync(0, A.user()), 0); } }
+const NOCAP = "non nel tuo capitale";
+const capAt = (X, px) => { const U = X.uscite, c = U && U.calc, k = CapU.k(X === R.weekly_eth ? "ETH" : "BTC", X.capital);
+  if (c && px > 0 && U.entry_px > 0) { const f = c.pnl_pct / 100 + c.sg * c.expo * (px - c.px0) / U.entry_px; return { pct: f * 100, usd: c.capital * f * k, cap: c.capital * k }; }
+  return X.pnl_pct != null && X.capital > 0 ? { pct: X.pnl_pct, usd: X.capital * k * X.pnl_pct / 100, cap: X.capital * k } : null; };
 const sunQ = X => X && X.week ? dmQ(Date.parse(X.week + "T00:00:00Z") + 7 * 864e5) : null;   // prossima chiusura settimanale (domenica)
 const monQ = X => X && X.week ? dmQ(Date.parse(X.week + "T00:00:00Z") + 864e5) : null;      // lunedì dopo la chiusura già fatta
 const ASSETS_Q = () => [["BTC", "Bitcoin", R.weekly, REF.px], ["ETH", "Ethereum", R.weekly_eth, R.weekly_eth && R.weekly_eth.price]].filter(a => a[2]);
@@ -2397,10 +2409,9 @@ const pctQ = x => { const a = Math.abs(x); return nfIT(a, a < 1 ? 1 : 0) + "%"; 
 const r100Q = v => { const q = v >= 10000 ? 100 : v >= 1000 ? 10 : 1; return Math.round(v / q) * q; };
 const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
 // risultato complessivo delle posizioni aperte (null se nessuna o senza dati)
-const posTotQ = () => { const open = ASSETS_Q().filter(a => isOpenX(a[2])).map(a => capAt(a[2], a[3])).filter(Boolean);
+const posTotQ = () => { const open = ASSETS_Q().filter(a => isOpenX(a[2])).map(a => capAt(a[2], a[3])).filter(v => v && v.cap > 0);
   if (!open.length) return null; const usdT = open.reduce((s, v) => s + v.usd, 0), cap = open.reduce((s, v) => s + v.cap, 0); return { usd: usdT, pct: usdT / cap * 100, n: open.length }; };
-// "Come vanno le posizioni?": risultato totale in grande + una riga per asset (lato, ingresso, mini-andamento delle ultime chiusure
-// settimanali, risultato in $ e % sul capitale)
+// "Come vanno le posizioni?": risultato totale + una riga per asset (lato, ingresso, mini-andamento, risultato in $ e % sul capitale)
 const qPosHtml = () => {
   const A = ASSETS_Q();
   if (!A.length) return `<p class="k-ans">Dati delle posizioni non disponibili in questo momento.</p>`;
@@ -2408,17 +2419,18 @@ const qPosHtml = () => {
   let head;
   if (T0) { const cls = T0.usd >= 0 ? "pos" : "neg";
     head = kStat(T0.n > 1 ? "Risultato in tutto" : "Risultato della posizione aperta", usdS(T0.usd), `<span class="${cls}">${pct(T0.pct, 1)}</span> sul capitale`, cls, "xl"); }
-  else if (A.some(a => isOpenX(a[2]))) head = `<p class="k-ans">Posizioni aperte: risultato non disponibile, vedi i Dettagli.</p>`;
+  else if (A.some(a => isOpenX(a[2]))) head = `<p class="k-ans">${A.some(a => isOpenX(a[2]) && CapU.of(a[0]) === 0) ? `Posizione aperta, ma ${NOCAP}.` : "Posizioni aperte: risultato non disponibile, vedi i Dettagli."}</p>`;
   else { const sig = A.filter(a => a[2].status === "segnale");
     head = `<p class="k-ans">${sig.length ? `Nessuna posizione aperta: lunedì ${sig.map(a => `${a[0]} entra ${a[2].side}`).join(", ")}.` : "Nessuna posizione aperta: si aspetta il prossimo segnale."}</p>`; }
   const row = ([tag, name, X, px]) => { const o = isOpenX(X), v = o ? capAt(X, px) : null, sd = X.side === "long" ? "long" : "short";
     const sub = o ? `${artD("dal", dmQ(X.entry + "T00:00:00Z"))} · ingresso ${usd(X.entry_px)}${X.status === "uscita" ? ` · esce lunedì ${monQ(X) || ""}` : ""}`
       : X.status === "segnale" ? `segnale ${sd} · ingresso lunedì` : `prossima decisione domenica ${sunQ(X) || ""}`;
     const C = X.chart && Array.isArray(X.chart.c) ? X.chart.c.slice(-6).concat(px > 0 ? [px] : []) : [];
-    const sp = o && v ? kSpark(C, { cls: v.usd >= 0 ? "pos" : "neg", label: `${name}: ultime chiusure settimanali e prezzo di oggi` }) : "";
-    const rv = v ? `${sp}<span><b class="${v.usd >= 0 ? "pos" : "neg"}">${usdS(v.usd)}</b><small class="${v.usd >= 0 ? "pos" : "neg"}">${pct(v.pct, 1)}</small></span>` : `<span><small>–</small></span>`;
+    const sp = o && v ? kSpark(C, { cls: v.pct >= 0 ? "pos" : "neg", label: `${name}: ultime chiusure settimanali e prezzo di oggi` }) : "";
+    const cl = v && v.pct >= 0 ? "pos" : "neg";
+    const rv = v ? `${sp}<span><b class="${cl}">${v.cap ? usdS(v.usd) : pct(v.pct, 1)}</b><small${v.cap ? ` class="${cl}">${pct(v.pct, 1)}` : ">" + NOCAP}</small></span>` : `<span><small>–</small></span>`;
     return kRow(`<svg aria-hidden="true"><use href="#i-${tag.toLowerCase()}"/></svg>`, o ? `${name}${kSide(sd)}` : `${name} · ${X.status === "segnale" ? "segnale" : "nessuna posizione"}`, sub, rv); };
-  return `${head}<div class="k-list">${A.map(row).join("")}</div>`;
+  return `${head}<div class="k-list">${A.map(row).join("")}</div>${CapU.line()}`;
 };
 // frase delle uscite (va nel popup della pre-analisi): uscita già decisa, uscita se domenica chiude come oggi, oppure "non prima di
 // domenica" con il rialzo/ribasso che serve per lo stop mobile. Numeri dalle stesse funzioni di "Quando esce" in Posizioni (qxAt).
@@ -2521,7 +2533,7 @@ function qPreSheet() {
       kRow(null, `Chiusura di domenica ${dir}`, `media a 21 settimane · ${pct((E.level / p - 1) * 100, 1)}`, v(usd(E.level), `${E.esito} ${usdS(E.usd)}`, c(E.esito))) +
       kRow(null, "Distribuzione", U.dist && U.dist.attiva ? "attiva: decide domenica" : "si decide alla chiusura della domenica", v(U.dist && U.dist.attiva ? "attiva" : "oggi no", `varrebbe ${usdS(dn.usd)}`, c(dn.esito))) +
       (T.esito !== "profitto" && T.soglia > 0 ? kRow(null, `Stop in utile ${L ? "sopra" : "sotto"}`, "da qui lo stop mobile passa in utile", v(`~${usd(r100Q(T.soglia))}`, pct((T.soglia / p - 1) * 100, 1))) : "") +
-      `</div><button type="button" class="wkMore" data-a="${tag}"><span>Perché è aperta e quando si chiude<small>condizioni, piano in dollari e tutti i trade dal 2021</small></span><span aria-hidden="true" style="font-size:1.3rem;color:var(--label2)">›</span></button>`; };
+      `</div><button type="button" class="wkMore" data-a="${tag}"><span>Perché è aperta e quando si chiude<small>condizioni, piano in dollari e tutti i trade dal 2021</small></span>${CHV}</button>`; };
   const ex = A.length ? (A.length > 1 ? kSeg(A.map(a => [a[0], `${a[0]} · ${a[2].side}`]), A[0][0], "Posizione") : `<p class="k-note" style="margin:0"><b>${A[0][0]} · ${A[0][2].side}</b></p>`) +
       A.map((a, i) => `<div class="kExP" data-a="${a[0]}"${i ? " hidden" : ""}>${exitList(a)}</div>`).join("")
     : kNote("Nessuna posizione aperta: le uscite si attivano solo con una posizione aperta.");
@@ -2552,10 +2564,9 @@ const kOggiDraw = () => window.kOggi.forEach(f => { try { f(REF); } catch (e) { 
   $("kPreM").onclick = qPreSheet;
 })();
 
-// ---- Posizioni · card di BTC e di ETH (03/12/2026, stesso componente): pillole di stato, risultato grande, traccia stop · ingresso · ora,
-// due righe-semaforo sulle uscite. BTC ridisegnata col prezzo live (window.onRef); ETH sull'ultima chiusura. Il resto nel popup #wkDlg.
+// ---- Posizioni · card di BTC e di ETH (03/12/2026, stesso componente): pillole di stato, risultato, traccia stop · ingresso · ora, due
+// righe-semaforo sulle uscite. BTC col prezzo live (window.onRef), ETH sull'ultima chiusura; il resto nel popup #wkDlg. psDraw la ridisegna.
 (function renderPosizioni() {
-  const mkt = (m, e) => m === "spot" ? (e < 0.995 ? `spot ${Math.round(e * 100)}%` : "spot 1x") : `perp ${e.toFixed(2).replace(".", ",")}x`;
   const Sd = s => s === "long" ? "Long" : "Short", cal = `<svg aria-hidden="true"><use href="#i-cal"/></svg>`;
   const head = (hid, tag, id) => `<header><h2 class="k-h" id="${hid}">Come va ${tag === "BTC" ? "Bitcoin" : "Ethereum"}?</h2>` +
     `<button type="button" class="k-more" id="${id}" aria-haspopup="dialog" aria-label="Dettagli ${tag}: perché, uscite, condizioni e storico">Dettagli<svg aria-hidden="true"><use href="#i-chev"/></svg></button></header>`;
@@ -2573,11 +2584,11 @@ const kOggiDraw = () => window.kOggi.forEach(f => { try { f(REF); } catch (e) { 
       label: `${tag}: stop ${usd(st)}, ingresso ${usd(en)}, ${tag === "BTC" ? "prezzo" : "chiusura"} ${usd(px)}; oltre lo stop la zona di uscita` });
   };
   // righe-semaforo: stop (controllo orario) e chiusura di domenica oltre la media a 21 settimane
-  const exitRows = (X, px) => {
+  const exitRows = (X, px) => { const k = CapU.k(X === R.weekly_eth ? "ETH" : "BTC", X.capital);
     const U = X.uscite && X.uscite.calc ? X.uscite : null, T = U && U.trail, E = U && U.ema21, L = X.side === "long";
     const tLv = T ? T.level : X.trail, eLv = E ? E.level : X.ema21, dT = (tLv / px - 1) * 100, dE = (eLv / px - 1) * 100, past = L ? px < eLv : px > eLv;
     const sT = T && T.esito === "profitto" ? "favore" : Math.abs(dT) < 5 ? "contro" : "neutro", sE = past ? "contro" : Math.abs(dE) < 5 ? "neutro" : "favore";
-    const val = o => o ? `<span><b class="${o.usd >= 0 ? "pos" : "neg"}">${usdS(o.usd)}</b><small>${o.esito === "profitto" ? "in guadagno" : "in perdita"}</small></span>` : `<span><small>–</small></span>`;
+    const val = o => o ? `<span>${k ? `<b class="${o.usd >= 0 ? "pos" : "neg"}">${usdS(o.usd * k)}</b>` : ""}<small>${o.esito === "profitto" ? "in guadagno" : "in perdita"}</small></span>` : `<span><small>–</small></span>`;
     return `<div class="k-list psExit">` +
       kRow(kLight(sT, "Stop"), `Stop automatico a ${usd(tLv)}`, `${pct(dT, 1)} dal prezzo · controllato ogni ora`, val(T)) +
       kRow(kLight(sE, "Chiusura di domenica"), `Esce se domenica chiude ${L ? "sotto" : "sopra"} ${usd(eLv)}`, `${pct(dE, 1)} · media a 21 settimane${past ? " · oggi è già oltre" : ""}`, val(E)) + `</div>`;
@@ -2594,17 +2605,18 @@ const kOggiDraw = () => window.kOggi.forEach(f => { try { f(REF); } catch (e) { 
     return `<div class="k-pills">${p.join("")}</div>`;
   };
   const body = (tag, X, px) => {
+    const k = CapU.k(tag, X.capital);   // 0 = asset fuori dal capitale dell'utente
     if (isOpenX(X)) {
       const U = X.uscite && X.uscite.calc ? X.uscite : null, sg = X.side === "short" ? -1 : 1;
       let st;
       // 03/12/2026 (utente): in Posizioni solo la posizione della strategia, stesso criterio per BTC ed ETH = movimento del prezzo dall'ingresso (il risultato sul capitale è in Oggi)
-      const mv = sg * (px / X.entry_px - 1) * 100, c = mv >= 0 ? "pos" : "neg", diff = X.notional ? X.notional * mv / 100 : null;
-      st = kStat(`Dall'ingresso a ${usd(X.entry_px)}`, pct(mv, 1), diff == null ? `prezzo ${usd(px)}` : `<span class="${c}">${usdS(diff)}</span> sull'esposizione`, c, "xl");
+      const mv = sg * (px / X.entry_px - 1) * 100, c = mv >= 0 ? "pos" : "neg", diff = X.notional ? X.notional * k * mv / 100 : null;
+      st = kStat(`Dall'ingresso a ${usd(X.entry_px)}`, pct(mv, 1), !k ? NOCAP : diff == null ? `prezzo ${usd(px)}` : `<span class="${c}">${usdS(diff)}</span> sull'esposizione`, c, "xl");
       return st + track(tag, X, px, U && U.trail) + exitRows(X, px);
     }
     if (X.status === "segnale") { const p = X.plan, q = tag === "BTC" ? p.btc : p.qty;
-      return kStat("Prezzo d'ingresso stimato", usd(p.entry_est), `${p.market === "spot" ? (p.expo < 0.995 ? `spot con il ${Math.round(p.expo * 100)}% del capitale` : "spot 1x") : "perp " + p.expo.toFixed(2).replace(".", ",") + "x"} · ${usd(p.notional)} (${q == null ? "–" : String(tag === "BTC" ? (+q).toFixed(4) : q).replace(".", ",")} ${tag})`, "", "xl") +
-        `<div class="k-list psExit">` + kRow(kLight("neutro", "Stop iniziale"), `Stop iniziale a ${usd(p.stop)}`, `rischio allo stop −${nfS(p.stop_pct)}%`, `<span><b class="neg">−${usd(p.loss_usd)}</b><small>se scatta</small></span>`) +
+      return kStat("Prezzo d'ingresso stimato", usd(p.entry_est), `${p.market === "spot" ? (p.expo < 0.995 ? `spot con il ${Math.round(p.expo * 100)}% del capitale` : "spot 1x") : "perp " + p.expo.toFixed(2).replace(".", ",") + "x"} · ${k ? `${usd(p.notional * k)} (${q == null ? "–" : String(tag === "BTC" || k !== 1 ? (q * k).toFixed(4) : q).replace(".", ",")} ${tag})` : NOCAP}`, "", "xl") +
+        `<div class="k-list psExit">` + kRow(kLight("neutro", "Stop iniziale"), `Stop iniziale a ${usd(p.stop)}`, `rischio allo stop −${nfS(p.stop_pct)}%`, k ? `<span><b class="neg">−${usd(p.loss_usd * k)}</b><small>se scatta</small></span>` : null) +
         (tag === "BTC" ? kRow(kLight("neutro", "Stop mobile"), "Stop mobile", "si sposta solo a favore, controllato ogni ora", `<span><b>${usd(p.trail_dist)}</b><small>di distanza</small></span>`)
           : kRow(kLight("neutro", "Esposizione"), "Esposizione", "tetto di rischio 25% allo stop", `<span><b>${Math.round(p.expo * 100)}%</b><small>del capitale</small></span>`)) + `</div>`; }
     let cn = null; try { cn = window.wkCondN ? window.wkCondN(X) : null; } catch (e) { cn = null; }
@@ -2613,9 +2625,10 @@ const kOggiDraw = () => window.kOggi.forEach(f => { try { f(REF); } catch (e) { 
         `Condizioni ${c.side} verdi: ${c.ok} su ${c.n}`, "si entra solo con tutte verdi alla chiusura della domenica (2–3 volte l'anno)", null)).join("")}</div>` : "");
   };
   const W = R.weekly, E = R.weekly_eth;
+  $("psCap").innerHTML = CapU.line();
   if (W) {
     $("wkHero").innerHTML = head("wkHeroH", "BTC", "wkMore") + pills("BTC", W) + `<div class="psBody" id="wkPos">${body("BTC", W, isOpenX(W) ? REF.px : W.price)}</div>`;
-    if (isOpenX(W)) window.onRef(r => { $("wkPos").innerHTML = body("BTC", W, r.px); });
+    if (isOpenX(W) && !window.psDraw) window.onRef(r => { $("wkPos").innerHTML = body("BTC", W, r.px); });
     $("wkMore").onclick = () => window.wkDlgOpen && window.wkDlgOpen(W, "BTC", true);
   }
   if (E) {
@@ -2623,6 +2636,7 @@ const kOggiDraw = () => window.kOggi.forEach(f => { try { f(REF); } catch (e) { 
     $("ethCard").hidden = false;
     $("ethMore").onclick = () => window.wkDlgOpen && window.wkDlgOpen(E, "ETH", false);
   }
+  window.psDraw = renderPosizioni;
 })();
 
 // ---- Opzioni (pagina a sé) e riga sintetica in Oggi: report.opzioni (radar/opzioni.py). Solo BTC, sulla carta: nessun ordine. Etichette:
@@ -2640,8 +2654,12 @@ const OPZIONI_ON = true;
   const row = (k, v, s, c) => kRow(null, k, s || null, `<span><b class="${c || ""}">${v}</b></span>`);
   const list = rs => `<div class="k-list">${rs.join("")}</div>`;
   const tbl = (head, rows) => `<div class="scroll"><table class="grid opT"><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>${rows.join("")}</table></div>`;
-  const P = O.posizione, Q = O.proposta, cap = O.capitale, D = O.dati || {};
-  const prezzi = `Capitale di W3.2 su BTC ${px(cap)} · quota ${nfIT(O.quota_pct, 1)}% = ${px(O.budget)} per operazione · prezzi OKX (opzioni lineari, in dollari)` +
+  const P = O.posizione, Q = O.proposta, D = O.dati || {};
+  // capitale dell'utente su BTC: importi × k, contratti per difetto; con 0 contratti nessun importo
+  const k = CapU.k("BTC", O.capitale), cap = O.capitale * k, nc = n => n == null ? n : Math.floor(n * k + 1e-9), zero = nc((P || (Q || {}).quantita || {}).contratti) === 0;
+  const am = x => x == null || zero ? null : x * k, mine = CapU.get(), nb = o => nfIT(nc(o.contratti) * o.btc / o.contratti, 2);
+  const noC = zero ? kNote(`<b>${k ? `Capitale insufficiente per un contratto</b>: il budget è ${px(O.budget * k)}.` : `Le opzioni sono solo su BTC: ${NOCAP}.</b>`}`) : "";
+  const prezzi = `${mine ? "Il tuo capitale" : "Esempio: capitale di W3.2"} su BTC ${px(cap)} · quota ${nfIT(O.quota_pct, 1)}% = ${px(O.budget * k)} per operazione · prezzi OKX (opzioni lineari, in dollari)` +
     (D.ritardo ? ` · <b class="neg">${e(D.nota || "prezzi non aggiornati")}</b>` : ` · aggiornati ${e(String(D.aggiornati || O.aggiornato || "").replace("T", " ").replace("+00:00", ""))} UTC`) + `.`;
   // ---- 1 · cosa fare
   $("opNow").innerHTML = `<div class="opAct">${tag(O.azione)}<b>${e(O.titolo)}</b></div>${O.testo ? kNote(e(O.testo)) : ""}` +
@@ -2649,7 +2667,7 @@ const OPZIONI_ON = true;
     (D.ritardo ? `<p class="opLate"><svg aria-hidden="true"><use href="#i-warn"/></svg><b>${e(D.nota || "prezzi non aggiornati")}</b></p>` : "");
   const ex = O.esempio ? (() => { const rows = ["long", "short"].map(v => [v, O.esempio[v]]).filter(([, x]) => x);
     return rows.length ? kSec("Per riferimento: cosa si comprerebbe oggi", tbl(["Segnale", "Contratto", "Scadenza", "Lettera", "Contratti", "Spesa"],
-      rows.map(([v, x]) => `<tr><td>${v}</td><td>${kName(x.contratto)}</td><td>${dIt(x.contratto.scadenza)}</td><td>${px(x.contratto.lettera)}</td><td>${x.quantita.contratti}</td><td>${px(x.quantita.spesa)}</td></tr>`)))
+      rows.map(([v, x]) => `<tr><td>${v}</td><td>${kName(x.contratto)}</td><td>${dIt(x.contratto.scadenza)}</td><td>${px(x.contratto.lettera)}</td><td>${nc(x.quantita.contratti)}</td><td>${px(am(x.quantita.spesa))}</td></tr>`)))
       : kNote("Nessun contratto quotato fra 20 e 50 giorni in questo aggiornamento."); })() : "";
   const nowSheet = `<div class="kSheet">${kSec("", `<p class="k-ans sm">${e(O.titolo)}</p>${O.testo ? kNote(e(O.testo)) : ""}` +
       `<p class="k-note"><b>Operatività sulla carta: nessun ordine viene inviato.</b> Radar segue l'opzione su un registro con i prezzi pubblici di OKX; comprare o vendere resta una decisione manuale.</p>`)}` +
@@ -2661,28 +2679,28 @@ const OPZIONI_ON = true;
   let pos = "", posSheet = "";
   if (P) {
     const tot = Math.max(1, (Date.parse(P.scadenza + "T00:00:00Z") - Date.parse(P.entra + "T00:00:00Z")) / 864e5), g = Math.max(0, Math.round(P.giorni));
-    pos = kStat("Risultato", sg(P.risultato), P.risultato_pct == null ? "" : `<span class="${cls(P.risultato)}">${pct(P.risultato_pct, 1)}</span> del capitale`, cls(P.risultato), "xl") +
-      `<div class="opS3">${kStat("Perdita massima", px(P.spesa), "la spesa")}` +
+    pos = kStat("Risultato", sg(am(P.risultato)), P.risultato_pct == null ? "" : `<span class="${cls(P.risultato)}">${pct(P.risultato_pct, 1)}</span> del capitale`, cls(P.risultato), "xl") +
+      `<div class="opS3">${kStat("Perdita massima", px(am(P.spesa)), "la spesa")}` +
       `<div class="k-stat"><span class="l">Scadenza</span><span class="opRing">${kRing(g / tot * 100, `${g} g`, `scadenza fra ${g} giorni`)}<small>${dIt(P.scadenza).slice(0, 5)}</small></span></div>` +
-      `${kStat("Contratto", kName(P), `${P.contratti} contratti`)}</div>`;
+      `${kStat("Contratto", kName(P), `${nc(P.contratti)} contratti`)}</div>` + noC;
     posSheet = kSec("Opzione su carta", list([row("Contratto", kName(P), e(P.id)), row("Scadenza", dIt(P.scadenza), `fra ${nfIT(P.giorni, 0)} giorni`),
-      row("Comprata a", px(P.prezzo_in), `il ${dIt(P.entra)} · ${P.contratti} contratti (${nfIT(P.btc, 2)} BTC)`),
-      row(P.prezzo_indicativo ? "Vale ora (indicativo)" : "Vale ora (denaro)", px(P.prezzo_ora), P.prezzo_indicativo ? "prezzo indicativo dal contratto inverso" : `valore ${px(P.valore)}`),
-      row("Risultato", sg(P.risultato), P.risultato_pct == null ? "" : `${pct(P.risultato_pct, 1)} del capitale`, cls(P.risultato)),
-      row("Spesa = perdita massima", px(P.spesa), `${nfIT((P.quota || 0) * 100, 1)}% di ${px(P.capitale)}`)])) + (P.nota ? kNote(`Nota: ${e(P.nota)}`) : "");
+      row("Comprata a", px(P.prezzo_in), `il ${dIt(P.entra)} · ${nc(P.contratti)} contratti (${nb(P)} BTC)`),
+      row(P.prezzo_indicativo ? "Vale ora (indicativo)" : "Vale ora (denaro)", px(P.prezzo_ora), P.prezzo_indicativo ? "prezzo indicativo dal contratto inverso" : `valore ${px(am(P.valore))}`),
+      row("Risultato", sg(am(P.risultato)), P.risultato_pct == null ? "" : `${pct(P.risultato_pct, 1)} del capitale`, cls(P.risultato)),
+      row("Spesa = perdita massima", px(am(P.spesa)), `${nfIT((P.quota || 0) * 100, 1)}% di ${px(P.capitale * k)}`)])) + (P.nota ? kNote(`Nota: ${e(P.nota)}`) : "");
   }
   if (Q) {
     const c = Q.contratto, q = Q.quantita;
-    pos += `<p class="k-ans">${kName(c)} · scadenza ${dIt(c.scadenza).slice(0, 5)}</p><div class="opS3">${kStat("Spesa = perdita massima", px(q.perdita_massima), `${nfIT(q.perdita_massima_pct, 2)}% del capitale`, "neg")}` +
-      `${kStat("Pareggio a scadenza", px(q.pareggio), `BTC ${pct(q.pareggio_pct, 1)}`)}${kStat("Contratti", String(q.contratti), `${nfIT(q.btc, 2)} BTC`)}</div>`;
+    pos += `<p class="k-ans">${kName(c)} · scadenza ${dIt(c.scadenza).slice(0, 5)}</p><div class="opS3">${kStat("Spesa = perdita massima", px(am(q.perdita_massima)), `${nfIT(q.perdita_massima_pct, 2)}% del capitale`, "neg")}` +
+      `${kStat("Pareggio a scadenza", px(q.pareggio), `BTC ${pct(q.pareggio_pct, 1)}`)}${kStat("Contratti", String(nc(q.contratti)), `${nb(q)} BTC`)}</div>` + noC;
     posSheet += kSec("Da comprare (sulla carta)", list([row("Contratto", kName(c), e(c.id)), row("Scadenza", dIt(c.scadenza), `${nfIT(c.giorni, 0)} giorni · ore ${e(c.scadenza_ora_utc)} UTC`),
       row("Prezzo (lettera)", px(c.lettera), `denaro ${px(c.denaro)} · differenza ${nfIT(q.differenziale_pct, 1)}%`),
-      row("Da comprare", `${q.contratti} contratti`, `${nfIT(q.btc, 2)} BTC · controvalore ${px(q.controvalore)}`),
-      row("Spesa", px(q.spesa), `${nfIT(q.quota * 100, 1)}% di ${px(cap)} · commissioni ${px(q.commissioni)}`),
-      row("Perdita massima", px(q.perdita_massima), `${nfIT(q.perdita_massima_pct, 2)}% del capitale: tutto il premio`, "neg"),
+      row("Da comprare", `${nc(q.contratti)} contratti`, `${nb(q)} BTC · controvalore ${px(am(q.controvalore))}`),
+      row("Spesa", px(am(q.spesa)), `${nfIT(q.quota * 100, 1)}% di ${px(cap)} · commissioni ${px(am(q.commissioni))}`),
+      row("Perdita massima", px(am(q.perdita_massima)), `${nfIT(q.perdita_massima_pct, 2)}% del capitale: tutto il premio`, "neg"),
       row("Pareggio a scadenza", px(q.pareggio), `BTC ${pct(q.pareggio_pct, 1)}`), row("Volatilità implicita", c.vol_pct == null ? "–" : c.vol_pct + "%", "più è alta, più l'opzione costa")])) +
       kSec("Cosa succede alla scadenza", tbl(["BTC alla scadenza", "Variazione", "Valore delle opzioni", "Guadagno o perdita", "Sul capitale"],
-        Q.scenari.map(s => `<tr><td>${px(s.btc)}</td><td>${s.mossa_pct ? pct(s.mossa_pct, 0) : "invariato"}</td><td>${px(s.valore)}</td><td class="${cls(s.risultato)}">${sg(s.risultato)}</td><td class="${cls(s.sul_capitale_pct)}">${pct(s.sul_capitale_pct, 1)}</td></tr>`)));
+        Q.scenari.map(s => `<tr><td>${px(s.btc)}</td><td>${s.mossa_pct ? pct(s.mossa_pct, 0) : "invariato"}</td><td>${px(am(s.valore))}</td><td class="${cls(s.risultato)}">${sg(am(s.risultato))}</td><td class="${cls(s.sul_capitale_pct)}">${pct(s.sul_capitale_pct, 1)}</td></tr>`)));
   }
   if (P || Q) {
     $("opPosH").textContent = P ? "Com'è andata l'opzione aperta?" : "Cosa si comprerebbe?";
@@ -2695,11 +2713,11 @@ const OPZIONI_ON = true;
   const RG = O.registro || [], ch = RG.filter(r => r.risultato != null && r.stato !== "aperta"), tot = ch.reduce((a, r) => a + r.risultato, 0);
   const cum = []; ch.reduce((a, r) => { a += r.risultato; cum.push(a); return a; }, 0);
   $("opRegB").innerHTML = !RG.length ? `<p class="k-ans">Il registro parte al prossimo segnale.</p>`
-    : kStat("Operazioni sulla carta", String(RG.length), `${ch.length} ${ch.length === 1 ? "chiusa" : "chiuse"}${ch.length ? ` · <span class="${cls(tot)}">${sg(tot)}</span>` : ""}${P && P.risultato != null ? ` · aperta <span class="${cls(P.risultato)}">${sg(P.risultato)}</span>` : ""}`, "", "xl") +
+    : kStat("Operazioni sulla carta", String(RG.length), `${ch.length} ${ch.length === 1 ? "chiusa" : "chiuse"}${ch.length ? ` · <span class="${cls(tot)}">${sg(am(tot))}</span>` : ""}${P && P.risultato != null ? ` · aperta <span class="${cls(P.risultato)}">${sg(am(P.risultato))}</span>` : ""}`, "", "xl") +
       (cum.length >= 2 ? kSpark(cum, { w: 320, h: 56, cls: tot >= 0 ? "pos" : "neg", label: "Risultato cumulato delle operazioni chiuse sulla carta" })
         : `<div class="k-pills">${kPill(`${RG.length} ${RG.length === 1 ? "operazione" : "operazioni"}: troppo poche per giudicare`)}</div>`);
   if (O.ultima) { const u = O.ultima;
-    $("opRegB").innerHTML += kNote(`Ultima: ${e(u.id || "")} · ${e(u.stato)} il ${dIt(u.chiusa)} · <b class="${cls(u.risultato)}">${sg(u.risultato)}</b>${u.risultato_pct == null ? "" : ` (${pct(u.risultato_pct, 1)} del capitale)`}`); }
+    $("opRegB").innerHTML += kNote(`Ultima: ${e(u.id || "")} · ${e(u.stato)} il ${dIt(u.chiusa)} · <b class="${cls(u.risultato)}">${sg(am(u.risultato))}</b>${u.risultato_pct == null ? "" : ` (${pct(u.risultato_pct, 1)} del capitale)`}`); }
   const S = O.storico || [];
   const stor = S.length ? (() => { const t = (k, f) => 10000 * S.reduce((a, x) => a * (1 + x[k] / 100 * f), 1), lose = k => S.filter(x => x[k] < 0).length;
     return `<details class="opMore"><summary>Storico dal 2018 con i prezzi veri (${S.length} operazioni)</summary>` +
@@ -2709,8 +2727,8 @@ const OPZIONI_ON = true;
   const regRow = r => { const op = r.stato === "aperta" && r.risultato == null && P && (P.chiave === r.chiave || P.id === r.id) ? P : null;
     const v = op ? op.risultato : r.risultato, vp = op ? op.risultato_pct : r.risultato_pct;
     return kRow(null, `${dIt(r.segnale)} ${kSide(r.verso) || "· " + e(r.verso || "")}`,
-      `${e(r.stato)}${r.id ? ` · ${e(r.id)}` : ""}<br>spesa ${px(r.spesa)} · comprata a ${px(r.prezzo_in)}${r.prezzo_out != null ? ` · chiusa a ${px(r.prezzo_out)}` : ""}${r.contratti != null ? ` · ${r.contratti} contratti` : ""}`,
-      `<span><b class="${cls(v)}">${sg(v)}</b><small class="${op ? "" : cls(vp)}">${op ? "aperta" : vp == null ? "" : pct(vp, 1) + " del capitale"}</small></span>`); };
+      `${e(r.stato)}${r.id ? ` · ${e(r.id)}` : ""}<br>spesa ${px(am(r.spesa))} · comprata a ${px(r.prezzo_in)}${r.prezzo_out != null ? ` · chiusa a ${px(r.prezzo_out)}` : ""}${r.contratti != null ? ` · ${nc(r.contratti)} contratti` : ""}`,
+      `<span><b class="${cls(v)}">${sg(am(v))}</b><small class="${op ? "" : cls(vp)}">${op ? "aperta" : vp == null ? "" : pct(vp, 1) + " del capitale"}</small></span>`); };
   const regSheet = `<div class="kSheet">` + kSec("Registro su carta", (RG.length ? `<div class="k-list opRegL">${RG.slice().reverse().map(regRow).join("")}</div>` +
       (RG.some(r => r.stato === "aperta") ? kNote("Aperta: risultato non realizzato, al prezzo attuale del contratto; diventa definitivo alla vendita o alla scadenza.") : "")
       : kNote("Registro vuoto: la prima riga nasce al prossimo ingresso di W3.2.")) +
@@ -2718,12 +2736,13 @@ const OPZIONI_ON = true;
     (stor ? kSec("Storico", stor) : "") + `</div>`;
   $("opRegM").hidden = false; $("opRegM").onclick = () => kSheet("Come è andata finora", regSheet);
   // Oggi: riga sintetica sotto la riga delle posizioni W3.2
+  window.opDraw = renderOpzioni;
   const L = $("opLine"); if (!L || !OPZIONI_ON) return;
   const K = P || (Q && { tipo: Q.contratto.tipo, strike: Q.contratto.strike, scadenza: Q.contratto.scadenza });
   const res = P && P.risultato != null;
   L.innerHTML = `<span class="ic" aria-hidden="true"><svg><use href="#i-opz"/></svg></span><div><b>Opzioni · ${tag(O.azione)}</b>` +
-    `<small>${K ? `${kName(K)} · <span class="opSc">scadenza </span>${dIt(K.scadenza).slice(0, 5)}` : "nessun contratto"}${!res && Q ? ` · ${Q.quantita.contratti} contratti, ${px(Q.quantita.spesa)}` : ""}</small><small class="opNT">su carta · non nel totale</small></div>` +
-    `<div class="rv">${res ? `<b class="${cls(P.risultato)}">${sg(P.risultato)}</b>${P.risultato_pct == null ? "" : `<small class="${cls(P.risultato)}">${pct(P.risultato_pct, 1)}</small>`}` : `<small>apri<svg><use href="#i-chev"/></svg></small>`}</div>`;
+    `<small>${K ? `${kName(K)} · <span class="opSc">scadenza </span>${dIt(K.scadenza).slice(0, 5)}` : "nessun contratto"}${!res && Q ? ` · ${nc(Q.quantita.contratti)} contratti, ${px(am(Q.quantita.spesa))}` : ""}</small><small class="opNT">su carta · non nel totale</small></div>` +
+    `<div class="rv">${res ? `<b class="${cls(P.risultato)}">${sg(am(P.risultato))}</b>${P.risultato_pct == null ? "" : `<small class="${cls(P.risultato)}">${pct(P.risultato_pct, 1)}</small>`}` : `<small>apri<svg><use href="#i-chev"/></svg></small>`}</div>`;
   L.setAttribute("aria-label", `Opzioni sulla carta, non comprese nel risultato in tutto: ${TAG[O.azione] || O.azione}. Apri la pagina Opzioni`);
   L.hidden = false;
 })();
@@ -2837,7 +2856,7 @@ const OPZIONI_ON = true;
   const html = `<div class="kSheet">` + kSec(`Tutte le scadenze grandi (≥ 1 mld $ entro ${DAYS} giorni)`, big.length ? big.map(det).join("") : kNote("Nessuna in questo aggiornamento.")) +
     kSec("Massimo dolore e muri", kNote("<b>Movimento atteso</b>: una deviazione standard dalla volatilità implicita allo strike più vicino al prezzo; circa 2 volte su 3 il prezzo alla scadenza resta dentro. Misura l'ampiezza, non la direzione.") +
       kNote("<b>Massimo dolore</b>: il prezzo al quale le opzioni in scadenza valgono meno per chi le ha comprate. È un riferimento, non una calamita: lo studio sulle scadenze dal 2019 non ha trovato un effetto robusto sul prezzo. <b>Muri</b>: gli strike con più open interest call sopra il prezzo e put sotto.")) +
-    (window.openOpexPanel ? `<button type="button" class="wkMore" data-opex><span>Scadenza opzioni: pannello completo (OPEX)<small>open interest per strike, calendario, studio sulle scadenze</small></span><span aria-hidden="true" style="font-size:1.3rem;color:var(--label2)">›</span></button>` : "") +
+    (window.openOpexPanel ? `<button type="button" class="wkMore" data-opex><span>Scadenza opzioni: pannello completo (OPEX)<small>open interest per strike, calendario, studio sulle scadenze</small></span>${CHV}</button>` : "") +
     kNote(`Distanze dal prezzo ${at}: ${n0(px)} $ · ${escS(X.src_name || X.src || "")}${ts ? `, dato del ${ts} UTC` : ""}${X.source_note ? ` · ${escS(X.source_note)}` : ""}. Solo contesto: W3.2 non cambia.`) + `</div>`;
   $("sxMore").onclick = () => { const B = kSheet("Scadenze delle opzioni su BTC", html), o = B.querySelector("[data-opex]");
     if (o) o.onclick = () => { closeSheet(); setTimeout(() => window.openOpexPanel(), 50); }; };
@@ -3217,27 +3236,19 @@ function renderScanner() {   // avviata da route() quando scanner.json è arriva
       `<span class="k">${String(k.label).replace(/^(Long|Short):\s*/, "").replace(/^./, c => c.toUpperCase())}${k.value != null && k.value !== "" ? `<small>${k.value}</small>` : ""}${k.depends_on_close ? `<small><span class="dep" style="margin:0">dipende da domenica</span></small>` : ""}</span></div>`; };
   const CA = PV.conditions || [], cMain = CA.filter(k => !other(k)), cOther = CA.filter(other);
   const conds = cMain.map(cRow).join("") + (cOther.length ? `<details class="pvMoreC"><summary><span>Per ${focus === "short" ? "un long" : "uno short"} servirebbe</span><span class="cap">${cOther.length} condizioni</span></summary>${cOther.map(cRow).join("")}</details>` : "");
-  const S = PV.if_signal, sig = S ? `<div class="list pvSig" style="box-shadow:none"><div class="cap2">Se scatta ${S.side === "long" ? "il long" : "lo short"}</div>` +
+  const S = PV.if_signal, sig = () => { const k = CapU.k("BTC", S && S.capital_usd); return S ? `<div class="list pvSig" style="box-shadow:none"><div class="cap2">Se scatta ${S.side === "long" ? "il long" : "lo short"}</div>` +
     `<div class="row"><span class="k">Ingresso<small>lunedì all'apertura · stima sull'ultima chiusura giornaliera: stop e perdita si ricalcolano sulla chiusura di domenica</small></span><span class="v strong">≈ ${usd(S.close_est)}</span></div>` +
     `<div class="row"><span class="k">Stop iniziale<small>distanza dall'ingresso</small></span><span class="v strong">${usd(S.stop)} · ${pc1(S.stop_pct)}</span></div>` +
     `<div class="row"><span class="k">Esposizione<small>${S.expo < 0.995 ? "ridotta dal tetto di rischio 25% allo stop" : "piena"}</small></span><span class="v strong">${nfIT(S.expo, 1)}x</span></div>` +
-    `<div class="row"><span class="k">Perdita allo stop<small>sul capitale W3.2 di ${usd(S.capital_usd)}</small></span><span class="v strong">${pc1(-Math.abs(S.loss_at_stop_pct))} · ${usd(-Math.abs(S.loss_at_stop_usd))}</span></div>` +
-    ((S.exits || []).length ? `<div class="row"><span class="k">Uscite<small>${S.exits.join(" · ")}</small></span></div>` : "") + `</div>` : "";
+    `<div class="row"><span class="k">Perdita allo stop<small>${k ? `sul capitale W3.2 di ${usd(S.capital_usd * k)}` : NOCAP}</small></span><span class="v strong">${pc1(-Math.abs(S.loss_at_stop_pct))}${k ? " · " + usd(-Math.abs(S.loss_at_stop_usd * k)) : ""}</span></div>` +
+    ((S.exits || []).length ? `<div class="row"><span class="k">Uscite<small>${S.exits.join(" · ")}</small></span></div>` : "") + `</div>` : ""; };
   // --- posizione W3.2 aperta (preview.position_block): P&L ricalcolato sul prezzo di riferimento (live appena arriva)
   const PB = PV.position_block && PV.position_block.entry_px > 0 ? PV.position_block : null;
   const num = x => x != null && x !== "" && isFinite(+x);
   const cls = x => x == null ? "" : x > 0 ? "pos" : x < 0 ? "neg" : "";
   const posBox = r => { if (!PB) return "";
-    const sd = PB.side === "long" ? 1 : -1, px = r.px, mv = sd * (px / PB.entry_px - 1) * 100;
-    // scala server → capitale (esposizione): rapporto tra il P&L del server e il movimento al prezzo del server
-    const mv0 = num(PB.price) ? sd * (PB.price / PB.entry_px - 1) * 100 : null;
-    const k = num(PB.pnl_pct) && mv0 != null && Math.abs(mv0) > 0.05 ? PB.pnl_pct / mv0 : 1;
-    const pp = mv * (isFinite(k) && k > 0 && k < 5 ? k : 1);
-    const pu = num(PB.capital_usd) ? PB.capital_usd * pp / 100 : num(PB.pnl_usd) && num(PB.pnl_pct) && PB.pnl_pct ? PB.pnl_usd / PB.pnl_pct * pp : null;
-    const dStop = num(PB.stop) ? (PB.stop / px - 1) * 100 : null, thr = num(PB.exit_ema21_threshold) ? +PB.exit_ema21_threshold : null;
-    const dThr = thr ? (thr / px - 1) * 100 : null, dr = PB.dist_rule;
-    const drT = dr == null || dr === "" ? "" : typeof dr === "string" ? dr : (dr.text || dr.label || dr.detail || "");
-    const best = num(PB.trail_best) ? `${sd < 0 ? "minimo" : "massimo"} <span class="x">dall'ingresso </span>${usd(PB.trail_best)} · ` : "";   // .x: nascosto su telefono
+    const sd = PB.side === "long" ? 1 : -1, px = r.px;
+    const thr = num(PB.exit_ema21_threshold) ? +PB.exit_ema21_threshold : null, dThr = thr ? (thr / px - 1) * 100 : null;
     // P&L, ingresso e trailing sono già nella card Posizione: qui resta solo la soglia d'uscita della prossima chiusura
     return thr ? `<div class="pvPos o-${sd > 0 ? "long" : "short"}"><div class="list">
         <div class="row"><span class="k">Esce se <span class="x">la settimana </span>chiude ${sd < 0 ? "sopra" : "sotto"} <span class="nw">${usd(thr)}</span></span><span class="v strong">${pc1(dThr)}</span></div>
@@ -3249,10 +3260,8 @@ function renderScanner() {   // avviata da route() quando scanner.json è arriva
   const ci = c => Array.isArray(c) && c.length === 2 && num(c[0]) && num(c[1]) ? ` (IC ${pP(c[0]).replace("%", "")}–${pP(c[1])})` : "";
   const SR = TD ? (TD.sr || []).filter(o => o && o.name) : [], IT = TD ? (TD.items || []).filter(o => o && o.label) : [];
   const fasc = o => num(o.lo) && num(o.hi) ? `${nfIT(o.lo)}–${nfIT(o.hi)}` : num(o.lo) ? nfIT(o.lo) : num(o.hi) ? nfIT(o.hi) : "";
-  const srTbl = full => `<table class="grid pvTbl pvSR"><tr><th>Livello</th><th${full ? "" : ' class="fx"'}>Fascia</th><th>Distanza</th><th>Tenuta${full ? "" : " storica"}</th>${full ? "<th>Casuale</th>" : ""}</tr>` +
-    SR.map(o => `<tr><td><b>${o.name}</b></td><td${full ? "" : ' class="fx"'}>${fasc(o)}</td><td>${num(o.dist_pct) ? pc1(o.dist_pct) : "–"}</td>` +
-      (full ? `<td>${pP(o.hold_pct)}</td><td>${pP(o.random_pct)}</td>` : `<td>${pP(o.hold_pct)}${num(o.random_pct) ? `<small>casuale ${pP(o.random_pct)}</small>` : ""}</td>`) + `</tr>`).join("") + `</table>`;
-  const anTxt = AN ? `salita a 7 g ${pP(AN.p7)}${ci(AN.ci7)}${num(AN.p30) ? `, a 30 g ${pP(AN.p30)}${ci(AN.ci30)}` : ""}` : "";
+  const srTbl = () => `<table class="grid pvTbl pvSR"><tr><th>Livello</th><th>Fascia</th><th>Distanza</th><th>Tenuta</th><th>Casuale</th></tr>` +
+    SR.map(o => `<tr><td><b>${o.name}</b></td><td>${fasc(o)}</td><td>${num(o.dist_pct) ? pc1(o.dist_pct) : "–"}</td><td>${pP(o.hold_pct)}</td><td>${pP(o.random_pct)}</td></tr>`).join("") + `</table>`;
   const ctx = TD && IT.length ? `<div class="list pvCtx" style="box-shadow:none">
       <div class="cap2">Oggi · contesto${TD.updated_utc ? ` · agg. ${(d => d ? d.toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC" : "")(pD(TD.updated_utc))}` : ""}</div>
       ${IT.map(o => `<div class="row"><span class="k">${o.label}${o.read || o.reliability ? `<small>${o.read || ""}${o.reliability ? `${o.read ? " · " : ""}<span class="rel">${o.reliability}</span>` : ""}</small>` : ""}</span><span class="v strong">${o.value == null ? "–" : o.value}</span></div>`).join("")}
@@ -3262,7 +3271,6 @@ function renderScanner() {   // avviata da route() quando scanner.json è arriva
   const MC = R.macro && typeof R.macro === "object" && Array.isArray(R.macro.assets) ? R.macro : null;
   const MA = MC ? MC.assets.filter(o => o && o.name && num(o.close)) : [];
   const mp = x => num(x) ? `<span class="${cls(+x)}">${pct(+x, 1)}</span>` : `<span>–</span>`;
-  const mDate = (MA.find(o => o.date) || {}).date;
   // tabella dei mercati solo nei Dettagli (richiusa, regime nel titolo); gli avvisi restano sempre in vista nella card
   const macroBox = MA.length ? `<details class="pvMac"><summary><span class="cap">Chiusura di ieri</span>${MC.regime && MC.regime.label ? `<b>${MC.regime.label}</b>` : ""}</summary>
     <div class="mr hd"><span></span><span></span><span>1 g</span><span>5 g</span><span>20 g</span><span></span></div>
@@ -3271,9 +3279,6 @@ function renderScanner() {   // avviata da route() quando scanner.json è arriva
     <p class="nt">● verde = sopra la media a 200 giorni, rosso = sotto.${MC.note ? " " + MC.note : ""}</p></details>` +
     "" : "";
   const macFlags = MC && (MC.flags || []).filter(Boolean).length ? `<div class="pvMacF">${MC.flags.filter(Boolean).map(f => `<div class="fl"><span>${f}</span></div>`).join("")}</div>` : "";
-  // con la posizione aperta "oggi short aperto" ripete il blocco sopra: su telefono (≤ 700 px) resta solo la data della decisione
-  const whenX = PB ? `<span class="pvWhenX"> · oggi <b>${posT}</b></span>` : ` · oggi <b>${posT}</b>`;
-  const whenS = sun ? `Decisione alla chiusura di <b>domenica ${sun.toLocaleDateString("it-IT", { day: "numeric", month: "long", timeZone: "UTC" })}</b>${whenX}` : `Decisione alla prossima chiusura settimanale${whenX}`;
   // Posizioni: rimando alla scheda di Oggi (la pre-analisi è stata spostata lì, 26/11); scala, soglie e dettagli nel pannello
   el.innerHTML = `<button type="button" class="k-row" id="pvGo"><span class="ic"><svg aria-hidden="true"><use href="#i-cal"/></svg></span><div class="t"><b>Cosa succede domenica?</b><small>in Oggi, scheda «Pre-analisi · prossima decisione»</small></div><div class="rv"><svg class="psChev" aria-hidden="true"><use href="#i-chev"/></svg></div></button>`;
   el.hidden = false;
@@ -3326,7 +3331,7 @@ function renderScanner() {   // avviata da route() quando scanner.json è arriva
     `</table></div></div>` + (LC.imb_now != null ? `<div class="list"><div class="row"><span class="k">Squilibrio attuale della mappa ±8%<small>misura dello studio qui sopra (stima)</small></span><span class="v strong">${sgn(LC.imb_now)}</span></div></div>` : "") +
     (LC.note ? `<p class="foot">${LC.note}</p>` : "") : "";
   const ctxD = TD && (SR.length || AN || TD.note) ? `<h3>Livelli e situazioni simili</h3>` +
-    (SR.length ? `<div class="card" style="padding:4px 6px"><div class="scroll">${srTbl(true)}</div></div>
+    (SR.length ? `<div class="card" style="padding:4px 6px"><div class="scroll">${srTbl()}</div></div>
       <p class="foot">Distanza dal prezzo dell'aggiornamento. Tenuta = quota delle volte in cui, dal 2021, il prezzo arrivato nella fascia è stato respinto; casuale = stessa misura su fasce prese a caso: conta la differenza.</p>` : "") +
     (AN ? `<div class="list"><div class="row"><span class="k">Situazioni simili dal 2021<small>${AN.label ? AN.label + " · " : ""}${nfIT(AN.n)} casi</small></span></div>
       <div class="row"><span class="k">Salita a 7 giorni${Array.isArray(AN.ci7) ? `<small>intervallo di confidenza${ci(AN.ci7).replace(" (IC", "").replace(")", "")}</small>` : ""}</span><span class="v strong">${pP(AN.p7)}</span></div>
@@ -3336,7 +3341,7 @@ function renderScanner() {   // avviata da route() quando scanner.json è arriva
   const cond = conds ? `<div class="list checks" style="box-shadow:none"><div class="cap2">Condizioni ${focus === "long" ? "per il long " : focus === "short" ? "per lo short " : ""}con i dati di oggi</div>${conds}</div>` : "";
   const drBox = PB && (() => { const dr = PB.dist_rule, t = dr == null || dr === "" ? "" : typeof dr === "string" ? dr : (dr.text || dr.label || dr.detail || ""); return t ? `<div class="list"><div class="row"><span class="k">Uscita su distribuzione<small>${t}</small></span></div></div>` : ""; })() || "";
   // Altri dati (in fondo al popup, richiusi): scala delle chiusure, condizioni, segnale, contesto, mercati di ieri, livelli, storico, flusso, liquidazioni
-  const more = () => `<div class="pv" style="gap:12px;min-width:0">${PB ? `<div id="pvPosW"></div>` : ""}<div id="pvScaleW"></div>${key}<div class="pvWhen">${whenTxt} · oggi <b>${posT}</b></div>${nowBox(REF.px)}${drBox}${cond}${sig}${ctx}${macroBox}${macFlags}${ctxD}${hist}${flow}${liq}` +
+  const more = () => `<div class="pv" style="gap:12px;min-width:0">${PB ? `<div id="pvPosW"></div>` : ""}<div id="pvScaleW"></div>${key}<div class="pvWhen">${whenTxt} · oggi <b>${posT}</b></div>${nowBox(REF.px)}${drBox}${cond}${sig()}${ctx}${macroBox}${macFlags}${ctxD}${hist}${flow}${liq}` +
     `<p class="foot">${PV.note ? PV.note + " " : ""}Stima calcolata con i dati di oggi: la decisione vale solo alla chiusura di domenica.${PV.updated_utc ? " Aggiornata: " + (new Date(PV.updated_utc).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" })) + " UTC." : ""}</p></div>`;
   window.PVX = { sunS, bandOf, whenTxt, kv, more, draw, hist: hist0, cond: { ok: cMain.filter(k => k.now === true).length, n: cMain.length, focus } };
   kOggiDraw();
@@ -3349,7 +3354,6 @@ const chartOpts = extra => Object.assign({ autoSize: true, layout: { background:
   localization: { locale: "it-IT", priceFormatter: v => nfIT(v, Math.abs(v) < 100 ? 2 : 0) } }, extra || {});   // assi in formato italiano
 // ---- simulatore: trade di W3.2 dal 2021 (storico settimanale, esposizione della strategia così com'è)
 const firstDate = R.series_start || (R.series && R.series.date ? R.series.date[0] : R.date), WH = R.weekly && R.weekly.history;
-const WHY_X = { trail: "trailing", stop: "stop iniziale", ema: "EMA 21", dist: "distribuzione", open: "aperto" };
 const simFirst = () => WH ? WH.start : firstDate;
 $("simStart").min = simFirst(); $("simStart").max = R.date; $("simStart").value = simFirst();
 const sim = { lev: 1 };
@@ -3440,7 +3444,7 @@ if (lazyPending("movimenti")) movWait(true); else simulate();
 // ---- notizie "per noi" (radar/news.py): eventi fino alla chiusura di domenica, notizie per tema, il resto chiuso
 let NEWS = R.news || [], CAL = R.calendar || [], BANKS = R.banks || [];
 const ago = d => { const m = Math.round((Date.now() - new Date(d)) / 6e4); return m < 60 ? `${Math.max(m, 1)} min fa` : m < 1440 ? `${Math.round(m / 60)} h fa` : `${Math.round(m / 1440)} g fa`; };
-const esc = t => String(t).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+const esc = escS;
 // <agenda> stessa regola di radar/news.py agenda() e next_close(): tests/test_news_rilevanza.py la esegue con node
 const bankDate = b => b.at ? new Date(b.at) : new Date(b.date + "T" + b.time + ":00" + (/^\d{4}-(0[4-9]|10)/.test(b.date) ? "+02:00" : "+01:00"));
 const nextClose = now => { const d = new Date(now), wd = (d.getUTCDay() + 6) % 7; return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 7 - wd); };
@@ -3640,7 +3644,7 @@ const lvRow = (o, extra = "", lab = null) => { const t = LVX.LT[o.tipo], p = o.p
         ${wOpen && tr.prob != null ? kRow(null, "Stop mobile di BTC", `probabilità di essere toccato entro ${H} giorni`, `<b>${tr.prob}%</b>`) : ""}</div>`) : "") +
       (lad ? kSec(`Livelli e probabilità a ${H} giorni`, `<div class="k-list kLvP">${lad}</div>`) : "") +
       kNote("Probabilità dalla volatilità, non dalla direzione. Livelli e liquidazioni sono contesto, non un segnale; liquidazioni stimate tranne quelle on-chain.") +
-      `<a class="wkMore" href="#grafico" data-close><span>Tutti i livelli nel Grafico<small>scala completa, zone e candele</small></span><span aria-hidden="true" style="font-size:1.3rem;color:var(--label2)">›</span></a></div>`;
+      `<a class="wkMore" href="#grafico" data-close><span>Tutti i livelli nel Grafico<small>scala completa, zone e candele</small></span>${CHV}</a></div>`;
     const B = kSheet(`Dove può andare BTC in ${H} giorni`, html);
     B.querySelector("[data-close]").addEventListener("click", () => closeSheet());
   };
@@ -3986,12 +3990,12 @@ if (MP) Object.values(MP.assets).forEach(A => (A && A.items || []).forEach(i => 
   const SIGN = { favore: s => `Aiuta ${verso(s)} aperto.`, contro: s => `Va contro ${verso(s)} aperto: un rischio da tenere d'occhio, non un'uscita.`, neutro: () => "Oggi non spinge né a favore né contro." };
   const light = key => { const i = items.find(x => x.key === key); if (!i) return;
     let ch = ""; try { ch = (CH[key] || (() => ""))(); } catch (e) { console.error(e); }
-    const ap = APRI[key] && $(APRI[key]) ? `<button type="button" class="wkMore" data-open="${APRI[key]}"><span>Approfondisci<small>grafico completo, storia e studio</small></span><span aria-hidden="true" style="font-size:1.3rem;color:var(--label2)">›</span></button>` : "";
+    const ap = APRI[key] && $(APRI[key]) ? `<button type="button" class="wkMore" data-open="${APRI[key]}"><span>Approfondisci<small>grafico completo, storia e studio</small></span>${CHV}</button>` : "";
     const html = `<div class="kSheet"><div class="kLH">${kLight(i.stato, NOME[key] || i.nome)}<div><b>${side ? (i.stato === "favore" ? "A favore del" + (side === "short" ? "lo short" : " long") : i.stato === "contro" ? "Contro " + verso(side) : "Neutro per " + verso(side)) : "Nessuna posizione aperta"}</b><small>${esc(val(i))}</small></div></div>
       <p class="k-ans sm">${esc(key === "flusso" ? why(i) + "." : cap(i.perche || val(i)))}</p>${ch ? `<div class="kCh">${ch}</div>` : ""}
       ${kSec("Per la posizione", `<p class="k-note" style="margin:0">${side ? SIGN[i.stato] ? SIGN[i.stato](side) : "" : "Nessuna posizione aperta: il semaforo dice solo com'è il mercato."} ${i.w3 ? "È l'unico dei sei che la strategia usa per decidere (uscita per distribuzione)." : "Solo contesto: la strategia non lo usa per decidere."}</p>`)}
       <details class="k-det"><summary>Regola</summary><div class="k-detB"><p class="k-note" style="margin:0">${esc(i.regola || "")}</p></div></details>
-      ${ap}<button type="button" class="wkMore" data-all><span>Tutti i semafori<small>regole, ETH e contesto di mercato</small></span><span aria-hidden="true" style="font-size:1.3rem;color:var(--label2)">›</span></button></div>`;
+      ${ap}<button type="button" class="wkMore" data-all><span>Tutti i semafori<small>regole, ETH e contesto di mercato</small></span>${CHV}</button></div>`;
     const B = kSheet((NOME[key] || i.nome) + (key === "opex" ? " · OPEX" : ""), html);
     const o = B.querySelector("[data-open]"); if (o) o.onclick = () => { closeSheet(); setTimeout(() => $(o.dataset.open).click(), 50); };
     B.querySelector("[data-all]").onclick = () => $("qMpM").click();
@@ -4101,12 +4105,9 @@ const ALIAS = { movimenti: "simulatore", storico: "simulatore", statistiche: "si
 const PAGE_OF = Object.assign({ wallet: "wallet", profilo: "profilo" }, LIQ_ON ? { liquidazioni: "liquidazioni" } : {}, BOOK_ON ? { book: "book" } : {});   // sezione → pagina di radar/pages (window.PAGES) da avviare e fermare con lei
 const viewEl = v => $("v-" + v) || (v === "book" ? $("book") : null);   // la pagina Book può usare id "book" o "v-book"
 (function () {   // Opzioni, Liquidazioni o Book riaccesi: la voce torna nel menu (Opzioni prima di Scanner, Liquidazioni prima di Simulatore, Book prima di Notizie)
-  if (OPZIONI_ON && viewEl("opzioni")) document.querySelectorAll(".side nav, .tabbar").forEach(n => { const a = document.createElement("a"); a.href = "#opzioni"; a.dataset.v = "opzioni";
-    a.innerHTML = `<svg><use href="#i-opz"/></svg>Opzioni`; const ref = n.querySelector('[data-v="scanner"]'); ref.parentNode.insertBefore(a, ref); });
-  if (LIQ_ON && viewEl("liquidazioni")) document.querySelectorAll(".side nav, .tabbar").forEach(n => { const a = document.createElement("a"); a.href = "#liquidazioni"; a.dataset.v = "liquidazioni";
-    a.innerHTML = `<svg><use href="#i-liq"/></svg>Liquidazioni`; const ref = n.querySelector('[data-v="simulatore"]'); ref.parentNode.insertBefore(a, ref); });
-  if (BOOK_ON && viewEl("book")) document.querySelectorAll(".side nav, .tabbar").forEach(n => { const a = document.createElement("a"); a.href = "#book"; a.dataset.v = "book";
-    a.innerHTML = `<svg><use href="#i-book"/></svg>Book`; const ref = n.querySelector('[data-v="notizie"]'); ref.parentNode.insertBefore(a, ref); });
+  [[OPZIONI_ON, "opzioni", "opz", "Opzioni", "scanner"], [LIQ_ON, "liquidazioni", "liq", "Liquidazioni", "simulatore"], [BOOK_ON, "book", "book", "Book", "notizie"]].forEach(([on, v, ic, lab, pre]) => {
+    if (on && viewEl(v)) document.querySelectorAll(".side nav, .tabbar").forEach(n => { const a = document.createElement("a"); a.href = "#" + v; a.dataset.v = v;
+      a.innerHTML = `<svg><use href="#i-${ic}"/></svg>${lab}`; const ref = n.querySelector(`[data-v="${pre}"]`); ref.parentNode.insertBefore(a, ref); }); });
 })();
 document.querySelectorAll('a[data-v]').forEach(a => { if (!viewEl(a.dataset.v)) a.hidden = true; });   // tab senza pagina: nascosto
 // barra in basso a scorrimento: sfumatura sul bordo dove c'è altro da scorrere, voce attiva portata al centro

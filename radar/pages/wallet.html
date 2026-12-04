@@ -1,16 +1,13 @@
 <!-- ============ WALLET · posizioni reali dell'utente ============
-     Pagina separata (radar/pages/wallet.html), iniettata da radar/dashboard.py al posto del segnaposto PAGES del template.
-     Accesso con Supabase Auth (email + password, nessuna registrazione dalla pagina); dati nelle tabelle wallet_posizioni e
-     wallet_movimenti protette dalla RLS (supabase/schema.sql, supabase/LEGGIMI.md). URL e chiave pubblica: radar/wallet_config.json
-     (o RADAR_SUPABASE_URL / RADAR_SUPABASE_ANON), scritti da dashboard.py al posto del segnaposto SUPABASE. Senza: "Wallet non ancora configurato".
-     Client Supabase unico del tool: window.RadarAuth.client() (template, schermata di accesso globale AUTH_GATE); con il gate attivo
-     l'accesso è già fatto e il modulo di accesso qui sotto resta solo per AUTH_GATE = false. window.WalletAPI serve il Profilo.
-     Calcoli puri in window.WalletCalc (prezzo medio DCA, P/L, liquidazione stimata, leva massima, confronto con W3.2, statistiche; dal
-     27/11/2026 anche dimensione da margine/quantità/valore, commissione stimata, strategia preselezionata, riepilogo prima di salvare,
-     anteprima di Aumenta e Riduci, tasse per anno con compensazione e netto al mese, in euro ai cambi BCE della data delle operazioni:
-     window.WalletFX, API pubblica Frankfurter con cache in localStorage), provati in tests/test_wallet.py.
-     Azioni: "Apri posizione" (modulo a 3 passi), "Aumenta", "Riduci o chiudi", "Storico" (movimenti, Modifica, Elimina). Anteprima: ?demo=1 solo in locale (file:// o localhost), dati finti in memoria al posto di Supabase.
-     Si registra in window.PAGES.wallet: init alla prima visita di #wallet, show/hide avviano e fermano l'aggiornamento dei prezzi. -->
+     Pagina separata, iniettata da radar/dashboard.py. Accesso con Supabase Auth (email + password, nessuna registrazione dalla pagina); dati nelle
+     tabelle wallet_posizioni e wallet_movimenti protette dalla RLS (supabase/schema.sql, supabase/LEGGIMI.md). URL e chiave pubblica:
+     radar/wallet_config.json (o RADAR_SUPABASE_URL / RADAR_SUPABASE_ANON); senza: "Wallet non ancora configurato".
+     Client Supabase unico: window.RadarAuth.client() (template, AUTH_GATE); il modulo di accesso qui sotto serve solo con AUTH_GATE = false.
+     window.WalletAPI serve il Profilo. Calcoli puri in window.WalletCalc (prezzo medio, P/L, liquidazione stimata, leva massima, confronto con
+     W3.2, statistiche, dimensione, commissioni, anteprime di Aumenta e Riduci, tasse per anno in euro ai cambi BCE: window.WalletFX, API
+     Frankfurter con cache in localStorage), provati in tests/test_wallet.py.
+     Azioni: "Apri posizione" (3 passi), "Aumenta", "Riduci o chiudi", "Storico". Anteprima: ?demo=1 solo in locale, dati finti in memoria.
+     window.PAGES.wallet: init alla prima visita di #wallet, show/hide avviano e fermano l'aggiornamento dei prezzi. -->
 <div class="view" id="v-wallet" hidden>
   <div class="section" id="waGate"><div class="card waGate"><span class="spin" aria-hidden="true"></span><span>Caricamento del Wallet…</span></div></div>
   <div class="waApp" id="waApp" hidden>
@@ -41,7 +38,6 @@
 </div>
 <style>
 #v-wallet .waGate{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:.9rem;color:var(--label2)}
-#v-wallet .waGate .spin{width:18px;height:18px;flex:none;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--tint);animation:rspin .8s linear infinite}
 #v-wallet .waGate h2{margin:0;font:600 1.06rem var(--font);color:var(--label);letter-spacing:-.02em;flex-basis:100%}
 #v-wallet .waGate p{margin:0;flex-basis:100%;line-height:1.5}
 #v-wallet .waLogin{display:grid;gap:14px;max-width:420px}
@@ -93,7 +89,6 @@
 .waPl span{font-size:.82rem;color:var(--label2)}
 .waPl .pos,.waPl .neg{font-weight:600}
 #v-wallet .kvs small{font-size:.72rem;color:var(--label2);line-height:1.3}
-#v-wallet .kvs b.waIn{display:flex;gap:6px;align-items:center}
 .waWarn{display:flex;gap:7px;align-items:flex-start;font:500 .8rem/1.4 var(--font);color:var(--orange);margin:0}
 .waWarn svg{flex:0 0 15px;width:15px;height:15px;margin-top:1px}
 .waWarn.red{color:var(--red)}
@@ -240,7 +235,7 @@
   const DEMO = /[?&]demo=1(&|$)/.test(location.search) && (location.protocol === "file:" || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname));
   const MMR = 0.005;   // mantenimento usato per la liquidazione stimata (margine isolato)
 
-  // ---------------------------------------------------------------- calcoli puri (provati in tests/test_wallet.py)
+  // ---- calcoli puri (provati in tests/test_wallet.py)
   const ORD = { ingresso: 0, aggiunta: 1, riduzione: 2, chiusura: 3 };
   const t0 = d => { const x = Date.parse(d); return isFinite(x) ? x : 0; };
   const C = window.WalletCalc = {
@@ -495,7 +490,7 @@
     },
   };
 
-  // ---------------------------------------------------------------- cambi USD→EUR di riferimento BCE (API pubblica Frankfurter, senza chiave)
+  // ---- cambi USD→EUR di riferimento BCE (API pubblica Frankfurter, senza chiave)
   // Una richiesta per anno solare (intervallo 1/1–31/12: la risposta parte dall'ultimo giorno disponibile prima del 1/1), cache in memoria
   // e in localStorage. Anni passati: definitivi; anno in corso: si aggiorna dopo 6 ore. Se la rete non risponde si usa la cache, anche vecchia.
   // api.frankfurter.app risponde con un 301 senza CORS verso api.frankfurter.dev/v1: si chiama direttamente quest'ultima.
@@ -536,9 +531,9 @@
     },
   };
 
-  // ---------------------------------------------------------------- formati (numeri all'italiana)
+  // ---- formati (numeri all'italiana)
   const nf = (x, d) => window.nfIT ? window.nfIT(x, d) : (x == null ? "–" : (+x).toFixed(d));
-  const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+  const esc = window.RadarAuth.esc;   // stessa funzione del template
   const pxD = p => p >= 1000 ? 0 : p >= 1 ? 2 : p >= 0.01 ? 4 : 6;
   const fPx = p => p > 0 ? "$" + nf(p, pxD(p)) : "–";
   const fUsd = (x, sign) => { if (x == null || !isFinite(x)) return "–"; const s = nf(Math.abs(x), Math.abs(x) < 10 ? 2 : 0), nz = /[1-9]/.test(s);
@@ -562,7 +557,7 @@
   const $w = id => document.getElementById(id);
   const localDT = d => { const x = d ? new Date(d) : new Date(); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 16); };
 
-  // ---------------------------------------------------------------- dati del modello (report incorporato nella pagina)
+  // ---- dati del modello (report incorporato nella pagina)
   const getR = () => { try { return typeof R !== "undefined" && R ? R : null; } catch (_) { return null; } };   // report della pagina (const R del template)
   const Wof = a => { const rp = getR(); return rp ? (a === "BTC" ? rp.weekly : a === "ETH" ? rp.weekly_eth : null) : null; };
   const scanRow = a => { const rp = getR(); const S = rp && rp.scanner; return S && Array.isArray(S.righe) ? S.righe.find(r => r.t === a) || null : null; };
@@ -581,7 +576,7 @@
     return out;
   };
 
-  // ---------------------------------------------------------------- archivio: Supabase oppure demo in memoria
+  // ---- archivio: Supabase oppure demo in memoria
   let sb = null, store = null, user = null, POS = [], MOV = [], capital = null;
   // client Supabase unico del tool (window.RadarAuth.client() nel template: caricato al primo bisogno, sessione persistente)
   const getClient = () => window.RadarAuth ? window.RadarAuth.client() : Promise.reject(new Error("modulo di accesso assente"));
@@ -651,7 +646,7 @@
     };
   }
 
-  // ---------------------------------------------------------------- prezzi: BTC live della pagina, altre monete Binance/OKX pubblici, a mano se mancano
+  // ---- prezzi: BTC live della pagina, altre monete Binance/OKX pubblici, a mano se mancano
   const PX = {};   // asset → { px, open, src, t }
   const manualKey = a => "radarWalletPx." + a;
   const getManual = a => { try { const v = JSON.parse(localStorage.getItem(manualKey(a)) || "null"); return v && v.px > 0 ? v : null; } catch (_) { return null; } };
@@ -690,7 +685,7 @@
     render();
   }
 
-  // ---------------------------------------------------------------- vista
+  // ---- vista
   const gate = html => { $w("waGate").hidden = false; $w("waApp").hidden = true; $w("waGate").innerHTML = html; };
   function showNotConfigured() {
     gate(`<div class="card waGate"><h2>Wallet non ancora configurato</h2><p>Qui si registrano le posizioni reali, con accesso personale.
@@ -915,7 +910,10 @@
       <p class="waNote">Deriva <b class="${cls(cmp.drift)}">${fPct(cmp.drift)}</b> (${fUsd(cmp.driftUsd, true)} sulla tua quantità)${why.length ? ": " + why.join(", ") : ""}. Percentuali sul valore della posizione, senza leva.</p></div>`;
   }
 
-  // ---------------------------------------------------------------- moduli
+  // ---- moduli
+  // pezzi comuni dei moduli: data e ora, note, righe di avviso e di errore
+  const fDate = d => `<label>Data e ora<input type="datetime-local" name="data" value="${localDT(d)}"></label>`;
+  const F_NOTE = `<label><span>Note <small>facoltative</small></span><input type="text" name="note" maxlength="200"></label>`, F_MSG = `<p class="warn" hidden></p><p class="err" role="alert" hidden></p>`;
   const segH = (name, opts, val) => `<div class="seg" role="radiogroup" data-seg="${name}">${opts.map(([v, l]) => `<button type="button" role="radio" data-v="${esc(v)}" aria-checked="${v === val}">${esc(l)}</button>`).join("")}</div>`;
   const segVal = (f, n) => { const b = f.querySelector(`[data-seg="${n}"] [aria-checked="true"]`); return b ? b.dataset.v : null; };
   const segWire = (f, cb) => f.querySelectorAll("[data-seg]").forEach(g => g.querySelectorAll("button").forEach(b => b.onclick = () => {
@@ -936,7 +934,7 @@
       <div class="f2">${add ? `<label><span>Margine <small>$, facoltativo</small></span>${numIn("margine", m && m.margine, "valore / leva")}</label>` : fund}
       <label><span>Commissioni <small>$</small></span>${numIn("commissioni", m && m.commissioni, "0")}</label></div>
       ${add ? `<div class="f2">${fund}${note}</div>` : note}
-      <label>Data e ora<input type="datetime-local" name="data" value="${localDT(m && m.data)}"></label>
+      ${fDate(m && m.data)}
       <div class="prev" data-prev></div><p class="warn" hidden></p><p class="err" hidden></p>`;
   }
   // legge e controlla il movimento; restituisce {m} o {err}
@@ -979,7 +977,7 @@
     catch (e) { errOut(f, sbErr(e) + " I dati inseriti sono ancora qui: puoi riprovare."); b.disabled = false; b.removeAttribute("aria-busy"); b.innerHTML = lab; }
   }
 
-  // ---------------------------------------------------------------- Apri posizione (3 passi), Aumenta, Riduci o chiudi
+  // ---- Apri posizione (3 passi), Aumenta, Riduci o chiudi
   const TIPO_L = { ingresso: "Apertura", aggiunta: "Aumento", riduzione: "Riduzione", chiusura: "Chiusura" };
   const coinIco = a => /^(BTC|ETH)$/.test(a) ? `<span class="waCoin" aria-hidden="true"><svg><use href="#i-${a.toLowerCase()}"/></svg></span>`
     : `<span class="waCoin" aria-hidden="true">${esc(String(a || "?").slice(0, 4))}</span>`;
@@ -1063,12 +1061,12 @@
         <div data-what></div>
         <label><span>Prezzo d'ingresso <small>$</small></span>${numIn("prezzo", "", "")}</label>
         <div class="waSrc" data-src></div>
-        <label>Data e ora<input type="datetime-local" name="data" value="${localDT()}"></label>
+        ${fDate()}
         ${qtyHtml({ lev: 1, levFixed: false, fee: C.feeRate("Bitget", "perp") })}
-        <label><span>Note <small>facoltative</small></span><input type="text" name="note" maxlength="200"></label>
+        ${F_NOTE}
       </div>
       <div class="waStep" data-step="3" hidden><div class="waSum" data-sum></div></div>
-      <p class="warn" hidden></p><p class="err" role="alert" hidden></p>
+      ${F_MSG}
       <div class="bar waBar"><button type="button" class="waCta ter" data-back>Annulla</button><button type="submit" class="waCta pri" data-next>Avanti</button></div>`);
     const q = s => f.querySelector(s);
     const P = () => ({ asset: f.asset.value.trim().toUpperCase(), lato: S.lato, mercato: segVal(f, "mercato"), exchange: segVal(f, "exchange"), strategia: segVal(f, "strategia") });
@@ -1191,11 +1189,11 @@
     const f = sheetForm(`Aumenta · ${pos.asset}`, `${posHead(pos, st)}
       <label><span>Prezzo <small>$</small></span>${numIn("prezzo", "", "")}</label>
       <div class="waSrc" data-src></div>
-      <label>Data e ora<input type="datetime-local" name="data" value="${localDT()}"></label>
+      ${fDate()}
       ${qtyHtml({ lev, levFixed: true, fee: C.feeRate(pos.exchange, pos.mercato) })}
-      <label><span>Note <small>facoltative</small></span><input type="text" name="note" maxlength="200"></label>
+      ${F_NOTE}
       <div class="waPrev" data-prev></div>
-      <p class="warn" hidden></p><p class="err" role="alert" hidden></p>
+      ${F_MSG}
       <div class="bar waBar"><button type="button" class="waCta ter" data-x>Annulla</button><button type="submit" class="waCta pri">Aumenta posizione</button></div>`);
     const q = s => f.querySelector(s);
     const prev = () => {
@@ -1241,14 +1239,14 @@
     const f = sheetForm(`Riduci o chiudi · ${pos.asset}`, `${posHead(pos, st)}
       <label><span>Prezzo di uscita <small>$</small></span>${numIn("prezzo", "", "")}</label>
       <div class="waSrc" data-src></div>
-      <label>Data e ora<input type="datetime-local" name="data" value="${localDT()}"></label>
+      ${fDate()}
       <div class="grp"><span>Quanto chiudi</span><div class="seg" role="radiogroup" aria-label="Quanto chiudi">${[25, 50, 75, 100].map(p => `<button type="button" role="radio" data-pct="${p}" aria-checked="false">${p === 100 ? "Tutto" : p + "%"}</button>`).join("")}</div></div>
       <label><span>Quantità <small>${esc(pos.asset)}, aperta ${fQty(st.qty)}</small></span>${numIn("quantita", "", "")}</label>
       <div class="f2"><label><span>Commissione <small>% stimata</small></span>${numIn("fee", C.feeRate(pos.exchange, pos.mercato))}</label>
         <label><span>Funding <small>$ pagato, facoltativo</small></span>${numIn("funding", "", "0")}</label></div>
-      <label><span>Note <small>facoltative</small></span><input type="text" name="note" maxlength="200"></label>
+      ${F_NOTE}
       <div class="waPrev" data-prev></div>
-      <p class="warn" hidden></p><p class="err" role="alert" hidden></p>
+      ${F_MSG}
       <div class="bar waBar"><button type="button" class="waCta ter" data-x>Annulla</button><button type="submit" class="waCta pri">Riduci posizione</button></div>`);
     const q = s => f.querySelector(s), Pn = C.parseNum;
     const read = () => { const px = Pn(f.prezzo.value), qty = Pn(f.quantita.value), rate = Pn(f.fee.value), fund = Pn(f.funding.value) || 0;
@@ -1403,7 +1401,7 @@
       save(f, async () => { user = await store.setCapital(v); capital = store.capital(user); }); };
   }
 
-  // ---------------------------------------------------------------- ciclo di vita della pagina
+  // ---- ciclo di vita della pagina
   let timer = null, started = false;
   async function init() {
     if (started) return; started = true;

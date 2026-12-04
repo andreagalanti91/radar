@@ -1,10 +1,8 @@
 <!-- ============ PROFILO · account, capitale, bot Telegram, preferenze, dati, info ============
-     Pagina separata (radar/pages/profilo.html), iniettata da radar/dashboard.py al posto del segnaposto PAGES del template.
-     Si apre dal profilo in fondo alla sidebar (desktop) o dall'avatar in alto a destra (telefono); non è nella barra in basso.
-     Account e password via window.RadarAuth (client Supabase unico del template); capitale, aliquota sulle plusvalenze (user_metadata.aliquota,
-     predefinita 33% dal 2026) ed esportazione CSV via window.WalletAPI
-     (radar/pages/wallet.html, stesso archivio del Wallet). Il bot Telegram è solo descritto: nessun avviso nuovo parte da qui.
-     Si registra in window.PAGES.profilo: init alla prima visita di #profilo, show ridisegna (sessione, capitale, preferenze). -->
+     Pagina separata, iniettata da radar/dashboard.py; si apre dal profilo in fondo alla sidebar o dall'avatar (telefono), non dalla barra in basso.
+     Account e password: window.RadarAuth. Capitale della strategia (user_metadata.strategia): window.CapU del template. Capitale di partenza,
+     aliquota (user_metadata.aliquota, predefinita 33% dal 2026) e CSV: window.WalletAPI. Il bot Telegram è solo descritto: nessun avviso parte da qui.
+     window.PAGES.profilo: init alla prima visita di #profilo, show ridisegna. -->
 <div class="view" id="v-profilo" hidden>
   <div class="prHead">
     <span class="meAv prAv" id="prAv"><svg aria-hidden="true"><use href="#i-user"/></svg></span>
@@ -96,7 +94,7 @@
 (function () {
   "use strict";
   const $p = id => document.getElementById(id);
-  const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+  const esc = window.RadarAuth.esc;   // stessa funzione del template
   const nf = (x, d) => window.nfIT ? window.nfIT(x, d) : (+x).toFixed(d);
   const ico = n => `<svg class="waI" aria-hidden="true"><use href="#i-${n}"/></svg>`;
   const btn = (kind, id, icon, label, aria) => `<button type="button" class="waCta ${kind}" id="${id}" aria-label="${esc(aria || label)}">${ico(icon)}<span>${esc(label)}</span></button>`;
@@ -147,13 +145,17 @@
     if ($p("prPw")) $p("prPw").onclick = pwForm;
     if ($p("prOut")) $p("prOut").onclick = async () => { const b = $p("prOut"); b.disabled = true;
       try { await RA.signOut(); } catch (_) {} u = null; cap = null; aliq = null; paint(); if (!(RA && RA.gate)) location.hash = "#oggi"; };
-    // Il mio capitale
-    $p("prCapB").innerHTML = `
-      <div class="row"><span class="k"><b>Capitale di partenza</b><small>Quanto hai messo sul conto all'inizio: serve al Wallet per il valore del conto, le percentuali e il calo massimo.</small></span>
+    // Il mio capitale: della strategia (window.CapU, template) e di partenza del Wallet
+    const CU = window.CapU, cs = CU && CU.get(), us = x => "$" + nf(x, 0);
+    $p("prCapB").innerHTML = (CU ? `
+      <div class="row"><span class="k"><b>Capitale della strategia</b><small>Quanto dedichi a W3.2, diviso fra BTC ed ETH: su questa cifra si calcolano gli importi di Oggi, Posizioni e Opzioni.${cs ? "" : " Ora vedi un esempio."}</small></span>
+        <span class="v"><b id="prStrV">${cs ? us(cs.cap) : "non impostato"}</b>${cs ? `<small class="prDef">BTC ${us(CU.of("BTC"))} · ETH ${us(CU.of("ETH"))}</small>` : ""}${btn("ter sm", "prStrE", "edit", cs ? "Modifica" : "Imposta", "Modifica il capitale della strategia")}</span></div>` : "") + `
+      <div class="row"><span class="k"><b>Capitale di partenza del Wallet</b><small>Quanto hai messo sul conto vero all'inizio: serve al Wallet per il valore del conto, le percentuali e il calo massimo.</small></span>
         <span class="v"><b id="prCapV">${cap > 0 ? "$" + nf(cap, 0) : capErr ? "–" : u ? "non impostato" : "–"}</b>${u && window.WalletAPI ? btn("ter sm", "prCapE", "edit", cap > 0 ? "Modifica" : "Imposta", "Modifica il capitale di partenza") : ""}</span></div>
       <div class="row"><span class="k"><b>Aliquota sulle plusvalenze %</b><small>Per le tasse stimate nel Wallet. Predefinita 33%: Italia, plusvalenze crypto dal 1° gennaio 2026 (26% fino al 2025; franchigia di 2.000 € abolita dal 2025). Stima, non consulenza fiscale.</small></span>
         <span class="v"><b id="prAliqV">${aliq ? nf(aliq.value, aliq.value % 1 ? 1 : 0) + "%" : u ? "33%" : "–"}</b>${aliq && aliq.custom ? "" : u ? `<small class="prDef">predefinita</small>` : ""}${u && window.WalletAPI ? btn("ter sm", "prAliqE", "edit", "Modifica", "Modifica l'aliquota sulle plusvalenze") : ""}</span></div>
       <div class="row"><span class="k"><b>Valuta mostrata</b><small>Prezzi e risultati in dollari; tasse stimate in euro ai cambi BCE della data delle operazioni.</small></span><span class="v"><b>$ · tasse in €</b></span></div>`;
+    if ($p("prStrE")) $p("prStrE").onclick = strForm;
     if ($p("prCapE")) $p("prCapE").onclick = capForm;
     if ($p("prAliqE")) $p("prAliqE").onclick = aliqForm;
     // Preferenze
@@ -201,6 +203,8 @@
     }
   }
 
+  const pn = v => window.WalletCalc ? window.WalletCalc.parseNum(v) : parseFloat(String(v).replace(",", "."));
+  const noSave = (f, b, x) => { fail(f, "Salvataggio non riuscito: " + String(x && x.message || x).slice(0, 120)); b.disabled = false; };
   function sheet(title, html) { const f = document.createElement("form"); f.className = "waForm"; f.noValidate = true; f.innerHTML = html; window.openSheet(title, f); return f; }
   const bar = label => `<p class="err" hidden></p><div class="bar"><button type="button" class="waCta ter" data-x>Annulla</button><button type="submit" class="waCta pri">${esc(label)}</button></div>`;
   const fail = (f, m) => { const e = f.querySelector(".err"); e.hidden = !m; e.textContent = m || ""; };
@@ -224,11 +228,32 @@
       <label><span>Capitale <small>$</small></span><input type="text" inputmode="decimal" autocomplete="off" name="cap" value="${cap > 0 ? esc(String(cap).replace(".", ",")) : ""}"></label>${bar("Salva")}`);
     f.querySelector("[data-x]").onclick = () => window.closeSheet();
     f.onsubmit = async e => { e.preventDefault();
-      const v = window.WalletCalc ? window.WalletCalc.parseNum(f.cap.value) : parseFloat(f.cap.value), b = f.querySelector("button[type=submit]");
+      const v = pn(f.cap.value), b = f.querySelector("button[type=submit]");
       if (!(v > 0)) return fail(f, "Capitale non valido.");
       b.disabled = true;
       try { cap = await window.WalletAPI.setCapital(v); window.closeSheet(); paint(); }
-      catch (x) { fail(f, "Salvataggio non riuscito: " + String(x && x.message || x).slice(0, 120)); b.disabled = false; } };
+      catch (x) { noSave(f, b, x); } };
+  }
+  // capitale della strategia: totale in $ e quota su BTC (ETH = resto)
+  function strForm() {
+    const CU = window.CapU, s = CU.get(), inp = (n, v) => `<input type="text" inputmode="decimal" autocomplete="off" name="${n}" value="${String(v).replace(".", ",")}">`;
+    const f = sheet("Capitale della strategia", `<p class="waNote">Gli importi di Oggi, Posizioni e Opzioni si calcolano su questa cifra; le percentuali non cambiano.</p>
+      <label><span>Capitale <small>$</small></span>${inp("cap", s ? s.cap : "")}</label>
+      <label><span>Quota su BTC <small>% · il resto su ETH</small></span>${inp("btc", s ? s.btc : 50)}</label>
+      ${seg("prSplit", "BTC / ETH", [100, 70, 50, 30, 0].map(v => [v, `${v}/${100 - v}`]))}
+      <p class="waNote" id="prSplitV"></p>${bar("Salva")}${s ? `<button type="button" class="waCta ter" id="prStrX">Torna all'esempio</button>` : ""}`);
+    const B = [...f.querySelectorAll("#prSplit button")];
+    const read = () => { const c = pn(f.cap.value), b = f.btc.value.trim() ? pn(f.btc.value) : NaN; return c > 0 && b >= 0 && b <= 100 ? { cap: c, btc: b } : null; };
+    const show = () => { const r = read(), v = pn(f.btc.value);
+      B.forEach(x => x.setAttribute("aria-checked", +x.dataset.v === v));
+      $p("prSplitV").innerHTML = r ? `<b>BTC $${nf(r.cap * r.btc / 100, 0)} · ETH $${nf(r.cap * (100 - r.btc) / 100, 0)}</b>` : "Scrivi il capitale e la quota su BTC (da 0 a 100)."; };
+    f.oninput = show; show();
+    B.forEach(x => x.onclick = () => { f.btc.value = x.dataset.v; show(); });
+    f.querySelector("[data-x]").onclick = () => window.closeSheet();
+    const save = async v => { const b = f.querySelector("button[type=submit]"); b.disabled = true;
+      try { await CU.set(v); window.closeSheet(); paint(); } catch (x) { noSave(f, b, x); } };
+    if (s) $p("prStrX").onclick = () => save(null);
+    f.onsubmit = e => { e.preventDefault(); const r = read(); r ? save(r) : fail(f, "Capitale o quota non validi."); };
   }
   // aliquota sulle plusvalenze, salvata in user_metadata.aliquota (vuoto = predefinita: 33% dal 2026, 26% fino al 2025)
   function aliqForm() {
@@ -237,11 +262,11 @@
       <p class="waNote">Stima, non consulenza fiscale.</p>${bar("Salva aliquota")}`);
     f.querySelector("[data-x]").onclick = () => window.closeSheet();
     f.onsubmit = async e => { e.preventDefault();
-      const t = f.al.value.trim(), v = t ? (window.WalletCalc ? window.WalletCalc.parseNum(t) : parseFloat(t.replace(",", "."))) : null, b = f.querySelector("button[type=submit]");
+      const t = f.al.value.trim(), v = t ? pn(t) : null, b = f.querySelector("button[type=submit]");
       if (t && !(v >= 0 && v <= 100)) return fail(f, "Aliquota tra 0 e 100.");
       b.disabled = true;
       try { aliq = await window.WalletAPI.setAliquota(v); window.closeSheet(); paint(); }
-      catch (x) { fail(f, "Salvataggio non riuscito: " + String(x && x.message || x).slice(0, 120)); b.disabled = false; } };
+      catch (x) { noSave(f, b, x); } };
   }
   async function exportCsv() {
     const b = $p("prCsv"), m = $p("prCsvMsg"); b.disabled = true; m.hidden = true; m.classList.remove("err");

@@ -67,7 +67,7 @@ class Struttura(unittest.TestCase):
         for x in ("qExitAns()", "Stop mobile", "Chiusura di domenica", "Distribuzione", "Stop in utile", "window.wkDlgOpen(X, b.dataset.a",
                   "X0.kv(px)", "X0.more()", "Altri dati della pre-analisi", "Uscite di W3.2"):
             self.assertIn(x, ps)
-        self.assertIn("${drBox}${cond}${sig}${ctx}${macroBox}${macFlags}${ctxD}${hist}${flow}${liq}", T)
+        self.assertIn("${drBox}${cond}${sig()}${ctx}${macroBox}${macFlags}${ctxD}${hist}${flow}${liq}", T)
         self.assertIn('$("qMpM").onclick = () => openSheet("Il mercato è con noi? · perché ogni semaforo", body)', T)
         self.assertIn('const B = kSheet(`Dove può andare BTC in ${H} giorni`, html);', T)
 
