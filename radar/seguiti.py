@@ -43,6 +43,8 @@ COLONNE = ["time", "tid", "coin", "side", "px", "sz", "dir", "start", "pnl", "fe
 TIPI = {"a": "apre", "+": "aggiunge", "-": "riduce", "c": "chiude"}
 _ADDR = re.compile(r"^0x[0-9a-f]{40}$")
 _EVM = "0x2000000000000000000000000000000000000000"   # indirizzo di sistema: USDC spot inviati a HyperEVM
+SOGLIA_POLVERE = 100.0      # $: sotto questa esposizione massima un'operazione è un residuo (di solito di un'inversione)
+PUNTI_MINIATURA = 30        # punti della serie corta nel riepilogo di elenco.json
 
 
 # ------------------------------------------------------------------ utilità
@@ -209,7 +211,9 @@ def _applica(op: dict, f: dict, q: float, px: float, entra: bool, pnl: float, fe
     op["max_q"] = max(op["max_q"], abs(dopo))
     op["max_usd"] = max(op["max_usd"], abs(dopo) * px)
     op["n_fill"] += 1
-    op["liq"] = op["liq"] or int(f.get("liq") or 0) == 1
+    if int(f.get("liq") or 0) == 1:
+        op["liq"] = True
+        op["liq_pnl"] = op.get("liq_pnl", 0.0) + pnl
     op["regolamento"] = op.get("regolamento") or f.get("dir") == "Settlement"
     _evento(op, f["time"], entra, q, px, int(f.get("oid") or 0), segno)
 
@@ -334,6 +338,15 @@ def _chiudi(o: dict) -> dict:
         op["eventi_fusi"] = True
     if o["liq"]:
         op["liquidazione"] = True
+        if o.get("liq_pnl", 0.0) > 0:   # "liquidato" ma in guadagno: non è una liquidazione per margine insufficiente
+            op["liquidazione_incerta"] = True
+    forzata = "regolamento" if o.get("regolamento") else ("incerta" if o.get("liq_pnl", 0.0) > 0 else "liquidazione") if o["liq"] else None
+    if forzata:
+        # regolamento = contratto ritirato dal listino; liquidazione = liquidato questo wallet, in perdita; incerta = l'API
+        # segna il wallet come liquidato ma le esecuzioni sono in guadagno (chiusura forzata di tipo non determinabile)
+        op["chiusura_forzata"] = forzata
+        if o["liq"]:
+            op["risultato_esecuzioni_forzate"] = round(o.get("liq_pnl", 0.0), 2)
     if o.get("regolamento"):
         op["regolamento"] = True   # chiusa d'ufficio (contratto ritirato dal listino)
     if o["salti"]:
@@ -438,6 +451,20 @@ def non_realizzato_iniziale(ops: list[dict]) -> tuple[float, int]:
     return round(tot, 2), senza
 
 
+def marca_polvere(ops: list[dict], soglia: float = SOGLIA_POLVERE) -> int:
+    """Segna `polvere: true` sulle operazioni con esposizione massima sotto la soglia (residui di pochi dollari, di solito
+    lasciati da un'inversione): restano nell'elenco e nelle somme, ma percentuali e conteggi su di esse non hanno senso.
+    Ritorna quante sono."""
+    n = 0
+    for o in ops:
+        if o["max_usd"] < soglia:
+            o["polvere"] = True
+            n += 1
+        else:
+            o.pop("polvere", None)
+    return n
+
+
 def posizioni_finali(ops: list[dict]) -> dict[str, float]:
     """Posizione ricostruita per moneta (solo le operazioni ancora aperte), per la quadratura con clearinghouseState."""
     return {o["moneta"]: o["residuo"] for o in ops if o["stato"] == "aperta"}
@@ -517,7 +544,9 @@ def serie_giornaliera(port, precedente: list[list] | None = None) -> list[list]:
 def flusso(e: dict, indirizzo: str) -> dict:
     """Voce di userNonFundingLedgerUpdates → {t, giorno, tipo, usd (col segno: + entra nel conto), classe, ...}.
     classe: 'esterno' (deposito, prelievo, trasferimento da/verso un altro indirizzo o verso HyperEVM), 'interno'
-    (fra spot e perp o fra dex dello stesso conto), 'altro' (staking, genesi di token, premi)."""
+    (fra spot e perp o fra dex dello stesso conto), 'altro' (staking, genesi di token, premi).
+    Per gli esterni anche `sottoclasse`: deposito, prelievo, ricevuto_da_indirizzo, inviato_a_indirizzo, inviato_hyperevm,
+    ricevuto_hyperevm."""
     d = e.get("delta") or {}
     tipo, a = d.get("type", ""), indirizzo.lower()
     out = {"t": int(e["time"]), "giorno": _giorno(int(e["time"])), "tipo": tipo, "usd": 0.0, "classe": "altro"}
@@ -550,7 +579,25 @@ def flusso(e: dict, indirizzo: str) -> dict:
         if d.get("usdc") is not None:
             out["usd"] = _f(d.get("usdc"))
     out["usd"] = round(out["usd"], 2)
+    if out["classe"] == "esterno":
+        evm = out.get("controparte") == "HyperEVM"
+        if tipo in ("deposit", "withdraw"):
+            out["sottoclasse"] = "deposito" if tipo == "deposit" else "prelievo"
+        elif out["usd"] >= 0:
+            out["sottoclasse"] = "ricevuto_hyperevm" if evm else "ricevuto_da_indirizzo"
+        else:
+            out["sottoclasse"] = "inviato_hyperevm" if evm else "inviato_a_indirizzo"
     return out
+
+
+def riepilogo_flussi(flussi: list[dict]) -> dict:
+    """Somme dei flussi esterni per sottoclasse: depositi e prelievi veri (ponte) separati da quanto è arrivato da altri
+    indirizzi di Hyperliquid e da quanto è stato inviato verso HyperEVM o verso altri indirizzi."""
+    def somma(sc):
+        return round(sum(x["usd"] for x in flussi if x.get("sottoclasse") == sc), 2)
+    return {"depositi_esterni": somma("deposito"), "ricevuti_da_indirizzi": somma("ricevuto_da_indirizzo"),
+            "ricevuti_hyperevm": somma("ricevuto_hyperevm"), "prelievi_esterni": somma("prelievo"),
+            "inviati_hyperevm": somma("inviato_hyperevm"), "inviati_a_indirizzi": somma("inviato_a_indirizzo")}
 
 
 def ordine(o: dict) -> dict:
@@ -579,6 +626,16 @@ def ordine(o: dict) -> dict:
     if q0 and q and abs(q0 - q) > 1e-12:
         out["quantita_iniziale"] = _sig(q0, 8)
     return out
+
+
+def applica_prezzo(o: dict, prezzi: dict[str, float]) -> dict:
+    """Aggiunge a un ordine il prezzo corrente della moneta e la distanza in % del prezzo dell'ordine da quello corrente
+    (positiva = l'ordine sta sopra il prezzo)."""
+    px = prezzi.get(o["moneta"])
+    if px and o.get("prezzo"):
+        o["prezzo_ora"] = px
+        o["distanza_pct"] = round(100 * (o["prezzo"] / px - 1), 2)
+    return o
 
 
 def posizione(p: dict) -> dict:
@@ -669,9 +726,22 @@ def raccogli_stato(api: Api, a: str, dexes: list[str]) -> dict:
         if o["oid"] not in visti:
             visti.add(o["oid"])
             unici.append(o)
+    # prezzo corrente (medio fra denaro e lettera) delle monete in posizione o con ordini: allMids del dex giusto,
+    # richiesta senza indirizzo
+    monete, prezzi = {p["moneta"] for p in pos} | {o["moneta"] for o in unici}, {}
+    for d in sorted({dex_di(c) for c in monete}):
+        try:
+            mids = api.post({"type": "allMids", **({"dex": d} if d else {})}, 2) or {}
+        except Exception:
+            mids = {}
+        for c in monete:
+            if dex_di(c) == d and _f(mids.get(c)) > 0:
+                prezzi[c] = _sig(_f(mids[c]), 8)
+    for o in unici:
+        applica_prezzo(o, prezzi)
     return {"per_dex": per_dex, "posizioni": sorted(pos, key=lambda p: -p["valore"]),
             "ordini": sorted(unici, key=lambda o: (o["moneta"], -o["prezzo"])), "saldi_spot": saldi, "tipo_conto": tipo_conto,
-            "staking_hype": staking}
+            "staking_hype": staking, "prezzi": dict(sorted(prezzi.items()))}
 
 
 # ------------------------------------------------------------------ documento
@@ -681,6 +751,9 @@ LIMITI = [
     "Solo contratti perpetui (dex principale e altri dex, es. 'xyz:'): le compravendite spot non sono operazioni e stanno nel riepilogo `spot`.",
     "Il funding è attribuito all'operazione della stessa moneta aperta in quell'ora; per i mesi passati l'API lo dà già sommato per giorno e la voce va all'operazione che copre la parte più lunga del giorno (se in un giorno si chiude un'operazione e se ne apre un'altra sulla stessa moneta, la ripartizione fra le due è approssimata). Il resto finisce in `funding.non_attribuito`.",
     "Posizioni aperte prima di `copertura_dal` e mai toccate dopo: compaiono come operazioni aperte `senza_esecuzioni` (quantità e ingresso dallo stato del conto, data di apertura ignota).",
+    "`chiusura_forzata`: 'regolamento' (contratto ritirato), 'liquidazione' (liquidato questo wallet, in perdita) o 'incerta' (l'API segna il wallet come liquidato ma le esecuzioni sono in guadagno: tipo di chiusura non determinabile; `liquidazione_incerta: true`).",
+    "`polvere: true`: operazioni con esposizione massima sotto 100 $ (residui di inversioni); restano nelle somme, ma `netto_pct` su di esse non ha significato. `n_chiuse_senza_polvere` e `n_aperte_senza_polvere` le escludono.",
+    "`flussi.depositi` e `flussi.prelievi` sommano tutti i flussi esterni; i depositi e i prelievi veri sono `depositi_esterni` e `prelievi_esterni`, separati da `ricevuti_da_indirizzi`, `inviati_hyperevm`, `inviati_a_indirizzi`.",
     "`liquidazione: true` solo se è stato liquidato questo wallet; le esecuzioni in cui ha fatto da controparte a liquidazioni altrui hanno liq=2 nel file delle esecuzioni e non segnano l'operazione.",
     "`realizzato` è il closedPnl dell'API, al lordo delle commissioni; `netto` = realizzato − commissioni + funding (per le aperte il non realizzato è a parte).",
     "`netto_pct` è sul valore massimo dell'esposizione dell'operazione (prezzo dell'esecuzione × posizione), non sul margine né sul conto.",
@@ -711,6 +784,7 @@ def componi(indirizzo: str, voce: dict, fills: list[dict], stato: dict, flussi_a
         if funding.get("incrementale") else {}
     fuori = attribuisci_funding(ops, nuove_funding, gia)
     completa_aperte(ops, stato["posizioni"])
+    marca_polvere(ops)
     quad = quadra_posizioni(ops, stato["posizioni"])
 
     fund_g = dict(funding.get("giornaliero_prec") or {})
@@ -775,10 +849,15 @@ def componi(indirizzo: str, voce: dict, fills: list[dict], stato: dict, flussi_a
                            "`valore_perp` è la somma dei dex perp; `valore_totale` (da portfolio) comprende lo spot.")},
         "posizioni": stato["posizioni"],
         "ordini": stato["ordini"],
+        "prezzi": stato.get("prezzi") or {},
         "operazioni": {"legenda_eventi": {"formato": ["secondi_unix", "tipo", "quantita", "prezzo_medio"], "tipi": TIPI},
-                       "n_chiuse": len(chiuse), "n_aperte": len(aperte), "aperte": aperte, "chiuse": chiuse},
+                       "n_chiuse": len(chiuse), "n_aperte": len(aperte),
+                       "soglia_polvere_usd": SOGLIA_POLVERE, "n_polvere": sum(1 for o in ops if o.get("polvere")),
+                       "n_chiuse_senza_polvere": sum(1 for o in chiuse if not o.get("polvere")),
+                       "n_aperte_senza_polvere": sum(1 for o in aperte if not o.get("polvere")),
+                       "aperte": aperte, "chiuse": chiuse},
         "flussi": {"depositi": round(sum(x["usd"] for x in est if x["usd"] > 0), 2), "prelievi": round(sum(x["usd"] for x in est if x["usd"] < 0), 2),
-                   "netto_esterno": round(sum(x["usd"] for x in est), 2), "voci": flussi},
+                   "netto_esterno": round(sum(x["usd"] for x in est), 2), **riepilogo_flussi(flussi), "voci": flussi},
         "serie": {"colonne_conto": ["giorno", "valore_totale", "risultato_totale", "valore_perp", "risultato_perp"], "conto": serie,
                   "colonne_realizzato": ["giorno", "risultato_chiuso", "commissioni", "funding", "esecuzioni"],
                   "realizzato": realizzato_giornaliero(perp, fund_g)},
@@ -836,6 +915,41 @@ def aggiorna_uno(api: Api, voce: dict, dexes: list[str], data_dir: Path = DIR, o
     return doc
 
 
+def riepilogo(doc: dict) -> dict:
+    """Riepilogo compatto di un wallet per l'elenco (interfaccia con più wallet): circa 1 KB."""
+    c, sc = doc.get("conto") or {}, (doc.get("quadratura") or {}).get("storia_conto") or {}
+    ops = doc.get("operazioni") or {}
+    punti = [[r[0], r[1]] for r in (doc.get("serie") or {}).get("conto") or [] if r[1] is not None][-PUNTI_MINIATURA:]
+    return {"aggiornato_il": doc.get("aggiornato_il"), "copertura_dal": doc.get("copertura_dal"),
+            "valore_conto": c.get("valore_totale"), "valore_perp": c.get("valore_perp"), "esposizione": c.get("esposizione"),
+            "leva_effettiva": c.get("leva_effettiva"),
+            "risultato_visibile": sc.get("ricostruito_con_aperto"), "realizzato_netto": sc.get("ricostruito_netto"),
+            "non_realizzato": c.get("non_realizzato"),
+            "n_posizioni": len(doc.get("posizioni") or []), "n_ordini": len(doc.get("ordini") or []),
+            "n_operazioni_chiuse": ops.get("n_chiuse_senza_polvere"), "n_operazioni_aperte": ops.get("n_aperte_senza_polvere"),
+            "quadratura_ok": bool(((doc.get("quadratura") or {}).get("posizioni") or {}).get("ok")),
+            "serie_valore": punti}
+
+
+def aggiorna_elenco(esiti: dict, data_dir: Path = DIR) -> bool:
+    """Scrive in elenco.json il `riepilogo` dei wallet aggiornati in questo giro; le altre chiavi e le altre voci restano
+    come sono. I wallet andati in errore tengono il riepilogo precedente. Ritorna True se il file è stato riscritto."""
+    p = data_dir / ELENCO
+    elenco = _carica(p, None)
+    if not isinstance(elenco, list):
+        return False
+    cambiato = False
+    for v in elenco:
+        doc = esiti.get(str(v.get("indirizzo", "")).lower()) if isinstance(v, dict) else None
+        if doc and "errore" not in doc:
+            v["riepilogo"] = riepilogo(doc)
+            cambiato = True
+    if cambiato:
+        righe = ",\n".join("  " + json.dumps(v, ensure_ascii=False, separators=(", ", ": ")) for v in elenco)
+        p.write_text("[\n" + righe + "\n]\n", encoding="utf-8")
+    return cambiato
+
+
 def leggi_elenco(data_dir: Path = DIR) -> list[dict]:
     return [v for v in _carica(data_dir / ELENCO, []) if isinstance(v, dict) and _ADDR.match(str(v.get("indirizzo", "")).lower())]
 
@@ -858,12 +972,14 @@ def aggiorna(indirizzi: list | None = None, data_dir: Path = DIR, api: Api | Non
         except Exception as e:   # rete o risposta inattesa: i file del giro precedente restano com'erano
             log(f"{a}: errore {type(e).__name__}: {e}")
             out[a] = {"errore": f"{type(e).__name__}: {e}"}
+    aggiorna_elenco(out, data_dir)
     return out
 
 
 CSV_OPERAZIONI = ["id", "moneta", "dex", "lato", "stato", "inizio_visibile", "aperta_il", "chiusa_il", "durata_ore", "n_esecuzioni",
                   "n_aggiunte", "n_riduzioni", "max_monete", "max_usd", "prezzo_ingresso", "prezzo_uscita", "realizzato", "commissioni",
-                  "funding", "netto", "netto_pct", "non_realizzato", "prezzo_liq", "residuo"]
+                  "funding", "netto", "netto_pct", "non_realizzato", "prezzo_liq", "residuo",
+                  "regolamento", "liquidazione", "liquidazione_incerta", "chiusura_forzata", "polvere", "senza_esecuzioni", "ingresso_stimato"]
 
 
 def scrivi_csv_operazioni(doc: dict, p: Path) -> int:

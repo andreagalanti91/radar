@@ -1,4 +1,6 @@
 """Wallet seguiti (radar/seguiti.py): ricostruzione delle operazioni dalle esecuzioni. Solo funzioni pure, niente rete."""
+import csv
+import io
 import tempfile
 import unittest
 from pathlib import Path
@@ -213,7 +215,45 @@ class Ricostruzione(unittest.TestCase):
                .fill("ETH", 0, "A", 1, 100).fill("ETH", 1, "B", 1, 150, liquidation=mia).ops())
         per = {o["moneta"]: o for o in ops}
         self.assertNotIn("liquidazione", per["BTC"])
+        self.assertNotIn("chiusura_forzata", per["BTC"])
         self.assertTrue(per["ETH"]["liquidazione"])
+        self.assertEqual(per["ETH"]["chiusura_forzata"], "liquidazione")   # short liquidato in perdita
+        self.assertNotIn("liquidazione_incerta", per["ETH"])
+
+    def test_chiusura_forzata_incerta_e_regolamento(self):
+        # "liquidato" ma in guadagno (come LIT): chiusura forzata di tipo incerto, non liquidazione certa
+        mia = {"liquidatedUser": "0xme", "markPx": "1", "method": "market"}
+        lb = (Libro().fill("LIT", 0, "A", 10, 100).fill("LIT", 5, "B", 10, 80, liquidation=mia)
+              .fill("IP", 0, "A", 10, 5).fill("IP", 9, "B", 10, 1))
+        lb.righe[-1]["dir"] = "Settlement"
+        per = {o["moneta"]: o for o in lb.ops()}
+        lit, ip = per["LIT"], per["IP"]
+        self.assertEqual((lit["chiusura_forzata"], lit["liquidazione_incerta"], lit["liquidazione"]), ("incerta", True, True))
+        self.assertAlmostEqual(lit["risultato_esecuzioni_forzate"], 200.0)
+        self.assertEqual((ip["chiusura_forzata"], ip["regolamento"]), ("regolamento", True))
+        self.assertNotIn("liquidazione", ip)
+        # le due colonne e il tipo di chiusura arrivano nel CSV delle operazioni
+        doc = {"operazioni": {"chiuse": [S._pulisci(o) for o in per.values()], "aperte": []}}
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "ops.csv"
+            self.assertEqual(S.scrivi_csv_operazioni(doc, p), 2)
+            righe = {r["moneta"]: r for r in csv.DictReader(io.StringIO(p.read_text(encoding="utf-8")))}
+        self.assertEqual((righe["LIT"]["liquidazione"], righe["LIT"]["liquidazione_incerta"], righe["LIT"]["chiusura_forzata"]),
+                         ("True", "True", "incerta"))
+        self.assertEqual((righe["IP"]["regolamento"], righe["IP"]["chiusura_forzata"], righe["IP"]["liquidazione"]), ("True", "regolamento", ""))
+
+    def test_polvere(self):
+        # inversione che lascia un residuo da pochi dollari: resta nell'elenco e nelle somme, ma è marcata
+        lb = (Libro().fill("BTC", 0, "B", 1, 50000).fill("BTC", 1, "A", 1.0001, 51000).fill("BTC", 2, "B", 0.0001, 52000, fee=30.0))
+        ops = lb.ops()
+        self.assertEqual(len(ops), 2)
+        self.assertEqual(S.marca_polvere(ops), 1)
+        self.assertNotIn("polvere", ops[0])
+        self.assertTrue(ops[1]["polvere"])
+        self.assertLess(ops[1]["max_usd"], S.SOGLIA_POLVERE)
+        self.assertAlmostEqual(sum(o["realizzato"] for o in ops), sum(float(f["pnl"]) for f in lb.righe), places=2)
+        self.assertEqual(S.marca_polvere(ops, soglia=1.0), 0)             # la soglia è dichiarata e si può cambiare
+        self.assertNotIn("polvere", ops[1])
 
     def test_eventi_compatti_oltre_il_massimo(self):
         lb = Libro().fill("BTC", 0, "B", 1, 100)
@@ -320,6 +360,56 @@ class Trasformazioni(unittest.TestCase):
         self.assertEqual((arriva["classe"], arriva["usd"], arriva["controparte"], arriva["token"]), ("esterno", 7000.0, "0xabc", "UETH"))
         self.assertEqual(f({"type": "accountClassTransfer", "usdc": "10", "toPerp": True})["classe"], "interno")
         self.assertEqual(f({"type": "cStakingTransfer", "token": "HYPE", "amount": "100", "isDeposit": True})["classe"], "altro")
+
+    def test_flussi_depositi_veri_separati_dai_trasferimenti(self):
+        def f(delta):
+            return S.flusso({"time": T0, "delta": delta}, self.A)
+        voci = [f({"type": "deposit", "usdc": "1000"}), f({"type": "deposit", "usdc": "500"}),
+                f({"type": "spotTransfer", "token": "UETH", "amount": "2", "usdcValue": "7000", "user": "0xabc", "destination": self.A}),
+                f({"type": "internalTransfer", "usdc": "30", "user": "0xdef", "destination": self.A}),
+                f({"type": "withdraw", "usdc": "399", "fee": "1"}),
+                f({"type": "send", "user": self.A, "destination": "0x2000000000000000000000000000000000000000", "token": "USDC",
+                   "amount": "2000", "usdcValue": "2000"}),
+                f({"type": "internalTransfer", "usdc": "70", "user": self.A, "destination": "0xdef"}),
+                f({"type": "accountClassTransfer", "usdc": "10", "toPerp": True}),
+                f({"type": "cStakingTransfer", "token": "HYPE", "amount": "100", "isDeposit": True})]
+        self.assertEqual([v.get("sottoclasse") for v in voci],
+                         ["deposito", "deposito", "ricevuto_da_indirizzo", "ricevuto_da_indirizzo", "prelievo", "inviato_hyperevm",
+                          "inviato_a_indirizzo", None, None])
+        r = S.riepilogo_flussi(voci)
+        self.assertEqual(r, {"depositi_esterni": 1500.0, "ricevuti_da_indirizzi": 7030.0, "ricevuti_hyperevm": 0.0,
+                             "prelievi_esterni": -400.0, "inviati_hyperevm": -2000.0, "inviati_a_indirizzi": -70.0})
+        est = [v["usd"] for v in voci if v["classe"] == "esterno"]
+        self.assertAlmostEqual(sum(r.values()), sum(est))                 # le sei voci ricompongono il netto esterno
+
+    def test_prezzo_corrente_sugli_ordini(self):
+        o = S.applica_prezzo({"moneta": "BTC", "prezzo": 57370.0}, {"BTC": 52000.0})
+        self.assertEqual((o["prezzo_ora"], o["distanza_pct"]), (52000.0, 10.33))
+        self.assertNotIn("distanza_pct", S.applica_prezzo({"moneta": "ETH", "prezzo": 1.0}, {"BTC": 52000.0}))
+
+    def test_riepilogo_ed_elenco(self):
+        doc = {"aggiornato_il": "2026-12-04T12:00:00Z", "copertura_dal": "2025-11-19T11:58:08Z",
+               "conto": {"valore_totale": 2600000.0, "valore_perp": 850000.0, "esposizione": 98000.0, "leva_effettiva": 0.037, "non_realizzato": 300.0},
+               "posizioni": [{}, {}], "ordini": [{}, {}, {}],
+               "operazioni": {"n_chiuse_senza_polvere": 103, "n_aperte_senza_polvere": 21},
+               "quadratura": {"posizioni": {"ok": True}, "storia_conto": {"ricostruito_con_aperto": 1300.0, "ricostruito_netto": 1000.0}},
+               "serie": {"conto": [[f"2026-{m:02d}-{g:02d}", 1000.0 + g, 0, 0, 0] for m in (10, 11) for g in range(1, 29)] + [["2026-12-01", None, 0, 0, 0]]}}
+        r = S.riepilogo(doc)
+        self.assertEqual((r["valore_conto"], r["esposizione"], r["risultato_visibile"], r["n_posizioni"], r["n_ordini"]),
+                         (2600000.0, 98000.0, 1300.0, 2, 3))
+        self.assertEqual((len(r["serie_valore"]), r["serie_valore"][-1]), (30, ["2026-11-28", 1028.0]))
+        self.assertLess(len(S.json.dumps(r)), 1500)
+        a, b = "0x" + "a" * 40, "0x" + "b" * 40
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / S.ELENCO
+            p.write_text(S.json.dumps([{"indirizzo": a, "nome": "Wallet 1", "aggiunto": "2026-12-04", "origine": "utente"},
+                                       {"indirizzo": b, "nome": "Wallet 2", "riepilogo": {"valore_conto": 5}}]), encoding="utf-8")
+            self.assertTrue(S.aggiorna_elenco({a: doc, b: {"errore": "rete"}}, Path(d)))
+            elenco = S.json.loads(p.read_text(encoding="utf-8"))
+            self.assertEqual((elenco[0]["nome"], elenco[0]["aggiunto"], elenco[0]["origine"]), ("Wallet 1", "2026-12-04", "utente"))
+            self.assertEqual(elenco[0]["riepilogo"]["valore_conto"], 2600000.0)
+            self.assertEqual(elenco[1]["riepilogo"], {"valore_conto": 5})   # in errore: resta il riepilogo di prima
+            self.assertEqual(len(S.leggi_elenco(Path(d))), 2)
 
     def test_serie_giornaliera(self):
         g = S.DAY

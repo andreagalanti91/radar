@@ -26,9 +26,27 @@ Questa nota descrive solo raccolta e ricostruzione: nessuna analisi del comporta
     da `clearinghouseState`, la data di apertura è ignota.
 - 16 inversioni nella stessa esecuzione (long → short o viceversa), trattate come chiusura + nuova apertura.
 - 3 operazioni chiuse d'ufficio per ritiro del contratto (`regolamento`: USTC, ZEREBRO, IP).
-- 3 operazioni con esecuzioni in cui il liquidato è questo wallet (`liquidazione`: WLFI 24/11/2025, xyz:MU 01/06/2026, LIT 30/06/2026;
-  20 esecuzioni in tutto). Altre 138 esecuzioni portano il segno di liquidazione ma il liquidato è la controparte: non segnano l'operazione.
-- Tabella completa: `research/wallet_seguiti/operazioni_2fcb.csv` (una riga per operazione).
+- 3 operazioni con esecuzioni in cui l'API indica questo wallet come liquidato (20 esecuzioni in tutto), campo `chiusura_forzata`:
+  - `liquidazione` (in perdita): WLFI 24/11/2025 (−565 $ sulle esecuzioni forzate) e xyz:MU 01/06/2026 (−3.820 $);
+  - `incerta`: LIT 30/06/2026. Le esecuzioni forzate sono in guadagno (+1.446 $) e cadono il giorno dopo il regolamento di IP:
+    non è una liquidazione per margine insufficiente accertabile, il tipo di chiusura non si può stabilire dai dati
+    (`liquidazione_incerta: true`; la chiave `liquidazione` resta per compatibilità).
+  Altre 138 esecuzioni portano il segno di liquidazione ma il liquidato è la controparte: non segnano l'operazione.
+- 2 operazioni-polvere (`polvere: true`, esposizione massima sotto 100 $: due residui su BTC da 15,46 $ e 0,86 $ lasciati da
+  inversioni). Restano nell'elenco e nelle somme; senza di esse le chiuse sono 103 (`n_chiuse_senza_polvere`), le aperte 21.
+- Tabella completa: `research/wallet_seguiti/operazioni_2fcb.csv` (una riga per operazione; comprende le colonne `regolamento`,
+  `liquidazione`, `liquidazione_incerta`, `chiusura_forzata`, `polvere`, `senza_esecuzioni`, `ingresso_stimato`).
+
+## Flussi (tutta la storia, dal 15/03/2025)
+| Voce | $ |
+|---|---|
+| Depositi veri (`depositi_esterni`) | +2.844.601 |
+| Ricevuti da altri indirizzi Hyperliquid (`ricevuti_da_indirizzi`) | +2.143.396 |
+| Prelievi veri (`prelievi_esterni`) | −4.880.515 |
+| Inviati verso HyperEVM (`inviati_hyperevm`) | −3.000.000 |
+| Netto esterno | −2.892.519 |
+
+Le chiavi precedenti `depositi` (4.987.997) e `prelievi` (−7.880.515) restano e sommano tutte le entrate e tutte le uscite esterne.
 
 ## Controlli di quadratura (giro del 04/12/2026)
 | Controllo | Esito |
@@ -97,8 +115,17 @@ Lo scarto non è chiuso al dollaro e non può esserlo con questi dati. Le cause,
 - File delle esecuzioni: 741 KB compresso (identificativi `tid` e `oid` non comprimibili). Viene riscritto solo quando arrivano
   esecuzioni nuove (stessi dati = stesso file, byte per byte).
 
+## Aggiunte per l'interfaccia (secondo giro del 04/12/2026)
+- `prezzi`: prezzo corrente (`allMids` del dex giusto, richiesta senza indirizzo) di ogni moneta in posizione o con ordini in attesa
+  (33 monete); ogni ordine porta anche `prezzo_ora` e `distanza_pct` (positiva = ordine sopra il prezzo).
+- `data/seguiti/elenco.json`: per ogni wallet un `riepilogo` (circa 1,2 KB) riscritto a ogni giro: valore del conto, esposizione,
+  risultato visibile (realizzato netto + non realizzato), posizioni, ordini, copertura, serie corta del valore (30 punti).
+- Le quadrature non cambiano: nessuna differenza di posizione, closedPnl e commissioni identici; funding e non realizzato si
+  muovono solo perché è passata un'ora (funding −107.462,82 $, scarto con la storia del conto −109.258 $).
+
 ## Test
-`python3 -m unittest tests.test_seguiti -q` → 23 test, OK (04/12/2026). Senza rete: apertura + aggiunte + chiusura, riduzione
+`python3 -m unittest tests.test_seguiti -q` → 28 test, OK (04/12/2026). Senza rete: apertura + aggiunte + chiusura, riduzione
 parziale, inversione, inizio non visibile, posizione senza esecuzioni, salto per esecuzioni mancanti, stesso millisecondo, monete di
-altri dex e spot, liquidazione propria/altrui, funding (orario, giornaliero, incrementale), unione senza duplicati, file andata e
+altri dex e spot, liquidazione propria/altrui, chiusura forzata incerta e regolamento (anche nel CSV), polvere, flussi separati, riepilogo
+dell'elenco, prezzo corrente sugli ordini, funding (orario, giornaliero, incrementale), unione senza duplicati, file andata e
 ritorno, ordini, flussi, serie giornaliera.
