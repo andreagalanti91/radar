@@ -18,7 +18,13 @@ jobs:
         env:
           COINALYZE_API_KEY: ${{ secrets.COINALYZE_API_KEY }}
         run: python research/timeframe/cz_fetch.py
+      - name: Open interest e liquidazioni Coinalyze
+        env:
+          COINALYZE_API_KEY: ${{ secrets.COINALYZE_API_KEY }}
+        run: python research/uscite/cz_oi_liq.py
       - uses: actions/upload-artifact@v4
         with:
           name: cz_storico
-          path: cz_storico.csv
+          path: |
+            cz_storico.csv
+            cz_oi_liq.csv
