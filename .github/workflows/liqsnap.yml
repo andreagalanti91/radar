@@ -28,6 +28,11 @@ jobs:
     timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
+      - name: Fascia di 6 ore degli avvisi tecnici
+        # anti-duplicato degli avvisi tecnici: al massimo uno per tipo in ogni fascia di 6 ore UTC; il marcatore è una voce di
+        # cache per tipo e fascia. Se la cache non risponde l'avviso parte comunque (controllo del 04/12/2026, C5 · M5)
+        id: fascia
+        run: echo "f=$(date -u +%F)-$(( 10#$(date -u +%H) / 6 ))" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -71,8 +76,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh workflow run liqsnap.yml --ref "${GITHUB_REF_NAME}" || echo "riavvio non riuscito, riparte con il cron"
-      - name: Avviso workflow fallito
+      - name: Avviso già inviato in questa fascia (liqsnap)?
+        id: dup_liqsnap
         if: failure()
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: .avvisi/liqsnap
+          key: radar-avviso-liqsnap-${{ steps.fascia.outputs.f }}
+          lookup-only: true
+      - name: Avviso workflow fallito
+        id: avviso_liqsnap
+        if: failure() && steps.dup_liqsnap.outputs.cache-hit != 'true'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -87,3 +102,11 @@ jobs:
             --data-urlencode "parse_mode=HTML" \
             --data-urlencode "text=${text}") || true
           echo "avviso workflow fallito: HTTP ${code}"
+          if [ "$code" = "200" ]; then mkdir -p .avvisi && date -u > .avvisi/liqsnap && echo "inviato=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Marcatore dell'avviso inviato (liqsnap)
+        if: failure() && steps.avviso_liqsnap.outputs.inviato == 'true' && steps.fascia.outputs.f != ''
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: .avvisi/liqsnap
+          key: radar-avviso-liqsnap-${{ steps.fascia.outputs.f }}

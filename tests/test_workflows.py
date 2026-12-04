@@ -99,7 +99,7 @@ class TestStateRestore(unittest.TestCase):
         self.assertEqual(s.count("uses: actions/deploy-pages@v4"), 2)
         self.assertIn("steps.deploy.outcome == 'failure'", s)
         self.assertIn("sleep 30", s)
-        dep = s[s.index("- id: deploy\n"):s.index("- name: Attesa prima")]
+        dep = s[s.index("- id: deploy\n"):s.index("- name: Attesa prima del secondo")]
         self.assertIn("continue-on-error: true", dep)
 
 
@@ -184,3 +184,60 @@ class TestCheckoutAllaTestaDelRamo(unittest.TestCase):
         m = re.search(r"- uses: actions/checkout@v4\n\s+with:\n(?:\s+#[^\n]*\n)*\s+ref: \$\{\{ github\.ref_name \}\}", txt)
         self.assertIsNotNone(m, "il checkout di daily.yml deve avere ref: ${{ github.ref_name }}")
         self.assertEqual(txt.count("actions/checkout@v4"), 1)
+
+
+class TestAvvisiTecniciSenzaDoppioni(unittest.TestCase):
+    """Controllo del 04/12/2026 (stato/controllo/C5.md · M5 e L2): gli avvisi tecnici di daily.yml e liqsnap.yml partivano a
+    ogni giro finché il problema durava (30/11: due «test falliti» in due giri di fila; a regime 24–48 al giorno)."""
+
+    def passi(self, nome):
+        import yaml
+        d = yaml.safe_load((WF.parent / nome).read_text())
+        return [s for j in d["jobs"].values() for s in j["steps"]]
+
+    def test_un_avviso_per_tipo_ogni_sei_ore(self):
+        try:
+            import yaml  # noqa: F401
+        except ImportError:
+            self.skipTest("PyYAML non installato")
+        attesi = {"daily.yml": 3, "liqsnap.yml": 1}
+        for nome, n in attesi.items():
+            st = self.passi(nome)
+            self.assertIn("fascia", [s.get("id") for s in st], nome)
+            avvisi = [i for i, s in enumerate(st) if "sendMessage" in str(s.get("run", ""))]
+            self.assertEqual(len(avvisi), n, nome)
+            for i in avvisi:
+                prima, a, dopo = st[i - 1], st[i], st[i + 1]
+                tipo = a["id"].removeprefix("avviso_")
+                chiave = "radar-avviso-" + tipo + "-${{ steps.fascia.outputs.f }}"
+                # prima: il marcatore della fascia si cerca soltanto; se la cache non risponde l'avviso parte comunque
+                self.assertEqual((prima["id"], prima["uses"]), (f"dup_{tipo}", "actions/cache/restore@v4"), nome)
+                self.assertEqual((prima["with"]["key"], prima["with"]["lookup-only"], prima["continue-on-error"]), (chiave, True, True))
+                self.assertIn(f"steps.dup_{tipo}.outputs.cache-hit != 'true'", a["if"], a["name"])
+                self.assertTrue(a["if"].startswith(prima["if"]), a["name"])       # stessa condizione di prima, più il marcatore
+                # dopo: il marcatore si scrive solo se Telegram ha confermato e la fascia è nota
+                self.assertIn('[ "$code" = "200" ]', a["run"])
+                self.assertIn('echo "inviato=true" >> "$GITHUB_OUTPUT"', a["run"])
+                self.assertEqual((dopo["uses"], dopo["with"]["key"], dopo["with"]["path"]), ("actions/cache/save@v4", chiave, prima["with"]["path"]))
+                self.assertIn(f"steps.avviso_{tipo}.outputs.inviato == 'true'", dopo["if"])
+                self.assertIn("steps.fascia.outputs.f != ''", dopo["if"])
+                if "failure()" in a["if"]:
+                    self.assertIn("failure()", dopo["if"])   # senza, il passo dopo un giro fallito non parte
+
+    def test_fascia(self):
+        try:
+            import yaml  # noqa: F401
+        except ImportError:
+            self.skipTest("PyYAML non installato")
+        cmd = next(s["run"] for s in self.passi("daily.yml") if s.get("id") == "fascia")
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "out"
+            for ora in ("2026-12-04 08:59:00", "2026-12-04 23:10:00", "2026-12-05 00:00:00"):
+                finto = f'date() {{ command date -d "{ora} UTC" "$@"; }}; '
+                subprocess.run(["bash", "-c", finto + cmd], env=dict(os.environ, GITHUB_OUTPUT=str(out)), check=True)
+            self.assertEqual(out.read_text().split(), ["f=2026-12-04-1", "f=2026-12-04-3", "f=2026-12-05-0"])
+
+    def test_attesa_prima_della_pubblicazione(self):
+        s = WF.read_text()
+        self.assertLess(s.index("run: sleep 10"), s.index("- id: deploy\n"))
+        self.assertLess(s.index("actions/upload-pages-artifact@v3"), s.index("run: sleep 10"))
