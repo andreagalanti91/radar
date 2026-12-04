@@ -16,6 +16,15 @@ Definizioni (identiche allo studio LIVELLI_BTC.md):
 - zona = livelli consecutivi a meno di GAP l'uno dall'altro, almeno due.
 I livelli sono CONTESTO, non segnali: nei test non danno un vantaggio d'ingresso. Nessun effetto su W3.2.
 
+Giornata in corso (controllo del 04/12/2026, M3): i livelli nascono dalle candele giornaliere COMPLETE, quindi fino a ieri. Il giro
+aggiunge minimo e massimo dall'ultima chiusura a ora (intraday(): candele da 1–5 minuti di radar/orderbook.price_range, Binance
+spot via data-api, riserva OKX spot e Coinbase: tutte raggiungibili dai runner USA). Un livello di prezzo (TOCCABILI) già
+attraversato da quel minimo o massimo esce da "livelli" e finisce in "toccati" con estremo, intervallo e fonte, senza probabilità
+di tocco: non è più il "primo supporto" o la "prima resistenza", lo diventa il successivo ancora intatto (per Oggi, Grafico,
+Pre-analisi e Telegram, che leggono solo "livelli"). Toccato non vuol dire rotto: a rompere un livello è solo una chiusura
+giornaliera, e la mappa del giorno dopo lo ripropone se ha tenuto. Senza dato intraday la mappa resta quella delle chiusure e
+"intraday" lo dichiara ("stato" diverso da "ok", "candele_fino").
+
 Liquidazioni (stime tranne le on-chain): cluster significativi della mappa stimata del tool (radar/liqmap.py, clusters),
 livelli reali on-chain di Hyperliquid/Lighter (report["liqmap"]["onchain"], radar/liqsnap.py) e il file facoltativo
 data/coinglass_levels.json compilato a mano (schema nel README; più vecchio di COINGLASS_MAX_DAYS giorni = ignorato e dichiarato).
@@ -43,6 +52,12 @@ NOTA = ("I livelli sono contesto, non un segnale: dopo la rottura di un supporto
 NOTA_LIQ = "Le liquidazioni sono stime (mappa del tool, Coinglass), tranne quelle on-chain di Hyperliquid e Lighter, che sono posizioni reali."
 NOTA_PROB = ("Probabilità di toccare il livello almeno una volta entro 30 giorni, calcolate dalla volatilità attuale e non dalla "
              "direzione: il tool non sa prevedere se BTC salirà o scenderà.")
+# livelli di prezzo che l'intraday può dichiarare "toccati": non le liquidazioni (mappe rifatte a ogni giro: quello che resta è
+# ancora aperto) né il trailing (lo sorveglia il controllo orario di W3.2, radar/weekly.check_intraday)
+TOCCABILI = ("supporto", "resistenza", "media", "fibonacci", "storico")
+INTRADAY_MAX_H = 72               # candele giornaliere ferme da più di così: niente intraday (lo dicono i controlli sulle fonti)
+INTRADAY_TOL = 0.01               # l'intervallo deve contenere l'ultima chiusura (±1%: fonti di riserva in USD e non in USDT)
+FONTI_INTRADAY = {"binance_spot": "Binance spot", "okx_spot": "OKX spot", "coinbase": "Coinbase"}
 DEF = ("Supporti e resistenze: minimi e massimi di swing settimanali (estremo delle 5 settimane prima e dopo, noti 5 settimane "
        "dopo), attivi per 3 anni e finché una chiusura giornaliera non li rompe; più il minimo delle ultime 5 settimane, non "
        "ancora confermato. Medie mobili e Fibonacci sono riportati perché molto seguiti, non perché testati.")
@@ -161,6 +176,104 @@ def build(d: pd.DataFrame, liq_long: list[tuple] | None = None, liq_short: list[
                         for t, r in d.iloc[-candele:].iterrows()]}
 
 
+# ------------------------------------------------------------------ giornata in corso: minimo e massimo dopo l'ultima chiusura
+def intraday(f: pd.DataFrame, now: pd.Timestamp | None = None, range_fn=None) -> dict:
+    """Minimo e massimo del prezzo spot dalla mezzanotte UTC dopo l'ultima candela giornaliera completa di `f` fino a `now`
+    (UTC). range_fn(inizio, fine) → {"low", "high", "close", "src", "n"} o None: di default radar/orderbook.price_range.
+    Ritorna sempre un dizionario con "stato" e "candele_fino": "ok" (da, a, min, max, ultimo, n, fonte), "assente" (nessuna fonte,
+    rete giù, candele giornaliere ferme) o "incoerente" (numeri scartati), con il "motivo". Mai eccezioni, mai numeri inventati."""
+    out: dict = {"stato": "assente"}
+    try:
+        d = f[["open", "high", "low", "close"]].dropna().sort_index()
+        last, px = pd.Timestamp(d.index[-1]).normalize(), float(d["close"].iloc[-1])
+        out["candele_fino"] = str(last.date())
+        now = pd.Timestamp(now) if now is not None else pd.Timestamp.now(tz="UTC").tz_localize(None)
+        start = last + pd.Timedelta(days=1)
+        ore = (now - start) / pd.Timedelta(hours=1)
+        if ore <= 0:
+            return {**out, "motivo": "nessuna ora dopo l'ultima chiusura"}
+        if ore > INTRADAY_MAX_H:
+            return _no_intraday({**out, "motivo": f"candele giornaliere ferme da {ore / 24:.1f} giorni"})
+        if range_fn is None:
+            from .orderbook import price_range as range_fn
+        r = range_fn(start, now)
+        if not r:
+            return _no_intraday({**out, "motivo": "nessuna fonte ha coperto l'intervallo"})
+        lo, hi, cl = float(r["low"]), float(r["high"]), float(r.get("close", np.nan))
+        if not (np.isfinite(lo) and np.isfinite(hi) and 0 < lo <= hi):
+            return _no_intraday({**out, "stato": "incoerente", "motivo": f"minimo {lo} e massimo {hi} non validi ({r.get('src')})"})
+        if lo > px * (1 + INTRADAY_TOL) or hi < px * (1 - INTRADAY_TOL):
+            return _no_intraday({**out, "stato": "incoerente", "motivo": f"l'intervallo {_usd(lo)} – {_usd(hi)} ({r.get('src')}) non contiene "
+                                                                         f"l'ultima chiusura {_usd(px)}"})
+        nome, _, passo = str(r.get("src") or "").rpartition("_")
+        fonte = FONTI_INTRADAY.get(nome, nome or "candele") + {"1m": ", candele da 1 minuto", "5m": ", candele da 5 minuti"}.get(passo, "")
+        out = {"stato": "ok", "candele_fino": out["candele_fino"], "da": start.strftime("%Y-%m-%d %H:%M"), "a": now.strftime("%Y-%m-%d %H:%M"),
+               "min": lo, "max": hi, "ultimo": cl if np.isfinite(cl) else None, "n": int(r.get("n") or 0), "fonte": fonte}
+        print(f"[livelli] dopo la chiusura del {out['candele_fino']}: minimo {_usd(lo)}, massimo {_usd(hi)} fino alle {out['a']} UTC ({fonte})")
+        return out
+    except Exception as e:  # noqa: BLE001
+        return _no_intraday({**out, "stato": "assente", "motivo": f"errore {type(e).__name__}"})
+
+
+def _usd(v: float) -> str:
+    return f"{v:,.0f} $".replace(",", ".")
+
+
+def _gm(t) -> str:
+    """AAAA-MM-GG[ HH:MM] → GG/MM."""
+    return pd.Timestamp(t).strftime("%d/%m")
+
+
+def _no_intraday(o: dict) -> dict:
+    print(f"[livelli] minimo e massimo dopo la chiusura del {o.get('candele_fino', '?')} non usati ({o.get('motivo')}): "
+          "i livelli restano quelli delle chiusure giornaliere")
+    return o
+
+
+def separa_toccati(out: dict, intr: dict | None) -> dict:
+    """Sposta da out["livelli"] a out["toccati"] i livelli di prezzo (TOCCABILI) già attraversati dopo l'ultima chiusura: sotto
+    il prezzo con minimo ≤ livello, sopra con massimo ≥ livello. Ogni toccato porta "toccato" = lato, estremo, intervallo e
+    fonte; le zone si rifanno sui soli livelli rimasti. out["intraday"] dichiara sempre stato e ultima candela usata; un dato
+    assente, non valido o calcolato su un'altra ultima candela lascia la mappa com'è. out["nota_intraday"]: la stessa cosa in
+    una frase per la pagina (fin dove arrivano le candele, intervallo delle ore dopo, livelli già toccati)."""
+    intr = dict(intr) if isinstance(intr, dict) else {"stato": "assente"}
+    if intr.get("stato") == "ok" and intr.get("candele_fino") != out["data"]:
+        intr = {"stato": "incoerente", "motivo": f"intraday calcolato dopo il {intr.get('candele_fino')}, candele fino al {out['data']}"}
+    out["toccati"], out["intraday"] = [], {**intr, "candele_fino": out["data"], "toccati": 0}
+    out["nota_intraday"] = (f"Livelli calcolati sulle candele giornaliere fino al {_gm(out['data'])}: minimo e massimo delle ore successive "
+                            "non disponibili, un livello può essere già stato toccato.")
+    try:
+        lo, hi = float(intr["min"]), float(intr["max"])
+        ok = intr.get("stato") == "ok" and 0 < lo <= hi
+    except (KeyError, TypeError, ValueError):
+        ok = False
+    if not ok:
+        if out["intraday"]["stato"] == "ok":
+            out["intraday"].update(stato="incoerente", motivo="minimo o massimo mancanti")
+        return out
+    fino = f"fino alle {pd.Timestamp(intr['a']).strftime('%H:%M')} UTC del {_gm(intr['a'])}" if intr.get("a") else "nelle ore successive"
+    rng = f"minimo {_usd(lo)}, massimo {_usd(hi)} {fino}" + (f", {intr['fonte']}" if intr.get("fonte") else "")
+    px, keep = out["prezzo"], []
+    for x in out["livelli"]:
+        sotto = x["prezzo"] <= px
+        if x["tipo"] in TOCCABILI and (lo <= x["prezzo"] if sotto else hi >= x["prezzo"]):
+            out["toccati"].append({**x, "toccato": {"lato": "minimo" if sotto else "massimo", "estremo": lo if sotto else hi,
+                                                    "da": intr.get("da"), "a": intr.get("a"), "fonte": intr.get("fonte")}})
+        else:
+            keep.append(x)
+    if out["toccati"]:
+        out["livelli"], out["zone"] = keep, zone(keep, px)
+        chi = ", ".join(f"{x['cosa'] if x['tipo'] == 'media' else x['tipo']} {_usd(x['prezzo'])}" for x in out["toccati"])
+        print(f"[livelli] già toccati dopo l'ultima chiusura (fuori dalla mappa, senza probabilità): {chi}")
+        out["nota_intraday"] = (f"Già toccati dopo la chiusura del {_gm(out['data'])} ({rng}): {chi}. Non sono più fra i livelli da "
+                                "raggiungere e non hanno una probabilità di tocco; un livello è rotto solo se la chiusura giornaliera lo supera.")
+    else:
+        out["nota_intraday"] = (f"Livelli dalle candele giornaliere fino al {_gm(out['data'])}; dopo ({rng}) il prezzo non ha toccato "
+                                "nessun supporto, resistenza, media o livello di Fibonacci della mappa.")
+    out["intraday"]["toccati"] = len(out["toccati"])
+    return out
+
+
 # ------------------------------------------------------------------ candele per il grafico (sezione Grafico della dashboard)
 def serie(f: pd.DataFrame) -> dict:
     """Giornaliero completo in forma compatta: t0 (prima data) + array o/h/l/c (dollari interi) e v (volume spot in BTC, intero).
@@ -243,13 +356,15 @@ def add_probs(out: dict, probs: list[float], weekly: dict | None = None, trail_p
 
 
 def compute(f: pd.DataFrame, report: dict | None = None, data_dir: Path | None = None, now: pd.Timestamp | None = None,
-            n_paths: int | None = None) -> dict:
-    """report["livelli"]: mappa dei livelli con fonti delle liquidazioni e probabilità di tocco dal cono (stessi cammini)."""
+            n_paths: int | None = None, intraday: dict | None = None) -> dict:
+    """report["livelli"]: mappa dei livelli con fonti delle liquidazioni e probabilità di tocco dal cono (stessi cammini).
+    intraday: risultato di intraday(f) (minimo e massimo dopo l'ultima chiusura); i livelli già attraversati vanno in "toccati"
+    (separa_toccati) e non ricevono probabilità. None = mappa delle sole chiusure, dichiarato in out["intraday"]."""
     from . import cone
     report = report or {}
     d = f[["open", "high", "low", "close"]].dropna()
     rows, fonti, cg = liq_inputs(report, data_dir, now)
-    out = build(d, liq=rows, storici=STORICI, candele=CANDELE)
+    out = separa_toccati(build(d, liq=rows, storici=STORICI, candele=CANDELE), intraday)
     w = report.get("weekly") or {}
     tp = float(w.get("trail") or w.get("stop0") or 0) if w.get("status") == "aperto" else 0.0
     prices = [x["prezzo"] for x in out["livelli"]] + ([tp] if tp > 0 else [])
@@ -259,7 +374,7 @@ def compute(f: pd.DataFrame, report: dict | None = None, data_dir: Path | None =
     pr = [cone.grid_touch_prob(grid, out["prezzo"], x) for x in prices]
     add_probs(out, pr[:len(out["livelli"])], w, pr[-1] if tp > 0 else None)
     i80, i50 = cone.grid_interval(grid, out["prezzo"], 0.8), cone.grid_interval(grid, out["prezzo"], 0.5)
-    for x in out["livelli"]:
+    for x in out["livelli"] + out["toccati"]:
         x["prezzo"], x["dist"] = round(x["prezzo"], 2), round(x["dist"], 5)
     for z in out["zone"]:
         z["da"], z["a"] = round(z["da"], 2), round(z["a"], 2)
@@ -274,5 +389,6 @@ def compute(f: pd.DataFrame, report: dict | None = None, data_dir: Path | None =
 if __name__ == "__main__":      # prova: python -m radar.livelli
     from .data import DATA_DIR, load_all
     from .features import build_features
-    o = compute(build_features(load_all()), {}, DATA_DIR)
-    print(json.dumps({k: v for k, v in o.items() if k != "candele"}, ensure_ascii=False, indent=1)[:3000])
+    _f = build_features(load_all())
+    o = compute(_f, {}, DATA_DIR, intraday=intraday(_f))
+    print(json.dumps({k: v for k, v in o.items() if k not in ("serie", "tocco")}, ensure_ascii=False, indent=1)[:3000])

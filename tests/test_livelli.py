@@ -1,5 +1,6 @@
 """Mappa unica dei livelli (radar/livelli.py): riproduce lo studio (oggi.json), livelli rotti esclusi, nessun dato futuro,
-unione con il cono (probabilità di tocco, trailing W3.2), file Coinglass facoltativo, card in Oggi e "Livelli vicini" in Grafico."""
+unione con il cono (probabilità di tocco, trailing W3.2), file Coinglass facoltativo, card in Oggi e "Livelli vicini" in Grafico,
+livelli già attraversati dopo l'ultima chiusura giornaliera ("toccati": fuori dalla mappa, senza probabilità)."""
 import json
 import tempfile
 import unittest
@@ -192,6 +193,138 @@ class Coinglass(unittest.TestCase):
         self.assertEqual((rows, st["stato"]), ([], "illeggibile"))
 
 
+class ToccatiOggi(unittest.TestCase):
+    """(g) controllo del 04/12/2026, M3: il "primo supporto" 50.855 $ era dato a −1,9% con tocco 86–87% mentre il minimo della
+    giornata era già 50.100 $. Un livello di prezzo attraversato dal minimo o dal massimo DOPO l'ultima candela giornaliera
+    completa esce da "livelli" (non può essere primo supporto / prima resistenza né avere una probabilità di tocco) e finisce in
+    "toccati" con estremo, intervallo e fonte. Senza dato intraday la mappa resta com'era e dichiara fin dove arrivano le candele."""
+    INTR = {"stato": "ok", "candele_fino": "2026-11-23", "da": "2026-11-24 00:00", "a": "2026-11-24 14:27", "min": 54900.0,
+            "max": 61800.0, "ultimo": 56000.0, "fonte": "Binance spot, candele da 5 minuti", "n": 174}
+    REP = {"weekly": WEEKLY, "liqmap": {"price": 56000, "ts": "2026-11-24 14:02:00",
+                                         "below": [{"price": 55500.0, "usd": 5.7e7, "sig": True}], "above": []}}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.d = daily()
+        cls.base = L.compute(cls.d, cls.REP, None, n_paths=1000)
+        cls.o = L.compute(cls.d, cls.REP, None, n_paths=1000, intraday=cls.INTR)
+
+    @staticmethod
+    def primo(o, tipo, up=False):
+        px = o["prezzo"]
+        c = [x["prezzo"] for x in o["livelli"] if x["tipo"] == tipo and (x["prezzo"] > px) == up]
+        return round(min(c, key=lambda p: abs(p - px))) if c else None
+
+    def test_difetto_riprodotto(self):
+        """Minimo di oggi 54.900 sotto 57.800 e 55.130: il primo supporto diventa il successivo ancora intatto (49.000)."""
+        self.assertEqual(self.primo(self.base, "supporto"), 57800)                 # senza intraday: comportamento precedente
+        self.assertEqual(self.primo(self.o, "supporto"), 49000)
+        self.assertEqual(sorted(round(x["prezzo"]) for x in self.o["livelli"] if x["tipo"] == "supporto"), [38555, 49000])
+        self.assertEqual(sorted(round(x["prezzo"]) for x in self.o["toccati"] if x["tipo"] == "supporto"), [55130, 57800])
+
+    def test_campo_toccato(self):
+        for x in self.o["toccati"]:
+            self.assertNotIn("prob", x, x)                                          # nessuna previsione su un livello già toccato
+            self.assertIn(x["tipo"], L.TOCCABILI)
+            t = x["toccato"]
+            self.assertEqual((t["lato"], t["estremo"]), ("minimo", 54900.0) if x["ruolo"] == "sotto" else ("massimo", 61800.0))
+            self.assertEqual((t["da"], t["a"], t["fonte"]), (self.INTR["da"], self.INTR["a"], self.INTR["fonte"]))
+            self.assertTrue(54900.0 <= x["prezzo"] <= 61800.0)
+        for x in self.o["livelli"]:
+            self.assertNotIn("toccato", x)
+            if x["tipo"] in L.TOCCABILI:
+                self.assertFalse(54900.0 <= x["prezzo"] <= 61800.0, x)
+        self.assertEqual({k: self.o["intraday"][k] for k in ("stato", "candele_fino", "min", "max", "fonte")},
+                         {"stato": "ok", "candele_fino": "2026-11-23", "min": 54900.0, "max": 61800.0, "fonte": self.INTR["fonte"]})
+        self.assertEqual(self.o["intraday"]["toccati"], len(self.o["toccati"]))
+
+    def test_nota_per_la_pagina(self):
+        """Una frase pronta: fin dove arrivano le candele, intervallo delle ore dopo con fonte, livelli già toccati."""
+        n = self.o["nota_intraday"]
+        for txt in ("Già toccati dopo la chiusura del 23/11", "minimo 54.900 $, massimo 61.800 $ fino alle 14:27 UTC del 24/11",
+                    "Binance spot, candele da 5 minuti", "supporto 57.800 $", "supporto 55.130 $", "non hanno una probabilità di tocco",
+                    "rotto solo se la chiusura giornaliera lo supera"):
+            self.assertIn(txt, n)
+        self.assertEqual(self.base["nota_intraday"], "Livelli calcolati sulle candele giornaliere fino al 23/11: minimo e massimo delle ore "
+                         "successive non disponibili, un livello può essere già stato toccato.")
+        calmo = L.compute(self.d, {}, None, n_paths=500, intraday={**self.INTR, "min": 60900.0, "max": 61800.0})
+        self.assertEqual(calmo["toccati"], [])
+        self.assertIn("fino al 23/11; dopo (minimo 60.900 $, massimo 61.800 $", calmo["nota_intraday"])
+        self.assertIn("non ha toccato", calmo["nota_intraday"])
+
+    def test_resto_invariato(self):
+        """Fuori dall'intervallo di oggi nulla cambia; liquidazioni (mappe rifatte a ogni giro) e trailing W3.2 non si marcano."""
+        key = lambda xs: sorted((x["tipo"], x["prezzo"], x.get("prob")) for x in xs)
+        hit = {(x["tipo"], x["prezzo"]) for x in self.o["toccati"]}
+        self.assertEqual(key(self.o["livelli"]), key(x for x in self.base["livelli"] if (x["tipo"], x["prezzo"]) not in hit))
+        self.assertEqual(len(self.o["livelli"]) + len(self.o["toccati"]), len(self.base["livelli"]))
+        self.assertIn(55500, [round(x["prezzo"]) for x in self.o["livelli"] if x["tipo"] == "liq_long"])
+        self.assertTrue([x for x in self.o["livelli"] if x["tipo"] == "trailing"])
+        self.assertEqual((self.o["prezzo"], self.o["data"], self.o["atr"], self.o["tocco"]),
+                         (self.base["prezzo"], self.base["data"], self.base["atr"], self.base["tocco"]))
+
+    def test_zone_solo_livelli_intatti(self):
+        hit = [x["prezzo"] for x in self.o["toccati"]]
+        for z in self.o["zone"]:
+            self.assertFalse([p for p in hit if z["da"] <= p <= z["a"]], z)
+            self.assertTrue(0 <= z["prob"] <= 100)
+
+    def test_resistenza_toccata(self):
+        o = L.compute(self.d, {}, None, n_paths=500, intraday={**self.INTR, "min": 60900.0, "max": 88000.0})
+        self.assertEqual(self.primo(self.base, "resistenza", True), 87396)
+        self.assertEqual(self.primo(o, "resistenza", True), 97924)
+        t = next(x for x in o["toccati"] if x["tipo"] == "resistenza")
+        self.assertEqual((round(t["prezzo"]), t["toccato"]["lato"], t["toccato"]["estremo"]), (87396, "massimo", 88000.0))
+        self.assertEqual(self.primo(o, "supporto"), 57800)                         # il minimo di oggi non l'ha raggiunto
+
+    def test_senza_intraday(self):
+        """Dato mancante, non valido o riferito a un altro giorno: mappa identica a prima, con la data delle candele usate."""
+        for intr in (None, {"stato": "assente", "candele_fino": "2026-11-23", "motivo": "nessuna fonte"},
+                     {"stato": "incoerente", "candele_fino": "2026-11-23", "min": 1.0, "max": 2.0},
+                     {**self.INTR, "candele_fino": "2026-11-22"}):
+            o = L.compute(self.d, self.REP, None, n_paths=1000, intraday=intr)
+            self.assertEqual(o["livelli"], self.base["livelli"], intr)
+            self.assertEqual(o["zone"], self.base["zone"])
+            self.assertEqual(o["toccati"], [])
+            self.assertNotEqual(o["intraday"]["stato"], "ok")
+            self.assertEqual(o["intraday"]["candele_fino"], "2026-11-23")
+        self.assertEqual(self.base["intraday"], {"stato": "assente", "candele_fino": "2026-11-23", "toccati": 0})
+        self.assertEqual(self.base["toccati"], [])
+
+    def test_intraday_fonte(self):
+        """L.intraday: intervallo dalla mezzanotte UTC dopo l'ultima candela a ora, dalla funzione delle candele (nessuna rete qui)."""
+        now, seen = pd.Timestamp("2026-11-24 14:27"), []
+
+        def ok(a, b):
+            seen.append((a, b))
+            return {"low": 54900.0, "high": 61800.0, "close": 56000.0, "n": 174, "src": "binance_spot_5m"}
+        r = L.intraday(self.d, now, ok)
+        self.assertEqual(seen, [(pd.Timestamp("2026-11-24 00:00"), now)])
+        self.assertEqual(r, {"stato": "ok", "candele_fino": "2026-11-23", "da": "2026-11-24 00:00", "a": "2026-11-24 14:27",
+                             "min": 54900.0, "max": 61800.0, "ultimo": 56000.0, "n": 174, "fonte": "Binance spot, candele da 5 minuti"})
+        self.assertEqual(L.intraday(self.d, now, lambda a, b: {**ok(a, b), "src": "okx_spot_1m"})["fonte"], "OKX spot, candele da 1 minuto")
+
+    def test_intraday_morbido(self):
+        """Fonte muta, rotta, incoerente o candele giornaliere ferme: mai eccezioni, mai numeri inventati."""
+        now = pd.Timestamp("2026-11-24 14:27")
+
+        def rotta(a, b):
+            raise OSError("rete")
+        for fn, stato in ((lambda a, b: None, "assente"), (rotta, "assente"),
+                          (lambda a, b: {"low": 62000.0, "high": 61000.0, "close": 61500.0, "src": "x_5m"}, "incoerente"),     # minimo > massimo
+                          (lambda a, b: {"low": float("nan"), "high": 61000.0, "close": 61000.0, "src": "x_5m"}, "incoerente"),
+                          (lambda a, b: {"low": 70000.0, "high": 71000.0, "close": 70500.0, "src": "x_5m"}, "incoerente"),     # non contiene la chiusura (61.271)
+                          (lambda a, b: {"low": 40000.0, "high": 41000.0, "close": 40500.0, "src": "x_5m"}, "incoerente")):
+            r = L.intraday(self.d, now, fn)
+            self.assertEqual((r["stato"], r["candele_fino"]), (stato, "2026-11-23"))
+            self.assertTrue(r["motivo"])
+            self.assertFalse({"min", "max"} & set(r))
+        vecchio = L.intraday(self.d, pd.Timestamp("2026-11-30 10:00"), lambda a, b: self.fail("fonte chiamata con candele ferme"))
+        self.assertEqual(vecchio["stato"], "assente")
+        self.assertIn("ferme", vecchio["motivo"])
+        self.assertEqual(L.intraday(self.d, pd.Timestamp("2026-11-23 23:00"), lambda a, b: self.fail("niente da chiedere"))["stato"], "assente")
+
+
 class Dashboard(unittest.TestCase):
     """(f) una sola card in Oggi al posto di "Fra 30 giorni"; "Livelli vicini" in Grafico legge report.livelli."""
     T = (ROOT / "radar/dashboard_template.html").read_text()
@@ -224,7 +357,7 @@ class Dashboard(unittest.TestCase):
 
     def test_cli_soft(self):
         src = (ROOT / "radar/cli.py").read_text()
-        self.assertIn('report["livelli"] = _soft("mappa dei livelli", lambda: mod("livelli").compute(f, report, DATA_DIR))', src)
+        self.assertIn('report["livelli"] = _soft("mappa dei livelli", lambda: mod("livelli").compute(f, report, DATA_DIR, intraday=mod("livelli").intraday(f)))', src)
         self.assertLess(src.index('report["cone"] = _soft'), src.index('report["livelli"] = _soft'))
 
 
