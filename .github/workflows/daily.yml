@@ -31,6 +31,10 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          # la testa del ramo, non il commit di quando il giro è stato creato: un giro rimasto in coda lavorava sullo stato
+          # del giro precedente e al salvataggio lo sovrascriveva (controllo del 04/12/2026, stato/controllo/C5.md · M1)
+          ref: ${{ github.ref_name }}
       - name: Stato salvato in cache da un giro con push fallito
         # se un giro non è riuscito a spingere data/state.json (marker degli avvisi già inviati) l'ha salvato in cache:
         # si ripristina se più recente (last_run) di quello del repository, così gli avvisi non si ripetono

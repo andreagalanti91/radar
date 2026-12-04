@@ -172,3 +172,15 @@ class TestResocontoSettimanale(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestCheckoutAllaTestaDelRamo(unittest.TestCase):
+    def test_daily_estrae_la_testa_del_ramo(self):
+        """Controllo del 04/12/2026 (C5 · M1): senza `ref`, actions/checkout estrae il commit del momento in cui il giro è stato
+        creato. Un giro rimasto in coda partiva con lo stato del giro precedente ("last_run" di un'ora prima), passava il cancello
+        dei 25 minuti e al salvataggio teneva la propria versione di data/state.json (5 casi in 15 giorni): con un segnale o
+        un'uscita appena inviati, il messaggio sarebbe ripartito. Con `ref` = nome del ramo si estrae sempre la testa."""
+        txt = WF.read_text()
+        m = re.search(r"- uses: actions/checkout@v4\n\s+with:\n(?:\s+#[^\n]*\n)*\s+ref: \$\{\{ github\.ref_name \}\}", txt)
+        self.assertIsNotNone(m, "il checkout di daily.yml deve avere ref: ${{ github.ref_name }}")
+        self.assertEqual(txt.count("actions/checkout@v4"), 1)
