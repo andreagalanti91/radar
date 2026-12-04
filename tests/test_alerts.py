@@ -202,6 +202,43 @@ class TestRetract(unittest.TestCase):
         self.assertNotIn(SIG, st["exit_announced"])
 
 
+class TestControlloC5(unittest.TestCase):
+    """Controllo del 04/12/2026, rapporto C5 (stato/controllo/C5.md): voci M2 e M4."""
+
+    def test_uscita_e_ingresso_usano_il_lato_dell_operazione(self):
+        """M2: long chiuso il 09/11 raccontato con uno short già in corso: il messaggio diceva «SHORT chiuso … sopra la media»."""
+        x = trade(exit_="2026-11-09", exit_px=74777.0, reason="ema")
+        w = cur("aperto", side="short", signal_date="2026-11-15")
+        txt = weekly.format_event({"type": "w_exit", "trade": x, "w": w})
+        self.assertIn("BTC · LONG chiuso in perdita", txt.split("\n")[0])
+        self.assertIn("sotto", txt)
+        self.assertNotIn("SHORT", txt)
+        self.assertNotIn("sopra", txt)
+        txt = weekly.format_event({"type": "w_entry", "trade": x, "w": w})
+        self.assertIn("LONG aperto e già chiuso", txt.split("\n")[0])
+        self.assertIn("sotto", txt)
+        # lato dell'operazione uguale a quello della posizione: testo invariato
+        y = dict(trade(exit_="2026-11-16", exit_px=60000.0, reason="trail", pnl=8.0), side="short")
+        self.assertIn("SHORT chiuso in profitto", weekly.format_event({"type": "w_exit", "trade": y, "w": cur("nessuno")}))
+
+    def test_eth_non_calcolato_si_dice_anche_dopo_le_7(self):
+        """M4: con il messaggio di salute del giorno già partito, «W3.2 ETH non calcolato» aspettava il giorno dopo."""
+        from radar import cli
+        s, st = Sender(), {"heartbeat": "2026-12-04"}
+        t1, t2, t3 = pd.Timestamp("2026-12-04 14:27"), pd.Timestamp("2026-12-04 15:27"), pd.Timestamp("2026-12-05 03:27")
+        pr = [cli.ETH_KO]
+        with mock.patch.dict("os.environ", {"RADAR_HEARTBEAT": "1", "RADAR_DAILY_BRIEF": "1"}):
+            self.assertFalse(cli.heartbeat(cur("aperto"), st, t1, "2026-12-03", pr, Sender(fail=True)))
+            self.assertNotIn("eth_error_alert", st)                              # invio fallito: si riprova
+            self.assertTrue(cli.heartbeat(cur("aperto"), st, t1, "2026-12-03", pr, s))
+            self.assertEqual(st["eth_error_alert"], "2026-12-04")
+            self.assertFalse(cli.heartbeat(cur("aperto"), st, t2, "2026-12-03", pr, s))   # una volta al giorno
+            self.assertFalse(cli.heartbeat(cur("aperto"), st, t2, "2026-12-03", ["laboratorio non aggiornato"], s))   # altri: come prima
+            self.assertTrue(cli.heartbeat(cur("aperto"), st, t3, "2026-12-04", pr, s))    # il giorno dopo, anche prima delle 07:00
+        self.assertEqual(len(s.texts), 2)
+        self.assertIn("• W3.2 ETH non calcolato", s.texts[0])
+
+
 class TestHeartbeatAndStale(unittest.TestCase):
     def test_heartbeat_una_volta_dopo_le_7(self):
         """Tutto ok: nessun messaggio separato (la riga «✅ Sistema ok» è nel riepilogo); con problemi un messaggio al giorno dopo
@@ -211,7 +248,7 @@ class TestHeartbeatAndStale(unittest.TestCase):
         early, t1, t2 = pd.Timestamp("2026-11-11 06:07"), pd.Timestamp("2026-11-11 07:07"), pd.Timestamp("2026-11-11 08:07")
         pr = ["W3.2 ETH non calcolato"]
         with mock.patch.dict("os.environ", {"RADAR_HEARTBEAT": "1", "RADAR_DAILY_BRIEF": "1"}):
-            self.assertFalse(cli.heartbeat(cur("nessuno", regime="neutro"), st, early, "2026-11-10", pr, s))
+            self.assertFalse(cli.heartbeat(cur("nessuno", regime="neutro"), st, early, "2026-11-10", ["laboratorio non aggiornato"], s))
             self.assertFalse(cli.heartbeat(cur("nessuno"), st, t1, "2026-11-10", pr, Sender(fail=True)))
             self.assertNotIn("heartbeat", st)                                    # invio fallito: si riprova
             self.assertTrue(cli.heartbeat(cur("nessuno", regime="neutro"), st, t1, "2026-11-10", pr, s))

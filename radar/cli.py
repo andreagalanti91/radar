@@ -109,6 +109,9 @@ def brief_enabled() -> bool:
     return os.environ.get("RADAR_DAILY_BRIEF", "1") == "1"
 
 
+ETH_KO = "W3.2 ETH non calcolato"   # problema del giro: W3.2 su ETH non valutata (lo stop di ETH non è sorvegliato)
+
+
 def heartbeat_due(st: dict, now: pd.Timestamp) -> bool:
     """Un controllo di salute al giorno (UTC), al primo giro dopo le 07:00 UTC."""
     return os.environ.get("RADAR_HEARTBEAT", "1") == "1" and now.hour >= 7 and st.get("heartbeat") != str(now.date())
@@ -120,13 +123,16 @@ def heartbeat(cur: dict | None, st: dict, now: pd.Timestamp, data_until: str, pr
     parte solo con il riepilogo spento, RADAR_DAILY_BRIEF=0). Con problemi: al primo giro dopo le 07:00 UTC (marker
     st["heartbeat"]) e, come gli avvisi sulle fonti di prima, al primo giro del giorno con una fonte di W3.2 non scaricata
     (st["source_alert"]) o con dati fermi da oltre STALE_HOURS ore (st["stale_alert"]): gli avvisi sulle fonti stanno solo qui.
-    Ogni marker si scrive solo se Telegram conferma."""
+    «W3.2 ETH non calcolato» si dice al primo giro in cui compare, a qualunque ora, una volta al giorno (st["eth_error_alert"]),
+    come l'avviso di BTC (st["w3_error_alert"]). Ogni marker si scrive solo se Telegram conferma."""
     send = send or telegram.send
     today = str(now.date())
     errors, stale = errors or {}, stale or {}
     crit = {k: v for k, v in errors.items() if is_critical(k)}
     due = heartbeat_due(st, now)
     src_due = bool(crit and st.get("source_alert") != today) or bool(stale and st.get("stale_alert") != today)
+    eth_ko = ETH_KO in (problems or [])
+    src_due = src_due or (eth_ko and st.get("eth_error_alert") != today)
     allp = source_lines(errors, stale) + list(problems or [])
     if not allp:
         if not due:
@@ -146,6 +152,8 @@ def heartbeat(cur: dict | None, st: dict, now: pd.Timestamp, data_until: str, pr
         st["source_alert"] = today
     if stale:
         st["stale_alert"] = today
+    if eth_ko:
+        st["eth_error_alert"] = today
     return True
 
 
@@ -239,13 +247,13 @@ def daily() -> None:
     try:
         eth = asset_round("ETH", d, st, now, errors)
     except Exception as e:  # noqa: BLE001
-        print(f"[radar] W3.2 ETH non calcolato: {e!r}")
-        problems.append("W3.2 ETH non calcolato")
+        print(f"[radar] {ETH_KO}: {e!r}")
+        problems.append(ETH_KO)
     ecur = (eth or {}).get("cur")
     if eth:
         stale.update(eth["stale"])
-    elif "W3.2 ETH non calcolato" not in problems:
-        problems.append("W3.2 ETH non calcolato")
+    elif ETH_KO not in problems:
+        problems.append(ETH_KO)
     # registro "provvisori vs definitivi" della decisione domenicale e soglie d'allarme: solo registro e avviso, W3 non cambia
     from importlib import import_module as _im   # import isolato: un modulo rotto non ferma il giro
     from .data import DATA_DIR as _ddir
@@ -287,6 +295,7 @@ def daily() -> None:
         st["last_run"] = _now().isoformat(timespec="seconds")
         _save_state(st)
         return
+    report["giro"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")   # ora del giro (UTC): il Profilo la mostra nell'ora del dispositivo
     if wcur:
         report["weekly"] = wcur          # BTC: chiave storica, invariata per compatibilità
     if ecur:
