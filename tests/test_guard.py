@@ -23,6 +23,14 @@ class TestGuard(unittest.TestCase):
         self.assertFalse(g["alarm"])
         self.assertEqual(g["thresholds"], {"dd_pct": -15.0, "stops_in_a_row": 2})
 
+    def test_testo_dell_allarme_nel_formato_dei_messaggi(self):
+        """Controllo del 04/12/2026 (C5 · L5): «equity -16.7% dal massimo del 2026-11-02» con punto, meno ASCII e data ISO."""
+        g = guard.compute(wcur([1.0, 1.2, 1.1, 1.0]), "2026-11-01")
+        self.assertEqual(g["why"], ["equity −16,7% dal massimo del 02/11/2026 (soglia −15%)"])
+        t = [tr("2026-11-01", "2026-11-03", "stop", -9.0), tr("2026-11-04", "2026-11-06", "trail", -2.0)]
+        g = guard.compute(wcur([1.0] * 10, t), "2026-11-01")
+        self.assertEqual(g["why"], ["2 stop consecutivi in perdita (ultimo: segnale del 04/11/2026; soglia 2)"])
+
     def test_stop_consecutivi(self):
         t = [tr("2026-11-01", "2026-11-03", "stop", -9.0), tr("2026-11-04", "2026-11-06", "trail", -2.0)]
         g = guard.compute(wcur([1.0] * 10, t), "2026-11-01")
