@@ -41,7 +41,14 @@ def _load_state() -> dict:
         return {}
 
 
+# chiavi di moduli tolti (avvisi intraday sulle altre monete, materie prime, intraday di v2): nessuno le legge né le scrive
+# più, ma pesavano 68 KB su 92 ed erano riscritte a ogni giro (controllo del 04/12/2026, stato/controllo/C5.md · L4)
+CHIAVI_MORTE = ("intra", "commod", "intraday_keys")
+
+
 def _save_state(st: dict) -> None:
+    for k in CHIAVI_MORTE:
+        st.pop(k, None)
     STATE_FILE.write_text(json.dumps(st, indent=2, default=str))
 
 
