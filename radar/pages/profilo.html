@@ -173,7 +173,7 @@
     $p("prDatiB").innerHTML = `
       <div class="row"><span class="k"><b>Esporta il mio Wallet in CSV</b><small>Posizioni e movimenti del tuo account, per Excel o Numbers (separatore punto e virgola).</small><p class="prMsg" id="prCsvMsg" hidden></p></span>
         <span class="v">${btn("ter", "prCsv", "down", "Esporta CSV", "Esporta il mio Wallet in CSV")}</span></div>
-      <div class="row"><span class="k"><b>Dati aggiornati ${giro ? "il" : "al"}</b><small>${giro ? esc(giro) + " · " : ""}chiusura giornaliera del ${esc(fD(rp.date))}</small></span></div>
+      <div class="row"><span class="k"><b>Dati aggiornati${giro ? " il" : ""}</b><small>${giro ? esc(giro) + " · " : "alla "}chiusura giornaliera del ${esc(fD(rp.date))}</small></span></div>
       ${B.commit ? `<div class="row"><span class="k"><b>Versione</b><small>commit <code>${esc(B.commit)}</code></small></span></div>` : ""}`;
     const cb = $p("prCsv"); if (!u || !window.WalletAPI) cb.disabled = true; else cb.onclick = exportCsv;
     // Info

@@ -26,3 +26,21 @@ Peso di partenza: wallet.html 131.683 + profilo.html 25.751 = 157.434 byte (sald
 - Bitget riporta l'ora del server, non dell'ultimo scambio: un suo prezzo fermo si riconosce solo dal volume a zero nelle 24 ore.
 - Lievi L4, L5, L6 di C6: non richiesti, non toccati.
 - A19 mostra l'ora solo se il lato Python scrive `R.giro`.
+
+## Ritocchi della revisione indipendente (05/12/2026)
+
+Test in `tests/test_wallet_b.py`, classe `Revisione` (11 test, rossi prima della correzione; i due del punto 3 coprono vuoti e sono provati per mutazione).
+
+| Punto | Stato | Nota |
+|---|---|---|
+| 1a prezzo pubblico sbagliato non correggibile | fatto | "cambia" sempre presente; il prezzo a mano prevale finché l'utente non lo toglie ("Togli la mia scelta: torna il prezzo pubblico") |
+| 1b conferma solo da un altro exchange | fatto | due mercati dello stesso exchange non sono due fonti: resta "fonte unica" |
+| 1c prezzo lontano dal prezzo medio | fatto | soglia: sotto un decimo o sopra dieci volte il prezzo medio (oltre −90% o oltre +900%); avviso con "Cambia il prezzo"; non vale per il prezzo scritto a mano |
+| 2 conferma fuori scala annullata dal prezzo che si muove | fatto | la chiave della conferma contiene solo i valori scritti dall'utente |
+| 3 vuoti nei test | fatto | commissione "5" e "2,01", margine e commissioni "-5", modifica di un movimento a 2,805 / 178,253 senza domanda, conferma che resiste; 9 mutazioni, tutte colte |
+| 4 ETH con due fonti discordi | fatto | niente ripiego sull'ultima chiusura: "Prezzo da verificare" |
+| 5 età del prezzo e orologio del dispositivo | fatto | età rispetto alla quotazione più recente ricevuta; l'orologio del dispositivo vale solo con la soglia larga di 24 ore; piè di pagina precisato per Bitget |
+| 6 testi | fatto | "Dati aggiornati alla chiusura giornaliera del…"; "è short: la posizione" |
+| Peso | fatto | wallet.html 131.765 + profilo.html 25.395 = 157.160 (−80 rispetto a 157.240) |
+| Render | fatto | `wallet-prezzo-lontano-dal-medio`, `wallet-cambia-il-prezzo`, `wallet-prezzo-a-mano-che-prevale`, `wallet-togli-il-prezzo-a-mano`, `wallet-eth-da-verificare`, `wallet-pie-di-pagina`, `profilo-senza-ora` × 400/1280 × chiaro/scuro; errori JS 0, scorrimento orizzontale 0 |
+| Test indicati | verdi | `tests.test_wallet_b tests.test_wallet tests.test_profilo tests.test_capitale tests.test_pagina_leggera`: 79 test, OK |

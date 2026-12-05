@@ -105,7 +105,7 @@ class Base(unittest.TestCase):
         cls.srv.server_close()
         cls.tmp.cleanup()
 
-    def pagina(self, q="", vista="wallet", w=400, pos=None, rete=None, meta=None, init="", fuso=None, cartella=""):
+    def pagina(self, q="", vista="wallet", w=400, pos=None, rete=None, meta=None, init="", fuso=None, cartella="", ora=ORA):
         """q="?demo=1": conto demo; altrimenti finto Supabase con le posizioni `pos` e le risposte `rete` {pezzo di URL: JSON}."""
         self.ctx = self.b.new_context(viewport={"width": w, "height": 860}, timezone_id=fuso or "Europe/Rome", locale="it-IT")
         if not q:
@@ -115,7 +115,7 @@ class Base(unittest.TestCase):
         if init:
             self.ctx.add_init_script(init)
         pg = self.ctx.new_page()
-        pg.clock.set_fixed_time(ORA / 1000)
+        pg.clock.set_fixed_time(ora / 1000)                                                     # orologio del dispositivo
         self.errs, self.chieste = [], []
         pg.on("pageerror", lambda e: self.errs.append(str(e)))
 
@@ -468,7 +468,7 @@ class A19Profilo(Base):
         pg = self.pagina("?demo=1", vista="profilo")                                                 # report senza giro: nessuna ora inventata
         pg.wait_for_selector("#prDatiB .row")
         t = pulito(pg.inner_text("#prDatiB"))
-        self.assertIn("Dati aggiornati al chiusura giornaliera del 3 dicembre 2026", t)
+        self.assertIn("Dati aggiornati alla chiusura giornaliera del 3 dicembre 2026", t)             # revisione, punto 6: prima "al chiusura"
         self.assertNotRegex(t, r"\d\d:\d\d")
         self.chiudi()
 
@@ -487,6 +487,236 @@ class B4PrezziPiccoli(Base):
         self.assertRegex(t, r"prezzo attuale \$0,000004901 ")
         self.assertRegex(t, r"stop Scanner \$0,000005430 \+10,8% dal prezzo")                       # 5,43017 / 4,901 − 1
         self.assertNotIn("$0,000005 ", t)
+        self.chiudi()
+
+
+class Revisione(Base):
+    """Ritocchi chiesti dalla revisione indipendente del Blocco B (05/12/2026)."""
+
+    CAT_ALTRO = dict(prezzo=600.0, quantita=0.1, margine=60.0, exchange="altro", mercato="spot", leva=1)
+    # rispondono solo OKX spot e OKX perp, con la moneta omonima a 0,000001279 $
+    RETE_CAT = {"instId=CAT-USDT-SWAP": OKX(dict(OKX_CAT_SPOT, instType="SWAP", instId="CAT-USDT-SWAP")), "instId=CAT-USDT": OKX(OKX_CAT_SPOT)}
+
+    def test_1_prezzo_pubblico_sbagliato_si_corregge(self):
+        for w in (400, 1280):
+            pg = self.pagina(w=w, pos=[posizione("CAT", **self.CAT_ALTRO)], rete=self.RETE_CAT)
+            pg.wait_for_function("document.querySelector('.waPos').innerText.includes('OKX spot')", timeout=5000)
+            t = pulito(pg.inner_text(".waPos"))
+            # (b) due mercati dello stesso exchange non sono una seconda fonte
+            self.assertRegex(t, r"prezzo attuale \$0,000001279 OKX spot · ore 15:33 · fonte unica · cambia")
+            # (c) prezzo oltre −90% dal prezzo medio: avviso con il pulsante
+            self.assertIn("Prezzo molto lontano dal tuo prezzo medio ($600,00): controlla che sia la moneta giusta.", t)
+            self.assertEqual(pg.locator(".waPos .waWarn [data-a=px]").count(), 1)
+            sw, cw = pg.evaluate("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
+            self.assertLessEqual(sw, cw, f"{w}px")
+            # (a) "cambia" c'è anche su un prezzo pubblico; il prezzo a mano prevale
+            pg.click(".waPos .waWarn [data-a=px]")
+            pg.wait_for_selector("#sheet[open] input[name=px]")
+            self.assertIn("OKX spot", pulito(pg.inner_text("#sheet")))                              # il modulo dice qual è il prezzo pubblico
+            self.assertNotIn("Nessuna fonte", pg.inner_text("#sheet"))
+            self.assertEqual(pg.locator("#sheet [data-pick]").count(), 0)                            # nessun prezzo a mano da togliere, nessuna scelta
+            pg.fill("#sheet input[name=px]", "583,28")
+            pg.click("#sheet button[type=submit]")
+            pg.wait_for_function("!document.getElementById('sheet').open")
+            for giro in range(2):
+                t = pulito(pg.inner_text(".waPos"))
+                self.assertRegex(t, r"prezzo attuale \$583,28 a mano · ore 15:34 · cambia", giro)
+                self.assertIn("−$1,67", t)                                                           # (583,28 − 600) × 0,1
+                self.assertNotIn("molto lontano", t)
+                n = len(self.chieste)
+                pg.evaluate("window.PAGES.wallet.show()")                                            # un altro giro di prezzi: quello a mano resta
+                pg.wait_for_timeout(600)
+            self.assertGreater(len(self.chieste), n)
+            pg.click(".waPos [data-a=px]")
+            pg.wait_for_selector("#sheet[open] [data-pick]")
+            self.assertEqual(pg.input_value("#sheet input[name=px]"), "583,28")
+            self.assertGreaterEqual(pg.locator("#sheet [data-pick]").bounding_box()["height"], 44)
+            pg.click("#sheet [data-pick='']")                                                       # lo toglie l'utente: torna il prezzo pubblico
+            pg.wait_for_function("!document.getElementById('sheet').open")
+            self.assertRegex(pulito(pg.inner_text(".waPos")), r"prezzo attuale \$0,000001279 OKX spot")
+            self.assertIsNone(pg.evaluate("localStorage.getItem('radarWalletPx.CAT')"))
+            self.chiudi()
+
+    def test_1_prezzo_a_mano_salvato_non_viene_scavalcato(self):
+        # la prova del revisore: prezzo a mano di 583,28 $ già salvato, la scheda mostrava 0,000001279 $ e P/L −100%
+        mano = "localStorage.setItem('radarWalletPx.CAT', JSON.stringify({ px: 583.28, t: %d }));" % (ORA - 60e3)
+        pg = self.pagina(pos=[posizione("CAT", **self.CAT_ALTRO)], rete=self.RETE_CAT, init=mano)
+        pg.wait_for_function("window.__n = (window.__n || 0) + 1, document.querySelector('.waPos') && window.__n > 30", timeout=5000)
+        t = pulito(pg.inner_text(".waPos"))
+        self.assertRegex(t, r"prezzo attuale \$583,28 a mano · ore 15:33 · cambia")
+        self.assertNotIn("0,000001279", t)
+        self.assertNotIn("−100", t)
+        self.chiudi()
+
+    def test_1_conferma_solo_da_un_altro_exchange(self):
+        pg = self.pagina("?demo=1")
+        r = pg.evaluate("""() => { const C = window.WalletCalc, q = (src, px) => ({ px, open: px, src, t: 1 }), a = q("OKX spot", 100);
+          const P = L => { const r = C.pxPick(L); return !r ? null : r.alt ? r.alt.map(x => x.src) : [r.src, r.ok2 || null, r === L[0]]; };
+          return [P([a, q("OKX perp", 100)]), P([a, q("OKX perp", 300)]), P([a, q("OKX perp", 100), q("Bitget perp", 103)]), P([a, q("OKX perp", 100), q("Bitget perp", 300)]),
+            P([q("Bitget perp", 100), q("Bitget spot", 100), q("Binance spot", 101)])]; }""")
+        self.assertEqual(r[0], ["OKX spot", None, True])                                             # stesso exchange: resta fonte unica (lo stesso oggetto)
+        self.assertEqual(r[1], ["OKX spot", None, True])                                             # e non vale neppure per metterla in dubbio
+        self.assertEqual(r[2], ["OKX spot", "Bitget perp", False])
+        self.assertEqual(r[3], ["OKX spot", "Bitget perp"])
+        self.assertEqual(r[4], ["Bitget perp", "Binance spot", False])
+        self.chiudi()
+
+    def test_1_soglia_del_prezzo_lontano_dal_medio(self):
+        # soglia dichiarata: oltre −90% o oltre +900% dal prezzo medio (rapporto sotto 0,1 o sopra 10)
+        for px, lontano in ((61.0, False), (59.0, True), (5990.0, False), (6010.0, True)):
+            bg = {"symbol": "XMRUSDT", "lastPr": str(px), "ts": str(ORA - 2000), "baseVolume": "100", "open24h": str(px)}
+            pg = self.pagina(pos=[posizione("XMR", prezzo=600.0, quantita=1.0, margine=600.0, mercato="spot", leva=1)], rete={"bitget.com/api/v2/spot": BG(bg)})
+            pg.wait_for_function("document.querySelector('.waPos').innerText.includes('Bitget spot')", timeout=5000)
+            self.assertEqual("molto lontano dal tuo prezzo medio" in pg.inner_text(".waPos"), lontano, px)
+            self.chiudi()
+
+    def test_2_conferma_fuori_scala_resiste_al_prezzo_che_si_muove(self):
+        pg = self.pagina("?demo=1")
+        B2Numeri.passo2(self, pg, "BTC", "short")
+        pg.fill("#sheet input[name=prezzo]", "20000")                                               # prezzo dal vivo 60.000
+        pg.fill("#sheet input[name=importo]", "100")
+        pg.click("#sheet [data-next]")
+        self.assertEqual(B2Numeri.passo(self, pg), "2")
+        self.assertIn("da quello attuale ($60.000)", pulito(pg.inner_text("#sheet .waOk")))
+        pg.check("#sheet .waOk input")
+        pg.evaluate("window.REF.px = 60007")                                                        # il prezzo dal vivo si muove dopo la spunta
+        pg.click("#sheet [data-next]")
+        self.assertTrue(pg.is_checked("#sheet .waOk input"))                                        # la conferma vale per i valori scritti dall'utente
+        self.assertEqual(B2Numeri.passo(self, pg), "3")
+        pg.click("#sheet [data-back]")
+        pg.fill("#sheet input[name=prezzo]", "20001")                                               # valore cambiato dall'utente: si riconferma
+        pg.click("#sheet [data-next]")
+        self.assertEqual(B2Numeri.passo(self, pg), "2")
+        self.chiudi()
+
+    def test_3_commissione_oltre_il_2_per_cento_e_importi_negativi(self):
+        pg = self.pagina("?demo=1")
+        B2Numeri.passo2(self, pg, "PIEVERSE")
+        pg.fill("#sheet input[name=importo]", "100")
+        for v, msg in (("5", "Commissione tra 0% e 2%."), ("-0,1", "Commissione tra 0% e 2%."), ("2,01", "Commissione tra 0% e 2%.")):
+            pg.fill("#sheet input[name=fee]", v)
+            pg.click("#sheet [data-next]")
+            self.assertEqual(B2Numeri.passo(self, pg), "2", v)
+            self.assertEqual(pg.inner_text("#sheet .err"), msg, v)
+            self.assertTrue(pg.is_visible("#sheet .err"))
+        pg.fill("#sheet input[name=fee]", "2")                                                      # il limite è compreso
+        pg.click("#sheet [data-next]")
+        self.assertEqual(B2Numeri.passo(self, pg), "3")
+        pg.evaluate("window.closeSheet()")
+        pg.locator(".waPos [data-a=red]").first.click()                                             # Riduci o chiudi: stesso limite
+        pg.wait_for_selector("#sheet[open] [data-pct]")
+        pg.click("#sheet [data-pct='50']")
+        pg.fill("#sheet input[name=fee]", "5")
+        pg.click("#sheet button[type=submit]")
+        pg.wait_for_timeout(200)
+        self.assertTrue(pg.evaluate("document.getElementById('sheet').open"))
+        self.assertEqual(pg.inner_text("#sheet .err"), "Commissione tra 0% e 2%.")
+        pg.evaluate("window.closeSheet()")
+        self.assertIn("2 ingressi", pg.locator(".waPos").first.inner_text())                        # niente salvato
+        pg.locator(".waPos [data-a=movs]").first.click()                                            # Storico → Modifica: margine e commissioni negativi
+        pg.wait_for_selector("#sheet[open] .waMov [data-e]")
+        pg.locator("#sheet .waMov [data-e]").first.click()
+        pg.wait_for_selector("#sheet[open] input[name=margine]")
+        for campo, vecchio in (("margine", "3271"), ("commissioni", None)):
+            vecchio = vecchio or pg.input_value(f"#sheet input[name={campo}]")
+            pg.fill(f"#sheet input[name={campo}]", "-5")
+            pg.click("#sheet button[type=submit]")
+            pg.wait_for_timeout(200)
+            self.assertTrue(pg.evaluate("document.getElementById('sheet').open"), campo)
+            self.assertEqual(pg.inner_text("#sheet .err"), "Margine e commissioni non possono essere negativi.", campo)
+            self.assertTrue(pg.is_visible("#sheet .err"))
+            pg.fill(f"#sheet input[name={campo}]", vecchio)
+        self.chiudi()
+
+    def test_3_modifica_di_un_movimento_salvato_senza_domanda(self):
+        # 2,805 e 178,253 scritti dalla pagina hanno un separatore e tre cifre: sono valori salvati, non si chiede come leggerli
+        pg = self.pagina(pos=[posizione("ZZZQ", lato="short", prezzo=2.805, quantita=178.253, margine=100.0)])
+        pg.wait_for_selector(".waPos [data-a=movs]")
+        pg.click(".waPos [data-a=movs]")
+        pg.wait_for_selector("#sheet[open] .waMov [data-e]")
+        pg.click("#sheet .waMov [data-e]")
+        pg.wait_for_selector("#sheet[open] input[name=margine]")
+        self.assertEqual([pg.input_value(f"#sheet input[name={n}]") for n in ("prezzo", "quantita", "margine")], ["2,805", "178,253", "100"])
+        self.assertNotIn("Come va letto", pg.inner_text("#sheet"))
+        self.assertEqual(pg.locator("#sheet [data-rd]").count(), 0)
+        pg.fill("#sheet input[name=note]", "prova")
+        pg.click("#sheet button[type=submit]")
+        pg.wait_for_function("window.__db.wallet_movimenti[0].note === 'prova'", timeout=5000)      # salvato senza conferme
+        m = pg.evaluate("window.__db.wallet_movimenti[0]")
+        self.assertEqual((m["prezzo"], m["quantita"], m["margine"]), (2.805, 178.253, 100))
+        # riscritto dall'utente torna ambiguo
+        pg.wait_for_selector(".waPos [data-a=movs]")
+        pg.click(".waPos [data-a=movs]")
+        pg.wait_for_selector("#sheet[open] .waMov [data-e]")
+        pg.click("#sheet .waMov [data-e]")
+        pg.wait_for_selector("#sheet[open] input[name=margine]")
+        pg.fill("#sheet input[name=prezzo]", "2,806")
+        self.assertEqual(pg.locator("#sheet label:has(input[name=prezzo]) [data-rd]").count(), 2)
+        self.chiudi()
+
+    def test_4_eth_con_due_fonti_discordi_e_da_verificare(self):
+        eth = lambda px: {"symbol": "ETHUSDT", "lastPr": px, "last": px, "ts": str(ORA - 3000), "baseVolume": "5000", "vol24h": "5000", "open24h": px}   # noqa: E731
+        rete = {"bitget.com/api/v2/mix": BG(eth("1700")), "instId=ETH-USDT-SWAP": OKX(eth("3000"))}
+        pg = self.pagina(pos=[posizione("ETH", lato="short", prezzo=2000.0, quantita=0.5, margine=200.0)], rete=rete)
+        pg.evaluate("m => { Object.assign(R, m); window.PAGES.wallet.show(); }", MODELLO)           # W3.2 su ETH con la chiusura di ieri a 1.700
+        pg.wait_for_timeout(700)                                                                    # un giro di prezzi con il modello presente
+        t = pulito(pg.inner_text(".waPos"))
+        self.assertIn("Prezzo da verificare: Bitget perp $1.700 (ore 15:34) e OKX perp $3.000 (ore 15:34)", t)
+        self.assertNotIn("ultima chiusura", t)
+        self.assertNotIn("sul margine", t)                                                          # P/L sospeso
+        self.chiudi()
+        pg = self.pagina(pos=[posizione("ETH", lato="short", prezzo=2000.0, quantita=0.5, margine=200.0)])   # nessuna fonte: resta la chiusura, dichiarata
+        pg.evaluate("m => { Object.assign(R, m); window.PAGES.wallet.show(); }", MODELLO)
+        pg.wait_for_function("document.querySelector('.waPos').innerText.includes('ultima chiusura')", timeout=5000)
+        self.chiudi()
+
+    XMR_RETE = {"binance": BN_XMR, "bitget.com/api/v2/mix": BG(BG_XMR), "okx.com": {"code": "51001", "data": [], "msg": ""}}
+
+    def test_5_orologio_del_dispositivo_avanti_di_due_ore(self):
+        # prima: età misurata con Date.now() → con l'orologio avanti di due ore tutte le fonti erano scartate
+        pg = self.pagina(pos=[posizione("XMR", prezzo=300.0, quantita=1.0, margine=60.0)], rete=self.XMR_RETE, ora=ORA + 2 * 3600e3)
+        pg.wait_for_function("window.__n = (window.__n || 0) + 1, document.querySelector('.waPos') && window.__n > 30", timeout=5000)
+        t = pulito(pg.inner_text(".waPos"))
+        self.assertRegex(t, r"prezzo attuale \$328,67 Bitget perp · ore 15:33 · fonte unica")
+        self.assertNotIn("non aggiornato", t)                                                       # né scartato né dichiarato fermo
+        self.assertNotIn("118,7", t)
+        self.chiudi()
+        # solo OKX (ora dell'ultimo scambio) e Binance ferma dal 19/11: vale OKX, Binance resta scartata
+        okx = {"instId": "XMR-USDT-SWAP", "last": "329.1", "open24h": "345", "vol24h": "900", "ts": str(ORA - 60e3)[:-2]}
+        pg = self.pagina(pos=[posizione("XMR", prezzo=300.0, quantita=1.0, margine=60.0)], rete={"binance": BN_XMR, "instId=XMR-USDT-SWAP": OKX(okx)}, ora=ORA + 2 * 3600e3)
+        pg.wait_for_function("window.__n = (window.__n || 0) + 1, document.querySelector('.waPos') && window.__n > 30", timeout=5000)
+        t = pulito(pg.inner_text(".waPos"))
+        self.assertRegex(t, r"prezzo attuale \$329,10 OKX perp · ore 15:33 · fonte unica")
+        self.assertNotIn("non aggiornato", t)
+        self.chiudi()
+
+    def test_5_eta_rispetto_alla_quotazione_piu_recente(self):
+        pg = self.pagina("?demo=1")
+        r = pg.evaluate("""([bgX, okC, bnX, now]) => { const C = window.WalletCalc, bg = { code: "00000", data: [bgX] }, ok = { code: "0", data: [okC] }, H = 3600e3;
+          const q = C.pxRead("OKX spot", ok), tq = q.t;
+          return { grezza: [q.px, C.pxRead("Binance spot", bnX).px],                                         // senza riferimento: solo lettura
+            recente: !!C.pxRead("OKX spot", ok, tq, now + 2 * H),                                            // la più recente del giro, orologio avanti di 2 ore
+            vecchia: C.pxRead("OKX spot", ok, tq + 1.01 * H, now),                                           // un'altra quotazione è più nuova di oltre un'ora
+            limite: !!C.pxRead("OKX spot", ok, tq + 0.99 * H, now),
+            sola: [C.pxRead("Binance spot", bnX, +bnX.closeTime, now), !!C.pxRead("OKX spot", ok, tq, tq + 23 * H), C.pxRead("OKX spot", ok, tq, tq + 25 * H)],
+            senzaOra: C.pxRead("OKX spot", { code: "0", data: [Object.assign({}, okC, { ts: "" })] }, tq, now) }; }""", [BG_XMR, OKX_CAT_SPOT, BN_XMR, ORA])
+        self.assertEqual(r["grezza"], [0.000001279, 118.7])
+        self.assertTrue(r["recente"])
+        self.assertIsNone(r["vecchia"])
+        self.assertTrue(r["limite"])
+        self.assertEqual(r["sola"], [None, True, None])       # unica quotazione ricevuta: vale l'orologio del dispositivo, con la soglia larga di 24 ore
+        self.assertIsNone(r["senzaOra"])
+        self.chiudi()
+
+    def test_5_e_6_testi(self):
+        pg = self.pagina(pos=[posizione("ETH", lato="long", prezzo=2000.0, quantita=0.5, margine=200.0, strategia="W3.2")])
+        pg.evaluate("m => { Object.assign(R, m); window.PAGES.wallet.show(); }", MODELLO)           # W3.2 su ETH è short: posizione nel verso opposto
+        pg.wait_for_function("document.querySelector('.waPos').innerText.includes('verso opposto')", timeout=5000)
+        self.assertIn("W3.2 su ETH è short: la posizione è nel verso opposto al segnale.", pulito(pg.inner_text(".waPos")))
+        piede = pulito(pg.inner_text("#waFoot"))
+        self.assertIn("per Bitget vale il volume a zero nelle 24 ore", piede)                        # non si promette ciò che non si controlla
+        self.assertIn("rispetto alla quotazione più recente", piede)
+        self.assertIn("di un altro exchange", piede)
         self.chiudi()
 
 
