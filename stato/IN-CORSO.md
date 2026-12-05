@@ -1,4 +1,4 @@
-# Lavori in corso · indice per la ripresa (aggiornato 05/12/2026 10:15 UTC)
+# Lavori in corso · indice per la ripresa (aggiornato 05/12/2026 09:30 UTC)
 
 Se la sessione si è fermata (limite d'uso, compattazione), riparti da qui: per ogni lavoro leggi il file di stato e prosegui
 dalla "Prossima azione". Prima cosa: `git status` (file non committati = lavoro di agenti rimasto a metà) e controllo degli
@@ -14,7 +14,7 @@ agenti ancora vivi; un agente fermo si riprende con un messaggio o si rilancia c
 Regole sempre valide: risposte in italiano; W3.2 non si tocca senza ok; niente pubblicazione senza test che riproduce, suite
 verde, render 400/1280, deploy e verifica; mai committare file che un agente sta ancora scrivendo; nessun avviso Telegram nuovo.
 
-**05/12 10:15 UTC.** Controllo: blocco Python, workflow, Wallet e Profilo salvato (397f944, suite 945 verde, non ancora
+**05/12 09:30 UTC.** Controllo: blocco Python, workflow, Wallet e Profilo salvato (397f944, suite 945 verde, non ancora
 pubblicato); template in correzione (radar-ui `a083a78721545e058`: R1 G1 popup delle uscite con capitale, M1–M4, R2 M3, lievi).
 Prossima azione: alla consegna del template suite completa, commit, unione nel ramo pubblicato, giro, verifica sul sito, elenco
 finale. Decisioni chieste all'utente in `stato/DECISIONI-05-12.md` (A–H): l'utente ha detto «procedi con tutte le task».

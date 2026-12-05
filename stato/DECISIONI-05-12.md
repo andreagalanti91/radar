@@ -1,6 +1,6 @@
 # Decisioni chieste all'utente · 05/12/2026
 
-**Risposta dell'utente (05/12, circa 10:20 UTC): «Tutto consigliato».** Valgono le scelte in grassetto: A1 B, A2 sì, A3 in sequenza,
+**Risposta dell'utente (05/12, 09:30 UTC): «Tutto consigliato».** Valgono le scelte in grassetto: A1 B, A2 sì, A3 in sequenza,
 A4 3 frasi; B1 no, B2 sì, B3 sì, B4 no per ora; C1 sì, C2 sì, C3 riscritto, C4 togliere; D tutti; E1 sì, E2 sì, E3 tenere;
 F confermo; G confermo; H azioni dell'utente. W3.2 non cambia in nessun caso.
 
