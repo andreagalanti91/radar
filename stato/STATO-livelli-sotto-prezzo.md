@@ -29,3 +29,11 @@ chiesto all'agente di rimisurarla sui livelli nuovi o di non mostrarla (nessun n
 ## Prossima azione
 Attendere la consegna dell'agente; rivederla (numeri dei livelli con prezzo 45.500 e 41.300); suite; pubblicazione.
 W3.2 non è toccata: i livelli sono solo contesto.
+
+## Verifica sul sito (05/12 15:16 UTC, run 47534961117): 6/6 OK
+Livelli su entrambi i lati, «già toccato» in tabella, tenuta 62% vs casuale 62% (misurata), Profilo con «Scarica i miei dati»,
+W3.2 invariata, index 784 KB. Ritocchi minori da fare DOPO la consegna dell'agente Wallet seguiti (stesso template):
+1) frase «Contesto, non segnale: decide W3.2.» ripetuta due volte nella pre-analisi (TD.note già la contiene);
+2) distanza dei livelli in pre-analisi calcolata sul prezzo dell'aggiornamento (45.500) e non sul prezzo vivo;
+3) a 400 px etichette dei livelli sopra quelle dell'asse; 4) nota di radar/livelli.py:49 (rottura supporto, 15 casi) misurata
+sui livelli dello studio precedente: dichiararlo o rimisurarla sui livelli di struttura.
