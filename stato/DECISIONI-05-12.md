@@ -1,0 +1,52 @@
+# Decisioni chieste all'utente · 05/12/2026
+
+Risposta attesa: codice e scelta (es. «A1 B, A2 sì, …») oppure «tutto consigliato». W3.2 non cambia in nessun caso.
+
+## A · Wallet seguiti (anteprime in stato/ux-varianti/seguiti/img/)
+- A1 Variante: A scheda unica a blocchi / **B tre viste Ora · Operazioni · Metodo** (consigliata)
+- A2 Voce di menu propria «Wallet seguiti»: **sì** (consigliato) / no, dentro Wallet
+- A3 Movimenti delle operazioni: **in sequenza** (consigliato) / su scala del tempo
+- A4 Frasi del metodo a vista: **3, le altre nel popup** (consigliato) / tutte e 7
+
+## B · Studio sulle uscite (research/uscite/README.md)
+- B1 Stop personale a −20% dall'ingresso mostrato in Posizioni come tuo limite: sì / **no** (consigliato dai dati)
+- B2 Registro sulla carta di F3-M50, F4-FLOW, «metà dopo 30 giorni oltre +15%»: **sì** (consigliato) / no
+- B3 Indicatore informativo «guadagno protetto» in Oggi e Posizioni: **sì** (consigliato) / no
+- B4 Nuovo ciclo di ricerca su campione mai usato («metà nella fase matura»): sì / **no per ora** (consigliato)
+
+## C · Bot Telegram (stato/BOT-STATI.md)
+- C1 Lista dei 19 messaggi e allarme unico a due livelli (soglie + limiti): **sì** (consigliato) / no
+- C2 VIX senza «Buy/Sell» e «segnale»: **sì** (consigliato) / no
+- C3 Resoconto del lunedì: **riscritto nel formato W3.2** (consigliato) / tolto
+- C4 xinbox (post inoltrati del trader seguito): tenere / **togliere** se non lo usi
+
+## D · Ritocchi di solo testo in radar/weekly.py (regole e numeri identici, provato da test)
+- D1 Messaggio di salute: «prezzi fino al … · metriche fino al …» come nel riepilogo
+- D2 Uscita a 0,00%: «chiuso in pari» invece di «chiuso in perdita: +0,00%»
+- D3 Giorno d'ingresso: un solo messaggio invece di due con lo stesso livello
+- D4 Riepilogo con ETH non calcolato: riga ETH esplicita
+- D5 Un dollaro di scarto fra riepilogo ed eventi: stesso arrotondamento
+- Risposta: **D tutti** (consigliato) / nessuno / elenco
+
+## E · Pagina
+- E1 Togliere le sezioni spente (Book, Liquidazioni, Hyperliquid, circa 225 KB): **sì** (consigliato) / no
+- E2 Anteprima di un indicatore di contesto su funding e flussi orari: **sì** (consigliato) / no
+- E3 Barra delle uscite in Oggi (etichetta vicina al prezzo sopra la barra, già pubblicata): **tenere** (consigliato) / anteprima di alternative
+
+## F · Soglie del Wallet (confermi o indichi valori diversi)
+- quotazione pubblica oltre 1 ora: scartata; due fonti discordi oltre il 5%: «da verificare»
+- prezzo lontano dal medio: fonte unica sotto 1/3 o sopra 3 volte; fonte confermata sotto 1/10 o sopra 10 volte
+- «2,805» e «12.345» chiedono quale lettura intendi; prezzo a mano sempre nel totale con nota
+- anno fiscale calcolato in ora italiana
+- Risposta: **F confermo** (consigliato) / valori diversi
+
+## G · Lasciati com'è per scelta (confermi?)
+- giro fallito e salvataggio fallito insieme: alcuni avvisi possono ripetersi una volta (come oggi)
+- salvataggio anticipato dello stato solo dopo gli avvisi di W3.2
+- due giri completi nella stessa ora possibili (C5 L6)
+- Scanner: righe aggiornate solo alla chiusura settimanale (un'uscita a metà settimana compare la domenica)
+- Risposta: **G confermo** (consigliato) / indica quale correggere
+
+## H · Azioni tue
+- H1 Rigenerare la chiave Coinalyze e salvarla solo nei segreti di GitHub (`COINALYZE_API_KEY`)
+- H2 Conferma con un commercialista del calcolo fiscale del Wallet (non è consulenza fiscale)
