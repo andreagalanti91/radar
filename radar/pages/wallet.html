@@ -583,13 +583,22 @@
   // client Supabase unico del tool: window.RadarAuth.client() nel template
   const getClient = () => window.RadarAuth ? window.RadarAuth.client() : Promise.reject(new Error("modulo di accesso assente"));
   const sbErr = e => /row-level security|permission/i.test(e && e.message) ? "Operazione non permessa per questo account." : window.RadarAuth.errIT(e);
+  async function all(t, k, N = 1000) {
+    const out = [];
+    for (;;) {
+      const q = sb.from(t).select("*", { count: "exact" }).order(k);
+      const r = await (q.range ? q.order("id").range(out.length, out.length + N - 1) : q);   // senza range (finti client dei test): lettura unica
+      if (r.error) throw r.error;
+      const d = r.data || []; out.push(...d);
+      if (!q.range || !d.length || (r.count != null ? out.length >= r.count : d.length < N)) return out;
+    }
+  }
   const SB = {
     async session() { const { data } = await sb.auth.getSession(); return data && data.session ? data.session.user : null; },
     async login(email, pw) { const { data, error } = await sb.auth.signInWithPassword({ email, password: pw }); if (error) throw error; return data.user; },
-    async list() {
-      const [a, b] = await Promise.all([sb.from("wallet_posizioni").select("*").order("created_at"), sb.from("wallet_movimenti").select("*").order("data")]);
-      if (a.error) throw a.error; if (b.error) throw b.error; return [a.data || [], b.data || []];
-    },
+    // tutte le righe a pagine di 1.000 (limite di Supabase per richiesta), ordine stabile (colonna, poi id); il conteggio esatto ferma il giro
+    // anche se il server dà pagine più corte. Una pagina in errore = errore di tutta la lettura, nessun dato parziale
+    async list() { return Promise.all([all("wallet_posizioni", "created_at"), all("wallet_movimenti", "data")]); },
     async addPos(p, m) {
       const { data, error } = await sb.from("wallet_posizioni").insert(p).select().single(); if (error) throw error;
       const r = await sb.from("wallet_movimenti").insert(Object.assign({}, m, { posizione_id: data.id }));
