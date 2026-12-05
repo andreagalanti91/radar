@@ -1,5 +1,5 @@
 # STATO · Supporti e resistenze sotto il prezzo
-Stato: IN CORSO
+Stato: COMPLETATO (pubblicazione 05/12, commit 787175f)
 
 ## Richiesta originale (05/12/2026)
 «Sul grafico vedo resistenze fino a 38 btc, più in basso non è presnte più niente. In base al prezzo calcola supporti e

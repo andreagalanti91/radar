@@ -19,3 +19,10 @@ pubblicato); template in correzione (radar-ui `a083a78721545e058`: R1 G1 popup d
 Prossima azione: alla consegna del template suite completa, commit, unione nel ramo pubblicato, giro, verifica sul sito, elenco
 finale. Decisioni chieste all'utente in `stato/DECISIONI-05-12.md` (A–H): l'utente ha detto «procedi con tutte le task».
 
+
+**05/12 ~16:00 UTC.** Pubblicati e verificati: controllo (blocchi A/B), C/D/E1/E2/B3/O1, backup (BACKUP.md, script),
+«Scarica i miei dati». Livelli sotto il prezzo: commit 787175f (suite 1083), in pubblicazione. In corso con agenti:
+Wallet seguiti in produzione (stato/STATO-wallet-seguiti-04-12.md, variante B) e B2 registro sulla carta
+(stato/STATO-uscite-carta.md). Utente: ok resoconto del lunedì (nuovo testo da incollare lui), backup lo legge, chiave
+Coinalyze e calcolo fiscale lasciati così. Prossima azione: alla consegna di ciascun agente suite su copia pulita, commit,
+pubblicazione, verifica sul sito; infine stati a COMPLETATO e pausa della ripresa oraria.
