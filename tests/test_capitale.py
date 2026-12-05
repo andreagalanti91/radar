@@ -466,7 +466,7 @@ class Browser(unittest.TestCase):
         self.assertEqual(pg.get_attribute("#posLine .capL a", "href"), "#profilo")
         self.assertIn(usd(W["uscite"]["trail"]["usd"]), A["btc"])                         # uscite: importi del report
         self.assertIn(usd(E["uscite"]["ema21"]["usd"]), A["eth"])
-        self.assertIn("sull'esposizione", A["eth"])
+        self.assertIn("sul capitale, come in Oggi", A["eth"])
         self.assertIn("53 contratti", A["op"])
         self.assertIn("−$1.478", A["op"])
         self.assertIn("$1.481", A["op"])
@@ -490,7 +490,12 @@ class Browser(unittest.TestCase):
         self.assertIn(usd(E["uscite"]["ema21"]["usd"] * 3 / 30), B["eth"])
         self.assertNotIn(usd(W["uscite"]["trail"]["usd"]), B["btc"])
         mv = (1 - PX_E / E["entry_px"]) * 100                                            # short: movimento dall'ingresso
-        self.assertIn("+" + usd(E["notional"] * 0.1 * mv / 100) + " sull'esposizione", B["eth"])
+        self.assertGreater(mv, 0)
+        # 05/12/2026: in Posizioni l'importo è quello di Oggi (capAt, stesso prezzo), non più esposizione × movimento
+        self.assertIn("+" + usd(B["e"]["usd"]) + " · ", B["eth"])
+        self.assertIn("+" + usd(B["b"]["usd"]) + " · ", B["btc"])
+        self.assertIn("+" + usd(B["b"]["usd"]), B["oggi"])                                # stesso numero nelle due schede
+        self.assertNotIn("sull'esposizione", B["eth"] + B["btc"])
         # Opzioni sul capitale BTC (7.000 $): contratti per difetto (53 × 7/30 = 12,4 → 12) e importi = 12 × importo per contratto
         # del report (A21: prima erano il report × 7/30, cioè 12,4 contratti); la % è il risultato sui 7.000 $
         self.assertIn("12 contratti", B["op"])
@@ -522,9 +527,9 @@ class Browser(unittest.TestCase):
         self.assertIn("non nel tuo capitale", B["eth"])                                   # la scheda resta: posizione e movimento %
         self.assertIn("Short aperto", B["eth"])
         self.assertIn("+24,0%", B["eth"])
-        self.assertNotIn("sull'esposizione", B["eth"])
+        self.assertNotIn("sul capitale", B["eth"])
         self.assertNotIn("$", " ".join(pg.locator("#ethCard .psExit .rv").all_inner_texts()))     # uscite senza importi
-        self.assertIn("sull'esposizione", B["btc"])
+        self.assertIn("sul capitale, come in Oggi", B["btc"])
         self.assertEqual(self.errs, [])
         ctx.close()
 

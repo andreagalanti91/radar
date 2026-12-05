@@ -65,3 +65,19 @@ anche per Wallet 2 e 3 e se aggiornare quella di Wallet 1 (oggi ferma al 04/12: 
 - dashboard.py incolla radar/pages/* nell'index (≈ +59 KB): la sezione va caricata come file a parte (index al limite di 850 KB).
 - Workflow orario: python3 -m radar.seguiti (≈ 30 richieste a giro); il file delle esecuzioni (741 KB) viene riscritto a ogni esecuzione nuova.
 - Controlli mancanti sulle anteprime: popup posizioni/risultato/flussi/limiti, vista "Per moneta / Per lato", larghezza 360 px.
+
+## Analisi del Wallet 1 aggiornata (05/12 ~16:00 UTC, agente interfaccia; NON committata)
+- Dati aggiornati con python3 -m radar.seguiti (API pubblica), candele con analisi.py --candele, analisi rigenerata al 05/12 16:01.
+- analisi.py: chiusa_il nullo per le operazioni aperte (long BTC del 05/12), «ultima BTC» = ultima CHIUSA, resto degli ordini BTC
+  calcolato (stesso lato, entro 60 s dall'apertura), sezione 7 con ordini per lato (ora anche 12 di acquisto), comportamenti datati
+  («al 05/12/2026») e numeri non più scritti a mano, BTC/ETH solo operazioni chiuse.
+- Nessuna frase «Oggi» nell'analisi: chiave sintesi_oggi = posizione dove radar/pages/seguiti.js (oggiFrase) inserisce la frase
+  calcolata dai dati correnti (esposizione, posizione maggiore, ordini per lato, stop). Non invecchia più.
+- Ritocchi dalla verifica del deploy 43b6311: anno sull'apertura quando cade in un altro anno (span), plurali (pl), Hyperliquid
+  nel piè di pagina, Posizioni con l'importo sul capitale di Oggi (capAt, stesso prezzo REF.px).
+Test: tests/test_seguiti_oggi.py (7); aggiornati test_capitale e test_posizioni_opzioni («sull'esposizione» → «sul capitale, come in Oggi»).
+- Punto D (Oggi +33,x% contro Posizioni +35,x%): non è un secondo prezzo vivo (entrambe le schede usano REF.px e si ridisegnano con
+  onRef); sono due misure: Oggi = risultato sul capitale (capAt, con costi e funding), Posizioni = movimento del prezzo dall'ingresso
+  (scelta dell'utente del 03/12). Ora Posizioni mostra sotto il movimento lo stesso importo e la stessa % di Oggi («sul capitale,
+  come in Oggi»); il numero grande resta il movimento: unificarlo cambierebbe la scelta del 03/12 (da decidere con l'utente).
+- Suite completa 1127 test OK; pagina di test 639.938 byte (< 640.000). Render in scratchpad rit/ (400/1280, chiaro/scuro).

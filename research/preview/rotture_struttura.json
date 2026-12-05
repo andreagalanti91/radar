@@ -1,0 +1,515 @@
+{
+ "source": "research/preview/rotture_struttura.py: supporti di struttura (radar/livelli.struttura) su data/spot.csv, casi dal 01/01/2020 al 2026-11-10; metodo di LIVELLI_BTC.md sezione 4, un caso per giorno e finestre di 14 giorni non sovrapposte.",
+ "casi": 63,
+ "dal": "2020",
+ "ext14_mediana_pct": -7.0,
+ "rientro5": 33,
+ "rif_calo6_casi": 43,
+ "rif_calo6_ext14_mediana_pct": -8.9,
+ "eventi": [
+  {
+   "data": "2020-03-12",
+   "livello": 6435.0,
+   "giorno": -0.395,
+   "sotto_livello": -0.2541,
+   "ext14": -0.2121,
+   "rientro5": false
+  },
+  {
+   "data": "2020-03-27",
+   "livello": 6435.0,
+   "giorno": -0.0561,
+   "sotto_livello": -0.0118,
+   "ext14": -0.0788,
+   "rientro5": true
+  },
+  {
+   "data": "2020-09-03",
+   "livello": 10380.0,
+   "giorno": -0.1096,
+   "sotto_livello": -0.023,
+   "ext14": -0.0311,
+   "rientro5": true
+  },
+  {
+   "data": "2020-09-23",
+   "livello": 10380.0,
+   "giorno": -0.0274,
+   "sotto_livello": -0.0133,
+   "ext14": -0.0049,
+   "rientro5": true
+  },
+  {
+   "data": "2021-04-16",
+   "livello": 61844.0,
+   "giorno": -0.0289,
+   "sotto_livello": -0.0082,
+   "ext14": -0.2349,
+   "rientro5": false
+  },
+  {
+   "data": "2021-05-19",
+   "livello": 41950.0,
+   "giorno": -0.1438,
+   "sotto_livello": -0.1254,
+   "ext14": -0.1521,
+   "rientro5": false
+  },
+  {
+   "data": "2021-07-20",
+   "livello": 30000.0,
+   "giorno": -0.034,
+   "sotto_livello": -0.007,
+   "ext14": -0.0103,
+   "rientro5": true
+  },
+  {
+   "data": "2021-09-21",
+   "livello": 41950.0,
+   "giorno": -0.053,
+   "sotto_livello": -0.029,
+   "ext14": -0.0041,
+   "rientro5": true
+  },
+  {
+   "data": "2021-10-21",
+   "livello": 64854.0,
+   "giorno": -0.0577,
+   "sotto_livello": -0.041,
+   "ext14": -0.0703,
+   "rientro5": false
+  },
+  {
+   "data": "2021-11-11",
+   "livello": 64854.0,
+   "giorno": -0.0017,
+   "sotto_livello": -0.0012,
+   "ext14": -0.146,
+   "rientro5": true
+  },
+  {
+   "data": "2022-01-07",
+   "livello": 42000.3,
+   "giorno": -0.0352,
+   "sotto_livello": -0.0103,
+   "ext14": -0.1474,
+   "rientro5": true
+  },
+  {
+   "data": "2022-02-17",
+   "livello": 42000.3,
+   "giorno": -0.0765,
+   "sotto_livello": -0.0353,
+   "ext14": -0.1529,
+   "rientro5": false
+  },
+  {
+   "data": "2022-03-04",
+   "livello": 42000.3,
+   "giorno": -0.0779,
+   "sotto_livello": -0.0679,
+   "ext14": -0.0509,
+   "rientro5": false
+  },
+  {
+   "data": "2022-03-20",
+   "livello": 42000.3,
+   "giorno": -0.0223,
+   "sotto_livello": -0.0176,
+   "ext14": -0.0192,
+   "rientro5": true
+  },
+  {
+   "data": "2022-04-05",
+   "livello": 45821.0,
+   "giorno": -0.0232,
+   "sotto_livello": -0.0071,
+   "ext14": -0.153,
+   "rientro5": false
+  },
+  {
+   "data": "2022-04-23",
+   "livello": 39600.0,
+   "giorno": -0.0067,
+   "sotto_livello": -0.004,
+   "ext14": -0.1181,
+   "rientro5": true
+  },
+  {
+   "data": "2022-05-09",
+   "livello": 32917.17,
+   "giorno": -0.1164,
+   "sotto_livello": -0.0863,
+   "ext14": -0.1123,
+   "rientro5": false
+  },
+  {
+   "data": "2022-05-27",
+   "livello": 28805.0,
+   "giorno": -0.0196,
+   "sotto_livello": -0.0061,
+   "ext14": -0.0063,
+   "rientro5": true
+  },
+  {
+   "data": "2022-06-11",
+   "livello": 28805.0,
+   "giorno": -0.0229,
+   "sotto_livello": -0.0132,
+   "ext14": -0.38,
+   "rientro5": false
+  },
+  {
+   "data": "2022-11-09",
+   "livello": 18125.98,
+   "giorno": -0.1415,
+   "sotto_livello": -0.1215,
+   "ext14": -0.0281,
+   "rientro5": false
+  },
+  {
+   "data": "2023-03-09",
+   "livello": 21480.65,
+   "giorno": -0.0619,
+   "sotto_livello": -0.0521,
+   "ext14": -0.0399,
+   "rientro5": true
+  },
+  {
+   "data": "2023-04-12",
+   "livello": 30000.0,
+   "giorno": -0.0103,
+   "sotto_livello": -0.0037,
+   "ext14": -0.0985,
+   "rientro5": true
+  },
+  {
+   "data": "2023-05-01",
+   "livello": 28805.0,
+   "giorno": -0.0399,
+   "sotto_livello": -0.0256,
+   "ext14": -0.0804,
+   "rientro5": true
+  },
+  {
+   "data": "2023-06-14",
+   "livello": 25211.32,
+   "giorno": -0.0311,
+   "sotto_livello": -0.0033,
+   "ext14": -0.0131,
+   "rientro5": true
+  },
+  {
+   "data": "2023-07-04",
+   "livello": 31000.0,
+   "giorno": -0.0125,
+   "sotto_livello": -0.0075,
+   "ext14": -0.0408,
+   "rientro5": false
+  },
+  {
+   "data": "2023-07-24",
+   "livello": 30000.0,
+   "giorno": -0.0302,
+   "sotto_livello": -0.0274,
+   "ext14": -0.0202,
+   "rientro5": false
+  },
+  {
+   "data": "2023-08-16",
+   "livello": 28805.0,
+   "giorno": -0.0161,
+   "sotto_livello": -0.0026,
+   "ext14": -0.1241,
+   "rientro5": false
+  },
+  {
+   "data": "2023-12-11",
+   "livello": 42000.3,
+   "giorno": -0.0579,
+   "sotto_livello": -0.0178,
+   "ext14": -0.0172,
+   "rientro5": true
+  },
+  {
+   "data": "2024-01-12",
+   "livello": 45821.0,
+   "giorno": -0.0767,
+   "sotto_livello": -0.0663,
+   "ext14": -0.0988,
+   "rientro5": false
+  },
+  {
+   "data": "2024-02-29",
+   "livello": 61844.0,
+   "giorno": -0.0208,
+   "sotto_livello": -0.0115,
+   "ext14": -0.0348,
+   "rientro5": true
+  },
+  {
+   "data": "2024-03-16",
+   "livello": 69000.0,
+   "giorno": -0.0604,
+   "sotto_livello": -0.0536,
+   "ext14": -0.0693,
+   "rientro5": false
+  },
+  {
+   "data": "2024-04-02",
+   "livello": 69000.0,
+   "giorno": -0.0601,
+   "sotto_livello": -0.0512,
+   "ext14": -0.0734,
+   "rientro5": true
+  },
+  {
+   "data": "2024-04-17",
+   "livello": 61844.0,
+   "giorno": -0.0394,
+   "sotto_livello": -0.0092,
+   "ext14": -0.0771,
+   "rientro5": true
+  },
+  {
+   "data": "2024-05-08",
+   "livello": 61844.0,
+   "giorno": -0.018,
+   "sotto_livello": -0.0105,
+   "ext14": -0.0164,
+   "rientro5": true
+  },
+  {
+   "data": "2024-05-23",
+   "livello": 69000.0,
+   "giorno": -0.0173,
+   "sotto_livello": -0.0149,
+   "ext14": -0.0201,
+   "rientro5": true
+  },
+  {
+   "data": "2024-06-11",
+   "livello": 69000.0,
+   "giorno": -0.032,
+   "sotto_livello": -0.0244,
+   "ext14": -0.1324,
+   "rientro5": false
+  },
+  {
+   "data": "2024-07-03",
+   "livello": 61844.0,
+   "giorno": -0.031,
+   "sotto_livello": -0.0264,
+   "ext14": -0.1117,
+   "rientro5": false
+  },
+  {
+   "data": "2024-07-31",
+   "livello": 64854.0,
+   "giorno": -0.0236,
+   "sotto_livello": -0.0035,
+   "ext14": -0.2418,
+   "rientro5": true
+  },
+  {
+   "data": "2024-08-27",
+   "livello": 61844.0,
+   "giorno": -0.0544,
+   "sotto_livello": -0.0393,
+   "ext14": -0.1155,
+   "rientro5": false
+  },
+  {
+   "data": "2024-09-30",
+   "livello": 64854.0,
+   "giorno": -0.0347,
+   "sotto_livello": -0.0235,
+   "ext14": -0.0692,
+   "rientro5": false
+  },
+  {
+   "data": "2024-10-31",
+   "livello": 71997.02,
+   "giorno": -0.0284,
+   "sotto_livello": -0.0237,
+   "ext14": -0.0492,
+   "rientro5": false
+  },
+  {
+   "data": "2025-02-25",
+   "livello": 89256.69,
+   "giorno": -0.0314,
+   "sotto_livello": -0.0065,
+   "ext14": -0.1362,
+   "rientro5": true
+  },
+  {
+   "data": "2025-05-23",
+   "livello": 109588.0,
+   "giorno": -0.0392,
+   "sotto_livello": -0.0207,
+   "ext14": -0.0647,
+   "rientro5": false
+  },
+  {
+   "data": "2025-06-11",
+   "livello": 109588.0,
+   "giorno": -0.0148,
+   "sotto_livello": -0.0086,
+   "ext14": -0.0961,
+   "rientro5": false
+  },
+  {
+   "data": "2025-08-25",
+   "livello": 111980.0,
+   "giorno": -0.0298,
+   "sotto_livello": -0.0167,
+   "ext14": -0.0259,
+   "rientro5": true
+  },
+  {
+   "data": "2025-09-09",
+   "livello": 111980.0,
+   "giorno": -0.0046,
+   "sotto_livello": -0.0039,
+   "ext14": -0.0056,
+   "rientro5": true
+  },
+  {
+   "data": "2025-09-25",
+   "livello": 111980.0,
+   "giorno": -0.0381,
+   "sotto_livello": -0.0267,
+   "ext14": -0.0034,
+   "rientro5": true
+  },
+  {
+   "data": "2025-10-11",
+   "livello": 111980.0,
+   "giorno": -0.0189,
+   "sotto_livello": -0.0119,
+   "ext14": -0.0643,
+   "rientro5": true
+  },
+  {
+   "data": "2025-10-29",
+   "livello": 111980.0,
+   "giorno": -0.0255,
+   "sotto_livello": -0.0175,
+   "ext14": -0.1007,
+   "rientro5": false
+  },
+  {
+   "data": "2025-11-14",
+   "livello": 98200.0,
+   "giorno": -0.0511,
+   "sotto_livello": -0.0367,
+   "ext14": -0.1479,
+   "rientro5": false
+  },
+  {
+   "data": "2025-12-01",
+   "livello": 89256.69,
+   "giorno": -0.0451,
+   "sotto_livello": -0.0333,
+   "ext14": -0.0132,
+   "rientro5": true
+  },
+  {
+   "data": "2026-01-20",
+   "livello": 89256.69,
+   "giorno": -0.0454,
+   "sotto_livello": -0.0093,
+   "ext14": -0.1751,
+   "rientro5": true
+  },
+  {
+   "data": "2026-02-04",
+   "livello": 74508.0,
+   "giorno": -0.0344,
+   "sotto_livello": -0.018,
+   "ext14": -0.1799,
+   "rientro5": false
+  },
+  {
+   "data": "2026-02-23",
+   "livello": 64854.0,
+   "giorno": -0.0442,
+   "sotto_livello": -0.0031,
+   "ext14": -0.0332,
+   "rientro5": true
+  },
+  {
+   "data": "2026-03-17",
+   "livello": 74508.0,
+   "giorno": -0.013,
+   "sotto_livello": -0.008,
+   "ext14": -0.1205,
+   "rientro5": false
+  },
+  {
+   "data": "2026-04-12",
+   "livello": 71997.02,
+   "giorno": -0.0315,
+   "sotto_livello": -0.0174,
+   "ext14": -0.0025,
+   "rientro5": true
+  },
+  {
+   "data": "2026-05-07",
+   "livello": 80600.0,
+   "giorno": -0.0177,
+   "sotto_livello": -0.0074,
+   "ext14": -0.0494,
+   "rientro5": true
+  },
+  {
+   "data": "2026-05-27",
+   "livello": 74508.0,
+   "giorno": -0.0195,
+   "sotto_livello": -0.0008,
+   "ext14": -0.2058,
+   "rientro5": false
+  },
+  {
+   "data": "2026-06-17",
+   "livello": 64854.0,
+   "giorno": -0.0177,
+   "sotto_livello": -0.0053,
+   "ext14": -0.104,
+   "rientro5": false
+  },
+  {
+   "data": "2026-07-15",
+   "livello": 64854.0,
+   "giorno": -0.0044,
+   "sotto_livello": -0.0015,
+   "ext14": -0.0343,
+   "rientro5": true
+  },
+  {
+   "data": "2026-08-10",
+   "livello": 64854.0,
+   "giorno": -0.0144,
+   "sotto_livello": -0.0136,
+   "ext14": -0.0224,
+   "rientro5": false
+  },
+  {
+   "data": "2026-10-08",
+   "livello": 82850.0,
+   "giorno": -0.0188,
+   "sotto_livello": -0.0132,
+   "ext14": -0.0239,
+   "rientro5": true
+  },
+  {
+   "data": "2026-11-10",
+   "livello": 74508.0,
+   "giorno": -0.0209,
+   "sotto_livello": -0.0096,
+   "ext14": -0.2529,
+   "rientro5": false
+  }
+ ]
+}

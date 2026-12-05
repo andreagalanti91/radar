@@ -46,9 +46,11 @@ COINGLASS_FILE = "coinglass_levels.json"
 COINGLASS_MAX_DAYS = 7            # oltre: il file è ignorato (la card lo dice)
 FONTE_STIMA = "stima Radar (OI Binance+OKX)"
 FONTE_ONCHAIN = "on-chain Hyperliquid/Lighter, reale"
-NOTA = ("I livelli sono contesto, non un segnale: dopo la rottura di un supporto (15 casi dal 2018) il prezzo è sceso ancora "
-        "di circa l'11% nel punto peggiore dei 14 giorni successivi, più o meno quanto dopo un qualsiasi forte calo, e in 6 casi "
-        "su 15 è rientrato sopra il livello entro 5 giorni.")
+# numeri misurati sui supporti di STRUTTURA (quelli della mappa, struttura()) da research/preview/rotture_struttura.py
+# (rotture_struttura.json; metodo di research/livelli_import/LIVELLI_BTC.md sezione 4, un caso per giorno, finestre non sovrapposte)
+NOTA = ("I livelli sono contesto, non un segnale: dopo una chiusura sotto un supporto di struttura (63 casi dal 2020) il prezzo è "
+        "sceso ancora di circa il 7% nel punto peggiore dei 14 giorni successivi (mediana), non più che dopo un qualsiasi calo "
+        "giornaliero oltre il 6% (circa il 9%), e in 33 casi su 63 è rientrato sopra il livello entro 5 giorni.")
 NOTA_LIQ = "Le liquidazioni sono stime (mappa del tool, Coinglass), tranne quelle on-chain di Hyperliquid e Lighter, che sono posizioni reali."
 NOTA_PROB = ("Probabilità di toccare il livello almeno una volta entro 30 giorni, calcolate dalla volatilità attuale e non dalla "
              "direzione: il tool non sa prevedere se BTC salirà o scenderà.")

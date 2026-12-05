@@ -26,10 +26,14 @@ const pcD = x => pcF(x, Math.abs(x) < 20 ? 1 : 0);
 const dT = v => new Date(typeof v === "number" ? v : Date.parse(v));
 const dmy = v => { const t = dT(v); return isNaN(t) ? "–" : t.toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", year: "2-digit", timeZone: "UTC" }); };
 const dm = v => { const t = dT(v); return isNaN(t) ? "–" : t.toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", timeZone: "UTC" }); };
+// apertura → chiusura: anno anche sull'apertura se cade in un altro anno (19/12/25 → 17/11/26, non «19/12 → 17/11/26»)
+const span = (a, b) => `${dT(a).getUTCFullYear() !== dT(b).getUTCFullYear() ? dmy(a) : dm(a)} → ${dmy(b)}`;
 const dmY = v => dmy(v).replace(/\/(\d\d)$/, "/20$1");
 const hm = v => { const t = dT(v); return isNaN(t) ? "–" : t.toISOString().slice(11, 16); };
 const durF = h => h == null ? "–" : h < 1 ? "meno di 1 ora" : h < 48 ? Math.round(h) + " ore" : Math.round(h / 24) + " giorni";
 const median = a => { const s = a.filter(x => x != null && isFinite(x)).sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
+// plurale: pl(1, "volta", "volte") → "1 volta"; pl(3, …) → "3 volte" (05/12/2026: «1 aperte», «1 volte»)
+const pl = (n, uno, piu) => `${nfIT(n)} ${n === 1 ? uno : piu}`;
 const sum = (a, f) => a.reduce((s, x) => s + (f(x) || 0), 0);
 const pct = (a, b) => b ? a / b * 100 : 0;
 const NAMES = { "xyz:SILVER": "Argento", "xyz:GOLD": "Oro", "xyz:SP500": "S&P 500", "xyz:BRENTOIL": "Petrolio Brent", "xyz:CL": "Petrolio WTI", "xyz:XYZ100": "Nasdaq 100" };
@@ -158,19 +162,28 @@ function chartHtml(d) {
 const bChart = d => card("sgCh", "Come va il conto", `<div class="sg-chB" id="sgChart">${chartHtml(d)}</div>`);
 
 // frasi del metodo: dall'analisi descrittiva se esiste per questo wallet, altrimenti calcolate qui dai dati (nessun testo inventato)
+// frase «Oggi» dai dati correnti del wallet (aggiornati ogni ora): esposizione, posizione maggiore, ordini in attesa. L'analisi scritta
+// non la contiene più (invecchiava: il 05/12 diceva ancora $97.886 di esposizione del 04/12); indica solo dove metterla (sintesi_oggi)
+function oggiFrase(d, X) {
+  const c = d.conto || {}, P = (d.posizioni || []).slice().sort((a, b) => Math.abs(b.valore) - Math.abs(a.valore)), p = P[0], ord = d.ordini || [];
+  const top = p && c.esposizione ? ` La posizione più grande è ${p.lato} su ${E(nm(p.moneta))} per ${usdC(Math.abs(p.valore))} (${nfIT(pct(Math.abs(p.valore), c.esposizione), 0)}% dell'esposizione).` : "";
+  const oo = ord.length ? ` In attesa ${pl(ord.length, "ordine", "ordini")} per ${usdC(X.ordVal)}: ${X.nVende} di vendita e ${X.nCompra} di acquisto; ${X.nStop ? X.nStop + " stop o solo per ridurre" : "nessuno stop"}.` : " Nessun ordine in attesa.";
+  return `<b>Oggi</b> (dati del ${dm(d.aggiornato_il)} alle ${hm(d.aggiornato_il)} UTC): esposizione ${usdC(c.esposizione)} su un conto di ${usdC(c.valore_totale)} (${nfIT(pct(c.esposizione, c.valore_totale), 0)}%).${top}${oo}`;
+}
 function frasi(d, X) {
-  const A = d._analisi; if (A && A.sintesi) return [].concat(A.sintesi).map(norm);
+  const A = d._analisi;
+  if (A && A.sintesi) { const F = [].concat(A.sintesi).map(norm); if (Number.isInteger(A.sintesi_oggi)) F.splice(Math.min(A.sintesi_oggi, F.length), 0, oggiFrase(d, X)); return F; }
   const n = X.all.length, pS = pct(X.nShort, n), c = d.conto || {}, t = X.top3[0], F = [];
   if (!n) return [`<b>Nessuna operazione</b> nel periodo visibile.`];
-  F.push(`<b>${pS >= 70 ? "Soprattutto short" : pS <= 30 ? "Soprattutto long" : "Long e short"}</b>: ${X.nShort} operazioni short e ${n - X.nShort} long su ${n}; oggi ${X.ap.length} ${X.ap.length === 1 ? "aperta" : "aperte"}.`);
-  F.push(`<b>${X.grad / n >= .5 ? "Entra a gradini" : "Entra per lo più in una volta"}</b>: aggiunge più volte alla stessa posizione in ${X.grad} operazioni su ${n}; chiude a pezzi in ${X.pezzi} su ${X.ch.length}.`);
-  F.push(`<b>${X.nStop ? "Ordini di protezione presenti" : "Nessuno stop fra gli ordini"}</b>: ${(d.ordini || []).length} ordini in attesa, ${X.nStop ? X.nStop + " stop o prese di profitto" : "nessuno di protezione"}; esposizione pari al ${nfIT(pct(c.esposizione, c.valore_totale), 0)}% del conto.`);
+  F.push(`<b>${pS >= 70 ? "Soprattutto short" : pS <= 30 ? "Soprattutto long" : "Long e short"}</b>: ${pl(X.nShort, "operazione short", "operazioni short")} e ${n - X.nShort} long su ${n}; oggi ${pl(X.ap.length, "aperta", "aperte")}.`);
+  F.push(`<b>${X.grad / n >= .5 ? "Entra a gradini" : "Entra per lo più in una volta"}</b>: aggiunge più volte alla stessa posizione in ${pl(X.grad, "operazione", "operazioni")} su ${n}; chiude a pezzi in ${X.pezzi} su ${X.ch.length}.`);
+  F.push(`<b>${X.nStop ? "Ordini di protezione presenti" : "Nessuno stop fra gli ordini"}</b>: ${pl((d.ordini || []).length, "ordine", "ordini")} in attesa, ${X.nStop ? X.nStop + " stop o prese di profitto" : "nessuno di protezione"}; esposizione pari al ${nfIT(pct(c.esposizione, c.valore_totale), 0)}% del conto.`);
   if (t && X.netCh > 0) { const q = pct(t.netto, X.netCh);
     F.push(`<b>${q >= 50 ? "Risultato concentrato" : "Risultato distribuito"}</b>: l'operazione migliore (${t.lato} su ${E(nm(t.moneta))}) vale ${usdS(t.netto)} su ${usdS(X.netCh)} delle operazioni chiuse.`); }
   F.push(`<b>Durata</b>: le operazioni chiuse in utile durano tipicamente ${durF(X.durWin)}, quelle in perdita ${durF(X.durLos)}.`);
   return F;
 }
-const srcNote = d => d._analisi ? `Frasi e numeri dell'analisi descrittiva del ${dmY(d._analisi.aggiornato_il)}; conteggi aggiornati con i dati di oggi.`
+const srcNote = d => d._analisi ? `Frasi e numeri dell'analisi descrittiva del ${dmY(d._analisi.aggiornato_il)}; conteggi${Number.isInteger(d._analisi.sintesi_oggi) ? " e frase «Oggi»" : ""} aggiornati con i dati del ${dmY(d.aggiornato_il)}.`
   : `Calcolato dai dati del wallet (aggiornati il ${dmY(d.aggiornato_il)}). Per questo wallet non c'è un'analisi descrittiva scritta.`;
 function bMetodo(d, X) {
   const A = d._analisi, N = (A && A.numeri) || {}, F = frasi(d, X), q3 = X.netCh > 0 && X.top3.length === 3 ? pct(sum(X.top3, o => o.netto), X.netCh) : null;
@@ -181,7 +194,7 @@ function bMetodo(d, X) {
     kStat("Chiuse in utile", `${X.win.length} su ${X.ch.length}`, X.ch.length ? nfIT(pct(X.win.length, X.ch.length), 0) + "%" : "") +
     (q3 != null ? kStat("Le 3 migliori", nfIT(q3, 0) + "%", q3 > 100 ? "del risultato: il resto è in perdita" : "del risultato chiuso") : kStat("Chiuse entro 24 ore", `${X.brevi} su ${X.ch.length}`, "operazioni brevi")) +
     (rap ? kStat("Guadagno medio", nfIT(rap, 1) + " volte", "la perdita media") : kStat("Aggiunte per operazione", nfIT(X.aggMed, 0), "valore tipico")) +
-    (cal ? kStat("Calo più forte", "−" + nfIT(cal.pct, 0) + "%", `${dm(cal.dal)} → ${dmy(cal.al)}`) : kStat("Liquidazioni subite", `${X.liq} su ${X.all.length}`, "operazioni")) + `</div>`;
+    (cal ? kStat("Calo più forte", "−" + nfIT(cal.pct, 0) + "%", span(cal.dal, cal.al)) : kStat("Liquidazioni subite", `${X.liq} su ${X.all.length}`, "operazioni")) + `</div>`;
   return card("sgMet", "Il suo metodo in breve", `<ol class="sg-pts">${F.slice(0, 3).map(f => `<li><span>${f}</span></li>`).join("")}</ol>${nums}<p class="k-note">${srcNote(d)}</p>`, "metodo", "full");
 }
 function sMetodo(d, X) {
@@ -191,15 +204,15 @@ function sMetodo(d, X) {
      r("Chiude entro 24 ore", X.brevi, X.ch.length), r("Operazioni short", X.nShort, X.all.length), r("Liquidazioni subite", X.liq, X.all.length)];
   const altre = frasi(d, X).slice(3);
   const W = A && A.confronto_w32 && A.confronto_w32.riepilogo, WL = { "W3.2 fuori": "Quando il Radar era fuori", contro: "Lato opposto al Radar", "d'accordo": "Stesso lato del Radar" };
-  const conf = W ? `<div class="k-list">${W.map(x => kRow("", WL[x.relazione] || E(x.relazione), `${x.operazioni} operazioni · ${x.in_utile} in utile`, `<b class="${cls(x.netto)}">${usdS(x.netto)}</b>`)).join("")}</div><p class="k-note">Solo le sue operazioni su BTC ed ETH, le due monete della strategia del Radar, fino al ${dmY(A.aggiornato_il)}.</p>`
+  const conf = W ? `<div class="k-list">${W.map(x => kRow("", WL[x.relazione] || E(x.relazione), `${pl(x.operazioni, "operazione", "operazioni")} · ${x.in_utile} in utile`, `<b class="${cls(x.netto)}">${usdS(x.netto)}</b>`)).join("")}</div><p class="k-note">Solo le sue operazioni su BTC ed ETH, le due monete della strategia del Radar, fino al ${dmY(A.aggiornato_il)}.</p>`
     : `<p class="k-note">Confronto non calcolato: per questo wallet non c'è un'analisi descrittiva scritta.</p>`;
-  return `<div class="kSheet"><section class="k-sec"><p class="k-ans sm">Comportamenti misurati sulle ${X.all.length} operazioni visibili: quante volte è successo, non cosa farà.</p></section>` +
-    (altre.length ? `<section class="k-sec"><h3>${A ? `In più · testo dell'analisi del ${dmY(A.aggiornato_il)}, i numeri «oggi» sono di quel giorno` : "In più"}</h3><ol class="sg-pts" start="4" style="counter-reset:sgp 3">${altre.map(f => `<li><span>${f}</span></li>`).join("")}</ol></section>` : "") +
+  return `<div class="kSheet"><section class="k-sec"><p class="k-ans sm">Comportamenti misurati ${X.all.length === 1 ? "sull'unica operazione visibile" : `sulle ${X.all.length} operazioni visibili`}: quante volte è successo, non cosa farà.</p></section>` +
+    (altre.length ? `<section class="k-sec"><h3>${A ? `In più · analisi del ${dmY(A.aggiornato_il)}${Number.isInteger(A.sintesi_oggi) ? `; «Oggi» dai dati del ${dmY(d.aggiornato_il)}` : ", i numeri «oggi» sono di quel giorno"}` : "In più"}</h3><ol class="sg-pts" start="4" style="counter-reset:sgp 3">${altre.map(f => `<li><span>${f}</span></li>`).join("")}</ol></section>` : "") +
     `<section class="k-sec"><h3>Comportamenti ricorrenti</h3><div class="k-list">${C.slice(0, 6).join("")}</div></section>` +
     (C.length > 6 ? `<details class="k-det"><summary>Altri ${C.length - 6} comportamenti</summary><div class="k-detB"><div class="k-list">${C.slice(6).join("")}</div></div></details>` : "") +
     `<section class="k-sec"><h3>Quanto tiene le operazioni</h3><div class="k-list">${kRow("", "Chiuse in utile", "durata tipica", `<b>${durF(X.durWin)}</b>`)}${kRow("", "Chiuse in perdita", "durata tipica", `<b>${durF(X.durLos)}</b>`)}</div></section>` +
     `<section class="k-sec"><h3>Rispetto alla strategia del Radar</h3>${conf}</section>` +
-    `<p class="k-note">${srcNote(d)} Le durate valgono per il tratto visibile: ${X.all.filter(o => !o.inizio_visibile).length} operazioni erano già aperte il ${dmy(d.copertura_dal)}.</p></div>`;
+    `<p class="k-note">${srcNote(d)} Le durate valgono per il tratto visibile: ${(n => n === 1 ? "1 operazione era già aperta" : n + " operazioni erano già aperte")(X.all.filter(o => !o.inizio_visibile).length)} il ${dmy(d.copertura_dal)}.</p></div>`;
 }
 
 const posRow = (p, X) => { const px = X.pxOf(p.moneta), ch = px && p.ingresso ? (px / p.ingresso - 1) * 100 : null;
@@ -236,7 +249,7 @@ function bOrd(d, X) {
   const lati = X.nVende && !X.nCompra ? ", tutti di vendita" : X.nCompra && !X.nVende ? ", tutti di acquisto" : `: ${X.nVende} di vendita e ${X.nCompra} di acquisto`;
   const ans = `${O.length} ${O.length === 1 ? "ordine" : "ordini"}${lati}${up ? ", sopra il prezzo" : down ? ", sotto il prezzo" : ""}. ${X.nStop ? X.nStop + " sono stop o prese di profitto." : "Nessuno stop o presa di profitto."}`;
   const stats = `<div class="sg-st">${kStat("Valore degli ordini", usdC(X.ordVal), `su ${Sc.length} ${Sc.length === 1 ? "moneta" : "monete"}`)}${kStat("Il più vicino", `${E(nm(near.moneta))} a ${pcD(near.d0)}`, `${usdC(near.liv[0].valore)} a ${pxF(near.liv[0].prezzo)}`)}</div>`;
-  const rows = Sc.slice(0, 6).map(s => `<button type="button" data-sheet="ord" data-m="${E(s.moneta)}" aria-haspopup="dialog" aria-label="${E(nm(s.moneta))}: ${s.liv.length} ordini per ${usdC(s.valore)}, il più vicino a ${pcD(s.d0)} dal prezzo. Apri i livelli">` +
+  const rows = Sc.slice(0, 6).map(s => `<button type="button" data-sheet="ord" data-m="${E(s.moneta)}" aria-haspopup="dialog" aria-label="${E(nm(s.moneta))}: ${pl(s.liv.length, "ordine", "ordini")} per ${usdC(s.valore)}, il più vicino a ${pcD(s.d0)} dal prezzo. Apri i livelli">` +
     `<span class="t"><b>${E(nm(s.moneta))}</b><small>${s.liv.length} ${s.liv.length === 1 ? "livello" : "livelli"} · ${ladFx(s)}</small></span>${strip(s)}` +
     `<span class="rv"><b>${usdC(s.valore)}</b><small>da ${pcD(s.d0)}</small></span></button>`).join("");
   const ax = `<div class="sg-ax" aria-hidden="true">${[[10, "10%"], [100, "100%"], [1000, "1.000%"]].map(g => `<span style="left:${LX(g[0]).toFixed(2)}%">${g[1]}</span>`).join("")}</div>`;
@@ -263,7 +276,7 @@ function opBody(o) {
   const T = { a: "apre", "+": "aggiunge", "-": "riduce", c: "chiude" };
   return (pills ? `<div class="k-pills">${pills}</div>` : "") + `<div class="sg-opS">` +
     kStat("Ingresso medio", pxF(o.prezzo_ingresso), o.ingresso_stimato ? "ricavato" : "") +
-    kStat(ap ? "Uscite finora" : "Uscita media", o.prezzo_uscita ? pxF(o.prezzo_uscita) : "–", `${o.n_aggiunte} aggiunte · ${o.n_riduzioni} riduzioni`) +
+    kStat(ap ? "Uscite finora" : "Uscita media", o.prezzo_uscita ? pxF(o.prezzo_uscita) : "–", `${pl(o.n_aggiunte, "aggiunta", "aggiunte")} · ${pl(o.n_riduzioni, "riduzione", "riduzioni")}`) +
     kStat("Dimensione massima", usdC(o.max_usd), o.netto_pct != null ? `risultato ${pcF(o.netto_pct, 1)} su questa` : "") +
     kStat("Commissioni e interessi", usdS(cost), ap ? `ancora aperto ${usdS(o.non_realizzato || 0)}` : "già nel risultato") + `</div>` + timeline(o) +
     (o.eventi && o.eventi.length ? `<details class="k-det"><summary>Tutti i movimenti (${o.eventi.length})</summary><div class="k-detB"><div class="sg-ev">${o.eventi.map(e => `<div><span>${dmy(e[0] * 1e3)}</span><span>${T[e[1]]} ${qtyF(e[2])}</span><span>a ${pxF(e[3])}</span></div>`).join("")}</div></div></details>` : "");
@@ -271,7 +284,7 @@ function opBody(o) {
 function opsHtml(d, X) {
   const L = opsList(X), shown = L.slice(0, S.n);
   const rows = shown.map(o => { const ap = o.stato === "aperta", v = opVal(o), open = S.open === o.id, vis = o.inizio_visibile;
-    const when = ap ? (o.aperta_il ? `${vis ? "dal" : "da prima del"} ${dmy(o.aperta_il)} · aperta` : `da prima del ${dmy(d.copertura_dal)} · aperta`) : `${dm(o.aperta_il)} → ${dmy(o.chiusa_il)} · ${durF(o.durata_ore)}`;
+    const when = ap ? (o.aperta_il ? `${vis ? "dal" : "da prima del"} ${dmy(o.aperta_il)} · aperta` : `da prima del ${dmy(d.copertura_dal)} · aperta`) : `${span(o.aperta_il, o.chiusa_il)} · ${durF(o.durata_ore)}`;
     return `<div class="sg-op"><button type="button" class="sg-opH" data-op="${E(o.id)}" aria-expanded="${open}"><span class="t"><b>${E(nm(o.moneta))}${kSide(o.lato)}</b><small>${when}</small></span>` +
       `<span class="rv"><b class="${cls(v)}">${usdS(v)}</b><small>${ap ? "con la parte aperta" : "netto"}</small></span>${ico("chev")}</button>${open ? `<div class="sg-opB">${opBody(o)}</div>` : ""}</div>`; }).join("");
   return `<div class="sg-ops">${rows || `<p class="k-note">Nessuna operazione con questi filtri.</p>`}</div>` +
@@ -280,7 +293,7 @@ function opsHtml(d, X) {
 function bOps(d, X) {
   const seg = (k, opts, lab) => `<div class="seg${opts.length > 3 ? " scroll" : ""}" role="radiogroup" aria-label="${lab}" data-seg="${k}">${opts.map(([v, t]) => `<button type="button" data-k="${v}" aria-checked="${S[k] === v}">${t}</button>`).join("")}</div>`;
   const np = (d.operazioni || {}).n_polvere || 0;
-  return card("sgOps", "Operazioni", `<p class="k-ans">${X.all.length} operazioni dal ${dmy(d.copertura_dal)}: ${X.ch.length} chiuse (${X.win.length} in utile) e ${X.ap.length} aperte.</p>` +
+  return card("sgOps", "Operazioni", `<p class="k-ans">${pl(X.all.length, "operazione", "operazioni")} dal ${dmy(d.copertura_dal)}: ${pl(X.ch.length, "chiusa", "chiuse")} (${X.win.length} in utile) e ${pl(X.ap.length, "aperta", "aperte")}.</p>` +
     `<div class="sg-flt">${seg("lato", [["tutti", "Tutti i lati"], ["long", "Long"], ["short", "Short"]], "Lato")}${seg("esito", [["tutte", "Tutte"], ["utile", "In utile"], ["perdita", "In perdita"], ["aperte", "Aperte"]], "Esito")}` +
     `<button type="button" class="sg-txt" data-ord="1" id="sgOrdB" style="margin:0">Ordine: ${S.ord === "data" ? "più recenti" : "più grandi"}</button></div><div id="sgOpsL">${opsHtml(d, X)}</div>` +
     (np ? `<p class="k-note">${np} ${np === 1 ? "operazione minima" : "operazioni minime"} (sotto $100 di esposizione, residui di inversioni) fuori dall'elenco e dai conteggi, dentro le somme.</p>` : ""), "", "full");
@@ -289,8 +302,8 @@ function bOps(d, X) {
 function resHtml(d, X) {
   if (S.res === "mese") return monthBars(X.mm);
   if (S.res === "moneta") { const P = X.perMoneta, best = P.slice(0, 5), worst = P.slice(-3).filter(p => p.netto < 0 && !best.includes(p));
-    return P.length ? hBars(best.concat(worst).map(p => ({ t: E(nm(p.moneta)), v: p.netto }))) + `<p class="k-note">${P.length > 5 ? `Le 5 monete migliori e le peggiori in perdita, su ${P.length}.` : `Tutte le ${P.length} monete.`}</p>` : `<p class="k-note">Nessuna operazione chiusa.</p>`; }
-  return `<div class="k-list">${X.perLato.map(l => kRow("", kSide(l.lato), `${l.n} chiuse · ${l.w} in utile (${l.n ? nfIT(pct(l.w, l.n), 0) : 0}%)`, `<b class="${cls(l.netto)}">${usdS(l.netto)}</b>`)).join("")}</div>`;
+    return P.length ? hBars(best.concat(worst).map(p => ({ t: E(nm(p.moneta)), v: p.netto }))) + `<p class="k-note">${P.length > 5 ? `Le 5 monete migliori e le peggiori in perdita, su ${P.length}.` : (P.length === 1 ? "Una sola moneta." : `Tutte le ${P.length} monete.`)}</p>` : `<p class="k-note">Nessuna operazione chiusa.</p>`; }
+  return `<div class="k-list">${X.perLato.map(l => kRow("", kSide(l.lato), `${pl(l.n, "chiusa", "chiuse")} · ${l.w} in utile (${l.n ? nfIT(pct(l.w, l.n), 0) : 0}%)`, `<b class="${cls(l.netto)}">${usdS(l.netto)}</b>`)).join("")}</div>`;
 }
 function bRes(d, X) {
   const t = X.top3; if (!t.length) return card("sgRes", "Da dove viene il risultato", `<p class="k-ans">Nessuna operazione chiusa nel periodo visibile.</p>`);
@@ -305,11 +318,11 @@ function bRes(d, X) {
     `<div class="seg" role="radiogroup" aria-label="Risultato diviso per" data-seg="res">${[["mese", "Per mese"], ["moneta", "Per moneta"], ["lato", "Per lato"]].map(([k, x]) => `<button type="button" data-k="${k}" aria-checked="${S.res === k}">${x}</button>`).join("")}</div>` +
     `<div id="sgResB">${resHtml(d, X)}</div>`, "res");
 }
-const sRes = (d, X) => `<div class="kSheet"><section class="k-sec"><p class="k-ans sm">Risultato netto delle ${X.ch.length} operazioni chiuse: ${usdS(X.netCh)}, già tolte commissioni e interessi.</p></section>` +
-  `<section class="k-sec"><h3>Le ${Math.min(5, X.sorted.length)} migliori</h3><div class="k-list">${X.sorted.slice(0, 5).map(o => kRow("", `${E(nm(o.moneta))}${kSide(o.lato)}`, `${dm(o.aperta_il)} → ${dmy(o.chiusa_il)}`, `<b class="${cls(o.netto)}">${usdS(o.netto)}</b>`)).join("")}</div></section>` +
-  `<section class="k-sec"><h3>Le ${Math.min(5, X.sorted.length)} peggiori</h3><div class="k-list">${X.sorted.slice(-5).reverse().map(o => kRow("", `${E(nm(o.moneta))}${kSide(o.lato)}`, `${dm(o.aperta_il)} → ${dmy(o.chiusa_il)}`, `<b class="${cls(o.netto)}">${usdS(o.netto)}</b>`)).join("")}</div></section>` +
-  `<details class="k-det"><summary>Mese per mese</summary><div class="k-detB"><div class="k-list">${X.mm.slice().reverse().map(m => kRow("", `${MESI[+m.k.slice(5, 7) - 1]} ${m.k.slice(0, 4)}`, `${m.n} chiuse`, `<b class="${cls(m.netto)}">${usdS(m.netto)}</b>`)).join("")}</div></div></details>` +
-  `<details class="k-det"><summary>Tutte le monete (${X.perMoneta.length})</summary><div class="k-detB"><div class="k-list">${X.perMoneta.map(p => kRow("", E(nm(p.moneta)), `${p.n} chiuse · ${p.w} in utile`, `<b class="${cls(p.netto)}">${usdS(p.netto)}</b>`)).join("")}</div></div></details>` +
+const sRes = (d, X) => `<div class="kSheet"><section class="k-sec"><p class="k-ans sm">Risultato netto ${X.ch.length === 1 ? "dell'unica operazione chiusa" : `delle ${X.ch.length} operazioni chiuse`}: ${usdS(X.netCh)}, già tolte commissioni e interessi.</p></section>` +
+  `<section class="k-sec"><h3>Le ${Math.min(5, X.sorted.length)} migliori</h3><div class="k-list">${X.sorted.slice(0, 5).map(o => kRow("", `${E(nm(o.moneta))}${kSide(o.lato)}`, span(o.aperta_il, o.chiusa_il), `<b class="${cls(o.netto)}">${usdS(o.netto)}</b>`)).join("")}</div></section>` +
+  `<section class="k-sec"><h3>Le ${Math.min(5, X.sorted.length)} peggiori</h3><div class="k-list">${X.sorted.slice(-5).reverse().map(o => kRow("", `${E(nm(o.moneta))}${kSide(o.lato)}`, span(o.aperta_il, o.chiusa_il), `<b class="${cls(o.netto)}">${usdS(o.netto)}</b>`)).join("")}</div></section>` +
+  `<details class="k-det"><summary>Mese per mese</summary><div class="k-detB"><div class="k-list">${X.mm.slice().reverse().map(m => kRow("", `${MESI[+m.k.slice(5, 7) - 1]} ${m.k.slice(0, 4)}`, pl(m.n, "chiusa", "chiuse"), `<b class="${cls(m.netto)}">${usdS(m.netto)}</b>`)).join("")}</div></div></details>` +
+  `<details class="k-det"><summary>Tutte le monete (${X.perMoneta.length})</summary><div class="k-detB"><div class="k-list">${X.perMoneta.map(p => kRow("", E(nm(p.moneta)), `${pl(p.n, "chiusa", "chiuse")} · ${p.w} in utile`, `<b class="${cls(p.netto)}">${usdS(p.netto)}</b>`)).join("")}</div></div></details>` +
   `<p class="k-note">Con le operazioni ancora aperte il risultato visibile è ${usdS(X.visibile)} (già incassato ${usdS(X.realizzato)}).</p></div>`;
 
 // depositi e prelievi: flussi esterni divisi per tipo (radar/seguiti.py, riepilogo_flussi)
@@ -327,7 +340,7 @@ function bFlu(d) {
     .filter(([k]) => F[k]).map(([k, t]) => kRow("", t, "trasferimenti dentro Hyperliquid o verso HyperEVM", `<b>${usdS(F[k])}</b>`)).join("");
   const last = V[V.length - 1];
   return card("sgFlu", "Depositi e prelievi", `<p class="k-ans">Contando depositi, prelievi e trasferimenti, ${net < 0 ? "è uscito più di quanto è entrato" : "è entrato più di quanto è uscito"}: ${usdS(net)}.</p>` +
-    `<div class="sg-st">${kStat("Depositi", usdS(F.depositi_esterni || 0), nOf("deposito") + " volte")}${kStat("Prelievi", usdS(F.prelievi_esterni || 0), nOf("prelievo") + " volte")}</div>` +
+    `<div class="sg-st">${kStat("Depositi", usdS(F.depositi_esterni || 0), pl(nOf("deposito"), "volta", "volte"))}${kStat("Prelievi", usdS(F.prelievi_esterni || 0), pl(nOf("prelievo"), "volta", "volte"))}</div>` +
     (altri ? `<div class="k-list">${altri}</div>` : "") + `<div class="sg-sub">${bars}</div>` +
     `<p class="k-note">Ultimo movimento: ${(FLS[last.sottoclasse] || last.tipo).toLowerCase()} di ${usdC(last.usd)} il ${dmy(last.t)}. I soldi usciti non sono una perdita: sono separati dal risultato.</p>`, "flu");
 }
@@ -340,7 +353,7 @@ function bLim(d, X) {
   const fuori = sc.volume_portfolio_perp > sc.volume_esecuzioni ? `: circa il ${nfIT(pct(sc.volume_portfolio_perp - sc.volume_esecuzioni, sc.volume_portfolio_perp), 0)}% degli scambi del conto (${usdC(sc.volume_portfolio_perp - sc.volume_esecuzioni)} su ${usdC(sc.volume_portfolio_perp)}) resta fuori` : "";
   const L = full ? full.map(t => { const i = t.indexOf(": "), h = i > 0 && i < 60 ? t.slice(0, i) : "", b = (h ? t.slice(i + 2) : t).split(/(?<=[.!?]) /)[0]; return (h ? `<b>${norm(h)}</b>: ` : "") + norm(b); }) : [
     `Prima del ${dmy(d.copertura_dal)} non si vede nessuna operazione${fuori}.`,
-    `${X.all.filter(o => !o.inizio_visibile).length} operazioni erano già aperte a quella data: inizio, durata e dimensione valgono solo per il tratto visibile.`,
+    `${(n => n === 1 ? "1 operazione era già aperta" : n + " operazioni erano già aperte")(X.all.filter(o => !o.inizio_visibile).length)} a quella data: inizio, durata e dimensione valgono solo per il tratto visibile.`,
     `Si vedono solo i contratti su Hyperliquid: niente di ciò che fa su altri conti o fuori dalla piattaforma.`,
     `Degli ordini si vedono quelli in attesa adesso, non quelli inseriti e poi cancellati.`,
     `Chi viene scelto perché ha guadagnato sembra sempre bravo: un wallet solo non è una prova di metodo.`];

@@ -643,7 +643,8 @@ def confronto_w32(o, t, oggi, cand):
             ragione = "entrambi" if r.netto > 0 else "nessuno dei due"
         else:
             ragione = "—"
-        righe.append({"id": r.id, "moneta": r.moneta, "lato": r.lato, "aperta": r.aperta_il[:16].replace("T", " "), "chiusa": r.chiusa_il[:16].replace("T", " "),
+        righe.append({"id": r.id, "moneta": r.moneta, "lato": r.lato, "aperta": r.aperta_il[:16].replace("T", " "), "chiusa": r.chiusa_il[:16].replace("T", " ") if isinstance(r.chiusa_il, str) else None,  # aperta: nessuna chiusura (05/12/2026)
+                     
                       "durata_ore": r0(r.durata_ore, 1), "max_usd": r0(r.max_usd), "netto": r0(r.netto), "netto_pct": r.netto_pct,
                       "w32": lato_w, "relazione": rel, "ragione_nella_finestra": ragione, "inizio_visibile": bool(r.inizio_visibile), "polvere": bool(r.max_usd < POLVERE)})
     a = pd.DataFrame(righe)
@@ -676,7 +677,9 @@ def confronto_w32(o, t, oggi, cand):
                 riga["nota"] = "aperta: solo variazione di prezzo, al " + cand[m].index[-1]
             w32.append(riga)
     return {"righe": righe, "riepilogo": riep, "giorni_btc_eth": gg, "operazioni_w32_nel_periodo": w32,
-            "sue_operazioni_btc_eth": len(a), "sue_entro_24_ore": int((a.durata_ore < 24).sum()), "suo_netto_btc_eth": r0(o[o.classe == "BTC ed ETH"].netto.sum()),
+            # solo operazioni chiuse (come "in utile su N" della sintesi); le aperte restano nelle righe del confronto
+            "sue_operazioni_btc_eth": int(a.chiusa.notna().sum()), "sue_entro_24_ore": int((a.durata_ore < 24).sum()),
+            "suo_netto_btc_eth": r0(o[(o.classe == "BTC ed ETH") & (o.stato == "chiusa")].netto.sum()),
             "di_cui_polvere": int(a.polvere.sum())}
 
 
@@ -832,8 +835,9 @@ def comportamenti(x, e, o, cand, d, ing, usc, a_contro, oggi):
     coda = ap.residuo.abs() <= 0.10 * ap.max_monete
     vis_ap = ap[ap.senza_esecuzioni != True]
     coda = (vis_ap.residuo.abs() <= 0.10 * vis_ap.max_monete)
-    agg("Posizioni aperte oggi ridotte a una 'coda' (meno del 10% della quantità massima avuta)", coda.sum(), len(vis_ap),
-        "escluse le 3 posizioni senza esecuzioni visibili")
+    al = data(d["aggiornato_il"][:10])
+    agg(f"Posizioni aperte al {al} ridotte a una 'coda' (meno del 10% della quantità massima avuta)", coda.sum(), len(vis_ap),
+        f"escluse le {len(ap) - len(vis_ap)} posizioni senza esecuzioni visibili" if len(ap) > len(vis_ap) else "")
     # rientro sulla stessa moneta entro 30 giorni dalla chiusura
     num = den = 0
     for r in ch.itertuples():
@@ -843,11 +847,14 @@ def comportamenti(x, e, o, cand, d, ing, usc, a_contro, oggi):
         k = o[(o.moneta == r.moneta) & (o.apre > r.chiude) & (o.apre <= r.chiude + pd.Timedelta(days=30))]
         num += int(len(k) > 0)
     agg("Dopo aver chiuso una moneta l'ha riaperta entro 30 giorni", num, den, "operazioni chiuse da almeno 30 giorni")
-    be = o[(o.classe == "BTC ed ETH")]
-    agg("Operazioni su BTC ed ETH chiuse entro 24 ore", (be.durata_ore < 24).sum(), len(be), "comprese 2 operazioni-polvere")
+    be = o[(o.classe == "BTC ed ETH") & (o.stato == "chiusa")]   # solo chiuse (dal 05/12/2026 c'è un long BTC aperto)
+    npb = int((be.max_usd < POLVERE).sum())
+    agg("Operazioni su BTC ed ETH chiuse entro 24 ore", (be.durata_ore < 24).sum(), len(be), f"comprese {npb} operazioni-polvere" if npb else "")
     agg("Operazioni su BTC ed ETH chiuse in utile", (be.netto > 0).sum(), len(be), f"netto complessivo {eur(be.netto.sum(), True)}")
     od = pd.DataFrame(d["ordini"])
-    agg("Ordini in attesa oggi che sono vendite a prezzo limite sopra il mercato (nessuno stop fra questi)", ((od.lato == "vende") & (od.tipo == "limite") & (~od.riduce_solo)).sum(), len(od))
+    nst = int(((od.tipo != "limite") | od.riduce_solo).sum())
+    agg(f"Ordini in attesa al {al} che sono vendite a prezzo limite" + (" (nessuno stop fra gli ordini)" if not nst else ""), ((od.lato == "vende") & (od.tipo == "limite") & (~od.riduce_solo)).sum(), len(od),
+        f"{int((od.lato == 'compra').sum())} di acquisto, {nst} stop o solo per ridurre")
     lq = o[o.liquidazione == True]
     agg("Operazioni finite con una liquidazione", len(lq), len(o), "tutte piccole: vedi sezione 3")
     return c, q
@@ -996,20 +1003,21 @@ def scrivi(R, tab):
 
     SP = R["short_passivo"]
     fms = [r for r in S["per_classe_lato"] if r["classe"] == "Monete minori" and r["lato"] == "short"][0]
-    ub = R["ultima_btc"]
+    ub, BR = R["ultima_btc"], R["btc_resto"]
     sintesi = [
         f"Nel periodo visibile ({data(d['copertura_dal'][:10])}–{data(d['copertura_al'][:10])}) {P['short']} operazioni su {P['operazioni']} sono state al ribasso (short); sulle monete minori {mm['operazioni']} short su {mm['monete']} monete.",
         f"I suoi short su monete minori sono arrivati dopo un rialzo: nei 7 giorni precedenti, escluso il giorno d'ingresso, il prezzo era salito in {pm['saliti_7g_escluso_ingresso']} casi (mediana {pc(pm['prima_7g_escluso_ingresso_pct'], 0, True)}); "
         f"misurato fino al suo prezzo di vendita in {pm['saliti_7g']} (mediana {pc(pm['mediana_7g_pct'], 0, True)}). Misura su {pm['ingressi']} operazioni con inizio visibile.",
-        f"È entrato a scaglioni con ordini a prezzo limite ({pc(I['limite_pct_valore'])} del valore) e ha ricomprato a pezzi; fra gli ordini aperti oggi non ci sono stop e nelle uscite non se ne vedono tracce (stop cancellati o manuali non sono visibili).",
+        f"È entrato a scaglioni con ordini a prezzo limite ({pc(I['limite_pct_valore'])} del valore) e ha ricomprato a pezzi; nelle uscite non si vedono tracce di stop (stop cancellati o manuali non sono visibili).",
         f"Ha incassato {mln(S['netto_realizzato_totale'], True)} netti, di cui {mln(t3[0]['netto'], True)} da una sola operazione (short sull'argento); senza le 3 migliori le operazioni chiuse sono a {eur(S['chiuse_senza_tre_migliori'], True)}.",
         f"Su BTC ed ETH ha perso {eur(-W['suo_netto_btc_eth'])} ({be['vincenti']} operazioni in utile su {be['chiuse']}), operando soprattutto in giornata.",
-        f"Oggi l'esposizione è {eur(SR['esposizione_ora'])} su un conto di {mln(SR['conto'])}. Restano {SR['ordini']} ordini di vendita in attesa per {mln(SR['valore'])}: "
-        + (f"{mln(btc_o[0]['valore'])} su BTC sono il resto non eseguito degli ordini con cui ha aperto lo short del {data(ub['aperta'][:10])}; " if btc_o and btc_o[0]["con_apertura"] else "")
-        + f"gli altri {SR['ordini_lontani']} sono stati inseriti da mesi a prezzi lontani (già a {pc(SR['lontani_dist_inserimento_mediana_pct'], 0, True)} dal prezzo il giorno dell'inserimento, mediana).",
+        f"Ordini in attesa al {agg}: "
+        + (f"{mln(BR['valore'])} su BTC sono il resto non eseguito degli ordini con cui ha aperto lo {ub['lato']} del {data(ub['aperta'][:10])}, poi chiuso; " if BR["n"] else "")
+        + f"{SR['ordini_lontani']} sono stati inseriti da più di una settimana a prezzi lontani (già a {pc(SR['lontani_dist_inserimento_mediana_pct'], 0, True)} dal prezzo il giorno dell'inserimento, mediana).",
         f"Prima del periodo visibile, a luglio 2025, la serie del conto mostra un calo di circa {mln(cm['calo'])} in quattro settimane ({pc(-cm['pct'])} del capitale di allora): con quali operazioni non si vede.",
     ]
     R["sintesi"] = sintesi
+    R["sintesi_oggi"] = 5   # posizione della frase «Oggi», calcolata dalla pagina sui dati correnti (radar/pages/seguiti.js)
 
     w(f"# Wallet seguito 1 · analisi delle operazioni\n")
     w(f"Indirizzo `{IND}` (Hyperliquid) · dati al {agg} · periodo visibile: dal {data(d['copertura_dal'][:10])} al {data(d['copertura_al'][:10])} "
@@ -1228,16 +1236,19 @@ def scrivi(R, tab):
     # 7
     w("## 7. Mosse future: dichiarate, non previste\n")
     w(f"Sono solo gli ordini lasciati in attesa al {agg} e ciò che ha fatto in passato. Possono essere cancellati in qualsiasi momento.\n")
-    w(f"- **{SR['ordini']} ordini, tutti di vendita a prezzo limite, tutti sopra il prezzo attuale**, su {SR['monete']} mercati, per {mln(SR['valore'])}. Nessuno è 'solo per ridurre': se eseguiti aprono o aumentano posizioni short. "
-      f"Nessun ordine di acquisto, nessuno stop, nessuna presa di profitto.")
-    if btc_o:
+    od7 = pd.DataFrame(d["ordini"])
+    nv, nc = int((od7.lato == "vende").sum()), int((od7.lato == "compra").sum())
+    w(f"- **{SR['ordini']} ordini su {SR['monete']} mercati per {mln(SR['valore'])}: {nv} di vendita e {nc} di acquisto**; {SR['sotto_il_prezzo']} sotto il prezzo attuale. "
+      f"{SR['riduce_solo']} 'solo per ridurre', {SR['stop_o_prese_di_profitto']} stop o prese di profitto.")
+    if R["btc_aperta"]:
+        A7 = R["btc_aperta"]
+        w(f"- **BTC aperta**: {A7['lato']} dal {data(A7['aperta'][:10])} ({A7['aperta'][11:16]} UTC), fino a {mln(A7['max_usd'])} a {eur(A7['prezzo_ingresso'])} di prezzo medio.")
+    if btc_o and BR["n"]:
         b = btc_o[0]
-        pz = b["parziali"]
-        w(f"- **BTC: {b['livelli']} ordini fra {eur(b['primo_prezzo'])} e {eur(b['ultimo_prezzo'])} per {mln(b['valore'])}. Sono il resto non eseguito degli ordini con cui ha aperto lo short del {data(ub['aperta'][:10])}**: "
-          f"inseriti fra le {b['ins_min'][11:19]} e le {b['ins_max'][11:19]} UTC, negli stessi secondi dell'apertura ({ub['aperta'][11:19]}); "
-          + (f"uno è stato eseguito in parte (restano {num(pz[0][1], 2)} BTC su {num(pz[0][1] + pz[0][2], 0)}); " if pz else "")
-          + f"lo short ({mln(ub['max_usd'])} a {eur(ub['prezzo_ingresso'])}) è stato chiuso alle {R['ultima_btc']['chiusa'][11:16]} con {eur(ub['netto'], True)} e questi ordini sono rimasti in attesa. Non sappiamo se sia una scelta o un residuo dimenticato. "
-          f"All'inserimento erano a ridosso del prezzo; il {pc(b['primo_dist_pct'], 0, True)} di distanza di oggi (prezzo circa {eur(b['prezzo_ora'])}) nasce dal calo successivo. " + R["w32_ora_btc"])
+        w(f"- **BTC: {BR['n']} ordini fra {eur(BR['min'])} e {eur(BR['max'])} per {mln(BR['valore'])} sono il resto non eseguito degli ordini con cui ha aperto lo {ub['lato']} del {data(ub['aperta'][:10])}**: "
+          f"inseriti fra le {BR['ins_min'][11:19]} e le {BR['ins_max'][11:19]} UTC, negli stessi secondi dell'apertura ({ub['aperta'][11:19]}); "
+          f"lo {ub['lato']} ({mln(ub['max_usd'])} a {eur(ub['prezzo_ingresso'])}) è stato chiuso il {data(ub['chiusa'][:10])} alle {ub['chiusa'][11:16]} con {eur(ub['netto'], True)} e questi ordini sono rimasti in attesa. Non sappiamo se sia una scelta o un residuo dimenticato. "
+          f"In tutto su BTC: {b['livelli']} ordini per {mln(b['valore'])}, prezzo circa {eur(b['prezzo_ora'])}. " + R["w32_ora_btc"])
     w(f"- **Gli altri {SR['ordini_lontani']} ordini ({mln(SR['valore_lontani'])}) sono stati messi lontani apposta**: il giorno dell'inserimento erano già a {pc(SR['lontani_dist_inserimento_mediana_pct'], 0, True)} dal prezzo (mediana; quartili {pc(SR['lontani_dist_inserimento_q25_pct'], 0, True)} e {pc(SR['lontani_dist_inserimento_q75_pct'], 0, True)}); "
       f"{SR['lontani_con_apertura']} sono stati inseriti nello stesso minuto in cui apriva una posizione su quella moneta. Da allora i prezzi sono scesi e oggi distano fra {pc(SR['lontani_dist_ora_min_pct'], 0, True)} e {pc(SR['lontani_dist_ora_max_pct'], 0, True)} (mediana {pc(SR['lontani_dist_ora_mediana_pct'], 0, True)}); "
       + R["argento_ordini"] + f"età mediana {SR['lontani_eta_mediana_giorni']} giorni, il più vecchio {SR['eta_max_giorni']}. "
@@ -1327,7 +1338,14 @@ def main():
                     "incassato_primo_mese": [r["di_cui_argento"] for r in S["per_mese"] if r["mese"] == ar.aperta_il[:7]][0],
                     "ordini_ingresso": int((ga.tipo == "inc").sum()), "ordini_uscita": int((ga.tipo == "dec").sum()), "max_usd": r0(ar.max_usd),
                     "max_su_conto": r0(ar.max_su_conto, 1), "funding": r0(ar.funding)}
-    ub = o[o.moneta == "BTC"].sort_values("apre").iloc[-1]
+    ub = o[(o.moneta == "BTC") & (o.stato == "chiusa")].sort_values("apre").iloc[-1]
+    ba = o[(o.moneta == "BTC") & (o.stato == "aperta")].sort_values("apre")
+    R["btc_aperta"] = None if ba.empty else {"aperta": ba.aperta_il.iloc[-1], "lato": ba.lato.iloc[-1], "max_usd": r0(ba.max_usd.iloc[-1]), "prezzo_ingresso": r0(ba.prezzo_ingresso.iloc[-1])}
+    # ordini BTC rimasti dall'apertura dell'ultima chiusa: stesso lato d'ingresso, inseriti entro 60 s dall'apertura
+    t_ub, lato_ing = secondi(ub.aperta_il), ("vende" if ub.lato == "short" else "compra")
+    resto = [q for q in d["ordini"] if q["moneta"] == "BTC" and q["lato"] == lato_ing and abs(secondi(q["inserito_il"]) - t_ub) <= 60]
+    R["btc_resto"] = {"n": len(resto), "valore": r0(sum(q["valore"] for q in resto)), "min": min((q["prezzo"] for q in resto), default=None),
+                      "max": max((q["prezzo"] for q in resto), default=None), "ins_min": min((q["inserito_il"] for q in resto), default=""), "ins_max": max((q["inserito_il"] for q in resto), default="")}
     R["ultima_btc"] = {"chiusa": ub.chiusa_il or "", "aperta": ub.aperta_il, "durata_ore": r0(ub.durata_ore, 1), "max_usd": r0(ub.max_usd), "prezzo_ingresso": r0(ub.prezzo_ingresso), "netto": r0(ub.netto), "lato": ub.lato}
     wb = [r for r in W["operazioni_w32_nel_periodo"] if r["moneta"] == "BTC" and r["al"] == "aperta"]
     R["w32_ora_btc"] = (f"Per confronto, le regole di W3.2 sono {wb[0]['lato']} su BTC dal {data(wb[0]['dal'])} a {eur(wb[0]['prezzo_ingresso'])}: "
@@ -1457,7 +1475,7 @@ def main():
     senza_md = lambda v: v.replace("**", "").replace("*", "").replace("`", "")
     J = {
         "versione": 1, "indirizzo": IND, "aggiornato_il": d["aggiornato_il"], "nota": "Descrizione, non previsione né consiglio. Contesto, mai segnale per W3.2.",
-        "sintesi": R["sintesi"], "numeri": numeri,
+        "sintesi": R["sintesi"], "sintesi_oggi": R["sintesi_oggi"], "numeri": numeri,
         "per_mese": [{k: v for k, v in r.items() if k not in ("funding", "netto_operazioni_chiuse_nel_mese")} for r in S["per_mese"]], "per_moneta": [{k: v for k, v in r.items() if k not in ("win_rate_pct", "realizzato_lordo", "funding_su_lordo_pct", "funding", "realizzato_aperte", "non_realizzato")} for r in S["per_moneta"]], "per_lato": S["per_lato"], "per_classe": S["per_classe"],
         "prima_dell_ingresso": [{k: v for k, v in r.items() if "_1g" not in k and "tipico" not in k and k not in ("saliti_30g", "senza_dato_7g")}
                                                           for r in R["ingressi"]["prima_dell_ingresso"] if r["ingressi"] >= 7], "quando_va_contro": R["uscite"]["contro"],
