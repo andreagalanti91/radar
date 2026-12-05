@@ -69,3 +69,18 @@ capitale non impostato e impostato; rilancio di un controllo sulle aree corrette
 controllo orario trig_018Xec4nXQ3MSkJkvgqFRdX4.
 Nota sul ramo pubblicato: le correzioni 0f00f66, 2b577b8, f1bbb1b, 176c05e ci sono arrivate come copie (cherry-pick -x) per
 non pubblicare il capitale prima delle correzioni A21 e A22: all'unione completa git le riconosce uguali.
+
+## Chiusura a orchestratore (05/12, 03:40 UTC · richiesta dell'utente: "Quali task sono mancanti? Stima i tempi. Utilizza orchestratore")
+La sessione principale coordina e fa solo commit, unioni e pubblicazione; il lavoro pesante (suite, render, revisioni, verifica
+del sito) va agli agenti. Blocco B consegnato alle 23:30 UTC del 04/12; blocco A: tutte le voci fatte, fermato dal limite d'uso
+durante la verifica finale e ripreso alle 03:37 UTC.
+| Passo | Chi | Stato |
+|---|---|---|
+| 1. Chiusura blocco A (suite verde, peso, render, capitale non impostato = numeri di prima) | radar-ui `a083a78721545e058` | in corso |
+| 2. Revisione critica delle modifiche a Wallet e Profilo | radar-review `aed32771ca923d7bf` | in corso |
+| 3. Revisione critica delle modifiche al template (dopo 1) | radar-review | da lanciare |
+| 4. Correzioni dalle revisioni (se servono) | radar-ui | – |
+| 5. Commit, unione completa nel ramo pubblicato, giro, verifica sul sito | sessione principale + radar-verifica | – |
+| 6. Nuovo controllo sulle aree corrette (2–3 controllori in parallelo) | radar-review | – |
+| 7. Elenco finale all'utente, file di stato, disattivare il controllo orario | sessione principale | – |
+
