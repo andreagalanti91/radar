@@ -124,9 +124,10 @@ class TestAvvisi(unittest.TestCase):
         txt = telegram.today_brief({"weekly": cur("aperto"), "weekly_eth": eth_cur("aperto")}, "2026-11-22")
         self.assertIn("🔴 <b>ETH short</b> · <b>+16,70%</b> (+$1.670)", txt)    # sul capitale ETH ($10.000)
         self.assertIn("uscita $2.311", txt)
-        self.assertIn("ETH · Soglia d'allarme", guard.format_alarm({"why": ["x"], "since": "2026-11-22"}, "ETH"))
+        from radar import allarme
+        self.assertIn("ETH · Allarme strategia: attenzione", allarme.format_alarm("ETH", 1, {"why": ["x"], "since": "2026-11-22"}, None))
         self.assertIn("ETH · Dati da verificare", coherence.format_alert(["x"], "ETH"))
-        hb = weekly.format_heartbeat(cur("aperto"), "2026-11-21", "22/11", [], "2026-11-22", {"ETH": eth_cur("aperto")})
+        hb = weekly.format_heartbeat(cur("aperto"), "2026-11-21", "22/11", ["x"], "2026-11-22", {"ETH": eth_cur("aperto")})
         self.assertIn("🟢 BTC long · 🔴 ETH short", hb)
 
 
@@ -161,7 +162,7 @@ class TestIsolamento(unittest.TestCase):
                 mock.patch.object(cli, "weekly_alerts", side_effect=lambda c, s, *a, **k: seen.append(weekly.asset_of(c)) or []), \
                 mock.patch.object(cli, "_load_state", return_value=st), mock.patch.object(cli, "_save_state"), \
                 mock.patch.object(cli.journal, "poll", return_value=0), mock.patch.object(cli.telegram, "send", return_value=False), \
-                mock.patch("radar.provlog.update", return_value=None), mock.patch("radar.guard.update", return_value=None), \
+                mock.patch("radar.provlog.update", return_value=None), mock.patch("radar.allarme.update", return_value={}), \
                 mock.patch("radar.coherence.update", return_value={"problems": []}), \
                 mock.patch.object(cli, "collect_liquidations"), mock.patch.object(cli, "daily_brief"), \
                 mock.patch.object(cli, "evaluate", side_effect=RuntimeError("v2 fermo qui")), mock.patch("builtins.print"):

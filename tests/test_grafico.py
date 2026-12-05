@@ -153,8 +153,11 @@ class Navigazione(unittest.TestCase):
         from radar.dashboard import render
         with tempfile.TemporaryDirectory() as t:
             html = render({"date": "2026-11-23", "price": 61271.0}, Path(t) / "index.html", standalone=False).read_text()
-        self.assertIn('id="v-liquidazioni"', html)
-        self.assertIn("window.PAGES.liquidazioni", html)
+        # E1 (05/12/2026): con LIQ_ON spento la pagina resta nel repository (radar/pages) e fuori da index.html
+        src = (Path(__file__).resolve().parents[1] / "radar" / "pages" / "liquidazioni.html").read_text()
+        self.assertIn('id="v-liquidazioni"', src)
+        self.assertIn("window.PAGES.liquidazioni", src)
+        self.assertNotIn('id="v-liquidazioni"', html)
 
 
 class Grafico(unittest.TestCase):

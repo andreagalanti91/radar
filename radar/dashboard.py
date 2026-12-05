@@ -4,12 +4,17 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = Path(__file__).with_name("dashboard_template.html")
 PAGES = Path(__file__).with_name("pages")   # pagine separate: Liquidazioni (spenta: LIQ_ON nel template), Book (spento: BOOK_ON), Wallet reale (wallet.html), wallet Hyperliquid (in pausa, hyperliquid.html); HTML + script che si registra in window.PAGES
+# Pagine spente: il file resta in radar/pages ma entra in index.html solo se il suo interruttore nel template è acceso
+# (`const BOOK_ON = true;`). Hyperliquid non ha interruttore nel template (pagina in pausa, senza voce di menu): per riaccenderla
+# serve `const HL_ON = true;` nel template e la sua voce in VIEWS / PAGE_OF. Le pagine senza interruttore entrano sempre.
+INTERRUTTORI = {"book.html": "BOOK_ON", "liquidazioni.html": "LIQ_ON", "hyperliquid.html": "HL_ON"}
 BRAND = ROOT / "brand"
 WALLET_CONFIG = Path(__file__).with_name("wallet_config.json")   # Wallet reale: URL Supabase e chiave pubblica (supabase_config)
 MANIFEST = {
@@ -64,8 +69,9 @@ def render(report: dict, out: Path | None = None, standalone: bool = True) -> Pa
     # file secondari accanto a index.html (prima della pagina: chi apre la pagina nuova trova già i suoi file)
     for name, body in files.items():
         (out.parent / name).write_text(body)
-    pages = "\n".join(f.read_text() for f in sorted(PAGES.glob("*.html"))) if PAGES.exists() else ""
-    html = TEMPLATE.read_text().replace("/*__DATA__*/null", json.dumps(report, default=str)).replace("<!--__PAGES__-->", pages)
+    tpl = TEMPLATE.read_text()
+    pages = "\n".join(f.read_text() for f in pagine_accese(tpl))
+    html = tpl.replace("/*__DATA__*/null", json.dumps(report, default=str)).replace("<!--__PAGES__-->", pages)
     html = html.replace("/*__SUPABASE__*/null", json.dumps(supabase_config()).replace("</", "<\\/"))
     html = html.replace("/*__BUILD__*/null", json.dumps(build_info()).replace("</", "<\\/"))
     out.write_text((HEAD + html + "\n</body>\n</html>\n") if standalone else html)
@@ -74,6 +80,17 @@ def render(report: dict, out: Path | None = None, standalone: bool = True) -> Pa
             shutil.copy(BRAND / name, out.parent / name)
         (out.parent / "manifest.webmanifest").write_text(json.dumps(MANIFEST, indent=1))
     return out
+
+
+def pagine_accese(template: str) -> list[Path]:
+    """File di radar/pages da incollare nella pagina, in ordine alfabetico: quelli senza interruttore e quelli con l'interruttore
+    acceso nel template (INTERRUTTORI). Le pagine spente non pesano su index.html."""
+    if not PAGES.exists():
+        return []
+    def acceso(nome: str) -> bool:
+        sw = INTERRUTTORI.get(nome)
+        return sw is None or re.search(rf"^\s*const {sw} = true\b", template, re.M) is not None
+    return [f for f in sorted(PAGES.glob("*.html")) if acceso(f.name)]
 
 
 def build_info() -> dict:

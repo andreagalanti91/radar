@@ -266,7 +266,7 @@ class TestStatoSenzaChiaviMorte(unittest.TestCase):
 class TestHeartbeatAndStale(unittest.TestCase):
     def test_heartbeat_una_volta_dopo_le_7(self):
         """Tutto ok: nessun messaggio separato (la riga «✅ Sistema ok» è nel riepilogo); con problemi un messaggio al giorno dopo
-        le 07:00 UTC, marcato solo se Telegram conferma; con il riepilogo spento il «tutto ok» parte come prima."""
+        le 07:00 UTC, marcato solo se Telegram conferma; il «tutto ok» a riepilogo spento è stato tolto il 05/12/2026 (C1)."""
         from radar import cli
         s, st = Sender(), {}
         early, t1, t2 = pd.Timestamp("2026-11-11 06:07"), pd.Timestamp("2026-11-11 07:07"), pd.Timestamp("2026-11-11 08:07")
@@ -287,8 +287,8 @@ class TestHeartbeatAndStale(unittest.TestCase):
         self.assertIn("prossima decisione dom 15/11", s.texts[0])
         with mock.patch.dict("os.environ", {"RADAR_HEARTBEAT": "1", "RADAR_DAILY_BRIEF": "0"}):
             s2, st2 = Sender(), {}
-            self.assertTrue(cli.heartbeat(cur("nessuno"), st2, t1, "2026-11-10", [], s2))
-            self.assertTrue(s2.texts[0].startswith("✅ <b>Radar attivo · tutto ok</b>"))
+            self.assertFalse(cli.heartbeat(cur("nessuno"), st2, t1, "2026-11-10", [], s2))
+            self.assertEqual((s2.texts, st2["heartbeat"]), ([], "2026-11-11"))
         self.assertEqual(weekly.next_decision("2026-11-15"), "2026-11-15")      # domenica: decisione stasera
 
     def test_dati_vecchi_36_ore(self):
@@ -489,7 +489,7 @@ def _giro_finto(stack, d, eth, st, ora, **extra):
               P.object(cli, "_save_state"), P.object(cli, "_now", return_value=pd.Timestamp(ora)),
               P.object(cli.journal, "poll", return_value=0), P.object(cli.telegram, "send", return_value=False),
               P("radar.coinalyze.update", return_value=None), P("radar.provlog.update", return_value=None),
-              P("radar.guard.update", return_value=None), P("radar.limiti.update", return_value=None),
+              P("radar.allarme.update", return_value={}),
               P("radar.vix.update", return_value=None), P("radar.coherence.update", return_value={"problems": []}),
               P("radar.preview.build", return_value=None), P("radar.macro.build", return_value=None),
               P.object(cli, "collect_liquidations"), P.object(cli, "evaluate", side_effect=RuntimeError("v2 fermo qui")),
@@ -681,7 +681,7 @@ class TestRicontrolloR3(unittest.TestCase):
                 self.assertFalse(cli.run_stopped_alert("ConnectionError", T(f"2026-12-05 {h:02d}:07"), s))
             self.assertTrue(cli.run_stopped_alert("ConnectionError", T("2026-12-05 12:07"), s))    # fascia successiva
             self.assertEqual(len(s.texts), 2)
-            self.assertTrue(s.texts[0].startswith("⚠️ <b>Problema tecnico: giro interrotto</b>"))
+            self.assertTrue(s.texts[0].startswith("⚠️ <b>Radar · giro interrotto</b>"))
             # nel dubbio l'avviso parte: stato illeggibile o assente (e non lo si riscrive), salvataggio che fallisce
             f.write_text("{rotto")
             s2 = Sender()

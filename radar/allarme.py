@@ -1,0 +1,82 @@
+"""Allarme strategia di W3.2: un solo messaggio Telegram a due livelli (stato/BOT-STATI.md, C1, approvato il 05/12/2026).
+
+Unisce i due avvisi di prima, che potevano arrivare insieme per lo stesso calo:
+  livello 1 «attenzione»          soglie di radar/guard.py: conto del modello −15% dal massimo dal vivo, 2 stop di fila in perdita;
+  livello 2 «fuori dal backtest»  limiti storici di radar/limiti.py: calo, perdite di fila o singola operazione oltre il peggiore
+                                  dello storico, sul conto del modello e sulle operazioni vere del diario.
+Soglie, eventi e marcatori sono quelli dei due moduli e non cambiano (st["guard"], st["guard_eth"], st["limiti"]): chi ha già
+ricevuto un avviso non lo riceve di nuovo. Un messaggio per asset e per giro con gli eventi nuovi; il livello è 2 se c'è un
+evento nuovo dei limiti o se i limiti sono già superati (anche quando l'evento nuovo è solo delle soglie d'attenzione: chi è
+già fuori dal backtest non torna ad «attenzione»), altrimenti 1; i marcatori si scrivono solo se Telegram conferma. Solo avviso: segnali, stop, posizione e capitale non cambiano.
+"""
+from __future__ import annotations
+
+from . import guard, limiti
+from . import telegram as tg
+
+ASSETS = ("BTC", "ETH")
+LEVEL = {1: "attenzione", 2: "fuori dal backtest"}
+
+
+def _cap(x: str) -> str:
+    return x[:1].upper() + x[1:]
+
+
+def format_alarm(asset: str, level: int, g: dict | None, lim: dict | None) -> str:
+    """Riga 1 = asset e livello; poi i fatti (prima quelli del livello più alto), il consiglio e i dettagli richiudibili."""
+    L = (lim or {}).get("limits") or limiti.LIMITS[asset]
+    lines = (list((lim or {}).get("why") or []) if level == 2 else []) + [_cap(x) for x in (g or {}).get("why") or []]
+    soglie = f"conto {guard._pct(guard.DD_ALARM, 0)} dal massimo, {guard.STOPS_ALARM} stop di fila in perdita"
+    storici = (f"calo {limiti._pc(L['dd_pct'])} · perdite di fila {L['losses']} · peggiore operazione {limiti._pc(L['trade_pct'])}")
+    if level == 2:
+        det = [f"Livello 2 di 2. Non è un ordine: la strategia sta uscendo dai suoi limiti storici ({tg.esc(L['src'])}); "
+               "rivedere con calma.",
+               f"Conto del modello: W3.2 dal 2021 a 1x; operazioni vere: diario del bot dal {limiti._dm((lim or {}).get('since'))}. "
+               f"Livello 1 (attenzione): {soglie}."]
+    else:
+        det = [f"Livello 1 di 2. Soglie di attenzione: {soglie}, sullo storico dal vivo dal {guard._gma((g or {}).get('since'))}.",
+               f"Livello 2 (fuori dal backtest): {storici}."]
+    return tg.msg(tg.head("🚨", asset, f"Allarme strategia: {LEVEL[level]}"),
+                  *[f"• {tg.esc(x)}" for x in lines],
+                  f"Limiti storici: {tg.esc(storici)}" if level == 2 else None,
+                  "Consigliato: revisione e rischio dimezzato (decidi tu).",
+                  tg.details(*det, "Nessuna azione automatica: segnali, stop, posizione e capitale non cambiano."),
+                  tg.foot())
+
+
+def _soft(label: str, fn):
+    try:
+        return fn()
+    except Exception as e:  # noqa: BLE001   un controllo rotto non ferma l'altro né il giro
+        print(f"[allarme] {label} non calcolato: {e!r}")
+        return None, []
+
+
+def update(curs: dict, st: dict, journal: dict | None = None, send=None) -> dict:
+    """curs = {"BTC": weekly.evaluate(...), "ETH": ...}. Restituisce {"guard": stato BTC, "guard_eth": stato ETH,
+    "limiti": {asset: stato per la pagina}} (None / assente se non calcolato), come i due aggiornamenti separati di prima."""
+    if send is None:
+        send = tg.send
+    out: dict = {"guard": None, "guard_eth": None, "limiti": {}}
+    for a in ASSETS:
+        w = (curs or {}).get(a)
+        if not w:
+            continue
+        # il diario conta per l'avvio dal vivo di BTC (guard) e per le operazioni vere di ogni asset (limiti), come prima
+        g, new_g = _soft(f"soglie d'attenzione {a}", lambda: guard.check(w, st, journal if a == "BTC" else None, a))
+        lim, new_l = _soft(f"limiti del backtest {a}", lambda: limiti.check(w, a, st, journal))
+        out[guard.state_key(a)] = g
+        if lim:
+            out["limiti"][a] = limiti.view(lim)
+        if not (new_g or new_l):
+            continue
+        level = 2 if new_l or (lim is not None and not lim.get("inside", True)) else 1
+        if send(format_alarm(a, level, g, lim)):
+            if new_g:
+                guard.mark(st, a, new_g)
+            if new_l:
+                limiti.mark(st, a, new_l)
+            print(f"[allarme] {a} livello {level} inviato: {new_g + new_l}")
+        else:
+            print(f"[allarme] {a} avviso non confermato da Telegram: si riprova al prossimo giro")
+    return out

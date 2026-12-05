@@ -34,10 +34,12 @@ class TestGuard(unittest.TestCase):
     def test_storico_dal_vivo_con_l_anno(self):
         """Ricontrollo del 05/12/2026 (R3 · L5): «Storico dal vivo dal 31/10» senza anno, le altre date del messaggio lo hanno."""
         g = guard.compute(wcur([1.0, 1.2, 1.1, 1.0]), "2026-10-31")
-        txt = guard.format_alarm(g)
-        self.assertIn("Storico dal vivo dal 31/10/2026. Nessuna azione automatica", txt)
+        from radar import allarme   # dal 05/12/2026 il testo è nell'allarme unico a due livelli (radar/allarme.py)
+        txt = allarme.format_alarm("BTC", 1, g, None)
+        self.assertIn("sullo storico dal vivo dal 31/10/2026.", txt)
+        self.assertIn("Nessuna azione automatica", txt)
         self.assertIn("dal massimo del 02/11/2026", txt)
-        self.assertIn("Storico dal vivo dal 22/11/2026.", guard.format_alarm({"why": ["x"], "since": "2026-11-22"}, "ETH"))
+        self.assertIn("storico dal vivo dal 22/11/2026.", allarme.format_alarm("ETH", 1, {"why": ["x"], "since": "2026-11-22"}, None))
 
     def test_stop_consecutivi(self):
         t = [tr("2026-11-01", "2026-11-03", "stop", -9.0), tr("2026-11-04", "2026-11-06", "trail", -2.0)]
@@ -51,16 +53,19 @@ class TestGuard(unittest.TestCase):
         self.assertEqual(guard.compute(wcur([1.0] * 10, t), "2026-11-05")["stops_in_a_row"], 1)   # prima del vivo non conta
 
     def test_avviso_una_volta(self):
+        from unittest import mock
+        from radar import allarme   # l'invio è dell'allarme unico; soglie, eventi e marcatori restano quelli di guard
         w, st, msgs = wcur([1.0, 1.2, 1.0]), {}, []
-        guard.update(w, st, send=lambda m: False)
-        self.assertNotIn("sent", st["guard"])                             # non confermato: si riprova
-        guard.update(w, st, send=lambda m: msgs.append(m) or True)
-        guard.update(w, st, send=lambda m: msgs.append(m) or True)
-        self.assertEqual(len(msgs), 1)
-        self.assertTrue(msgs[0].startswith("⚠️ <b>BTC · Soglia d'allarme: rivedi la strategia</b>"))
-        self.assertIn("Consigliato: revisione e rischio dimezzato (decidi tu).", msgs[0])
-        self.assertTrue(st["guard"]["last"]["alarm"])
-        self.assertIsNone(guard.update(None, st, send=lambda m: True))
+        with mock.patch("builtins.print"):
+            allarme.update({"BTC": w}, st, send=lambda m: False)
+            self.assertNotIn("sent", st["guard"])                             # non confermato: si riprova
+            allarme.update({"BTC": w}, st, send=lambda m: msgs.append(m) or True)
+            allarme.update({"BTC": w}, st, send=lambda m: msgs.append(m) or True)
+            self.assertEqual(len(msgs), 1)
+            self.assertTrue(msgs[0].startswith("🚨 <b>BTC · Allarme strategia: attenzione</b>"))
+            self.assertIn("Consigliato: revisione e rischio dimezzato (decidi tu).", msgs[0])
+            self.assertTrue(st["guard"]["last"]["alarm"])
+            self.assertIsNone(allarme.update({"BTC": None}, st, send=lambda m: True)["guard"])
 
     def test_inizio_dal_registro(self):
         j = {"trades": [{"strategy": "w2", "entries": [{"time": "2026-11-16 09:00"}]},

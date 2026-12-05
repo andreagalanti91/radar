@@ -13,6 +13,8 @@ ci sono, sulle operazioni vere del diario (data/journal.json, radar/journal.py: 
 Solo eventi dal vivo: perdite e operazioni chiuse dall'avvio dal vivo dell'asset (weekly.ASSET_LIVE_START), calo misurato oggi.
 Un avviso per evento (marcatore in data/state.json, chiave "limiti": scritto solo se Telegram conferma l'invio).
 Diverso da radar/guard.py (soglia d'attenzione −15% e 2 stop dal vivo): qui il confine è il backtest stesso.
+Dal 05/12/2026 il messaggio è l'allarme unico a due livelli di radar/allarme.py (livello 2 «fuori dal backtest» = questi
+limiti; livello 1 «attenzione» = radar/guard.py): qui restano il calcolo (compute, check), i marcatori (mark) e la pagina.
 """
 from __future__ import annotations
 
@@ -131,54 +133,31 @@ def page_line(g: dict | None) -> str:
     return "Fuori: " + "; ".join(g["why"])
 
 
-def format_alarm(g: dict, new: list[str]) -> str:
-    """Messaggio Telegram nel formato del bot: riga 1 = cosa succede, poi i numeri, dettagli richiudibili."""
-    from . import telegram as tg
-    kinds = {e.split(":")[0].removeprefix("real_") for e in new}
-    what = {"dd": "calo oltre il peggiore del backtest", "losses": "troppe perdite di fila",
-            "trade": "operazione peggiore del backtest"}
-    first = " e ".join(what[k] for k in ("dd", "losses", "trade") if k in kinds) or "fuori dai limiti del backtest"
-    L = g["limits"]
-    return tg.msg(tg.head("🚨", g["asset"], f"W3.2 fuori dal backtest: {first}"),
-                  *[f"• {tg.esc(x)}" for x in g["why"]],
-                  f"Limiti storici: calo {tg.esc(_pc(L['dd_pct']))} · perdite di fila {L['losses']} · peggiore operazione "
-                  f"{tg.esc(_pc(L['trade_pct']))}",
-                  tg.details("Non è un ordine: è il segnale che la strategia sta uscendo dai suoi limiti storici; rivedere con calma.",
-                             f"Limiti: {tg.esc(L['src'])}. Conto del modello: equity di W3.2 dal 2021 a 1x; operazioni vere: "
-                             f"diario del bot dal {tg.dm(g['since'])}. Segnali, stop, posizione e capitale non cambiano."),
-                  tg.foot())
-
-
 def _view(g: dict) -> dict:
     return {k: g[k] for k in ("asset", "limits", "since", "inside", "why")} | {
         "line": page_line(g), "dd_pct": g["model"]["dd_pct"], "losses": g["model"]["losses"], "real_n": g["real"]["n"],
         "real_dd_pct": g["real"]["dd_pct"], "real_losses": g["real"]["losses"]}
 
 
-def update(curs: dict, st: dict, journal: dict | None = None, send=None) -> dict:
-    """curs = {"BTC": weekly.evaluate(...), "ETH": ...}. Per ogni asset calcola lo stato e invia un avviso con gli eventi nuovi;
-    i marcatori (st["limiti"][asset]["sent"]) si scrivono solo se send conferma. Restituisce {asset: stato} per la pagina."""
-    if send is None:
-        from .telegram import send
-    out = {}
-    root = st.setdefault(STATE_KEY, {})
-    for a, w in (curs or {}).items():
-        if not w or a not in LIMITS:
-            continue
-        g = compute(w, a, journal)
-        gs = root.setdefault(a, {})
-        sent = list(gs.get("sent", []))
-        new = [e for e in g["events"] if e not in sent]
-        if new:
-            if send(format_alarm(g, new)):
-                gs["sent"] = (sent + new)[-30:]
-                print(f"[limiti] {a} avviso inviato: {new}")
-            else:
-                print(f"[limiti] {a} avviso non confermato da Telegram: si riprova al prossimo giro")
-        gs["last"] = {"inside": g["inside"], "dd_pct": g["model"]["dd_pct"], "losses": g["model"]["losses"]}
-        out[a] = _view(g)
-        print(f"[limiti] {a}: {out[a]['line']}")
-    return out
+def check(w: dict, asset: str, st: dict, journal: dict | None = None) -> tuple[dict, list[str]]:
+    """(stato, eventi nuovi) di un asset senza inviare nulla: il messaggio è l'allarme unico di radar/allarme.py, che marca gli
+    eventi con mark() solo se Telegram conferma (st["limiti"][asset]["sent"])."""
+    g = compute(w, asset, journal)
+    gs = st.setdefault(STATE_KEY, {}).setdefault(asset, {})
+    new = [e for e in g["events"] if e not in gs.get("sent", [])]
+    gs["last"] = {"inside": g["inside"], "dd_pct": g["model"]["dd_pct"], "losses": g["model"]["losses"]}
+    print(f"[limiti] {asset}: {page_line(g)}")
+    return g, new
+
+
+def mark(st: dict, asset: str, new: list[str]) -> None:
+    gs = st.setdefault(STATE_KEY, {}).setdefault(asset, {})
+    gs["sent"] = (list(gs.get("sent", [])) + list(new))[-30:]
+
+
+def view(g: dict) -> dict:
+    """Stato di un asset per la pagina Movimenti (report["limiti"][asset])."""
+    return _view(g)
 
 
 def status(curs: dict, journal: dict | None = None) -> dict:

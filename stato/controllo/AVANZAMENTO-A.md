@@ -104,3 +104,11 @@ Voci da `stato/controllo/R1.md` e `R2.md`; test nella classe `Ricontrollo` di `t
 | R1 M4 (opzioni) | fatta | Ricontrollo.test_m4 (riga Opzioni) | la percentuale dell'opzione è sul solo capitale BTC: ora «del capitale BTC» nella riga di Oggi e nella scheda Opzioni |
 | test esistenti cambiati | — | — | test_correzioni_ui (opexHm con «UTC»: L2; letterale di `bv`: R2 L7), test_dashboard_phone (letterale `cagrDD(H, M, W.date || R.date)`: M1), test_scanner_posizioni (moneta di prova con leva 1,5x e stop al 38%: dato incoerente con la formula, portato a 58%: R2 L4), Revisione.test_m3 e Opzioni.test_a21 / Revisione.test_l3 (vedi sopra) |
 | esito | 538 test dei file che leggono il template + tests/test_pagina_leggera.py verdi; tests/test_limiti.py verde con `unittest discover -s tests` (importa un modulo vicino per nome) | — | peso finale 848.420 byte, margine 1.580 (ultima corsa: 537 + 11 test verdi); render in stato/ux-varianti/controllo/img/a-r-*.png (79 file, zero errori JS, zero scorrimento orizzontale) |
+
+## Incarico del 05/12 pomeriggio (dopo il commit 19e7b4d): E1, B3, E2
+| Voce | Stato | Test | Note |
+|---|---|---|---|
+| E1 · sezioni spente fuori dalla pagina | fatta | tests/test_pagina_leggera.py `SezioniSpente` (3 test, rossi prima); aggiornati test_dashboard_sezioni.test_render e test_grafico.Navigazione.test_pagina_resta_nel_codice (cercavano le pagine spente dentro index.html) | `radar/dashboard.py`: `INTERRUTTORI` + `pagine_accese(template)`; book.html, liquidazioni.html, hyperliquid.html restano in radar/pages ed entrano solo con `const BOOK_ON / LIQ_ON / HL_ON = true` nel template. Peso: report di prova 848.420 → 622.729 byte; report pubblicato 988.906 → 763.215. Navigazione verificata a 400 e 1280 px: 9 voci di menu, #book → Oggi, #liquidazioni → Grafico, zero errori JS |
+| B3 · guadagno protetto | non iniziata | — | — |
+| E2 · card Funding e flussi (variante A) | non iniziata (letti LEGGIMI, fs.css, fs.js, anteprima_dati.py) | — | — |
+| voce 4 · menu «Wallet seguiti» | saltata su indicazione del coordinatore | — | rimandata alla prossima release |

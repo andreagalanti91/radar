@@ -41,18 +41,6 @@ class TestLiveV2(unittest.TestCase):
         self.assertEqual(a["fills"], 2)
         self.assertEqual(a["risk"], i["risk"])   # rischio congelato alla conferma
 
-    def test_eventi(self):
-        prev, seq = {}, []
-        for r in self.reports:
-            ev = self.live.diff_events(r, prev)
-            seq.append([e["type"] for e in ev])
-            v = r["v2"]
-            prev = dict(prev, last_signal_date=v.get("signal_date") or prev.get("last_signal_date"),
-                        v2={k: v.get(k) for k in ("status", "signal_date", "side", "fills")})
-        self.assertEqual(seq, [[], ["signal"], ["entry"], ["dca_fill"], ["tp"]])
-        # stesso stato due volte: nessun evento doppio
-        self.assertEqual(self.live.diff_events(self.reports[3], dict(prev, v2=dict(prev["v2"], status="aperto", signal_date="2026-08-19", fills=2))), [])
-
     @unittest.skipIf("RADAR_RISK" in os.environ, "rischio base personalizzato")
     def test_numeri_storici(self):
         # v2 al rischio base dal vivo 4,3% (slippage 0,1%): 105 trade, WR 79%, +170,5%, DD giornaliero −11,1%
@@ -77,18 +65,12 @@ class TestLiveV2(unittest.TestCase):
         self.assertAlmostEqual(r["stats"]["ret"], 140.0, delta=3.0)
 
     def test_eventi_v2_senza_messaggi(self):
-        """Eventi di v2 (stato per la dashboard): calcolati come prima; i messaggi Telegram di v2 (spenti dal 12/11/2026) e il
-        controllo orario dei livelli v2 sono stati eliminati il 25/11/2026."""
+        """I messaggi Telegram di v2 (spenti dal 12/11/2026) e il controllo orario dei livelli v2 sono stati eliminati il
+        25/11/2026; il calcolo degli eventi di v2, mai inviati, il 05/12/2026 (stato/BOT-STATI.md, C1). Lo stato per la
+        dashboard (live.save_state) resta."""
         from radar import intraday, telegram
-        prev, n = {}, 0
-        for r in self.reports:
-            n += len(self.live.diff_events(r, prev))
-            v = r["v2"]
-            prev = dict(prev, last_signal_date=v.get("signal_date") or prev.get("last_signal_date"),
-                        v2={k: v.get(k) for k in ("status", "signal_date", "side", "fills")})
-        self.assertEqual(n, 4)
-        ev = self.live.diff_events(self.reports[0], {"v2": dict(status="conferma", signal_date="2026-08-10", side="long")})
-        self.assertEqual([e["type"] for e in ev], ["expired"])   # nessuna conferma entro 72h
+        self.assertFalse(hasattr(self.live, "diff_events"))
+        self.assertTrue(callable(self.live.save_state))
         for name in ("format_event", "daily_brief", "_plan_lines", "_status_line", "_weekly_line"):
             self.assertFalse(hasattr(telegram, name), name)
         for name in ("check", "format_events"):

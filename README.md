@@ -296,7 +296,8 @@ radar/                 il tool
   orderbook.py         registro dei muri e del sentiment, previsione 1h/4h
   liqmap.py, liqsnap.py, liqsources.py, liqcascade.py, liquidations.py   liquidazioni (stime e reali)
   news.py, macro.py, context.py   notizie, calendario, chiusure multi-asset, riquadro Contesto (mercato e Fed)
-  telegram.py, journal.py, xinbox.py    messaggi, registro dei trade reali, post del trader seguito
+  telegram.py, journal.py, allarme.py   messaggi, registro dei trade reali, allarme strategia a due livelli
+  resoconto.py                          resoconto del lunedì in formato W3.2 (python3 -m radar.resoconto)
   dashboard.py, dashboard_template.html, pages/   dashboard
   wallets.py, scout.py sentinella e balene Hyperliquid (in pausa)
   live.py, strategy.py, backtest.py, paper.py, lab.py, …   strategia v2 e banco di ricerca (spenti)

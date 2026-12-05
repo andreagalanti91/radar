@@ -10,7 +10,7 @@ Conclusione generale: dal 2021 solo il trend settimanale (W3) regge; tutto il re
 | Market maker (assorbimento, compressione) | nessun vantaggio | 98 | research/mm_assorbimento |
 | Opzioni (DVOL, skew), ETH/BTC, dominanza, vol targeting, piramidazione | respinti; O2 su carta | 100 | research/p2_nuovi |
 | Rischio per trade (avvocato del diavolo) | 25% troppo alto → 10% | 99 | research/dirompente |
-| Trader seguito (Chento) | registro dei segnali | 90 | research/chento, radar/xinbox.py |
+| Trader seguito (Chento) | registro dei segnali | 90 | research/chento (radar/xinbox.py tolto il 05/12/2026; dati in data/xinbox/) |
 | W3.1 solo-prezzo su S&P 500, oro, argento, 10 azioni, Dow 2000 | non si trasferisce (0/13) | 104 | research/multi_asset |
 | Indicatore EMA200D+VIX | assicurazione sui ribassi dell'indice, non per BTC | 104 | research/ema200_vix, multi_asset |
 | Revisione Fable di W3.1 | confermata; uscita 'distribuzione' fragile | 101–103 | — |

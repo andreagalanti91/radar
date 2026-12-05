@@ -283,34 +283,6 @@ def evaluate(f: pd.DataFrame, p: Params | None = None, h4: pd.DataFrame | None =
     })
 
 
-def _closed_for(report: dict, sd: str) -> dict | None:
-    return next((t for t in report["trades"]["futures"] if t["signal_date"] == sd and t["exit"] != "open"), None)
-
-
-def diff_events(report: dict, prev: dict | None = None) -> list[dict]:
-    """Eventi nuovi rispetto allo stato salvato: segnale giornaliero, ingresso confermato, limit eseguito,
-    uscita (TP, stop, tempo) e segnale scaduto senza conferma."""
-    prev = _state() if prev is None else prev
-    old, cur = prev.get("v2") or {"status": "nessuno"}, report["v2"]
-    events = []
-    osd, csd = old.get("signal_date"), cur.get("signal_date")
-    if cur["status"] != "nessuno" and csd != prev.get("last_signal_date") and csd != osd:
-        events.append({"type": "signal", "v2": cur})
-    if cur["status"] in ("ingresso", "aperto") and not (osd == csd and old["status"] in ("ingresso", "aperto")):
-        events.append({"type": "entry", "v2": cur})
-    if cur["status"] == "aperto" and osd == csd and (cur.get("fills") or 1) > (old.get("fills") or 1):
-        events.append({"type": "dca_fill", "v2": cur})
-    if old["status"] != "nessuno" and (csd != osd or cur["status"] == "nessuno"):
-        t = _closed_for(report, osd)
-        if t:
-            if old["status"] == "conferma":   # ingresso e uscita tra due controlli
-                events.append({"type": "entry", "v2": dict(t, status="aperto", signal_date=osd)})
-            events.append({"type": t["exit"], "trade": t})
-        elif old["status"] == "conferma":
-            events.append({"type": "expired", "v2": old})
-    return events
-
-
 def save_state(report: dict) -> None:
     prev = _state()
     cur = report["v2"]

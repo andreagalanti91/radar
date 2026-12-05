@@ -28,7 +28,7 @@ from pathlib import Path
 
 import requests
 
-from . import telegram, wallets
+from . import wallets
 from .liqmap import HL_API, hl_leaderboard
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -850,11 +850,12 @@ def run(data_dir: Path = DATA, send: bool = True, now_ms: int | None = None, log
     wallets.save_watch(watch, data_dir / WATCH)
     if new_c:
         msg = "\n\n".join(wallets.candidate_text(c) for c in new_c)
-        if send and wallets.enabled() and telegram.send(msg):   # avvisi wallet in pausa dal 22/11/2026
-            for c in new_c:
-                c["notified"] = today
-            wallets.save_watch(watch, data_dir / WATCH)
-        elif not send:
+        # il messaggio Telegram dei candidati (in pausa dal 22/11/2026) è stato tolto il 05/12/2026: restano nella lista
+        log(f"[scout] {len(new_c)} candidati nuovi per la lista osservata (nessun invio)")
+        for c in new_c:   # visti: senza la marcatura ricomparirebbero come «nuovi» a ogni giro
+            c["notified"] = today
+        wallets.save_watch(watch, data_dir / WATCH)
+        if not send:
             log(msg)
     log(f"[scout] fatto in {time.time() - t_start:.0f} s · livello {level} · passano {len(passing)} · scelte: {[p['name'] for p in picks]}")
     return out

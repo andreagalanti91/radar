@@ -53,11 +53,11 @@ class TestHistory(unittest.TestCase):
         self.assertEqual(coherence.history_changes(prev, coherence.trades_sig(wcur(a, b2, c))), [])
         # un trade già visto che sparisce, cambia lato o cambia uscita: storico riscritto
         self.assertEqual(len(coherence.history_changes(prev, coherence.trades_sig(wcur(a)))), 1)
-        self.assertIn("2026-11-15", coherence.history_changes(prev, coherence.trades_sig(wcur(a)))[0])
+        self.assertIn("15/11/2026", coherence.history_changes(prev, coherence.trades_sig(wcur(a)))[0])
         a2 = tr("2026-08-23", "2026-08-24", exit_="2026-10-26", reason="trail")
         ch = coherence.history_changes(prev, coherence.trades_sig(wcur(a2, b)))
         self.assertEqual(len(ch), 1)
-        self.assertIn("2026-08-23", ch[0])
+        self.assertIn("23/08/2026", ch[0])
         self.assertEqual(len(coherence.history_changes(prev, coherence.trades_sig(
             wcur(a, tr("2026-11-15", "2026-11-16", side="long"))))), 1)
         self.assertEqual(coherence.history_changes({}, prev), [])            # primo giro: nessun confronto
@@ -85,7 +85,7 @@ class TestUpdate(unittest.TestCase):
         out = coherence.update(d, wcur(self.a), prov, st, send=s)
         self.assertEqual(len(out["problems"]), 3)                           # buco, storico riscritto, decisione cambiata
         self.assertEqual(len(s.msgs), 1)
-        for x in ("funding", "2026-11-12", "2026-11-15", "ingresso short", "nessuna", "Nessuna azione automatica"):
+        for x in ("funding", "(12/11)", "15/11/2026", "ingresso short", "nessuna", "Nessuna azione automatica"):
             self.assertIn(x, s.msgs[0])
         coherence.update(d, wcur(self.a), prov, st, send=s)                 # stessi eventi al giro dopo: nessun nuovo messaggio
         self.assertEqual(len(s.msgs), 1)

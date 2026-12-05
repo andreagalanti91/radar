@@ -85,35 +85,44 @@ class TestCondizioni(unittest.TestCase):
 
 class TestAvviso(unittest.TestCase):
     def test_un_avviso_per_evento_marcatore_solo_se_inviato(self):
+        from radar import allarme   # dal 05/12/2026 l'invio è dell'allarme unico (radar/allarme.py); eventi e marcatori di limiti
+
+        class _L:   # stessa firma di prima, per leggere il test com'era
+            @staticmethod
+            def update(curs, st, send):
+                return allarme.update(curs, st, None, send)["limiti"]
+        limiti_ = _L
         w, st = wcur([1.0, 2.0, 1.5]), {}
         ko = Sender(ok=False)
-        limiti.update({"BTC": w}, st, send=ko)
+        limiti_.update({"BTC": w}, st, send=ko)
         self.assertEqual(len(ko.msgs), 1)
         self.assertNotIn("sent", st["limiti"]["BTC"])                                # non confermato: si riprova
         ok = Sender()
-        limiti.update({"BTC": w}, st, send=ok)
-        limiti.update({"BTC": w}, st, send=ok)                                       # stesso evento: nessun doppione
+        limiti_.update({"BTC": w}, st, send=ok)
+        limiti_.update({"BTC": w}, st, send=ok)                                       # stesso evento: nessun doppione
         self.assertEqual(len(ok.msgs), 1)
         self.assertEqual(st["limiti"]["BTC"]["sent"], ["dd:2026-10-21"])
         w2 = wcur([1.0, 2.0, 1.5], [tr("2026-11-01", "2026-11-08", -30.0)])         # evento nuovo: un altro avviso
-        limiti.update({"BTC": w2}, st, send=ok)
+        limiti_.update({"BTC": w2}, st, send=ok)
         self.assertEqual(len(ok.msgs), 2)
-        self.assertIn("operazione peggiore del backtest", ok.msgs[1].splitlines()[0])
-        self.assertEqual(limiti.update({"BTC": None, "ETH": None}, st, send=ok), {})
+        self.assertIn("Allarme strategia: fuori dal backtest", ok.msgs[1].splitlines()[0])
+        self.assertIn("peggiore storica −25,1%", ok.msgs[1])
+        self.assertEqual(limiti_.update({"BTC": None, "ETH": None}, st, send=ok), {})
 
     def test_formato_del_bot(self):
         g = limiti.compute(wcur([1.0, 2.0, 1.5], [tr("2026-11-01", "2026-11-08", -1.0), tr("2026-11-09", "2026-11-12", -1.0),
                                                   tr("2026-11-15", "2026-11-20", -30.0)]), "BTC",
                            {"trades": [real(1, -9000)]})
-        m = limiti.format_alarm(g, g["events"])
+        from radar import allarme
+        m = allarme.format_alarm("BTC", 2, None, g)
         errs, _ = check_html(m)
         self.assertEqual(errs, [])
         self.assertLess(len(m), LIMIT)
         first = m.splitlines()[0]
-        self.assertTrue(first.startswith("🚨 <b>BTC · W3.2 fuori dal backtest: "), first)
-        self.assertIn("calo oltre il peggiore del backtest", first)
-        self.assertIn("<blockquote expandable>Non è un ordine: è il segnale che la strategia sta uscendo dai suoi limiti "
-                      "storici; rivedere con calma.", m)
+        self.assertEqual(first, "🚨 <b>BTC · Allarme strategia: fuori dal backtest</b>")
+        self.assertIn("Calo del conto del modello", m)
+        self.assertIn("<blockquote expandable>Livello 2 di 2. Non è un ordine: la strategia sta uscendo dai suoi limiti "
+                      "storici", m)
         self.assertIn("Limiti storici: calo −21,1% · perdite di fila 2 · peggiore operazione −25,1%", "\n".join(visible(m)))
         self.assertTrue(m.rstrip().endswith("Apri la dashboard</a>"))
 
@@ -126,7 +135,7 @@ class TestAvviso(unittest.TestCase):
 
     def test_aggancio_nel_giro(self):
         src = (ROOT / "radar" / "cli.py").read_text()
-        self.assertRegex(src, r'_soft\("limiti del backtest", lambda: _im\("\.limiti", __package__\)\.update\(\{"BTC": wcur, "ETH": ecur\}, st, journal\.load\(\)\)\)')
+        self.assertRegex(src, r'_soft\("allarme strategia", lambda: _im\("\.allarme", __package__\)\.update\(\{"BTC": wcur, "ETH": ecur\}, st, journal\.load\(\)\)\)')
         self.assertIn('("limiti", limiti_out)', src)
         self.assertTrue(callable(cli._soft))
 

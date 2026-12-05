@@ -16,7 +16,7 @@ from .backtest import run, summary  # noqa: E402
 from .dashboard import render  # noqa: E402
 from .data import ASSET_NEEDED, ASSET_SOURCES, CRITICAL, STALE_HOURS, cache_name, is_critical, load_all, stale_sources, update_all, update_asset, write_atomic  # noqa: E402
 from .features import build_features  # noqa: E402
-from .live import BACKTEST_START, diff_events, evaluate, save_state  # noqa: E402
+from .live import BACKTEST_START, evaluate, save_state  # noqa: E402
 from .news import fetch_calendar, fetch_central_banks, fetch_news  # noqa: E402
 from . import paper  # noqa: E402
 from . import lab  # noqa: E402
@@ -174,9 +174,11 @@ def heartbeat_due(st: dict, now: pd.Timestamp) -> bool:
 
 
 def heartbeat(cur: dict | None, st: dict, now: pd.Timestamp, data_until: str, problems: list[str], send=None,
-              others: dict | None = None, errors: dict | None = None, stale: dict | None = None) -> bool:
-    """Messaggio di salute. Tutto ok: nessun messaggio (la riga «✅ Sistema ok» è nel riepilogo "Oggi"; il messaggio «tutto ok»
-    parte solo con il riepilogo spento, RADAR_DAILY_BRIEF=0). Con problemi: al primo giro dopo le 07:00 UTC (marker
+              others: dict | None = None, errors: dict | None = None, stale: dict | None = None,
+              price_until: str | None = None, behind: list[str] | None = None) -> bool:
+    """Messaggio di salute: parte solo con problemi (il vecchio «tutto ok» a riepilogo spento è stato tolto il 05/12/2026: senza
+    problemi lo dice la riga «✅ Sistema ok» del riepilogo "Oggi"). `price_until` e `behind` (data dei prezzi e fonti ferme a un giorno prima, come nella riga di salute
+    del riepilogo) fanno scrivere «Prezzi fino al … · metriche fino al …» al posto del minimo di tutte le fonti. Con problemi: al primo giro dopo le 07:00 UTC (marker
     st["heartbeat"]) e, come gli avvisi sulle fonti di prima, al primo giro del giorno con una fonte di W3.2 non scaricata
     (st["source_alert"]) o con dati fermi da oltre STALE_HOURS ore (st["stale_alert"]): gli avvisi sulle fonti stanno solo qui.
     «W3.2 ETH non calcolato» si dice al primo giro in cui compare, a qualunque ora, una volta al giorno (st["eth_error_alert"]),
@@ -192,12 +194,10 @@ def heartbeat(cur: dict | None, st: dict, now: pd.Timestamp, data_until: str, pr
     eth_said = eth_ko and st.get("eth_error_alert") == today
     src_due = src_due or (eth_ko and not eth_said)
     allp = source_lines(errors, stale) + list(problems or [])
-    if not allp:
-        if not due:
-            return False
-        if brief_enabled():   # tutto ok: già detto dal riepilogo "Oggi"
+    if not allp:   # tutto ok: nessun messaggio
+        if due:
             st["heartbeat"] = today
-            return False
+        return False
     elif not (due or src_due):
         return False
     elif eth_said and len(allp) == 1 and not src_due:   # controllo delle 07 con il solo «ETH non calcolato» già detto oggi
@@ -205,7 +205,8 @@ def heartbeat(cur: dict | None, st: dict, now: pd.Timestamp, data_until: str, pr
         return False
     note = (f"Segnali calcolati sui dati fino al {telegram.dm(data_until)}: decisioni possibili in ritardo."
             if (crit or stale) and data_until else None)
-    if not send(weekly.format_heartbeat(cur, data_until, now.strftime("%d/%m %H:%M UTC"), allp, today, others, note)):
+    if not send(weekly.format_heartbeat(cur, (price_until if behind else None) or data_until, now.strftime("%d/%m %H:%M UTC"),
+                                        allp, today, others, note, behind=behind if price_until else None)):
         return False
     if due:
         st["heartbeat"] = today
@@ -259,7 +260,7 @@ def wallets_enabled() -> bool:
 
 
 def run_stopped_alert(err: str, now: pd.Timestamp, send=None) -> bool:
-    """Avviso «Problema tecnico: giro interrotto» al massimo una volta per fascia di 6 ore UTC (marcatore st["run_stopped_alert"],
+    """Avviso «Radar · giro interrotto» al massimo una volta per fascia di 6 ore UTC (marcatore st["run_stopped_alert"],
     scritto solo se Telegram conferma). Nel dubbio l'avviso parte: stato assente o illeggibile (e allora non lo si riscrive),
     marcatore di un'altra fascia, salvataggio non riuscito. Il marcatore arriva al giro dopo solo se il workflow salva lo stato
     anche dopo un giro fallito (daily.yml, passo «Salva cache dati e stato»)."""
@@ -346,25 +347,30 @@ def daily() -> None:
     from importlib import import_module as _im   # import isolato: un modulo rotto non ferma il giro
     from .data import DATA_DIR as _ddir
     provlog_out = _soft("registro provvisori/definitivi", lambda: _im(".provlog", __package__).update(f, d, wcur, _ddir))
-    guard_out = _soft("soglie d'allarme", lambda: _im(".guard", __package__).update(wcur, st, journal.load()))
-    guard_eth = _soft("soglie d'allarme ETH", lambda: _im(".guard", __package__).update(ecur, st, None, asset="ETH")) if ecur else None
-    # allarme "fuori dal backtest" (radar/limiti.py): calo, perdite di fila o singola operazione oltre i limiti storici, sul
-    # conto del modello e sulle operazioni vere del diario; un avviso per evento, marcatore st["limiti"] solo a invio riuscito
-    limiti_out = _soft("limiti del backtest", lambda: _im(".limiti", __package__).update({"BTC": wcur, "ETH": ecur}, st, journal.load()))
+    # allarme strategia (radar/allarme.py): un solo messaggio a due livelli, «attenzione» (soglie di radar/guard.py: −15% dal
+    # massimo, 2 stop di fila) e «fuori dal backtest» (limiti storici di radar/limiti.py); un avviso per evento, marcatori
+    # st["guard"], st["guard_eth"] e st["limiti"] solo a invio riuscito
+    al = _soft("allarme strategia", lambda: _im(".allarme", __package__).update({"BTC": wcur, "ETH": ecur}, st, journal.load())) or {}
+    guard_out, guard_eth, limiti_out = al.get("guard"), al.get("guard_eth"), al.get("limiti") or None
     # avviso VIX (condizione di mercato, non W3.2): controllo ogni 4 ore, avviso solo all'attraversamento di 30/15 con riarmo
     _soft("avviso VIX", lambda: _im(".vix", __package__).update(st, now))
     # controlli di coerenza orari (buchi nei dati, storico riscritto, decisione cambiata con i definitivi): solo avviso
+    # i problemi di coerenza hanno già il loro avviso (una volta per evento): entrano nella riga di salute del riepilogo, non
+    # nel messaggio di salute separato, che prima li ripeteva (stesso problema annunciato tre volte)
     coh = _soft("controlli di coerenza", lambda: _im(".coherence", __package__).update(d, wcur, provlog_out, st))
-    problems += [x.split(" (")[0] for x in (coh or {}).get("problems", [])]
+    coh_problems = [x.split(" (")[0] for x in (coh or {}).get("problems", [])]
     if eth:
         coh_eth = _soft("controlli di coerenza ETH", lambda: _im(".coherence", __package__).update(eth["d"], ecur, None, st, asset="ETH"))
-        problems += ["ETH " + x.split(" (")[0] for x in (coh_eth or {}).get("problems", [])]
+        coh_problems += ["ETH " + x.split(" (")[0] for x in (coh_eth or {}).get("problems", [])]
     # salute: messaggio separato solo con problemi (fonti incluse); tutto ok = riga in fondo al riepilogo "Oggi"
-    _soft("heartbeat", heartbeat, wcur, st, now, data_until, problems, others={"ETH": ecur}, errors=errors, stale=stale)
-    # riga di salute del riepilogo: la data dei prezzi di W3.2 (la stessa di «Prezzi alla chiusura del …») e, a parte, le fonti
-    # ferme a un giorno prima (metrics arriva alle 07–09 UTC): prima il minimo di tutte le fonti contraddiceva il messaggio
+    # data dei prezzi di W3.2 (la stessa di «Prezzi alla chiusura del …») e, a parte, le fonti ferme a un giorno prima (metrics
+    # arriva alle 07–09 UTC): prima il minimo di tutte le fonti contraddiceva il messaggio. Vale per il messaggio di salute
+    # separato e per la riga di salute del riepilogo
     price_until = dates.get(PRICE_SOURCE) or data_until
-    hl = _soft("riga di salute", health, price_until, problems, now, errors, stale, behind_lines(dates, price_until))
+    behind = behind_lines(dates, price_until)
+    _soft("heartbeat", heartbeat, wcur, st, now, data_until, problems, others={"ETH": ecur}, errors=errors, stale=stale,
+          price_until=price_until, behind=behind)
+    hl = _soft("riga di salute", health, price_until, problems + coh_problems, now, errors, stale, behind)
     _save_state(st)
     # ---- v2, moduli accessori e dashboard: ognuno isolato
     _soft("liquidazioni", collect_liquidations)
@@ -413,7 +419,6 @@ def daily() -> None:
     report["derivati"] = cz_summary
     # pre-analisi della prossima decisione W3 (chiusura della domenica) con i dati di oggi: solo lettura (radar/preview.py)
     report["preview"] = _soft("pre-analisi W3", lambda: mod("preview").build(f, report)) if wcur else None
-    _soft("trader seguito (esiti)", lambda: mod("xinbox").evaluate_all())
     report["liqsources"] = _soft("liquidazioni multi-exchange", lambda: mod("liqsources").summary())
     # ultima cascata di liquidazioni (24 ore) e prossime fasce dense: solo contesto (radar/liqcascade.py, lezione 92)
     report["cascade"] = _soft("cascata di liquidazioni", lambda: mod("liqcascade").update(report, DATA_DIR))
@@ -471,8 +476,8 @@ def daily() -> None:
     for k in ("levels", "liqmap", "orderbook", "preview", "cone", "livelli", "opzioni", "trx_carta", "scanner", "scommesse", "emergenti_carta", "mercato", "opex", "onchain", "dollaro"):
         if report.get(k) is None:
             report.pop(k, None)
-    # v2: solo stato e storico per la dashboard (messaggi Telegram di v2 eliminati il 25/11/2026; spenti dal 12/11/2026)
-    events = diff_events(report)
+    # v2: solo stato e storico per la dashboard (messaggi Telegram di v2 eliminati il 25/11/2026; il calcolo degli eventi, mai
+    # inviati, tolto il 05/12/2026)
     save_state(report)
     st = _load_state()
     # riepilogo giornaliero "Oggi" (W3 + contesto + riga di salute), interruttore RADAR_DAILY_BRIEF
@@ -483,7 +488,7 @@ def daily() -> None:
     _soft("registro reale (collegamento al segnale)", journal.link, report)   # prezzi e orari di v2 e W3
     _soft("laboratorio", lab.build, report)
     out = render(report)
-    print(f"[radar] {report['date']} score {report['score']:+.2f} · eventi v2: {[e['type'] for e in events]} · dashboard: {out}")
+    print(f"[radar] {report['date']} score {report['score']:+.2f} · dashboard: {out}")
 
 
 def backtest() -> None:

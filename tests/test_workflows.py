@@ -160,11 +160,13 @@ class TestWalletsPausa(unittest.TestCase):
 
 
 class TestResocontoSettimanale(unittest.TestCase):
-    """Promemoria del resoconto del lunedì (deploy/RESOCONTO-SETTIMANALE.md): scritto per W3.1, senza token né chat_id."""
-    def test_testo_w31_senza_segreti(self):
+    """Promemoria del resoconto del lunedì (deploy/RESOCONTO-SETTIMANALE.md): dal 05/12/2026 nel formato W3.2 composto da
+    radar/resoconto.py (tests/test_bot_c.py), senza token né chat_id."""
+    def test_testo_w32_senza_segreti(self):
         s = (WF.parents[2] / "deploy" / "RESOCONTO-SETTIMANALE.md").read_text()
-        for x in ("W3.1", "rischio allo stop iniziale 10%", "radar/guard.py", "GitHub Secrets", "unittest"):
+        for x in ("W3.2", "python3 -m radar.resoconto", "lunedì 08:41 ora italiana", "GitHub Secrets"):
             self.assertIn(x, s)
+        self.assertNotIn("W3.1", s)
         self.assertNotIn("W2 settimanale con filtro MACD", s)            # testo vecchio
         self.assertNotRegex(s, r"\d{8,10}:[A-Za-z0-9_-]{30,}")          # nessun token di bot
         self.assertNotRegex(s, r"chat_id\s*=?\s*\d{6,}")              # nessun chat_id in chiaro
