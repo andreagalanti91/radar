@@ -62,3 +62,8 @@ F confermo; G confermo; H azioni dell'utente. W3.2 non cambia in nessun caso.
 ## H · Azioni tue
 - H1 Rigenerare la chiave Coinalyze e salvarla solo nei segreti di GitHub (`COINALYZE_API_KEY`)
 - H2 Conferma con un commercialista del calcolo fiscale del Wallet (non è consulenza fiscale)
+
+## Priorità per chiudere in questa sessione (05/12, richiesta dell'utente)
+- Priorità 1: verifica del sito; D; E1; C2 e C4; suite, pubblicazione, verifica, rapporto finale.
+- Priorità 2 (solo se c'è tempo): B3, E2 variante A, C1, C3.
+- Rimandati alla prossima release: A (Wallet seguiti in produzione), B2 (registro sulla carta delle tre uscite).
