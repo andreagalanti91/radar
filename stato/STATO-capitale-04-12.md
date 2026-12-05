@@ -30,3 +30,12 @@ Da fare prima di pubblicare: contratti interi delle opzioni (voce A21 di stato/c
 nota "ricostruita" dell'opzione (A22). Dubbio lasciato all'utente: riga del capitale in vista anche nella pagina Opzioni.
 Prossima azione: pubblicare insieme alle correzioni della pagina del controllo; verificare sul sito con capitale non impostato
 (numeri dell'esempio invariati) e impostato.
+
+## Decisione 05/12 · «Stesso numero» fra Oggi e Posizioni
+Utente (05/12): il numero grande di Posizioni (BTC ed ETH) è lo stesso di Oggi: risultato sul capitale da `capAt` allo stesso
+prezzo (REF/REFE), stesso arrotondamento, tramite la funzione comune `capBig` (anche la riga di Oggi la usa). Senza capitale
+impostato vale l'esempio del report in entrambe; asset fuori dal capitale: la % con «non nel tuo capitale» in entrambe; senza
+prezzo dal vivo: `pnl_pct` del report in entrambe. Il movimento del prezzo resta sotto, piccolo: «prezzo: +x% dall'ingresso»
+(sostituisce la scelta del 03/12 e la riga «come in Oggi» di cbdfe8d). Popup Dettagli: «Valore ora» senza più la differenza sul
+nozionale (era un altro guadagno), più la riga «Risultato sul capitale» con lo stesso numero. Telegram non toccato.
+Test: tests/test_capitale.py `test_stesso_numero_grande_in_oggi_e_posizioni` (anche nelle varianti di test_guadagno_protetto).

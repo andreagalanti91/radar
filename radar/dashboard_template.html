@@ -1817,9 +1817,9 @@ const trList = (id, H, end, pre, cap) => { const wks = t => Math.max(1, Math.rou
     else { $("wkCondH").textContent = "Condizioni d'ingresso long e short";
       $("wkConds").innerHTML = `<div class="cap2">Long</div>${condsHtml(X, "long")}<div class="cap2">Short</div>${condsHtml(X, "short")}`; }
     drawEx();
-    const N = X.notional * k, pv = pxOf(), vNow = xo && pv > 0 ? N * (1 + (X.side === "short" ? -1 : 1) * (pv / X.entry_px - 1)) : null;
+    const N = X.notional * k, pv = pxOf(), vNow = xo && pv > 0 ? N * (1 + (X.side === "short" ? -1 : 1) * (pv / X.entry_px - 1)) : null, vC = vNow != null && capAt(X, pv);
     if (xo) $("wkPlan").innerHTML = qnd + rows([k ? [`Su ${usd(X.capital * k)}<small>${String(qty).replace(".", ",")} ${tag} · stop iniziale ${usd(X.stop0)}</small>`, usd(N)] : [cap1(NOCAP) + `<small>stop iniziale ${usd(X.stop0)}</small>`, "–"],
-        ...(vNow != null && k ? [[pxLab(tag) === "ora" ? "Valore ora" : "Valore alla " + pxLab(tag).replace(/a (?=\d\d\/)/, "a del "), `${usd(vNow)} (${(vNow >= N ? "+" : "−") + usd(Math.abs(vNow - N))})`]] : []),
+        ...(vNow != null && k ? [[pxLab(tag) === "ora" ? "Valore ora" : "Valore alla " + pxLab(tag).replace(/a (?=\d\d\/)/, "a del "), usd(vNow)], ...(vC && vC.cap ? [["Risultato sul capitale<small>come in Oggi e in Posizioni</small>", `${usdS(vC.usd)} · ${pct(vC.pct, 1)}`]] : [])] : []),
         ...(X.status === "uscita" ? [["Uscita", `all'apertura di lunedì · ${whyX(X.reason)}`, true]] : [])]);
     else $("wkPlan").innerHTML = "";
     const XT = (X.history || {}).trades || [], XM = (X.history || {}).m1, XC = chiuseW(X.history);
@@ -2338,6 +2338,8 @@ const NOCAP = "non nel tuo capitale";
 const capAt = (X, px) => { const U = X.uscite, c = U && U.calc, k = CapU.k(X === R.weekly_eth ? "ETH" : "BTC", X.capital);
   if (c && px > 0 && U.entry_px > 0) { const f = c.pnl_pct / 100 + c.sg * c.expo * (px - c.px0) / U.entry_px; return { pct: f * 100, usd: c.capital * f * k, cap: c.capital * k }; }
   return X.pnl_pct != null && X.capital > 0 ? { pct: X.pnl_pct, usd: X.capital * k * X.pnl_pct / 100, cap: X.capital * k } : null; };
+// numero grande di una posizione, lo stesso in Oggi e in Posizioni (05/12/2026, utente): $ sul capitale, asset fuori dal capitale la %
+const capBig = v => ({ b: v.cap ? usdS(v.usd) : pct(v.pct, 1), s: v.cap ? pct(v.pct, 1) : NOCAP, c: v.pct >= 0 ? "pos" : "neg" });
 // B3 (05/12/2026) guadagno protetto: risultato se il prezzo tocca lo stop attuale, sul movimento dall'ingresso (short (ingresso − stop)/ingresso,
 // long (stop − ingresso)/ingresso); negativo = perdita massima. Dollari: l'importo del server all'uscita allo stop (uscite.trail.usd, al netto
 // delle commissioni stimate) × k, lo stesso della riga "Stop automatico" (net); se manca, solo col capitale impostato % × esposizione × k, commissioni escluse
@@ -2383,8 +2385,7 @@ const qPosHtml = () => {
       : X.status === "segnale" ? `segnale ${sd} · ingresso lunedì` : `prossima decisione domenica ${sunQ(X) || ""}`;
     const C = X.chart && Array.isArray(X.chart.c) ? X.chart.c.slice(-6).concat(px > 0 ? [px] : []) : [];
     const sp = o && v ? kSpark(C, { cls: v.pct >= 0 ? "pos" : "neg", label: `${name}: ultime chiusure settimanali e ${pxLab(tag) === "ora" ? "prezzo dal vivo" : tag === "ETH" ? "chiusura del " + dayQ(X.date || R.date) : REF.lab}` }) : "";
-    const cl = v && v.pct >= 0 ? "pos" : "neg";
-    const rv = v ? `${sp}<span><b class="${cl}">${v.cap ? usdS(v.usd) : pct(v.pct, 1)}</b><small${v.cap ? ` class="${cl}">${pct(v.pct, 1)}` : ">" + NOCAP}</small></span>` : `<span><small>–</small></span>`;
+    const B = v && capBig(v), rv = B ? `${sp}<span><b class="${B.c}">${B.b}</b><small${v.cap ? ` class="${B.c}"` : ""}>${B.s}</small></span>` : `<span><small>–</small></span>`;
     return kRow(`<svg aria-hidden="true"><use href="#i-${tag.toLowerCase()}"/></svg>`, o ? `${name}${kSide(sd)}` : `${name} · ${X.status === "segnale" ? "segnale" : "nessuna posizione"}`, sub, rv); };
   const miss = (X, t, n) => X ? "" : kRow(`<svg aria-hidden="true"><use href="#i-${t}"/></svg>`, n + " · dati non disponibili", "non compreso nel totale", "<span><small>–</small></span>");
   const pr = A.map(a => [a[0], protQ(a[0], a[2])]).filter(a => a[1]), grp = g => pr.filter(a => (a[1].pct >= 0) === g).map(a => `${a[0]} ${protS(a[1])}`).join(" · ");
@@ -2573,14 +2574,11 @@ const kOggiDraw = () => window.kOggi.forEach(f => { try { f(REF); } catch (e) { 
     const k = CapU.k(tag, X.capital); // 0 = asset fuori dal capitale dell'utente
     if (isOpenX(X)) {
       const U = X.uscite && X.uscite.calc ? X.uscite : null, sg = X.side === "short" ? -1 : 1;
-      let st;
-      if (!(px > 0)) { const m = X.move_pct; // senza prezzo: il movimento del report, alla chiusura, come la riga in Oggi
-        return kStat(`Dall'ingresso a ${usd(X.entry_px)}`, m == null ? "–" : pct(m, 1), (m == null ? "" : `alla chiusura del ${dayQ(X.date || R.date)} · `) + "prezzo dal vivo non disponibile", m == null ? "" : m >= 0 ? "pos" : "neg", "xl") + protP(tag, X) + exitRows(X, px); }
-      // 03/12/2026 (utente): in Posizioni solo la posizione della strategia, stesso criterio per BTC ed ETH = movimento del prezzo dall'ingresso (il risultato sul capitale è in Oggi)
-      // sotto: risultato sul capitale come in Oggi (capAt, stesso prezzo)
-      const mv = sg * (px / X.entry_px - 1) * 100, c = mv >= 0 ? "pos" : "neg", v = k ? capAt(X, px) : null, cv = v && v.usd >= 0 ? "pos" : "neg";
-      st = kStat(`Dall'ingresso a ${usd(X.entry_px)}`, pct(mv, 1), !k ? NOCAP : !(v && v.cap) ? `prezzo ${usd(px)}` : `<span class="${cv}">${usdS(v.usd)} · ${pct(v.pct, 1)}</span> sul capitale, come in Oggi`, c, "xl");
-      return st + protP(tag, X) + track(tag, X, px, U && U.trail) + exitRows(X, px);
+      // 05/12/2026 (utente): numero grande = quello di Oggi (capBig, stesso prezzo); sotto il movimento del prezzo dall'ingresso
+      const v = capAt(X, px), B = v && capBig(v), m = px > 0 ? sg * (px / X.entry_px - 1) * 100 : X.move_pct;
+      const st = kStat(`Dall'ingresso a ${usd(X.entry_px)}`, B ? B.b : "–", [B && (v.cap ? `<span class="${B.c}">${B.s}</span> sul capitale` : B.s),
+        m == null ? "" : `prezzo: ${pct(m, 1)} dall'ingresso`, px > 0 ? "" : `alla chiusura del ${dayQ(X.date || R.date)} · prezzo dal vivo non disponibile`].filter(x => x).join(" · "), B ? B.c : "", "xl");
+      return st + protP(tag, X) + (px > 0 ? track(tag, X, px, U && U.trail) : "") + exitRows(X, px);
     }
     if (X.status === "segnale") { const p = X.plan, q = tag === "BTC" ? p.btc : p.qty;
       return kStat("Prezzo d'ingresso stimato", usd(p.entry_est), `${p.market === "spot" ? (p.expo < 0.995 ? `spot con il ${Math.round(p.expo * 100)}% del capitale` : "spot 1x") : "perp " + p.expo.toFixed(2).replace(".", ",") + "x"} · ${k ? `${usd(p.notional * k)} (${q == null ? "–" : String(tag === "BTC" || k !== 1 ? (q * k).toFixed(4) : q).replace(".", ",")} ${tag})` : NOCAP}`, "", "xl") +

@@ -466,7 +466,7 @@ class Browser(unittest.TestCase):
         self.assertEqual(pg.get_attribute("#posLine .capL a", "href"), "#profilo")
         self.assertIn(usd(W["uscite"]["trail"]["usd"]), A["btc"])                         # uscite: importi del report
         self.assertIn(usd(E["uscite"]["ema21"]["usd"]), A["eth"])
-        self.assertIn("sul capitale, come in Oggi", A["eth"])
+        self.assertIn("sul capitale · prezzo: ", A["eth"])
         self.assertIn("53 contratti", A["op"])
         self.assertIn("−$1.478", A["op"])
         self.assertIn("$1.481", A["op"])
@@ -492,8 +492,8 @@ class Browser(unittest.TestCase):
         mv = (1 - PX_E / E["entry_px"]) * 100                                            # short: movimento dall'ingresso
         self.assertGreater(mv, 0)
         # 05/12/2026: in Posizioni l'importo è quello di Oggi (capAt, stesso prezzo), non più esposizione × movimento
-        self.assertIn("+" + usd(B["e"]["usd"]) + " · ", B["eth"])
-        self.assertIn("+" + usd(B["b"]["usd"]) + " · ", B["btc"])
+        self.assertIn("Dall'ingresso a " + usd(E["entry_px"]) + "+" + usd(B["e"]["usd"]) + "+", B["eth"])   # numero grande = Oggi
+        self.assertIn("Dall'ingresso a " + usd(W["entry_px"]) + "+" + usd(B["b"]["usd"]) + "+", B["btc"])
         self.assertIn("+" + usd(B["b"]["usd"]), B["oggi"])                                # stesso numero nelle due schede
         self.assertNotIn("sull'esposizione", B["eth"] + B["btc"])
         # Opzioni sul capitale BTC (7.000 $): contratti per difetto (53 × 7/30 = 12,4 → 12) e importi = 12 × importo per contratto
@@ -529,7 +529,32 @@ class Browser(unittest.TestCase):
         self.assertIn("+24,0%", B["eth"])
         self.assertNotIn("sul capitale", B["eth"])
         self.assertNotIn("$", " ".join(pg.locator("#ethCard .psExit .rv").all_inner_texts()))     # uscite senza importi
-        self.assertIn("sul capitale, come in Oggi", B["btc"])
+        self.assertIn("sul capitale · prezzo: ", B["btc"])
+        self.assertEqual(self.errs, [])
+        ctx.close()
+
+    def test_stesso_numero_grande_in_oggi_e_posizioni(self):
+        """05/12/2026 (utente): il numero grande di Posizioni è quello di Oggi (capAt, stesso prezzo), con e senza capitale."""
+        Q = """(() => { const r = [...document.querySelectorAll('#posLine .k-row .rv b')].map(e => e.textContent.trim());
+          const S = ['#wkHero', '#ethCard'].map(c => document.querySelector(c + ' .k-stat.xl')).filter(e => e);
+          return { o: r, p: S.map(e => e.querySelector('.v').textContent.trim()), d: S.map(e => e.querySelector('.d').textContent) }; })()"""
+        ctx, pg = self.pagina()
+        casi = [("esempio", None), ("10000 70/30", {"cap": 10000, "btc": 70}), ("ETH fuori", {"cap": 10000, "btc": 100})]
+        for nome, cap in casi:
+            if cap:
+                pg.evaluate("v => window.CapU.set(v)", cap)
+            for live in (False, True):
+                if live:
+                    pg.evaluate("setLive(52083.26, 0, 'coinbase'); setLiveE(1588.98, 0, 'coinbase')")
+                    pg.wait_for_function("!R.weekly_eth || document.getElementById('ethCard').innerText.includes('$1.589')")
+                A = pg.evaluate(Q)
+                self.assertEqual(A["o"], A["p"], f"{nome}, live={live}")
+                for d in A["d"]:
+                    self.assertIn("prezzo: ", d)
+                    self.assertIn("dall'ingresso", d)
+            if nome == "ETH fuori" and len(A["d"]) == 2:
+                self.assertIn("non nel tuo capitale", A["d"][1])
+                self.assertNotIn("$", A["p"][1])
         self.assertEqual(self.errs, [])
         ctx.close()
 

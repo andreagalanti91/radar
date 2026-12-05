@@ -486,7 +486,8 @@ class Eth(Pagina):
         self.assertNotIn("100,0%", eth)
         self.assertNotIn("24.390", eth)
         self.assertIn("prezzo dal vivo non disponibile", eth)                        # revisione · L4: il dato della chiusura resta, dichiarato
-        self.assertEqual(pg.inner_text("#ethCard .k-stat .v").strip(), "+24,0%")
+        self.assertEqual(pg.inner_text("#ethCard .k-stat .v").strip(), "+$5.892")     # 05/12: il numero di Oggi (pnl_pct del report)
+        self.assertIn("prezzo: +24,0% dall'ingresso", eth)
         pg.evaluate("window.wkDlgOpen(R.weekly_eth, 'ETH', false)")
         dlg = pg.inner_text("#wkDlg")
         self.assertNotIn("Valore di oggi", dlg)
@@ -988,7 +989,8 @@ class Revisione(Pagina):
         eth = pg.inner_text("#ethCard").replace("\n", " ")
         self.assertIn("alla chiusura del 03/12", eth)
         self.assertIn("prezzo dal vivo non disponibile", eth)
-        self.assertEqual(pg.inner_text("#ethCard .k-stat .v").strip(), "+24,0%")      # move_pct del report: lo stesso dato della chiusura
+        self.assertEqual(pg.inner_text("#ethCard .k-stat .v").strip(), "+$5.892")     # 05/12: stesso numero grande di Oggi
+        self.assertIn("prezzo: +24,0% dall'ingresso", eth)                            # move_pct del report: lo stesso dato della chiusura
         self.a_posto(pg)
 
     def test_l5_valori_dello_scanner_mai_come_html(self):
