@@ -138,13 +138,18 @@ class ConCono(unittest.TestCase):
         self.assertIn("tranne quelle on-chain", self.o["nota_liq"])
 
     def test_nota_fissa(self):
-        r = pd.read_csv(IMP / "rotture.csv")
-        s = r[r["tipo"] == "supporto"]
-        self.assertEqual(len(s), 15)
-        self.assertEqual(int(s["rientro5"].sum()), 6)
-        self.assertEqual(round(-s["ext14"].median() * 100), 11)
-        for t in ("contesto, non un segnale", "15 casi dal 2018", "circa l'11%", "6 casi su 15", "entro 5 giorni"):
+        # 05/12/2026: la nota parla dei supporti di STRUTTURA (la mappa del tool), misurati da research/preview/rotture_struttura.py;
+        # prima citava i 15 casi dello studio precedente (altri livelli: research/livelli_import/rotture.csv)
+        j = json.loads((ROOT / "research/preview/rotture_struttura.json").read_text())
+        ev = j["eventi"]
+        self.assertEqual(len(ev), j["casi"])
+        self.assertEqual(sum(e["rientro5"] for e in ev), j["rientro5"])
+        n, rie = j["casi"], j["rientro5"]
+        for t in ("contesto, non un segnale", "supporto di struttura", f"{n} casi dal {j['dal']}",
+                  f"circa il {round(-j['ext14_mediana_pct'])}%", f"circa il {round(-j['rif_calo6_ext14_mediana_pct'])}%",
+                  f"{rie} casi su {n}", "entro 5 giorni"):
             self.assertIn(t, self.o["nota"])
+        self.assertNotIn("15 casi", self.o["nota"])
 
     def test_non_tocca_w32(self):
         src = (ROOT / "radar/weekly.py").read_text()

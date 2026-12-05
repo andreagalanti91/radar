@@ -613,7 +613,7 @@ body.noscroll{overflow:hidden}
 .gxData{display:flex;flex-wrap:wrap;gap:2px 12px;min-height:1.3rem;font-size:.76rem;color:var(--label2);font-variant-numeric:tabular-nums;margin-bottom:var(--s2)}
 .gxData b{color:var(--label);font-weight:600}.gxData .dt{color:var(--label);font-weight:600}.gxData .pos b{color:var(--green)}.gxData .neg b{color:var(--red)}
 .gxWrap{position:relative}#gxChart{height:440px}
-.gxBands{position:absolute;inset:0;pointer-events:none;z-index:2}.gxBands div{position:absolute;left:0;background:color-mix(in srgb,var(--c) 11%,transparent);border-top:1px solid color-mix(in srgb,var(--c) 30%,transparent);border-bottom:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+.gxBands{position:absolute;inset:0;pointer-events:none;z-index:2}.gxLabs{position:absolute;inset:0 0 26px 0;pointer-events:none;z-index:3;overflow:hidden}.gxLabs span{position:absolute;left:4px;transform:translateY(-50%);padding:0 4px;border-radius:4px;font-size:.66rem;font-weight:600;line-height:14px;white-space:nowrap;color:var(--card);background:var(--c);font-variant-numeric:tabular-nums}.gxLabs .off{transform:none;background:var(--card);color:var(--label2);border:1px solid color-mix(in srgb,var(--c) 55%,transparent)}.gxBands div{position:absolute;left:0;background:color-mix(in srgb,var(--c) 11%,transparent);border-top:1px solid color-mix(in srgb,var(--c) 30%,transparent);border-bottom:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
 .gxMsg{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;font-size:.86rem;color:var(--label2);background:color-mix(in srgb,var(--card) 82%,transparent)}
 .gxMsg.err{color:var(--label)}.gxMsgB{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .gxMsg button{font:600 .8rem var(--font);color:var(--tint);background:var(--raise);border:1px solid var(--line2);border-radius:999px;padding:7px 14px;cursor:pointer}
@@ -1352,7 +1352,7 @@ sulle uscite) e la card del contesto con tre semafori; il resto (perché, condiz
 <button id="gxLast" type="button" title="Torna all'ultimo prezzo" aria-label="Torna all'ultimo prezzo">⇥</button><button id="gxFull" type="button" aria-pressed="false" title="Schermo intero">⤢ Espandi</button></div></div>
 <div class="gxSw" id="gxSw" role="group" aria-label="Livelli sul grafico"></div>
 <div class="gxData" id="gxData" aria-live="off"></div>
-<div class="gxWrap"><div id="gxChart" class="chart" role="img" aria-label="Candele di BTC con volumi e livelli"></div><div class="gxBands" id="gxBands" aria-hidden="true"></div>
+<div class="gxWrap"><div id="gxChart" class="chart" role="img" aria-label="Candele di BTC con volumi e livelli"></div><div class="gxBands" id="gxBands" aria-hidden="true"></div><div class="gxLabs" id="gxLabs" aria-hidden="true"></div>
 <div class="gxMsg" id="gxMsg" hidden></div></div>
 <div class="lvLeg gxLeg mHide" id="gxLeg"></div>
 <button type="button" class="gxLegBtn mOnly" id="gxLegBtn" aria-haspopup="dialog"><i aria-hidden="true"><b style="background:var(--red)"></b><b style="background:var(--green)"></b><b style="background:var(--violet)"></b></i>Legenda</button>
@@ -1495,7 +1495,7 @@ sulle uscite) e la card del contesto con tre semafori; il resto (perché, condiz
 </div>
 </div>
 
-<footer>Dati: Binance (spot, perp USDT-M, open interest, long/short ratio), OKX per i giorni non ancora archiviati, alternative.me (Fear &amp; Greed). Risultati passati non garantiscono quelli futuri. Strumento di analisi, non consulenza finanziaria.</footer>
+<footer>Dati: Binance (spot, perp USDT-M, open interest, long/short ratio), OKX per i giorni non ancora archiviati, alternative.me (Fear &amp; Greed), Hyperliquid (API pubblica: Wallet seguiti). Risultati passati non garantiscono quelli futuri. Strumento di analisi, non consulenza finanziaria.</footer>
 </div>
 </div>
 
@@ -2577,8 +2577,9 @@ const kOggiDraw = () => window.kOggi.forEach(f => { try { f(REF); } catch (e) { 
       if (!(px > 0)) { const m = X.move_pct; // senza prezzo: il movimento del report, alla chiusura, come la riga in Oggi
         return kStat(`Dall'ingresso a ${usd(X.entry_px)}`, m == null ? "–" : pct(m, 1), (m == null ? "" : `alla chiusura del ${dayQ(X.date || R.date)} · `) + "prezzo dal vivo non disponibile", m == null ? "" : m >= 0 ? "pos" : "neg", "xl") + protP(tag, X) + exitRows(X, px); }
       // 03/12/2026 (utente): in Posizioni solo la posizione della strategia, stesso criterio per BTC ed ETH = movimento del prezzo dall'ingresso (il risultato sul capitale è in Oggi)
-      const mv = sg * (px / X.entry_px - 1) * 100, c = mv >= 0 ? "pos" : "neg", diff = X.notional ? X.notional * k * mv / 100 : null;
-      st = kStat(`Dall'ingresso a ${usd(X.entry_px)}`, pct(mv, 1), !k ? NOCAP : diff == null ? `prezzo ${usd(px)}` : `<span class="${c}">${usdS(diff)}</span> sull'esposizione`, c, "xl");
+      // sotto: risultato sul capitale come in Oggi (capAt, stesso prezzo)
+      const mv = sg * (px / X.entry_px - 1) * 100, c = mv >= 0 ? "pos" : "neg", v = k ? capAt(X, px) : null, cv = v && v.usd >= 0 ? "pos" : "neg";
+      st = kStat(`Dall'ingresso a ${usd(X.entry_px)}`, pct(mv, 1), !k ? NOCAP : !(v && v.cap) ? `prezzo ${usd(px)}` : `<span class="${cv}">${usdS(v.usd)} · ${pct(v.pct, 1)}</span> sul capitale, come in Oggi`, c, "xl");
       return st + protP(tag, X) + track(tag, X, px, U && U.trail) + exitRows(X, px);
     }
     if (X.status === "segnale") { const p = X.plan, q = tag === "BTC" ? p.btc : p.qty;
@@ -3286,7 +3287,7 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
   const posBox = r => { if (!PB) return "";
     const sd = PB.side === "long" ? 1 : -1, px = r.px;
     const thr = num(PB.exit_ema21_threshold) ? +PB.exit_ema21_threshold : null, dThr = thr ? (thr / px - 1) * 100 : null;
-    // P&L, ingresso e trailing sono già nella card Posizione: qui resta solo la soglia d'uscita della prossima chiusura
+    // qui solo la soglia d'uscita (il resto è nella card Posizione)
     return thr ? `<div class="pvPos o-${sd > 0 ? "long" : "short"}"><div class="list">
         <div class="row"><span class="k">Esce se <span class="x">la settimana </span>chiude ${sd < 0 ? "sopra" : "sotto"} <span class="nw">${usd(thr)}</span></span><span class="v strong">${pc1(dThr)}</span></div>
       </div></div>` : ""; };
@@ -3296,22 +3297,27 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
   const AN = TD && TD.analog && num(TD.analog.n) ? TD.analog : null;
   const ci = c => Array.isArray(c) && c.length === 2 && num(c[0]) && num(c[1]) ? ` (IC ${pP(c[0]).replace("%", "")}–${pP(c[1])})` : "";
   const SR = TD ? (TD.sr || []).filter(o => o && o.name) : [], IT = TD ? (TD.items || []).filter(o => o && o.label) : [];
-  const fasc = o => num(o.lo) && num(o.hi) ? `${nfIT(o.lo)}–${nfIT(o.hi)}` : num(o.lo) ? nfIT(o.lo) : num(o.hi) ? nfIT(o.hi) : "";
-  const srTbl = () => `<table class="grid pvTbl pvSR"><tr><th>Livello</th><th>Fascia</th><th>Distanza</th><th>Tenuta</th><th>Casuale</th></tr>` +
-    SR.map(o => `<tr><td><b>${o.name}</b></td><td>${fasc(o)}</td><td>${num(o.dist_pct) ? pc1(o.dist_pct) : "–"}</td><td>${pP(o.hold_pct)}</td><td>${pP(o.random_pct)}</td></tr>`).join("") + `</table>`;
+  const fasc = o => num(o.lo) && num(o.hi) ? (+o.lo === +o.hi ? nfIT(o.lo) : `${nfIT(o.lo)}–${nfIT(o.hi)}`) : num(o.lo) ? nfIT(o.lo) : num(o.hi) ? nfIT(o.hi) : "";
+  // distanza dal prezzo del Grafico (REF.px), altrimenti da quello dell'aggiornamento
+  const srRef = () => { const live = (window.REF || {}).px > 0; return { live, px: live ? REF.px : num((R.livelli || {}).prezzo) ? R.livelli.prezzo : null }; };
+  const srD = (o, P) => { const lv = num(o.lo) ? o.lo : num(o.hi) ? o.hi : null; return P.live && lv ? (lv / P.px - 1) * 100 : num(o.dist_pct) ? o.dist_pct : null; };
+  const srTbl = P => `<table class="grid pvTbl pvSR"><tr><th>Livello</th><th>Prezzo</th><th>Distanza</th><th>Tenuta</th><th>Casuale</th></tr>` +
+    SR.map(o => [o, srD(o, P)]).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0)).map(([o, d]) => `<tr><td><b>${o.name}</b></td><td>${fasc(o)}</td><td>${num(d) ? pc1(d) : "–"}</td><td>${pP(o.hold_pct)}</td><td>${pP(o.random_pct)}</td></tr>`).join("") + `</table>`;
+  const srPxTxt = ({ live, px }) => !px ? "Distanza dal prezzo dell'aggiornamento." : live ? `Distanza da ${usd(px)} (${REF.live ? "live, come nel Grafico" : escS(REF.lab)}).` : `Distanza da ${usd(px)} (prezzo dell'aggiornamento).`;
+  const CNS = "Contesto, non segnale: decide W3.2.", tdNote = TD && TD.note ? (TD.note.includes(CNS) ? TD.note : TD.note + " " + CNS) : CNS;
   const ctx = TD && IT.length ? `<div class="list pvCtx" style="box-shadow:none">
       <div class="cap2">Oggi · contesto${TD.updated_utc ? ` · agg. ${(d => d ? d.toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC" : "")(pD(TD.updated_utc))}` : ""}</div>
       ${IT.map(o => `<div class="row"><span class="k">${o.label}${o.key === "pf14z" ? " · ultimo giorno" : ""}${o.read || o.reliability ? `<small>${o.read || ""}${o.reliability ? `${o.read ? " · " : ""}<span class="rel">${o.reliability}</span>` : ""}</small>` : ""}</span><span class="v strong">${o.value == null ? "–" : o.value}</span></div>`).join("")}
 </div>` : "";
   const draw = r => { $("pvScaleW").innerHTML = scale(r.px, r.live); if (PB) $("pvPosW").innerHTML = posBox(r); };
-  // --- ultime chiusure dei mercati (report.macro): una riga per asset, regime, avvisi
+  // --- ultime chiusure dei mercati (report.macro)
   const MC = R.macro && typeof R.macro === "object" && Array.isArray(R.macro.assets) ? R.macro : null;
   const MA = MC ? MC.assets.filter(o => o && o.name && num(o.close)) : [];
   const mp = (x, o) => num(x) ? `<span class="${cls(+x)}">${o.unita === "punti" ? sgn(+x) : pct(+x, 1)}</span>` : `<span>–</span>`; // VIX e Treasury: punti, non %
   // data delle chiusure: la più frequente nel titolo, sulla riga solo quando è un'altra
   const mD = MA.map(o => o.date).filter(Boolean), mN = d => mD.filter(x => x === d).length, mDay = mD.slice().sort((a, b) => mN(b) - mN(a) || (a < b ? 1 : -1))[0];
   const mPt = MA.filter(o => o.unita === "punti").map(o => o.name);
-  // tabella dei mercati solo nei Dettagli (richiusa, regime nel titolo); gli avvisi restano sempre in vista nella card
+  // tabella dei mercati solo nei Dettagli; avvisi sempre in vista
   const macroBox = MA.length ? `<details class="pvMac"><summary><span class="cap">Ultime chiusure${mDay ? " · " + dayQ(mDay) : ""}</span>${MC.regime && MC.regime.label ? `<b>${MC.regime.label}</b>` : ""}</summary>
     <div class="mr hd"><span></span><span></span><span>1 g</span><span>5 g</span><span>20 g</span><span></span></div>
     ${MA.map(o => `<div class="mr"><b>${o.name}${o.date && o.date !== mDay ? `<small>al ${dayQ(o.date)}</small>` : ""}</b><span>${nfIT(o.close, Math.abs(o.close) < 1000 ? 2 : 0)}</span>${mp(o.d1_pct, o)}${mp(o.d5_pct, o)}${mp(o.d20_pct, o)}<i class="${o.above_ma200 === true ? "up" : o.above_ma200 === false ? "dn" : ""}" role="img" aria-label="${o.above_ma200 === true ? "sopra la media a 200 giorni" : o.above_ma200 === false ? "sotto la media a 200 giorni" : "media a 200 giorni non disponibile"}"></i></div>`).join("")}
@@ -3322,8 +3328,7 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
   el.innerHTML = `<button type="button" class="k-row" id="pvGo"><span class="ic"><svg aria-hidden="true"><use href="#i-cal"/></svg></span><div class="t"><b>Cosa succede domenica?</b><small>in Oggi, scheda «Pre-analisi · prossima decisione»</small></div><div class="rv"><svg class="psChev" aria-hidden="true"><use href="#i-chev"/></svg></div></button>`;
   el.hidden = false;
   $("pvGo").onclick = () => { location.hash = "#oggi"; setTimeout(() => $("qPre").scrollIntoView({ block: "start" }), 80); };
-  // Oggi · "Pre-analisi · prossima decisione" (qPreHtml / qPreSheet): qui solo i dati che servono alla scheda e al popup, in PVX.
-  // kv = quanto manca alle uscite di domenica e distribuzione; hist = short (o long) simili dal primo trade dello storico
+  // dati della pre-analisi per Oggi (qPreHtml / qPreSheet), in PVX
   const sunS = sun ? dmQ(sun) : null;
   const kv = px => {
     const O = openQ(px);
@@ -3342,7 +3347,7 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
     }
     return h;
   };
-  // operazioni simili dello storico: barre del movimento a favore (verde utile, rosso perdita), quella aperta tratteggiata
+  // operazioni simili dello storico (barre)
   let hist0 = null;
   const HT = PV.history && (PV.history.trades || []).filter(t => t && isFinite(t.move_pct));
   if (HT && HT.length) { const cl = HT.filter(t => t.reason !== "posizione aperta" && t.reason !== "open"), w = cl.filter(t => t.move_pct > 0).length, mx = Math.max(...HT.map(t => Math.abs(t.move_pct)), 1);
@@ -3368,18 +3373,18 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
     ((LC.regime_rows || []).length ? `<tr><th colspan="5" class="grp">Solo nel regime attuale</th></tr>` + LC.regime_rows.map(o => lrow(o)).join("") : "") +
     `</table></div></div>` + (LC.imb_now != null ? `<div class="list"><div class="row"><span class="k">Squilibrio attuale della mappa ±8%<small>misura dello studio qui sopra (stima)</small></span><span class="v strong">${sgn(LC.imb_now)}</span></div></div>` : "") +
     (LC.note ? `<p class="foot">${LC.note}</p>` : "") : "";
-  const ctxD = TD && (SR.length || AN || TD.note) ? `<h3>Livelli e situazioni simili</h3>` +
-    (SR.length ? `<div class="card" style="padding:4px 6px"><div class="scroll">${srTbl()}</div></div>
-      <p class="foot">Distanza dal prezzo dell'aggiornamento. Tenuta = quota delle volte in cui, dal 2021, il prezzo arrivato nella fascia è stato respinto; casuale = stessa misura su fasce prese a caso: conta la differenza.</p>` : "") +
+  const ctxD = () => { const P = srRef(); return TD && (SR.length || AN || TD.note) ? `<h3>Livelli e situazioni simili</h3>` +
+    (SR.length ? `<div class="card" style="padding:4px 6px"><div class="scroll">${srTbl(P)}</div></div>
+      <p class="foot">${srPxTxt(P)} Tenuta = quota delle volte in cui, dal 2021, il prezzo arrivato nella fascia è stato respinto; casuale = stessa misura su fasce prese a caso: conta la differenza.</p>` : "") +
     (AN ? `<div class="list"><div class="row"><span class="k">Situazioni simili dal 2021<small>${AN.label ? AN.label + " · " : ""}${nfIT(AN.n)} casi</small></span></div>
       <div class="row"><span class="k">Salita a 7 giorni${Array.isArray(AN.ci7) ? `<small>intervallo di confidenza${ci(AN.ci7).replace(" (IC", "").replace(")", "")}</small>` : ""}</span><span class="v strong">${pP(AN.p7)}</span></div>
       ${num(AN.p30) ? `<div class="row"><span class="k">Salita a 30 giorni${Array.isArray(AN.ci30) ? `<small>intervallo di confidenza${ci(AN.ci30).replace(" (IC", "").replace(")", "")}</small>` : ""}</span><span class="v strong">${pP(AN.p30)}</span></div>` : ""}
       ${num(AN.mean7) ? `<div class="row"><span class="k">Variazione media a 7 giorni</span><span class="v strong">${pc1(AN.mean7)}</span></div>` : ""}</div>` : "") +
-    `<p class="foot">${TD.note ? TD.note + " " : ""}Contesto, non segnale: decide W3.2.</p>` : "";
+    `<p class="foot">${tdNote}</p>` : ""; };
   const cond = conds ? `<div class="list checks" style="box-shadow:none"><div class="cap2">Condizioni ${focus === "long" ? "per il long " : focus === "short" ? "per lo short " : ""}con i dati di oggi</div>${conds}</div>` : "";
   const drBox = PB && (() => { const dr = PB.dist_rule, t = dr == null || dr === "" ? "" : typeof dr === "string" ? dr : (dr.text || dr.label || dr.detail || ""); return t ? `<div class="list"><div class="row"><span class="k">Uscita su distribuzione<small>${t}</small></span></div></div>` : ""; })() || "";
   // Altri dati (in fondo al popup, richiusi)
-  const more = () => `<div class="pv" style="gap:12px;min-width:0">${PB ? `<div id="pvPosW"></div>` : ""}<div id="pvScaleW"></div>${key}<div class="pvWhen">${whenTxt} · oggi <b>${posT}</b></div>${nowBox(REF.px)}${drBox}${cond}${sig()}${ctx}${macroBox}${macFlags}${ctxD}${hist}${flow}${liq}` +
+  const more = () => `<div class="pv" style="gap:12px;min-width:0">${PB ? `<div id="pvPosW"></div>` : ""}<div id="pvScaleW"></div>${key}<div class="pvWhen">${whenTxt} · oggi <b>${posT}</b></div>${nowBox(REF.px)}${drBox}${cond}${sig()}${ctx}${macroBox}${macFlags}${ctxD()}${hist}${flow}${liq}` +
     `<p class="foot">${PV.note ? PV.note + " " : ""}Stima calcolata con i dati di oggi: la decisione vale solo alla chiusura di domenica.${PV.updated_utc ? " Aggiornata: " + (new Date(PV.updated_utc).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" })) + " UTC." : ""}</p></div>`;
   window.PVX = { sunS, bandOf, whenTxt, kv, more, draw, hist: hist0, cond: { ok: cMain.filter(k => k.now === true).length, n: cMain.length, focus } };
   kOggiDraw();
@@ -3575,9 +3580,7 @@ function renderCal() {
   $("banks").innerHTML = BK.slice(0, 2).map(bkRow).join("") + (bkMore.length ? `<details class="calPast"><summary>Altre ${bkMore.length} riunioni</summary><div class="banks">${bkMore.map(bkRow).join("")}</div></details>` : "")
     || `<div class="card"><p style="margin:0">Riunioni non disponibili in questo momento.</p></div>`;
 }
-// ---- Mappa unica dei livelli (report.livelli, radar/livelli.py): UNICA fonte di supporti, resistenze, medie, Fibonacci, storico,
-// liquidazioni (stima e on-chain) e zone per Oggi e Grafico. Nel browser solo distanze e probabilità di tocco sul prezzo live (window.REF,
-// quantili del cono in report.livelli.tocco); senza prezzo live si usa la chiusura (e la pagina lo dice).
+// ---- Mappa unica dei livelli (report.livelli, radar/livelli.py) per Oggi e Grafico; qui solo distanze e tocco sul prezzo (REF)
 // <calc> stesso calcolo di radar/cone.py (_interp, grid_touch_prob, grid_interval): tests/test_grafico.py lo esegue con node
 const lvInterp = (x, xp, fp) => {
   if (x <= xp[0]) return fp[0];
@@ -3612,7 +3615,7 @@ const LVX = window.LVX = (() => {
   const sr = (o, p) => o.tipo === "supporto" || o.tipo === "resistenza" ? (o.prezzo > p ? "resistenza" : "supporto") : o.tipo;
   const rows = (p = px()) => !L ? [] : L.livelli.filter(o => o && o.prezzo > 0 && LT[o.tipo])
     .map(o => ({ ...o, tipo: sr(o, p), dist: o.prezzo / p - 1, prob: prob(o, p) })).sort((a, b) => b.prezzo - a.prezzo);
-  // Grafico (linee e tabella): anche i livelli già toccati dopo l'ultima chiusura (tc), senza probabilità; le card usano rows()
+  // Grafico: anche i livelli già toccati (tc), senza probabilità
   const rowsTc = (p = px()) => rows(p).concat(!L ? [] : (L.toccati || []).filter(o => o && o.prezzo > 0 && LT[o.tipo])
     .map(o => ({ ...o, tipo: sr(o, p), dist: o.prezzo / p - 1, prob: null, tc: 1 }))).sort((a, b) => b.prezzo - a.prezzo);
   const zones = (p = px()) => !L ? [] : (L.zone || []).filter(z => z && z.da > 0 && z.a > 0).map(z => {
@@ -3636,7 +3639,6 @@ const lvRow = (o, extra = "", lab = null) => { const t = LVX.LT[o.tipo], p = o.p
     `<span class="p">${p == null ? "" : `<s><i style="width:${Math.max(0, Math.min(100, p))}%"></i></s>`}<em>${p == null ? "–" : p + "%"}</em></span></div>`; };
 
 // Oggi · "Livelli e probabilità a 30 giorni" = FORBICE, nella scheda "Dove può andare BTC in 30 giorni?": frase con l'intervallo all'80%,
-// barra con le fasce 8 e 5 su 10, prezzo e stop; al massimo 4 livelli chiave con la probabilità di tocco. Cifre nel popup, il resto nel Grafico.
 (function renderCone() {
   const L = LVX.L; if (!L) return;
   const H = LVX.H, r100 = x => usd(Math.round(x / 100) * 100), rng = a => `${r100(a[0])} – ${r100(a[1])}`, k100 = x => nfIT(Math.round(x / 100) * 100);
@@ -3690,9 +3692,7 @@ const lvRow = (o, extra = "", lab = null) => { const t = LVX.LT[o.tipo], p = o.p
     B.querySelector("[data-close]").addEventListener("click", () => closeSheet());
   };
 })();
-// ---- Grafico (solo BTC): candele + volumi su 4h, 1D, 1W, 1M; livelli della mappa unica (report.livelli) come linee orizzontali con
-// interruttori, zone come fasce, marcatori dei trade W3.2 su 1D/1W, tabella completa sotto. 1D dal report (report.livelli.serie), 1W e 1M
-// aggregati qui; 4h dal browser: Binance (api, poi data-api), riserva Coinbase. Distanze e tocco sul prezzo live con LVX.
+// ---- Grafico (solo BTC): candele e volumi 4h/1D/1W/1M, livelli come linee, zone, trade W3.2, tabella; 4h dal browser
 function renderChart() { // avviata da route() quando grafico.json è arrivato (lazyView)
   const L = LVX.L, S = L && L.serie;
   if (!S || !Array.isArray(S.c) || S.c.length < 60 || !S.t0) return;
@@ -3741,7 +3741,7 @@ function renderChart() { // avviata da route() quando grafico.json è arrivato (
     $("gxData").innerHTML = `<span class="dt">${fmtT(b.time)}</span><span>A <b>${nfIT(b.open)}</b></span><span>Max <b>${nfIT(b.high)}</b></span><span>Min <b>${nfIT(b.low)}</b></span><span>C <b>${nfIT(b.close)}</b></span>` +
       `<span>Vol <b>${vol(b.v)}</b></span>${chg == null ? "" : `<span class="${chg >= 0 ? "pos" : "neg"}"><b>${pct(chg, 2)}</b></span>`}`; };
   const msg = (html, err) => { const m = $("gxMsg"); m.hidden = !html; m.innerHTML = html || ""; m.classList.toggle("err", !!err); };
-  // ---- livelli: una price line ciascuno; etichetta sull'asse solo se non si sovrappone (priorità: prezzo, trailing, evidenziato, S/R, liquidazioni)
+  // ---- livelli: una price line ciascuno
   const PRI = ["trailing", "resistenza", "supporto", "liq_long", "liq_short", "storico", "media", "fibonacci"];
   const short = o => o.tipo === "resistenza" ? "R" : o.tipo === "supporto" ? "S" : o.tipo === "liq_long" ? (o.reale ? "Liq L on-chain" : "Liq L") : o.tipo === "liq_short" ? (o.reale ? "Liq S on-chain" : "Liq S")
     : o.tipo === "media" ? String(o.cosa).replace("SMA ", "").replace(" giorni", "g").replace(" settimane", "s") : o.tipo === "fibonacci" ? "Fib " + ((/(\d+(,\d+)?%)/.exec(o.cosa) || [])[1] || "")
@@ -3753,22 +3753,37 @@ function renderChart() { // avviata da route() quando grafico.json è arrivato (
     LVX.rowsTc().forEach(o => { const k = swOf(o); if (!k || !st.sw[k]) return;
       const line = cs.createPriceLine({ price: o.prezzo, color: css(LVX.col(o)), lineWidth: o.tipo === "trailing" || (/^liq_/.test(o.tipo) && o.reale) ? 2 : 1, lineStyle: STY(o),
         lineVisible: !onSeries(o), axisLabelVisible: false, title: "" });
-      lines.push({ o, line, lab: false }); });
+      lines.push({ o, line, vis: !onSeries(o) }); });
     ser.forEach(q => q.s.applyOptions({ visible: !!st.sw.med }));
     relabel();
   };
+  // etichette dei livelli a sinistra nel grafico (#gxLabs), non sull'asse; linee nei volumi o sopra: riquadro ▼/▲
+  const VOLT = .84, GAPL = 15;
+  // per priorità, entro 20 px (S/R, trailing: se no seconda colonna) o 6 px (gli altri: se no solo linea)
+  const tw = o => String(o).length * 5.2 + 9;
+  const place = (tags, lo, hi) => { const got = [], hit = (y, x, w) => got.filter(g => Math.abs(g.ty - y) < GAPL && g.x < x + w && x < g.x + g.w);
+    tags.forEach(t => { const imp = /^(resistenza|supporto|trailing)$/.test(t.o.tipo), maxd = imp ? 20 : 6, w = tw(t.s);
+      for (let k = 0; k <= maxd; k++) for (const y of k ? [t.y - k, t.y + k] : [t.y])
+        if (y >= lo && y <= hi && !hit(y, 4, w).length) { got.push({ ...t, ty: y, x: 4, w }); return; }
+      if (!imp) return;
+      const y = Math.min(hi, Math.max(lo, t.y)); let x = 4;
+      for (let i = 0; i < 4; i++) { const h = hit(y, x, w); if (!h.length) { got.push({ ...t, ty: y, x, w }); return; } x = Math.max(...h.map(g => g.x + g.w)) + 4; } });
+    return got; };
   const relabel = () => {
-    if (!cs) return; const h = $("gxChart").clientHeight - 26, kept = [];
-    const y0 = nowLine ? cs.priceToCoordinate(LVX.px()) : null; if (y0 != null) kept.push(y0);
-    if (hlLine && hl) { const y = cs.priceToCoordinate(hl); if (y != null) kept.push(y); }
+    if (!cs) return; const h = $("gxChart").clientHeight - 26, yMax = h * VOLT - 3, over = [], under = [], tags = [];
     lines.slice().sort((a, b) => PRI.indexOf(a.o.tipo) - PRI.indexOf(b.o.tipo) || Math.abs(a.o.dist) - Math.abs(b.o.dist)).forEach(q => {
-      const y = cs.priceToCoordinate(q.o.prezzo), ok = y != null && y > 4 && y < h && !kept.some(v => Math.abs(v - y) < 17);
-      if (ok) kept.push(y);
-      if (ok !== q.lab) { q.lab = ok; q.line.applyOptions({ axisLabelVisible: ok, title: ok && !MB ? short(q.o) : ok && MB && /^(liq_|trailing)/.test(q.o.tipo) ? short(q.o).replace(" on-chain", " oc") : "" }); } });
+      const y = cs.priceToCoordinate(q.o.prezzo), inR = y != null && y > 4 && y < yMax, vis = inR && !onSeries(q.o);
+      if (vis !== q.vis) { q.vis = vis; q.line.applyOptions({ lineVisible: vis }); }
+      if (y != null && !inR) (y <= 4 ? over : under).push(q.o);
+      if (inR) tags.push({ o: q.o, y, s: `${short(q.o)} ${nfIT(q.o.prezzo)}` }); });
+    const tLo = over.length ? 26 : 8, tHi = yMax - (under.length ? 11 : 5);
+    const off = (L, dn) => { if (!L.length) return ""; const n = L.slice().sort((a, b) => Math.abs(a.dist) - Math.abs(b.dist))[0];
+      return `<span class="off" style="top:${dn ? (yMax - 1).toFixed(1) + "px" : "4px"};--c:var(${LVX.col(n)})">${dn ? "▼" : "▲"} ${short(n)} ${nfIT(n.prezzo)}${L.length > 1 ? ` · altri ${L.length - 1}` : ""}</span>`; };
+    $("gxLabs").innerHTML = place(tags, tLo, tHi).map(t => `<span style="top:${t.ty.toFixed(1)}px;left:${t.x.toFixed(0)}px;--c:var(${LVX.col(t.o)})">${t.s}</span>`).join("") + off(over, false) + off(under, true);
     // zone come fasce (HTML sopra il grafico, sotto l'asse dei prezzi)
     const box = $("gxBands"), w = ch ? ch.timeScale().width() : 0;
     box.innerHTML = !st.sw.zon ? "" : LVX.zones().map(z => { const a = cs.priceToCoordinate(z.a), b = cs.priceToCoordinate(z.da); if (a == null || b == null) return "";
-      const top = Math.max(0, Math.min(a, b)), bot = Math.min(h, Math.max(a, b)); if (bot - top < 1) return "";
+      const top = Math.max(0, Math.min(a, b)), bot = Math.min(yMax, Math.max(a, b)); if (bot - top < 1) return "";
       const c = z.ruolo === "sopra" ? "--red" : z.ruolo === "sotto" ? "--green" : "--label2";
       return `<div style="top:${top.toFixed(1)}px;height:${Math.max(3, bot - top).toFixed(1)}px;width:${w}px;--c:var(${c})"></div>`; }).join("");
   };
@@ -3850,7 +3865,7 @@ function renderChart() { // avviata da route() quando grafico.json è arrivato (
       $("gxCard").scrollIntoView({ behavior: "smooth", block: "start" }); }
     ch.priceScale("right").applyOptions({ autoScale: true }); reL();
   };
-  // ---- tabella completa: tutti i livelli (dal più alto al più basso, riga del prezzo) e le zone; distanze e tocco sul prezzo live
+  // ---- tabella completa dei livelli e delle zone
   const table = () => {
     const px = LVX.px(), rs = LVX.rows(px), H = LVX.H; let h = "", done = false, first = true;
     const all = LVX.rowsTc(px);
@@ -3894,7 +3909,7 @@ function renderChart() { // avviata da route() quando grafico.json è arrivato (
       autoscaleInfoProvider: orig => { const r = orig(); if (hl == null || !r || !r.priceRange) return r; // prezzo evidenziato sempre in vista
         const pad = Math.abs(hl) * .02; return { ...r, priceRange: { minValue: Math.min(r.priceRange.minValue, hl - pad), maxValue: Math.max(r.priceRange.maxValue, hl + pad) } }; } });
     vs = ch.addHistogramSeries({ priceScaleId: "vol", priceLineVisible: false, lastValueVisible: false, priceFormat: { type: "volume" } });
-    ch.priceScale("vol").applyOptions({ scaleMargins: { top: .84, bottom: 0 }, visible: false });
+    ch.priceScale("vol").applyOptions({ scaleMargins: { top: VOLT, bottom: 0 }, visible: false });
     nowPx();
     ch.subscribeCrosshairMove(e => { const i = e && e.time != null && idx.has(e.time) ? idx.get(e.time) : cur.length - 1; dataBox(i); $("gxData").classList.toggle("act", !!(e && e.time != null)); });
     ch.timeScale().subscribeVisibleLogicalRangeChange(() => { reL(); if (cs) setMk(); });

@@ -37,3 +37,15 @@ W3.2 invariata, index 784 KB. Ritocchi minori da fare DOPO la consegna dell'agen
 2) distanza dei livelli in pre-analisi calcolata sul prezzo dell'aggiornamento (45.500) e non sul prezzo vivo;
 3) a 400 px etichette dei livelli sopra quelle dell'asse; 4) nota di radar/livelli.py:49 (rottura supporto, 15 casi) misurata
 sui livelli dello studio precedente: dichiararlo o rimisurarla sui livelli di struttura.
+
+## Ritocchi dopo la verifica (05/12, agente interfaccia; NON committati)
+1) Frase «Contesto, non segnale: decide W3.2.» una volta sola (tdNote: si accoda solo se TD.note non la contiene).
+2) Distanza dei livelli in pre-analisi dal prezzo di riferimento del Grafico (REF.px: live, altrimenti chiusura 1h), calcolata
+   all'apertura del popup (ctxD() funzione); senza REF il prezzo dell'aggiornamento, dichiarato nella nota. Colonna «Prezzo» (lo = hi).
+3) Grafico: etichette dei livelli fuori dall'asse, a sinistra dentro il grafico (#gxLabs), su tutte le larghezze; posto per priorità
+   (S/R e trailing entro 20 px dalla linea o in seconda colonna: nessuno senza etichetta; liquidazioni/medie/Fibonacci entro 6 px o
+   solo linea). Linee nella fascia dei volumi (VOLT = 0,84) o sopra il grafico non disegnate: riquadro «▼ S 32.917 · altri 3».
+4) Nota di radar/livelli.py rimisurata sui supporti di struttura: research/preview/rotture_struttura.py → rotture_struttura.json.
+   63 casi dal 2020 (un caso per giorno, finestre di 14 giorni non sovrapposte), calo ulteriore mediano nei 14 giorni −7,0%
+   (riferimento: giorni con calo oltre −6% senza rottura, 43 casi, −8,9%), rientro sopra il livello entro 5 giorni 33 su 63.
+Test: tests/test_ritocchi_livelli.py (6), tests/test_livelli.py test_nota_fissa (riscritto). Render: scratchpad rit/*.png.
