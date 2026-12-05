@@ -193,7 +193,7 @@ class Oggi(unittest.TestCase):
 
     def test_riepilogo_corto(self):
         js = cut("(function renderSum() {", "// Oggi: riassunto coerente")
-        self.assertIn('replace(/^chiusura 1h delle /, "chiusura ")', js)
+        self.assertIn('String(REF.lab).replace(" 1h", "")', js)                    # "chiusura delle 19:00", con il giorno se non è oggi (revisione · L7)
         self.assertIn('kStat("Mercato · contesto", c && sd ? `${c.favore || 0} <small>a favore</small>`', js)
         self.assertIn("@media (max-width:420px){#qPos .k-row .k-spark{display:none}}", STYLE)
 

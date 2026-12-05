@@ -122,7 +122,8 @@ SC_NUOVE = [sc_riga("BTC", 1, btc=None, ff="binance"),
                     ff="okx", ff_dal="2026-11-01", usc_provv=True, usc_dist="2026-11-30"),
             sc_riga("REO", 96, ff="okx", ff_dal="2026-11-01", usc_provv=True, usc_dist="2026-11-09"),         # riaperta dopo un'uscita provvisoria
             sc_riga("RISX", 97, ff="binance", ris="okx"),                                                     # domenica dal perp OKX
-            sc_riga("SHIB", 98, ff="binance", ult=3.6e-07, px_in=4.83516e-07, trail=5.42917e-07)]
+            sc_riga("SHIB", 98, ff="binance", ult=3.6e-07, px_in=4.83516e-07, trail=5.42917e-07),
+            sc_riga("XSS", 99, ff="<u>ff", ff_dal="2026-11-01", ris="<u>ris")]                               # revisione · L5: valori del report mai come HTML
 NOTA_SC = ("Risultato provvisorio: la domenica non è ancora nell'archivio Binance per 1 monete senza spot (chiusura 1 da OKX). "
            "Si ricalcola quando l'archivio la pubblica.")
 # scadenze delle opzioni pubblicate il 04/12 alle 17:49 UTC (solo i campi che la pagina legge)
@@ -133,6 +134,51 @@ OPEX = {"max_pain": 66000.0, "put_call": 0.78, "notional": 9965744723, "call_wal
                       "put_wall": 40000.0, "iv_atm": 91.4, "mov_atteso_pct": 12.3, "skew": 31.0, "fut": 50240.94},
                      {"exp": "2026-12-25T08:00:00+00:00", "kind": "trimestrale", "notional": 9965744723, "put_call": 0.78, "max_pain": 66000.0, "call_wall": 80000.0,
                       "put_wall": 50000.0, "iv_atm": 80.0, "mov_atteso_pct": 19.0, "skew": 20.0, "fut": 50300.0}]}
+def _zero_chiuse():
+    """Storico con la sola operazione aperta (revisione · L7): nessuna percentuale di vinte da scrivere."""
+    r = rep()
+    H = r["weekly"]["history"]
+    H["trades"] = [t for t in H["trades"] if t["reason"] == "open"]
+    return r
+
+
+def _riga_chiusa(segnale, contratti, risultato):
+    return {"chiave": segnale + "|long", "verso": "long", "segnale": segnale, "entra": segnale, "capitale": 30000.0, "quota": 0.05, "stato": "venduta", "id": "BTC-USD_UM-260925-78000-C",
+            "tipo": "call", "strike": 78000.0, "scadenza": "2026-09-25", "prezzo_in": 3000.0, "contratti": contratti, "btc": contratti / 100, "spesa": 30.0 * contratti,
+            "chiusa": segnale, "prezzo_out": 3500.0, "incasso": 30.0 * contratti + risultato, "risultato": risultato, "risultato_pct": round(risultato / 300, 2)}
+
+
+def _registro_esclusa():
+    """Revisione · M3: tre chiuse nell'esempio su 30.000 $ (30 contratti +300, 5 contratti +50, 3 contratti −700 = −350) più l'aperta.
+    Con 7.000 $ su BTC: 7 contratti (+70), 1 contratto (+10), meno di 1 contratto (esclusa)."""
+    r = rep()
+    O = r["opzioni"]
+    O["registro"] = [_riga_chiusa("2026-03-01", 30, 300.0), _riga_chiusa("2026-05-24", 5, 50.0), _riga_chiusa("2026-08-23", 3, -700.0)] + O["registro"]
+    O["ultima"] = dict(O["registro"][2])
+    return r
+
+
+def _sc_chiusa():
+    """Revisione · L2: W3.2 su BTC senza posizione (lo Scanner di domenica la dà short), su ETH in uscita lunedì."""
+    r = rep(scanner=scanner(copy.deepcopy(SC_RIGHE)))
+    W = r["weekly"]
+    for k in ("side", "signal_date", "entry", "entry_px", "market", "expo", "stop0", "trail", "best", "move_pct", "pnl_pct", "notional", "qty", "dist_now", "trail_usd", "btc", "uscite"):
+        W.pop(k, None)
+    W["status"] = "nessuno"
+    W["history"]["trades"][-1].update(exit="2026-11-30", exit_px=60013.0, reason="trail")
+    r["weekly_eth"].update(status="uscita", reason="ema", exit_date="2026-11-29")
+    return r
+
+
+def _sc_diversa():
+    """Revisione · L2: BTC long per lo Scanner e short per W3.2; ETH senza prezzo nel report."""
+    righe = copy.deepcopy(SC_RIGHE)
+    righe[0]["lato"] = "long"
+    r = rep(scanner=scanner(righe))
+    r["weekly_eth"]["price"] = None
+    return r
+
+
 VARIANTI = {"on": rep, "noeth": lambda: rep(weekly_eth=None), "nopx": _senza_prezzo_eth,
             "late": lambda: _opzioni(dati={"ritardo": True, "aggiornati": "2026-12-03", "nota": "OKX non raggiungibile: prezzi dell'ultima catena salvata (2026-12-03); registro non aggiornato in questo giro."}),
             "late0": lambda: _opzioni(dati={"ritardo": True, "aggiornati": None, "nota": "OKX non raggiungibile e nessuna catena salvata: prezzi non disponibili in questo giro."}),
@@ -142,6 +188,7 @@ VARIANTI = {"on": rep, "noeth": lambda: rep(weekly_eth=None), "nopx": _senza_pre
             "den": lambda: _opzioni(posizione={"prezzo_origine": "denaro", "prezzo_indicativo": False}),
             "ok": lambda: rep(livelli=dict(copy.deepcopy(LIVELLI), toccati=[], nota_intraday=NOTA_OK, intraday={"stato": "ok", "candele_fino": "2026-12-03", "toccati": 0})),
             "sc": lambda: rep(scanner=scanner(copy.deepcopy(SC_RIGHE))), "ox": lambda: rep(opex=copy.deepcopy(OPEX)),
+            "zc": _zero_chiuse, "regz": _registro_esclusa, "scn": _sc_chiusa, "scl": _sc_diversa, "nobtc": lambda: rep(weekly=None),
             "sc2": lambda: rep(scanner=scanner(copy.deepcopy(SC_NUOVE), provvisorio=True, uscite=["UPX"], conteggi={"long": 0, "short": 6, "flat": 1, "nd": 0},
                                                dati={"ritardo": False, "nota": NOTA_SC, "attesa": ["RISXUSDT"], "riserva": {"okx": 1}, "fermi": []}))}
 
@@ -279,10 +326,17 @@ class Notizie(Pagina):
         self.assertEqual(self.riunione("2026-12-08T13:00:00Z")[0], "domani")
         self.assertEqual(self.riunione("2026-12-09T09:00:00Z")[0], "oggi")
         self.assertEqual(self.riunione("2026-12-07T23:30:00Z")[0], "domani")          # in Italia è già l'8 dicembre
-        # chiusura settimanale di domenica 6: venerdì mancano 2 giorni, sabato è domani, domenica è oggi
-        self.assertIn("fra 2 giorni", self.riunione("2026-12-04T14:28:00Z")[1])
-        self.assertIn("domani", self.riunione("2026-12-05T10:00:00Z")[1])
-        self.assertIn("oggi", self.riunione("2026-12-06T10:00:00Z")[1])
+        # chiusura settimanale = lunedì 7 alle 00:00 UTC (revisione · L8): ore vere all'istante della chiusura, non giorni di calendario
+        self.assertIn("fra 2 giorni", self.riunione("2026-12-04T14:28:00Z")[1])         # 57 ore e mezza
+        self.assertIn("fra 3 giorni", self.riunione("2026-12-03T10:00:00Z")[1])         # 86 ore
+        self.assertIn("fra 38 ore", self.riunione("2026-12-05T10:00:00Z")[1])
+        sub = self.riunione("2026-12-05T23:20:00Z")[1]                                  # in Italia è domenica 6, 00:20: mancano più di 24 ore
+        self.assertIn("fra 25 ore", sub)
+        self.assertNotIn("domani", sub)
+        self.assertIn("chiusura dom 6 dic", sub)
+        self.assertIn("fra 14 ore", self.riunione("2026-12-06T10:00:00Z")[1])
+        self.assertIn("fra 1 ora", self.riunione("2026-12-06T23:10:00Z")[1])
+        self.assertIn("fra meno di un'ora", self.riunione("2026-12-06T23:45:00Z")[1])
         self.assertNotIn("Math.ceil((d - now) / 864e5)", T)
 
 
@@ -354,8 +408,8 @@ class Eth(Pagina):
         eth = pg.inner_text("#ethCard")
         self.assertNotIn("100,0%", eth)
         self.assertNotIn("24.390", eth)
-        self.assertIn("prezzo non disponibile", eth)
-        self.assertEqual(pg.inner_text("#ethCard .k-stat .v").strip(), "–")
+        self.assertIn("prezzo dal vivo non disponibile", eth)                        # revisione · L4: il dato della chiusura resta, dichiarato
+        self.assertEqual(pg.inner_text("#ethCard .k-stat .v").strip(), "+24,0%")
         pg.evaluate("window.wkDlgOpen(R.weekly_eth, 'ETH', false)")
         dlg = pg.inner_text("#wkDlg")
         self.assertNotIn("Valore di oggi", dlg)
@@ -713,6 +767,242 @@ class Lievi(Pagina):
         self.assertIn("lunedì 16 nov 26", perche)                                     # ingresso
         self.assertNotIn("14 nov", perche)
         self.assertIn("16 nov 26", pg.text_content("#wkTrAll"))
+
+
+
+class Revisione(Pagina):
+    """Ritocchi chiesti dalla revisione indipendente del Blocco A (05/12/2026): M2, M3, L1–L8 e le prove che mancavano."""
+
+    def test_m2_medio_e_vinte_dichiarano_la_base(self):
+        """"57,1% delle chiuse in guadagno, medio +12,1%": la percentuale è sulle chiuse, medio e operazioni l'anno (history.m1) contano l'aperta."""
+        pg = self.pagina(vista="simulatore")
+        pg.evaluate("window.wkDlgOpen(R.weekly, 'BTC', true)")
+        nota = pg.text_content("#wkNote")
+        self.assertIn("2 chiuse + 1 aperta, 50% delle chiuse in guadagno; con l'aperta 2,37 l'anno e medio +18,4%", nota)
+        self.assertNotIn("in guadagno, medio", nota)
+        self.assertIn("Medio per trade (con l'aperta)", pg.text_content("#wkSum"))
+        out = pg.text_content("#simOut")
+        self.assertIn("2 + 1 aperta", out)                                            # come "Trade 2 + 1 aperta" e "Vinti 50% delle chiuse" dello Storico
+        self.assertIn("50% delle chiuse", out)
+        self.assertNotIn("Trade · win", out)
+        self.assertIn("50% delle chiuse", pg.text_content("#wkSumM"))
+        self.assertIn("con l'aperta", pg.text_content("#simNote"))                    # trade l'anno e guadagno medio contano l'aperta
+        self.a_posto(pg)
+        # senza operazione aperta la precisazione non serve
+        pg.evaluate("$('wkDlg').close(); R.weekly.history.trades = R.weekly.history.trades.filter(t => t.reason !== 'open'); window.wkDlgOpen(R.weekly, 'BTC', true)")
+        nota = pg.text_content("#wkNote")
+        self.assertIn("2 chiuse, 50% delle chiuse in guadagno; 2,37 l'anno e medio +18,4%", nota)
+        self.assertNotIn("aperta", nota)
+
+    def test_l7_nessuna_operazione_chiusa(self):
+        """Con zero chiuse la pagina scriveva "–% delle chiuse in guadagno"."""
+        pg = self.pagina("zc", vista="simulatore")
+        pg.evaluate("window.wkDlgOpen(R.weekly, 'BTC', true)")
+        nota = pg.text_content("#wkNote")
+        self.assertIn("nessuna operazione chiusa", nota)
+        self.assertNotIn("–%", nota)
+        self.assertNotIn("0 chiuse", nota)
+        viste = pg.evaluate("[...document.querySelectorAll('.view, dialog')].map(v => v.textContent).join(' ')")
+        self.assertNotIn("–%", viste)
+        self.assertEqual(self.errs, [])
+
+    def test_m3_operazione_sotto_un_contratto_esclusa(self):
+        """10.000 $ con il 70% su BTC: la chiusa da 3 contratti e −700 $ diventava "spesa $0 · 0 contratti · $0 · 0,0% del capitale" e spariva dal totale senza dirlo."""
+        pg = self.pagina("regz", vista="opzioni")
+        self.assertIn("3 chiuse · −$350", pg.inner_text("#opRegB").replace("\n", " "))   # esempio: numeri del report
+        reg = self.popup(pg, "#opRegM")
+        self.assertIn("3 contratti", reg)
+        self.assertIn("−$700", reg)
+        self.assertNotIn("meno di 1 contratto", pg.inner_text("#v-opzioni") + reg)
+        pg.evaluate("closeSheet(); window.CapU.set({ cap: 10000, btc: 70 })")
+        testa = pg.inner_text("#opRegB").replace("\n", " ")
+        self.assertIn("3 chiuse · +$80 · 1 esclusa: meno di 1 contratto", testa)        # 300 × 7/30 + 50 × 1/5
+        self.assertIn("Ultima: BTC-USD_UM-260925-78000-C · venduta il 23/08/2026 · meno di 1 contratto con il tuo capitale", testa)
+        righe = [r.replace("\n", " ") for r in (self.popup(pg, "#opRegM"), pg.locator("#sheetB .opRegL .k-row").all_inner_texts())[1]]
+        esclusa = [r for r in righe if r.startswith("23/08/2026")][0]
+        self.assertIn("meno di 1 contratto con il tuo capitale", esclusa)
+        for x in ("$0", "0 contratti", "0,0%", "700"):
+            self.assertNotIn(x, esclusa)
+        una = [r for r in righe if r.startswith("24/05/2026")][0]
+        self.assertIn("1 contratto", una)                                             # revisione · L7: era "1 contratti"
+        self.assertNotIn("1 contratti", una)
+        self.assertIn("+$10", una)
+        self.assertIn("7 contratti", [r for r in righe if r.startswith("01/03/2026")][0])
+        self.assertNotIn("1 contratti", pg.inner_text("#sheetB"))
+        self.a_posto(pg)
+
+    def test_m3_l7_capitale_sotto_un_contratto(self):
+        """Con 500 $ su BTC l'opzione aperta scende a 0 contratti: "–% di $500" nella riga della spesa; le chiuse che restano calcolabili contano."""
+        pg = self.pagina("regz", vista="opzioni")
+        pg.evaluate("window.CapU.set({ cap: 500, btc: 100 })")
+        txt = self.popup(pg, "#opPosM")
+        self.assertNotIn("–%", txt)
+        self.assertNotIn("–%", pg.inner_text("#opPosB"))
+        self.assertIn("Capitale insufficiente per un contratto", pg.inner_text("#opPosB"))
+        self.assertIn("3 chiuse · 3 escluse: meno di 1 contratto", pg.inner_text("#opRegB").replace("\n", " "))   # 30 × 500/30.000 = 0,5
+        self.assertEqual(self.errs, [])
+
+    def test_l1_origine_accanto_al_risultato(self):
+        """C2 · L1 (A7): fuori dal popup il risultato era verde senza avviso anche con un prezzo stimato."""
+        for var, parola in (("on", "indicativo"), ("teo", "indicativo"), ("nv", "non verificabile")):
+            pg = self.pagina(var)
+            self.assertIn(parola, pg.inner_text("#opLine .rv"), var)
+            pg = self.pagina(var, vista="opzioni", w=360)
+            self.assertIn(parola, pg.inner_text("#opPosB .k-stat"), var)
+            self.a_posto(pg)
+        pg = self.pagina("den")
+        self.assertNotIn("indicativo", pg.inner_text("#opLine"))
+        self.assertNotIn("verificabile", pg.inner_text("#opLine"))
+        self.assertNotIn("indicativo", self.pagina("den", vista="opzioni").inner_text("#opPosB"))
+        pg = self.pagina("nv", w=360)                                                 # la riga in Oggi resta dentro il telefono
+        self.assertLessEqual(pg.evaluate("document.querySelector('#opLine .rv').getBoundingClientRect().right"), 360)
+        self.a_posto(pg)
+
+    def riga_sc(self, var, t):
+        pg = self.pagina(var, vista="scanner")
+        pg.wait_for_selector("#scEvidB .scRowB")
+        return pg, {t: pg.locator(f'#scEvidB .scRowB[data-t="{t}"]').inner_text().replace("\n", " ") for t in ("BTC", "ETH")}
+
+    def test_l2_in_uso_solo_con_posizione_aperta_e_stesso_lato(self):
+        """C3 · M2 (A11): con W3.2 chiusa, in uscita o di lato diverso la riga restava "in uso, con capitale · short +8,1% · al 29/11"."""
+        _, R = self.riga_sc("sc", None)
+        for t in ("BTC", "ETH"):
+            self.assertIn("in uso, con capitale", R[t])
+        pg, R = self.riga_sc("scn", None)                                             # BTC: W3.2 senza posizione · ETH: esce lunedì
+        self.assertNotIn("in uso", R["BTC"])
+        self.assertIn("W3.2 senza posizione", R["BTC"])
+        self.assertIn("+8,1%", R["BTC"])                                              # resta la riga dello Scanner, con la sua data
+        self.assertIn("al 29/11", R["BTC"])
+        self.assertIn("in uso, esce lunedì", R["ETH"])
+        self.assertNotIn("con capitale", R["ETH"])
+        self.assertIn("+24,0%", R["ETH"])
+        self.assertIn("al 03/12", R["ETH"])
+        self.a_posto(pg)
+        pg, R = self.riga_sc("scl", None)                                             # BTC di lato diverso · ETH senza prezzo
+        for t, mv in (("BTC", "+8,1%"), ("ETH", "+22,1%")):
+            self.assertNotIn("in uso", R[t])
+            self.assertIn(mv, R[t])
+            self.assertIn("al 29/11", R[t])
+        self.assertEqual(self.errs, [])
+
+    def test_l3_btc_assente_dichiarato(self):
+        """A3 rovesciata: senza il blocco BTC il totale era il solo ETH, senza dirlo."""
+        pg = self.pagina("nobtc")
+        oggi = pg.inner_text("#posLine")
+        self.assertIn("Bitcoin · dati non disponibili", oggi.replace("\n", " "))
+        self.assertIn("non compreso nel totale", oggi)
+        self.assertIn("BTC non compreso", pg.inner_text("#posLine .k-stat"))
+        self.assertLess(oggi.index("Bitcoin"), oggi.index("Ethereum"))                # stesso ordine di sempre
+        self.assertIn("senza BTC", pg.inner_text("#kSum"))
+        self.a_posto(pg)
+        pg = self.pagina("nobtc", vista="posizioni")
+        self.assertIn("BTC: dati non disponibili, non compreso nel totale", pg.inner_text("#wkHero"))
+        self.assertIn("+24,0%", pg.inner_text("#ethCard"))                            # ETH resta com'è
+        pg.evaluate("setLiveE(1588.98, 0, 'coinbase')")                               # e segue il prezzo dal vivo anche senza BTC
+        pg.wait_for_function("document.getElementById('ethCard').innerText.includes('+25,2%')")
+        self.a_posto(pg)
+
+    def test_l4_prezzo_assente_stessa_frase_in_oggi_e_posizioni(self):
+        """A4: Oggi "+$5.892 +19,6% · alla chiusura del 03/12" (pnl_pct del report) e Posizioni "prezzo non disponibile" per la stessa posizione."""
+        pg = self.pagina("nopx")
+        riga = pg.locator("#posLine .k-row").nth(1).inner_text().replace("\n", " ")
+        self.assertIn("+$5.892", riga)
+        self.assertIn("alla chiusura del 03/12", riga)
+        pg = self.pagina("nopx", vista="posizioni")
+        eth = pg.inner_text("#ethCard").replace("\n", " ")
+        self.assertIn("alla chiusura del 03/12", eth)
+        self.assertIn("prezzo dal vivo non disponibile", eth)
+        self.assertEqual(pg.inner_text("#ethCard .k-stat .v").strip(), "+24,0%")      # move_pct del report: lo stesso dato della chiusura
+        self.a_posto(pg)
+
+    def test_l5_valori_dello_scanner_mai_come_html(self):
+        pg = ScannerFonti.scanner(self)
+        txt = ScannerFonti.moneta(self, pg, "XSS")
+        self.assertIn("funding da <u>ff", txt)
+        self.assertIn("chiusura di domenica da <u>ris, provvisoria", txt)
+        self.assertEqual(pg.locator("#sheetB u").count(), 0)
+        for x in ("${FN(r.ff)}", "${FN(r.ris)}", "map(FN)"):
+            self.assertNotIn(x, T)
+        self.assertEqual(self.errs, [])
+
+    def test_l6_regola_delle_icone_senza_effetto(self):
+        """symbol>.i{stroke-linejoin:miter} perdeva contro symbol>g:not([stroke]) (specificità più alta): le icone non cambiano togliendola."""
+        self.assertNotIn("symbol>.i{", T)
+        pg = self.pagina()
+        self.assertEqual(pg.evaluate("[...document.querySelectorAll('symbol > g:not([stroke])')].map(g => getComputedStyle(g).strokeLinejoin).filter(x => x !== 'round').length"), 0)
+
+    def test_l7_testi(self):
+        pg = self.pagina(vista="posizioni")
+        pg.evaluate("window.wkDlgOpen(R.weekly_eth, 'ETH', false)")
+        dlg = pg.inner_text("#wkDlg")
+        self.assertIn("Valore alla chiusura del 03/12", dlg)                          # era "Valore alla chiusura 03/12"
+        pg = ScannerFonti.scanner(self)
+        txt = self.popup(pg, "#scIngM").replace("\n", " ")
+        self.assertIn("Uscita provvisoria, decisa con il funding di un altro exchange: può cambiare quando arriva l'archivio.", txt)
+        self.assertNotIn("Provvisoria: decisa", T)                                    # due volte i due punti nella stessa frase
+
+    def test_l7_chiusura_oraria_con_delle_e_il_giorno(self):
+        """ "chiusura 19:00" → "chiusura delle 19:00", con il giorno quando non è oggi."""
+        LQ = {"price": 51000.0, "sources": {"okx": {"ok": True, "as_of": "2026-12-04 18:00"}}}
+        with mock.patch.object(dashboard, "supabase_config", return_value=FINTO):
+            dashboard.render(rep(liqmap=LQ), Path(self.tmp.name) / "lq" / "index.html")
+        pg = self.pagina("lq", w=360, ora="2026-12-04T18:30:00Z", timezone_id="Europe/Rome")
+        self.assertIn("chiusura delle 19:00", pg.inner_text("#kSum"))
+        self.assertNotIn("del 04/12", pg.inner_text("#kSum"))
+        self.a_posto(pg)
+        pg = self.pagina("lq", vista="posizioni", w=360, ora="2026-12-05T09:00:00Z", timezone_id="Europe/Rome")
+        self.assertIn("chiusura delle 19:00 del 04/12", pg.inner_text("#wkHero .k-bar").replace("\n", " "))
+        fuori = pg.evaluate("""(() => { const b = document.querySelector('#wkHero .k-bar').getBoundingClientRect();
+            return [...document.querySelectorAll('#wkHero .k-bar .lb')].filter(l => { const r = l.getBoundingClientRect(); return r.left < 0 || r.right > 360; }).length; })()""")
+        self.assertEqual(fuori, 0)
+        pg.evaluate("window.wkDlgOpen(R.weekly, 'BTC', true)")
+        self.assertIn("Valore alla chiusura delle 19:00 del 04/12", pg.inner_text("#wkDlg"))
+        pg.evaluate("$('wkDlg').close()")
+        pg.goto(pg.url.replace("#posizioni", "#oggi"))
+        self.assertIn("chiusura delle 19:00 del 04/12", pg.inner_text("#kSum"))
+        self.a_posto(pg)
+
+    def test_barra_delle_uscite_con_estremi_vicini(self):
+        """Trovato nei render del 05/12 (report pubblicato): ETH con stop in utile a 2.105 e uscita a 2.159, le due etichette una sopra l'altra."""
+        pg = self.pagina(w=360)
+        X = "{ uscite: { side: 'short', trail: { level: %s, esito: 'profitto' }, ema21: { level: 2159, esito: 'perdita' } } }"
+        SOVRA = """(() => { const b = document.querySelector('#v-oggi .kX .k-bar'), B = b.getBoundingClientRect(), L = [...b.querySelectorAll('.lb')].map(l => l.getBoundingClientRect());
+            return { sovrapposte: L.some((a, i) => L.some((c, j) => j > i && a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1)),
+                     fuori: L.filter(r => r.left < B.left - 3 || r.right > B.right + 3 || r.top < B.top - 1).length, su: b.querySelectorAll('.lb.up').length, testo: b.innerText }; })()"""
+        pg.evaluate("document.querySelector('#v-oggi .kX').outerHTML = qExitBar('ETH', %s, 1414)" % (X % 2105))
+        A = pg.evaluate(SOVRA)
+        self.assertFalse(A["sovrapposte"], A)
+        self.assertEqual(A["fuori"], 0, A)
+        for x in ("2.105", "stop in utile · +49%", "2.159", "uscita · +53%"):
+            self.assertIn(x, A["testo"])                                              # nessun dato tolto
+        self.assertRegex(A["testo"], r"2\.105\s+stop in utile")                       # sulla stessa riga, staccati
+        pg.evaluate("document.querySelector('#v-oggi .kX').outerHTML = qExitBar('ETH', %s, 1414)" % (X % 1700))
+        A = pg.evaluate(SOVRA)                                                        # estremi lontani: tutte e due sotto, come prima
+        self.assertEqual((A["su"], A["sovrapposte"], A["fuori"]), (0, False, 0), A)
+        self.a_posto(pg)
+
+    def test_eth_dal_vivo_con_btc_fermo_alla_chiusura(self):
+        """Prova mancante: ETH al prezzo dal vivo sommato a BTC alla chiusura del 03/12: il totale lo dichiara, come nel caso opposto (A2)."""
+        pg = self.pagina()
+        E, B = REPORT["weekly_eth"], REPORT["weekly"]
+        pg.evaluate("setLiveE(1588.98, 0, 'coinbase')")
+        pg.wait_for_function("document.getElementById('posLine').innerText.includes('+$6.184')")
+        A = pg.evaluate(Eth.LEGGI)
+        eth = 30000 * (E["pnl_pct"] / 100 + E["expo"] * (E["price"] - 1588.98) / E["entry_px"])
+        self.assertAlmostEqual(A["t"]["usd"], 30000 * B["pnl_pct"] / 100 + eth, places=2)   # BTC resta al risultato della chiusura
+        self.assertFalse(pg.evaluate("REF.live"))
+        self.assertNotIn("chiusura del", pg.locator("#posLine .k-row").nth(1).inner_text())
+        self.assertIn("BTC alla chiusura del 03/12", pg.inner_text("#posLine .k-stat"))
+        self.assertNotIn("ETH al", pg.inner_text("#posLine .k-stat"))
+        self.assertIn("BTC al 03/12", A["sum"])
+        self.assertIn("ora", A["eth"])
+        pg.goto(pg.url.replace("#oggi", "#posizioni"))
+        self.assertIn("chiusura 03/12", pg.inner_text("#wkHero .k-bar"))
+        pg.goto(pg.url.replace("#posizioni", "#oggi"))
+        pg.evaluate("setLive(52083.26, 0, 'coinbase')")                               # arriva anche BTC: nessuna nota
+        pg.wait_for_function("!document.getElementById('posLine').innerText.includes('alla chiusura')")
+        self.assertNotIn("BTC al", pg.inner_text("#kSum"))
+        self.a_posto(pg)
 
 
 if __name__ == "__main__":
