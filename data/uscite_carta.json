@@ -1,0 +1,89 @@
+{
+ "nota": "Registro sulla carta (radar/uscite_carta.py): solo aggiunte, gli eventi scritti non si modificano.",
+ "eventi": [
+  {
+   "chiave": "BTC|2026-11-16|F3-M50|attivazione",
+   "asset": "BTC",
+   "ingresso": "2026-11-16",
+   "lato": "short",
+   "prezzo_ingresso": 65285.7,
+   "regola": "F3-M50",
+   "tipo": "attivazione",
+   "data": "2026-12-03",
+   "prezzo": 52853.16,
+   "movimento_pct": 19.04,
+   "registrato_il": "2026-12-05",
+   "ricostruito": true
+  },
+  {
+   "chiave": "BTC|2026-11-16|F4-FLOW|attivazione",
+   "asset": "BTC",
+   "ingresso": "2026-11-16",
+   "lato": "short",
+   "prezzo_ingresso": 65285.7,
+   "regola": "F4-FLOW",
+   "tipo": "attivazione",
+   "data": "2026-12-03",
+   "prezzo": 52853.16,
+   "movimento_pct": 19.04,
+   "registrato_il": "2026-12-05",
+   "ricostruito": true
+  },
+  {
+   "chiave": "BTC|2026-11-16|META-30G|attivazione",
+   "asset": "BTC",
+   "ingresso": "2026-11-16",
+   "lato": "short",
+   "prezzo_ingresso": 65285.7,
+   "regola": "META-30G",
+   "tipo": "attivazione",
+   "data": "2026-12-03",
+   "prezzo": 52853.16,
+   "movimento_pct": 19.04,
+   "registrato_il": "2026-12-05",
+   "ricostruito": true
+  },
+  {
+   "chiave": "ETH|2026-11-09|F3-M50|attivazione",
+   "asset": "ETH",
+   "ingresso": "2026-11-09",
+   "lato": "short",
+   "prezzo_ingresso": 2125.33,
+   "regola": "F3-M50",
+   "tipo": "attivazione",
+   "data": "2026-11-14",
+   "prezzo": 1769.2,
+   "movimento_pct": 16.76,
+   "registrato_il": "2026-12-05",
+   "ricostruito": true
+  },
+  {
+   "chiave": "ETH|2026-11-09|F4-FLOW|attivazione",
+   "asset": "ETH",
+   "ingresso": "2026-11-09",
+   "lato": "short",
+   "prezzo_ingresso": 2125.33,
+   "regola": "F4-FLOW",
+   "tipo": "attivazione",
+   "data": "2026-11-14",
+   "prezzo": 1769.2,
+   "movimento_pct": 16.76,
+   "registrato_il": "2026-12-05",
+   "ricostruito": true
+  },
+  {
+   "chiave": "ETH|2026-11-09|META-30G|attivazione",
+   "asset": "ETH",
+   "ingresso": "2026-11-09",
+   "lato": "short",
+   "prezzo_ingresso": 2125.33,
+   "regola": "META-30G",
+   "tipo": "attivazione",
+   "data": "2026-11-14",
+   "prezzo": 1769.2,
+   "movimento_pct": 16.76,
+   "registrato_il": "2026-12-05",
+   "ricostruito": true
+  }
+ ]
+}
