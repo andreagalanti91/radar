@@ -28,6 +28,9 @@ from . import weekly as W
 LIQ_CONTEXT = Path(__file__).resolve().parent.parent / "research" / "preview" / "liq_context.json"
 ANALOG = LIQ_CONTEXT.parent / "analog.json"      # N4: P(r>0) per celle pf14z × sf14z a terzili (research/preview/n4_tables.py)
 SR_HOLD = LIQ_CONTEXT.parent / "sr_hold.json"    # N4: tenuta storica dei livelli S/R contro livelli casuali
+# stessa misura (stesso codice di research/notte_1511/n4/b_sr.py) sui livelli di struttura di radar/livelli.struttura (dal 05/12/2026):
+# research/preview/sr_hold_struttura.py. Un livello con "struttura" usa SOLO questa tabella, mai quella dello studio N4
+SR_HOLD_STR = LIQ_CONTEXT.parent / "sr_hold_struttura.json"
 TODAY_NOTE = "Contesto, non segnale: decide W3.2."
 NOTE = "Stima con i dati di oggi: decide solo la chiusura di domenica (UTC)."
 NEED = ("open", "high", "low", "close", "pf14z", "funding")
@@ -304,15 +307,19 @@ def _bucket(d: float) -> str | None:
     return "0-3%" if d < 0.03 else "3-8%" if d < 0.08 else "8-15%" if d < 0.15 else None
 
 
-def sr_rows(livelli: dict | None, tab: dict | None = None, min_touches: int = 20) -> list[dict]:
+def sr_rows(livelli: dict | None, tab: dict | None = None, min_touches: int = 20, tab_str: dict | None = None) -> list[dict]:
     """Supporti e resistenze della mappa unica (report["livelli"], radar/livelli.py) con la tenuta storica D3 (N4) per lato,
     tipo e distanza; tipo con < min_touches tocchi → tutti i tipi. Oltre il 15% di distanza: fuori dal test (None).
     R1 = resistenza più vicina sopra il prezzo, S1 = supporto più vicino sotto; fascia = il livello stesso (lo = hi).
-    I minimi/massimi di swing settimanali sono di tipo W; il minimo delle 5 settimane non confermato usa la riga "tutti"."""
+    I minimi/massimi di swing settimanali sono di tipo W; il minimo delle 5 settimane non confermato usa la riga "tutti".
+    Livelli di struttura (x["struttura"], radar/livelli.struttura): tenuta dalla tabella misurata su di loro (tab_str,
+    SR_HOLD_STR); se manca, nessuna percentuale (None), mai quella dello studio N4 misurata su altri livelli."""
     if not livelli or not isinstance(livelli.get("livelli"), list):
         return []
     tab = tab if tab is not None else _table(SR_HOLD)
+    tab_str = tab_str if tab_str is not None else _table(SR_HOLD_STR)
     rows = {(r["side"], r["type"], r["dist"]): r for r in (tab or {}).get("rows", []) if r.get("scale") == "D3"}
+    rows_str = {(r["side"], r["type"], r["dist"]): r for r in (tab_str or {}).get("rows", []) if r.get("scale") == "D3"}
     px = float(livelli.get("prezzo") or 0)
     out = []
     for side, tag, up in (("resistenza", "R", True), ("supporto", "S", False)):
@@ -323,9 +330,10 @@ def sr_rows(livelli: dict | None, tab: dict | None = None, min_touches: int = 20
                 d = float(z["prezzo"]) / px - 1
                 typ = "tutti" if z.get("provvisorio") else "W"
                 b = _bucket(abs(d))
-                r = rows.get((side, typ, b)) if b else None
+                src = rows_str if z.get("struttura") else rows
+                r = src.get((side, typ, b)) if b else None
                 if b and (r is None or r["touches"] < min_touches):
-                    r = rows.get((side, "tutti", b))
+                    r = src.get((side, "tutti", b))
                 out.append({"name": f"{tag}{i + 1}", "lo": _num(z["prezzo"], 0), "hi": _num(z["prezzo"], 0), "dist_pct": _num(d * 100),
                             "hold_pct": r["hold_pct"] if r else None, "random_pct": r["random_pct"] if r else None})
             except Exception:  # noqa: BLE001

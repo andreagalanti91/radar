@@ -61,6 +61,18 @@ FONTI_INTRADAY = {"binance_spot": "Binance spot", "okx_spot": "OKX spot", "coinb
 DEF = ("Supporti e resistenze: minimi e massimi di swing settimanali (estremo delle 5 settimane prima e dopo, noti 5 settimane "
        "dopo), attivi per 3 anni e finché una chiusura giornaliera non li rompe; più il minimo delle ultime 5 settimane, non "
        "ancora confermato. Medie mobili e Fibonacci sono riportati perché molto seguiti, non perché testati.")
+# struttura (05/12/2026, «sotto 38 k non c'è più niente»): la mappa del giro orario non usa solo gli swing "attivi" dello studio
+# (3 anni di vita, eliminati alla prima chiusura oltre il livello: dopo un crollo sotto il prezzo non resta quasi nulla e sopra
+# nessuna resistenza, perché i supporti rotti spariscono invece di diventare resistenze). Usa tutti i minimi e massimi di swing
+# settimanali della storia (SR_K settimane per lato, come radar/levels.py), riuniti in fasce larghe al massimo GAP; il ruolo
+# (supporto/resistenza) dipende solo dalla posizione rispetto al prezzo. Per lato: quelli entro ±SR_RAGGIO, almeno SR_MIN anche
+# oltre se la storia li ha, al massimo SR_MAX. build(struttura=False) resta lo studio (oggi.json) per i test di riferimento.
+SR_K, SR_RAGGIO, SR_MIN, SR_MAX = 4, 0.40, 3, 6
+DEF_SR = ("Supporti e resistenze: minimi e massimi di swing settimanali di tutta la storia dal 2019 (estremo delle 4 settimane "
+          "prima e dopo), riuniti in fasce larghe al massimo il 3,2%; i tocchi sono gli swing nella fascia e il livello è quello "
+          "più recente. Sotto il prezzo sono supporti, sopra resistenze (un supporto rotto diventa resistenza); fino a 6 per lato "
+          "entro ±40%, almeno 3 anche oltre. In più il minimo delle ultime 5 settimane, non ancora confermato. Medie mobili e "
+          "Fibonacci sono riportati perché molto seguiti, non perché testati.")
 
 
 # ------------------------------------------------------------------ calcolo (funzioni pure, dallo studio)
@@ -95,6 +107,41 @@ def attivi(d: pd.DataFrame, k: int = K, life: int = LIFE) -> list[dict]:
         if not rotto:
             out.append(s)
     return out
+
+
+def struttura(d: pd.DataFrame, px: float, k: int = SR_K, gap: float = GAP, raggio: float = SR_RAGGIO,
+              minimo: int = SR_MIN, massimo: int = SR_MAX) -> list[dict]:
+    """Supporti e resistenze di struttura sul prezzo px: pivot settimanali (minimo o massimo delle k settimane prima e dopo,
+    solo settimane complete: noto k settimane dopo) di tutta la storia di d, in fasce larghe al massimo gap dal primo punto.
+    Per fascia: prezzo e data dello swing più recente, tocchi = swing nella fascia, fascia [min, max]. Ruolo dalla posizione
+    rispetto a px (sotto o uguale = supporto). Per lato i più vicini: tutti quelli entro ±raggio, almeno `minimo` anche oltre,
+    al massimo `massimo`. Nessun prezzo inventato: ogni livello è un minimo o massimo settimanale realmente segnato."""
+    w = weekly(d)
+    hi, lo, idx = w["high"].to_numpy(float), w["low"].to_numpy(float), w.index
+    pts = []
+    for j in range(k, len(w) - k):
+        if lo[j] == lo[j - k:j + k + 1].min():
+            pts.append((idx[j], float(lo[j]), "minimo"))
+        if hi[j] == hi[j - k:j + k + 1].max():
+            pts.append((idx[j], float(hi[j]), "massimo"))
+    pts.sort(key=lambda q: (q[1], q[0]))
+    fasce: list[list[tuple]] = []
+    for q in pts:
+        if fasce and q[1] <= fasce[-1][0][1] * (1 + gap):
+            fasce[-1].append(q)
+        else:
+            fasce.append([q])
+    lv = []
+    for fa in fasce:
+        t, p, kind = max(fa, key=lambda q: q[0])
+        n, a, b, dal = len(fa), fa[0][1], fa[-1][1], min(q[0] for q in fa)
+        cosa = f"{kind} di swing settimanale del {t.strftime('%m/%Y')}, " + (
+            f"{n} tocchi dal {dal.strftime('%m/%Y')} (fascia {_usd(a)} – {_usd(b)})" if n > 1 else "1 tocco")
+        lv.append({"prezzo": p, "tipo": "resistenza" if p > px else "supporto", "cosa": cosa, "fonte": "prezzo", "struttura": True,
+                   "tocchi": n, "fascia": [round(a, 2), round(b, 2)], "formato": str(t.date())})
+    pick = lambda xs: [x for i, x in enumerate(xs) if i < minimo or abs(x["prezzo"] / px - 1) <= raggio][:massimo]
+    return (pick(sorted((x for x in lv if x["prezzo"] > px), key=lambda x: x["prezzo"]))
+            + pick(sorted((x for x in lv if x["prezzo"] <= px), key=lambda x: -x["prezzo"])))
 
 
 def _sma(s: pd.Series, n: int) -> float:
@@ -136,21 +183,27 @@ def _mld(b: float) -> str:
 
 def build(d: pd.DataFrame, liq_long: list[tuple] | None = None, liq_short: list[tuple] | None = None, liq_fonte: str = "",
           ciclo_min: tuple[str, str] | None = CICLO_MIN, storici: list[tuple] | None = None,
-          raggio: tuple[float, float] = (0.6, 1.6), candele: int = 420, liq: list[dict] | None = None) -> dict:
+          raggio: tuple[float, float] = (0.6, 1.6), candele: int = 420, liq: list[dict] | None = None, sr_struttura: bool = False) -> dict:
     """d: giornaliero fino all'ultima chiusura COMPLETA. liq_long / liq_short: [(prezzo, miliardi di $), ...] di una sola fonte
     (liq_fonte, stime); liq: righe di più fonti {"tipo": "liq_long"|"liq_short", "prezzo", "mld", "fonte", "reale"}.
     storici: [(prezzo, descrizione), ...] livelli di riferimento già superati. Ritorna prezzo, ATR, livelli ordinati dal più
-    alto, zone e le ultime candele per il grafico."""
+    alto, zone e le ultime candele per il grafico. sr_struttura=True (giro orario, compute): supporti e resistenze da struttura()
+    al posto dei soli swing attivi dello studio; le loro distanze non passano dal filtro `raggio` (lo hanno già)."""
     d = d[["open", "high", "low", "close"]].dropna().sort_index()
     c, px, last = d["close"], float(d["close"].iloc[-1]), d.index[-1]
     wc = weekly(d)["close"]
     lv = [{"prezzo": s["prezzo"], "tipo": s["tipo"],
            "cosa": f"{'minimo' if s['tipo'] == 'supporto' else 'massimo'} di swing settimanale del {s['formato'].strftime('%m/%Y')}",
            "fonte": "prezzo", "confermato": str(s["confermato"].date())}
-          for s in attivi(d)]
+          for s in attivi(d)] if not sr_struttura else struttura(d, px)
     rec = d.iloc[-35:]
-    lv.append({"prezzo": float(rec["low"].min()), "tipo": "supporto", "provvisorio": True,
-               "cosa": f"minimo delle ultime 5 settimane ({rec['low'].idxmin().strftime('%d/%m')}), non ancora confermato", "fonte": "prezzo"})
+    pv = {"prezzo": float(rec["low"].min()), "tipo": "supporto", "provvisorio": True,
+          "cosa": f"minimo delle ultime 5 settimane ({rec['low'].idxmin().strftime('%d/%m')}), non ancora confermato", "fonte": "prezzo"}
+    gemello = next((x for x in lv if x.get("struttura") and abs(x["prezzo"] / pv["prezzo"] - 1) <= 0.005), None)
+    if gemello:     # stesso prezzo (±0,5%) di un livello di struttura: una riga sola, con entrambe le descrizioni
+        gemello["cosa"] += f"; anche {pv['cosa']}"
+    else:
+        lv.append(pv)
     if ciclo_min:
         ath, lo_c = float(d["high"].max()), float(d.loc[ciclo_min[0]:ciclo_min[1], "low"].min())
         for f_, nm in ((0.5, "50%"), (0.618, "61,8%"), (0.786, "78,6%")):
@@ -167,7 +220,7 @@ def build(d: pd.DataFrame, liq_long: list[tuple] | None = None, liq_short: list[
         b, lato = float(r["mld"]), "long" if r["tipo"] == "liq_long" else "short"
         lv.append({"prezzo": float(r["prezzo"]), "tipo": r["tipo"], "fonte": r["fonte"], "usd": b, "reale": bool(r.get("reale")),
                    "cosa": f"liquidazioni di {lato} {'reali' if r.get('reale') else 'stimate'}: {_mld(b)}"})
-    lv = [x for x in lv if px * raggio[0] <= x["prezzo"] <= px * raggio[1]]
+    lv = [x for x in lv if x.get("struttura") or px * raggio[0] <= x["prezzo"] <= px * raggio[1]]
     for x in lv:
         x["ruolo"], x["dist"] = ("sopra" if x["prezzo"] > px else "sotto"), x["prezzo"] / px - 1
     lv.sort(key=lambda x: -x["prezzo"])
@@ -263,7 +316,14 @@ def separa_toccati(out: dict, intr: dict | None) -> dict:
             keep.append(x)
     if out["toccati"]:
         out["livelli"], out["zone"] = keep, zone(keep, px)
-        chi = ", ".join(f"{x['cosa'] if x['tipo'] == 'media' else x['tipo']} {_usd(x['prezzo'])}" for x in out["toccati"])
+        # ruolo nella frase rispetto all'ultimo prezzo intraday (se c'è), non alla chiusura: 42.000 toccato con BTC a 41.300 è una resistenza
+        try:
+            ult = float(intr.get("ultimo") or "nan")
+        except (TypeError, ValueError):
+            ult = float("nan")
+        ruolo = lambda x: (("resistenza" if x["prezzo"] > ult else "supporto") if x["tipo"] in ("supporto", "resistenza") and ult > 0
+                           else x["tipo"])
+        chi = ", ".join(f"{x['cosa'] if x['tipo'] == 'media' else ruolo(x)} {_usd(x['prezzo'])}" for x in out["toccati"])
         print(f"[livelli] già toccati dopo l'ultima chiusura (fuori dalla mappa, senza probabilità): {chi}")
         out["nota_intraday"] = (f"Già toccati dopo la chiusura del {_gm(out['data'])} ({rng}): {chi}. Non sono più fra i livelli da "
                                 "raggiungere e non hanno una probabilità di tocco; un livello è rotto solo se la chiusura giornaliera lo supera.")
@@ -364,7 +424,14 @@ def compute(f: pd.DataFrame, report: dict | None = None, data_dir: Path | None =
     report = report or {}
     d = f[["open", "high", "low", "close"]].dropna()
     rows, fonti, cg = liq_inputs(report, data_dir, now)
-    out = separa_toccati(build(d, liq=rows, storici=STORICI, candele=CANDELE), intraday)
+    out = separa_toccati(build(d, liq=rows, storici=STORICI, candele=CANDELE, sr_struttura=True), intraday)
+    sr = [x for x in out["livelli"] + out["toccati"] if x.get("struttura")]
+    px0 = out["prezzo"]
+    print(f"[livelli] struttura: {sum(x['prezzo'] > px0 for x in sr)} resistenze e {sum(x['prezzo'] <= px0 for x in sr)} supporti "
+          f"sul prezzo {_usd(px0)} (fino a {SR_MAX} per lato, entro ±{SR_RAGGIO:.0%} o almeno {SR_MIN})")
+    for lato, n in (("resistenze", sum(x["prezzo"] > px0 for x in sr)), ("supporti", sum(x["prezzo"] <= px0 for x in sr))):
+        if n < SR_MIN:
+            print(f"[livelli] ATTENZIONE: solo {n} {lato} di struttura (la storia non ne ha altri su quel lato)")
     w = report.get("weekly") or {}
     tp = float(w.get("trail") or w.get("stop0") or 0) if w.get("status") == "aperto" else 0.0
     prices = [x["prezzo"] for x in out["livelli"]] + ([tp] if tp > 0 else [])
@@ -378,7 +445,7 @@ def compute(f: pd.DataFrame, report: dict | None = None, data_dir: Path | None =
         x["prezzo"], x["dist"] = round(x["prezzo"], 2), round(x["dist"], 5)
     for z in out["zone"]:
         z["da"], z["a"] = round(z["da"], 2), round(z["a"], 2)
-    out.update({"atr": round(out["atr"], 1), "fonti_liq": fonti, "coinglass": cg, "nota": NOTA, "nota_liq": NOTA_LIQ, "definizioni": DEF,
+    out.update({"atr": round(out["atr"], 1), "fonti_liq": fonti, "coinglass": cg, "nota": NOTA, "nota_liq": NOTA_LIQ, "definizioni": DEF_SR,
                 "orizzonte": cone.H, "tocco": grid, "i80": [round(i80[0]), round(i80[1])], "i50": [round(i50[0]), round(i50[1])],
                 "nota_prob": NOTA_PROB, "serie": serie(f)})
     out.pop("liq_fonte", None)

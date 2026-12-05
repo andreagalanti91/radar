@@ -17,6 +17,15 @@ resistenze. Questa è una parte fondamentale del tool»
   fonte unica per grafico e card), test `tests/test_livelli_struttura.py`, render 400/1280.
 - Poi: suite completa su copia pulita, commit, pubblicazione, verifica sul sito.
 
+## Consegna dell'agente (05/12 ~15:10 UTC)
+Causa in `radar/livelli.py`: swing validi solo 3 anni (LIFE), livelli eliminati alla prima rottura senza cambio di ruolo
+(dopo il crollo restava solo 38.555), finestra K=5 stretta, livelli toccati in giornata esclusi dal grafico. Correzione:
+`struttura(d, px)` su tutta la storia dal 2019, fasce ≤3,2%, ruolo dal prezzo, ±40% con minimo 3 e massimo 6 per lato,
+toccati oggi visibili. Con 41.300: resistenze 42.000 (toccato), 45.821 (toccato), 49.000, 53.486, 57.800, 60.000;
+supporti 38.555, 32.917, 31.804, 30.000, 28.805. Test `tests/test_livelli_struttura.py` (11, rossi prima).
+Aperto: la «tenuta storica» della pre-analisi (`preview.sr_rows`) era misurata su un'altra costruzione dei livelli →
+chiesto all'agente di rimisurarla sui livelli nuovi o di non mostrarla (nessun numero non misurato).
+
 ## Prossima azione
 Attendere la consegna dell'agente; rivederla (numeri dei livelli con prezzo 45.500 e 41.300); suite; pubblicazione.
 W3.2 non è toccata: i livelli sono solo contesto.

@@ -216,11 +216,12 @@ class ToccatiOggi(unittest.TestCase):
         return round(min(c, key=lambda p: abs(p - px))) if c else None
 
     def test_difetto_riprodotto(self):
-        """Minimo di oggi 54.900 sotto 57.800 e 55.130: il primo supporto diventa il successivo ancora intatto (49.000)."""
-        self.assertEqual(self.primo(self.base, "supporto"), 57800)                 # senza intraday: comportamento precedente
-        self.assertEqual(self.primo(self.o, "supporto"), 49000)
-        self.assertEqual(sorted(round(x["prezzo"]) for x in self.o["livelli"] if x["tipo"] == "supporto"), [38555, 49000])
-        self.assertEqual(sorted(round(x["prezzo"]) for x in self.o["toccati"] if x["tipo"] == "supporto"), [55130, 57800])
+        """Minimo di oggi 54.900 sotto 60.000, 57.800 e 55.130: il primo supporto diventa il successivo ancora intatto (53.486).
+        Dal 05/12/2026 supporti e resistenze sono quelli di struttura (L.struttura: swing settimanali di tutta la storia)."""
+        self.assertEqual(self.primo(self.base, "supporto"), 60000)                 # senza intraday: comportamento precedente
+        self.assertEqual(self.primo(self.o, "supporto"), 53486)
+        self.assertEqual(sorted(round(x["prezzo"]) for x in self.o["livelli"] if x["tipo"] == "supporto"), [42000, 45821, 49000, 53486])
+        self.assertEqual(sorted(round(x["prezzo"]) for x in self.o["toccati"] if x["tipo"] == "supporto"), [55130, 57800, 60000])
 
     def test_campo_toccato(self):
         for x in self.o["toccati"]:
@@ -242,7 +243,7 @@ class ToccatiOggi(unittest.TestCase):
         """Una frase pronta: fin dove arrivano le candele, intervallo delle ore dopo con fonte, livelli già toccati."""
         n = self.o["nota_intraday"]
         for txt in ("Già toccati dopo la chiusura del 23/11", "minimo 54.900 $, massimo 61.800 $ fino alle 14:27 UTC del 24/11",
-                    "Binance spot, candele da 5 minuti", "supporto 57.800 $", "supporto 55.130 $", "non hanno una probabilità di tocco",
+                    "Binance spot, candele da 5 minuti", "resistenza 57.800 $", "supporto 55.130 $", "non hanno una probabilità di tocco",
                     "rotto solo se la chiusura giornaliera lo supera"):
             self.assertIn(txt, n)
         self.assertEqual(self.base["nota_intraday"], "Livelli calcolati sulle candele giornaliere fino al 23/11: minimo e massimo delle ore "
@@ -270,12 +271,12 @@ class ToccatiOggi(unittest.TestCase):
             self.assertTrue(0 <= z["prob"] <= 100)
 
     def test_resistenza_toccata(self):
-        o = L.compute(self.d, {}, None, n_paths=500, intraday={**self.INTR, "min": 60900.0, "max": 88000.0})
-        self.assertEqual(self.primo(self.base, "resistenza", True), 87396)
-        self.assertEqual(self.primo(o, "resistenza", True), 97924)
-        t = next(x for x in o["toccati"] if x["tipo"] == "resistenza")
-        self.assertEqual((round(t["prezzo"]), t["toccato"]["lato"], t["toccato"]["estremo"]), (87396, "massimo", 88000.0))
-        self.assertEqual(self.primo(o, "supporto"), 57800)                         # il minimo di oggi non l'ha raggiunto
+        o = L.compute(self.d, {}, None, n_paths=500, intraday={**self.INTR, "min": 60900.0, "max": 80000.0})
+        self.assertEqual(self.primo(self.base, "resistenza", True), 64854)
+        self.assertEqual(self.primo(o, "resistenza", True), 82850)
+        t = min((x for x in o["toccati"] if x["tipo"] == "resistenza"), key=lambda x: x["prezzo"])
+        self.assertEqual((round(t["prezzo"]), t["toccato"]["lato"], t["toccato"]["estremo"]), (64854, "massimo", 80000.0))
+        self.assertEqual(self.primo(o, "supporto"), 60000)                         # il minimo di oggi non l'ha raggiunto
 
     def test_senza_intraday(self):
         """Dato mancante, non valido o riferito a un altro giorno: mappa identica a prima, con la data delle candele usate."""

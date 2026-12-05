@@ -1644,10 +1644,12 @@ const escS = t => String(t == null ? "" : t).replace(/[&<>"]/g, ch => ({ "&": "&
 const mkt = (m, e) => m === "spot" ? (e < 0.995 ? `spot ${Math.round(e * 100)}%` : "spot 1x") : `perp ${e.toFixed(2).replace(".", ",")}x`;
 const WHY_X = { trail: "trailing", stop: "stop iniziale", ema: "EMA 21", dist: "distribuzione", open: "aperto" }, whyX = r => WHY_X[r] || escS(r);
 const NEWLV = R.livelli && Array.isArray(R.livelli.livelli) ? R.livelli : null;
-const SRSRC = NEWLV ? { date: NEWLV.data, supports: NEWLV.livelli.filter(o => o.tipo === "supporto"), resistances: NEWLV.livelli.filter(o => o.tipo === "resistenza") } : R.levels;
+// livelli già toccati dopo l'ultima chiusura (NEWLV.toccati) restano visibili con tc: 1 (senza probabilità)
+const SRALL = NEWLV ? NEWLV.livelli.concat((NEWLV.toccati || []).map(o => ({ ...o, prob: null, tc: 1 }))) : [];
+const SRSRC = NEWLV ? { date: NEWLV.data, supports: SRALL.filter(o => o.tipo === "supporto"), resistances: SRALL.filter(o => o.tipo === "resistenza") } : R.levels;
 window.srLevels = px => {
-  const LV = NEWLV ? { supports: SRSRC.supports.map(o => ({ price: o.prezzo, lo: o.prezzo, hi: o.prezzo, cosa: o.cosa, prob: o.prob })),
-    resistances: SRSRC.resistances.map(o => ({ price: o.prezzo, lo: o.prezzo, hi: o.prezzo, cosa: o.cosa, prob: o.prob })) } : R.levels;
+  const lvO = o => ({ price: o.prezzo, lo: o.prezzo, hi: o.prezzo, cosa: o.cosa, prob: o.prob, tc: o.tc || 0 });
+  const LV = NEWLV ? { supports: SRSRC.supports.map(lvO), resistances: SRSRC.resistances.map(lvO) } : R.levels;
   if (!LV) return { res: [], sup: [] };
   const all = (LV.supports || []).map(o => ({ ...o, k0: "s" })).concat((LV.resistances || []).map(o => ({ ...o, k0: "r" })))
     .map(o => { const k = o.price > px ? "r" : "s"; return { ...o, k, broken: k !== o.k0 }; });
@@ -3604,8 +3606,13 @@ const LVX = window.LVX = (() => {
   const px = () => (window.REF && REF.px > 0) ? REF.px : L ? L.prezzo : R.price; // lo stesso prezzo dell'intestazione: live, altrimenti l'ultima chiusura nota
   const isLive = () => !!(window.REF && REF.live && REF.px > 0);
   const prob = (o, p) => G ? Math.round(lvTouch(G, p, o.prezzo) * 100) : (typeof o.prob === "number" ? o.prob : null);
+  // supporto/resistenza secondo il prezzo mostrato (live): un supporto superato al ribasso diventa resistenza, e viceversa
+  const sr = (o, p) => o.tipo === "supporto" || o.tipo === "resistenza" ? (o.prezzo > p ? "resistenza" : "supporto") : o.tipo;
   const rows = (p = px()) => !L ? [] : L.livelli.filter(o => o && o.prezzo > 0 && LT[o.tipo])
-    .map(o => ({ ...o, dist: o.prezzo / p - 1, prob: prob(o, p) })).sort((a, b) => b.prezzo - a.prezzo);
+    .map(o => ({ ...o, tipo: sr(o, p), dist: o.prezzo / p - 1, prob: prob(o, p) })).sort((a, b) => b.prezzo - a.prezzo);
+  // Grafico (linee e tabella): anche i livelli già toccati dopo l'ultima chiusura (tc), senza probabilità; le card usano rows()
+  const rowsTc = (p = px()) => rows(p).concat(!L ? [] : (L.toccati || []).filter(o => o && o.prezzo > 0 && LT[o.tipo])
+    .map(o => ({ ...o, tipo: sr(o, p), dist: o.prezzo / p - 1, prob: null, tc: 1 }))).sort((a, b) => b.prezzo - a.prezzo);
   const zones = (p = px()) => !L ? [] : (L.zone || []).filter(z => z && z.da > 0 && z.a > 0).map(z => {
     const ruolo = z.da > p ? "sopra" : z.a < p ? "sotto" : "a cavallo", edge = ruolo === "sopra" ? z.da : z.a;
     return { ...z, ruolo, prob: ruolo === "a cavallo" ? 100 : G ? Math.round(lvTouch(G, p, edge) * 100) : z.prob }; });
@@ -3618,7 +3625,7 @@ const LVX = window.LVX = (() => {
   const info = o => /^liq_/.test(o.tipo) && typeof o.usd === "number" ? `${mld(o.usd)} · ${o.reale ? "on-chain, posizioni reali" : /Coinglass/.test(o.fonte) ? escS(o.fonte) + " (stima)" : "stima Radar"}`
     : escS(String(o.cosa || "").replace(/^ritracciamento di Fibonacci (\S+) dal minimo del ciclo al massimo storico$/, "$1 fra minimo del ciclo 2022 e massimo storico"));
   const refLab = () => isLive() ? "prezzo live " + usd(REF.px) : `${REF.lab} ${usd(px())} (prezzo live non disponibile)`;
-  return { L, G, LT, MED, col, px, isLive, rows, zones, nearest, interval, src, mld, info, refLab, H: (L && L.orizzonte) || 30 };
+  return { L, G, LT, MED, col, px, isLive, rows, rowsTc, zones, nearest, interval, src, mld, info, refLab, H: (L && L.orizzonte) || 30 };
 })();
 // riga della scala (Oggi e tabella del Grafico): pallino, prezzo, distanza, tipo con descrizione, probabilità di tocco
 const lvRow = (o, extra = "", lab = null) => { const t = LVX.LT[o.tipo], p = o.prob;
@@ -3714,7 +3721,7 @@ function renderChart() { // avviata da route() quando grafico.json è arrivato (
   let st = { sw: { ...DEF }, tf: "1d" };
   try { const j = JSON.parse(localStorage.getItem(KEY) || "null"); if (j && j.sw) st = { sw: { ...DEF, ...j.sw }, tf: TF[j.tf] ? j.tf : "1d" }; } catch (_) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (_) {} };
-  const all0 = LVX.rows(L.prezzo), zs0 = L.zone || [];
+  const all0 = LVX.rowsTc(L.prezzo), zs0 = L.zone || [];
   const present = SW.filter(([k, , , f]) => k === "zon" ? zs0.length : all0.some(f));
   const swOf = o => (SW.find(q => q[3] && q[3](o)) || [])[0];
   $("gxSw").innerHTML = present.map(([k, lab, c]) => `<button type="button" data-k="${k}" aria-pressed="${!!st.sw[k]}" style="--c:var(${c})"><i class="${k === "zon" ? "zb" : /^l.o$/.test(k) ? "" : /^l.s$/.test(k) ? "ds" : ""}"></i>${lab}</button>`).join("");
@@ -3741,7 +3748,7 @@ function renderChart() { // avviata da route() quando grafico.json è arrivato (
   const onSeries = o => o.tipo === "media" && SER[tf].some(q => q[0] === o.cosa); // la media è già disegnata come serie: niente doppione della linea
   const drawLevels = () => {
     lines.forEach(q => cs.removePriceLine(q.line)); lines = [];
-    LVX.rows().forEach(o => { const k = swOf(o); if (!k || !st.sw[k]) return;
+    LVX.rowsTc().forEach(o => { const k = swOf(o); if (!k || !st.sw[k]) return;
       const line = cs.createPriceLine({ price: o.prezzo, color: css(LVX.col(o)), lineWidth: o.tipo === "trailing" || (/^liq_/.test(o.tipo) && o.reale) ? 2 : 1, lineStyle: STY(o),
         lineVisible: !onSeries(o), axisLabelVisible: false, title: "" });
       lines.push({ o, line, lab: false }); });
@@ -3844,7 +3851,7 @@ function renderChart() { // avviata da route() quando grafico.json è arrivato (
   // ---- tabella completa: tutti i livelli (dal più alto al più basso, riga del prezzo) e le zone; distanze e tocco sul prezzo live
   const table = () => {
     const px = LVX.px(), rs = LVX.rows(px), H = LVX.H; let h = "", done = false, first = true;
-    const all = rs.concat((L.toccati || []).filter(o => o && o.prezzo > 0 && LVX.LT[o.tipo]).map(o => ({ ...o, dist: o.prezzo / px - 1, prob: null, tc: 1 }))).sort((a, b) => b.prezzo - a.prezzo);
+    const all = LVX.rowsTc(px);
     const nowRow = () => `<div class="cnDiv"><em>${LVX.isLive() ? "live" : "chiusura"}</em>${usd(px)}</div>`;
     all.forEach(o => { if (!done && o.prezzo < px) { h += nowRow(); done = true; first = true; }
       h += lvRow(o, (first ? " first" : "") + (o.tipo === "trailing" ? " tr" : "") + (o.tc ? " tc" : "") + (hl === o.prezzo ? " on" : "")).replace('<div class="lvL', '<div role="button" tabindex="0" class="lvL').replace("<small>", o.tc ? "<small>già toccato · " : "<small>"); first = false; });
@@ -3905,7 +3912,7 @@ function renderChart() { // avviata da route() quando grafico.json è arrivato (
   if (MB) { full.textContent = "⤢"; full.setAttribute("aria-label", "Schermo intero"); }
   document.addEventListener("keydown", e => { if (e.key === "Escape" && $("gxCard").classList.contains("full")) full.click(); });
   table();
-  window.onRef(() => { table(); if (cs) { nowPx(); reL(); legend(); } });
+  window.onRef(() => { table(); if (cs) { nowPx(); drawLevels(); legend(); } });
 }
 // Contesto (report.context, radar/context.py): stato di mercato e politica economica. Solo descrizione: nessuna probabilità.
 // Tre tessere (Mercato / Fed / Dati): inizio del testo del server in evidenza, il resto sotto
