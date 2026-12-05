@@ -98,3 +98,18 @@ console.log(JSON.stringify({ a: span("2025-12-19T10:00:00Z", "2026-11-17T08:00:0
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestiMinori(unittest.TestCase):
+    """Verifica sul sito del 05/12 17:16: «peggiore: $0 (dic 25)» per un mese senza perdite (Wallet 2) e «125 operazioni visibili»
+    sopra righe misurate su un altro totale (Wallet 1, «103 su 127» dell'analisi)."""
+    def test_mese_peggiore_solo_se_in_perdita(self):
+        i = JS.index("function monthBars(mm)")
+        corpo = JS[i:JS.index("\n}\n", i)]
+        self.assertIn("m.netto < 0", corpo)
+        self.assertIn("nessun mese in perdita", corpo)
+
+    def test_metodo_dichiara_il_totale_dell_analisi(self):
+        i = JS.index("function sMetodo(d, X)")
+        corpo = JS[i:JS.index("\n}\n", i)]
+        self.assertIn("sulle operazioni dell'analisi del", corpo)
