@@ -51,7 +51,7 @@ class Struttura(unittest.TestCase):
         self.assertIn("window.wkDlgOpen = (X, tag, live) =>", T)                   # usato anche da Oggi: nome invariato
         js = cut("(function renderPosizioni()", "// ---- Opzioni (pagina a sé)")
         for x in ('"uscita lunedì"', "del capitale`", "kBar(", "kLight(sT", "kLight(sE", "Stop automatico a", "controllato ogni ora",
-                  "media a 21 settimane", "window.onRef(r =>", "sul capitale, come in Oggi", "window.wkCondN"):
+                  "media a 21 settimane", "window.onRef(r =>", "prezzo: ${pct(m, 1)} dall'ingresso", "B = v && capBig(v)", "window.wkCondN"):
             self.assertIn(x.replace('"uscita lunedì"', "uscita lunedì"), js)
         for w in ("trailing", "Trailing", "EMA"):                                   # niente gergo in vista
             self.assertNotIn(w, js)
