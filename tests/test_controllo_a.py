@@ -602,8 +602,10 @@ class Opzioni(Pagina):
         self.assertIn("Nota: ricostruita", self.popup(pg, "#opPosM"))
         pg.evaluate("closeSheet(); window.CapU.set({ cap: 10000, btc: 70 })")
         txt = self.popup(pg, "#opPosM")
-        self.assertIn("Nota (nell'esempio su $30.000): ricostruita", txt)
-        self.assertNotIn("Nota: ricostruita", txt)
+        # O1 (verifica del sito 05/12): con il capitale impostato la nota usa il capitale dell'utente, non l'esempio
+        self.assertIn("ricalcolati sul tuo capitale su BTC (7.000 $, quota 5% = 350 $)", txt)
+        self.assertNotIn("30.000", txt)
+        self.assertNotIn("nell'esempio", txt)
 
 
 class Livelli(Pagina):
@@ -1381,6 +1383,8 @@ class Ricontrollo(Pagina):
         pg = self.pagina()
         pg.evaluate("window.CapU.set({ cap: 500, btc: 50 })")
         testo = self.visibile(pg, "#qPos")
+        self.assertRegex(testo, r"(Guadagno protetto|Perdita massima) allo stop: BTC [+−]\d+,\d% \([+−]\$\d+\) · ETH")   # B3: nota a parte
+        testo = re.split(r"Guadagno protetto|Perdita massima", testo)[0]           # le righe e il totale, senza la nota B3
         v = [int(x.replace("−", "-").replace("+", "").replace("$", "").replace(".", "")) for x in re.findall(r"[+−]\$[\d.]+", testo)]
         self.assertEqual(len(v), 3, testo)
         self.assertEqual(v[0], v[1] + v[2])                                           # il totale è la somma delle righe a schermo
