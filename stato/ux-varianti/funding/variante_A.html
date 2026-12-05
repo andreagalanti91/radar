@@ -1,0 +1,1476 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Anteprima · Funding e flussi · variante A</title>
+<script>(function(){var t=new URLSearchParams(location.search).get("tema");document.documentElement.dataset.theme=t==="dark"||t==="light"?t:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");})();</script>
+<style>
+:root{
+  --bg:#f4f5f7; --bg2:#ffffff; --card:#ffffff; --card2:#f8f9fb; --raise:#f2f4f7; --fill:#f2f4f7;
+  --line:#e6e8ec; --line2:#d5d9e0;
+  --label:#0f1218; --label2:#555c68; --label3:#878e99;
+  --s-ema:#3d5bff; --s-sma:#c26a0e;
+  --tint:#2f4cf0; --violet:#7a4dff; --mint:#0ea47e; --green:#0f8a4a; --red:#d6342a; --orange:#c96a00; --teal:#0b8fb0; --indigo:#5b4dff; --pink:#c2417a;
+  --green-bg:#e8f6ee; --red-bg:#fdecea; --tint-bg:#eef1ff; --green-ink:#0b7a41; --red-ink:#c22b22;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px;
+  --chrome:rgba(255,255,255,.86);
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.05);
+  --lift:0 1px 2px rgba(16,24,40,.12),0 2px 6px rgba(16,24,40,.08); --hover:rgba(15,18,24,.05);
+  --shadow-lg:0 2px 4px rgba(16,24,40,.04),0 16px 40px -16px rgba(16,24,40,.22);
+  --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --dots:var(--font);
+  --r-card:24px; --arw:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 10.5V1.8M2.2 5.4 6 1.6l3.8 3.8' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); --r-tile:14px; --r-ctl:999px;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#0c0d10; --bg2:#111317; --card:#15171c; --card2:#1a1d23; --raise:#1e2128; --fill:#1e2128;
+  --line:#252931; --line2:#333843;
+  --label:#f1f3f7; --label2:#a3aab6; --label3:#717884;
+  --s-ema:#7088ff; --s-sma:#e9952c;
+  --tint:#7088ff; --violet:#a184ff; --mint:#5ef0c4; --green:#3fd185; --red:#ff6b5f; --orange:#f5a23a; --teal:#3cc8e6; --indigo:#8a7dff; --pink:#f283b0;
+  --green-bg:rgba(63,209,133,.12); --red-bg:rgba(255,107,95,.12); --tint-bg:rgba(112,136,255,.14); --green-ink:var(--green); --red-ink:var(--red);
+  --chrome:rgba(21,23,28,.84);
+  --shadow:0 1px 2px rgba(0,0,0,.3); --lift:0 1px 2px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.06); --hover:rgba(255,255,255,.06);
+  --shadow-lg:0 20px 48px -18px rgba(0,0,0,.7);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--label);font:400 .95rem/1.5 var(--font);letter-spacing:-.006em;margin:0;-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01"}
+b,strong,.num,table,input{font-variant-numeric:tabular-nums}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+[hidden]{display:none!important}
+.num{font-variant-numeric:tabular-nums}
+.k-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow);padding:var(--s5);min-width:0;display:grid;gap:var(--s4);align-content:start;position:relative}
+.k-card>div:not([class]),.k-card>.opNow,.k-card>.psBody{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4);min-width:0;align-content:start}
+.k-card>header{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin:-10px 0 -4px}
+.k-h{margin:0;font:600 .9375rem/1.3 var(--font);color:var(--label);letter-spacing:-.01em}
+.k-more{display:inline-flex;align-items:center;gap:2px;min-height:44px;min-width:44px;padding:0 4px 0 10px;margin-right:-8px;border:0;border-radius:12px;background:none;color:var(--tint);font:600 .875rem var(--font);text-decoration:none;white-space:nowrap;cursor:pointer}
+.k-more svg{width:16px;height:16px}
+.k-act{display:grid;grid-template-columns:20px minmax(0,1fr) 16px;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--tint);font:600 .9375rem var(--font);text-align:left;cursor:pointer}
+.k-act>svg{width:20px;height:20px}.k-act>svg:last-child{width:16px;height:16px;color:var(--label2)}.k-act small{display:block;font:500 .8125rem var(--font);color:var(--label2)}
+.k-act:hover{background:var(--tint-bg)}.k-act:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+.simDet{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 12px 0 4px}.simDet .k-note{margin:0}.simDet .k-more{flex:none}.k-more:hover{background:var(--tint-bg)}.k-more:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+.k-ans{margin:0;font:650 1.25rem/1.3 var(--font);letter-spacing:-.02em;color:var(--label);text-wrap:pretty}.k-ans b{font-weight:750}
+.k-ans.sm{font-size:1.06rem;font-weight:600}
+.k-note{margin:0;font-size:.8125rem;line-height:1.45;color:var(--label2)}.capL a{color:var(--tint);font-weight:600;text-decoration:none;white-space:nowrap;padding:14px 4px}
+.k-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.k-card .pos,#sheet .pos{color:var(--green)}.k-card .neg,#sheet .neg{color:var(--red)}
+/* stat: etichetta, numero grande, delta; .k-stats = riga-riepilogo (2 colonne su telefono, 4 da 900 px) */
+.k-stat{display:grid;gap:2px;min-width:0;align-content:start}
+.k-stat .l{font:500 .8125rem/1.3 var(--font);color:var(--label2)}
+.k-stat .v{font:700 1.3rem/1.2 var(--font);letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.k-stat .v small{font:500 .8125rem var(--font);letter-spacing:0;color:var(--label2)}
+.k-stat .d{font:500 .8125rem/1.35 var(--font);color:var(--label2)}
+.k-stat.xl .v{font-size:2.25rem;letter-spacing:-.04em;line-height:1.1}
+.k-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.k-stats>.k-stat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;box-shadow:var(--shadow)}
+@media (min-width:900px){.k-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.k-stats>.k-stat{padding:16px 18px}.k-stats .v{font-size:1.5rem}}
+.k-pills{display:flex;flex-wrap:wrap;gap:6px}
+.k-pill{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:3px 11px;border-radius:999px;font:600 .8125rem/1.2 var(--font);background:var(--fill);color:var(--label2)}
+.k-pill svg{width:15px;height:15px}
+.k-pill.tint{background:var(--tint-bg);color:var(--tint)}.k-pill.warn{background:color-mix(in srgb,var(--orange) 14%,transparent);color:var(--orange)}
+.k-pill.pos{background:var(--green-bg);color:var(--green)}.k-pill.neg{background:var(--red-bg);color:var(--red)}
+.k-light{display:inline-grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;font:700 1rem/1 var(--font)}
+.k-light.fav{background:var(--tint);color:#fff} .k-light.con{background:var(--orange);color:#1a1205}.k-light.neu{background:var(--raise);color:var(--label2);box-shadow:inset 0 0 0 1px var(--line2)}
+.k-v{display:block;max-width:19em;font:600 .8125rem/1.35 var(--font);color:var(--label2);text-align:right;white-space:normal}.k-v.fav{color:var(--tint)}.k-v.con{color:var(--orange)}
+.k-lights{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;margin:0 -6px}
+.k-lights button{position:relative;display:grid;justify-items:center;align-content:start;gap:7px;min-height:72px;min-width:0;padding:8px 0;border:0;border-radius:16px;background:none;color:var(--label);font:500 .8125rem/1.2 var(--font);cursor:pointer}
+.k-lights button:hover{background:var(--fill)}.k-lights button:focus-visible{outline:2px solid var(--tint);outline-offset:-2px}
+.k-lights .k-light{width:38px;height:38px;font-size:1.15rem}
+.k-lights .k-dot{position:absolute;top:6px;left:calc(50% + 14px);width:8px;height:8px;border-radius:50%;background:var(--tint);box-shadow:0 0 0 2px var(--card)}
+@media (max-width:379px){.k-lights{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:4px}}
+.k-spark{display:block;width:72px;height:28px;overflow:visible}
+.k-spark .ln{fill:none;stroke:var(--tint);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.k-spark .ar{fill:var(--tint);opacity:.1}.k-spark .pt{fill:var(--mint)}
+.k-spark .ref{stroke:var(--label3);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+.k-spark.pos .ln{stroke:var(--green)}.k-spark.pos .ar{fill:var(--green)}.k-spark.neg .ln{stroke:var(--red)}.k-spark.neg .ar{fill:var(--red)}
+.kCh .k-spark{width:100%;height:auto}
+@media (max-width:480px){.k-row .rv>.k-spark{width:44px}.k-row .rv{gap:8px}}
+@media (max-width:359px){.k-row .rv>.k-spark{display:none}}
+.k-bar{position:relative;height:62px;margin:0 2px}
+.k-bar.two{height:78px}
+.k-bar .trk{position:absolute;left:0;right:0;top:26px;height:8px;border-radius:4px;background:var(--raise)}
+.k-bar .bd{position:absolute;top:26px;height:8px;border-radius:4px}
+.k-bar .bd.pos{background:color-mix(in srgb,var(--green) 34%,transparent)}.k-bar .bd.neg{background:color-mix(in srgb,var(--red) 30%,transparent)}
+.k-bar .bd.b80{background:color-mix(in srgb,var(--tint) 24%,transparent)}.k-bar .bd.b50{background:color-mix(in srgb,var(--tint) 55%,transparent)}
+.k-bar .bd.tint{background:color-mix(in srgb,var(--tint) 30%,transparent)}.k-bar .bd.warn{background:color-mix(in srgb,var(--orange) 34%,transparent)}.k-bar .bd.soft{background:color-mix(in srgb,var(--label3) 28%,transparent)}
+.k-bar .tk{position:absolute;top:22px;width:2px;height:16px;margin-left:-1px;border-radius:1px;background:var(--label2)}
+.k-bar .tk.pos{background:var(--green)}.k-bar .tk.neg{background:var(--red)}.k-bar .tk.tint{background:var(--tint)}
+.k-bar .dot{position:absolute;top:22px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--label);border:3px solid var(--card);box-shadow:0 0 0 1px var(--line2)}
+#sheet .k-bar .dot{border-color:var(--bg)}
+.k-bar .lb{position:absolute;display:grid;font:500 .8125rem/1.25 var(--font);color:var(--label2);white-space:nowrap}
+.k-bar .lb.up{top:0}.k-bar .lb.dn{top:44px}.k-bar .lb.c{transform:translateX(-50%);justify-items:center}.k-bar .lb.e{transform:translateX(-100%);justify-items:end}
+.k-bar .lb b{color:var(--label);font-weight:650;font-variant-numeric:tabular-nums}.k-bar .lb.up{display:block}
+.k-bar.cone{height:66px}.k-bar+.k-legend{margin-top:calc(var(--s2) - var(--s4))}.k-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8125rem;line-height:1.4;color:var(--label2)}
+.k-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--label3)}
+.k-legend i.b80{background:color-mix(in srgb,var(--tint) 24%,transparent)}.k-legend i.b50{background:color-mix(in srgb,var(--tint) 55%,transparent)}
+.k-legend i.tk{width:3px;border-radius:1px}.k-legend i.tk.neg{background:var(--red)}.k-legend i.tk.pos{background:var(--green)}
+.k-legend i.ref{height:0;width:14px;border-radius:0;border-top:1px dashed var(--label3);background:none;vertical-align:3px}.k-legend i.warn{background:color-mix(in srgb,var(--orange) 34%,transparent)}
+.k-legend b{color:var(--label);font-weight:650}
+.k-bar .tk.now{background:var(--mint);width:3px;margin-left:-1.5px}.k-legend i.tk.now{background:var(--mint)}
+.k-legend i.dotL{width:10px;height:10px;border-radius:50%;background:var(--label)}
+.k-side,.scTag.long,.scTag.short{display:inline-flex;align-items:center;gap:4px;padding:4px 9px 4px 7px;border-radius:999px;background:var(--green-bg);color:var(--green-ink);font:600 .8125rem/1.1 var(--font);letter-spacing:0;text-transform:none;white-space:nowrap;vertical-align:1px}
+.k-side::before,.scTag.long::before,.scTag.short::before,.status.long::before,.status.short::before{content:"";flex:none;width:12px;height:12px;border-radius:0;background:currentColor;  -webkit-mask:var(--arw) center/contain no-repeat;mask:var(--arw) center/contain no-repeat}
+.k-side.short,.scTag.short{background:var(--red-bg);color:var(--red-ink)}
+.k-side.short::before,.scTag.short::before,.status.short::before{transform:rotate(180deg)}
+.k-row .t>b .k-side{margin-left:4px;padding:2px 7px 2px 5px}
+.k-ring{position:relative;display:inline-grid;place-items:center;flex:none;width:52px;height:52px}
+.k-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.k-ring circle{fill:none;stroke-width:4.5}.k-ring .bg{stroke:var(--raise)}.k-ring .fg{stroke:var(--tint);stroke-linecap:round}
+.k-ring b{font:700 .8125rem var(--font);font-variant-numeric:tabular-nums}
+.k-prob{display:grid;justify-items:end;gap:4px}.k-prob b{font:700 .9375rem var(--font);font-variant-numeric:tabular-nums}
+.k-pbar{display:block;width:56px;height:6px;border-radius:3px;background:var(--raise);overflow:hidden}.k-pbar i{display:block;height:100%;border-radius:3px;background:var(--tint)}
+.k-list{display:grid;min-width:0}
+.k-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;min-height:52px;padding:8px 0;border-top:1px solid var(--line);color:var(--label);text-decoration:none}
+.k-row:has(>.ic){grid-template-columns:36px minmax(0,1fr) auto}
+.k-list>.k-row:first-child,.k-list>.k-lh+.k-row{border-top:0}
+a.k-row:hover{background:color-mix(in srgb,var(--label) 3%,transparent)}
+.k-row>.ic{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--raise);color:var(--label)}.k-row>.ic svg{width:20px;height:20px}
+.k-row>.ic:has(.k-light){background:none;width:36px}.k-row>.ic .k-light{width:30px;height:30px}
+.k-row>div:not(.rv){min-width:0}.k-row>div:not(.rv)>b{display:block;font:600 .9375rem/1.3 var(--font)}.k-row>div:not(.rv)>small{display:block;font-size:.8125rem;line-height:1.35;color:var(--label2)}
+.k-row .rv{display:flex;align-items:center;gap:12px;text-align:right;white-space:nowrap}
+.k-row .rv>span{display:grid;justify-items:end}.k-row .rv b{font:700 1rem var(--font);font-variant-numeric:tabular-nums}.k-row .rv small{font:600 .8125rem var(--font)}
+.k-row .rv>b+small{display:block}
+.k-row .rv:has(>b){display:grid;justify-items:end;gap:0}
+.k-lh{display:flex;justify-content:space-between;gap:10px;padding:2px 0 6px;font:500 .8125rem var(--font);color:var(--label2);border-bottom:1px solid var(--line)}
+.k-x{display:grid!important;place-items:center;width:44px;height:44px;min-width:44px;padding:0!important;border-radius:50%!important}
+.k-x svg{width:18px;height:18px}.dlgHead .k-x{flex:none}
+.k-sec{display:grid;gap:var(--s3);min-width:0}.k-sec>h3{margin:0;font:600 .8125rem var(--font);color:var(--label2);letter-spacing:.01em}
+.k-sec .k-list,.kSheet>.k-list{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:2px 14px}
+.k-det{border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.k-det>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:var(--s2) 14px;font:600 .875rem var(--font);color:var(--label);cursor:pointer}
+.k-det>summary::-webkit-details-marker{display:none}.k-det>summary::after{content:"›";font-size:1.2rem;color:var(--label2);transition:transform .2s}.k-det[open]>summary::after{transform:rotate(90deg)}
+.k-detB{padding:0 14px 14px;display:grid;gap:var(--s3);min-width:0}
+.kLH{display:flex;align-items:center;gap:12px}.kLH .k-light{width:44px;height:44px;font-size:1.3rem}
+/* card Funding e flussi (prefisso fs-): solo contesto, nessun effetto sulla strategia */
+.fs-app{max-width:760px;margin:0 auto;padding:16px;display:grid;gap:12px}
+.fs-pv{margin:0;font:500 .75rem var(--font);color:var(--label3)}
+.fs-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fs-sub{margin:-8px 0 0;font-size:.8125rem;color:var(--label2)}
+.fs-row{display:grid;gap:6px;min-width:0}
+.fs-row>.t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.fs-row>.t b{font:600 .9375rem var(--font)}.fs-row>.t span{font:500 .8125rem var(--font);color:var(--label2)}
+.fs-row .k-bar{height:84px;margin-bottom:4px}
+.fs-st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fs-st>.k-stat{background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.fs-st .k-stat .v{font-size:1.15rem}
+.fs-ch{display:block;width:100%;overflow:visible}
+.fs-ch text{font:500 11px var(--font);fill:var(--label2)}
+.fs-ch .ax{stroke:var(--line);stroke-width:1}
+.fs-ch .zero{stroke:var(--line2);stroke-width:1}
+.fs-ch .thr{stroke:var(--orange);stroke-width:1.5;stroke-dasharray:5 4}
+.fs-ch .pay{fill:color-mix(in srgb,var(--tint) 30%,transparent)}
+.fs-ch .liv{fill:var(--tint)}
+.fs-ch .proj{stroke:var(--tint);stroke-width:2;stroke-dasharray:3 4;fill:none}
+.fs-ch .buy{fill:color-mix(in srgb,var(--tint) 70%,transparent)}.fs-ch .sell{fill:color-mix(in srgb,var(--orange) 75%,transparent)}
+.fs-ch .gap{fill:url(#fsHatch)}.fs-ch .hatch{stroke:var(--line2);stroke-width:1}
+.fs-ch .fut{fill:var(--raise);opacity:.6}
+.fs-ch .now{stroke:var(--mint);stroke-width:2}
+.fs-ch .cz{stroke:var(--orange);stroke-width:3;stroke-linecap:round}
+.fs-ch .ttl{font-weight:600;fill:var(--label)}
+.fs-det p{margin:0;font-size:.875rem;line-height:1.5;color:var(--label2)}.fs-det p b{color:var(--label)}
+.fs-det table{border-collapse:collapse;font-size:.8125rem;width:100%}
+.fs-det td,.fs-det th{padding:5px 6px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.fs-det th{font-weight:600;color:var(--label2)}.fs-det td:first-child,.fs-det th:first-child{text-align:left}
+@media (min-width:900px){.fs-app{padding:28px 32px}}
+
+</style></head>
+<body><main class="app fs-app"><p class="fs-pv">Anteprima A · barre sulla soglia · dati veri del repository · solo informativo</p><section id="fsCard" class="k-card"></section></main>
+<script>window.FS_VAR="A";window.FS_DATA={
+ "asof": "2026-12-03 08:03:00",
+ "side": "short",
+ "domenica": "2026-12-06",
+ "funding": {
+  "soglia_giorno": -0.0003,
+  "fund7_ora": 0.00018241999999998572,
+  "stima_domenica": 0.00015907047619046193,
+  "stima_24h_prima": 0.0001497042857142857,
+  "media_ultimi_3_pagamenti_8h": 4.930333333333334e-05,
+  "ultimo_campione_orario": 3.47e-06,
+  "ultimo_campione_t": "2026-12-03 08:03:00",
+  "pagamenti_8h": [
+   [
+    "2026-11-26 16:00:00",
+    4.502e-05
+   ],
+   [
+    "2026-11-27 00:00:00",
+    9.858e-05
+   ],
+   [
+    "2026-11-27 08:00:00",
+    5.026e-05
+   ],
+   [
+    "2026-11-27 16:00:00",
+    1.156e-05
+   ],
+   [
+    "2026-11-28 00:00:00",
+    8.319e-05
+   ],
+   [
+    "2026-11-28 08:00:00",
+    7.071e-05
+   ],
+   [
+    "2026-11-28 16:00:00",
+    3.174e-05
+   ],
+   [
+    "2026-11-29 00:00:00",
+    6.056e-05
+   ],
+   [
+    "2026-11-29 08:00:00",
+    4.076e-05
+   ],
+   [
+    "2026-11-29 16:00:00",
+    6.961e-05
+   ],
+   [
+    "2026-11-30 00:00:00",
+    6.536e-05
+   ],
+   [
+    "2026-11-30 08:00:00",
+    4.908e-05
+   ],
+   [
+    "2026-11-30 16:00:00",
+    3.966e-05
+   ],
+   [
+    "2026-12-01 00:00:00",
+    9.087e-05
+   ],
+   [
+    "2026-12-01 08:00:00",
+    9.48e-05
+   ],
+   [
+    "2026-12-01 16:00:00",
+    8.935e-05
+   ],
+   [
+    "2026-12-02 00:00:00",
+    2.097e-05
+   ],
+   [
+    "2026-12-02 08:00:00",
+    2.246e-05
+   ],
+   [
+    "2026-12-02 16:00:00",
+    7.782e-05
+   ],
+   [
+    "2026-12-03 00:00:00",
+    6.831e-05
+   ],
+   [
+    "2026-12-03 08:00:00",
+    1.78e-06
+   ]
+  ],
+  "campioni_orari": [
+   [
+    "2026-11-30 07:58:00",
+    5.085999999999999e-05
+   ],
+   [
+    "2026-11-30 09:03:00",
+    1.65e-05
+   ],
+   [
+    "2026-11-30 09:10:00",
+    1.0580000000000002e-05
+   ],
+   [
+    "2026-11-30 09:13:00",
+    7.98e-06
+   ],
+   [
+    "2026-11-30 09:17:00",
+    7.98e-06
+   ],
+   [
+    "2026-11-30 09:23:00",
+    8.06e-06
+   ],
+   [
+    "2026-11-30 09:44:00",
+    7.27e-06
+   ],
+   [
+    "2026-11-30 10:33:00",
+    -1.28e-06
+   ],
+   [
+    "2026-11-30 11:03:00",
+    -4.969999999999999e-06
+   ],
+   [
+    "2026-11-30 12:03:00",
+    -1.03e-05
+   ],
+   [
+    "2026-11-30 13:03:00",
+    2.142e-05
+   ],
+   [
+    "2026-11-30 14:03:00",
+    3.363e-05
+   ],
+   [
+    "2026-11-30 15:03:00",
+    2.663e-05
+   ],
+   [
+    "2026-11-30 16:03:00",
+    4.038e-05
+   ],
+   [
+    "2026-11-30 17:03:00",
+    4.081e-05
+   ],
+   [
+    "2026-11-30 18:03:00",
+    6.556e-05
+   ],
+   [
+    "2026-11-30 19:03:00",
+    5.103e-05
+   ],
+   [
+    "2026-11-30 20:03:00",
+    5.5700000000000005e-05
+   ],
+   [
+    "2026-11-30 21:03:00",
+    8.119999999999998e-05
+   ],
+   [
+    "2026-11-30 22:03:00",
+    8.399e-05
+   ],
+   [
+    "2026-11-30 23:03:00",
+    9.139000000000002e-05
+   ],
+   [
+    "2026-11-30 23:38:00",
+    9.395e-05
+   ],
+   [
+    "2026-12-01 01:03:00",
+    9.799e-05
+   ],
+   [
+    "2026-12-01 02:03:00",
+    8.869e-05
+   ],
+   [
+    "2026-12-01 04:03:00",
+    0.0001
+   ],
+   [
+    "2026-12-01 05:03:00",
+    8.946000000000001e-05
+   ],
+   [
+    "2026-12-01 06:03:00",
+    8.515e-05
+   ],
+   [
+    "2026-12-01 07:03:00",
+    0.0001
+   ],
+   [
+    "2026-12-01 08:02:00",
+    9.771e-05
+   ],
+   [
+    "2026-12-01 09:03:00",
+    9.356e-05
+   ],
+   [
+    "2026-12-01 10:03:00",
+    9.719e-05
+   ],
+   [
+    "2026-12-01 10:44:00",
+    8.818e-05
+   ],
+   [
+    "2026-12-01 12:03:00",
+    7.769e-05
+   ],
+   [
+    "2026-12-01 13:03:00",
+    9.536e-05
+   ],
+   [
+    "2026-12-01 14:03:00",
+    0.0001
+   ],
+   [
+    "2026-12-01 15:03:00",
+    0.0001
+   ],
+   [
+    "2026-12-01 16:03:00",
+    9.213e-05
+   ],
+   [
+    "2026-12-01 16:34:00",
+    6.485e-05
+   ],
+   [
+    "2026-12-01 17:03:00",
+    6.743e-05
+   ],
+   [
+    "2026-12-01 18:03:00",
+    5.939e-05
+   ],
+   [
+    "2026-12-01 19:03:00",
+    5.718e-05
+   ],
+   [
+    "2026-12-01 20:03:00",
+    4.085e-05
+   ],
+   [
+    "2026-12-01 21:03:00",
+    2.379e-05
+   ],
+   [
+    "2026-12-01 22:03:00",
+    2.838e-05
+   ],
+   [
+    "2026-12-01 23:02:00",
+    2.725e-05
+   ],
+   [
+    "2026-12-02 00:03:00",
+    2.123e-05
+   ],
+   [
+    "2026-12-02 01:03:00",
+    3.167e-05
+   ],
+   [
+    "2026-12-02 02:03:00",
+    2.099e-05
+   ],
+   [
+    "2026-12-02 03:03:00",
+    1.4679999999999998e-05
+   ],
+   [
+    "2026-12-02 04:03:00",
+    2.159e-05
+   ],
+   [
+    "2026-12-02 05:03:00",
+    3.628e-05
+   ],
+   [
+    "2026-12-02 06:03:00",
+    2.322e-05
+   ],
+   [
+    "2026-12-02 07:03:00",
+    2.5080000000000004e-05
+   ],
+   [
+    "2026-12-02 08:03:00",
+    2.338e-05
+   ],
+   [
+    "2026-12-02 08:50:00",
+    1.849e-05
+   ],
+   [
+    "2026-12-02 10:03:00",
+    4.993e-05
+   ],
+   [
+    "2026-12-02 11:03:00",
+    6.973e-05
+   ],
+   [
+    "2026-12-02 12:03:00",
+    0.0001
+   ],
+   [
+    "2026-12-02 13:03:00",
+    0.0001
+   ],
+   [
+    "2026-12-02 14:03:00",
+    0.0001
+   ],
+   [
+    "2026-12-02 15:03:00",
+    0.0001
+   ],
+   [
+    "2026-12-02 16:03:00",
+    7.858999999999999e-05
+   ],
+   [
+    "2026-12-02 17:03:00",
+    2.457e-05
+   ],
+   [
+    "2026-12-02 18:03:00",
+    1.338e-05
+   ],
+   [
+    "2026-12-02 19:03:00",
+    2.704e-05
+   ],
+   [
+    "2026-12-02 20:03:00",
+    6.484e-05
+   ],
+   [
+    "2026-12-02 21:03:00",
+    8.779e-05
+   ],
+   [
+    "2026-12-02 22:03:00",
+    8.952e-05
+   ],
+   [
+    "2026-12-02 23:03:00",
+    8.66e-05
+   ],
+   [
+    "2026-12-03 00:03:00",
+    7.28e-05
+   ],
+   [
+    "2026-12-03 01:03:00",
+    6.149e-05
+   ],
+   [
+    "2026-12-03 02:03:00",
+    5.676e-05
+   ],
+   [
+    "2026-12-03 03:03:00",
+    5.285e-05
+   ],
+   [
+    "2026-12-03 04:03:00",
+    5.908e-05
+   ],
+   [
+    "2026-12-03 05:03:00",
+    5.647e-05
+   ],
+   [
+    "2026-12-03 06:03:00",
+    1.089e-05
+   ],
+   [
+    "2026-12-03 07:03:00",
+    -3.25e-06
+   ],
+   [
+    "2026-12-03 08:03:00",
+    3.47e-06
+   ]
+  ],
+  "giorni_settimana": [
+   [
+    "2026-11-30",
+    0.0001541
+   ],
+   [
+    "2026-12-01",
+    0.00027502
+   ],
+   [
+    "2026-12-02",
+    0.0001212499999999
+   ],
+   [
+    "2026-12-03",
+    null
+   ],
+   [
+    "2026-12-04",
+    null
+   ],
+   [
+    "2026-12-05",
+    null
+   ],
+   [
+    "2026-12-06",
+    null
+   ]
+  ]
+ },
+ "flusso": {
+  "live_flow_ora": -0.03798152894327885,
+  "stima_domenica": -0.0457815322347452,
+  "stima_24h_prima": -0.09613406213356838,
+  "pf14z_giorni": [
+   [
+    "2026-11-19",
+    -1.532
+   ],
+   [
+    "2026-11-20",
+    -1.65
+   ],
+   [
+    "2026-11-21",
+    -1.407
+   ],
+   [
+    "2026-11-22",
+    -1.18
+   ],
+   [
+    "2026-11-23",
+    -1.014
+   ],
+   [
+    "2026-11-24",
+    -0.835
+   ],
+   [
+    "2026-11-25",
+    -0.82
+   ],
+   [
+    "2026-11-26",
+    -0.634
+   ],
+   [
+    "2026-11-27",
+    -0.281
+   ],
+   [
+    "2026-11-28",
+    -0.05
+   ],
+   [
+    "2026-11-29",
+    -0.017
+   ],
+   [
+    "2026-11-30",
+    -0.001
+   ],
+   [
+    "2026-12-01",
+    -0.096
+   ],
+   [
+    "2026-12-02",
+    -0.046
+   ]
+  ],
+  "orario_perp": [
+   [
+    "2026-11-26 09:00:00",
+    -0.0255
+   ],
+   [
+    "2026-11-26 10:00:00",
+    -0.2219
+   ],
+   [
+    "2026-11-26 11:00:00",
+    0.1044
+   ],
+   [
+    "2026-11-26 12:00:00",
+    -0.0162
+   ],
+   [
+    "2026-11-26 13:00:00",
+    0.0273
+   ],
+   [
+    "2026-11-26 14:00:00",
+    -0.0274
+   ],
+   [
+    "2026-11-26 15:00:00",
+    -0.0019
+   ],
+   [
+    "2026-11-26 16:00:00",
+    0.0161
+   ],
+   [
+    "2026-11-26 17:00:00",
+    0.0392
+   ],
+   [
+    "2026-11-26 18:00:00",
+    0.0162
+   ],
+   [
+    "2026-11-26 19:00:00",
+    0.1685
+   ],
+   [
+    "2026-11-26 20:00:00",
+    0.0859
+   ],
+   [
+    "2026-11-26 21:00:00",
+    0.0799
+   ],
+   [
+    "2026-11-26 22:00:00",
+    0.002
+   ],
+   [
+    "2026-11-26 23:00:00",
+    -0.0022
+   ],
+   [
+    "2026-11-27 00:00:00",
+    -0.0097
+   ],
+   [
+    "2026-11-27 01:00:00",
+    0.0375
+   ],
+   [
+    "2026-11-27 02:00:00",
+    0.1271
+   ],
+   [
+    "2026-11-27 03:00:00",
+    0.0445
+   ],
+   [
+    "2026-11-27 04:00:00",
+    -0.0578
+   ],
+   [
+    "2026-11-27 05:00:00",
+    0.0718
+   ],
+   [
+    "2026-11-27 06:00:00",
+    -0.1023
+   ],
+   [
+    "2026-11-27 07:00:00",
+    -0.0024
+   ],
+   [
+    "2026-11-27 08:00:00",
+    0.078
+   ],
+   [
+    "2026-11-27 09:00:00",
+    -0.0768
+   ],
+   [
+    "2026-11-27 10:00:00",
+    0.011
+   ],
+   [
+    "2026-11-27 11:00:00",
+    -0.0323
+   ],
+   [
+    "2026-11-27 12:00:00",
+    -0.047
+   ],
+   [
+    "2026-11-27 13:00:00",
+    -0.0529
+   ],
+   [
+    "2026-11-27 14:00:00",
+    -0.0683
+   ],
+   [
+    "2026-11-27 15:00:00",
+    0.0391
+   ],
+   [
+    "2026-11-27 16:00:00",
+    -0.049
+   ],
+   [
+    "2026-11-27 17:00:00",
+    -0.0378
+   ],
+   [
+    "2026-11-27 18:00:00",
+    -0.0213
+   ],
+   [
+    "2026-11-27 19:00:00",
+    0.0207
+   ],
+   [
+    "2026-11-27 20:00:00",
+    0.0042
+   ],
+   [
+    "2026-11-27 21:00:00",
+    -0.0585
+   ],
+   [
+    "2026-11-27 22:00:00",
+    0.0353
+   ],
+   [
+    "2026-11-27 23:00:00",
+    0.0652
+   ],
+   [
+    "2026-11-28 00:00:00",
+    -0.1586
+   ],
+   [
+    "2026-11-28 01:00:00",
+    0.1346
+   ],
+   [
+    "2026-11-28 02:00:00",
+    -0.197
+   ],
+   [
+    "2026-11-28 03:00:00",
+    0.1095
+   ],
+   [
+    "2026-11-28 04:00:00",
+    -0.1136
+   ],
+   [
+    "2026-11-28 05:00:00",
+    -0.1256
+   ],
+   [
+    "2026-11-28 06:00:00",
+    -0.1244
+   ],
+   [
+    "2026-11-28 07:00:00",
+    0.0382
+   ],
+   [
+    "2026-11-28 08:00:00",
+    -0.2625
+   ],
+   [
+    "2026-11-28 09:00:00",
+    -0.0567
+   ],
+   [
+    "2026-11-28 10:00:00",
+    -0.0547
+   ],
+   [
+    "2026-11-28 11:00:00",
+    0.0262
+   ],
+   [
+    "2026-11-28 12:00:00",
+    0.0279
+   ],
+   [
+    "2026-11-28 13:00:00",
+    -0.0945
+   ],
+   [
+    "2026-11-28 14:00:00",
+    0.1325
+   ],
+   [
+    "2026-11-28 15:00:00",
+    0.1196
+   ],
+   [
+    "2026-11-28 16:00:00",
+    0.0445
+   ],
+   [
+    "2026-11-28 17:00:00",
+    -0.1265
+   ],
+   [
+    "2026-11-28 18:00:00",
+    0.0983
+   ],
+   [
+    "2026-11-28 19:00:00",
+    -0.1861
+   ],
+   [
+    "2026-11-28 20:00:00",
+    -0.0067
+   ],
+   [
+    "2026-11-28 21:00:00",
+    0.0054
+   ],
+   [
+    "2026-11-28 22:00:00",
+    0.1772
+   ],
+   [
+    "2026-11-28 23:00:00",
+    0.0794
+   ],
+   [
+    "2026-11-29 00:00:00",
+    -0.0602
+   ],
+   [
+    "2026-11-29 01:00:00",
+    0.0175
+   ],
+   [
+    "2026-11-29 02:00:00",
+    0.0265
+   ],
+   [
+    "2026-11-29 03:00:00",
+    -0.0042
+   ],
+   [
+    "2026-11-29 04:00:00",
+    0.0617
+   ],
+   [
+    "2026-11-29 05:00:00",
+    0.2685
+   ],
+   [
+    "2026-11-29 06:00:00",
+    -0.0401
+   ],
+   [
+    "2026-11-29 07:00:00",
+    0.0365
+   ],
+   [
+    "2026-11-29 08:00:00",
+    -0.1067
+   ],
+   [
+    "2026-11-29 09:00:00",
+    -0.0395
+   ],
+   [
+    "2026-11-29 10:00:00",
+    -0.0236
+   ],
+   [
+    "2026-11-29 11:00:00",
+    0.067
+   ],
+   [
+    "2026-11-29 12:00:00",
+    -0.0834
+   ],
+   [
+    "2026-11-29 13:00:00",
+    0.036
+   ],
+   [
+    "2026-11-29 14:00:00",
+    -0.0005
+   ],
+   [
+    "2026-11-29 15:00:00",
+    -0.0047
+   ],
+   [
+    "2026-11-29 16:00:00",
+    -0.0614
+   ],
+   [
+    "2026-11-29 17:00:00",
+    -0.021
+   ],
+   [
+    "2026-11-29 18:00:00",
+    0.0783
+   ],
+   [
+    "2026-11-29 19:00:00",
+    -0.0598
+   ],
+   [
+    "2026-11-29 20:00:00",
+    -0.1499
+   ],
+   [
+    "2026-11-29 21:00:00",
+    -0.0045
+   ],
+   [
+    "2026-11-29 22:00:00",
+    0.0486
+   ],
+   [
+    "2026-11-29 23:00:00",
+    0.0883
+   ],
+   [
+    "2026-11-30 00:00:00",
+    -0.11
+   ],
+   [
+    "2026-11-30 01:00:00",
+    -0.0466
+   ],
+   [
+    "2026-11-30 02:00:00",
+    0.0788
+   ],
+   [
+    "2026-11-30 03:00:00",
+    -0.0743
+   ],
+   [
+    "2026-11-30 04:00:00",
+    -0.1444
+   ],
+   [
+    "2026-11-30 05:00:00",
+    -0.167
+   ],
+   [
+    "2026-11-30 06:00:00",
+    -0.0077
+   ],
+   [
+    "2026-11-30 07:00:00",
+    -0.122
+   ],
+   [
+    "2026-11-30 08:00:00",
+    -0.1021
+   ],
+   [
+    "2026-11-30 09:00:00",
+    -0.0448
+   ],
+   [
+    "2026-11-30 10:00:00",
+    0.1397
+   ],
+   [
+    "2026-11-30 11:00:00",
+    -0.079
+   ],
+   [
+    "2026-11-30 12:00:00",
+    -0.0211
+   ],
+   [
+    "2026-11-30 13:00:00",
+    -0.0139
+   ],
+   [
+    "2026-11-30 14:00:00",
+    -0.0467
+   ],
+   [
+    "2026-11-30 15:00:00",
+    -0.0022
+   ],
+   [
+    "2026-11-30 16:00:00",
+    0.025
+   ],
+   [
+    "2026-11-30 17:00:00",
+    -0.0253
+   ],
+   [
+    "2026-11-30 18:00:00",
+    0.0568
+   ],
+   [
+    "2026-11-30 19:00:00",
+    -0.0877
+   ],
+   [
+    "2026-11-30 20:00:00",
+    0.0153
+   ],
+   [
+    "2026-11-30 21:00:00",
+    0.0962
+   ],
+   [
+    "2026-11-30 22:00:00",
+    0.1006
+   ],
+   [
+    "2026-11-30 23:00:00",
+    -0.0346
+   ],
+   [
+    "2026-12-01 00:00:00",
+    -0.1528
+   ],
+   [
+    "2026-12-01 01:00:00",
+    -0.0549
+   ],
+   [
+    "2026-12-01 02:00:00",
+    0.0739
+   ],
+   [
+    "2026-12-01 03:00:00",
+    0.1324
+   ],
+   [
+    "2026-12-01 04:00:00",
+    -0.0512
+   ],
+   [
+    "2026-12-01 05:00:00",
+    -0.0208
+   ],
+   [
+    "2026-12-01 06:00:00",
+    -0.0325
+   ],
+   [
+    "2026-12-01 07:00:00",
+    -0.0639
+   ],
+   [
+    "2026-12-01 08:00:00",
+    -0.0232
+   ],
+   [
+    "2026-12-01 09:00:00",
+    0.0285
+   ],
+   [
+    "2026-12-01 10:00:00",
+    0.0709
+   ],
+   [
+    "2026-12-01 11:00:00",
+    -0.0403
+   ],
+   [
+    "2026-12-01 12:00:00",
+    -0.0099
+   ],
+   [
+    "2026-12-01 13:00:00",
+    -0.1931
+   ],
+   [
+    "2026-12-01 14:00:00",
+    0.0433
+   ],
+   [
+    "2026-12-01 15:00:00",
+    -0.038
+   ],
+   [
+    "2026-12-01 16:00:00",
+    -0.0837
+   ],
+   [
+    "2026-12-01 17:00:00",
+    -0.0763
+   ],
+   [
+    "2026-12-01 18:00:00",
+    0.0424
+   ],
+   [
+    "2026-12-01 19:00:00",
+    -0.1664
+   ],
+   [
+    "2026-12-01 20:00:00",
+    0.0975
+   ],
+   [
+    "2026-12-01 21:00:00",
+    0.0634
+   ],
+   [
+    "2026-12-01 22:00:00",
+    -0.1534
+   ],
+   [
+    "2026-12-01 23:00:00",
+    -0.0492
+   ],
+   [
+    "2026-12-02 00:00:00",
+    null
+   ],
+   [
+    "2026-12-02 01:00:00",
+    null
+   ],
+   [
+    "2026-12-02 02:00:00",
+    null
+   ],
+   [
+    "2026-12-02 03:00:00",
+    null
+   ],
+   [
+    "2026-12-02 04:00:00",
+    null
+   ],
+   [
+    "2026-12-02 05:00:00",
+    null
+   ],
+   [
+    "2026-12-02 06:00:00",
+    null
+   ],
+   [
+    "2026-12-02 07:00:00",
+    null
+   ],
+   [
+    "2026-12-02 08:00:00",
+    null
+   ],
+   [
+    "2026-12-02 09:00:00",
+    null
+   ],
+   [
+    "2026-12-02 10:00:00",
+    null
+   ],
+   [
+    "2026-12-02 11:00:00",
+    null
+   ],
+   [
+    "2026-12-02 12:00:00",
+    null
+   ],
+   [
+    "2026-12-02 13:00:00",
+    null
+   ],
+   [
+    "2026-12-02 14:00:00",
+    null
+   ],
+   [
+    "2026-12-02 15:00:00",
+    null
+   ],
+   [
+    "2026-12-02 16:00:00",
+    null
+   ],
+   [
+    "2026-12-02 17:00:00",
+    null
+   ],
+   [
+    "2026-12-02 18:00:00",
+    null
+   ],
+   [
+    "2026-12-02 19:00:00",
+    null
+   ],
+   [
+    "2026-12-02 20:00:00",
+    null
+   ],
+   [
+    "2026-12-02 21:00:00",
+    null
+   ],
+   [
+    "2026-12-02 22:00:00",
+    null
+   ],
+   [
+    "2026-12-02 23:00:00",
+    null
+   ],
+   [
+    "2026-12-03 00:00:00",
+    null
+   ],
+   [
+    "2026-12-03 01:00:00",
+    null
+   ],
+   [
+    "2026-12-03 02:00:00",
+    null
+   ],
+   [
+    "2026-12-03 03:00:00",
+    null
+   ],
+   [
+    "2026-12-03 04:00:00",
+    null
+   ],
+   [
+    "2026-12-03 05:00:00",
+    null
+   ],
+   [
+    "2026-12-03 06:00:00",
+    null
+   ],
+   [
+    "2026-12-03 07:00:00",
+    null
+   ]
+  ],
+  "oggi_parziale_coinalyze": -0.0608,
+  "ultima_ora_perp": "2026-12-01 23:00:00"
+ },
+ "esito": {
+  "funding_ok": false,
+  "flusso_ok": false,
+  "progresso_funding": -0.5302349206348732,
+  "progresso_24h_prima": -0.4990142857142857,
+  "frase": "lontana"
+ }
+};</script>
+<script>
+// Card "Funding e flussi dei futures" (solo contesto): A = barre sulla soglia, B = grafico orario. Dati in window.FS_DATA.
+(function () {
+  const D = window.FS_DATA, V = window.FS_VAR, el = document.getElementById("fsCard");
+  const L = D.side === "long", F = D.funding, W = D.flusso, E = D.esito;
+  const it = (x, d) => (x < 0 ? "−" : x > 0 ? "+" : "") + Math.abs(x).toFixed(d).replace(".", ",");
+  const pd = x => it(x * 100, 3) + "%";                // funding: frazione al giorno → "% al giorno"
+  const p8 = x => it(x * 100, 4) + "%";                // funding: frazione ogni 8 ore
+  const sg = x => it(x, 2) + "σ";
+  const t = s => new Date(s.replace(" ", "T") + "Z");
+  const dd = s => { const d = t(s); return String(d.getUTCDate()).padStart(2, "0") + "/" + String(d.getUTCMonth() + 1).padStart(2, "0"); };
+  const hh = s => String(t(s).getUTCHours()).padStart(2, "0") + ":" + String(t(s).getUTCMinutes()).padStart(2, "0");
+  const thr = F.soglia_giorno, side = L ? "long" : "short";
+  const FRASE = { attiva: "La regola di distribuzione <b>scatterebbe</b> domenica.", vicina: "La regola di distribuzione è <b>vicina</b>.",
+    "si avvicina": "La regola di distribuzione <b>si sta avvicinando</b>.", "si allontana": "La regola di distribuzione <b>si sta allontanando</b>.",
+    stabile: "La regola di distribuzione è <b>a metà strada</b>, ferma.", lontana: "La regola di distribuzione è <b>lontana</b>." };
+  const need = L ? `funding medio 7 giorni sopra ${pd(thr)} al giorno <i>e</i> flussi in vendita` : `funding medio 7 giorni sotto ${pd(thr)} al giorno <i>e</i> flussi in acquisto`;
+  const buyShare = W.oggi_parziale_coinalyze == null ? null : Math.round((1 + W.oggi_parziale_coinalyze) / 2 * 100);
+  const head = `<header><div class="fs-head"><h2 class="k-h">Funding e flussi dei futures</h2><span class="k-pill">solo contesto</span></div></header>
+    <p class="fs-sub">Posizione <span class="k-side ${side}">${L ? "Long" : "Short"}</span> · dati alle ${hh(D.asof)} UTC del ${dd(D.asof)} · la regola legge domenica ${dd(D.domenica)} a fine giornata</p>
+    <p class="k-ans">${FRASE[E.frase]}</p>
+    <p class="k-note">Per uscire dallo ${side} servono ${need}. Ora: funding ${E.funding_ok ? "oltre" : "lontano dalla"} soglia, flussi ${E.flusso_ok ? "dal lato della regola" : "non ancora dal lato della regola"}. Nessuna previsione sul prezzo.</p>`;
+  const trend = `<p class="k-note">Ultime 24 ore: stima del funding di domenica ${pd(F.stima_24h_prima)} → ${pd(F.stima_domenica)} al giorno; stima del flusso ${sg(W.stima_24h_prima)} → ${sg(W.stima_domenica)}.</p>`;
+  const det = `<details class="k-det fs-det"><summary>Cos'è il funding (non è il volume)</summary><div class="k-detB">
+      <p>Il <b>funding</b> è il pagamento che ogni 8 ore (00, 08, 16 UTC) passa fra chi è long e chi è short sui futures perpetui. Se è positivo i long pagano gli short: di solito vuol dire long affollati. Dipende dal premio del perpetuo sul prezzo spot, <b>non dai volumi</b>.</p>
+      <p>Il <b>flusso</b> invece è volume: acquisti a mercato contro vendite a mercato sui futures Binance. La regola usa la media di giovedì, venerdì e sabato del flusso a 14 giorni, in deviazioni (σ) dalla norma dei 6 mesi.</p>
+      <p>Il funding cambia davvero solo a ogni pagamento: il valore "orario" è la previsione del prossimo pagamento e oscilla. Per questo la stima di domenica usa la media degli ultimi 3 pagamenti (24 ore) per i pagamenti che mancano.</p></div></details>
+    <details class="k-det fs-det"><summary>Serve guardarlo ora per ora? (verifica dal 2021)</summary><div class="k-detB">
+      <p>Su 308 settimane la condizione è stata vera di domenica 17 volte; con una posizione aperta 4 volte (le 4 uscite per distribuzione). Nel 91% delle settimane in posizione il funding era sotto metà soglia.</p>
+      <table><tr><th>Settimane sbagliate (su 308)</th><th>gio 12</th><th>ven 12</th><th>sab 12</th></tr>
+        <tr><td>Lettura giornaliera (ieri)</td><td>4</td><td>5</td><td>4</td></tr>
+        <tr><td>Funding orario istantaneo</td><td>12</td><td>5</td><td>3</td></tr>
+        <tr><td>Media ultimi 3 pagamenti*</td><td>4</td><td>2</td><td>1</td></tr></table>
+      <p>La lettura oraria non anticipa la decisione: a metà settimana sbaglia quanto o più di quella giornaliera; aiuta solo venerdì–sabato e su pochi casi. *Prova esplorativa, non preregistrata.</p></div></details>`;
+
+  function bar(lo, hi, zone, marks) {   // k-bar: zona della regola + tacche + punto
+    const x = v => Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100));
+    const z = `<i class="bd warn" style="left:${x(zone[0])}%;width:${x(zone[1]) - x(zone[0])}%"></i>`;
+    return `<div class="k-bar"><i class="trk"></i>${z}${marks.map(m => m.kind === "dot" ? `<i class="dot" style="left:${x(m.v)}%"></i>` : `<i class="tk ${m.cls || ""}" style="left:${x(m.v)}%"></i>`).join("")}
+      ${marks.filter(m => m.lb).map(m => { const p = x(m.v), a = p < 18 ? "" : p > 82 ? "e" : "c"; return `<span class="lb ${m.pos} ${a}" style="left:${p}%">${m.lb}</span>`; }).join("")}</div>`;
+  }
+  function variantA() {
+    const lo = Math.min(-0.0006, thr * 1.8, F.stima_domenica, F.fund7_ora), hi = Math.max(L ? thr * 1.4 : 0.0006, F.stima_domenica * 1.3, F.fund7_ora * 1.3);
+    const fz = L ? [thr, hi] : [lo, thr];
+    const fb = bar(lo, hi, fz, [{ v: thr, cls: "neg", lb: `soglia <b>${pd(thr)}</b>`, pos: "up" }, { v: 0, cls: "" },
+      { v: F.fund7_ora, cls: "now" }, { v: F.stima_domenica, kind: "dot", lb: `domenica ≈ <b>${pd(F.stima_domenica)}</b>`, pos: "dn" }]);
+    const fl = Math.max(-2.5, Math.min(2.5, W.stima_domenica));
+    const wb = bar(-2.5, 2.5, L ? [-2.5, 0] : [0, 2.5], [{ v: 0, cls: "neg", lb: "soglia <b>0</b>", pos: "up" }, { v: Math.max(-2.5, Math.min(2.5, W.live_flow_ora)), cls: "now" },
+      { v: fl, kind: "dot", lb: `domenica ≈ <b>${sg(W.stima_domenica)}</b>`, pos: "dn" }]);
+    el.innerHTML = head + `
+      <div class="fs-row"><div class="t"><b>Funding medio 7 giorni</b><span>al giorno · ora ${pd(F.fund7_ora)}</span></div>${fb}</div>
+      <div class="fs-row"><div class="t"><b>Flusso dei futures</b><span>acquisti − vendite · ora ${sg(W.live_flow_ora)}</span></div>${wb}</div>
+      <div class="k-legend"><span><i class="warn"></i>zona in cui scatta la regola</span><span><i class="tk now"></i>valore di oggi</span><span><i class="dotL"></i>stima per domenica</span></div>
+      <div class="fs-st"><div class="k-stat"><span class="l">Ultimi 3 pagamenti</span><span class="v num">${p8(F.media_ultimi_3_pagamenti_8h)}</span><span class="d">ogni 8 ore (media 24 ore)</span></div>
+        <div class="k-stat"><span class="l">Futures oggi finora</span><span class="v num">${buyShare == null ? "–" : buyShare + "%"} <small>acquisti</small></span><span class="d">${buyShare == null ? "dato non disponibile" : (100 - buyShare) + "% vendite a mercato"}</span></div></div>
+      ${trend}${det}`;
+  }
+  function chart() {   // B: due pannelli orari (funding ogni 8 ore e flusso perp) dagli ultimi 7 giorni a domenica
+    const w = Math.max(300, el.clientWidth - 40), pad = { l: 46, r: 8 }, h1 = 120, h2 = 110, gapY = 40, top = 18;
+    const t0 = t(D.asof).getTime() - 7 * 864e5, tEnd = t(D.domenica).getTime() + 864e5, tNow = t(D.asof).getTime();
+    const X = ms => pad.l + (ms - t0) / (tEnd - t0) * (w - pad.l - pad.r);
+    const thr8 = thr / 3, pays = F.pagamenti_8h.map(([s, v]) => [t(s).getTime(), v]), liv = F.campioni_orari.map(([s, v]) => [t(s).getTime(), v]);
+    const vals = pays.map(p => p[1]).concat(liv.map(p => p[1]), [thr8, 0, F.media_ultimi_3_pagamenti_8h]);
+    let lo = Math.min(...vals), hi = Math.max(...vals); const m = (hi - lo) * .15; lo -= m; hi += m;
+    const Y1 = v => top + (hi - v) / (hi - lo) * h1;
+    let s = `<defs><pattern id="fsHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatch" x1="0" y1="0" x2="0" y2="6"/></pattern></defs>`;
+    s += `<rect class="fut" x="${X(tNow)}" y="${top}" width="${X(tEnd) - X(tNow)}" height="${h1 + gapY + h2}"/>`;
+    s += `<text class="ttl" x="${pad.l}" y="11">Funding ogni 8 ore</text>`;
+    s += `<line class="zero" x1="${pad.l}" x2="${w - pad.r}" y1="${Y1(0)}" y2="${Y1(0)}"/>`;
+    pays.forEach(([ms, v]) => { const x0 = X(ms - 8 * 36e5), x1 = X(ms); const y = Math.min(Y1(v), Y1(0)); s += `<rect class="pay" x="${x0 + .5}" y="${y}" width="${Math.max(1, x1 - x0 - 1)}" height="${Math.max(1, Math.abs(Y1(v) - Y1(0)))}"/>`; });
+    liv.forEach(([ms, v]) => { s += `<circle class="liv" cx="${X(ms)}" cy="${Y1(v)}" r="2.2"/>`; });
+    s += `<line class="thr" x1="${pad.l}" x2="${w - pad.r}" y1="${Y1(thr8)}" y2="${Y1(thr8)}"/>`;
+    s += `<line class="proj" x1="${X(tNow)}" x2="${X(tEnd)}" y1="${Y1(F.media_ultimi_3_pagamenti_8h)}" y2="${Y1(F.media_ultimi_3_pagamenti_8h)}"/>`;
+    s += `<text x="${pad.l - 6}" y="${Y1(hi - (hi - lo) * .08) + 4}" text-anchor="end">${p8(hi).replace(/0+%$/, "%")}</text><text x="${pad.l - 6}" y="${Y1(0) + 4}" text-anchor="end">0</text>`;
+    s += `<text x="${pad.l + 4}" y="${Y1(thr8) + (thr8 < 0 ? 14 : -6)}" style="fill:var(--orange)">soglia ${it(thr8 * 100, 3)}% ogni 8 ore</text>`;
+    // flusso orario
+    const top2 = top + h1 + gapY, fh = W.orario_perp.filter(p => p[1] != null).map(([s2, v]) => [t(s2).getTime(), v]);
+    const am = Math.max(.05, ...fh.map(p => Math.abs(p[1])), Math.abs(W.oggi_parziale_coinalyze || 0)) * 1.1;
+    const Y2 = v => top2 + (am - v) / (2 * am) * h2;
+    s += `<text class="ttl" x="${pad.l}" y="${top2 - 8}">Flusso dei futures ora per ora</text>`;
+    s += `<line class="zero" x1="${pad.l}" x2="${w - pad.r}" y1="${Y2(0)}" y2="${Y2(0)}"/>`;
+    const bw = Math.max(1, (X(36e5) - X(0)) - .4);
+    fh.forEach(([ms, v]) => { s += `<rect class="${v >= 0 ? "buy" : "sell"}" x="${X(ms)}" y="${Math.min(Y2(v), Y2(0))}" width="${bw}" height="${Math.max(.8, Math.abs(Y2(v) - Y2(0)))}"/>`; });
+    const lastH = t(W.ultima_ora_perp).getTime() + 36e5;
+    if (lastH < tNow) { s += `<rect class="gap" x="${X(lastH)}" y="${top2}" width="${X(tNow) - X(lastH)}" height="${h2}"/>`;
+      s += `<text x="${(X(lastH) + X(tNow)) / 2}" y="${top2 + h2 + 14}" text-anchor="middle">archivio non ancora uscito</text>`; }
+    if (W.oggi_parziale_coinalyze != null) { const d0 = new Date(tNow); d0.setUTCHours(0, 0, 0, 0); s += `<line class="cz" x1="${X(d0.getTime())}" x2="${X(tNow)}" y1="${Y2(W.oggi_parziale_coinalyze)}" y2="${Y2(W.oggi_parziale_coinalyze)}"/>`; }
+    s += `<text x="${pad.l - 6}" y="${Y2(am * .8) + 4}" text-anchor="end">acq.</text><text x="${pad.l - 6}" y="${Y2(-am * .8) + 4}" text-anchor="end">vend.</text>`;
+    s += `<line class="now" x1="${X(tNow)}" x2="${X(tNow)}" y1="${top}" y2="${top2 + h2}"/>`;
+    // assi dei giorni
+    for (let d = new Date(t0); d.getTime() <= tEnd; d = new Date(d.getTime() + 864e5)) { d.setUTCHours(0, 0, 0, 0); if (d.getTime() < t0) continue;
+      const x = X(d.getTime()), step = w < 500 ? 2 : 1, k = Math.round((d.getTime() - t0) / 864e5);
+      s += `<line class="ax" x1="${x}" x2="${x}" y1="${top}" y2="${top + h1}"/><line class="ax" x1="${x}" x2="${x}" y1="${top2}" y2="${top2 + h2}"/>`;
+      if (k % step === 0 && x < w - 40) s += `<text x="${x + 3}" y="${top2 + h2 + 28}">${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}</text>`; }
+    s += `<text x="${X(tEnd) - 2}" y="${top + 12}" text-anchor="end">domenica</text>`;
+    return `<svg class="fs-ch" viewBox="0 0 ${w} ${top2 + h2 + 34}" width="${w}" height="${top2 + h2 + 34}" role="img" aria-label="Funding ogni 8 ore e flusso dei futures ora per ora, ultimi 7 giorni fino a domenica">${s}</svg>`;
+  }
+  function variantB() {
+    el.innerHTML = head + `
+      <div class="fs-st"><div class="k-stat"><span class="l">Funding medio 7 giorni a domenica</span><span class="v num">≈ ${pd(F.stima_domenica)}</span><span class="d">al giorno · soglia ${pd(thr)}</span></div>
+        <div class="k-stat"><span class="l">Flusso che la regola leggerà</span><span class="v num">≈ ${sg(W.stima_domenica)}</span><span class="d">${L ? "scatta sotto 0" : "scatta sopra 0"} · ora ${sg(W.live_flow_ora)}</span></div></div>
+      <div id="fsCh">${chart()}</div>
+      <div class="k-legend"><span><i style="background:color-mix(in srgb,var(--tint) 30%,transparent)"></i>pagato</span><span><i class="dotL" style="background:var(--tint)"></i>previsto dal vivo</span><span><i class="ref"></i>media 24 ore fino a domenica</span><span><i class="tk now"></i>adesso</span><span><i style="background:color-mix(in srgb,var(--tint) 70%,transparent)"></i>acquisti</span><span><i style="background:color-mix(in srgb,var(--orange) 75%,transparent)"></i>vendite</span>${W.oggi_parziale_coinalyze != null ? '<span><i style="background:var(--orange);height:3px;vertical-align:3px"></i>oggi finora</span>' : ""}</div>
+      ${trend}${det}`;
+  }
+  (V === "A" ? variantA : variantB)();
+  if (V === "B") { let r; addEventListener("resize", () => { clearTimeout(r); r = setTimeout(() => { document.getElementById("fsCh").innerHTML = chart(); }, 120); }); }
+  document.documentElement.dataset.ready = "1";
+})();
+
+</script></body></html>
