@@ -66,7 +66,7 @@ class TestTestiW31(unittest.TestCase):
         self.assertIn('const chiuseW = H =>', T)
         self.assertIn('t.reason !== "open"', T)
         self.assertIn('["Win rate (chiuse)", nfS(C.wr) + "%"]', T)
-        self.assertIn('["Rend. annuo / DD", nfS(cagrDD(H, M, R.date))]', T)
+        self.assertIn('["Rend. annuo / DD", nfS(cagrDD(H, M, W.date || R.date))]', T)   # ricontrollo R1 · M1: la data di W3.2, non R.date
         self.assertNotIn('["Rend./DD", nfS(M.mar)]', T)
 
 
