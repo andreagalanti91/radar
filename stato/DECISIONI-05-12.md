@@ -8,9 +8,9 @@ F confermo; G confermo; H azioni dell'utente. W3.2 non cambia in nessun caso.
 | Gruppo | Chi | Quando | Stato |
 |---|---|---|---|
 | D (testi weekly.py) poi C (bot) | radar-dati | subito | in corso |
-| E2 anteprima funding e flussi | radar-ricerca | subito | in corso |
-| E1 sezioni spente fuori dalla pagina | sessione + agente | dopo la pubblicazione del template | – |
-| B3 indicatore «guadagno protetto» | radar-ui | dopo E1 | – |
+| E2 anteprima funding e flussi | radar-ricerca | subito | fatta; scelta A, produzione con radar-ui |
+| E1 sezioni spente fuori dalla pagina | radar-ui | dopo la pubblicazione del template (13:35 UTC) | in corso |
+| B3 indicatore «guadagno protetto» | radar-ui | dopo E1 | in coda |
 | A Wallet seguiti in produzione (variante B) | radar-wallet / radar-ui | dopo E1 | – |
 | B2 registro sulla carta delle tre uscite | radar-ricerca / radar-dati | dopo C | – |
 
