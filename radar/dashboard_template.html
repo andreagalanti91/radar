@@ -2627,7 +2627,7 @@ window.fsDraw = function renderFunding() {
     const oz = W.oggi_parziale_coinalyze, buy = oz == null ? null : Math.round((1 + oz) / 2 * 100);
     return `<p class="k-note fsSub">Posizione ${kSide(sd)} · ${t ? `dati alle ${t.h} UTC del ${t.d} · ` : ""}la regola legge domenica ${dm ? dm.d : ""} a fine giornata</p>` +
       `<p class="k-ans">La regola di distribuzione ${FR[X.stato]}.</p>` +
-      kNote(`Per uscire ${L ? "dal long" : "dallo short"} servono funding medio 7 giorni ${L ? "sopra" : "sotto"} ${pd(thr)} al giorno <i>e</i> flussi in ${L ? "vendita" : "acquisto"}. Ora: funding ${E.funding_ok ? "oltre la" : "lontano dalla"} soglia, flussi ${E.flusso_ok ? "dal lato della regola" : "non ancora dal lato della regola"}. Nessuna previsione sul prezzo.`) +
+      kNote(`Per uscire ${L ? "dal long" : "dallo short"} servono funding medio 7 giorni ${L ? "sopra" : "sotto"} ${pd(thr)} al giorno <i>e</i> flussi in ${L ? "vendita" : "acquisto"}. Stima per domenica: funding ${E.funding_ok ? "oltre la" : "lontano dalla"} soglia, flussi ${E.flusso_ok ? "dal lato della regola" : "non dal lato della regola"}. Nessuna previsione sul prezzo.`) +
       `<div class="fsRow"><div class="t"><b>Funding medio 7 giorni</b><span>al giorno · ora ${pd(fo)}</span></div>${fb}</div>` +
       `<div class="fsRow"><div class="t"><b>Flusso dei futures</b><span>acquisti − vendite · ora ${sg(W.live_flow_ora)}</span></div>${wb}</div>` +
       `<div class="k-legend"><span><i class="warn"></i>zona in cui scatta la regola</span><span><i class="tk now"></i>valore di oggi</span><span><i class="dotL"></i>stima per domenica</span></div>` +

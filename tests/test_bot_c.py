@@ -581,7 +581,10 @@ class TestRevisioneMinori(unittest.TestCase):
         self.assertIn("⚠️ Dati fermi al 04/12: non arrivano alla chiusura di dom 06/12", m.split("<blockquote")[0])
 
     def test_cache_dello_stato_ripiego_sul_percorso_vecchio(self):
-        import yaml
+        try:
+            import yaml
+        except ImportError:                       # il runner del giro non ha PyYAML (requirements.txt)
+            self.skipTest("PyYAML non installato")
         d = yaml.safe_load(_src(".github/workflows/daily.yml"))
         passi = [s for j in d["jobs"].values() for s in j["steps"]]
         nuovo = next(s for s in passi if s.get("name") == "Stato salvato in cache da un giro con push fallito")

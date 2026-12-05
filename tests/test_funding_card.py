@@ -60,8 +60,10 @@ class ConDati(Browser):
                   "La regola di distribuzione è lontana.", "Per uscire dallo short servono funding medio 7 giorni sotto −0,030% al giorno e flussi in acquisto.",
                   "al giorno · ora +0,018%", "soglia −0,030%", "domenica ≈ +0,016%", "domenica ≈ −0,05σ", "+0,0049%", "47% acquisti", "53% vendite a mercato",
                   "Ultime 24 ore: stima del funding di domenica +0,015% → +0,016% al giorno; stima del flusso −0,10σ → −0,05σ.",
-                  "solo contesto: non cambia le regole di W3.2"):
+                  "solo contesto: non cambia le regole di W3.2",
+                  "Stima per domenica: funding lontano dalla soglia, flussi non dal lato della regola."):
             self.assertIn(s, t)
+        self.assertNotIn("Ora: funding", t)          # verifica del sito 05/12: l'esito è sulla stima per domenica, non sul valore di ora
         self.assertEqual(self.errs, [])
         ctx.close()
 
