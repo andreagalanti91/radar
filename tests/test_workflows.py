@@ -409,8 +409,9 @@ class TestRicontrolloR3(unittest.TestCase):
         un limite più basso sul passo lungo il passo fallisce e i passi `failure()` partono."""
         giro = self.passo(None, id="giro")
         lim, job = giro["timeout-minutes"], self.job["daily.yml"]["timeout-minutes"]
-        self.assertEqual(job, 20)
-        self.assertLessEqual(lim, job - 6)        # restano i minuti per salvare (5 tentativi di push: fino a 4 minuti) e avvisare
+        sg = self.passo("Wallet seguiti (Hyperliquid)")   # passo non bloccante prima del giro (05/12/2026): il suo limite si somma
+        self.assertEqual(job, 24)
+        self.assertLessEqual(sg["timeout-minutes"] + lim, job - 6)   # restano i minuti per salvare (5 tentativi di push: fino a 4 minuti) e avvisare
         self.assertGreaterEqual(lim, 10)          # un giro normale dura 1–3 minuti: nessun falso allarme
         ciclo = self.passo("Una fotografia all'ora per ~5 ore (e avvio orario di daily.yml)", "liqsnap.yml")
         lim, job = ciclo["timeout-minutes"], self.job["liqsnap.yml"]["timeout-minutes"]

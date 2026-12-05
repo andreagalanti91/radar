@@ -62,7 +62,7 @@ class TestMenu(unittest.TestCase):
         self.assertIn('history.replaceState(null, "", "#" + ok)', T)            # l'indirizzo vecchio viene riscritto
         views = re.search(r"const VIEWS = \[([^\]]*)\]", T).group(1)
         self.assertEqual(re.findall(r'"(\w+)"', views), ["oggi", "posizioni", "wallet", "scanner", "grafico", "simulatore", "notizie", "metodo", "profilo"])   # Profilo dal 27/11/2026: dall'avatar, fuori dalla barra
-        self.assertIn('.concat(OPZIONI_ON ? ["opzioni"] : [], LIQ_ON ? ["liquidazioni"] : [], BOOK_ON ? ["book"] : [])', T)
+        self.assertIn('.concat(OPZIONI_ON ? ["opzioni"] : [], LIQ_ON ? ["liquidazioni"] : [], BOOK_ON ? ["book"] : [], SEG_ON ? ["seguiti"] : [])', T)   # Wallet seguiti dal 05/12/2026
         self.assertIn('opzioni: OPZIONI_ON ? "opzioni" : "oggi"', alias)            # #opzioni porta a Oggi finché OPZIONI_ON = false
 
     def test_opzioni_attiva(self):   # nascosta dal 25/11, riattivata il 27/11/2026 su richiesta dell'utente

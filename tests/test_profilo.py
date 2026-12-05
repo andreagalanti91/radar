@@ -300,7 +300,7 @@ class NelBrowser(unittest.TestCase):
             self.assertTrue(r["inView"])                                           # voce attiva (Notizie, l'ultima) portata in vista
             self.assertGreater(r["x"], 0)
             self.assertIn("fl", r["cls"])                                          # sfumatura sul bordo sinistro
-            self.assertEqual([x[0] for x in r["labels"]], ["Oggi", "Posizioni", "Wallet", "Opzioni", "Scanner", "Grafico", "Simulatore", "Notizie"])
+            self.assertEqual([x[0] for x in r["labels"]], ["Oggi", "Posizioni", "Wallet", "Wallet seguiti", "Opzioni", "Scanner", "Grafico", "Simulatore", "Notizie"])   # Wallet seguiti dal 05/12/2026
             for name, wd, ht, fits in r["labels"]:
                 self.assertGreaterEqual(wd, 64, name)
                 self.assertGreaterEqual(ht, 44, name)

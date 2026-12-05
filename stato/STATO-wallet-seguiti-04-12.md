@@ -1,5 +1,5 @@
 # STATO · Wallet seguiti (Hyperliquid) · 04/12/2026
-Stato: IN CORSO
+Stato: IN CORSO (fase 5 pronta, da pubblicare)
 
 ## Prompt originale (per intero)
 "Voglio aggiungere una sezione dove controllo dei wallet di hyperdash.
@@ -29,12 +29,33 @@ Poco drawdown, buon p&l. La mia strategia la conosci. Poche mosse ma buone. Avvi
    0x21eaaee21905a7b9fbbb093caba2ee27fc1e9352; riserve 0xc822d3…, 0x5643fd…, 0xce5084…. Scelta stabile con soglia fra 4 e 13 operazioni.
 3. Analisi del wallet (dopo 1). [x] research/wallet_seguiti/ANALISI.md, analisi_2fcb.json; revisione critica fatta (regge con correzioni, tutte applicate)
 4. Anteprima della sezione a 400/1280 (dopo 1). [x] stato/ux-varianti/seguiti/ (variante A a blocchi, B con selettore Ora/Operazioni/Metodo); in attesa della scelta dell'utente
-5. Revisione, test, aggiornamento automatico, pubblicazione dopo la scelta dell'utente. [ ]
+5. Revisione, test, aggiornamento automatico, pubblicazione dopo la scelta dell'utente. [~] Messa in produzione preparata il 05/12
+   (agente radar-wallet; decisioni A1-A4 «Tutto consigliato»: variante B, voce «Wallet seguiti», movimenti in sequenza, 3 frasi).
+   NON committata, NON pubblicata: restano commit, push, deploy e verifica sul sito (sessione principale).
+   - Sezione in file a parte: radar/pages/seguiti.js + seguiti.css → site/seguiti.js (CSS incluso, ~65 KB) e site/seguiti/*.json,
+     scaricati solo aprendo #seguiti (sgLoad nel template). Pagina di test 637.342 → 638.225 byte (< 640.000; soglia 850.000 invariata).
+   - Template (modifica minima): SEG_ON, voce «Wallet seguiti» dopo Wallet (menu e barra), vista vuota #v-seguiti, icona i-seg,
+     caricatore con Riprova. dashboard.py: pubblica_seguiti() (errore non bloccante), R._seguiti = "seguiti.js?v=impronta".
+   - Tre wallet in data/seguiti/elenco.json (Wallet 1 = 0x2fcb… riferimento, Wallet 2 = 0x1271bf…, Wallet 3 = 0x21eaae…), dati
+     raccolti dall'API pubblica il 05/12 (Wallet 2: 9.316 esecuzioni dal 19/12/2025; Wallet 3: 9.201 dal 05/11/2025; quadratura ok).
+   - Analisi scritta solo per Wallet 1 (campo "analisi" di elenco.json → research/wallet_seguiti/analisi_2fcb.json, ferma al 04/12;
+     la scheda lo dice). Wallet 2 e 3: frasi e numeri calcolati nel browser dai loro dati, nessun testo inventato; confronto con W3.2
+     e limiti dettagliati non disponibili per loro. analisi.py non generalizzato (128 KB, testi pensati per 0x2fcb).
+   - JS adattato alle chiavi attuali: prezzi/prezzo_ora/distanza_pct (niente più analisi.scala_ordini né prezzi.json), ordini di
+     acquisto e stop (tacca vuota, testi al condizionale per lato), flussi separati per sottoclasse, chiusura_forzata, polvere esclusa
+     da elenco e conteggi, elenco dal riepilogo (non scarica i tre file), selettore fra i tre wallet.
+   - Workflow orario daily.yml: passo «Wallet seguiti (Hyperliquid)» prima del giro, continue-on-error, timeout 4 min (un giro
+     incrementale ≈ 1 minuto, ~31 richieste per wallet); job 20 → 24 minuti. radar/seguiti.py: scritture atomiche e file delle
+     esecuzioni scritto in coda (nuovo membro gzip) invece di riscritto: il repository cresce solo delle righe nuove.
+   - Test: tests/test_seguiti_pagina.py (16, fallisce sul codice precedente); aggiornate le attese di menu e timeout in
+     test_dashboard_sezioni, test_profilo, test_workflows, test_alerts. Suite completa: 1114 test OK.
+   - Render: 85 immagini stato/ux-varianti/seguiti/img/prod_*.png (400/1280 chiaro e scuro, 360 px; tre viste per i tre wallet,
+     operazione aperta, risultato per moneta/per lato, popup posizioni/ordini/risultato/flussi/metodo/limiti): nessun errore JS,
+     nessuno scorrimento orizzontale, nessun elemento fuori schermo.
 
-Prossima azione: attendere le decisioni dell'utente sulle anteprime (variante A o B: consigliata B; voce di menu "Wallet seguiti";
-sequenza o scala del tempo; 3 o 7 frasi di metodo): NON erano fra le quattro decisioni delegate, l'aspetto lo sceglie l'utente.
-Poi messa in produzione con i tre wallet (riferimento + i due scelti): adattare il JS alle chiavi nuove, sezione in file
-separato, workflow orario, test, deploy.
+Prossima azione: sessione principale: rivedere il diff (file elencati sopra; i file data/seguiti/ dei due wallet nuovi vanno
+aggiunti), commit, push, deploy e verifica di #seguiti sul sito a 400/1280 px. Poi decidere se scrivere un'analisi descrittiva
+anche per Wallet 2 e 3 e se aggiornare quella di Wallet 1 (oggi ferma al 04/12: le frasi «oggi» del popup sono di quel giorno).
 
 ## Note per la messa in produzione
 - Le anteprime in stato/ux-varianti/seguiti/dati/ usano la PRIMA versione di analisi_2fcb.json: dopo la revisione sono cambiate/tolte chiavi
