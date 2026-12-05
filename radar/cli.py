@@ -448,6 +448,7 @@ def daily() -> None:
     report["funding_ctx"] = _soft("funding e flussi (contesto)", lambda: mod("funding_ctx").build(
         DATA_DIR, sides={"BTC": mod("onchain").side_of(wcur), "ETH": mod("onchain").side_of(ecur)},
         now=now))
+    report["uscite_carta"] = _soft("uscite sulla carta", lambda: mod("uscite_carta").build(DATA_DIR, now=now, weekly={"BTC": wcur, "ETH": ecur}))
     report["macro"] = _soft("chiusura multi-asset", lambda: mod("macro").build(DATA_DIR, weekly=report.get("weekly")))
     # scheda "Ciclo on-chain" nella posizione di BTC (radar/onchain.py): MVRV di CoinMetrics una volta al giorno (data/mvrv.csv),
     # zone dello studio research/utxo_pl; solo contesto (lezione 125), nessun avviso e nessun effetto su W3.2; rete giù = ultimo dato
