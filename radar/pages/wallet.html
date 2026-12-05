@@ -1,13 +1,10 @@
 <!-- ============ WALLET · posizioni reali dell'utente ============
-     Pagina separata, iniettata da radar/dashboard.py. Accesso con Supabase Auth (email + password, nessuna registrazione dalla pagina); dati nelle
-     tabelle wallet_posizioni e wallet_movimenti protette dalla RLS (supabase/schema.sql, supabase/LEGGIMI.md). URL e chiave pubblica:
-     radar/wallet_config.json (o RADAR_SUPABASE_URL / RADAR_SUPABASE_ANON); senza: "Wallet non ancora configurato".
-     Client Supabase unico: window.RadarAuth.client() (template, AUTH_GATE); il modulo di accesso qui sotto serve solo con AUTH_GATE = false.
-     window.WalletAPI serve il Profilo. Calcoli puri in window.WalletCalc (prezzo medio, P/L, liquidazione stimata, leva massima, confronto con
-     W3.2, statistiche, dimensione, commissioni, anteprime di Aumenta e Riduci, tasse per anno in euro ai cambi BCE: window.WalletFX, API
-     Frankfurter con cache in localStorage), provati in tests/test_wallet.py.
-     Azioni: "Apri posizione" (3 passi), "Aumenta", "Riduci o chiudi", "Storico". Anteprima: ?demo=1 solo in locale, dati finti in memoria.
-     window.PAGES.wallet: init alla prima visita di #wallet, show/hide avviano e fermano l'aggiornamento dei prezzi. -->
+     Pagina separata, iniettata da radar/dashboard.py. Dati su Supabase (wallet_posizioni e wallet_movimenti con RLS: supabase/schema.sql,
+     supabase/LEGGIMI.md); accesso e client unico da window.RadarAuth (template); URL e chiave pubblica da radar/wallet_config.json, senza:
+     "Wallet non ancora configurato". Il modulo di accesso qui sotto serve solo con AUTH_GATE = false e nell'anteprima (?demo=1 in locale, dati finti).
+     window.WalletCalc: calcoli puri (prezzo medio, P/L, liquidazione, leva massima, confronto con W3.2, tasse in euro ai cambi BCE di
+     window.WalletFX, lettura dei numeri, scelta del prezzo fra le fonti), provati in tests/test_wallet.py e tests/test_wallet_b.py.
+     window.WalletAPI serve il Profilo. window.PAGES.wallet: init alla prima visita, show/hide avviano e fermano l'aggiornamento dei prezzi. -->
 <div class="view" id="v-wallet" hidden>
   <div class="section" id="waGate"><div class="card waGate"><span class="spin" aria-hidden="true"></span><span>Caricamento del Wallet…</span></div></div>
   <div class="waApp" id="waApp" hidden>
@@ -19,7 +16,6 @@
       <div class="sh">Posizioni aperte <button type="button" class="waCta pri" id="waNew" aria-label="Apri posizione"><svg class="waI" aria-hidden="true"><use href="#i-plus"/></svg><span>Apri posizione</span></button></div>
       <div class="waGrid" id="waOpen"></div>
     </div>
-    <!-- confronto con la strategia: accordion chiuso di default (titolo + riassunto in una riga), si apre al tocco -->
     <details class="section waAcc" id="waCmpSec">
       <summary class="card"><span class="waAccT"><b>Confronto con la strategia</b><small id="waCmpSum">reale contro modello W3.2, stesso periodo</small></span><svg class="waAccC" aria-hidden="true"><use href="#i-chev"/></svg></summary>
       <p class="waNote waAccN">Reale contro modello W3.2 nello stesso periodo: percentuali sul valore della posizione, senza leva.</p>
@@ -44,8 +40,7 @@
 #v-wallet .waLogin .waLogo{display:flex;align-items:center;gap:10px}
 #v-wallet .waLogin .waLogo svg{width:34px;height:34px;padding:6.5px;border-radius:7.5px;color:#fff;background:#2f4cf0;flex:none}
 #v-wallet .waApp{display:grid;gap:22px;min-width:0}
-/* pulsanti d'azione (CTA) con icona: primario (pieno indaco), secondario (indaco tenue), terziario (neutro), distruttivo (rosso);
-   area di tocco di almeno 44 px; su telefono le etichette corte restano con l'icona (.waL lunga, .waS corta) */
+/* pulsanti d'azione con icona: primario, secondario, terziario, distruttivo; tocco di almeno 44 px; su telefono etichetta corta (.waS) */
 .waCta{--h:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:var(--h);min-width:44px;padding:0 16px;border-radius:999px;border:1px solid transparent;font:600 .86rem/1 var(--font);white-space:nowrap;cursor:pointer;text-decoration:none;transition:background .15s,border-color .15s,color .15s,filter .15s;-webkit-tap-highlight-color:transparent}
 .waCta .waI{width:18px;height:18px;flex:none}
 .waCta.pri{background:var(--tint);color:#fff;box-shadow:var(--shadow)}
@@ -88,7 +83,6 @@
 .waPl b{font:700 1.9rem/1 var(--font);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .waPl span{font-size:.82rem;color:var(--label2)}
 .waPl .pos,.waPl .neg{font-weight:600}
-#v-wallet .kvs small{font-size:.72rem;color:var(--label2);line-height:1.3}
 .waWarn{display:flex;gap:7px;align-items:flex-start;font:500 .8rem/1.4 var(--font);color:var(--orange);margin:0}
 .waWarn svg{flex:0 0 15px;width:15px;height:15px;margin-top:1px}
 .waWarn.red{color:var(--red)}
@@ -112,13 +106,13 @@
 #v-wallet .waAcc[open]>summary .waAccC{transform:rotate(90deg)}
 .waAccN{margin:0 4px} #v-wallet .waAcc>*+*{margin-top:var(--s3)}
 #v-wallet .waCmp{display:grid;gap:12px}
-.waCmpG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.waCmpG>div{display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:var(--raise);min-width:0}
-.waCmpG span{font:500 .72rem var(--font);color:var(--label3)}
-.waCmpG b{font-weight:600;font-variant-numeric:tabular-nums}
-.waCmpG small{font-size:.72rem;color:var(--label2);line-height:1.3}
+/* tessere (etichetta, valore, nota) del confronto, delle tasse, dei calcoli e dei riepiloghi nei moduli: un solo stile */
+.waCmpG,.waTaxG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.waCmpG>div,.waTaxG>div,.waCalc div,.waSumG div{display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:var(--raise);min-width:0}
+.waCmpG span,.waTaxG span,.waCalc span,.waSumG span{font:500 .72rem var(--font);color:var(--label3)}
+.waCmpG b,.waCalc b,.waSumG b{font-weight:600;font-variant-numeric:tabular-nums}
+.waCmpG small,.waTaxG small,.waCalc small,.waForm .waSumG small,#v-wallet .kvs small,#v-wallet .waStats small{font-size:.72rem;color:var(--label2);line-height:1.3}
 #v-wallet .waStats{grid-template-columns:repeat(2,minmax(0,1fr))}
-#v-wallet .waStats small{font-size:.72rem;color:var(--label2);line-height:1.3}
 #v-wallet .waStats b{font-size:1.25rem}
 #v-wallet .list button.row{display:flex;width:100%;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
 #v-wallet .list .row .v b{display:block;color:var(--label);font-weight:600}
@@ -138,14 +132,16 @@
 .waForm .prev{font-size:.84rem;color:var(--label2);background:var(--raise);border-radius:12px;padding:10px 12px;line-height:1.45}
 .waForm .prev b{color:var(--label)}
 .waForm .err{color:var(--red);font:600 .84rem/1.4 var(--font);margin:0}
-.waForm .warn{color:var(--orange);font:600 .84rem/1.4 var(--font);margin:0}
+.waRd .waLink{min-height:44px;padding:0 14px;margin:4px 4px 0 0}
+.waForm label.waOk{display:flex;gap:10px;align-items:center;min-height:44px;padding:10px 12px;border-radius:12px;background:var(--red-bg);color:var(--label);font-weight:600;line-height:1.4}
+.waForm .waOk input{width:22px;height:22px;flex:none;padding:0;accent-color:var(--red)}
 .waForm .bar{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .waMovs{display:grid;gap:8px}
 .waMov{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
 .waMov b{font-weight:600} .waMov small{display:block;color:var(--label2);font-size:.78rem}
 .waMov .waAct{grid-column:1/-1}
-.waConfirm{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--red-bg);color:var(--label);font-size:.84rem}
-.waConfirm{justify-content:flex-end} .waConfirm span{flex:1 1 100%}
+.waConfirm{grid-column:1/-1;display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--red-bg);color:var(--label);font-size:.84rem}
+.waConfirm span{flex:1 1 100%}
 @media (min-width:700px){
   #v-wallet .waStats{grid-template-columns:repeat(4,minmax(0,1fr))}
   .waCmpG{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -158,9 +154,8 @@
   #v-wallet .waCmp .waCmpG{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:380px){.waPl b{font-size:1.65rem} .sh .waCta.pri{padding:0 13px}}
-@media (prefers-reduced-motion:reduce){.waAccC{transition:none} .waCta:active{transform:none}}
-@media (prefers-reduced-motion:reduce){#v-wallet .waGate .spin{animation:none}}
-/* Apri posizione a passi (Cosa · Quanto · Riepilogo), Aumenta, Riduci o chiudi: aree di tocco ≥ 44 px, nessuna riga più larga del pannello */
+@media (prefers-reduced-motion:reduce){.waAccC{transition:none} .waCta:active{transform:none} #v-wallet .waGate .spin,.waSpin{animation:none}}
+/* Apri posizione a passi, Aumenta, Riduci o chiudi: tocco ≥ 44 px, nessuna riga più larga del pannello */
 .waForm .seg>button{min-width:0;padding:0 6px}
 .waForm .grp>span{font:500 .78rem var(--font);color:var(--label2)}
 .waForm .pos{color:var(--green)} .waForm .neg{color:var(--red)}
@@ -172,7 +167,7 @@
 .waSteps li[aria-current="step"]{border-color:var(--tint);color:var(--label)}
 .waSteps li[aria-current="step"] i,.waSteps li.done i{background:var(--tint);color:#fff}
 :root[data-theme="dark"] .waSteps li[aria-current="step"] i,:root[data-theme="dark"] .waSteps li.done i{color:#0c0d10}
-.waStep{display:grid;gap:14px;min-width:0} .waStep[hidden]{display:none}
+.waStep{display:grid;gap:14px;min-width:0}
 .waCoins{display:flex;flex-wrap:wrap;gap:8px}
 .waChip{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px 0 7px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--label);font:600 .84rem var(--font);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .waChip[aria-pressed="true"]{border-color:var(--tint);background:var(--tint-bg);color:var(--tint)}
@@ -194,10 +189,7 @@
 .waLev{display:flex;gap:8px;align-items:center} .waForm .waLev>.seg{flex:1 1 auto}
 .waForm .waLev input{width:68px;flex:0 0 68px;min-height:44px}
 .waCalc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.waCalc div,.waSumG div{display:grid;gap:2px;align-content:start;padding:10px 12px;border-radius:12px;background:var(--raise);min-width:0}
-.waCalc span,.waSumG span{font:500 .72rem var(--font);color:var(--label3)}
-.waCalc b{font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.waCalc small,.waForm .waSumG small{font-size:.72rem;color:var(--label2);line-height:1.3}
+.waCalc div,.waSumG div{align-content:start} .waCalc b,.waSumG b{overflow-wrap:anywhere}
 #sheet .waCalc div,#sheet .waSumG div{background:var(--card);border:1px solid var(--line)}   /* nel pannello (fondo --bg) le tessere hanno il fondo delle card */
 #sheet .waCalc div.in{background:var(--tint-bg);border-color:transparent} .waCalc div.in span,.waCalc div.in small{color:var(--tint)}
 .waFee{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px;align-items:end}
@@ -208,7 +200,6 @@
 .waSum,.waPrev{display:grid;gap:12px;min-width:0}
 .waForm .waSumG{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (min-width:641px){.waForm .waSumG{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.waSumG b{font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .waPrevH{font:600 .86rem var(--font);color:var(--label)}
 .waBar{position:sticky;bottom:-20px;z-index:2;margin:0 -16px -20px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
 @media (max-width:700px){.waBar .waCta{flex:1 1 0}}
@@ -217,42 +208,56 @@
 #v-wallet .waTax{grid-column:1/-1;display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px;min-width:0}
 .waTaxH{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
 .waTaxH>div{flex:1 1 220px;min-width:0} .waTaxH b{font:600 .95rem var(--font)} .waTaxH small{display:block;font-size:.76rem;color:var(--label2);margin-top:2px;line-height:1.35}
-.waTaxG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media (min-width:700px){.waTaxG{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.waTaxG>div{display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:var(--raise);min-width:0}
-.waTaxG span{font:500 .72rem var(--font);color:var(--label3)} .waTaxG b{font:650 1.05rem var(--font);font-variant-numeric:tabular-nums}
-.waTaxG small{font-size:.72rem;color:var(--label2);line-height:1.3}
+.waTaxG b{font:650 1.05rem var(--font);font-variant-numeric:tabular-nums}
 .waTax .waFx{margin:-2px 2px 0;font-size:.74rem;color:var(--label3);line-height:1.35}
 .waTaxG b.pos,.waTax .waNote b.pos{color:var(--green)} .waTaxG b.neg,.waTax .waNote b.neg{color:var(--red)}
 #v-wallet .waSubH{margin:6px 4px 0;font:600 .95rem var(--font);color:var(--label)} #v-wallet .waSubH small{font:500 .78rem var(--font);color:var(--label2);margin-left:6px}
-@media (prefers-reduced-motion:reduce){.waSpin{animation:none}}
 </style>
 <script>
 (function () {
   "use strict";
   const CFG = /*__SUPABASE__*/null;   // {url, anon} da radar/dashboard.py (radar/wallet_config.json); null = non configurato
-  // supabase-js (versione esatta con SRI) e client unico: window.RadarAuth nel template (script "ACCESSO AL TOOL")
   const DEMO = /[?&]demo=1(&|$)/.test(location.search) && (location.protocol === "file:" || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname));
   const MMR = 0.005;   // mantenimento usato per la liquidazione stimata (margine isolato)
+  // fonti pubbliche dei prezzi (senza chiave): [URL, risposta → [ultimo, apertura 24 h, ora, scambi 24 h], host di riserva]
+  const okxR = j => (j = j.data[0]) && [j.last, j.open24h, j.ts, j.vol24h], bgR = j => (j = j.data[0]) && [j.lastPr, j.open24h || j.open, j.ts, j.baseVolume];
+  const SRC = {
+    "Bitget perp": [a => `https://api.bitget.com/api/v2/mix/market/ticker?productType=USDT-FUTURES&symbol=${a}USDT`, bgR],
+    "OKX perp": [a => `https://www.okx.com/api/v5/market/ticker?instId=${a}-USDT-SWAP`, okxR],
+    "Binance spot": [a => `https://api.binance.com/api/v3/ticker/24hr?symbol=${a}USDT`, j => [j.lastPrice, j.openPrice, j.closeTime, j.count], "data-api.binance.vision"],
+    "OKX spot": [a => `https://www.okx.com/api/v5/market/ticker?instId=${a}-USDT`, okxR],
+    "Bitget spot": [a => `https://api.bitget.com/api/v2/spot/market/tickers?symbol=${a}USDT`, bgR],
+  };
 
   // ---- calcoli puri (provati in tests/test_wallet.py)
   const ORD = { ingresso: 0, aggiunta: 1, riduzione: 2, chiusura: 3 };
   const t0 = d => { const x = Date.parse(d); return isFinite(x) ? x : 0; };
   const C = window.WalletCalc = {
     MMR,
-    // numero scritto all'italiana o all'inglese: "2,80" "65.286,5" "65286.5" "1.234.567"; null se non è un numero
-    parseNum(s) {
-      if (typeof s === "number") return isFinite(s) ? s : null;
-      let t = String(s == null ? "" : s).trim().replace(/\s|\$|€/g, "").replace(/[−–]/g, "-");
-      if (!t) return null;
-      if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
-      else if ((t.match(/\./g) || []).length > 1 || /^-?[1-9]\d{0,2}\.\d{3}$/.test(t)) t = t.replace(/\./g, "");   // "66.100" = 66.100 (migliaia all'italiana); "0.125" resta decimale
-      if (!/^-?\d*\.?\d+$/.test(t)) return null;
-      const x = parseFloat(t); return isFinite(x) ? x : null;
+    // lettura unica dei numeri scritti → { v, alt }; v null = non è un numero. Punto e virgola insieme: l'ultimo è il decimale, l'altro le
+    // migliaia ("1.234,5", "1,234.5"); lo stesso separatore ripetuto = migliaia ("1.234.567"); uno solo = decimale ("2,8", "65286.5", "0.125").
+    // Un solo separatore seguito da tre cifre esatte dopo 1-3 cifre senza zero iniziale ("2.805", "66,100") è ambiguo: v = lettura decimale,
+    // alt = lettura a migliaia; la pagina non indovina: chiede quale vale (numHint) e fino alla scelta il campo non ha valore (num)
+    readNum(s) {
+      if (typeof s === "number") return { v: isFinite(s) ? s : null };
+      const t = String(s == null ? "" : s).replace(/[\s$€%]/g, "").replace(/[−–]/g, "-");
+      let m = /^(-?\d*)[.,](\d+)$/.exec(t);
+      if (m) return /^-?[1-9]\d{0,2}$/.test(m[1]) && m[2].length === 3 ? { v: +(m[1] + "." + m[2]), alt: +(m[1] + m[2]) } : { v: +(m[1] + "." + m[2]) };
+      m = /^(-?\d{1,3}(?:([.,])\d{3})(?:\2\d{3})*)(?:(?!\2)[.,](\d+))?$/.exec(t);
+      return { v: m ? +(m[1].replace(/[.,]/g, "") + "." + (m[3] || 0)) : /^-?\d+$/.test(t) ? +t : null };
     },
-    // stato di una posizione dai suoi movimenti: prezzo medio ponderato degli ingressi e delle tranche (le riduzioni non lo cambiano),
-    // quantità aperta, margine (quello inserito o prezzo×quantità/leva; le riduzioni lo scalano in proporzione), realizzato netto di
-    // commissioni e funding, e la serie del realizzato per il calo massimo del conto
+    // prezzo dal vivo: una quotazione non si prende alla lettera (04/12/2026). pxRead: risposta di una fonte → { px, open, src, t } con t =
+    // ora della quotazione, oppure null se ferma da oltre PX_OLD (le coppie sospese rispondono ancora l'ultimo prezzo) o senza scambi nelle 24 ore
+    PX_OLD: 36e5, PX_GAP: 5,
+    pxRead(src, j, now) { let r; try { r = SRC[src][1](j); } catch (_) {} if (!r) return null;
+      const [px, open, t, n] = r.map(Number); return px > 0 && n > 0 && now - t < C.PX_OLD ? { px, open, src, t } : null; },
+    // fonti in ordine: l'exchange e il mercato della posizione, poi lo stesso mercato altrove, poi l'altro mercato
+    pxOrder(ex, mk) { const k = s => (s.endsWith(mk) ? 0 : 2) + (s.startsWith(ex) ? 0 : 1); return Object.keys(SRC).sort((a, b) => k(a) - k(b)); },
+    // prime due quotazioni valide: una sola = quella; entro PX_GAP % = la prima (ok2 = chi la conferma); oltre = { alt: [le due] }, da verificare
+    pxPick([a, b]) { return !a ? null : !b ? a : Math.abs(a.px / b.px - 1) * 100 > C.PX_GAP ? { alt: [a, b] } : Object.assign({ ok2: b.src }, a); },
+    // stato di una posizione dai movimenti: prezzo medio ponderato degli ingressi (le riduzioni non lo cambiano), quantità aperta, margine
+    // (inserito o prezzo×quantità/leva; le riduzioni lo scalano), realizzato netto di commissioni e funding, serie del realizzato (calo massimo)
     posState(movs, lato, leva) {
       const sg = lato === "short" ? -1 : 1, lv = Math.max(1, +leva || 1);
       const M = (movs || []).slice().sort((a, b) => (t0(a.data) - t0(b.data)) || (ORD[a.tipo] - ORD[b.tipo]));
@@ -352,8 +357,8 @@
     // deriva totale in dollari delle posizioni confrontabili con il modello (riga chiusa dell'accordion "Confronto con la strategia")
     driftSum(cmps) { const v = (cmps || []).filter(c => c && c.driftUsd != null && isFinite(c.driftUsd));
       return { usd: v.reduce((s, c) => s + c.driftUsd, 0), n: v.length }; },
-    // esportazione CSV (Profilo → Dati): una riga per movimento con i dati della sua posizione, più le posizioni senza movimenti.
-    // Formato italiano per Excel: separatore ";", virgola decimale, date ISO; BOM iniziale per l'UTF-8
+    // CSV (Profilo → Dati): una riga per movimento con i dati della posizione, più le posizioni senza movimenti; formato italiano per
+    // Excel (separatore ";", virgola decimale, date ISO, BOM iniziale)
     toCSV(pos, mov) {
       const H = ["posizione", "moneta", "lato", "mercato", "leva", "exchange", "strategia", "data_segnale", "stato", "tipo", "data", "prezzo", "quantita", "margine", "commissioni", "funding", "note_movimento", "note_posizione"];
       const num = x => x == null || x === "" || !isFinite(+x) ? "" : String(+x).replace(".", ",");
@@ -397,15 +402,15 @@
       const value = by === "quantita" ? val * px : by === "valore" ? val : val * lev;
       return { value, margin: value / lev, qty: value / px, lev };
     },
-    // strategia preselezionata: W3.2 se BTC/ETH e il lato coincide con la posizione aperta del modello; Scanner se la moneta ha un
-    // segnale dello Scanner nello stesso lato; altrimenti fuori segnale. W = stato W3.2 della moneta (null per le altcoin), row = riga Scanner
+    // strategia preselezionata: W3.2 se BTC/ETH e il lato è quello della posizione aperta del modello; Scanner se la moneta ha un segnale
+    // dello Scanner nello stesso lato; altrimenti fuori segnale. W = stato W3.2 (null per le altcoin), row = riga Scanner
     preStrategy(lato, W, row) {
       if (W) return W.status === "aperto" && W.side === lato ? { strategia: "W3.2", segnale: W.signal_date || null } : { strategia: "fuori segnale", segnale: null };
       if (row && row.lato === lato && (lato === "long" || lato === "short")) return { strategia: "scanner", segnale: row.sig || null };
       return { strategia: "fuori segnale", segnale: null };
     },
-    // riepilogo prima di salvare: valore, margine, commissione, liquidazione e stop con la distanza dal prezzo d'ingresso, leva massima
-    // compatibile con lo stop (o quella dello Scanner se lo stop manca), risultato allo stop con le commissioni di entrata e uscita, peso sul capitale
+    // riepilogo prima di salvare: valore, margine, commissione, liquidazione e stop con la distanza dall'ingresso, leva massima con lo stop
+    // (o quella dello Scanner), risultato allo stop con le commissioni di entrata e uscita, peso sul capitale
     plan(o) {
       const px = +o.px, qty = +o.qty, lev = Math.max(1, +o.lev || 1), sg = o.lato === "short" ? -1 : 1;
       const value = px * qty, margin = o.margin > 0 ? +o.margin : value / lev, fee = C.fee(value, o.feeRate);
@@ -437,7 +442,7 @@
     // si paga solo sul saldo positivo; minusvalenze riportate agli anni dopo non gestite. Netto al mese = netto dell'anno / 12
     taxYears(evs, aliq) {
       const Y = {};
-      (evs || []).forEach(e => { const t = t0(e.t); if (!t || !isFinite(e.d) || !e.d) return; const y = new Date(t).getFullYear();
+      (evs || []).forEach(e => { const y = +String(C.fxDay(e.t)).slice(0, 4); if (!y || !isFinite(e.d) || !e.d) return;
         const o = Y[y] || (Y[y] = { year: y, gains: 0, losses: 0 }); if (e.d > 0) o.gains += e.d; else o.losses += e.d; });
       return Object.values(Y).sort((a, b) => b.year - a.year).map(o => {
         const net = o.gains + o.losses, rate = C.taxRate(aliq, o.year), tax = Math.max(0, net) * rate / 100;
@@ -449,8 +454,8 @@
       return { pre, tax, after: pre - tax, monthly: (pre - tax) / 12, extra: tax - now };
     },
     // ---- tasse in euro ai cambi di riferimento BCE (27/11/2026)
-    // giorno "AAAA-MM-GG" di una data ISO (le date dei movimenti sono timestamp UTC)
-    fxDay: d => { const m = /^(\d{4}-\d{2}-\d{2})/.exec(String(d || "")); return m ? m[1] : null; },
+    // giorno "AAAA-MM-GG" in ora italiana di un istante (i movimenti sono timestamp UTC): vale per l'anno fiscale e per il giorno del cambio
+    fxDay: d => { const x = new Date(d || NaN); return isNaN(x) ? null : x.toLocaleDateString("sv-SE", { timeZone: "Europe/Rome" }); },
     // cambio USD→EUR (euro per 1 $) del giorno d da una tabella { "AAAA-MM-GG": cambio }: weekend e festivi = ultimo cambio precedente
     fxAt(tab, d) {
       const day = C.fxDay(d); if (!tab || !day) return null;
@@ -491,8 +496,8 @@
   };
 
   // ---- cambi USD→EUR di riferimento BCE (API pubblica Frankfurter, senza chiave)
-  // Una richiesta per anno solare (intervallo 1/1–31/12: la risposta parte dall'ultimo giorno disponibile prima del 1/1), cache in memoria
-  // e in localStorage. Anni passati: definitivi; anno in corso: si aggiorna dopo 6 ore. Se la rete non risponde si usa la cache, anche vecchia.
+  // Una richiesta per anno solare (1/1–31/12: la risposta parte dall'ultimo giorno disponibile prima del 1/1), cache in memoria e in
+  // localStorage: anni passati definitivi, anno in corso ogni 6 ore; senza rete si usa la cache, anche vecchia.
   // api.frankfurter.app risponde con un 301 senza CORS verso api.frankfurter.dev/v1: si chiama direttamente quest'ultima.
   const FX = window.WalletFX = {
     API: "https://api.frankfurter.dev/v1", KEY: "radar.fx.usdeur.", TTL: 6 * 3600e3,
@@ -532,11 +537,12 @@
   };
 
   // ---- formati (numeri all'italiana)
-  const nf = (x, d) => window.nfIT ? window.nfIT(x, d) : (x == null ? "–" : (+x).toFixed(d));
+  const nf = (x, d) => window.nfIT(x, d);
   const esc = window.RadarAuth.esc;   // stessa funzione del template
-  const pxD = p => p >= 1000 ? 0 : p >= 1 ? 2 : p >= 0.01 ? 4 : 6;
+  const pxD = p => p >= 1000 ? 0 : p >= 1 ? 2 : p >= 0.01 ? 4 : Math.min(14, 3 - Math.floor(Math.log10(p)));   // sotto 0,01 $: 4 cifre significative
   const fPx = p => p > 0 ? "$" + nf(p, pxD(p)) : "–";
-  const fUsd = (x, sign) => { if (x == null || !isFinite(x)) return "–"; const s = nf(Math.abs(x), Math.abs(x) < 10 ? 2 : 0), nz = /[1-9]/.test(s);
+  const fUsd = (x, sign) => { if (x == null || !isFinite(x)) return "–"; x = Math.round(x * 100) / 100;   // prima ai centesimi: lo stesso importo si arrotonda in un modo solo
+    const s = nf(Math.abs(x), Math.abs(x) < 10 ? 2 : 0), nz = /[1-9]/.test(s);
     return (x < 0 && nz ? "−\u2060" : sign && x > 0 && nz ? "+\u2060" : "") + "$" + s; };   // il segno non va a capo da solo
   const fEur = (x, sign) => { if (x == null || !isFinite(x)) return "–"; const s = nf(Math.abs(x), 2), nz = /[1-9]/.test(s);
     return (x < 0 && nz ? "−\u2060" : sign && x > 0 && nz ? "+\u2060" : "") + s + "\u00a0€"; };   // 1.234,56 € (formato italiano)
@@ -545,13 +551,16 @@
   const fQty = q => { if (!(q > 0)) return "0"; const d = q >= 100 ? 2 : q >= 1 ? 3 : q >= 0.01 ? 4 : 6; return nf(q, d).replace(/,?0+$/, ""); };
   const fLev = l => nf(+l, +l % 1 ? 1 : 0) + "x";
   const cls = x => x > 0 ? "pos" : x < 0 ? "neg" : "";
-  const fDay = d => d ? new Date(String(d).length <= 10 ? d + "T12:00:00" : d).toLocaleDateString("it-IT", { day: "numeric", month: "short" }) : "–";
-  const fDayY = d => d ? new Date(String(d).length <= 10 ? d + "T12:00:00" : d).toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "2-digit" }) : "–";
+  const fDay = (d, year) => d ? new Date(String(d).length <= 10 ? d + "T12:00:00" : d).toLocaleDateString("it-IT", { day: "numeric", month: "short", year }) : "–";
+  const fDayY = d => fDay(d, "2-digit");
   const fDT = d => d ? new Date(d).toLocaleString("it-IT", { day: "numeric", month: "short", year: "2-digit", hour: "2-digit", minute: "2-digit" }) : "–";
   const NAMES = { BTC: "Bitcoin", ETH: "Ethereum" };
   const nameOf = a => NAMES[a] || a;
   const WARN = '<svg aria-hidden="true"><use href="#i-warn"/></svg>';
-  // pulsante d'azione con icona (simboli del template, tratto 1,7): kind = pri | sec | ter | del; short = etichetta corta su telefono
+  const wr = (t, red) => `<p class="waWarn${red ? " red" : ""}">${WARN}<span>${t}</span></p>`;   // riga di avviso (rossa se red)
+  const tile = (k, v, s, c) => `<div><span>${k}</span><b${c ? ` class="${c}"` : ""}>${v}</b><small>${s || ""}</small></div>`;   // tessera: etichetta, valore, nota
+  const LS = l => l === "short" ? "Short" : "Long";
+  // pulsante d'azione con icona: kind = pri | sec | ter | del; short = etichetta corta su telefono
   const cta = (kind, attrs, icon, label, short, aria) => `<button type="button" class="waCta ${kind}" ${attrs} aria-label="${esc(aria || label)}"><svg class="waI" aria-hidden="true"><use href="#i-${icon}"/></svg>` +
     (short ? `<span class="waL">${esc(label)}</span><span class="waS" aria-hidden="true">${esc(short)}</span>` : `<span>${esc(label)}</span>`) + `</button>`;
   const $w = id => document.getElementById(id);
@@ -578,18 +587,12 @@
 
   // ---- archivio: Supabase oppure demo in memoria
   let sb = null, store = null, user = null, POS = [], MOV = [], capital = null;
-  // client Supabase unico del tool (window.RadarAuth.client() nel template: caricato al primo bisogno, sessione persistente)
+  // client Supabase unico del tool: window.RadarAuth.client() nel template
   const getClient = () => window.RadarAuth ? window.RadarAuth.client() : Promise.reject(new Error("modulo di accesso assente"));
-  const sbErr = e => { const m = String((e && (e.message || e.error_description)) || e || "");
-    if (/invalid login|invalid credentials/i.test(m)) return "Email o password non corretti.";
-    if (/email not confirmed/i.test(m)) return "Email non ancora confermata: confermala dal pannello Supabase.";
-    if (/fetch|network/i.test(m)) return "Connessione non riuscita. Controlla la rete e riprova.";
-    if (/row-level security|permission/i.test(m)) return "Operazione non permessa per questo account.";
-    return "Operazione non riuscita: " + m.slice(0, 140); };
+  const sbErr = e => /row-level security|permission/i.test(e && e.message) ? "Operazione non permessa per questo account." : window.RadarAuth.errIT(e);
   const SB = {
     async session() { const { data } = await sb.auth.getSession(); return data && data.session ? data.session.user : null; },
     async login(email, pw) { const { data, error } = await sb.auth.signInWithPassword({ email, password: pw }); if (error) throw error; return data.user; },
-    async logout() { await sb.auth.signOut(); },
     async list() {
       const [a, b] = await Promise.all([sb.from("wallet_posizioni").select("*").order("created_at"), sb.from("wallet_movimenti").select("*").order("data")]);
       if (a.error) throw a.error; if (b.error) throw b.error; return [a.data || [], b.data || []];
@@ -632,7 +635,6 @@
       demo: true,
       async session() { return u; },
       async login(email) { u = { email: email || "demo@radar.local", user_metadata: { capitale: cap } }; return u; },
-      async logout() { u = null; },
       async list() { return [P.map(p => Object.assign({}, p)), M.map(m => Object.assign({}, m))]; },
       async addPos(p, m) { const q = Object.assign({ id: id(), created_at: now() }, p); P.push(q); M.push(Object.assign({ id: id() }, m, { posizione_id: q.id })); return q; },
       async updPos(i, patch) { Object.assign(P.find(p => p.id === i) || {}, patch); },
@@ -646,41 +648,46 @@
     };
   }
 
-  // ---- prezzi: BTC live della pagina, altre monete Binance/OKX pubblici, a mano se mancano
-  const PX = {};   // asset → { px, open, src, t }
+  // ---- prezzi: BTC dal prezzo live della pagina; le altre monete dalle fonti di SRC nell'ordine di C.pxOrder, le prime due valide a
+  // confronto (C.pxPick). PX[asset] = { px, open, src, t, ok2 } oppure { alt: [a, b] } se le due fonti non concordano: allora il prezzo
+  // non si usa finché l'utente non sceglie la fonte o lo scrive a mano (localStorage: { src } oppure { px, t })
+  const PX = {};
   const manualKey = a => "radarWalletPx." + a;
-  const getManual = a => { try { const v = JSON.parse(localStorage.getItem(manualKey(a)) || "null"); return v && v.px > 0 ? v : null; } catch (_) { return null; } };
+  const getManual = a => { try { const v = JSON.parse(localStorage.getItem(manualKey(a)) || "null"); return v && (v.px > 0 || v.src) ? v : null; } catch (_) { return null; } };
   async function fetchJ(u) { const ac = window.AbortController ? new AbortController() : null, t = setTimeout(() => ac && ac.abort(), 8000);
     try { const r = await fetch(u, { signal: ac ? ac.signal : undefined }); if (!r.ok) return null; return await r.json(); } catch (_) { return null; } finally { clearTimeout(t); } }
-  async function fetchPx(a) {
-    if (!/^[A-Z0-9]{1,15}$/.test(a)) return null;
-    let j = await fetchJ(`https://api.binance.com/api/v3/ticker/24hr?symbol=${a}USDT`);
-    if (j && +j.lastPrice > 0) return { px: +j.lastPrice, open: +j.openPrice, src: "Binance" };
-    j = await fetchJ(`https://www.okx.com/api/v5/market/ticker?instId=${a}-USDT`);
-    let d = j && j.data && j.data[0]; if (d && +d.last > 0) return { px: +d.last, open: +d.open24h, src: "OKX" };
-    j = await fetchJ(`https://www.okx.com/api/v5/market/ticker?instId=${a}-USDT-SWAP`);
-    d = j && j.data && j.data[0]; if (d && +d.last > 0) return { px: +d.last, open: +d.open24h, src: "OKX perp" };
-    return null;
+  async function fetchPx(a, ex, mk) {
+    const got = [];
+    if (/^[A-Z0-9]{1,15}$/.test(a)) for (const s of C.pxOrder(ex, mk)) {
+      const [url, , alt] = SRC[s], u = url(a), r = C.pxRead(s, await fetchJ(u) || (alt ? await fetchJ(u.replace("api.binance.com", alt)) : null), Date.now());
+      if (r && got.push(r) > 1) break;
+    }
+    return C.pxPick(got);
   }
   function demoPx(a) {
     const rp = getR() || {}, r = scanRow(a);
     const px = a === "BTC" ? (window.REF && window.REF.px) || rp.price : a === "ETH" ? (rp.weekly_eth || {}).price : a === "PIEVERSE" ? (r && r.ult) || 3.69 : r && r.ult > 0 ? r.ult : null;
-    return px > 0 ? { px, open: px * (a === "PIEVERSE" ? 0.94 : 1.012), src: "demo" } : null;
+    return px > 0 ? { px, open: px * (a === "PIEVERSE" ? 0.94 : 1.012), src: "demo", t: Date.now() } : null;
   }
+  const altOf = a => (PX[a] || {}).alt;   // le due quotazioni discordi, se il prezzo è da verificare
   function pxOf(a) {
-    const p = PX[a] || {};
-    if (a === "BTC" && window.REF && window.REF.px > 0) return { px: window.REF.px, open: p.open, src: window.REF.live ? "live" : "chiusura", live: !!window.REF.live, t: window.REF.t };
+    const p = PX[a] || {}, m = getManual(a), F = window.REF;
+    if (a === "BTC" && F && F.px > 0) return { px: F.px, open: p.open, src: F.live ? "live" : "chiusura", t: F.t };
     if (p.px > 0) return p;
-    const m = getManual(a); if (m) return { px: m.px, open: null, src: "manuale", manual: true, t: m.t };
-    if (a === "ETH") { const W = Wof("ETH"); if (W && W.price > 0) return { px: W.price, open: null, src: "chiusura" }; }
+    const k = p.alt && m && p.alt.find(x => x.src === m.src);
+    if (k) return Object.assign({ pick: 1 }, k);
+    if (m && m.px > 0) return { px: m.px, src: "a mano", manual: 1, t: m.t };
+    if (a === "ETH") { const W = Wof(a); if (W && W.price > 0) return { px: W.price, src: "chiusura", t: t0(getR().date) + 864e5 }; }
     return null;
   }
+  // una moneta: se nessuna fonte risponde resta l'ultimo prezzo con la sua ora (oltre PX_OLD la scheda lo dichiara fermo)
+  const loadPx = async (a, ex, mk) => { const r = store.demo ? demoPx(a) : await fetchPx(a, ex, mk); if (r) PX[a] = r; };
   let pxBusy = false;
   async function refreshPx() {
     if (pxBusy) return; pxBusy = true;
     try {
-      const A = [...new Set(POS.filter(p => p.stato !== "chiusa").map(p => p.asset))];
-      await Promise.all(A.map(async a => { const r = store && store.demo ? demoPx(a) : await fetchPx(a); if (r) PX[a] = Object.assign(r, { t: Date.now() }); }));
+      const A = {}; POS.forEach(p => { if (p.stato !== "chiusa" && !A[p.asset]) A[p.asset] = loadPx(p.asset, p.exchange, p.mercato); });
+      await Promise.all(Object.values(A));
     } finally { pxBusy = false; }
     render();
   }
@@ -724,9 +731,9 @@
     render(); refreshPx();
   }
 
-  const movsOf = id => MOV.filter(m => m.posizione_id === id);
+  const movsOf = id => MOV.filter(m => m.posizione_id === id), stOf = p => C.posState(movsOf(p.id), p.lato, p.leva);
   function build() {
-    return POS.map(p => { const st = C.posState(movsOf(p.id), p.lato, p.leva); return { pos: p, st, sx: stratOf(p, st), q: pxOf(p.asset) }; });
+    return POS.map(p => { const st = stOf(p); return { pos: p, st, sx: stratOf(p, st), q: pxOf(p.asset) }; });
   }
 
   function render() {
@@ -739,13 +746,12 @@
     const big = capital ? `${fUsd(capital + tot)}<small>valore del conto · capitale di partenza ${fUsd(capital)} <button type="button" class="waLink" id="waCap">modifica</button></small>`
       : `<span class="${cls(tot)}">${fUsd(tot, true)}</span><small>risultato totale · <button type="button" class="waLink" id="waCap">imposta il capitale</button> per il valore del conto</small>`;
     $w("waHero").innerHTML = `<div class="wkBig">${big}</div><div class="wkFacts">
-      <div><span>risultato totale</span><b class="${cls(tot)}">${fUsd(tot, true)}</b><small>${capital ? fPct(tot / capital * 100) + " sul capitale" : "realizzato + aperto"}</small></div>
-      <div><span>oggi (24 h)</span><b class="${cls(td.usd)}">${fUsd(td.usd, true)}</b><small>${td.complete ? (capital ? fPct(td.usd / capital * 100, 2) + " sul capitale" : "variazione nelle 24 h") : "parziale: manca il prezzo di 24 h fa"}</small></div>
-      <div><span>realizzato</span><b class="${cls(rea)}">${fUsd(rea, true)}</b><small>aperto ${fUsd(unr, true)}</small></div>
-      <div><span>posizioni aperte</span><b>${open.length}</b><small>margine ${fUsd(mg)}${noPx ? ` · ${noPx} senza prezzo` : ""}</small></div></div>`;
-    // tasse stimate dell'anno solare in corso (compensazione delle perdite dell'anno) e "se chiudessi oggi": in euro ai cambi BCE
-    // della data di ogni operazione; senza alcun cambio, in dollari con l'avviso
-    const aliq = aliqOf(user), yNow = new Date().getFullYear(), TX = taxCalc(L, aliq, unr, yNow), E = TX.eur, Ty = TX.Ty, TC = TX.TC;
+      ${tile("risultato totale", fUsd(tot, true), noPx ? `parziale: ${noPx} senza prezzo` : capital ? fPct(tot / capital * 100) + " sul capitale" : "realizzato + aperto", cls(tot))}
+      ${tile("oggi (24 h)", fUsd(td.usd, true), td.complete ? (capital ? fPct(td.usd / capital * 100, 2) + " sul capitale" : "variazione nelle 24 h") : "parziale: manca il prezzo di 24 h fa", cls(td.usd))}
+      ${tile("realizzato", fUsd(rea, true), `aperto ${fUsd(unr, true)}`, cls(rea))}
+      ${tile("posizioni aperte", open.length, "margine " + fUsd(mg))}</div>`;
+    // tasse stimate dell'anno in corso e "se chiudessi oggi": in euro ai cambi BCE del giorno di ogni operazione; senza cambio, in dollari con l'avviso
+    const aliq = aliqOf(user), yNow = +C.fxDay(Date.now()).slice(0, 4), TX = taxCalc(L, aliq, unr, yNow), E = TX.eur, Ty = TX.Ty, TC = TX.TC;
     const rateS = nf(Ty.rate, Ty.rate % 1 ? 1 : 0) + "%", fM = E ? fEur : fUsd;
     const sub = (x, txt, sign) => `<small>${E && x ? `≈ ${fUsd(x / E.rate, sign)} · ` : ""}${txt}</small>`;
     const fxLine = E ? `Cambi BCE, ultimo ${fDM(E.date)}: 1\u00a0$\u00a0=\u00a0${nf(E.rate, 4)}\u00a0€ (anche per i controvalori in $)${TX.fx.fallback ? ". Servizio dei cambi non raggiungibile: uso l'ultimo cambio salvato." : ""}`
@@ -783,10 +789,10 @@
     // chiuse
     const S = C.stats(closed), evs = [].concat(...L.map(x => x.st.ev)), dd = C.ddMax(evs, capital, unr);
     $w("waClSub").textContent = closed.length ? `${closed.length} ${closed.length === 1 ? "chiusa" : "chiuse"}` : "";
-    $w("waStats").innerHTML = `<div><span>vinte</span><b>${S.wins} su ${S.n}</b><small>${S.n ? fPct(S.wins / S.n * 100, 0) + " delle chiuse" : "nessuna chiusa"}</small></div>
-      <div><span>risultato medio</span><b class="${cls(S.avgUsd)}">${S.n ? fUsd(S.avgUsd, true) : "–"}</b><small>${S.n ? fPct(S.avgPct) + " sul valore" : "–"}</small></div>
-      <div><span>calo massimo del conto</span><b class="${dd.usd < 0 ? "neg" : ""}">${dd.pct != null ? fPct(dd.pct) : fUsd(dd.usd)}</b><small>${dd.pct != null ? fUsd(dd.usd) + " · " : ""}realizzato + aperto di oggi</small></div>
-      <div><span>seguono i segnali</span><b>${S.nSig} su ${S.n}</b><small>${S.n ? `segnali ${fUsd(S.sigUsd, true)}${S.nOff ? " · fuori " + fUsd(S.offUsd, true) : ""}` : "–"}</small></div>`;
+    $w("waStats").innerHTML = `${tile("vinte", `${S.wins} su ${S.n}`, S.n ? fPct(S.wins / S.n * 100, 0) + " delle chiuse" : "nessuna chiusa")}
+      ${tile("risultato medio", S.n ? fUsd(S.avgUsd, true) : "–", S.n ? fPct(S.avgPct) + " sul valore" : "–", cls(S.avgUsd))}
+      ${tile("calo massimo del conto", dd.pct != null ? fPct(dd.pct) : fUsd(dd.usd), `${dd.pct != null ? fUsd(dd.usd) + " · " : ""}realizzato + aperto di oggi`, dd.usd < 0 ? "neg" : "")}
+      ${tile("seguono i segnali", `${S.nSig} su ${S.n}`, S.n ? `segnali ${fUsd(S.sigUsd, true)}${S.nOff ? " · fuori " + fUsd(S.offUsd, true) : ""}` : "–")}`;
     $w("waClosed").innerHTML = closed.length ? closed.sort((a, b) => t0(b.st.closedAt) - t0(a.st.closedAt)).map(x => {
       const inv = x.st.avgIn * x.st.qIn, days = Math.max(0, Math.round((t0(x.st.closedAt) - t0(x.st.first)) / 864e5));
       return `<button type="button" class="row tapCard" data-mv="${esc(x.pos.id)}"><span class="k">${esc(nameOf(x.pos.asset))} · ${x.pos.lato} ${esc(x.pos.mercato)}${x.pos.leva > 1 ? " " + fLev(x.pos.leva) : ""} <span class="waTag ${x.pos.strategia === "fuori segnale" ? "off" : "sig"}">${esc(x.pos.strategia)}</span>
@@ -798,12 +804,12 @@
         <small>guadagni ${fM(t.gains)} · perdite e costi ${fM(t.losses)} · saldo ${fM(t.net, true)} · tasse ${fM(t.tax)}</small></span>
         <span class="v"><b class="${cls(t.after)}">${fM(t.after, true)}</b><small>netto · ${fM(t.monthly, true)} al mese</small></span></div>`).join("")
       : `<div class="row"><span class="k">Nessun risultato realizzato.<small>Le tasse stimate compaiono con la prima riduzione o chiusura.</small></span></div>`;
-    $w("waTaxN").textContent = "Tasse solo sul saldo netto positivo di ogni anno solare: le perdite dell'anno compensano i guadagni dello stesso anno. Le minusvalenze riportabili agli anni successivi non sono gestite. " +
-      (E ? "Importi in euro ai cambi di riferimento BCE della data delle operazioni, netti di commissioni e funding (per i perp il risultato in dollari è convertito al cambio della chiusura: approssimazione). "
+    $w("waTaxN").textContent = "Tasse solo sul saldo netto positivo di ogni anno solare (date in ora italiana): le perdite dell'anno compensano i guadagni dello stesso anno. Le minusvalenze riportabili agli anni successivi non sono gestite. " +
+      (E ? "Importi in euro ai cambi di riferimento BCE del giorno delle operazioni, in ora italiana, netti di commissioni e funding (per i perp il risultato in dollari è convertito al cambio della chiusura: approssimazione). "
         : "Importi in dollari perché il cambio non è disponibile: in Italia il calcolo si fa in euro al cambio della data di ogni operazione. ") + "Stima, non consulenza fiscale.";
     $w("waClosed").querySelectorAll("[data-mv]").forEach(b => b.onclick = () => { const p = POS.find(q => q.id === b.dataset.mv); if (p) movsSheet(p); });
     const empty = POS.filter(p => !movsOf(p.id).length);
-    $w("waFoot").innerHTML = `Prezzi: BTC dal prezzo live della pagina, altre monete da Binance o OKX (pubblici), a mano se non disponibili. Liquidazione stimata a margine isolato con mantenimento ${nf(MMR * 100, 1)}%: quella vera dipende dall'exchange.
+    $w("waFoot").innerHTML = `Prezzi: BTC dal prezzo live della pagina; le altre monete dall'exchange e dal mercato della posizione (API pubbliche di Bitget, OKX e Binance), a confronto con una seconda fonte. Un prezzo fermo da oltre un'ora o senza scambi nelle 24 ore è scartato; se due fonti differiscono di oltre il ${C.PX_GAP}% scegli tu. Liquidazione stimata a margine isolato con mantenimento ${nf(MMR * 100, 1)}%: quella vera dipende dall'exchange.
       ${store.demo ? " <b>Anteprima con dati finti in memoria.</b>" : " Dati su Supabase, visibili solo al tuo account."}${empty.length ? ` ${empty.length} posizion${empty.length === 1 ? "e" : "i"} senza movimenti: <button type="button" class="waLink" id="waEmptyP">vedi</button>` : ""}`;
     if ($w("waEmptyP")) $w("waEmptyP").onclick = () => movsSheet(empty[0]);
   }
@@ -825,7 +831,7 @@
   function taxCalc(L, aliq, unr, yNow) {
     const years = [...new Set(MOV.map(m => +String(C.fxDay(m.data) || "").slice(0, 4)).filter(y => y >= 2000 && y <= yNow).concat([yNow]))];
     const { fx, loading } = fxFor(years), rateOf = d => { const r = C.fxAt(fx.tab, d); return r ? r.rate : null; };
-    const today = C.fxAt(fx.tab, new Date().toISOString().slice(0, 10));
+    const today = C.fxAt(fx.tab, Date.now());
     let eur = null, evs;
     if (fx.ok && today) {
       const EV = L.map(x => C.eurEvents(movsOf(x.pos.id), x.pos.lato, x.pos.mercato, rateOf));
@@ -852,39 +858,42 @@
   }
 
   function cardHtml(x) {
-    const { pos: p, st, sx, q } = x, px = q && q.px, pl = C.pnl(st, px);
+    const { pos: p, st, sx, q } = x, px = q && q.px, pl = C.pnl(st, px), alt = !q && altOf(p.asset);
     const liq = C.liqPrice(st.avg, st.qty, st.margin, p.lato, p.mercato), dL = C.dist(liq, px), dS = C.dist(sx.stop, px);
     const tag = p.strategia === "fuori segnale" ? `<span class="waTag off">fuori segnale</span>` : `<span class="waTag sig">${esc(p.strategia)}</span>`;
     const warns = [];
-    if (sx.lev != null && +p.leva > sx.lev) warns.push(`<p class="waWarn">${WARN}<span>Leva ${fLev(p.leva)} oltre la massima compatibile con lo ${sx.levSrc === "Scanner" ? "stop dello Scanner" : "stop"} (${fLev(sx.lev)}): la liquidazione arriva prima dello stop.</span></p>`);
-    if (liq && px && sx.stop && (p.lato === "short" ? liq < sx.stop : liq > sx.stop) && !(sx.lev != null && +p.leva > sx.lev)) warns.push(`<p class="waWarn">${WARN}<span>La liquidazione stimata (${fPx(liq)}) è prima dello stop ${sx.stopSrc === "Scanner" ? "dello Scanner" : "W3.2"}.</span></p>`);
-    if (dL != null && Math.abs(dL) < 10) warns.push(`<p class="waWarn red">${WARN}<span>Liquidazione vicina: ${fPct(dL)} dal prezzo.</span></p>`);
-    if (p.strategia === "W3.2" && sx.flat) warns.push(`<p class="waWarn">${WARN}<span>La strategia W3.2 su ${esc(p.asset)} non ha una posizione aperta: questa resta senza stop del modello.</span></p>`);
-    else if (p.strategia === "W3.2" && !sx.stop && Wof(p.asset)) warns.push(`<p class="waWarn">${WARN}<span>W3.2 su ${esc(p.asset)} è ${Wof(p.asset).side} : la posizione è nel verso opposto al segnale.</span></p>`);
-    const pxSub = !q ? `<button type="button" class="waLink" data-a="px">inserisci</button>` : q.manual ? `a mano · <button type="button" class="waLink" data-a="px">cambia</button>` : esc(q.src);
-    const seventh = sx.stop ? `<div><span>stop ${sx.stopSrc === "Scanner" ? "Scanner" : "W3.2"}</span><b>${fPx(sx.stop)}</b><small>${dS != null ? fPct(dS) + " dal prezzo" : ""}</small></div>`
-      : `<div><span>valore posizione</span><b>${px ? fUsd(st.qty * px) : "–"}</b><small>${p.mercato}</small></div>`;
+    if (alt) warns.push(wr(`Prezzo da verificare: ${altTxt(alt)} differiscono di oltre il ${C.PX_GAP}%. P/L sospeso. <button type="button" class="waLink" data-a="px">Scegli il prezzo</button>`, 1));
+    if (q && Date.now() - q.t > C.PX_OLD) warns.push(wr(`Prezzo non aggiornato da oltre un'ora (${esc(pxWhen(q))}): P/L fermo a quel prezzo.`));
+    if (sx.lev != null && +p.leva > sx.lev) warns.push(wr(`Leva ${fLev(p.leva)} oltre la massima compatibile con lo ${sx.levSrc === "Scanner" ? "stop dello Scanner" : "stop"} (${fLev(sx.lev)}): la liquidazione arriva prima dello stop.`));
+    if (liq && px && sx.stop && (p.lato === "short" ? liq < sx.stop : liq > sx.stop) && !(sx.lev != null && +p.leva > sx.lev)) warns.push(wr(`La liquidazione stimata (${fPx(liq)}) è prima dello stop ${sx.stopSrc === "Scanner" ? "dello Scanner" : "W3.2"}.`));
+    if (dL != null && (p.lato === "short" ? dL <= 0 : dL >= 0)) warns.push(wr(`Prezzo oltre la liquidazione stimata (${fPx(liq)}): sull'exchange la posizione può essere già stata liquidata. Controlla e registra la chiusura.`, 1));
+    else if (dL != null && Math.abs(dL) < 10) warns.push(wr(`Liquidazione vicina: ${fPct(dL)} dal prezzo.`, 1));
+    if (p.strategia === "W3.2" && sx.flat) warns.push(wr(`La strategia W3.2 su ${esc(p.asset)} non ha una posizione aperta: questa resta senza stop del modello.`));
+    else if (p.strategia === "W3.2" && !sx.stop && Wof(p.asset)) warns.push(wr(`W3.2 su ${esc(p.asset)} è ${Wof(p.asset).side} : la posizione è nel verso opposto al segnale.`));
+    const pxB = t => `<button type="button" class="waLink" data-a="px">${t}</button>`, pxSub = alt ? "da verificare" : !q ? pxB("inserisci") : esc(pxWhen(q)) + (q.manual || q.pick ? " · " + pxB("cambia") : "");
+    const seventh = sx.stop ? tile(`stop ${sx.stopSrc === "Scanner" ? "Scanner" : "W3.2"}`, fPx(sx.stop), dS != null ? fPct(dS) + " dal prezzo" : "")
+      : tile("valore posizione", px ? fUsd(st.qty * px) : "–", p.mercato);
     const cmp = sx.model ? C.compare(st, p.lato, sx.model, px) : null;
     const line = p.strategia === "fuori segnale" ? `<p class="waNote">Fuori segnale: nessuna strategia di riferimento.</p>`
       : cmp ? `<p class="waNote">Segnale ${esc(p.strategia)} ${artDay(sx.model.signal)} · deriva <b class="${cls(cmp.drift)}">${fPct(cmp.drift)}</b> (${fUsd(cmp.driftUsd, true)}) rispetto al modello</p>`
       : `<p class="waNote">Nessun segnale ${esc(p.strategia)} trovato per questa posizione.</p>`;
     return `<article class="card waPos" id="waP-${esc(p.id)}">
-      <div class="waTop"><div><b class="t">${esc(nameOf(p.asset))}</b><small>${p.lato === "short" ? "Short" : "Long"} ${fLev(p.leva)} · ${esc(p.mercato)} · ${esc(p.exchange)} · dal ${fDay(st.first)}</small></div>
-        <span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><span class="waTag k-side ${p.lato === "short" ? "short" : "long"}">${p.lato === "short" ? "Short" : "Long"}</span>${tag}</span></div>
+      <div class="waTop"><div><b class="t">${esc(nameOf(p.asset))}</b><small>${LS(p.lato)} ${fLev(p.leva)} · ${esc(p.mercato)} · ${esc(p.exchange)} · dal ${fDay(st.first)}</small></div>
+        <span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><span class="waTag k-side ${p.lato === "short" ? "short" : "long"}">${LS(p.lato)}</span>${tag}</span></div>
       <div class="waPl"><b class="${cls(pl.usd)}">${px ? fUsd(pl.usd, true) : "–"}</b><span><span class="${cls(pl.usd)}">${pl.pctMargin != null ? fPct(pl.pctMargin) + " sul margine" : ""}</span>${pl.movePct != null ? " · prezzo " + fPct(pl.movePct) : ""}${st.realized ? ` · ${st.gross ? "realizzato" : "costi"} ${fUsd(st.realized, true)}` : ""}</span></div>
       <div class="kvs">
-        <div><span>prezzo medio</span><b>${fPx(st.avg)}</b><small>${st.nIn > 1 ? st.nIn + " ingressi" : "1 ingresso"}</small></div>
-        <div><span>prezzo attuale</span><b>${fPx(px)}</b><small>${pxSub}</small></div>
-        <div><span>quantità</span><b>${fQty(st.qty)}</b><small>${esc(p.asset)}</small></div>
-        <div><span>margine</span><b>${fUsd(st.margin)}</b><small>leva ${fLev(p.leva)}</small></div>
-        <div><span>liquidazione stimata</span><b>${liq ? fPx(liq) : "–"}</b><small>${liq ? (dL != null ? fPct(dL) + " dal prezzo" : "") : p.mercato === "perp" ? "margine non indicato" : "senza leva"}</small></div>
+        ${tile("prezzo medio", fPx(st.avg), st.nIn > 1 ? st.nIn + " ingressi" : "1 ingresso")}
+        ${tile("prezzo attuale", fPx(px), pxSub)}
+        ${tile("quantità", fQty(st.qty), esc(p.asset))}
+        ${tile("margine", fUsd(st.margin), `leva ${fLev(p.leva)}`)}
+        ${tile("liquidazione stimata", liq ? fPx(liq) : "–", liq ? (dL != null ? fPct(dL) + " dal prezzo" : "") : p.mercato === "perp" ? "margine non indicato" : "senza leva")}
         ${seventh}
       </div>
       ${warns.join("")}${line}
       <div class="waAct">${cta("sec", 'data-a="add"', "plus", "Aumenta", "", "Aumenta la posizione")}${cta("sec", 'data-a="red"', "minus", "Riduci o chiudi", "", "Riduci o chiudi la posizione")}${cta("ter", 'data-a="movs"', "list", "Storico", "", "Storico della posizione")}</div>
     </article>`;
   }
-  const artDay = d => window.artD ? window.artD("del", fDay(d)) : "del " + fDay(d);
+  const artDay = d => window.artD("del", fDay(d));
 
   function cmpHtml(x) {
     const { pos: p, st, sx, q } = x, px = q && q.px;
@@ -900,12 +909,12 @@
     if (!cmp.mClosed && !st.open && M.exit == null) why.push("uscita prima del modello");
     if (cmp.mClosed && st.open) why.push("il modello è già uscito");
     return `<div class="card waCmp">${head}<span class="waTag sig">${esc(p.strategia)}</span></div>
-      ${cmp.sameSide ? "" : `<p class="waWarn">${WARN}<span>Lato opposto al segnale del modello (${esc(M.side)}).</span></p>`}
+      ${cmp.sameSide ? "" : wr(`Lato opposto al segnale del modello (${esc(M.side)}).`)}
       <div class="waCmpG">
-        <div><span>segnale</span><b>${fDay(M.signal)}</b><small>modello entra ${fDay(M.entry)} a ${fPx(M.entry_px)}</small></div>
-        <div><span>il tuo ingresso</span><b>${fPx(st.avgIn)}</b><small><span class="${cls(cmp.dPx)}">${fPct(cmp.dPx)}</span> · ${dd == null ? "" : dd === 0 ? "stesso giorno" : (dd > 0 ? dd + " g dopo" : -dd + " g prima")}</small></div>
-        <div><span>reale</span><b class="${cls(cmp.realPct)}">${fPct(cmp.realPct)}</b><small>${fUsd(cmp.realUsd, true)}</small></div>
-        <div><span>modello</span><b class="${cls(cmp.modelPct)}">${fPct(cmp.modelPct)}</b><small>${cmp.mClosed ? "uscito il " + fDay(M.exit) : st.open ? "fino a oggi" : "fino alla tua uscita"}</small></div>
+        ${tile("segnale", fDay(M.signal), `modello entra ${fDay(M.entry)} a ${fPx(M.entry_px)}`)}
+        ${tile("il tuo ingresso", fPx(st.avgIn), `<span class="${cls(cmp.dPx)}">${fPct(cmp.dPx)}</span> · ${dd == null ? "" : dd === 0 ? "stesso giorno" : (dd > 0 ? dd + " g dopo" : -dd + " g prima")}`)}
+        ${tile("reale", fPct(cmp.realPct), fUsd(cmp.realUsd, true), cls(cmp.realPct))}
+        ${tile("modello", fPct(cmp.modelPct), cmp.mClosed ? "uscito il " + fDay(M.exit) : st.open ? "fino a oggi" : "fino alla tua uscita", cls(cmp.modelPct))}
       </div>
       <p class="waNote">Deriva <b class="${cls(cmp.drift)}">${fPct(cmp.drift)}</b> (${fUsd(cmp.driftUsd, true)} sulla tua quantità)${why.length ? ": " + why.join(", ") : ""}. Percentuali sul valore della posizione, senza leva.</p></div>`;
   }
@@ -913,51 +922,80 @@
   // ---- moduli
   // pezzi comuni dei moduli: data e ora, note, righe di avviso e di errore
   const fDate = d => `<label>Data e ora<input type="datetime-local" name="data" value="${localDT(d)}"></label>`;
-  const F_NOTE = `<label><span>Note <small>facoltative</small></span><input type="text" name="note" maxlength="200"></label>`, F_MSG = `<p class="warn" hidden></p><p class="err" role="alert" hidden></p>`;
+  const F_NOTE = `<label><span>Note <small>facoltative</small></span><input type="text" name="note" maxlength="200"></label>`;
+  const F_MSG = `<label class="waOk" hidden><input type="checkbox" name="ok"><span></span></label><p class="err" role="alert" hidden></p>`;
+  // fondo dei moduli: conferma dei valori fuori scala, errore, Annulla (data-x: chiude il pannello, sheetForm) e invio
+  const bar = (label, fix) => F_MSG + `<div class="bar${fix ? " waBar" : ""}"><button type="button" class="waCta ter" data-x>Annulla</button><button type="submit" class="waCta pri">${label}</button></div>`;
   const segH = (name, opts, val) => `<div class="seg" role="radiogroup" data-seg="${name}">${opts.map(([v, l]) => `<button type="button" role="radio" data-v="${esc(v)}" aria-checked="${v === val}">${esc(l)}</button>`).join("")}</div>`;
   const segVal = (f, n) => { const b = f.querySelector(`[data-seg="${n}"] [aria-checked="true"]`); return b ? b.dataset.v : null; };
   const segWire = (f, cb) => f.querySelectorAll("[data-seg]").forEach(g => g.querySelectorAll("button").forEach(b => b.onclick = () => {
     g.querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", x === b)); cb && cb(g.dataset.seg, b.dataset.v); }));
-  const numIn = (n, v, ph) => `<input type="text" inputmode="decimal" autocomplete="off" name="${n}" value="${v == null ? "" : esc(String(v).replace(".", ","))}" placeholder="${esc(ph || "")}">`;
+  // campi numerici (inputmode="decimal") di Wallet e Profilo: una sola lettura, C.readNum. Sotto il campo compare come è stato letto
+  // ("= 65.286,5"); se la scrittura è ambigua due pulsanti chiedono quale lettura vale e fino alla scelta il campo non ha valore.
+  // data-ok = testo già confermato come decimale (anche quello scritto dalla pagina: sheetForm, setNum)
+  const numIn = (n, v, ph) => `<input type="text" inputmode="decimal" autocomplete="off" name="${n}" value="${inNum(v)}" placeholder="${ph || "es. 1234,5"}">`;
+  const numAmb = (el, r) => r.alt != null && el.dataset.ok !== el.value;
+  const num = el => { const r = C.readNum(el.value); return numAmb(el, r) ? null : r.v; };
+  const numHint = el => {
+    let h = el.nextElementSibling; if (!h || h.className !== "waRd") el.after(h = document.createElement("small")), h.className = "waRd";
+    const t = el.value.trim(), r = C.readNum(t), it = x => x.toLocaleString("it-IT", { maximumFractionDigits: 14 }), b = (k, x) => `<button type="button" class="waLink" data-rd="${k}">${x}</button>`;
+    h.hidden = !t || el.dataset.ok === el.value && r.alt == null || r.v != null && !/[.,]/.test(t);
+    h.innerHTML = r.v == null ? "Non è un numero." : numAmb(el, r) ? `Come va letto? ${b("d", it(r.v) + " (decimali)")} ${b("m", r.alt + " (migliaia)")}` : "= " + it(r.v);
+  };
+  const setNum = (el, t) => { el.value = el.dataset.ok = t; numHint(el); };
+  // primo campo non valido o ambiguo del modulo → messaggio d'errore (null se tutti i numeri scritti si leggono)
+  const numErr = f => { for (const el of f.querySelectorAll("input[inputmode=decimal]")) { const t = el.value.trim(), r = C.readNum(t);
+    if (t && r.v == null) return `«${t}» non è un numero: decimali con la virgola, es. 2,80.`;
+    if (numAmb(el, r)) return `Conferma come va letto «${t}» con i pulsanti sotto il campo.`; } return null; };
   function sheetForm(title, html) {
-    const box = document.createElement("form"); box.className = "waForm"; box.noValidate = true; box.innerHTML = html;
-    window.openSheet(title, box); return box;
+    const f = document.createElement("form"); f.className = "waForm"; f.noValidate = true; f.innerHTML = html;
+    f.querySelectorAll("input[inputmode=decimal]").forEach(el => el.dataset.ok = el.value);
+    f.addEventListener("input", e => { const el = e.target; if (el.inputMode === "decimal") numHint(el);
+      if (f.ok && el !== f.ok) f.ok.checked = false, f.ok.parentNode.hidden = true; }, true);   // ogni modifica annulla la conferma dei valori fuori scala
+    f.addEventListener("click", e => { const b = e.target.closest("[data-rd]"), el = b && b.parentNode.previousElementSibling;
+      if (e.target.closest("[data-x]")) window.closeSheet(); if (!b) return;
+      setNum(el, b.dataset.rd === "m" ? String(C.readNum(el.value).alt) : el.value.trim().replace(".", ",")); el.dispatchEvent(new Event("input", { bubbles: true })); });
+    window.openSheet(title, f); return f;
   }
-  const errOut = (f, m, warn) => { const e = f.querySelector(".err"), w = f.querySelector(".warn"); if (e) { e.hidden = !m || warn; e.textContent = warn ? "" : m || ""; } if (w) { w.hidden = !warn; w.textContent = warn ? m : ""; } };
-  // movimento: campi comuni e controlli
-  function movFields(tipo, m, st, lev) {
+  const errOut = (f, m) => { const e = f.querySelector(".err"); e.hidden = !m; e.textContent = m || ""; };
+  // valori fuori scala: prezzo oltre il 50% da quello dal vivo (date entro 7 giorni) o margine oltre il 100% del capitale. È un blocco:
+  // si passa solo spuntando la conferma, che vale per quei valori e si azzera a ogni modifica. true = fermati
+  function scaleStop(f, a, px, dt, margin) {
+    const x = pxOf(a), L = [], o = f.ok;
+    if (x && Math.abs(px / x.px - 1) > 0.5 && Date.now() - dt < 7 * 864e5) L.push(`prezzo ${fPx(px)} lontano oltre il 50% da quello attuale (${fPx(x.px)})`);
+    if (capital > 0 && margin > capital) L.push(`margine ${fUsd(margin)} pari al ${fPctU(margin / capital * 100)} del capitale`);
+    const k = L.join(" e ");
+    if (!k || o.checked && o.dataset.k === k) return false;
+    o.dataset.k = k; o.checked = false; o.parentNode.hidden = false; o.nextSibling.textContent = `Valori fuori scala: ${k}. Spunta per confermare che sono giusti.`;
+    errOut(f, "Valori fuori scala: controllali e conferma con la spunta."); return true;
+  }
+  // modifica di un movimento registrato: campi e controlli
+  function movFields(tipo, m, st) {
     const add = tipo === "ingresso" || tipo === "aggiunta";
-    const note = `<label>Note<input type="text" name="note" maxlength="200" value="${esc(m && m.note || "")}"></label>`;
-    const fund = `<label><span>Funding <small>$, pagato +</small></span>${numIn("funding", m && m.funding, "0")}</label>`;
-    return `<div class="f2"><label><span>Prezzo <small>$</small></span>${numIn("prezzo", m && m.prezzo, "es. 2,80")}</label>
-      <label><span>Quantità <small>${tipo === "chiusura" ? "tutta" : add ? "o solo il margine" : st ? "max " + fQty(st.qty) : "moneta"}</small></span>${numIn("quantita", m ? m.quantita : tipo === "chiusura" && st ? +st.qty.toPrecision(10) : null, "")}</label></div>
-      <div class="f2">${add ? `<label><span>Margine <small>$, facoltativo</small></span>${numIn("margine", m && m.margine, "valore / leva")}</label>` : fund}
-      <label><span>Commissioni <small>$</small></span>${numIn("commissioni", m && m.commissioni, "0")}</label></div>
+    const note = `<label>Note<input type="text" name="note" maxlength="200" value="${esc(m.note || "")}"></label>`;
+    const fund = `<label><span>Funding <small>$, pagato +</small></span>${numIn("funding", m.funding, "0")}</label>`;
+    return `<div class="f2"><label><span>Prezzo <small>$</small></span>${numIn("prezzo", m.prezzo)}</label>
+      <label><span>Quantità <small>${tipo === "chiusura" ? "tutta" : add ? "o solo il margine" : "max " + fQty(st.qty)}</small></span>${numIn("quantita", m.quantita)}</label></div>
+      <div class="f2">${add ? `<label><span>Margine <small>$, facoltativo</small></span>${numIn("margine", m.margine, "valore / leva")}</label>` : fund}
+      <label><span>Commissioni <small>$</small></span>${numIn("commissioni", m.commissioni, "0")}</label></div>
       ${add ? `<div class="f2">${fund}${note}</div>` : note}
-      ${fDate(m && m.data)}
-      <div class="prev" data-prev></div><p class="warn" hidden></p><p class="err" hidden></p>`;
+      ${fDate(m.data)}
+      <div class="prev" data-prev></div>`;
   }
-  // legge e controlla il movimento; restituisce {m} o {err}
-  function readMov(f, tipo, lev, st, ref, editId) {
-    const P = C.parseNum, prezzo = P(f.prezzo.value), qIn = P(f.quantita.value), mg = f.margine ? P(f.margine.value) : null;
-    const comm = P(f.commissioni.value) || 0, fund = f.funding ? P(f.funding.value) || 0 : 0, dt = f.data.value ? new Date(f.data.value) : null;
-    if (!dt || isNaN(dt)) return { err: "Data non valida." };
-    if (dt.getTime() > Date.now() + 36e5) return { err: "La data è nel futuro." };
+  // legge e controlla il movimento; restituisce {m} o {err}. st = stato senza questo movimento (solo per le uscite)
+  function readMov(f, tipo, lev, st) {
+    const prezzo = num(f.prezzo), mg = f.margine ? num(f.margine) : null, comm = num(f.commissioni) || 0, e = numErr(f) || dateErr(f);
+    if (e) return { err: e };
     if (!(prezzo > 0)) return { err: "Prezzo mancante o non valido." };
-    let q = qIn;
-    if (!(q > 0) && mg > 0 && f.margine) q = mg * lev / prezzo;
+    let q = num(f.quantita);
+    if (!(q > 0) && mg > 0) q = mg * lev / prezzo;
     if (!(q > 0)) return { err: f.margine ? "Inserisci la quantità oppure il margine." : "Quantità mancante o non valida." };
-    if (f.margine && f.margine.value.trim() && !(mg >= 0)) return { err: "Margine non valido." };
-    if (comm < 0) return { err: "Le commissioni non possono essere negative." };
-    if ((tipo === "riduzione" || tipo === "chiusura") && st) {
-      const avail = st.qty + (editId ? 0 : 0);
-      if (q > avail * (1 + 1e-9) + 1e-12) return { err: `Quantità oltre quella aperta (${fQty(avail)}).` };
-    }
-    const far = ref > 0 && Math.abs(prezzo / ref - 1) > 0.5 && Date.now() - dt.getTime() < 7 * 864e5;
-    return { m: { tipo, data: dt.toISOString(), prezzo, quantita: +q.toPrecision(12), margine: f.margine ? (mg > 0 ? mg : null) : undefined, commissioni: comm, funding: fund, note: f.note.value.trim() || null }, far };
+    if (mg < 0 || comm < 0) return { err: "Margine e commissioni non possono essere negativi." };
+    if (st && q > st.qty * (1 + 1e-9) + 1e-12) return { err: `Quantità oltre quella aperta (${fQty(st.qty)}).` };
+    return { m: { tipo, data: new Date(f.data.value).toISOString(), prezzo, quantita: +q.toPrecision(12), margine: f.margine ? (mg > 0 ? mg : null) : undefined, commissioni: comm, funding: num(f.funding) || 0, note: f.note.value.trim() || null } };
   }
   function movPreview(f, tipo, pos, st) {
-    const P = C.parseNum, pr = P(f.prezzo.value), qq = P(f.quantita.value), mg = f.margine ? P(f.margine.value) : null, lev = +pos.leva || 1;
+    const pr = num(f.prezzo), qq = num(f.quantita), mg = f.margine ? num(f.margine) : null, lev = +pos.leva || 1;
     const q = qq > 0 ? qq : mg > 0 && pr > 0 ? mg * lev / pr : null, box = f.querySelector("[data-prev]");
     if (!(pr > 0) || !(q > 0)) { box.innerHTML = "Valore e prezzo medio si calcolano mentre scrivi."; return; }
     if (tipo === "ingresso" || tipo === "aggiunta") {
@@ -969,7 +1007,7 @@
       box.innerHTML = `Risultato di questa uscita <b class="${cls(r)}">${fUsd(r, true)}</b> prima dei costi${st ? ` · resta <b>${fQty(Math.max(0, st.qty - q))}</b> ${esc(pos.asset)}` : ""}`;
     }
   }
-  // salvataggio con stato visibile: pulsante disattivato con "Salvataggio…"; in caso d'errore il messaggio resta nel modulo con i dati inseriti
+  // salvataggio con stato visibile ("Salvataggio…"); in caso d'errore il messaggio resta nel modulo con i dati inseriti
   async function save(f, fn) {
     const b = f.querySelector("button[type=submit]"), lab = b.innerHTML;
     b.disabled = true; b.setAttribute("aria-busy", "true"); b.innerHTML = `<span class="waSpin" aria-hidden="true"></span><span>Salvataggio…</span>`; errOut(f, "");
@@ -981,10 +1019,12 @@
   const TIPO_L = { ingresso: "Apertura", aggiunta: "Aumento", riduzione: "Riduzione", chiusura: "Chiusura" };
   const coinIco = a => /^(BTC|ETH)$/.test(a) ? `<span class="waCoin" aria-hidden="true"><svg><use href="#i-${a.toLowerCase()}"/></svg></span>`
     : `<span class="waCoin" aria-hidden="true">${esc(String(a || "?").slice(0, 4))}</span>`;
-  const hhmm = t => new Date(t).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
-  const pxWhen = q => !q ? "" : (q.manual ? "inserito a mano" : q.src === "live" ? "live" : q.src === "chiusura" ? "ultima chiusura" : q.src === "demo" ? "dati finti" : "da " + q.src) +
-    (q.t ? " · " + (Date.now() - q.t < 864e5 ? "ore " + hhmm(q.t) : fDT(q.t)) : "");
-  const inNum = x => x > 0 ? String(+(+x).toPrecision(8)).replace(".", ",") : "";   // numero nel campo, all'italiana, senza separatore delle migliaia
+  // ora di un prezzo e sua etichetta: fonte, ora della quotazione, "fonte unica" se nessuna seconda fonte l'ha confermata
+  const hm = t => Date.now() - t < 864e5 ? "ore " + new Date(t).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) : fDT(t);
+  const pxWhen = q => ({ chiusura: "ultima chiusura", demo: "dati finti" }[q.src] || q.src) + (q.pick ? ", scelto da te" : "") + (q.t ? " · " + hm(q.t) : "") + (SRC[q.src] && !q.ok2 && !q.pick ? " · fonte unica" : "");
+  const altTxt = v => v.map(x => `${x.src} ${fPx(x.px)} (${hm(x.t)})`).join(" e ");
+  // numero nel campo: all'italiana, senza separatore delle migliaia e senza esponente (prezzi da frazioni di centesimo)
+  const inNum = x => { if (x == null || x === "" || !isFinite(+x)) return ""; let s = String(+(+x).toPrecision(12)); if (s.includes("e-")) s = (+x).toFixed(18).replace(/0+$/, ""); return s.replace(".", ","); };
   const fPctU = (x, d = 1) => x == null || !isFinite(x) ? "–" : nf(x, d) + "%";
   const scanReady = () => { const rp = getR(); return !!(rp && rp.scanner && Array.isArray(rp.scanner.righe)) && !(window.lazyPending && window.lazyPending("scanner")); };
   // emergente: fuori dalla top 100 dello Scanner o assente dalla sua lista (oltre la 200ª); null se lo Scanner non è disponibile
@@ -998,20 +1038,27 @@
     if (!r || r.lato !== lato) return null;
     return { stop: r.trail > 0 ? r.trail : null, src: "stop dello Scanner", lev: r.lev_max != null ? r.lev_max : null };
   };
-  async function needPx(a, cb) {   // prezzo per i moduli: quello già noto, altrimenti lo chiede subito (in demo: dati finti)
-    if (!pxOf(a)) { const r = store && store.demo ? demoPx(a) : await fetchPx(a); if (r) PX[a] = Object.assign(r, { t: Date.now() }); }
-    cb(pxOf(a));
+  // prezzo per i moduli: quello già noto, altrimenti lo chiede subito all'exchange e al mercato indicati
+  async function needPx(a, ex, mk, cb) { if (!pxOf(a) && !altOf(a)) await loadPx(a, ex, mk); cb(); }
+  // riga "prezzo attuale" sotto il campo prezzo: lo precompila finché l'utente non lo tocca (S.pxT) e ha il pulsante che lo copia;
+  // un prezzo da verificare non si precompila
+  function paintSrc(f, a, S, upd) {
+    const x = pxOf(a), v = altOf(a), b = f.querySelector("[data-src]");
+    b.innerHTML = x ? `<span>Prezzo attuale <b>${fPx(x.px)}</b> · ${esc(pxWhen(x))}</span><button type="button" class="waCta sec sm" data-usepx>Usa prezzo attuale</button>`
+      : `<span>Prezzo attuale di ${esc(a)} ${v ? "da verificare (" + altTxt(v) + ")" : "non disponibile"}: scrivilo tu.</span>`;
+    if (!x) return;
+    b.firstChild.nextSibling.onclick = () => { setNum(f.prezzo, inNum(x.px)); S.pxT = true; upd(); };
+    if (!S.pxT) setNum(f.prezzo, inNum(x.px));
   }
-  // riga "prezzo attuale" sotto il campo prezzo, con il pulsante che lo copia nel campo
-  const srcHtml = (a, q) => q ? `<span>Prezzo attuale <b>${fPx(q.px)}</b> · ${esc(pxWhen(q))}</span><button type="button" class="waCta sec sm" data-usepx>Usa prezzo attuale</button>`
-    : `<span>Prezzo attuale di ${esc(a)} non disponibile: scrivilo tu.</span>`;
-  const posHead = (pos, st) => `<div class="waSumTop">${coinIco(pos.asset)}<div><b>${esc(nameOf(pos.asset))} · ${pos.lato === "short" ? "Short" : "Long"} ${fLev(pos.leva)}</b>
-    <small>${esc(pos.mercato)} · ${esc(pos.exchange)} · aperta ${fQty(st.qty)} ${esc(pos.asset)} a ${fPx(st.avg)} di media · margine ${fUsd(st.margin)}</small></div></div>`;
+  // intestazione dei moduli: moneta, lato, leva (se indicata) e una riga di dettaglio
+  const sumTop = (p, lev, sub) => `<div class="waSumTop">${coinIco(p.asset)}<div><b>${esc(nameOf(p.asset))} · ${LS(p.lato)}${lev ? " " + fLev(lev) : ""}</b><small>${sub}</small></div></div>`;
+  const mkEx = p => `${p.mercato === "spot" ? "Spot" : "Perp"} · ${esc(p.exchange === "altro" ? "altro exchange" : p.exchange)}`;
+  const posHead = (pos, st) => sumTop(pos, pos.leva, `${esc(pos.mercato)} · ${esc(pos.exchange)} · aperta ${fQty(st.qty)} ${esc(pos.asset)} a ${fPx(st.avg)} di media · margine ${fUsd(st.margin)}`);
   const dateErr = f => { const dt = f.data.value ? new Date(f.data.value) : null;
     return !dt || isNaN(dt) ? "Data non valida." : dt.getTime() > Date.now() + 36e5 ? "La data è nel futuro." : null; };
 
-  // blocco "Quanto" (passo 2 di Apri posizione e modulo Aumenta): un solo importo (margine, quantità o valore) e la leva;
-  // gli altri due si calcolano. Commissione stimata dal tasso dell'exchange, modificabile
+  // blocco "Quanto" (Apri posizione e Aumenta): un solo importo (margine, quantità o valore) e la leva, gli altri due si calcolano;
+  // commissione stimata dal tasso dell'exchange, modificabile
   const LEVS = [1, 2, 3, 5, 10];
   const qtyHtml = o => `<div class="grp"><span>Inserisci l'importo come</span>${segH("by", [["margine", "Margine $"], ["quantita", "Quantità"], ["valore", "Valore $"]], "margine")}</div>
       <label><span data-amtl></span>${numIn("importo", "", "")}</label>
@@ -1021,14 +1068,14 @@
       <div class="waFee"><label><span>Commissione <small>% stimata</small></span>${numIn("fee", o.fee)}</label><p class="waNote" data-feev></p></div>`;
   // legge il blocco: prezzo, leva, dimensione e commissione
   function qtyRead(f, levFixed) {
-    const P = C.parseNum, px = P(f.prezzo.value), lev = levFixed != null ? levFixed : P(f.leva.value), by = segVal(f, "by") || "margine";
-    const val = P(f.importo.value), rate = P(f.fee.value), sz = lev >= 1 ? C.size(by, val, lev, px) : null;
+    const px = num(f.prezzo), lev = levFixed != null ? levFixed : num(f.leva), by = segVal(f, "by") || "margine";
+    const val = num(f.importo), rate = num(f.fee), sz = lev >= 1 ? C.size(by, val, lev, px) : null;
     return { px, lev, by, val, rate, sz, fee: sz ? C.fee(sz.value, rate) : 0 };
   }
   function qtyPaint(f, d, asset, ex, mercato) {
     const L = { margine: ["Margine", "$ che metti"], quantita: ["Quantità", asset || "moneta"], valore: ["Valore della posizione", "$, margine × leva"] }[d.by];
     const al = f.querySelector("[data-amtl]"); al.innerHTML = `${L[0]} <small>${esc(L[1])}</small>`;
-    f.importo.placeholder = d.by === "quantita" ? "es. 0,1" : "es. 1.000";
+    f.importo.placeholder = d.by === "quantita" ? "es. 0,1" : "es. 1000";
     const cell = (k, lab, v, sub) => `<div class="${d.by === k ? "in" : ""}"><span>${lab}</span><b>${v}</b><small>${d.by === k ? "inserito" : sub}</small></div>`;
     f.querySelector("[data-calc]").innerHTML = cell("margine", "margine", d.sz ? fUsd(d.sz.margin) : "–", "calcolato") + cell("quantita", "quantità", d.sz ? fQty(d.sz.qty) : "–", esc(asset || "")) +
       cell("valore", "valore", d.sz ? fUsd(d.sz.value) : "–", "calcolato");
@@ -1036,11 +1083,11 @@
     if (f.leva) f.querySelectorAll("[data-lev]").forEach(b => b.setAttribute("aria-checked", String(+b.dataset.lev === d.lev)));
   }
   const qtyCheck = d => !(d.px > 0) ? "Prezzo mancante o non valido." : !(d.lev >= 1 && d.lev <= 125) ? "Leva tra 1 e 125." : !(d.val > 0) ? "Inserisci l'importo (margine, quantità o valore)."
-    : !(d.rate >= 0 && d.rate <= 2) ? "Commissione tra 0% e 2%." : null;
+    : !(d.rate != null && d.rate >= 0 && d.rate <= 2) ? "Commissione tra 0% e 2%." : null;
 
   function newForm() {
     const W0 = Wof("BTC");
-    const S = { step: 1, asset: "BTC", lato: W0 && W0.status === "aperto" ? W0.side : "long", auto: true, pxT: false, feeT: false, far: null };
+    const S = { step: 1, lato: W0 && W0.status === "aperto" ? W0.side : "long", auto: true, pxT: false, feeT: false };
     const coins = () => { const rp = getR() || {}, rows = ((rp.scanner || {}).righe) || [];
       const sig = rows.filter(r => (r.lato === "long" || r.lato === "short") && r.sig && r.t !== "BTC" && r.t !== "ETH").sort((a, b) => (a.rk || 999) - (b.rk || 999)).map(r => r.t);
       return [...new Set(["BTC", "ETH"].concat(POS.filter(p => p.stato !== "chiusa").map(p => p.asset), sig))].slice(0, 8); };
@@ -1099,26 +1146,22 @@
     const upd2 = () => {
       const p = P(), spot = p.mercato === "spot";
       q("[data-levg]").hidden = spot; if (spot) f.leva.value = "1";
-      if (!S.feeT) f.fee.value = inNum(C.feeRate(p.exchange, p.mercato)) || "0";
+      if (!S.feeT) setNum(f.fee, inNum(C.feeRate(p.exchange, p.mercato)));
       qtyPaint(f, qtyRead(f), p.asset, p.exchange, p.mercato);
     };
-    const paintSrc = () => { const p = P(), x = pxOf(p.asset); q("[data-src]").innerHTML = srcHtml(p.asset, x);
-      if (q("[data-usepx]")) q("[data-usepx]").onclick = () => { f.prezzo.value = inNum(pxOf(p.asset).px); S.pxT = true; upd2(); };
-      if (x && !S.pxT) f.prezzo.value = inNum(x.px); };
+    const src = () => paintSrc(f, P().asset, S, upd2);
     // passo 3: riepilogo con i calcoli
     const sumPaint = () => {
       const p = P(), d = qtyRead(f), so = stopOf(p.asset, p.lato, p.strategia), sz = d.sz;
       const Pl = C.plan({ px: d.px, qty: sz.qty, margin: sz.margin, lev: d.lev, lato: p.lato, mercato: p.mercato, stop: so && so.stop, levMax: so && so.lev, capital, feeRate: d.rate });
       const em = isEmerg(p.asset), EB = em ? C.emergBudget(emergOpen(), sz.margin, capital) : null, sig = f.segnale_data.value;
-      const tile = (k, v, s, c) => `<div><span>${k}</span><b class="${c || ""}">${v}</b><small>${s}</small></div>`;
       const warns = [];
-      if (Pl.levOver) warns.push(`<p class="waWarn">${WARN}<span>Leva ${fLev(d.lev)} oltre la massima compatibile con lo stop (${fLev(Pl.levMax)}): la liquidazione arriverebbe prima dello stop.</span></p>`);
-      else if (Pl.liqFirst) warns.push(`<p class="waWarn">${WARN}<span>La liquidazione stimata (${fPx(Pl.liq)}) arriva prima dello stop (${fPx(Pl.stop)}).</span></p>`);
-      if (Pl.liqD != null && Math.abs(Pl.liqD) < 10) warns.push(`<p class="waWarn red">${WARN}<span>Liquidazione vicina: ${fPct(Pl.liqD)} dal prezzo d'ingresso.</span></p>`);
-      if (EB && EB.over) warns.push(`<p class="waWarn red">${WARN}<span>Moneta emergente: con questa posizione il margine sulle emergenti arriva a ${fUsd(EB.total)}, oltre l'1% del capitale (${fUsd(EB.limit)}). Regola: al massimo l'1%.</span></p>`);
-      else if (em && !capital) warns.push(`<p class="waWarn">${WARN}<span>Moneta emergente: imposta il capitale per controllare la regola dell'1%.</span></p>`);
-      q("[data-sum]").innerHTML = `<div class="waSumTop">${coinIco(p.asset)}<div><b>${esc(nameOf(p.asset))} · ${p.lato === "short" ? "Short" : "Long"} ${fLev(d.lev)}</b>
-          <small>${p.mercato === "spot" ? "Spot" : "Perp"} · ${esc(p.exchange === "altro" ? "altro exchange" : p.exchange)} · ${p.strategia === "fuori segnale" ? "fuori segnale" : esc(p.strategia === "scanner" ? "Scanner" : "W3.2") + (sig ? " " + artDay(sig) : "")} · ingresso ${fPx(d.px)}</small></div></div>
+      if (Pl.levOver) warns.push(wr(`Leva ${fLev(d.lev)} oltre la massima compatibile con lo stop (${fLev(Pl.levMax)}): la liquidazione arriverebbe prima dello stop.`));
+      else if (Pl.liqFirst) warns.push(wr(`La liquidazione stimata (${fPx(Pl.liq)}) arriva prima dello stop (${fPx(Pl.stop)}).`));
+      if (Pl.liqD != null && Math.abs(Pl.liqD) < 10) warns.push(wr(`Liquidazione vicina: ${fPct(Pl.liqD)} dal prezzo d'ingresso.`, 1));
+      if (EB && EB.over) warns.push(wr(`Moneta emergente: con questa posizione il margine sulle emergenti arriva a ${fUsd(EB.total)}, oltre l'1% del capitale (${fUsd(EB.limit)}). Regola: al massimo l'1%.`, 1));
+      else if (em && !capital) warns.push(wr(`Moneta emergente: imposta il capitale per controllare la regola dell'1%.`));
+      q("[data-sum]").innerHTML = `${sumTop(p, d.lev, `${mkEx(p)} · ${p.strategia === "fuori segnale" ? "fuori segnale" : (p.strategia === "scanner" ? "Scanner" : "W3.2") + (sig ? " " + artDay(sig) : "")} · ingresso ${fPx(d.px)}`)}
         <div class="kvs waSumG">
           ${tile("valore della posizione", fUsd(Pl.value), `${fQty(sz.qty)} ${esc(p.asset)}`)}
           ${tile("margine", fUsd(Pl.margin), p.mercato === "spot" ? "spot, senza leva" : "leva " + fLev(d.lev))}
@@ -1139,8 +1182,8 @@
       f.querySelectorAll("[data-st]").forEach(li => { const k = +li.dataset.st; li.classList.toggle("done", k < n); if (k === n) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); });
       q("[data-back]").textContent = n === 1 ? "Annulla" : "Indietro";
       q("[data-next]").textContent = n === 3 ? "Apri posizione" : "Avanti";
-      if (n === 2) { const p = P(); q("[data-what]").innerHTML = `<div class="waSumTop">${coinIco(p.asset)}<div><b>${esc(nameOf(p.asset))} · ${p.lato === "short" ? "Short" : "Long"}</b><small>${p.mercato === "spot" ? "Spot" : "Perp"} · ${esc(p.exchange === "altro" ? "altro exchange" : p.exchange)} · ${esc(p.strategia === "scanner" ? "Scanner" : p.strategia)}</small></div></div>`;
-        paintSrc(); upd2(); needPx(p.asset, () => { if (f.isConnected && P().asset === p.asset) { paintSrc(); upd2(); } }); }
+      if (n === 2) { const p = P(); q("[data-what]").innerHTML = sumTop(p, 0, `${mkEx(p)} · ${p.strategia === "scanner" ? "Scanner" : p.strategia}`);
+        src(); upd2(); needPx(p.asset, p.exchange, p.mercato, () => { if (f.isConnected && P().asset === p.asset) { src(); upd2(); } }); }
       if (n === 3) sumPaint();
       const b = f.closest(".dlgBody") || f.parentNode; if (b && b.parentNode && b.parentNode.scrollTo) b.parentNode.scrollTo({ top: 0 });
     };
@@ -1149,7 +1192,6 @@
       if (p.lato === "short" && p.mercato === "spot") return "Lo short in spot non è possibile: scegli Perp.";
       if (p.strategia === "W3.2" && !W) return "W3.2 esiste solo per BTC ed ETH: scegli Scanner o Fuori segnale.";
       return null; };
-    const check2 = () => { const e = dateErr(f) || qtyCheck(qtyRead(f)); return e; };
     // eventi
     paintCoins(); upd1(); go(1);
     if (window.lazyPending && window.lazyPending("scanner")) window.lazyData("scanner").then(() => { if (f.isConnected) { paintCoins(); upd1(); } }).catch(() => {});
@@ -1159,7 +1201,7 @@
       if (n === "strategia") { S.auto = false; const p = P(), W = Wof(p.asset), r = scanRow(p.asset);
         f.segnale_data.value = v === "W3.2" && W && W.status === "aperto" && W.side === S.lato ? W.signal_date || "" : v === "scanner" && r && r.lato === S.lato ? r.sig || "" : ""; upd1(); }
       else if (n === "mercato" || n === "exchange") { upd1(); if (S.step === 2) upd2(); }
-      else if (n === "by") { f.importo.value = ""; upd2(); }
+      else if (n === "by") { setNum(f.importo, ""); upd2(); }
     });
     f.querySelectorAll("[data-lev]").forEach(b => b.onclick = () => { f.leva.value = b.dataset.lev; upd2(); });
     f.addEventListener("input", e => { const n = e.target.name;
@@ -1169,23 +1211,23 @@
     f.onsubmit = e => {
       e.preventDefault();
       if (S.step === 1) { const er = check1(); return er ? errOut(f, er) : go(2); }
-      if (S.step === 2) {
-        const er = check2(); if (er) return errOut(f, er);
-        const d = qtyRead(f), x = pxOf(P().asset), dt = new Date(f.data.value);
-        const far = x && x.px > 0 && Math.abs(d.px / x.px - 1) > 0.5 && Date.now() - dt.getTime() < 7 * 864e5;
-        if (far && S.far !== f.prezzo.value) { S.far = f.prezzo.value; return errOut(f, `Prezzo lontano oltre il 50% da quello attuale (${fPx(x.px)}): controlla le cifre e premi di nuovo Avanti.`, true); }
-        return go(3);
-      }
-      const p = P(), d = qtyRead(f), dt = new Date(f.data.value);
+      const p = P(), d = qtyRead(f), dt = new Date(f.data.value), er = numErr(f) || dateErr(f) || qtyCheck(d);
+      if (er) return errOut(f, er);
+      if (scaleStop(f, p.asset, d.px, dt, d.sz.margin)) return;
+      if (S.step === 2) return go(3);
       save(f, () => store.addPos({ asset: p.asset, lato: p.lato, mercato: p.mercato, leva: p.mercato === "perp" ? d.lev : 1, exchange: p.exchange, strategia: p.strategia,
         stato: "aperta", segnale_data: f.segnale_data.value || null, note: null },
         { tipo: "ingresso", data: dt.toISOString(), prezzo: d.px, quantita: +d.sz.qty.toPrecision(12), margine: +d.sz.margin.toFixed(2), commissioni: +d.fee.toFixed(4), funding: 0, note: f.note.value.trim() || null }));
     };
   }
 
+  // Aumenta e Riduci: prezzo attuale sotto il campo, subito e di nuovo quando arriva; ogni scrittura ricalcola l'anteprima
+  const srcWire = (f, pos, S, prev) => { const go = () => { if (f.isConnected) { paintSrc(f, pos.asset, S, prev); prev(); } };
+    go(); needPx(pos.asset, pos.exchange, pos.mercato, go);
+    f.addEventListener("input", e => { if (e.target.name === "prezzo") S.pxT = true; prev(); }); };
   // Aumenta: stesso blocco del passo 2 (prezzo live, importo, commissione) con la leva della posizione; anteprima del nuovo prezzo medio
   function addForm(pos) {
-    const st = C.posState(movsOf(pos.id), pos.lato, pos.leva), lev = +pos.leva || 1, S = { pxT: false, feeT: false, far: null };
+    const st = stOf(pos), lev = +pos.leva || 1, S = {};
     const f = sheetForm(`Aumenta · ${pos.asset}`, `${posHead(pos, st)}
       <label><span>Prezzo <small>$</small></span>${numIn("prezzo", "", "")}</label>
       <div class="waSrc" data-src></div>
@@ -1193,8 +1235,7 @@
       ${qtyHtml({ lev, levFixed: true, fee: C.feeRate(pos.exchange, pos.mercato) })}
       ${F_NOTE}
       <div class="waPrev" data-prev></div>
-      ${F_MSG}
-      <div class="bar waBar"><button type="button" class="waCta ter" data-x>Annulla</button><button type="submit" class="waCta pri">Aumenta posizione</button></div>`);
+      ${bar("Aumenta posizione", 1)}`);
     const q = s => f.querySelector(s);
     const prev = () => {
       const d = qtyRead(f, lev); qtyPaint(f, d, pos.asset, pos.exchange, pos.mercato);
@@ -1203,28 +1244,21 @@
       const so = stratOf(pos, Object.assign({}, st, { avg: A.avg })), stop = so.stop, now = pxOf(pos.asset);
       const Pl = C.plan({ px: A.avg, qty: A.qty, margin: A.margin, lev, lato: pos.lato, mercato: pos.mercato, stop, levMax: so.lev, capital, feeRate: d.rate });
       box.innerHTML = `<div class="waPrevH">Dopo l'aumento</div><div class="kvs waSumG">
-        <div><span>nuovo prezzo medio</span><b>${fPx(A.avg)}</b><small>da ${fPx(st.avg)} · ${fPct(A.dAvg, 2)}</small></div>
-        <div><span>quantità</span><b>${fQty(A.qty)}</b><small>da ${fQty(st.qty)} ${esc(pos.asset)}</small></div>
-        <div><span>margine</span><b>${fUsd(A.margin)}</b><small>da ${fUsd(st.margin)}</small></div>
-        <div><span>nuova liquidazione</span><b>${A.liq ? fPx(A.liq) : "–"}</b><small>${A.liq ? `da ${fPx(A.liqNow)}${now ? " · " + fPct(C.dist(A.liq, now.px)) + " dal prezzo" : ""}` : pos.mercato === "perp" ? "–" : "nessuna in spot"}</small></div>
-        <div><span>rischio allo stop</span><b class="${cls(Pl.atStop)}">${Pl.atStop != null ? fUsd(Pl.atStop, true) : "–"}</b><small>${Pl.atStop != null ? `stop ${fPx(stop)} · tutta la posizione` : "nessuno stop di riferimento"}</small></div>
-        <div><span>commissione stimata</span><b>${fUsd(d.fee)}</b><small>${nf(d.rate, 2)}% di ${fUsd(d.sz.value)}</small></div></div>
-        ${Pl.levOver ? `<p class="waWarn">${WARN}<span>Con il nuovo prezzo medio la leva ${fLev(lev)} supera la massima compatibile con lo stop (${fLev(Pl.levMax)}).</span></p>` : ""}
-        ${A.liq && now && Math.abs(C.dist(A.liq, now.px)) < 10 ? `<p class="waWarn red">${WARN}<span>Liquidazione vicina: ${fPct(C.dist(A.liq, now.px))} dal prezzo.</span></p>` : ""}`;
+        ${tile("nuovo prezzo medio", fPx(A.avg), `da ${fPx(st.avg)} · ${fPct(A.dAvg, 2)}`)}
+        ${tile("quantità", fQty(A.qty), `da ${fQty(st.qty)} ${esc(pos.asset)}`)}
+        ${tile("margine", fUsd(A.margin), `da ${fUsd(st.margin)}`)}
+        ${tile("nuova liquidazione", A.liq ? fPx(A.liq) : "–", A.liq ? `da ${fPx(A.liqNow)}${now ? " · " + fPct(C.dist(A.liq, now.px)) + " dal prezzo" : ""}` : pos.mercato === "perp" ? "–" : "nessuna in spot")}
+        ${tile("rischio allo stop", Pl.atStop != null ? fUsd(Pl.atStop, true) : "–", Pl.atStop != null ? `stop ${fPx(stop)} · tutta la posizione` : "nessuno stop di riferimento", cls(Pl.atStop))}
+        ${tile("commissione stimata", fUsd(d.fee), `${nf(d.rate, 2)}% di ${fUsd(d.sz.value)}`)}</div>
+        ${Pl.levOver ? wr(`Con il nuovo prezzo medio la leva ${fLev(lev)} supera la massima compatibile con lo stop (${fLev(Pl.levMax)}).`) : ""}
+        ${A.liq && now && Math.abs(C.dist(A.liq, now.px)) < 10 ? wr(`Liquidazione vicina: ${fPct(C.dist(A.liq, now.px))} dal prezzo.`, 1) : ""}`;
     };
-    const paintSrc = () => { const x = pxOf(pos.asset); q("[data-src]").innerHTML = srcHtml(pos.asset, x);
-      if (q("[data-usepx]")) q("[data-usepx]").onclick = () => { f.prezzo.value = inNum(pxOf(pos.asset).px); S.pxT = true; prev(); };
-      if (x && !S.pxT) f.prezzo.value = inNum(x.px); };
-    paintSrc(); prev(); needPx(pos.asset, () => { if (f.isConnected) { paintSrc(); prev(); } });
-    segWire(f, n => { if (n === "by") f.importo.value = ""; prev(); });
-    f.addEventListener("input", e => { if (e.target.name === "prezzo") S.pxT = true; prev(); });
-    q("[data-x]").onclick = () => window.closeSheet();
+    srcWire(f, pos, S, prev);
+    segWire(f, n => { if (n === "by") setNum(f.importo, ""); prev(); });
     f.onsubmit = e => {
       e.preventDefault();
-      const d = qtyRead(f, lev), er = dateErr(f) || qtyCheck(d); if (er) return errOut(f, er);
-      const x = pxOf(pos.asset), dt = new Date(f.data.value);
-      if (x && Math.abs(d.px / x.px - 1) > 0.5 && Date.now() - dt.getTime() < 7 * 864e5 && S.far !== f.prezzo.value) { S.far = f.prezzo.value;
-        return errOut(f, `Prezzo lontano oltre il 50% da quello attuale (${fPx(x.px)}): controlla e premi di nuovo Aumenta posizione.`, true); }
+      const d = qtyRead(f, lev), er = numErr(f) || dateErr(f) || qtyCheck(d), dt = new Date(f.data.value); if (er) return errOut(f, er);
+      if (scaleStop(f, pos.asset, d.px, dt, st.margin + d.sz.margin)) return;
       save(f, async () => {
         await store.addMov({ posizione_id: pos.id, tipo: "aggiunta", data: dt.toISOString(), prezzo: d.px, quantita: +d.sz.qty.toPrecision(12), margine: +d.sz.margin.toFixed(2),
           commissioni: +d.fee.toFixed(4), funding: 0, note: f.note.value.trim() || null });
@@ -1235,7 +1269,7 @@
 
   // Riduci o chiudi: quota 25/50/75/100% (o quantità libera), prezzo live, P/L realizzato stimato prima di salvare
   function redForm(pos) {
-    const st = C.posState(movsOf(pos.id), pos.lato, pos.leva), S = { pxT: false, far: null };
+    const st = stOf(pos), S = {};
     const f = sheetForm(`Riduci o chiudi · ${pos.asset}`, `${posHead(pos, st)}
       <label><span>Prezzo di uscita <small>$</small></span>${numIn("prezzo", "", "")}</label>
       <div class="waSrc" data-src></div>
@@ -1246,10 +1280,9 @@
         <label><span>Funding <small>$ pagato, facoltativo</small></span>${numIn("funding", "", "0")}</label></div>
       ${F_NOTE}
       <div class="waPrev" data-prev></div>
-      ${F_MSG}
-      <div class="bar waBar"><button type="button" class="waCta ter" data-x>Annulla</button><button type="submit" class="waCta pri">Riduci posizione</button></div>`);
-    const q = s => f.querySelector(s), Pn = C.parseNum;
-    const read = () => { const px = Pn(f.prezzo.value), qty = Pn(f.quantita.value), rate = Pn(f.fee.value), fund = Pn(f.funding.value) || 0;
+      ${bar("Riduci posizione", 1)}`);
+    const q = s => f.querySelector(s);
+    const read = () => { const px = num(f.prezzo), qty = num(f.quantita), rate = num(f.fee), fund = num(f.funding) || 0;
       return { px, qty, rate, fund, rd: C.reducePreview(st, px, qty, rate >= 0 ? rate : 0) }; };
     const prev = () => {
       const d = read(), box = q("[data-prev]"), sub = f.querySelector("button[type=submit]");
@@ -1258,32 +1291,25 @@
       if (!rd) { box.innerHTML = `<p class="waNote">Scegli la quota da chiudere: il risultato realizzato si calcola prima di salvare.</p>`; return; }
       const net = rd.net - d.fund;
       box.innerHTML = `<div class="waPrevH">${rd.full ? "Chiusura totale" : `Riduzione del ${nf(rd.pct, rd.pct % 1 ? 1 : 0)}%`}</div><div class="kvs waSumG">
-        <div><span>esce</span><b>${fQty(rd.qty)} ${esc(pos.asset)}</b><small>valore ${fUsd(rd.value)}</small></div>
-        <div><span>P/L realizzato stimato</span><b class="${cls(net)}">${fUsd(net, true)}</b><small>lordo ${fUsd(rd.gross, true)} · costi ${fUsd(rd.fee + d.fund)}</small></div>
-        <div><span>resta aperta</span><b>${rd.full ? "nulla" : fQty(rd.rest) + " " + esc(pos.asset)}</b><small>${rd.full ? "la posizione passa nelle chiuse" : "margine " + fUsd(rd.marginRest) + " · medio " + fPx(st.avg)}</small></div>
-        <div><span>commissione stimata</span><b>${fUsd(rd.fee)}</b><small>${nf(d.rate || 0, 2)}% di ${fUsd(rd.value)}</small></div></div>
-        ${d.qty > st.qty * (1 + 1e-9) ? `<p class="waWarn">${WARN}<span>Quantità oltre quella aperta: conto solo ${fQty(st.qty)}.</span></p>` : ""}`;
+        ${tile("esce", `${fQty(rd.qty)} ${esc(pos.asset)}`, `valore ${fUsd(rd.value)}`)}
+        ${tile("P/L realizzato stimato", fUsd(net, true), `lordo ${fUsd(rd.gross, true)} · costi ${fUsd(rd.fee + d.fund)}`, cls(net))}
+        ${tile("resta aperta", rd.full ? "nulla" : fQty(rd.rest) + " " + esc(pos.asset), rd.full ? "la posizione passa nelle chiuse" : "margine " + fUsd(rd.marginRest) + " · medio " + fPx(st.avg))}
+        ${tile("commissione stimata", fUsd(rd.fee), `${nf(d.rate || 0, 2)}% di ${fUsd(rd.value)}`)}</div>
+        ${d.qty > st.qty * (1 + 1e-9) ? wr(`Quantità oltre quella aperta: conto solo ${fQty(st.qty)}.`) : ""}`;
     };
-    const paintSrc = () => { const x = pxOf(pos.asset); q("[data-src]").innerHTML = srcHtml(pos.asset, x);
-      if (q("[data-usepx]")) q("[data-usepx]").onclick = () => { f.prezzo.value = inNum(pxOf(pos.asset).px); S.pxT = true; prev(); };
-      if (x && !S.pxT) f.prezzo.value = inNum(x.px); };
-    paintSrc(); prev(); needPx(pos.asset, () => { if (f.isConnected) { paintSrc(); prev(); } });
-    f.querySelectorAll("[data-pct]").forEach(b => b.onclick = () => { const v = C.qtyOfPct(st.qty, +b.dataset.pct); f.quantita.value = String(+v.toPrecision(10)).replace(".", ","); prev(); });
-    f.addEventListener("input", e => { if (e.target.name === "prezzo") S.pxT = true; prev(); });
-    q("[data-x]").onclick = () => window.closeSheet();
+    srcWire(f, pos, S, prev);
+    f.querySelectorAll("[data-pct]").forEach(b => b.onclick = () => { setNum(f.quantita, inNum(+C.qtyOfPct(st.qty, +b.dataset.pct).toPrecision(10))); prev(); });
     f.onsubmit = e => {
       e.preventDefault();
-      const d = read(), er = dateErr(f);
+      const d = read(), er = numErr(f) || dateErr(f);
       if (er) return errOut(f, er);
       if (!(st.qty > 0)) return errOut(f, "La posizione non ha quantità aperta.");
       if (!(d.px > 0)) return errOut(f, "Prezzo mancante o non valido.");
       if (!(d.qty > 0)) return errOut(f, "Scegli la quota o scrivi la quantità.");
       if (d.qty > st.qty * (1 + 1e-6)) return errOut(f, `Quantità oltre quella aperta (${fQty(st.qty)}).`);
-      if (!(d.rate >= 0 && d.rate <= 2)) return errOut(f, "Commissione tra 0% e 2%.");
-      const x = pxOf(pos.asset), dt = new Date(f.data.value);
-      if (x && Math.abs(d.px / x.px - 1) > 0.5 && Date.now() - dt.getTime() < 7 * 864e5 && S.far !== f.prezzo.value) { S.far = f.prezzo.value;
-        return errOut(f, `Prezzo lontano oltre il 50% da quello attuale (${fPx(x.px)}): controlla e premi di nuovo.`, true); }
-      const rd = d.rd;
+      if (!(d.rate != null && d.rate >= 0 && d.rate <= 2)) return errOut(f, "Commissione tra 0% e 2%.");
+      const dt = new Date(f.data.value), rd = d.rd;
+      if (scaleStop(f, pos.asset, d.px, dt)) return;
       save(f, async () => {
         await store.addMov({ posizione_id: pos.id, tipo: rd.full ? "chiusura" : "riduzione", data: dt.toISOString(), prezzo: d.px, quantita: rd.full ? +st.qty.toPrecision(12) : +rd.qty.toPrecision(12),
           commissioni: +rd.fee.toFixed(4), funding: d.fund, note: f.note.value.trim() || null });
@@ -1292,39 +1318,24 @@
     };
   }
   // modifica di un movimento già registrato (dallo Storico)
-  function movForm(pos, tipo, mov) {
-    if (!mov) return tipo === "aggiunta" ? addForm(pos) : redForm(pos);   // registrazioni nuove: moduli Aumenta e Riduci o chiudi
-    const all = movsOf(pos.id), st = C.posState(all.filter(m => m.id !== mov.id), pos.lato, pos.leva);
-    const edit = true; tipo = mov.tipo;
-    const types = [[tipo, TIPO_L[tipo] || tipo]];
-    const f = sheetForm(`Modifica ${(TIPO_L[tipo] || tipo).toLowerCase()} · ${pos.asset}`, `
+  function movForm(pos, mov) {
+    const all = movsOf(pos.id).filter(m => m.id !== mov.id), st = C.posState(all, pos.lato, pos.leva), tipo = mov.tipo, out = tipo === "riduzione" || tipo === "chiusura";
+    const f = sheetForm(`Modifica ${TIPO_L[tipo].toLowerCase()} · ${pos.asset}`, `
       <p class="waNote">${esc(nameOf(pos.asset))} ${pos.lato} ${fLev(pos.leva)} · aperta <b>${fQty(st.qty)}</b> a <b>${fPx(st.avg)}</b> di media</p>
-      ${types.length > 1 ? `<div class="grp">Tipo${segH("tipo", types, tipo)}</div>` : ""}
-      <div data-fields>${movFields(tipo, mov, st, pos.leva)}</div>
-      <div class="bar"><button type="button" class="waCta ter" data-x>Annulla</button><button type="submit" class="waCta pri">${edit ? "Salva modifiche" : "Salva"}</button></div>`);
-    let cur = tipo, lastFar = null;
-    const wire = () => { f.oninput = () => movPreview(f, cur, pos, st); movPreview(f, cur, pos, st); };
-    segWire(f, (n, v) => { if (n !== "tipo") return; cur = v; const keep = { data: f.data.value, prezzo: f.prezzo.value };
-      f.querySelector("[data-fields]").innerHTML = movFields(v, null, st, pos.leva); f.data.value = keep.data; f.prezzo.value = keep.prezzo; wire(); });
-    wire();
-    f.querySelector("[data-x]").onclick = () => window.closeSheet();
+      ${movFields(tipo, mov, st)}${bar("Salva modifiche")}`);
+    (f.oninput = () => movPreview(f, tipo, pos, st))();
     f.onsubmit = e => {
       e.preventDefault();
-      const q = pxOf(pos.asset), r = readMov(f, cur, +pos.leva || 1, cur === "riduzione" || cur === "chiusura" ? st : null, q && q.px, mov && mov.id);
+      const r = readMov(f, tipo, +pos.leva || 1, out ? st : null), m = r.m;
       if (r.err) return errOut(f, r.err);
-      if ((cur === "riduzione" || cur === "chiusura") && !edit && !(st.qty > 0)) return errOut(f, "La posizione non ha quantità aperta.");
-      if (cur === "chiusura" && Math.abs(r.m.quantita - st.qty) > st.qty * 1e-6) return errOut(f, `La chiusura totale vale tutta la quantità aperta (${fQty(st.qty)}); per una parte scegli Riduzione.`);
-      if (cur === "riduzione" && Math.abs(r.m.quantita - st.qty) <= st.qty * 1e-9) r.m.tipo = "chiusura";
-      if (r.far && lastFar !== f.prezzo.value) { lastFar = f.prezzo.value; return errOut(f, `Prezzo lontano oltre il 50% da quello attuale (${fPx(q.px)}): controlla e premi di nuovo Salva.`, true); }
-      if (r.m.margine === undefined) delete r.m.margine;
+      if (tipo === "chiusura" && Math.abs(m.quantita - st.qty) > st.qty * 1e-6) return errOut(f, `La chiusura totale vale tutta la quantità aperta (${fQty(st.qty)}).`);
+      if (tipo === "riduzione" && Math.abs(m.quantita - st.qty) <= st.qty * 1e-9) m.tipo = "chiusura";
+      if (m.margine === undefined) delete m.margine;
       // la posizione resta coerente: chiusa se la quantità arriva a zero, aperta altrimenti
-      const after = C.posState((mov ? all.filter(m => m.id !== mov.id) : all).concat([Object.assign({}, r.m)]), pos.lato, pos.leva);
-      if (edit && after.qOut > after.qIn * (1 + 1e-9)) return errOut(f, "Con questa modifica le uscite superano gli ingressi.");
-      const stato = after.open ? "aperta" : after.qOut > 0 ? "chiusa" : "aperta";
-      save(f, async () => {
-        if (edit) await store.updMov(mov.id, r.m); else await store.addMov(Object.assign({ posizione_id: pos.id }, r.m));
-        if (stato !== pos.stato) await store.updPos(pos.id, { stato });
-      });
+      const after = C.posState(all.concat([m]), pos.lato, pos.leva), stato = after.open || !after.qOut ? "aperta" : "chiusa";
+      if (after.qOut > after.qIn * (1 + 1e-9)) return errOut(f, "Con questa modifica le uscite superano gli ingressi.");
+      if (scaleStop(f, pos.asset, m.prezzo, t0(m.data), after.margin)) return;
+      save(f, async () => { await store.updMov(mov.id, m); if (stato !== pos.stato) await store.updPos(pos.id, { stato }); });
     };
   }
   function movsSheet(pos) {
@@ -1341,7 +1352,7 @@
         <p class="err" hidden></p>`;
       box.querySelectorAll(".waMov").forEach(r => {
         const m = M.find(x => x.id === r.dataset.id);
-        r.querySelector("[data-e]").onclick = () => movForm(pos, m.tipo, m);
+        r.querySelector("[data-e]").onclick = () => movForm(pos, m);
         r.querySelector("[data-d]").onclick = () => confirmBox(r, `Eliminare ${(TIPO_L[m.tipo] || m.tipo).toLowerCase()} del ${fDay(m.data)}? I calcoli si rifanno senza questo movimento.`, async () => {
           const rest = C.posState(M.filter(x => x.id !== m.id), pos.lato, pos.leva);
           if (rest.qOut > rest.qIn * (1 + 1e-9)) throw new Error("senza questo ingresso le uscite superano gli ingressi: elimina prima l'uscita");
@@ -1372,33 +1383,31 @@
       <div class="f2"><label>Leva${numIn("leva", pos.leva)}</label><label>Exchange<select name="exchange">${["Bitget", "OKX", "altro"].map(x => `<option${x === pos.exchange ? " selected" : ""}>${x}</option>`).join("")}</select></label></div>
       <label><span>Data del segnale <small>facoltativa</small></span><input type="date" name="segnale_data" value="${esc(pos.segnale_data || "")}"></label>
       <label>Note<textarea name="note" maxlength="500">${esc(pos.note || "")}</textarea></label>
-      <p class="err" hidden></p>
-      <div class="bar"><button type="button" class="waCta ter" data-x>Annulla</button><button type="submit" class="waCta pri">Salva</button></div>`);
-    segWire(f); f.querySelector("[data-x]").onclick = () => window.closeSheet();
+      ${bar("Salva")}`);
+    segWire(f);
     f.onsubmit = e => { e.preventDefault();
-      const lv = C.parseNum(f.leva.value), s = segVal(f, "strategia");
-      if (!(lv >= 1 && lv <= 125)) return errOut(f, "Leva tra 1 e 125.");
+      const lv = num(f.leva), s = segVal(f, "strategia");
+      if (!(lv >= 1 && lv <= 125)) return errOut(f, numErr(f) || "Leva tra 1 e 125.");
       if (pos.mercato !== "perp" && lv !== 1) return errOut(f, "Spot e opzioni sono senza leva.");
       if (s === "W3.2" && !Wof(pos.asset)) return errOut(f, "W3.2 esiste solo per BTC ed ETH.");
       save(f, () => store.updPos(pos.id, { strategia: s, leva: lv, exchange: f.exchange.value, segnale_data: f.segnale_data.value || null, note: f.note.value.trim() || null })); };
   }
+  // prezzo da verificare (due fonti discordi) o assente: si sceglie una delle due fonti oppure si scrive il prezzo, che porta la sua ora
   function pxForm(a) {
-    const m = getManual(a);
-    const f = sheetForm(`Prezzo di ${a}`, `<p class="waNote">Prezzo pubblico non disponibile per ${esc(a)} (Binance e OKX). Inseriscilo a mano: resta su questo dispositivo finché non arriva quello pubblico.</p>
-      <label><span>Prezzo attuale <small>$</small></span>${numIn("px", m && m.px)}</label><p class="err" hidden></p>
-      <div class="bar"><button type="button" class="waCta ter" data-x>Annulla</button><button type="submit" class="waCta pri">Usa questo prezzo</button></div>`);
-    f.querySelector("[data-x]").onclick = () => window.closeSheet();
-    f.onsubmit = e => { e.preventDefault(); const v = C.parseNum(f.px.value); if (!(v > 0)) return errOut(f, "Prezzo non valido.");
-      try { localStorage.setItem(manualKey(a), JSON.stringify({ px: v, t: Date.now() })); } catch (_) {}
-      delete PX[a]; window.closeSheet(); render(); };
+    const m = getManual(a), v = altOf(a);
+    const f = sheetForm(`Prezzo di ${a}`, (v ? `<p class="waNote">Le due fonti differiscono di oltre il ${C.PX_GAP}%: può essere un'altra moneta con la stessa sigla o un mercato fermo. Scegli la fonte giusta o scrivi il prezzo.</p>` +
+        v.map(x => `<button type="button" class="waCta sec" data-pick="${x.src}">${x.src} · ${fPx(x.px)} · ${hm(x.t)}</button>`).join("") : `<p class="waNote">Nessuna fonte pubblica ha un prezzo valido per ${esc(a)}.</p>`) +
+      `<label><span>Prezzo attuale <small>$, a mano</small></span>${numIn("px", m && m.px)}</label>
+      <p class="waNote">Il prezzo a mano resta su questo dispositivo con la sua ora, finché non arriva quello pubblico.</p>${bar("Usa questo prezzo")}`);
+    const set = o => { try { localStorage.setItem(manualKey(a), JSON.stringify(o)); } catch (_) {} window.closeSheet(); render(); };
+    f.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => set({ src: b.dataset.pick }));
+    f.onsubmit = e => { e.preventDefault(); const x = num(f.px), er = numErr(f) || (x > 0 ? "" : "Prezzo non valido."); er ? errOut(f, er) : set({ px: x, t: Date.now() }); };
   }
   function capForm() {
     const f = sheetForm("Capitale di partenza", `<p class="waNote">Quanto hai messo sul conto all'inizio: serve per il valore del conto, le percentuali e il calo massimo. Salvato nel tuo account.</p>
-      <label><span>Capitale <small>$</small></span>${numIn("cap", capital)}</label><p class="err" hidden></p>
-      <div class="bar"><button type="button" class="waCta ter" data-x>Annulla</button><button type="submit" class="waCta pri">Salva</button></div>`);
-    f.querySelector("[data-x]").onclick = () => window.closeSheet();
-    f.onsubmit = e => { e.preventDefault(); const v = C.parseNum(f.cap.value); if (!(v > 0)) return errOut(f, "Capitale non valido.");
-      save(f, async () => { user = await store.setCapital(v); capital = store.capital(user); }); };
+      <label><span>Capitale <small>$</small></span>${numIn("cap", capital)}</label>${bar("Salva")}`);
+    f.onsubmit = e => { e.preventDefault(); const x = num(f.cap), er = numErr(f) || (x > 0 ? "" : "Capitale non valido."); if (er) return errOut(f, er);
+      save(f, async () => { user = await store.setCapital(x); capital = store.capital(user); }); };
   }
 
   // ---- ciclo di vita della pagina
@@ -1418,7 +1427,7 @@
     try { user = user || await store.session(); } catch (_) { user = null; }
     if (user) await afterLogin(); else showLogin();
   }
-  // archivio pronto (demo o Supabase) anche senza aprire la pagina: serve al Profilo (capitale, CSV). false = non configurato
+  // archivio pronto (demo o Supabase) anche senza aprire la pagina, per il Profilo; false = non configurato
   let storeP = null;
   function ensureStore() {
     if (store) return Promise.resolve(true);
@@ -1450,7 +1459,9 @@
     csv: (P, M) => C.toCSV(P, M),
     // aliquota sulle plusvalenze (Profilo → Il mio capitale): { value, custom }; setAliquota(null) torna alla predefinita
     async aliquota() { await needUser(); const a = aliqOf(user); return { value: C.taxRate(a, new Date().getFullYear()), custom: aliqCustom(a) }; },
-    async setAliquota(v) { await needUser(); user = await store.setMeta({ aliquota: v == null ? null : +v }); if (!$w("waApp").hidden) render(); return this.aliquota(); },
+    async setAliquota(v) { await needUser(); if (v != null && !(typeof v === "number" && v >= 0 && v <= 100)) throw new Error("aliquota non valida");
+      user = await store.setMeta({ aliquota: v }); if (!$w("waApp").hidden) render(); return this.aliquota(); },
+    form: sheetForm, bar, num, numErr, err: errOut,   // moduli e lettura dei numeri del Profilo: stesse regole del Wallet
   };
   window.PAGES = window.PAGES || {};
   window.PAGES.wallet = {
