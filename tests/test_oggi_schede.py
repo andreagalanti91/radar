@@ -72,7 +72,7 @@ class Struttura(unittest.TestCase):
         self.assertIn('const B = kSheet(`Dove può andare BTC in ${H} giorni`, html);', T)
 
     def test_tocchi_testi_e_colori(self):
-        css = cut("/* =====================================================================================================================================\n   SISTEMA DI COMPONENTI k-", "\n</style>")
+        css = cut("/* =====\n   SISTEMA DI COMPONENTI k-", "\n</style>")   # intestazione del blocco accorciata il 04/12 (peso della pagina)
         self.assertGreater(len(css), 6000)
         self.assertIn("min-height:44px", re.search(r"\.k-more\{[^}]*\}", css).group(0))
         for px in re.findall(r"font:[^;]*?([\d.]+)rem", css) + re.findall(r"font-size:([\d.]+)rem", css):
@@ -123,12 +123,13 @@ console.log(JSON.stringify({{ pos: strip(qPosHtml().split('<div class="k-list">'
         return json.loads(out.stdout)
 
     def test_short_aperti_report_del_26_11(self):
-        R = {"weekly": pos(BTC), "weekly_eth": pos(ETH, entry="2026-11-09")}
+        R = {"date": "2026-11-25", "weekly": pos(BTC), "weekly_eth": pos(ETH, entry="2026-11-09")}
         o = self.run_case(R, BTC["price"], mp={"side": "short", "c": {"favore": 1, "neutro": 3, "contro": 2}})
-        # 30.000 $ × 7,23% = 2.169 $ (BTC) + 4.971 $ (ETH) = 7.140 $ su 60.000 $: gli stessi numeri del report e di Posizioni
-        self.assertEqual(o["pos"], "Risultato in tutto +$7.140 +11,9% sul capitale")
+        # 30.000 $ × 7,23% = 2.169 $ (BTC) + 4.971 $ (ETH) = 7.140 $ su 60.000 $: gli stessi numeri del report e di Posizioni;
+        # 04/12 (A2): senza il prezzo dal vivo di ETH il totale dichiara la data della chiusura usata
+        self.assertEqual(o["pos"], "Risultato in tutto +$7.140 +11,9% sul capitale · ETH alla chiusura del 25/11")
         self.assertIn("Bitcoin Short dal 16/11 · ingresso $65.286 +$2.169 +7,2%", o["pos_html"])   # verso nella pillola unica (k-side)
-        self.assertIn("Ethereum Short dal 09/11 · ingresso $2.125 +$4.971 +16,6%", o["pos_html"])
+        self.assertIn("Ethereum Short dal 09/11 · ingresso $2.125 · alla chiusura del 25/11 +$4.971 +16,6%", o["pos_html"])
         self.assertEqual(o["exit"], "Non prima di domenica 29/11, a meno che BTC salga del 25% e tocchi lo stop mobile.")
         u = R["weekly"]["uscite"]
         self.assertEqual((round(u["ema21"]["usd"]), round(u["trail"]["usd"])), (-4051, -4718))
@@ -202,7 +203,7 @@ console.log(JSON.stringify({{ pos: strip(qPosHtml().split('<div class="k-list">'
         R = {"weekly": dict(pos(BTC), uscite=None)}
         o = self.run_case(R, 60458.0)
         self.assertEqual(o["exit"], "Uscite non disponibili per BTC: vedi i Dettagli.")
-        self.assertEqual(o["pos"], "Risultato della posizione aperta +$2.169 +7,2% sul capitale")      # risultato dal report (pnl_pct)
+        self.assertEqual(o["pos"], "Risultato della posizione aperta +$2.169 +7,2% sul capitale · ETH non compreso")   # risultato dal report (pnl_pct); 04/12 (A3): ETH mancante dichiarato
         self.assertEqual(o["bars"], [])
 
     def test_frasi_senza_consigli(self):

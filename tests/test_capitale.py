@@ -491,13 +491,15 @@ class Browser(unittest.TestCase):
         self.assertNotIn(usd(W["uscite"]["trail"]["usd"]), B["btc"])
         mv = (1 - PX_E / E["entry_px"]) * 100                                            # short: movimento dall'ingresso
         self.assertIn("+" + usd(E["notional"] * 0.1 * mv / 100) + " sull'esposizione", B["eth"])
-        # Opzioni sul capitale BTC (7.000 $): importi × 7/30, contratti per difetto (53 × 7/30 = 12,4 → 12), % del report
+        # Opzioni sul capitale BTC (7.000 $): contratti per difetto (53 × 7/30 = 12,4 → 12) e importi = 12 × importo per contratto
+        # del report (A21: prima erano il report × 7/30, cioè 12,4 contratti); la % è il risultato sui 7.000 $
         self.assertIn("12 contratti", B["op"])
-        self.assertIn("−$345", B["op"])
-        self.assertIn("$346", B["op"])
-        self.assertIn("4,9%", B["op"])
-        self.assertIn("−$345", B["opLine"])
-        self.assertIn("−$345", B["reg"])
+        self.assertIn("−$335", B["op"])                                                   # −1.478,29 × 12/53
+        self.assertIn("$335la spesa", B["op"].replace("\n", ""))                          # 1.480,94 × 12/53
+        self.assertIn("−4,8% del capitale", B["op"])                                      # −334,71 / 7.000
+        self.assertIn("−$335", B["opLine"])
+        self.assertIn("−$335", B["reg"])
+        self.assertNotIn("345", B["op"] + B["opLine"] + B["reg"])
         self.assertNotIn("1.478", B["op"] + B["opLine"] + B["reg"])
         pg.evaluate("window.wkDlgOpen(R.weekly_eth, 'ETH', false)")                       # popup Dettagli: capitale ed esposizione dell'utente
         self.assertIn("Su $3.000", pg.inner_text("#wkPlan"))
@@ -544,6 +546,7 @@ class Browser(unittest.TestCase):
         self.assertIn("non impostato", pg.inner_text("#prStrV"))
         pg.click("#prStrE")
         pg.fill("form.waForm input[name=cap]", "10.000")
+        pg.click("form.waForm label:has(input[name=cap]) [data-rd=m]")                    # "10.000" si legge in due modi (B2): si conferma la lettura a migliaia
         self.assertEqual(pg.input_value("form.waForm input[name=btc]"), "50")             # predefinita 50/50
         self.assertEqual(pg.locator("#prSplit button").all_inner_texts(), ["100/0", "70/30", "50/50", "30/70", "0/100"])
         pg.click("#prSplit button[data-v='70']")
