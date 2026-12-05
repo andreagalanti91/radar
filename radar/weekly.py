@@ -546,8 +546,12 @@ def pending_events(cur: dict, prev: dict | None, lost: bool | None = None) -> tu
         if tn is None or st.get("trail_sig") != k:
             st["trail_notified"], st["trail_sig"] = cur["trail"], k
         elif (cur["trail"] - tn) * _sg(cur.get("side")) >= TRAIL_STEP * cur["price"]:
-            ev.append({"type": "w_trail", "w": cur, "old": tn,
-                       "mark": [("set", "trail_notified", cur["trail"]), ("set", "trail_sig", k)]})
+            mark = [("set", "trail_notified", cur["trail"]), ("set", "trail_sig", k)]
+            entry = next((e for e in ev if e["type"] == "w_entry" and e["trade"]["signal"] == k), None)
+            if entry:   # giorno d'ingresso: «aperto … uscita automatica X» dice già questo livello, un secondo messaggio
+                entry["mark"] = entry["mark"] + mark   # «uscita automatica alzata a X» lo ripeterebbe; lo stato resta lo stesso
+            else:
+                ev.append({"type": "w_trail", "w": cur, "old": tn, "mark": mark})
     if status == "aperto" and cur.get("dist_now") and st.get("dist_week") != cur["week"]:
         ev.append({"type": "w_dist", "w": cur, "mark": [("set", "dist_week", cur["week"])]})
     st.update(status=status, signal_date=cur.get("signal_date"), trail=cur.get("trail"), date=cur["date"],
@@ -776,7 +780,9 @@ def format_event(ev: dict) -> str:
         x = ev["trade"]
         win = x["pnl_pct"] > 0
         cap = w.get("capital") or 0
+        pari = round(x["pnl_pct"], 2) == 0   # in pari = 0,00% con l'arrotondamento mostrato (prima: «chiuso in perdita: +0,00%»)
         return M(
+            H("⚪", a, f"{S} chiuso in pari") if pari else
             H("🎯" if win else "🛑", a, f"{S} chiuso in {'profitto' if win else 'perdita'}: {pc(x['pnl_pct'])}"),
             f"Uscita {gdm(x['exit'])} a <b>{usd(x['exit_px'])}</b> · {tg.esc(_reason_txt(x['reason'], side))}",
             f"Entrata {gdm(x['entry'])} a {usd(x['entry_px'])} · {pc(x['move_pct'])} sul prezzo",
@@ -818,14 +824,16 @@ def _state_short(a: str, c: dict | None) -> str:
 
 
 def format_heartbeat(cur: dict | None, data_until: str, last_run: str, problems: list[str], today: str,
-                     others: dict | None = None, note: str | None = None) -> str:
-    """Messaggio di salute: «✅ tutto ok» (solo se il riepilogo "Oggi" è spento) o l'elenco dei problemi tecnici del giro, con
-    gli avvisi sulle fonti (`note`); poi dati, ultimo giro, stato di W3.2 per asset e prossima decisione."""
+                     others: dict | None = None, note: str | None = None, behind: list[str] | None = None) -> str:
+    """Messaggio di salute: l'elenco dei problemi tecnici del giro, con gli avvisi sulle fonti (`note`); poi dati, ultimo
+    giro, stato di W3.2 per asset e prossima decisione. Senza problemi non c'è messaggio (lo dice la riga
+    di salute del riepilogo "Oggi"; il vecchio messaggio separato a riepilogo spento è stato tolto il 05/12/2026). Con `behind` (fonti
+    ferme a un giorno prima, cli.behind_lines) `data_until` è la data dei prezzi e la riga dice «Prezzi fino al … · metriche
+    fino al …», come la riga di salute del riepilogo (telegram.health_line)."""
     state = " · ".join([_state_short("BTC", cur)] + [_state_short(a, c) for a, c in (others or {}).items()])
     state += f" · prossima decisione {tg.gdm(next_decision(today))}"
-    tail = f"Dati fino al {tg.dm(data_until)} · ultimo giro {tg.esc(last_run)}"
-    if not problems:
-        return tg.msg(tg.head("✅", None, "Radar attivo · tutto ok"), tail, state)
+    tail = (f"{'Prezzi' if behind else 'Dati'} fino al {tg.dm(data_until)}" + "".join(f" · {tg.esc(x)}" for x in behind or [])
+            + f" · ultimo giro {tg.esc(last_run)}")
     n = len(problems)
     return tg.msg(tg.head("⚠️", None, f"Radar · {n} problem{'a' if n == 1 else 'i'} tecnic{'o' if n == 1 else 'i'}"),
                   *[f"• {tg.esc(p)}" for p in problems], note, tail, state)

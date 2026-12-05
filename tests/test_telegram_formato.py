@@ -9,7 +9,7 @@ from unittest import mock
 
 import pandas as pd
 
-from radar import cli, coherence, guard, telegram, weekly
+from radar import allarme, cli, coherence, telegram, weekly
 from test_alerts import Sender, cur, trade
 
 ALLOWED = {"b", "strong", "i", "em", "u", "ins", "s", "strike", "del", "a", "code", "pre", "blockquote", "tg-spoiler", "span"}
@@ -105,8 +105,8 @@ def all_messages() -> dict[str, str]:
         "oggi_fuori": telegram.today_brief({"weekly": cur("nessuno", regime="neutro")}, "2026-11-25"),
         "salute_problemi": weekly.format_heartbeat(w_open, "2026-11-24", "25/11 07:10 UTC", ["fonte perp non disponibile (<html>)"],
                                                    "2026-11-25", {"ETH": eth("aperto")}),
-        "salute_ok": weekly.format_heartbeat(w_open, "2026-11-24", "25/11 07:10 UTC", [], "2026-11-25", {"ETH": eth("aperto")}),
-        "allarme": guard.format_alarm({"why": ["equity −16,2% dal massimo (soglia −15%)"], "since": "2026-10-31"}),
+        # «salute_ok» (✅ Radar attivo · tutto ok) tolto il 05/12/2026: messaggio dormiente (stato/BOT-STATI.md, C1)
+        "allarme": allarme.format_alarm("BTC", 1, {"why": ["equity −16,2% dal massimo (soglia −15%)"], "since": "2026-10-31"}, None),
         "coerenza": coherence.format_alert(["dati spot: 2 giorni mancanti (2026-11-03, 2026-11-04)"]),
         "giro_interrotto": telegram.format_run_stopped("ConnectionError"),
         "w3_errore": telegram.format_w3_error("KeyError: '<close>' & co"),
@@ -133,10 +133,9 @@ FIRST = {   # riga 1 attesa: icona + asset + azione (anteprima della notifica)
     "oggi": "📋 <b>Oggi 25/11 · nessuna azione</b>",
     "oggi_fuori": "📋 <b>Oggi 25/11 · fuori dal mercato, nessuna azione</b>",
     "salute_problemi": "⚠️ <b>Radar · 1 problema tecnico</b>",
-    "salute_ok": "✅ <b>Radar attivo · tutto ok</b>",
-    "allarme": "⚠️ <b>BTC · Soglia d'allarme: rivedi la strategia</b>",
+    "allarme": "🚨 <b>BTC · Allarme strategia: attenzione</b>",
     "coerenza": "⚠️ <b>BTC · Dati da verificare prima della prossima decisione</b>",
-    "giro_interrotto": "⚠️ <b>Problema tecnico: giro interrotto</b>",
+    "giro_interrotto": "⚠️ <b>Radar · giro interrotto</b>",
     "w3_errore": "⚠️ <b>BTC · Segnale non calcolato in questo giro</b>",
     "test": "✅ <b>Radar · connessione riuscita</b>",
 }

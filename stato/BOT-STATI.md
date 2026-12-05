@@ -62,3 +62,36 @@ toglierlo (è fuori dal repository, attività pianificata della conversazione or
 2. VIX: va bene togliere "Buy/Sell" e "segnale"?
 3. Resoconto del lunedì: riscriverlo in formato W3.2 (BTC, ETH, scanner, registro su carta) o toglierlo?
 4. xinbox (post del trader seguito): serve ancora o si toglie?
+
+## Risposte dell'utente e stato delle voci · 05/12/2026
+
+Risposte (stato/DECISIONI-05-12.md, «tutto consigliato»): 1 sì · 2 sì · 3 riscritto nel formato W3.2 · 4 togliere.
+
+| Voce | Stato | Dove |
+|---|---|---|
+| C1 lista dei 19 stati | fatta | vedi sotto «Tolti» |
+| C1 allarme unico a due livelli | fatta | `radar/allarme.py` (soglie in `guard.py`, limiti in `limiti.py`, stesse chiavi di stato: nessun avviso ripetuto) |
+| C2 VIX senza «Buy/Sell» e «segnale» | fatta | `radar/vix.py` (soglie, isteresi e orari invariati) |
+| C3 resoconto del lunedì in formato W3.2 | fatta nel repository | `radar/resoconto.py`, `deploy/RESOCONTO-SETTIMANALE.md`; l'attività pianificata è fuori dal repository: va aggiornata dalla conversazione principale, stesso orario (lunedì 08:41 ora italiana) |
+| C4 xinbox | tolto | `radar/xinbox.py`, `tests/test_xinbox.py`, comandi /trade e /trader, inoltri e foto, chiamata nel giro; resta `data/xinbox/posts.json` |
+
+Tolti (sezione «Da togliere»): salute «tutto ok» (non parte più, nemmeno a riepilogo spento); comandi /limit e scelta «v2»;
+calcolo degli eventi v2 (`live.diff_events`); comandi dei wallet nel diario; messaggi della sentinella e dello scout Hyperliquid
+(i moduli restano per i dati); alias `_dm` e `_pc` di `telegram.py`; chiavi vecchie di `state.json` (già tolte al salvataggio dal
+04/12, `cli.CHIAVI_MORTE`). Restano per scelta: `telegram._usd` (usato), lo stato di v2 per la pagina (`live.save_state`).
+
+Problemi:
+1. Raffiche: risolto (04–05/12: anti-duplicato per tipo e fascia di 6 ore nel workflow e in `cli.run_stopped_alert`).
+2. Comandi del diario: risolto. Giro fallito: stato e diario si salvano comunque (05/12, passo «File integri»). Push fallito: il
+   diario va in cache con lo stato. Risposta non consegnata: resta in `state["tg_pending"]` e riparte al giro dopo.
+3. Stesso problema tre volte: risolto. La coerenza ha il suo avviso e la riga nel riepilogo; non entra più nel messaggio di salute.
+4. Due giri l'ora: lasciato per scelta dell'utente.
+5. Chiave dei buchi di coerenza: risolto (giorni annunciati per fonte, `state["coherence"]["gaps"]`; i marcatori vecchi valgono).
+6. Formati: risolto, tranne il link. Date italiane nella coerenza, prefisso «Radar ·» per il giro interrotto, ETH in uscita con
+   il motivo nel riepilogo; guard era già a posto dal 04/12; xinbox non c'è più. Il link alla dashboard in coerenza, salute, VIX
+   ed errori NON è stato aggiunto: la regola approvata il 25/11 (link solo nei messaggi di trading, `tests/test_telegram_formato.py`)
+   dice il contrario; serve una scelta dell'utente.
+7. xinbox salva qualsiasi inoltro: superato (modulo tolto; inoltri, foto e testo libero si ignorano senza risposta).
+
+Aperto: «giro interrotto» (dal codice) e «giro non completato» (dal workflow) possono ancora arrivare entrambi per lo stesso
+guasto, ciascuno una volta ogni 6 ore; unirli richiede di togliere uno dei due e non è stato deciso.

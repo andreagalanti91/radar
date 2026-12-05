@@ -1,0 +1,31 @@
+/* card Funding e flussi (prefisso fs-): solo contesto, nessun effetto sulla strategia */
+.fs-app{max-width:760px;margin:0 auto;padding:16px;display:grid;gap:12px}
+.fs-pv{margin:0;font:500 .75rem var(--font);color:var(--label3)}
+.fs-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fs-sub{margin:-8px 0 0;font-size:.8125rem;color:var(--label2)}
+.fs-row{display:grid;gap:6px;min-width:0}
+.fs-row>.t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.fs-row>.t b{font:600 .9375rem var(--font)}.fs-row>.t span{font:500 .8125rem var(--font);color:var(--label2)}
+.fs-row .k-bar{height:84px;margin-bottom:4px}
+.fs-st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fs-st>.k-stat{background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.fs-st .k-stat .v{font-size:1.15rem}
+.fs-ch{display:block;width:100%;overflow:visible}
+.fs-ch text{font:500 11px var(--font);fill:var(--label2)}
+.fs-ch .ax{stroke:var(--line);stroke-width:1}
+.fs-ch .zero{stroke:var(--line2);stroke-width:1}
+.fs-ch .thr{stroke:var(--orange);stroke-width:1.5;stroke-dasharray:5 4}
+.fs-ch .pay{fill:color-mix(in srgb,var(--tint) 30%,transparent)}
+.fs-ch .liv{fill:var(--tint)}
+.fs-ch .proj{stroke:var(--tint);stroke-width:2;stroke-dasharray:3 4;fill:none}
+.fs-ch .buy{fill:color-mix(in srgb,var(--tint) 70%,transparent)}.fs-ch .sell{fill:color-mix(in srgb,var(--orange) 75%,transparent)}
+.fs-ch .gap{fill:url(#fsHatch)}.fs-ch .hatch{stroke:var(--line2);stroke-width:1}
+.fs-ch .fut{fill:var(--raise);opacity:.6}
+.fs-ch .now{stroke:var(--mint);stroke-width:2}
+.fs-ch .cz{stroke:var(--orange);stroke-width:3;stroke-linecap:round}
+.fs-ch .ttl{font-weight:600;fill:var(--label)}
+.fs-det p{margin:0;font-size:.875rem;line-height:1.5;color:var(--label2)}.fs-det p b{color:var(--label)}
+.fs-det table{border-collapse:collapse;font-size:.8125rem;width:100%}
+.fs-det td,.fs-det th{padding:5px 6px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.fs-det th{font-weight:600;color:var(--label2)}.fs-det td:first-child,.fs-det th:first-child{text-align:left}
+@media (min-width:900px){.fs-app{padding:28px 32px}}

@@ -429,3 +429,120 @@ Gli avvisi sono partiti comunque.
 ```html
 ✅ <b>Radar · connessione riuscita</b>
 ```
+
+
+## 7. Forme nuove dal 05/12/2026 (gruppi C e D di stato/DECISIONI-05-12.md)
+
+Sostituiscono le forme corrispondenti qui sopra (16, 17, 19, 20, 23, 24); i numeri sono d'esempio.
+
+### 05 · Giorno d'ingresso: un solo messaggio (D3)
+
+«Uscita automatica alzata/abbassata a X» non parte più nel giro dell'ingresso: il livello è già nella riga «🛑 Uscita automatica»
+del messaggio «aperto a …». Dal giorno dopo gli spostamenti partono come prima.
+
+### 08/09 · Uscita a 0,00% (D2)
+
+```html
+⚪ <b>BTC · LONG chiuso in pari</b>
+```
+
+### 14 · Riepilogo «Oggi» con ETH non calcolato (D4) e dollari come negli eventi (D5)
+
+```html
+📋 <b>Oggi 05/12 · nessuna azione</b>
+🔴 <b>BTC short</b> · <b>+29,61%</b> (+$8.883)
+da $65.286 (16/11) · ora $45.955
+uscita $75.764
+⚪ <b>ETH</b>: non calcolato in questo giro
+```
+
+ETH in uscita ora dice il motivo, come BTC: `<b>Chiusura lunedì all'apertura</b> (settimana chiusa sopra la media a 21 settimane)`.
+
+### 16 · Salute «tutto ok»: tolto
+
+Senza problemi non parte nessun messaggio (lo dice la riga «✅ Sistema ok» del riepilogo), anche a riepilogo spento.
+
+### 17 · Messaggio di salute con problemi (D1)
+
+```html
+⚠️ <b>Radar · 1 problema tecnico</b>
+• fonte metrics non disponibile (HTTPError 503)
+Prezzi fino al 04/12 · metriche fino al 03/12 · ultimo giro 05/12 07:10 UTC
+🔴 BTC short · 🔴 ETH short · prossima decisione dom 06/12
+```
+
+Con tutte le fonti alla stessa data la riga resta «Dati fino al 04/12 · ultimo giro …». I problemi di coerenza non entrano più qui.
+
+### 19 · Allarme strategia, unico a due livelli (sostituisce «Soglia d'allarme» e «Fuori dal backtest»)
+
+```html
+🚨 <b>BTC · Allarme strategia: attenzione</b>
+• Equity −16,2% dal massimo del 10/11/2026 (soglia −15%)
+• 2 stop consecutivi in perdita (ultimo: segnale del 15/11/2026; soglia 2)
+Consigliato: revisione e rischio dimezzato (decidi tu).
+<blockquote expandable>Livello 1 di 2. Soglie di attenzione: conto −15% dal massimo, 2 stop di fila in perdita, sullo storico dal vivo dal 31/10/2026.
+Livello 2 (fuori dal backtest): calo −21,1% · perdite di fila 2 · peggiore operazione −25,1%.
+Nessuna azione automatica: segnali, stop, posizione e capitale non cambiano.</blockquote>
+<a href="https://andreagalanti91.github.io/radar/">Apri la dashboard</a>
+```
+
+```html
+🚨 <b>BTC · Allarme strategia: fuori dal backtest</b>
+• Calo del conto del modello dal massimo del 10/11/2026: −30,0% (peggiore storico −21,1%)
+• Equity −30,0% dal massimo del 10/11/2026 (soglia −15%)
+Limiti storici: calo −21,1% · perdite di fila 2 · peggiore operazione −25,1%
+Consigliato: revisione e rischio dimezzato (decidi tu).
+<blockquote expandable>Livello 2 di 2. Non è un ordine: la strategia sta uscendo dai suoi limiti storici (storico BTC (calo dal 2021, perdite di fila e peggiore operazione dal 2018)); rivedere con calma.
+Conto del modello: W3.2 dal 2021 a 1x; operazioni vere: diario del bot dal 31/10/2026. Livello 1 (attenzione): conto −15% dal massimo, 2 stop di fila in perdita.
+Nessuna azione automatica: segnali, stop, posizione e capitale non cambiano.</blockquote>
+<a href="https://andreagalanti91.github.io/radar/">Apri la dashboard</a>
+```
+
+### 20 · Controllo di coerenza (date italiane)
+
+```html
+⚠️ <b>BTC · Dati da verificare prima della prossima decisione</b>
+• dati spot: 2 giorni mancanti negli ultimi 60 (03/11, 04/11)
+• decisione del 15/11/2026: con i dati provvisori «short», con i definitivi «nessuna»
+Nessuna azione automatica.
+```
+
+### 23 · Giro interrotto (prefisso come gli avvisi del workflow)
+
+```html
+⚠️ <b>Radar · giro interrotto</b>
+Dati di W3.2 assenti (ConnectionError): nessun segnale calcolato in questo giro.
+```
+
+### VIX (senza «Buy», «Sell» e «segnale»)
+
+```html
+📊 <b>VIX sopra 30 · paura alta sulle borse</b>
+VIX <b>31,20</b> alle 16:35 UTC · oggi +9,20 punti (+41,8%)
+Storico S&amp;P 500: +5,5% mediano a 90 giorni (giorno qualsiasi +3,1%); su BTC misto.
+Solo contesto: W3.2 non cambia.
+<blockquote expandable>Sopra 30 da oggi (25/11). Prossimo avviso «sopra 30» dopo un ritorno sotto 25. …</blockquote>
+```
+
+Sotto 15: `📊 <b>VIX sotto 15 · borse tranquille</b>`; primo avvio: `📊 <b>VIX 18,40 · borse nella norma</b>`.
+
+### Resoconto del lunedì (radar/resoconto.py)
+
+```html
+📋 <b>Settimana chiusa dom 06/12 · nessuna azione</b>
+🔴 <b>BTC short</b> · <b>+7,50%</b> (+$2.250)
+da $65.286 (16/11) · ora $60.216
+uscita $75.764
+⚪ <b>ETH</b>: nessuna posizione · $3.010
+Scanner (29/11): 5 long · 41 short · 47 fuori · nuovi: PEPE, RUNE · usciti: XLM
+Sulla carta: Scommesse +$0,44 (1 aperta, 1 chiusa) · Short emergenti −1,2% (1 aperta, 0 chiuse) · TRX fuori +0,0%
+<blockquote expandable>BTC dal 2021: 10.000 $ → 81.278 $ · 13 operazioni · 92% vinte · calo massimo −21,1%
+ETH dal 2021: 10.000 $ → 51.000 $ · 11 operazioni · 64% vinte · calo massimo −27,5%
+Prezzi alla chiusura del 06/12. Scanner e registri sulla carta: solo informativi, nessun capitale. Decide W3.2.</blockquote>
+<a href="https://andreagalanti91.github.io/radar/">Apri la dashboard</a>
+```
+
+### Diario
+
+Comando sconosciuto: `❔ Comando non riconosciuto. Scrivi /aiuto per l'elenco.` Tolti /limit, «v2», i comandi dei wallet e
+/trade, /trader; foto, inoltri e testo libero si ignorano senza risposta.

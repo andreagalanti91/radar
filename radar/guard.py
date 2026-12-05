@@ -6,6 +6,8 @@ Sullo storico dal vivo (dal primo trade reale W3 nel registro data/journal.json,
 - stop consecutivi: trade chiusi per trailing o stop iniziale IN PERDITA, contati dall'ultimo trade chiuso all'indietro.
 Allarme se drawdown ≤ −15% o ≥ 2 stop consecutivi. Un solo avviso Telegram per evento (marker in data/state.json, chiave
 "guard": scritto solo se Telegram conferma). Evento drawdown = massimo da cui si misura; evento stop = ultimo stop della serie.
+Dal 05/12/2026 il messaggio è l'allarme unico a due livelli di radar/allarme.py (livello 1 «attenzione» = queste soglie;
+livello 2 «fuori dal backtest» = radar/limiti.py): qui restano il calcolo (compute, check) e i marcatori (mark).
 """
 from __future__ import annotations
 
@@ -83,35 +85,24 @@ def events(g: dict) -> list[str]:
     return ev
 
 
-def format_alarm(g: dict, asset: str = "BTC") -> str:
-    from . import telegram as tg
-    return tg.msg(tg.head("⚠️", asset, "Soglia d'allarme: rivedi la strategia"),
-                  *[f"• {tg.esc(x)}" for x in g["why"]],
-                  "Consigliato: revisione e rischio dimezzato (decidi tu).",
-                  tg.details(f"Storico dal vivo dal {_gma(g['since'])}. Nessuna azione automatica: segnali e posizione "
-                             "non cambiano."),
-                  tg.foot())
+def state_key(asset: str = "BTC") -> str:
+    return "guard" if asset == "BTC" else f"guard_{asset.lower()}"
 
 
-def update(wcur: dict | None, st: dict, journal: dict | None = None, send=None, asset: str = "BTC") -> dict | None:
-    """Calcola lo stato e invia un avviso per ogni evento nuovo; marca st["guard"]["sent"] solo se send conferma.
-    Altri asset di W3.2 (ETH): stesse soglie sul loro storico, dal loro avvio dal vivo, chiave st["guard_eth"]."""
-    if not wcur:
-        return None
-    if send is None:
-        from .telegram import send
+def check(wcur: dict, st: dict, journal: dict | None = None, asset: str = "BTC") -> tuple[dict, list[str]]:
+    """(stato, eventi nuovi) senza inviare nulla: il messaggio è l'allarme unico di radar/allarme.py, che marca gli eventi con
+    mark() solo se Telegram conferma. Altri asset di W3.2 (ETH): stesse soglie sul loro storico, dal loro avvio dal vivo,
+    chiave st["guard_eth"]."""
     g = compute(wcur, live_start(journal) if asset == "BTC" else weekly.ASSET_LIVE_START[asset])
     g["asset"] = asset
-    gs = st.setdefault("guard" if asset == "BTC" else f"guard_{asset.lower()}", {})
-    sent = list(gs.get("sent", []))
-    new = [e for e in events(g) if e not in sent]
-    if new:
-        if send(format_alarm(g, asset)):
-            gs["sent"] = (sent + new)[-20:]
-            print(f"[guard] avviso inviato: {new}")
-        else:
-            print("[guard] avviso non confermato da Telegram: si riprova al prossimo giro")
+    gs = st.setdefault(state_key(asset), {})
+    new = [e for e in events(g) if e not in gs.get("sent", [])]
     gs["last"] = {k: g[k] for k in ("dd_pct", "stops_in_a_row", "alarm")}
     print(f"[guard] {asset} dal {g['since']}: drawdown {g['dd_pct']}% (peggiore {g['dd_max_pct']}%), stop consecutivi "
           f"{g['stops_in_a_row']}, allarme {'SÌ' if g['alarm'] else 'no'}")
-    return g
+    return g, new
+
+
+def mark(st: dict, asset: str, new: list[str]) -> None:
+    gs = st.setdefault(state_key(asset), {})
+    gs["sent"] = (list(gs.get("sent", [])) + list(new))[-20:]

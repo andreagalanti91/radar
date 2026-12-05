@@ -1,15 +1,19 @@
 """Registro dei trade reali via Telegram: l'utente scrive al bot cosa ha eseguito (Bybit/OKX), il workflow orario
 legge i messaggi nuovi (getUpdates), salva in data/journal.json e risponde con una conferma breve.
 
-Comandi (W3.2 su BTC ed ETH; v2 solo se scritto):
+Comandi (W3.2 su BTC ed ETH):
   /entrato <prezzo> [quantità] [btc|eth] [long|short] [comm <$>] [importo <$>] · ingresso eseguito
   /aggiungi <prezzo> [quantità] [comm <$>] · un altro pezzo dello stesso ingresso (ordine riempito in più volte)
   /uscito <prezzo> [quantità] [comm <$>] [motivo] · uscita (con una quantità minore di quella aperta: uscita parziale)
-  /limit <prezzo> [quantità] · 2ª tranche di v2 (storico) · /exchange bybit|okx · /registro · /aiuto
-  Asset: scritto (btc/eth) o dedotto dal prezzo (≥ 20.000 $ = BTC, sotto = ETH). Strategia: W3.2 se non scrivi v2.
-         Wallet osservati (radar/wallets.py.command): /osservati · /candidati · /sostituisci <posto> <id> · /conferma <posto> · /scarta <id>
+  /exchange bybit|okx · /registro · /aiuto
+  Asset: scritto (btc/eth) o dedotto dal prezzo (≥ 20.000 $ = BTC, sotto = ETH). Strategia: sempre W3.2.
+Tolti il 05/12/2026 (stato/BOT-STATI.md, «Da togliere»): la seconda tranche di v2 e la scelta «v2» (strategia spenta dal
+12/11/2026; le operazioni v2 già nel registro restano leggibili), i comandi dei wallet osservati (in pausa dal 22/11/2026) e i
+post inoltrati del trader seguito con i comandi /trade e /trader (modulo tolto; i post già salvati restano in
+data/xinbox/posts.json, non più letti da nessuno). Foto, inoltri e testo libero si ignorano senza risposta.
 Si accettano solo i messaggi della chat TELEGRAM_CHAT_ID (gli altri si ignorano senza risposta). Offset di getUpdates in
-data/state.json (chiave "tg_offset"). Il confronto col segnale (prezzo, slippage %, ritardo in ore) si completa con
+data/state.json (chiave "tg_offset"). Una risposta che Telegram non conferma resta in data/state.json (chiave "tg_pending") e riparte al giro
+dopo (al massimo 3 tentativi, entro 24 ore): il comando è già registrato e non si riesegue. Il confronto col segnale (prezzo, slippage %, ritardo in ore) si completa con
 link(report) dopo il calcolo del segnale: i giri di ricerca usano lo slippage reale misurato (RESEARCH.md).
 """
 from __future__ import annotations
@@ -37,7 +41,6 @@ HELP = ("📒 <b>Diario delle operazioni vere · W3.2 su BTC ed ETH</b>\n"
         "Asset, lato e segnale si deducono se non li scrivi (BTC se il prezzo è ≥ 20.000 $, altrimenti ETH). "
         "Commissioni: il totale in $ dell'eseguito (funding incluso, se vuoi). Virgola o punto vanno bene.\n"
         "Confronto con il modello e slittamento: al giro dopo, e nella pagina Movimenti («Reale contro modello»).\n"
-        "Post di un trader: inoltra il post X o lo screenshot · /trade long 73200 stop 72100 tp 77600 · /trader riepilogo\n"
         "Il bot legge i messaggi a ogni giro orario: la risposta arriva entro un'ora.")
 ASSETS = ("BTC", "ETH")
 ETH_MAX = 20000.0   # prezzo sotto il quale, senza asset scritto, l'operazione è su ETH
@@ -110,7 +113,7 @@ def parse(text: str) -> tuple[str, dict]:
         elif w in AMOUNT_WORDS:
             key = "amount"
         elif w in ("v2", "w2", "w3", "w32", "w3.2", "w3,2"):
-            args["strategy"] = "v2" if w == "v2" else "w2"   # "w2" = chiave storica di W3.2 nel registro
+            args["strategy"] = "w2"   # "w2" = chiave storica di W3.2 nel registro; «v2» non sceglie più un'altra strategia
         elif w in ("long", "short"):
             args["side"] = w
         elif w in ("btc", "eth"):
@@ -384,18 +387,10 @@ def _fill(a: dict, when: str, kind: str) -> dict:
 
 def handle(text: str, when: str, j: dict, state: dict) -> str:
     """Esegue un comando sul registro j (modificato sul posto) e restituisce la risposta (HTML di Telegram)."""
-    from . import wallets   # lista dei 3 wallet osservati: /osservati /candidati /sostituisci /conferma /scarta
-    w = wallets.command(text, when[:10])
-    if w is not None:
-        return w
-    from . import xinbox   # trader seguito: /trade /trader
-    x = xinbox.command(text, when)
-    if x is not None:
-        return x
     from .telegram import esc
     cmd, a = parse(text)
     if cmd in ("aiuto", "help", "start", "diario"):
-        return HELP + "\n\n" + (wallets.HELP_W if wallets.enabled() else "<b>Wallet osservati</b>: " + wallets.PAUSED)
+        return HELP
     if cmd == "exchange":
         ex = next((w.lower() for w in a["words"] if w.lower() in ("bybit", "okx")), None)
         if not ex:
@@ -410,8 +405,8 @@ def handle(text: str, when: str, j: dict, state: dict) -> str:
         if not a["price"]:
             return "Manca il prezzo: /entrato 65150 0,45 btc comm 14,7"
         act = _active(state)
-        strat = a["strategy"] or "w2"   # W3.2 se non scritto (v2 è spenta dal 12/11/2026: solo se scritta)
-        asset = "BTC" if strat == "v2" else _guess_asset(a)
+        strat = "w2"   # sempre W3.2 ("w2" = chiave storica nel registro)
+        asset = _guess_asset(a)
         rk = _rkey(strat, asset)
         side = a["side"] or (act.get(rk) or (None,))[0]
         if not side:
@@ -431,7 +426,7 @@ def handle(text: str, when: str, j: dict, state: dict) -> str:
         warn = "" if sd or strat == "v2" else "\nNessun segnale W3.2 attivo con questo lato: registrata, senza confronto col modello."
         return (f"✅ Registrato ingresso {side} {label(t)} {asset} a {_px(a['price'])}{q}{imp}{fee} ({esc(t['exchange'])}) · "
                 f"id {t['id']}\n" + _cmp_text(t) + warn)
-    if cmd in ("limit", "aggiungi", "uscito"):
+    if cmd in ("aggiungi", "uscito"):
         if not a["price"]:
             return f"Manca il prezzo: /{cmd} 59800" + (" [quantità] [comm 13,5] [motivo]" if cmd == "uscito" else " [quantità]")
         asset = a["asset"] or (None if a["strategy"] == "v2" else _guess_asset(a))
@@ -446,14 +441,12 @@ def handle(text: str, when: str, j: dict, state: dict) -> str:
             return (f"Più trade aperti ({', '.join(label(t) + ' ' + asset_of(t) for t in op)}): specifica, es. "
                     f"/{cmd} {a['price']:.0f} eth")
         t = op[0]
-        if cmd in ("limit", "aggiungi"):
-            t["entries"].append(_fill(a, when, "limit" if cmd == "limit" else "aggiunta"))
+        if cmd == "aggiungi":
+            t["entries"].append(_fill(a, when, "aggiunta"))
             compare(t)
-            return (f"✅ {'Limit eseguito' if cmd == 'limit' else 'Aggiunto all’ingresso'} a {_px(a['price'])} · medio "
+            return (f"✅ Aggiunto all’ingresso a {_px(a['price'])} · medio "
                     f"{_px(t['avg'])}" + (f" · totale {_q(t['qty'])} {asset_of(t)}" if t.get("qty") else "")
-                    + f" ({label(t)} {asset_of(t)} {t['side']})"
-                    + (f"\nSegnale limit {_usd(t['signal']['limit'])} · slippage {_pct(t['compare']['slip_limit_pct'], 3)}"
-                       if t["compare"].get("slip_limit_pct") is not None else ""))
+                    + f" ({label(t)} {asset_of(t)} {t['side']})")
         fill = _fill(a, when, "uscita")
         fill["reason"] = " ".join(a["words"]) or None
         t.setdefault("exits", []).append(fill)
@@ -471,7 +464,7 @@ def handle(text: str, when: str, j: dict, state: dict) -> str:
                if t.get("pnl_usd") is not None else "")
         return (f"✅ Uscita {label(t)} {asset_of(t) if t['strategy'] != 'v2' else ''} {t['side']} a {_px(t['exit']['price'])} · "
                 f"medio {_px(t['avg'])} · risultato {_pct(t['result_pct'])} sul prezzo{res}\n".replace("  ", " ") + _cmp_text(t))
-    return "Comando non riconosciuto. Scrivi /aiuto per l'elenco."
+    return "❔ Comando non riconosciuto. Scrivi /aiuto per l'elenco."
 
 
 def summary(j: dict, n: int = 5) -> str:
@@ -502,49 +495,90 @@ def _api(method: str, **kw) -> dict:
     return r.json() if r.ok else {"ok": False, "description": r.text}
 
 
+PENDING_MAX = 10      # risposte non consegnate tenute per il giro dopo (le più recenti)
+PENDING_TRIES = 3     # tentativi falliti dopo i quali una risposta in sospeso si scarta
+PENDING_HOURS = 24    # età oltre la quale una risposta in sospeso si scarta senza inviarla (non serve più)
+
+
+def _reply(chat: str, text: str, to) -> bool:
+    """Invia una risposta e ne controlla l'esito. Un solo invio per giro: su eccezione (un timeout può arrivare dopo una consegna
+    riuscita) non si ritenta subito, per non mandare due volte la stessa risposta. Solo se Telegram rifiuta l'HTML (risposta
+    ok: False con «can't parse entities») si riprova una volta come testo semplice."""
+    try:
+        r = _api("sendMessage", chat_id=chat, text=text, reply_to_message_id=to, parse_mode="HTML")
+        if r.get("ok"):
+            return True
+        if "can't parse entities" not in str(r.get("description") or ""):
+            print(f"[journal] risposta non inviata: {str(r.get('description'))[:120]}")
+            return False
+        return bool(_api("sendMessage", chat_id=chat, text=text, reply_to_message_id=to).get("ok"))
+    except Exception as e:  # noqa: BLE001
+        print(f"[journal] risposta non inviata: {e!r}")
+        return False
+
+
+def _retry_pending(chat: str, old: list[dict], now: pd.Timestamp) -> list[dict]:
+    """Rimanda le risposte in sospeso; restituisce quelle ancora da consegnare. Una voce si scarta dopo PENDING_HOURS ore
+    (senza inviarla) o dopo PENDING_TRIES tentativi falliti; le voci senza data (forma precedente) valgono da questo giro."""
+    keep = []
+    for p in old:
+        try:
+            since = pd.Timestamp(p["since"]) if p.get("since") else now
+        except Exception:  # noqa: BLE001
+            since = now
+        if (now - since).total_seconds() > PENDING_HOURS * 3600:
+            print(f"[journal] risposta in sospeso dal {since} scartata: più vecchia di {PENDING_HOURS} ore")
+            continue
+        if _reply(chat, p.get("text", ""), p.get("to")):
+            continue
+        tries = int(p.get("tries") or 0) + 1
+        if tries >= PENDING_TRIES:
+            print(f"[journal] risposta in sospeso scartata dopo {tries} tentativi falliti")
+            continue
+        keep.append({"text": p.get("text", ""), "to": p.get("to"), "since": since.isoformat(timespec="seconds"), "tries": tries})
+    return keep
+
+
 def poll() -> int:
     """Legge i messaggi nuovi del bot, esegue i comandi della chat TELEGRAM_CHAT_ID e risponde. Restituisce il numero di
-    comandi eseguiti. Senza token/chat non fa nulla."""
+    comandi eseguiti. Senza token/chat non fa nulla. Le risposte che Telegram non conferma si salvano in state["tg_pending"]
+    (testo, messaggio a cui rispondere, data di creazione, tentativi) e ripartono al giro dopo, prima dei comandi nuovi: il
+    comando è già nel registro e non si riesegue."""
     token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
     if not token or not chat:
         return 0
     state = _read(STATE_FILE, {})
+    now = pd.Timestamp.now("UTC").tz_localize(None)
+    old = list(state.get("tg_pending") or [])
+    pending = _retry_pending(chat, old, now)
     res = _api("getUpdates", offset=state.get("tg_offset", 0), timeout=2, allowed_updates=["message"])
+    ups = res.get("result", []) if res.get("ok") else []
     if not res.get("ok"):
         print(f"[journal] getUpdates non riuscito: {res.get('description')}")
-        return 0
-    ups = res.get("result", [])
-    if not ups:
-        return 0
     j, done = load(), 0
     for u in ups:
         m = u.get("message") or {}
         if str((m.get("chat") or {}).get("id")) != str(chat):
             continue   # altre chat: ignorate, nessuna risposta
-        when = str(pd.Timestamp(m.get("date", 0), unit="s"))
         if not m.get("text", "").startswith("/"):
-            txt = m.get("text") or m.get("caption") or ""
-            if not (m.get("photo") or m.get("forward_origin") or re.search(r"https?://(?:x|twitter)\.com/", txt)):
-                continue   # testo libero senza post allegato: ignorato, nessuna risposta
-            # post del trader seguito inoltrati dall'utente (link X, testo, screenshot): radar/xinbox.py
-            from . import xinbox
-            try:
-                reply = xinbox.ingest(m, _api)
-            except Exception as e:  # noqa: BLE001
-                reply = f"Post non salvato ({type(e).__name__})."
-            _api("sendMessage", chat_id=chat, text=reply, parse_mode="HTML", reply_to_message_id=m.get("message_id"))
-            done += 1
-            continue
+            continue   # testo libero, foto, inoltri: ignorati, nessuna risposta
+        when = str(pd.Timestamp(m.get("date", 0), unit="s"))
         try:
             reply = handle(m["text"], when, j, state)
         except Exception as e:  # noqa: BLE001  un comando malformato non deve bloccare l'offset
-            reply = f"Comando non registrato ({type(e).__name__}). Scrivi /aiuto per il formato."
-        _api("sendMessage", chat_id=chat, text=reply, parse_mode="HTML", reply_to_message_id=m.get("message_id"))
+            reply = f"❔ Comando non registrato ({type(e).__name__}). Scrivi /aiuto per il formato."
+        if not _reply(chat, reply, m.get("message_id")):
+            print("[journal] risposta non confermata da Telegram: riparte al prossimo giro")
+            pending.append({"text": reply, "to": m.get("message_id"), "since": now.isoformat(timespec="seconds"), "tries": 1})
         done += 1
     if done:
         save(j)
+    if not ups and not old:
+        return 0
     state = _read(STATE_FILE, {})   # rilettura: lo stato potrebbe essere cambiato
-    state["tg_offset"] = max(u["update_id"] for u in ups) + 1
+    if ups:
+        state["tg_offset"] = max(u["update_id"] for u in ups) + 1
+    state["tg_pending"] = pending[-PENDING_MAX:]
     write_atomic(STATE_FILE, json.dumps(state, indent=2, default=str))
     return done
 

@@ -686,7 +686,7 @@
     return null;
   }
   // una moneta: se nessuna fonte risponde resta l'ultimo prezzo con la sua ora (oltre PX_OLD la scheda lo dichiara fermo)
-  const loadPx = async (a, ex, mk) => { const r = store.demo ? demoPx(a) : await fetchPx(a, ex, mk); if (r) PX[a] = r; };
+  const loadPx = async (a, ex, mk) => { const r = store.demo ? demoPx(a) : await fetchPx(a, ex, mk); if (r) PX[a] = Object.assign(r, { via: `${ex}|${mk}` }); };
   let pxBusy = false;
   async function refreshPx() {
     if (pxBusy) return; pxBusy = true;
@@ -1050,7 +1050,7 @@
     return { stop: r.trail > 0 ? r.trail : null, src: "stop dello Scanner", lev: r.lev_max != null ? r.lev_max : null };
   };
   // prezzo per i moduli: senza una quotazione già ricevuta la chiede all'exchange e al mercato indicati (anche BTC ed ETH)
-  async function needPx(a, ex, mk, cb) { if (!PX[a]) await loadPx(a, ex, mk); cb(); }
+  async function needPx(a, ex, mk, cb) { if (!PX[a] || (!store.demo && PX[a].via !== `${ex}|${mk}`)) await loadPx(a, ex, mk); cb(); }   // quotazione dell'exchange scelto, non di un altro
   // riga "prezzo attuale" sotto il campo: lo precompila finché l'utente non lo tocca (S.pxT), con il pulsante che lo copia; non se è da verificare
   function paintSrc(f, a, S, upd) {
     const x = pxOf(a), v = altOf(a), b = f.querySelector("[data-src]");

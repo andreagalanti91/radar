@@ -43,7 +43,20 @@ jobs:
         run: t=$(date -u '+%F %H') && echo "f=${t% *}-$(( 10#${t#* } / 6 ))" >> "$GITHUB_OUTPUT"
       - name: Stato salvato in cache da un giro con push fallito
         # se un giro non è riuscito a spingere data/state.json (marker degli avvisi già inviati) l'ha salvato in cache:
-        # si ripristina se più recente (last_run) di quello del repository, così gli avvisi non si ripetono
+        # si ripristina se più recente (last_run) di quello del repository, così gli avvisi non si ripetono. Insieme viaggia
+        # data/journal.json (diario delle operazioni vere): lo stato porta l'offset dei comandi Telegram già letti, e senza
+        # il diario un comando risultava letto ma l'operazione non c'era più
+        id: stato_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .state-cache
+          key: radar-state-restore-${{ github.run_id }}
+          restore-keys: radar-state-
+      - name: Stato in cache con il percorso di prima (ripiego)
+        # la versione di una voce di cache dipende dal path: quelle salvate prima del 05/12/2026 (solo state.json) non si
+        # leggono con il path nuovo. Ripiego usato solo se il passo sopra non trova nulla; da togliere dopo il 12/12/2026
+        # (le voci di cache non lette scadono dopo 7 giorni)
+        if: steps.stato_cache.outputs.cache-matched-key == ''
         uses: actions/cache/restore@v4
         with:
           path: .state-cache/state.json
@@ -64,6 +77,13 @@ jobs:
           if c and c > r:
               shutil.copyfile(cache, repo)
               print(f"stato ripristinato dalla cache: last_run {c} (repository: {r or 'assente'})")
+              diario = Path(".state-cache/journal.json")
+              try:   # il diario dello stesso giro, solo se è un JSON leggibile
+                  json.loads(diario.read_text())
+                  shutil.copyfile(diario, Path("data/journal.json"))
+                  print("diario ripristinato dalla cache insieme allo stato")
+              except Exception as e:  # noqa: BLE001
+                  print(f"diario della cache non usato ({type(e).__name__}): resta quello del repository")
           else:
               print(f"stato del repository in uso (last_run {r or 'assente'}; cache: {c or 'assente'})")
           PY
@@ -126,7 +146,8 @@ jobs:
           RADAR_ETH_CAPITAL: ${{ vars.RADAR_ETH_CAPITAL || '30000' }}
           RADAR_WEEKLY_SHARE: ${{ vars.RADAR_WEEKLY_SHARE || '1.0' }}
           RADAR_DAILY_SHARE: ${{ vars.RADAR_DAILY_SHARE || '0' }}
-          # sezione Wallet (scout balene, avvisi e comandi) in pausa dal 22/11/2026: RADAR_WALLETS=1 la riaccende
+          # sezione Wallet (scout balene) in pausa dal 22/11/2026: RADAR_WALLETS=1 la riaccende; avvisi Telegram e comandi dei
+          # wallet tolti il 05/12/2026 (stato/BOT-STATI.md)
           RADAR_WALLETS: ${{ vars.RADAR_WALLETS || '0' }}
           # opzioni su carta (pagina Opzioni): quota del capitale W3.2 BTC per operazione, frazione, tetto 0.10 (radar/opzioni.py)
           RADAR_OPZIONI_QUOTA: ${{ vars.RADAR_OPZIONI_QUOTA || '0.05' }}
@@ -223,12 +244,12 @@ jobs:
       - name: Stato in cache (push fallito)
         # !cancelled(): questi passi valgono anche con il passo Python fallito (senza una funzione di stato varrebbe success())
         if: steps.push.outcome == 'failure' && !cancelled()
-        run: mkdir -p .state-cache && cp data/state.json .state-cache/state.json
+        run: mkdir -p .state-cache && cp data/state.json data/journal.json .state-cache/ || cp data/state.json .state-cache/
       - name: Salva lo stato in cache
         if: steps.push.outcome == 'failure' && !cancelled()
         uses: actions/cache/save@v4
         with:
-          path: .state-cache/state.json
+          path: .state-cache
           key: radar-state-${{ github.run_id }}
       - name: Avviso già inviato in questa fascia (push)?
         id: dup_push

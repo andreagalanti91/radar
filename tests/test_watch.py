@@ -126,10 +126,11 @@ class CommandTest(unittest.TestCase):
             p = watch_file(d)
             with mock.patch.object(W, "WATCH", p):
                 j = {"trades": [], "exchange": "bybit", "ref": {}}
-                self.assertIn("✅ Posto 2", journal.handle("/sostituisci 2 aaaa", "2026-11-08 10:00:00", j, {}))
-                self.assertIn("/candidati", journal.handle("/aiuto", "2026-11-08 10:00:00", j, {}))
+                # C1 (05/12/2026): i comandi dei wallet non passano più dal bot; la lista resta intatta
+                self.assertIn("non riconosciuto", journal.handle("/sostituisci 2 aaaa", "2026-11-08 10:00:00", j, {}))
+                self.assertNotIn("/candidati", journal.handle("/aiuto", "2026-11-08 10:00:00", j, {}))
                 self.assertIn("Manca il prezzo", journal.handle("/entrato", "2026-11-08 10:00:00", j, {}))   # i comandi del registro restano
-            self.assertEqual(W.load_watch(p)["slots"][1]["address"], A("a"))
+            self.assertEqual(W.load_watch(p)["slots"][1]["address"], A("2"))
 
 
 class PauseTest(unittest.TestCase):
@@ -149,14 +150,13 @@ class PauseTest(unittest.TestCase):
             self.assertIsNone(W.command("/entrato 70000", "2026-11-22", p))   # gli altri comandi non sono toccati
             with mock.patch.object(W, "WATCH", p):
                 j = {"trades": [], "exchange": "bybit", "ref": {}}
-                self.assertIn("in pausa", journal.handle("/osservati", "2026-11-22 10:00:00", j, {}))
-                h = journal.handle("/aiuto", "2026-11-22 10:00:00", j, {})
-                self.assertIn("in pausa", h)
-                self.assertNotIn("/sostituisci", h)
+                self.assertIn("non riconosciuto", journal.handle("/osservati", "2026-11-22 10:00:00", j, {}))   # C1: comando tolto dal bot
+                self.assertNotIn("/sostituisci", journal.handle("/aiuto", "2026-11-22 10:00:00", j, {}))
+            self.assertEqual(p.read_text(), before)
 
     def test_sentinella_ferma(self):
         with mock.patch.object(W, "_post", side_effect=AssertionError("nessuna chiamata di rete")), \
-                mock.patch.object(W.telegram, "send", side_effect=AssertionError("nessun alert")):
+                mock.patch("radar.telegram.send", side_effect=AssertionError("nessun alert")):
             W.run()
 
     def test_default_spento(self):

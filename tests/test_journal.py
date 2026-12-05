@@ -42,17 +42,18 @@ class TestHandle(unittest.TestCase):
         self.j = {"exchange": "bybit/okx", "trades": [], "ref": {}}
 
     def test_deduce_dal_segnale_e_confronto(self):
-        st = {"v2": {"status": "aperto", "side": "long", "signal_date": "2026-10-30"}, "weekly": {"status": "nessuno"}}
-        self.j["ref"]["v2"] = {"signal_date": "2026-10-30", "entry": 67000.0, "entry_time": "2026-10-31 04:00:00", "limit": 66500.0}
-        r = journal.handle("/entrato 67.134 0,01 v2", "2026-10-31 08:00:00", self.j, st)   # v2 solo se scritta
-        self.assertIn("long V2", r)
+        # dal 05/12/2026 i comandi registrano solo W3.2: «v2» e /limit (seconda tranche di v2) sono stati tolti
+        st = {"weekly": {"status": "aperto", "side": "long", "signal_date": "2026-10-30"}}
+        self.j["ref"]["w2"] = {"signal_date": "2026-10-30", "entry": 67000.0, "entry_time": "2026-10-31 04:00:00", "limit": None}
+        r = journal.handle("/entrato 67.134 0,01", "2026-10-31 08:00:00", self.j, st)
+        self.assertIn("long W3.2", r)
         t = self.j["trades"][0]
-        self.assertEqual((t["strategy"], t["side"], t["signal_date"]), ("v2", "long", "2026-10-30"))
+        self.assertEqual((t["strategy"], t["side"], t["signal_date"]), ("w2", "long", "2026-10-30"))
         self.assertAlmostEqual(t["compare"]["slip_entry_pct"], 0.2, places=3)   # comprato 0,2% più caro
         self.assertEqual(t["compare"]["delay_entry_h"], 4.0)
-        journal.handle("/limit 66500 0,015", "2026-10-31 12:00:00", self.j, st)
+        journal.handle("/aggiungi 66500 0,015", "2026-10-31 12:00:00", self.j, st)
         self.assertAlmostEqual(t["avg"], (67134 * 0.01 + 66500 * 0.015) / 0.025, places=1)
-        self.assertEqual(t["compare"]["slip_limit_pct"], 0.0)
+        self.assertIn("non riconosciuto", journal.handle("/limit 66500 0,015", "2026-10-31 12:00:00", self.j, st))
         r = journal.handle("/uscito 68000 tp", "2026-11-01 09:00:00", self.j, st)
         self.assertIn("risultato", r)
         self.assertGreater(t["result_pct"], 0)
@@ -222,7 +223,6 @@ class TestW32(unittest.TestCase):
         journal.handle("/entrato 65150 0,45 comm 14,7", "2026-11-16 09:00:00", self.j, ST_W3)
         journal.handle("/entrato 2120,5 importo 14000 comm 7", "2026-11-09 08:00:00", self.j, ST_W3)
         journal.handle("/uscito 59900 btc comm 13", "2026-12-01 10:00:00", self.j, ST_W3)
-        journal.handle("/entrato 67000 0,01 v2", "2026-11-22 10:00:00", self.j, ST_W3)   # v2: fuori dalla vista W3.2
         journal.save(self.j)
         journal.link(_rep(btc_exit=59950.0))
         rv = journal.real_vs_model(journal.load())

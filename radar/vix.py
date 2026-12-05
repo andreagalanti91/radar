@@ -1,4 +1,6 @@
 """Avviso VIX su Telegram (richiesto dall'utente il 25/11/2026, stato/STATO-vix.md): condizione di mercato, non un segnale di W3.2.
+Dal 05/12/2026 (stato/BOT-STATI.md, C2) i messaggi non dicono più «Buy», «Sell» né «segnale»: «paura alta sulle borse» e
+«borse tranquille», solo contesto. Soglie, isteresi e orari non cambiano; nello stato i tipi restano "buy" e "sell".
 
 - Controllo ogni 4 ore: il primo giro orario dentro ciascuna fascia 00, 04, 08, 12, 16, 20 UTC; negli altri giri non fa nulla.
   Marcatore della fascia in st["vix"]["ultimo_check"].
@@ -7,7 +9,7 @@
 - Zone: "alta" sopra 30, "bassa" sotto 15, "neutra" in mezzo. Isteresi: avviso Buy quando il valore supera 30 ed è
   "armato_alto" (si riarma sotto 25); avviso Sell quando scende sotto 15 ed è "armato_basso" (si riarma sopra 17).
 - Primo avvio (st["vix"] assente): un messaggio con la condizione attuale; armato solo il lato in cui il VIX non si trova già.
-- Lo stato nuovo (zona, armamenti, marcatore) si scrive solo se l'invio è confermato (message_id o True), come guard.update:
+- Lo stato nuovo (zona, armamenti, marcatore) si scrive solo se l'invio è confermato (message_id o True), come gli altri avvisi:
   un invio fallito si ripropone al giro orario successivo.
 - Dati storici citati: research/vix_alert/README.md (controllo descrittivo, nessuna regola di W3.2 cambia).
 """
@@ -29,8 +31,8 @@ HIGH, LOW = 30.0, 15.0              # soglie dell'avviso
 REARM_HIGH, REARM_LOW = 25.0, 17.0  # riarmo: sotto 25 per il Buy, sopra 17 per il Sell
 STEP_H = 4                          # controllo ogni 4 ore
 KEY = "vix"
-NOTE = "Condizione di mercato, non un segnale di W3.2."
-LABEL = {"alta": "paura alta", "neutra": "normale", "bassa": "tranquillo"}
+NOTE = "Solo contesto: W3.2 non cambia."
+LABEL = {"alta": "paura alta sulle borse", "neutra": "borse nella norma", "bassa": "borse tranquille"}
 
 
 # ------------------------------------------------------------------ fonti (rete)
@@ -164,23 +166,23 @@ def _src(q: dict) -> str:
 
 
 def format_buy(q: dict) -> str:
-    return msg(head("🟢", None, f"VIX sopra {HIGH:.0f} · segnale Buy (paura alta)"),
+    return msg(head("📊", None, f"VIX sopra {HIGH:.0f} · {LABEL['alta']}"),
                _value_line(q),
                "Storico S&amp;P 500: +5,5% mediano a 90 giorni (giorno qualsiasi +3,1%); su BTC misto.",
                NOTE,
-               details(_since_line(q) + f". Prossimo avviso Buy dopo un ritorno sotto {REARM_HIGH:.0f}.",
+               details(_since_line(q) + f". Prossimo avviso «sopra {HIGH:.0f}» dopo un ritorno sotto {REARM_HIGH:.0f}.",
                        "Dal 1990 43 eventi: S&amp;P 500 +2,5% mediano a 30 giorni (giorno qualsiasi +1,2%). BTC dal 2019 "
                        "(13 eventi): +4,0% a 30 giorni (contro +1,5%), +4,3% a 90 (contro +6,2%).",
                        _src(q)))
 
 
 def format_sell(q: dict) -> str:
-    return msg(head("🔴", None, f"VIX sotto {LOW:.0f} · segnale Sell (mercato tranquillo)"),
+    return msg(head("📊", None, f"VIX sotto {LOW:.0f} · {LABEL['bassa']}"),
                _value_line(q),
                "Storicamente dopo un VIX sotto 15 le azioni hanno continuato a salire (+6,2% mediano a 180 giorni): "
-               "segnale debole.",
+               "indicazione debole.",
                NOTE,
-               details(_since_line(q) + f". Prossimo avviso Sell dopo un ritorno sopra {REARM_LOW:.0f}.",
+               details(_since_line(q) + f". Prossimo avviso «sotto {LOW:.0f}» dopo un ritorno sopra {REARM_LOW:.0f}.",
                        "Dal 1990 87 eventi: S&amp;P 500 +6,2% mediano a 180 giorni con il 76% di casi positivi (giorno "
                        "qualsiasi +5,6% e 74%). BTC −3,4% a 90 giorni (contro +6,2%), con pochi casi.",
                        _src(q)))
@@ -188,16 +190,16 @@ def format_sell(q: dict) -> str:
 
 def format_first(q: dict) -> str:
     z = zone(q["value"])
-    rearm = {"alta": f" Il prossimo avviso Buy arriva dopo un ritorno sotto {REARM_HIGH:.0f}.",
-             "bassa": f" Il prossimo avviso Sell arriva dopo un ritorno sopra {REARM_LOW:.0f}.", "neutra": ""}[z]
-    return msg(head("📊", None, f"VIX {num(q['value'])} · condizione di mercato: {LABEL[z]}"),
+    rearm = {"alta": f" Il prossimo avviso «sopra {HIGH:.0f}» arriva dopo un ritorno sotto {REARM_HIGH:.0f}.",
+             "bassa": f" Il prossimo avviso «sotto {LOW:.0f}» arriva dopo un ritorno sopra {REARM_LOW:.0f}.", "neutra": ""}[z]
+    return msg(head("📊", None, f"VIX {num(q['value'])} · {LABEL[z]}"),
                _value_line(q),
                _since_line(q) + ".",
-               f"Soglie: sopra {HIGH:.0f} paura alta (Buy), sotto {LOW:.0f} mercato tranquillo (Sell), in mezzo normale.",
+               f"Soglie: sopra {HIGH:.0f} paura alta, sotto {LOW:.0f} borse tranquille, in mezzo nella norma.",
                f"Ti avviso quando supera {HIGH:.0f} o scende sotto {LOW:.0f}, controllo ogni {STEP_H} ore.{rearm}",
                details("Storico S&amp;P 500 dopo un VIX sopra 30: +5,5% mediano a 90 giorni (giorno qualsiasi +3,1%); su "
                        "BTC misto. Dopo un VIX sotto 15 le azioni hanno continuato a salire (+6,2% mediano a 180 giorni): "
-                       "segnale debole.", NOTE, _src(q)))
+                       "indicazione debole.", NOTE, _src(q)))
 
 
 def giro(st: dict, now, fetch_fn=None) -> list[tuple[str, callable]]:
@@ -242,7 +244,7 @@ def giro(st: dict, now, fetch_fn=None) -> list[tuple[str, callable]]:
 
 
 def update(st: dict, now=None, send=None, fetch_fn=None) -> dict | None:
-    """Aggancio per cli.daily (come guard.update): invia gli avvisi e scrive st["vix"] solo se Telegram conferma."""
+    """Aggancio per cli.daily (come radar/allarme.py): invia gli avvisi e scrive st["vix"] solo se Telegram conferma."""
     if send is None:
         from .telegram import send
     now = pd.Timestamp.now("UTC") if now is None else now

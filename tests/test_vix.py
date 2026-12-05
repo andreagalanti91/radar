@@ -1,4 +1,4 @@
-"""Avviso VIX (radar/vix.py): isteresi (Buy sopra 30, riarmo sotto 25; Sell sotto 15, riarmo sopra 17), controllo ogni 4
+"""Avviso VIX (radar/vix.py): isteresi (sopra 30, riarmo sotto 25; sotto 15, riarmo sopra 17; testi senza Buy/Sell), controllo ogni 4
 ore, primo avvio, rete caduta senza invii né cambi di stato, ripiego FRED, HTML di Telegram valido. Rete finta."""
 import unittest
 from unittest import mock
@@ -47,7 +47,7 @@ class TestIsteresi(unittest.TestCase):
         st = armed()
         t = self.run_seq(st, [28, 31, 33, 29, 27, 31, 26, 24.5, 26, 31.5, 35])
         self.assertEqual(len(t), 2)                       # 31 (primo) e 31,5 dopo il ritorno sotto 25
-        self.assertTrue(all(x.startswith("🟢 <b>VIX sopra 30 · segnale Buy (paura alta)</b>") for x in t))
+        self.assertTrue(all(x.startswith("📊 <b>VIX sopra 30 · paura alta sulle borse</b>") for x in t))
         self.assertIn("31,50", t[1])
         self.assertFalse(st["vix"]["armato_alto"])
         self.assertEqual(st["vix"]["zona"], "alta")
@@ -62,7 +62,7 @@ class TestIsteresi(unittest.TestCase):
         st = armed()
         t = self.run_seq(st, [16, 14, 13, 16, 14.5, 17, 14.9, 17.5, 14])
         self.assertEqual(len(t), 2)                       # 14 e 14 dopo il ritorno sopra 17 (17 esatto non riarma)
-        self.assertTrue(all(x.startswith("🔴 <b>VIX sotto 15 · segnale Sell (mercato tranquillo)</b>") for x in t))
+        self.assertTrue(all(x.startswith("📊 <b>VIX sotto 15 · borse tranquille</b>") for x in t))
         self.assertFalse(st["vix"]["armato_basso"])
         self.assertTrue(st["vix"]["armato_alto"])
 
@@ -117,7 +117,7 @@ class TestPrimoAvvio(unittest.TestCase):
 
     def test_sopra_30(self):
         v, t = self.first(33.54, (35.89, 26.62, 26.36))
-        self.assertTrue(t.startswith("📊 <b>VIX 33,54 · condizione di mercato: paura alta</b>"))
+        self.assertTrue(t.startswith("📊 <b>VIX 33,54 · paura alta sulle borse</b>"))
         self.assertIn("Sopra 30 da oggi (25/11)", t)
         self.assertIn("episodio precedente", t)
         self.assertIn("ti avviso quando supera 30 o scende sotto 15, controllo ogni 4 ore".lower(), t.lower())
@@ -128,13 +128,13 @@ class TestPrimoAvvio(unittest.TestCase):
 
     def test_neutra(self):
         v, t = self.first(22.0, (35.0, 31.0, 20.0, 21.0))
-        self.assertIn("condizione di mercato: normale", t)
+        self.assertIn("VIX 22,00 · borse nella norma", t)
         self.assertIn("ultima chiusura sopra 30", t)
         self.assertEqual((v["zona"], v["armato_alto"], v["armato_basso"]), ("neutra", True, True))
 
     def test_sotto_15(self):
         v, t = self.first(13.4, (16.0, 14.0, 13.8))
-        self.assertIn("condizione di mercato: tranquillo", t)
+        self.assertIn("VIX 13,40 · borse tranquille", t)
         self.assertRegex(t, r"Sotto 15 dal \d\d/11")
         self.assertEqual((v["zona"], v["armato_alto"], v["armato_basso"]), ("bassa", True, False))
 
@@ -194,16 +194,16 @@ class TestFormato(unittest.TestCase):
             self.assertEqual(errs, [], t)
             self.assertLess(len(t), LIMIT)
             self.assertLessEqual(len(text.split("\n")[0]), 80)
-            self.assertIn("non un segnale di W3.2", text)
+            self.assertIn("Solo contesto: W3.2 non cambia.", text)
 
     def test_testi_dati(self):
         _, b = check_html(vix.format_buy(q(31.2)))
         self.assertIn("Storico S&P 500: +5,5% mediano a 90 giorni (giorno qualsiasi +3,1%); su BTC misto.", b)
-        self.assertIn("Condizione di mercato, non un segnale di W3.2.", b)
+        self.assertIn("Solo contesto: W3.2 non cambia.", b)
         self.assertIn("oggi +9,20 punti", b)
         _, s = check_html(vix.format_sell(q(14.1)))
         self.assertIn("Storicamente dopo un VIX sotto 15 le azioni hanno continuato a salire (+6,2% mediano a 180 "
-                      "giorni): segnale debole.", s)
+                      "giorni): indicazione debole.", s)
 
 
 if __name__ == "__main__":

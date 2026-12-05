@@ -41,10 +41,6 @@ def pc(x: float, d: int = 2) -> str:
     return f"{x:+.{d}f}%".replace(".", ",").replace("-", "−")
 
 
-def _pc(x: float, d: int = 1) -> str:
-    return pc(x, d)
-
-
 def num(x: float, d: int = 2) -> str:
     return f"{x:.{d}f}".replace(".", ",")
 
@@ -59,9 +55,6 @@ def dm(day) -> str:
         return pd.Timestamp(day).strftime("%d/%m")
     except Exception:  # noqa: BLE001
         return "—"
-
-
-_dm = dm
 
 
 def gdm(day) -> str:
@@ -154,9 +147,10 @@ def _btc_lines(pv: dict, wk: dict) -> tuple[list[str], str | None]:
     st = wk.get("status")
     if pb and pb.get("entry_px") is not None:
         side = pb["side"]
-        pnl = pb.get("pnl_usd")
-        if pnl is None:
-            pnl = (pb.get("capital_usd") or 0) * (pb.get("pnl_pct") or 0) / 100
+        # dollari = capitale per la percentuale mostrata, come negli eventi (money_cap): la pre-analisi li calcola dalla
+        # percentuale non arrotondata e poteva dare un dollaro di scarto (+$8.884 contro +$8.883)
+        cap = wk.get("capital") or pb.get("capital_usd")   # quello di W3.2, come gli eventi; la pre-analisi lo arrotonda
+        pnl = cap * (pb.get("pnl_pct") or 0) / 100 if cap else pb.get("pnl_usd") or 0
         px = pb.get("price") or pv.get("price") or wk.get("price")
         out = [f"{ICON.get(side, '⚪')} <b>BTC {side}</b> · {money(pb['pnl_pct'], pnl)}",
                f"da {usd(pb['entry_px'])} ({dm(pb['entry_date'])})" + (f" · ora {usd(px)}" if px else "")]
@@ -213,7 +207,9 @@ def _asset_lines(w: dict) -> tuple[list[str], str | None]:
         side = w["side"]
         out = [f"{ICON.get(side, '⚪')} <b>{a} {side}</b> · {money_cap(w.get('capital') or 0, w.get('pnl_pct') or 0)}",
                f"da {usd(w['entry_px'])} ({dm(w['entry'])}) · ora {usd(w['price'])}"]
-        out.append("<b>Chiusura lunedì all'apertura</b>" if st == "uscita" else f"uscita {usd(w['trail'])}")
+        why = esc(_reason(w.get("reason"), side)) if st == "uscita" else ""   # come BTC: l'uscita dice il motivo
+        out.append("<b>Chiusura lunedì all'apertura</b>" + (f" ({why})" if why else "") if st == "uscita"
+                   else f"uscita {usd(w['trail'])}")
         return out, st
     if st == "segnale":
         return [f"{ICON.get(w['side'], '⚪')} <b>{a}</b>: nuovo {w['side']}, entrata lunedì all'apertura"], st
@@ -252,6 +248,8 @@ def today_brief(report: dict, day: str | None = None, health: str | None = None)
             states.append((eth.get("asset") or "ETH", est, eth.get("side")))
         except Exception as e:  # noqa: BLE001
             print(f"[telegram] righe ETH non composte: {e!r}")
+    else:   # ETH non valutato in questo giro: lo dice una riga sua, non solo la riga di salute in fondo
+        lines.append("⚪ <b>ETH</b>: non calcolato in questo giro")
     ctx: list[str] = []
     try:
         ctx = [esc(x) for x in _ctx_lines(pv.get("today"))]
@@ -299,7 +297,7 @@ def _ctx_lines(td: dict | None) -> list[str]:
 
 def format_run_stopped(err: str) -> str:
     """Nessuna fonte di W3.2 con dati né cache: il giro si ferma."""
-    return msg(head("⚠️", None, "Problema tecnico: giro interrotto"),
+    return msg(head("⚠️", None, "Radar · giro interrotto"),
                f"Dati di W3.2 assenti ({esc(err)}): nessun segnale calcolato in questo giro.")
 
 

@@ -19,6 +19,26 @@ from .data import CRITICAL
 GAP_DAYS = 60
 
 
+def _g(day) -> str:
+    """'2026-11-12' -> '12/11/2026' (i trade dello storico possono essere di anni fa: sempre con l'anno)."""
+    try:
+        return pd.Timestamp(day).strftime("%d/%m/%Y")
+    except Exception:  # noqa: BLE001
+        return str(day)
+
+
+def _gm(day) -> str:
+    try:
+        return pd.Timestamp(day).strftime("%d/%m")
+    except Exception:  # noqa: BLE001
+        return str(day)
+
+
+def _why(r) -> str:
+    from .telegram import _reason
+    return {"ema": "media a 21 settimane"}.get(r) or _reason(r, None) or str(r)
+
+
 def gaps(d: dict, names=CRITICAL, days: int = GAP_DAYS) -> dict[str, list[str]]:
     """{fonte: [giorni mancanti]} negli ultimi `days` giorni fino all'ultimo giorno presente. Fonte assente o vuota: niente
     (la segnalano gli avvisi "fonte non disponibile" e "dati vecchi")."""
@@ -52,12 +72,12 @@ def history_changes(prev: dict, cur: dict) -> list[str]:
     for sig, p in sorted((prev or {}).items()):
         c = cur.get(sig)
         if c is None:
-            out.append(f"trade con segnale del {sig} ({p[0]}) non più presente nello storico")
+            out.append(f"trade con segnale del {_g(sig)} ({p[0]}) non più presente nello storico")
         elif list(c[:2]) != list(p[:2]):
-            out.append(f"trade con segnale del {sig}: era {p[0]} con ingresso {p[1]}, ora {c[0]} con ingresso {c[1]}")
+            out.append(f"trade con segnale del {_g(sig)}: era {p[0]} con ingresso {_g(p[1])}, ora {c[0]} con ingresso {_g(c[1])}")
         elif p[2] is not None and list(c[2:]) != list(p[2:]):
-            out.append(f"trade con segnale del {sig}: uscita {p[2]} ({p[3]}) diventata {c[2] or 'aperto'}"
-                       + (f" ({c[3]})" if c[3] else ""))
+            out.append(f"trade con segnale del {_g(sig)}: uscita {_g(p[2])} ({_why(p[3])}) diventata "
+                       f"{_g(c[2]) if c[2] else 'aperto'}" + (f" ({_why(c[3])})" if c[3] else ""))
     return out
 
 
@@ -78,26 +98,41 @@ def update(d: dict, wcur: dict | None, prov: dict | None, st: dict, send=None, a
     sent = list(cs.get("sent", []))
     events: list[tuple[str | None, str]] = []          # (marker o None, riga del messaggio)
     g = gaps(d) if asset == "BTC" else gaps(d, names=("spot", "perp", "funding"))
+    # buchi già detti: i giorni mancanti annunciati, fonte per fonte (cs["gaps"]). Prima il marcatore era il primo giorno
+    # mancante: quando usciva dalla finestra di GAP_DAYS giorni la chiave cambiava e lo stesso buco si riannunciava, mentre un
+    # buco nuovo dopo uno già detto passava in silenzio. I marcatori vecchi ("gap:fonte:giorno" in "sent") valgono per i
+    # giorni mancanti in quel momento
+    told = {k: list(v) for k, v in (cs.get("gaps") or {}).items()}
     for k, miss in g.items():
-        events.append((f"gap:{k}:{miss[0]}", f"dati {k}: {len(miss)} giorni mancanti negli ultimi {GAP_DAYS} "
-                       f"({', '.join(miss[:5])}{'…' if len(miss) > 5 else ''})"))
+        if k not in told and f"gap:{k}:{miss[0]}" in sent:
+            told[k] = list(miss)
+    gap_new = {k: [x for x in miss if x not in told.get(k, [])] for k, miss in g.items()}
+    for k, miss in g.items():
+        n = len(miss)
+        events.append((f"gapday:{k}" if gap_new[k] else f"gapold:{k}",
+                       f"dati {k}: {n} giorn{'o' if n == 1 else 'i'} mancant{'e' if n == 1 else 'i'} negli ultimi {GAP_DAYS} "
+                       f"({', '.join(_gm(x) for x in miss[-5:])}{'; i più recenti' if n > 5 else ''})"))
     sig = trades_sig(wcur)
     hist = history_changes(cs.get("trades") or {}, sig) if wcur else []
     events += [(None, "storico W3.2 riscritto · " + x) for x in hist]
     for r in prov_changes(prov):
-        events.append((f"prov:{r.get('date')}", f"decisione del {r.get('date')}: con i dati provvisori "
+        events.append((f"prov:{r.get('date')}", f"decisione del {_g(r.get('date'))}: con i dati provvisori "
                        f"«{r.get('decision_p')}», con i definitivi «{r.get('decision_d')}»"))
-    new = [(m, line) for m, line in events if m is None or m not in sent]
+    new = [(m, line) for m, line in events
+           if m is None or (m.startswith("gapday:") or (not m.startswith("gapold:") and m not in sent))]
     confirmed = True
     if new:
         if send is None:
             from .telegram import send
         confirmed = bool(send(format_alert([line for _, line in new], asset)))
         if confirmed:
-            cs["sent"] = (sent + [m for m, _ in new if m])[-40:]
+            cs["sent"] = (sent + [m for m, _ in new if m and not m.startswith("gap")])[-40:]
+            told = {k: list(miss) for k, miss in g.items()}
             print(f"[coherence] avviso inviato: {len(new)} eventi")
         else:
             print("[coherence] avviso non confermato da Telegram: si riprova al prossimo giro")
+    # giorni annunciati ancora mancanti (quelli tornati o usciti dalla finestra si tolgono); con l'invio fallito restano i vecchi
+    cs["gaps"] = {k: [x for x in told.get(k, []) if x in miss] for k, miss in g.items() if told.get(k)}
     if wcur and (confirmed or not hist):                # storico di riferimento: si aggiorna solo dopo aver avvisato
         cs["trades"] = sig
     problems = [line for _, line in events]

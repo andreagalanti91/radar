@@ -173,8 +173,11 @@ class TestStruttura(unittest.TestCase):
         import json
         self.assertIn(json.dumps("Probabilità calcolate dalla volatilità attuale, non dalla direzione: prova."), html)
         self.assertIn(json.dumps("Contesto, non segnale: prova."), html)
-        self.assertIn('<div class="view" id="v-liquidazioni" hidden>', html)    # la pagina delle liquidazioni resta iniettata
-        self.assertIn('id="v-book"', html)                                      # il Book resta nel file, senza voce di menu
+        # E1 (05/12/2026): le pagine spente restano in radar/pages ma non entrano nella pagina finché l'interruttore è spento
+        self.assertNotIn('id="v-liquidazioni"', html)
+        self.assertNotIn('id="v-book"', html)
+        self.assertIn('<div class="view" id="v-liquidazioni" hidden>', (ROOT / "radar" / "pages" / "liquidazioni.html").read_text())
+        self.assertIn('id="v-book"', (ROOT / "radar" / "pages" / "book.html").read_text())
         self.assertEqual(html.count('href="#book"'), 0)
 
 

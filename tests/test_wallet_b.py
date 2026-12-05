@@ -926,6 +926,25 @@ class Ricontrollo2(Base):
             self.assertEqual(any("symbol=ETHUSDT" in u for u in self.chieste), True)                # la richiesta all'exchange scelto parte
             self.chiudi()
 
+    def test_9b_cambio_di_exchange_richiede_il_suo_prezzo(self):
+        # verifica del sito 05/12 (D1): la seconda apertura su ETH con un altro exchange teneva il prezzo e l'etichetta del primo
+        bg = {"symbol": "ETHUSDT", "lastPr": "1650.5", "ts": str(int(ORA - 3000)), "baseVolume": "5000", "open24h": "1700"}
+        ok = {"instType": "SWAP", "instId": "ETH-USDT-SWAP", "last": "1640.2", "open24h": "1700", "vol24h": "5000", "ts": str(int(ORA - 3000))}
+        pg = self.pagina(pos=[], rete={"bitget.com/api/v2/mix": BG(bg), "okx.com": OKX(ok)})
+        pg.evaluate("m => Object.assign(R, m)", MODELLO)
+        B2Numeri.passo2(self, pg, "ETH", "short")
+        pg.wait_for_timeout(600)
+        self.assertEqual(pg.input_value("#sheet input[name=prezzo]"), "1650,5")
+        pg.click("#sheet [data-back]")
+        pg.wait_for_selector("#sheet [data-step='1']:not([hidden])")
+        pg.click('#sheet [data-seg="exchange"] [data-v="OKX"]')
+        pg.click("#sheet [data-next]")
+        pg.wait_for_selector("#sheet [data-step='2']:not([hidden])")
+        pg.wait_for_timeout(600)
+        self.assertEqual(pg.input_value("#sheet input[name=prezzo]"), "1640,2")
+        self.assertIn("OKX perp", pulito(pg.inner_text("#sheet [data-src]")))
+        self.chiudi()
+
     def test_10_modulo_del_capitale_testo_vero(self):
         pg = self.pagina("?demo=1", vista="profilo")
         pg.wait_for_selector("#prStrE")

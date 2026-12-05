@@ -23,7 +23,6 @@ from pathlib import Path
 
 import requests
 
-from . import telegram
 
 API = "https://api.hyperliquid.xyz/info"
 STATE = Path(__file__).resolve().parents[1] / "data" / "wallets_state.json"
@@ -323,9 +322,8 @@ def run() -> None:
     if old is None:
         print("[wallet] primo avvio: fotografia registrata, nessun alert")
         return
-    if msgs and os.environ.get("RADAR_WALLET_ALERTS", "0") == "1":
-        telegram.send("<b>SENTINELLA WALLET · Hyperliquid</b>\n" + "\n".join(msgs) + f"\n\n<a href=\"{PAGE}\">Apri la pagina Wallet</a>")
-    print(f"[wallet] {len(msgs)} righe di alert")
+    # il messaggio Telegram della sentinella (spento dal 22/11/2026) è stato tolto il 05/12/2026: i cambi restano nel log
+    print(f"[wallet] {len(msgs)} cambi rilevati" + ("".join(f"\n[wallet] {m}" for m in msgs)))
 
 
 if __name__ == "__main__":

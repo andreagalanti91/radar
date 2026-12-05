@@ -177,5 +177,53 @@ class LegendaGrafico(unittest.TestCase):
         self.assertIn(".gxLeg.inSheet", T)
 
 
+class SezioniSpente(unittest.TestCase):
+    """E1 (05/12/2026): le pagine spente (Book, Liquidazioni, Hyperliquid: circa 225 KB) restano nel repository ma non entrano in
+    index.html; rientrano cambiando il loro interruttore nel template (`const BOOK_ON = true`, `const LIQ_ON = true`, `const HL_ON = true`)."""
+    SPENTE = {"book.html": ('id="v-book"', "BOOK_ON"), "liquidazioni.html": ('id="v-liquidazioni"', "LIQ_ON"), "hyperliquid.html": ('id="v-hyperliquid"', "HL_ON")}
+
+    def html(self, tpl=None):
+        from unittest import mock
+        from radar import dashboard
+        with tempfile.TemporaryDirectory() as d:
+            if tpl is None:
+                return render(json.loads(json.dumps(report())), Path(d) / "index.html").read_text()
+            f = Path(d) / "tpl.html"
+            f.write_text(tpl)
+            with mock.patch.object(dashboard, "TEMPLATE", f):
+                return render(json.loads(json.dumps(report())), Path(d) / "index.html").read_text()
+
+    def test_pagine_spente_fuori_da_index(self):
+        h = self.html()
+        for nome, (segno, _) in self.SPENTE.items():
+            self.assertIn(segno, (ROOT / "radar" / "pages" / nome).read_text(), nome)      # il file resta nel repository
+            self.assertNotIn(segno, h, nome)
+        for segno in ("window.PAGES.wallet = {", "window.PAGES.profilo = {"):               # le pagine accese restano
+            self.assertIn(segno, h)
+        self.assertNotIn("<!--__PAGES__-->", h)
+        self.assertLess(len(h.encode()), 640_000)                                           # era 848.420 con le tre pagine
+
+    def test_interruttore_acceso_la_pagina_rientra(self):
+        for nome, (segno, sw) in self.SPENTE.items():
+            with self.subTest(nome=nome):
+                tpl = T.replace(f"const {sw} = false;", f"const {sw} = true;") if f"const {sw} = false;" in T else T.replace("const LIQ_ON = false;", f"const LIQ_ON = false;\nconst {sw} = true;")
+                h = self.html(tpl)
+                self.assertIn(segno, h)
+                for altro, (s2, _) in self.SPENTE.items():
+                    if altro != nome:
+                        self.assertNotIn(s2, h)
+
+    def test_niente_riferimenti_rotti_senza_le_pagine_spente(self):
+        """Ciò che la pagina accesa usa (template, Wallet, Profilo) non è definito solo nelle pagine spente."""
+        from radar.dashboard import pagine_accese
+        accese = [f.name for f in pagine_accese(T)]
+        self.assertEqual(accese, ["profilo.html", "wallet.html"])
+        on = T + "".join((ROOT / "radar" / "pages" / n).read_text() for n in accese)
+        for g in ("openSheet", "isMobile", "nfIT", "RadarAuth", "lazyData"):
+            self.assertRegex(on, rf"window\.{g}\s*=")
+        for v in re.findall(r'"(\w+)"', T[T.index("const VIEWS = ["):T.index("].concat(", T.index("const VIEWS = ["))]):
+            self.assertIn(f'id="v-{v}"', on, v)                                             # ogni voce del menu ha la sua sezione
+
+
 if __name__ == "__main__":
     unittest.main()

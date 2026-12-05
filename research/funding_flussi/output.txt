@@ -1,0 +1,99 @@
+ricostruzione funding da premio 1h: errore medio 2.77e-05, p95 9.58e-05 (n=1291)
+volume perp orario sommato contro giornaliero: scarto mediano 0.00%, giorni 2192
+/home/user/radar/research/funding_flussi/analisi.py:28: RuntimeWarning: invalid value encountered in scalar divide
+  k = np.arange(1, len(x) + 1); pavg = float((x.values * k).sum() / k.sum())
+                    periodo    n  err_cond  err_dl  err_ds  err_pos  err_hot  err_cold  err_flow  mae_fund7_e5
+check  est                                                                                                    
+mer 12 G-pers         tutto  308        13      11       2      5.0       11         4        59         12.82
+       G-proj         tutto  308         5       5       0      1.0        6         1        50         10.04
+       O-oracolo      tutto  308         6       5       1      2.0        7         2        37          8.11
+       O-proj         tutto  308        10       6       4      3.0        7         5        37         11.38
+       Placebo        tutto  308        16      10       6      3.0       14         9        35         19.37
+gio 12 G-pers         tutto  308        10       9       1      3.0       10         3        48         10.59
+       G-proj         tutto  308         4       4       0      1.0        5         1        35          7.04
+       O-oracolo      tutto  308         6       3       3      3.0        4         3        25          6.41
+       O-proj         tutto  308        12       6       6      6.0        7         6        25          9.09
+       Placebo        tutto  308        14      10       4      4.0       14         6        31         16.07
+ven 12 G-pers         tutto  308         6       5       1      2.0        7         2        28          7.56
+       G-proj         tutto  308         5       4       1      3.0        5         2        18          5.52
+       O-oracolo      tutto  308         4       3       1      2.0        3         1         7          4.22
+       O-proj         tutto  308         5       3       2      1.0        3         2         7          6.63
+       Placebo        tutto  308         4       3       1      1.0        4         2        11         10.64
+sab 12 G-pers         tutto  308         4       3       1      2.0        4         1         9          5.28
+       G-proj         tutto  308         4       4       0      3.0        3         0         3          3.60
+       O-oracolo      tutto  308         0       0       0      0.0        0         0         4          1.63
+       O-proj         tutto  308         3       1       2      0.0        2         2         4          2.81
+       Placebo        tutto  308         6       5       1      3.0        6         1         1          6.49
+sab 20 G-pers         tutto  308         4       3       1      2.0        4         1         9          5.28
+       G-proj         tutto  308         4       4       0      3.0        3         0         3          3.60
+       O-oracolo      tutto  308         0       0       0      0.0        0         0         0          1.20
+       O-proj         tutto  308         1       0       1      0.0        0         1         0          2.26
+       Placebo        tutto  308         5       4       1      2.0        5         1         3          5.84
+dom 12 G-pers         tutto  308         2       1       1      1.0        1         1         0          2.79
+       G-proj         tutto  308         1       1       0      1.0        1         0         0          1.39
+       O-oracolo      tutto  308         0       0       0      0.0        0         0         0          0.00
+       O-proj         tutto  308         3       2       1      2.0        2         1         0          0.64
+       Placebo        tutto  308         2       1       1      1.0        1         1         0          2.88
+mer 12 G-pers       2021-23  156        11       9       2      4.0        9         4        27         18.87
+       G-proj       2021-23  156         4       4       0      1.0        4         1        23         13.11
+       O-oracolo    2021-23  156         5       4       1      2.0        6         2        16         11.54
+       O-proj       2021-23  156         9       5       4      3.0        6         4        16         15.04
+       Placebo      2021-23  156        12       7       5      3.0       10         7        15         27.09
+gio 12 G-pers       2021-23  156         8       7       1      2.0        8         3        20         15.42
+       G-proj       2021-23  156         3       3       0      1.0        4         1        17          9.55
+       O-oracolo    2021-23  156         5       2       3      2.0        3         3        12          8.87
+       O-proj       2021-23  156         9       4       5      4.0        5         5        12         11.08
+       Placebo      2021-23  156        10       7       3      3.0       10         5        16         21.86
+ven 12 G-pers       2021-23  156         5       4       1      2.0        5         2        12         10.69
+       G-proj       2021-23  156         4       3       1      2.0        4         2         9          7.81
+       O-oracolo    2021-23  156         4       3       1      2.0        3         1         2          6.23
+       O-proj       2021-23  156         5       3       2      1.0        3         2         2          9.21
+       Placebo      2021-23  156         3       2       1      1.0        3         2         6         15.28
+sab 12 G-pers       2021-23  156         4       3       1      2.0        4         1         4          7.35
+       G-proj       2021-23  156         3       3       0      2.0        3         0         1          5.24
+       O-oracolo    2021-23  156         0       0       0      0.0        0         0         2          2.23
+       O-proj       2021-23  156         3       1       2      0.0        2         2         2          3.71
+       Placebo      2021-23  156         6       5       1      3.0        6         1         0          8.94
+sab 20 G-pers       2021-23  156         4       3       1      2.0        4         1         4          7.35
+       G-proj       2021-23  156         3       3       0      2.0        3         0         1          5.24
+       O-oracolo    2021-23  156         0       0       0      0.0        0         0         0          1.56
+       O-proj       2021-23  156         1       0       1      0.0        0         1         0          2.91
+       Placebo      2021-23  156         5       4       1      2.0        5         1         1          7.98
+dom 12 G-pers       2021-23  156         2       1       1      1.0        1         1         0          3.85
+       G-proj       2021-23  156         1       1       0      1.0        1         0         0          1.81
+       O-oracolo    2021-23  156         0       0       0      0.0        0         0         0          0.00
+       O-proj       2021-23  156         3       2       1      2.0        2         1         0          0.82
+       Placebo      2021-23  156         2       1       1      1.0        1         1         0          3.91
+mer 12 G-pers     2024-oggi  152         2       2       0      1.0        2         0        32          6.62
+       G-proj     2024-oggi  152         1       1       0      0.0        2         0        27          6.89
+       O-oracolo  2024-oggi  152         1       1       0      0.0        1         0        21          4.59
+       O-proj     2024-oggi  152         1       1       0      0.0        1         1        21          7.63
+       Placebo    2024-oggi  152         4       3       1      0.0        4         2        20         11.45
+gio 12 G-pers     2024-oggi  152         2       2       0      1.0        2         0        28          5.63
+       G-proj     2024-oggi  152         1       1       0      0.0        1         0        18          4.46
+       O-oracolo  2024-oggi  152         1       1       0      1.0        1         0        13          3.89
+       O-proj     2024-oggi  152         3       2       1      2.0        2         1        13          7.05
+       Placebo    2024-oggi  152         4       3       1      1.0        4         1        15         10.17
+ven 12 G-pers     2024-oggi  152         1       1       0      0.0        2         0        16          4.35
+       G-proj     2024-oggi  152         1       1       0      1.0        1         0         9          3.16
+       O-oracolo  2024-oggi  152         0       0       0      0.0        0         0         5          2.16
+       O-proj     2024-oggi  152         0       0       0      0.0        0         0         5          4.00
+       Placebo    2024-oggi  152         1       1       0      0.0        1         0         5          5.90
+sab 12 G-pers     2024-oggi  152         0       0       0      0.0        0         0         5          3.15
+       G-proj     2024-oggi  152         1       1       0      1.0        0         0         2          1.92
+       O-oracolo  2024-oggi  152         0       0       0      0.0        0         0         2          1.02
+       O-proj     2024-oggi  152         0       0       0      0.0        0         0         2          1.89
+       Placebo    2024-oggi  152         0       0       0      0.0        0         0         1          3.98
+sab 20 G-pers     2024-oggi  152         0       0       0      0.0        0         0         5          3.15
+       G-proj     2024-oggi  152         1       1       0      1.0        0         0         2          1.92
+       O-oracolo  2024-oggi  152         0       0       0      0.0        0         0         0          0.84
+       O-proj     2024-oggi  152         0       0       0      0.0        0         0         0          1.60
+       Placebo    2024-oggi  152         0       0       0      0.0        0         0         2          3.66
+dom 12 G-pers     2024-oggi  152         0       0       0      0.0        0         0         0          1.69
+       G-proj     2024-oggi  152         0       0       0      0.0        0         0         0          0.96
+       O-oracolo  2024-oggi  152         0       0       0      0.0        0         0         0          0.00
+       O-proj     2024-oggi  152         0       0       0      0.0        0         0         0          0.45
+       Placebo    2024-oggi  152         0       0       0      0.0        0         0         0          1.83
+settimane 308 dist_long vere 16 dist_short vere 1 settimane in posizione 185 long 118 short 67
+dist del lato in posizione vere: 4
+settimane con fund7>HOT: 21  fund7<COLD: 2
