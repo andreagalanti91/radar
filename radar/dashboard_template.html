@@ -878,7 +878,10 @@ dialog#sheet.scFull{width:min(1100px,calc(100% - 24px));height:calc(100dvh - 40p
 /* risposta in una frase (grande) e note */
 .k-ans{margin:0;font:650 1.25rem/1.3 var(--font);letter-spacing:-.02em;color:var(--label);text-wrap:pretty}.k-ans b{font-weight:750}
 .k-ans.sm{font-size:1.06rem;font-weight:600}
-.k-note{margin:0;font-size:.8125rem;line-height:1.45;color:var(--label2)}.capL a{color:var(--tint);font-weight:600;text-decoration:none;white-space:nowrap;padding:14px 4px}
+.k-note{margin:0;font-size:.8125rem;line-height:1.45;color:var(--label2)}.fsHd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.fsSub{margin:-8px 0 0}
+.fsRow{display:grid;gap:6px;min-width:0}.fsRow>.t{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap}.fsRow>.t b{font:600 .9375rem var(--font)}.fsRow>.t span{font:500 .8125rem var(--font);color:var(--label2)}.fsRow .k-bar{height:84px}
+.fsSt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fsSt>.k-stat{background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:12px 14px}.fsSt .k-stat .v{font-size:1.15rem}
+.fsDet p{margin:0 0 8px;font-size:.875rem;line-height:1.5;color:var(--label2)}.fsDet table{border-collapse:collapse;font-size:.8125rem;width:100%}.fsDet td,.fsDet th{padding:5px 6px;border-top:1px solid var(--line);text-align:right}.fsDet td:first-child,.fsDet th:first-child{text-align:left}.protQ{margin:10px 0 0}#posLine .protQ{margin-top:-6px}.protQ b{color:var(--label)}.protQ b.pos{color:var(--green)}.protQ b.neg{color:var(--red)}.capL a{color:var(--tint);font-weight:600;text-decoration:none;white-space:nowrap;padding:14px 4px}
 .k-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .k-card .pos,#sheet .pos{color:var(--green)}.k-card .neg,#sheet .neg{color:var(--red)}
 /* stat: etichetta, numero grande, delta; .k-stats = riga-riepilogo (2 colonne su telefono, 4 da 900 px) */
@@ -1287,6 +1290,7 @@ sulle uscite) e la card del contesto con tre semafori; il resto (perché, condiz
 </div>
 </dialog>
 </div>
+<section class="section k-card fsCard" id="fsCard" aria-labelledby="fsH" hidden></section>
 <section class="section k-card" id="ctxCard" aria-labelledby="ctxH" hidden><header><h2 class="k-h" id="ctxH">Il contesto aiuta la posizione?</h2></header>
 <div class="k-lights ctxL" id="ctxL"></div>
 <div class="k-pills"><span class="k-pill">solo contesto: W3.2 non cambia</span></div></section>
@@ -2330,6 +2334,14 @@ const NOCAP = "non nel tuo capitale";
 const capAt = (X, px) => { const U = X.uscite, c = U && U.calc, k = CapU.k(X === R.weekly_eth ? "ETH" : "BTC", X.capital);
   if (c && px > 0 && U.entry_px > 0) { const f = c.pnl_pct / 100 + c.sg * c.expo * (px - c.px0) / U.entry_px; return { pct: f * 100, usd: c.capital * f * k, cap: c.capital * k }; }
   return X.pnl_pct != null && X.capital > 0 ? { pct: X.pnl_pct, usd: X.capital * k * X.pnl_pct / 100, cap: X.capital * k } : null; };
+// B3 (05/12/2026) guadagno protetto: risultato se il prezzo tocca lo stop attuale, sul movimento dall'ingresso (short (ingresso − stop)/ingresso,
+// long (stop − ingresso)/ingresso); negativo = perdita massima. Dollari: l'importo del server all'uscita allo stop (uscite.trail.usd, al netto
+// delle commissioni stimate) × k, lo stesso della riga "Stop automatico" (net); se manca, solo col capitale impostato % × esposizione × k, commissioni escluse
+const protQ = (t, X) => { const U = X && X.uscite, T = U && U.trail, lv = T && T.level || X && (X.trail || X.stop0), en = X && X.entry_px;
+  if (!isOpenX(X) || !(lv > 0) || !(en > 0)) return null; const p = (X.side === "short" ? en - lv : lv - en) / en * 100, k = CapU.k(t, X.capital), net = !!T && T.usd != null;
+  return { pct: p, lv, net, usd: !k ? null : net ? T.usd * k : CapU.get() && X.notional > 0 ? X.notional * k * p / 100 : null }; };
+const protS = v => `${pct(v.pct, 1)}${v.usd != null ? ` (${usdS(v.usd)})` : ""}`, protL = v => v.pct >= 0 ? "Guadagno protetto" : "Perdita massima";
+const protN = net => net ? "vale se lo stop scatta al livello, escluso lo slittamento; importo al netto delle commissioni stimate" : "vale se lo stop scatta al livello, esclusi slittamento e commissioni";
 const sunQ = X => X && X.week ? dmQ(Date.parse(X.week + "T00:00:00Z") + 7 * 864e5) : null; // prossima chiusura settimanale (domenica)
 const monQ = X => X && X.week ? dmQ(Date.parse(X.week + "T00:00:00Z") + 864e5) : null; // lunedì dopo la chiusura già fatta
 // ETH: prezzo dal vivo dalla stessa catena di fonti di BTC (startLive); finché non arriva vale la chiusura del report, dichiarata con la data
@@ -2371,7 +2383,9 @@ const qPosHtml = () => {
     const rv = v ? `${sp}<span><b class="${cl}">${v.cap ? usdS(v.usd) : pct(v.pct, 1)}</b><small${v.cap ? ` class="${cl}">${pct(v.pct, 1)}` : ">" + NOCAP}</small></span>` : `<span><small>–</small></span>`;
     return kRow(`<svg aria-hidden="true"><use href="#i-${tag.toLowerCase()}"/></svg>`, o ? `${name}${kSide(sd)}` : `${name} · ${X.status === "segnale" ? "segnale" : "nessuna posizione"}`, sub, rv); };
   const miss = (X, t, n) => X ? "" : kRow(`<svg aria-hidden="true"><use href="#i-${t}"/></svg>`, n + " · dati non disponibili", "non compreso nel totale", "<span><small>–</small></span>");
-  return `${head}<div class="k-list">${miss(R.weekly, "btc", "Bitcoin")}${A.map(row).join("")}${miss(R.weekly_eth, "eth", "Ethereum")}</div>${CapU.line()}`;
+  const pr = A.map(a => [a[0], protQ(a[0], a[2])]).filter(a => a[1]), grp = g => pr.filter(a => (a[1].pct >= 0) === g).map(a => `${a[0]} ${protS(a[1])}`).join(" · ");
+  const prot = pr.length ? `<p class="k-note protQ">${[true, false].filter(g => grp(g)).map(g => `<b>${g ? "Guadagno protetto" : "Perdita massima"}</b> allo stop: ${grp(g)}`).join(" · ")}. ${cap1(protN(pr.some(a => a[1].net && a[1].usd != null)))}.</p>` : "";
+  return `${head}<div class="k-list">${miss(R.weekly, "btc", "Bitcoin")}${A.map(row).join("")}${miss(R.weekly_eth, "eth", "Ethereum")}</div>${prot}${CapU.line()}`;
 };
 // frase delle uscite (va nel popup della pre-analisi): uscita già decisa, uscita se domenica chiude come oggi, oppure "non prima di
 // domenica" con il rialzo/ribasso che serve per lo stop mobile. Numeri da qxAt, come "Quando esce" in Posizioni.
@@ -2539,6 +2553,7 @@ const kOggiDraw = () => window.kOggi.forEach(f => { try { f(REF); } catch (e) { 
       kRow(kLight(sT, "Stop"), `Stop automatico a ${usd(tLv)}`, `${pct(dT, 1)} dal prezzo · controllato ogni ora`, val(T)) +
       kRow(kLight(sE, "Chiusura di domenica"), `Esce se domenica chiude ${L ? "sotto" : "sopra"} ${usd(eLv)}`, `${pct(dE, 1)} · media a 21 settimane${past ? " · oggi è già oltre" : ""}`, val(E)) + `</div>`;
   };
+  const protP = (t, X) => { const v = protQ(t, X); return v ? `<p class="k-note protQ"><b>${protL(v)}</b> allo stop di ${usd(v.lv)}: <b class="${v.pct >= 0 ? "pos" : "neg"}">${protS(v)}</b> · ${protN(v.net && v.usd != null)}.</p>` : ""; };
   const weeksOf = X => Math.max(1, Math.round((new Date(X.date) - new Date(X.entry)) / 6.048e8));
   const pills = (tag, X) => {
     const o = isOpenX(X), p = [];
@@ -2556,11 +2571,11 @@ const kOggiDraw = () => window.kOggi.forEach(f => { try { f(REF); } catch (e) { 
       const U = X.uscite && X.uscite.calc ? X.uscite : null, sg = X.side === "short" ? -1 : 1;
       let st;
       if (!(px > 0)) { const m = X.move_pct; // senza prezzo: il movimento del report, alla chiusura, come la riga in Oggi
-        return kStat(`Dall'ingresso a ${usd(X.entry_px)}`, m == null ? "–" : pct(m, 1), (m == null ? "" : `alla chiusura del ${dayQ(X.date || R.date)} · `) + "prezzo dal vivo non disponibile", m == null ? "" : m >= 0 ? "pos" : "neg", "xl") + exitRows(X, px); }
+        return kStat(`Dall'ingresso a ${usd(X.entry_px)}`, m == null ? "–" : pct(m, 1), (m == null ? "" : `alla chiusura del ${dayQ(X.date || R.date)} · `) + "prezzo dal vivo non disponibile", m == null ? "" : m >= 0 ? "pos" : "neg", "xl") + protP(tag, X) + exitRows(X, px); }
       // 03/12/2026 (utente): in Posizioni solo la posizione della strategia, stesso criterio per BTC ed ETH = movimento del prezzo dall'ingresso (il risultato sul capitale è in Oggi)
       const mv = sg * (px / X.entry_px - 1) * 100, c = mv >= 0 ? "pos" : "neg", diff = X.notional ? X.notional * k * mv / 100 : null;
       st = kStat(`Dall'ingresso a ${usd(X.entry_px)}`, pct(mv, 1), !k ? NOCAP : diff == null ? `prezzo ${usd(px)}` : `<span class="${c}">${usdS(diff)}</span> sull'esposizione`, c, "xl");
-      return st + track(tag, X, px, U && U.trail) + exitRows(X, px);
+      return st + protP(tag, X) + track(tag, X, px, U && U.trail) + exitRows(X, px);
     }
     if (X.status === "segnale") { const p = X.plan, q = tag === "BTC" ? p.btc : p.qty;
       return kStat("Prezzo d'ingresso stimato", usd(p.entry_est), `${p.market === "spot" ? (p.expo < 0.995 ? `spot con il ${Math.round(p.expo * 100)}% del capitale` : "spot 1x") : "perp " + p.expo.toFixed(2).replace(".", ",") + "x"} · ${k ? `${usd(p.notional * k)} (${q == null ? "–" : String(tag === "BTC" || k !== 1 ? (q * k).toFixed(4) : q).replace(".", ",")} ${tag})` : NOCAP}`, "", "xl") +
@@ -2586,6 +2601,44 @@ const kOggiDraw = () => window.kOggi.forEach(f => { try { f(REF); } catch (e) { 
   } else if (W) { $("ethCard").innerHTML = noX("ethH", "Ethereum", "ETH"); $("ethCard").hidden = false; }
   window.psDraw = renderPosizioni;
 })();
+// ---- Posizioni · "Funding e flussi dei futures" (E2 variante A, 05/12/2026): report.funding_ctx (radar/funding_ctx.py) per BTC ed ETH.
+// Solo contesto: quanto è lontana, domenica, la regola di uscita per distribuzione del lato aperto. Non cambia W3.2, nessun avviso.
+// Campo assente (report vecchi): la card non compare. Valori mancanti (ETH: campione orario, flusso di oggi): "–".
+(function () { let cur = "BTC";
+window.fsDraw = function renderFunding() {
+  const C = R.funding_ctx, card = $("fsCard"), A = C && typeof C === "object" ? ["BTC", "ETH"].filter(a => C[a] && typeof C[a] === "object") : [];
+  if (!card) return; card.hidden = !A.length; if (!A.length) return card.innerHTML = "";
+  if (!A.includes(cur)) cur = A[0];
+  const sgn = (x, d) => x == null || !isFinite(x) ? "–" : (x < 0 ? "−" : x > 0 ? "+" : "") + nfIT(Math.abs(x), d);
+  const pd = x => x == null ? "–" : sgn(x * 100, 3) + "%", p8 = x => x == null ? "–" : sgn(x * 100, 4) + "%", sg = x => x == null ? "–" : sgn(x, 2) + "σ";
+  const tq = s => { const m = /(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d):(\d\d))?/.exec(String(s || "")); return m ? { d: m[3] + "/" + m[2], h: m[4] ? m[4] + ":" + m[5] : "" } : null; };
+  const FR = { attiva: "<b>scatterebbe</b> domenica", vicina: "è <b>vicina</b>", "si avvicina": "<b>si sta avvicinando</b>", "si allontana": "<b>si sta allontanando</b>", stabile: "è <b>a metà strada</b>, ferma", lontana: "è <b>lontana</b>" };
+  const DET = `<details class="k-det fsDet"><summary>Cos'è il funding (non è il volume)</summary><div class="k-detB"><p>Il <b>funding</b> è il pagamento che ogni 8 ore (00, 08, 16 UTC) passa fra chi è long e chi è short sui futures perpetui: positivo = i long pagano gli short, di solito long affollati. Dipende dal premio del perpetuo sullo spot, <b>non dai volumi</b>.</p><p>Il <b>flusso</b> è volume: acquisti contro vendite a mercato sui futures Binance. La regola usa la media di giovedì, venerdì e sabato del flusso a 14 giorni, in deviazioni (σ) dalla norma di 6 mesi.</p><p>Il funding cambia solo a ogni pagamento: il valore orario è una previsione e oscilla. Per i pagamenti che mancano la stima usa la media degli ultimi 3 (24 ore).</p></div></details>` +
+    `<details class="k-det fsDet"><summary>Serve guardarlo ora per ora? (verifica dal 2021)</summary><div class="k-detB"><p>Su 308 settimane la condizione è stata vera di domenica 17 volte; con una posizione aperta 4 (le 4 uscite per distribuzione). Nel 91% delle settimane in posizione il funding era sotto metà soglia.</p><div class="scroll"><table><tr><th>Settimane sbagliate (su 308)</th><th>gio 12</th><th>ven 12</th><th>sab 12</th></tr><tr><td>Lettura giornaliera (ieri)</td><td>4</td><td>5</td><td>4</td></tr><tr><td>Funding orario istantaneo</td><td>12</td><td>5</td><td>3</td></tr><tr><td>Media ultimi 3 pagamenti*</td><td>4</td><td>2</td><td>1</td></tr></table></div><p>La lettura oraria non anticipa la decisione: a metà settimana sbaglia quanto o più di quella giornaliera. *Prova esplorativa, non preregistrata.</p></div></details>`;
+  const NOW3 = `<div class="k-pills"><span class="k-pill">solo contesto: non cambia le regole di W3.2</span></div>`;
+  const body = a => { const X = C[a], F = X.funding || {}, W = X.flusso || {}, E = X.esito || {}, L = X.side === "long", sd = L ? "long" : "short";
+    if (!X.disponibile || !FR[X.stato]) return `<p class="k-ans">Non disponibile</p>` + kNote(`${a}: ${escS(X.motivo || "dati insufficienti")}.`);
+    const thr = F.soglia_giorno, fd = F.stima_domenica, fo = F.fund7_ora, t = tq(X.asof), dm = tq(X.domenica), wd = W.stima_domenica;
+    const lo = Math.min(-0.0006, thr * 1.8, fd, fo), hi = Math.max(L ? thr * 1.4 : 0.0006, fd * 1.3, fo * 1.3), cl = v => Math.max(-2.5, Math.min(2.5, v));
+    const fb = kBar({ lo, hi, bands: [{ a: L ? thr : lo, b: L ? hi : thr, cls: "warn" }], ticks: [{ v: thr, cls: "neg" }, { v: 0 }, { v: fo, cls: "now" }], dot: fd,
+      labels: [{ v: thr, html: `soglia <b>${pd(thr)}</b>`, pos: "up" }, { v: fd, html: `domenica ≈ <b>${pd(fd)}</b>`, pos: "dn" }], label: `${a}: funding medio 7 giorni, soglia ${pd(thr)}, stima per domenica ${pd(fd)}` });
+    const wb = kBar({ lo: -2.5, hi: 2.5, bands: [{ a: L ? -2.5 : 0, b: L ? 0 : 2.5, cls: "warn" }], ticks: [{ v: 0, cls: "neg" }].concat(W.live_flow_ora == null ? [] : [{ v: cl(W.live_flow_ora), cls: "now" }]), dot: wd == null ? null : cl(wd),
+      labels: [{ v: 0, html: "soglia <b>0</b>", pos: "up" }].concat(wd == null ? [] : [{ v: cl(wd), html: `domenica ≈ <b>${sg(wd)}</b>`, pos: "dn" }]), label: `${a}: flusso dei futures, soglia 0, stima per domenica ${sg(wd)}` });
+    const oz = W.oggi_parziale_coinalyze, buy = oz == null ? null : Math.round((1 + oz) / 2 * 100);
+    return `<p class="k-note fsSub">Posizione ${kSide(sd)} · ${t ? `dati alle ${t.h} UTC del ${t.d} · ` : ""}la regola legge domenica ${dm ? dm.d : ""} a fine giornata</p>` +
+      `<p class="k-ans">La regola di distribuzione ${FR[X.stato]}.</p>` +
+      kNote(`Per uscire ${L ? "dal long" : "dallo short"} servono funding medio 7 giorni ${L ? "sopra" : "sotto"} ${pd(thr)} al giorno <i>e</i> flussi in ${L ? "vendita" : "acquisto"}. Ora: funding ${E.funding_ok ? "oltre la" : "lontano dalla"} soglia, flussi ${E.flusso_ok ? "dal lato della regola" : "non ancora dal lato della regola"}. Nessuna previsione sul prezzo.`) +
+      `<div class="fsRow"><div class="t"><b>Funding medio 7 giorni</b><span>al giorno · ora ${pd(fo)}</span></div>${fb}</div>` +
+      `<div class="fsRow"><div class="t"><b>Flusso dei futures</b><span>acquisti − vendite · ora ${sg(W.live_flow_ora)}</span></div>${wb}</div>` +
+      `<div class="k-legend"><span><i class="warn"></i>zona in cui scatta la regola</span><span><i class="tk now"></i>valore di oggi</span><span><i class="dotL"></i>stima per domenica</span></div>` +
+      `<div class="fsSt">${kStat("Ultimi 3 pagamenti", p8(F.media_ultimi_3_pagamenti_8h), `ogni 8 ore · ultimo orario ${p8(F.ultimo_campione_orario)}`)}${kStat("Futures oggi finora", buy == null ? "–" : `${buy}% <small>acquisti</small>`, buy == null ? "dato non disponibile" : `${100 - buy}% vendite a mercato`)}</div>` +
+      kNote(`Ultime 24 ore: stima del funding di domenica ${pd(F.stima_24h_prima)} → ${pd(fd)} al giorno; stima del flusso ${sg(W.stima_24h_prima)} → ${sg(wd)}.`) + DET; };
+  const draw = () => { card.innerHTML = `<header class="fsHd"><h2 class="k-h" id="fsH">Funding e flussi dei futures</h2>${A.length > 1 ? kSeg(A.map(a => [a, a]), cur, "Asset") : `<span class="k-pill">${A[0]}</span>`}</header>` +
+      `<div id="fsBody" style="display:grid;gap:var(--s4)">${body(cur)}</div>` + NOW3;
+    kSegBind(card, k => { cur = k; draw(); }); };
+  draw();
+};
+window.fsDraw(); })();
 
 // ---- Opzioni (pagina a sé) e riga sintetica in Oggi: report.opzioni (radar/opzioni.py). Solo BTC, sulla carta: nessun ordine. Etichette:
 // COMPRA, TIENI, VENDI (W3.2 esce), FUORI, ATTESA. OPZIONI_ON: spenta il 25/11/2026, riattivata il 27/11/2026 su richiesta dell'utente.
@@ -2632,6 +2685,9 @@ const OPZIONI_ON = true;
       kNote(`Nel backtest con prezzi veri dal 2018 questa strategia non rende più di W3.2: rende circa quanto W3.2 a metà dimensione, con la perdita per operazione fissata al ${nfIT(O.quota_pct, 1)}%. Perde anche quando BTC resta fermo e si può perdere tutto il premio. <b>Sulla carta: Radar non invia ordini.</b>`)) +
     (!P && !Q ? ex : "") + kSec("Capitale e prezzi", kNote(prezzi)) + `</div>`;
   $("opNowM").hidden = false; $("opNowM").onclick = () => kSheet("Cosa fare con le opzioni", nowSheet);
+  // nota del registro: col capitale impostato il capitale e la quota dell'esempio diventano quelli dell'utente (O1, 05/12/2026)
+  const notaP = P => { const n = e(P.nota), RX = /sul capitale di W3.2 su BTC \([\d.]+ \$, quota ([\d,]+%) = [\d.]+ \$\)/, c = P.capitale * kq(P);
+    return !mine ? "Nota: " + n : RX.test(n) ? "Nota: " + n.replace(RX, (_, q) => `sul tuo capitale su BTC (${nfIT(c)} $, quota ${q} = ${nfIT(c * (P.quota || O.quota_pct / 100))} $)`) : `Nota (nell'esempio su ${px(P.capitale)}): ${n}`; };
   // ---- 2 · l'opzione aperta o quella proposta
   let pos = "", posSheet = "";
   if (P) {
@@ -2646,7 +2702,7 @@ const OPZIONI_ON = true;
       row(P.prezzo_ora == null ? "Vale ora" : `Vale ora (${pv || "denaro"})`, px(P.prezzo_ora), P.prezzo_ora == null ? "prezzo non disponibile" : [zero ? "" : `valore ${px(am(P.valore, P))} tolta la commissione`, po].filter(Boolean).join(" · ")),
       row("Risultato", sg(am(P.risultato, P)), rp == null ? "" : `${pct(rp, 1)} del capitale`, cls(P.risultato)),
       row("Spesa = perdita massima", px(am(P.spesa, P)), pq(mine ? pc(P.spesa, P) : (P.quota || 0) * 100, 1, `di ${px(P.capitale * kq(P))}`) || NO1)])) +
-      (P.nota ? kNote(`${mine ? `Nota (nell'esempio su ${px(P.capitale)})` : "Nota"}: ${e(P.nota)}`) : "");
+      (P.nota ? kNote(notaP(P)) : "");
   }
   if (Q) {
     const c = Q.contratto, q = Q.quantita;
