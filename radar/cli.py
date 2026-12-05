@@ -14,7 +14,7 @@ warnings.filterwarnings("ignore")
 from . import telegram  # noqa: E402
 from .backtest import run, summary  # noqa: E402
 from .dashboard import render  # noqa: E402
-from .data import ASSET_NEEDED, CRITICAL, STALE_HOURS, cache_name, is_critical, load_all, stale_sources, update_all, update_asset  # noqa: E402
+from .data import ASSET_NEEDED, ASSET_SOURCES, CRITICAL, STALE_HOURS, cache_name, is_critical, load_all, stale_sources, update_all, update_asset, write_atomic  # noqa: E402
 from .features import build_features  # noqa: E402
 from .live import BACKTEST_START, diff_events, evaluate, save_state  # noqa: E402
 from .news import fetch_calendar, fetch_central_banks, fetch_news  # noqa: E402
@@ -49,7 +49,7 @@ CHIAVI_MORTE = ("intra", "commod", "intraday_keys")
 def _save_state(st: dict) -> None:
     for k in CHIAVI_MORTE:
         st.pop(k, None)
-    STATE_FILE.write_text(json.dumps(st, indent=2, default=str))
+    write_atomic(STATE_FILE, json.dumps(st, indent=2, default=str))   # mai un file a metà (giro interrotto durante la scrittura)
 
 
 def state_key(asset: str = "BTC") -> str:
@@ -112,11 +112,60 @@ def source_lines(errors: dict, stale: dict) -> list[str]:
             + [f"dati {_src(k)} vecchi (ultimo giorno {telegram.dm(v)})" for k, v in (stale or {}).items()])
 
 
+# Da dove viene ogni numero di W3.2 (features.build_features, weekly.weekly_bars e simulate): prezzo, ingresso, stop, uscita
+# automatica, ATR e medie dalle candele `spot`; costo del funding e regola di distribuzione da `funding`; flusso da `perp`, con
+# `metrics` solo per stimare gli acquisti aggressivi dei giorni non ancora in archivio, e ritardato di un giorno
+# (weekly.live_flow): con i prezzi al giorno D il flusso usa i dati fino a D−1. `metrics` dà anche OI e long/short del contesto.
+PRICE_SOURCE = "spot"
+NOMI_FONTI = {"spot": "prezzi", "perp": "futures", "funding": "funding", "metrics": "metriche"}
+
+
+def source_dates(d: dict, asset: str = "BTC", names=None) -> dict[str, str]:
+    """Ultimo giorno di ogni fonte di W3.2 di un asset (chiavi come le cache: "metrics", "eth_metrics"); le fonti vuote mancano."""
+    names = names or (CRITICAL if asset == "BTC" else ASSET_SOURCES)
+    out = {}
+    for k in names:
+        df = d.get(k)
+        if df is not None and len(df):
+            out[cache_name(k, asset)] = str(df.index.max().date())
+    return out
+
+
+def data_until_of(dates: dict) -> str:
+    """Giorno fino al quale TUTTE le fonti di W3.2 su BTC hanno i dati: è la data che decide quando parte il riepilogo
+    (brief_due) e quella del messaggio di salute separato."""
+    return min(dates[k] for k in CRITICAL)
+
+
+def behind_lines(dates: dict, ref: str) -> list[str]:
+    """Fonti ferme a un giorno precedente a `ref` (la data dei prezzi), per la riga di salute: "metriche fino al 03/12". Una
+    fonte di ETH indietro come la stessa di BTC non si ripete."""
+    out = []
+    for k, v in dates.items():
+        if v >= ref:
+            continue
+        eth = k.startswith("eth_")
+        base = k[4:] if eth else k
+        if eth and dates.get(base) == v:
+            continue
+        out.append(f"{'ETH ' if eth else ''}{NOMI_FONTI.get(base, base)} fino al {telegram.dm(v)}")
+    return out
+
+
 def brief_enabled() -> bool:
     return os.environ.get("RADAR_DAILY_BRIEF", "1") == "1"
 
 
-ETH_KO = "W3.2 ETH non calcolato"   # problema del giro: W3.2 su ETH non valutata (lo stop di ETH non è sorvegliato)
+ETH_KO = "W3.2 ETH non calcolato"   # problema del giro: W3.2 su ETH non valutata
+ETH_KO_STOP = ": stop di ETH non sorvegliato finché dura"
+
+
+def eth_ko_line(st: dict | None) -> str:
+    """Riga del problema «W3.2 ETH non calcolato». Senza la valutazione il controllo orario dello stop di ETH non gira (sta in
+    weekly_alerts, che asset_round chiama solo dopo weekly.evaluate; nessun altro modulo lo fa): lo si scrive solo quando
+    dall'ultimo stato salvato risulta uno stop da sorvegliare, cioè una posizione aperta o un ingresso in arrivo."""
+    w = (st or {}).get(state_key("ETH")) or {}
+    return ETH_KO + (ETH_KO_STOP if w.get("status") in ("aperto", "segnale") else "")
 
 
 def heartbeat_due(st: dict, now: pd.Timestamp) -> bool:
@@ -131,15 +180,17 @@ def heartbeat(cur: dict | None, st: dict, now: pd.Timestamp, data_until: str, pr
     st["heartbeat"]) e, come gli avvisi sulle fonti di prima, al primo giro del giorno con una fonte di W3.2 non scaricata
     (st["source_alert"]) o con dati fermi da oltre STALE_HOURS ore (st["stale_alert"]): gli avvisi sulle fonti stanno solo qui.
     «W3.2 ETH non calcolato» si dice al primo giro in cui compare, a qualunque ora, una volta al giorno (st["eth_error_alert"]),
-    come l'avviso di BTC (st["w3_error_alert"]). Ogni marker si scrive solo se Telegram conferma."""
+    come l'avviso di BTC (st["w3_error_alert"]); se è l'unico problema ed è già stato detto oggi, il controllo delle 07:00 non lo
+    ripete (ricontrollo del 05/12/2026, R3 · L1). Ogni marker si scrive solo se Telegram conferma."""
     send = send or telegram.send
     today = str(now.date())
     errors, stale = errors or {}, stale or {}
     crit = {k: v for k, v in errors.items() if is_critical(k)}
     due = heartbeat_due(st, now)
     src_due = bool(crit and st.get("source_alert") != today) or bool(stale and st.get("stale_alert") != today)
-    eth_ko = ETH_KO in (problems or [])
-    src_due = src_due or (eth_ko and st.get("eth_error_alert") != today)
+    eth_ko = any(str(p).startswith(ETH_KO) for p in problems or [])
+    eth_said = eth_ko and st.get("eth_error_alert") == today
+    src_due = src_due or (eth_ko and not eth_said)
     allp = source_lines(errors, stale) + list(problems or [])
     if not allp:
         if not due:
@@ -148,6 +199,9 @@ def heartbeat(cur: dict | None, st: dict, now: pd.Timestamp, data_until: str, pr
             st["heartbeat"] = today
             return False
     elif not (due or src_due):
+        return False
+    elif eth_said and len(allp) == 1 and not src_due:   # controllo delle 07 con il solo «ETH non calcolato» già detto oggi
+        st["heartbeat"] = today
         return False
     note = (f"Segnali calcolati sui dati fino al {telegram.dm(data_until)}: decisioni possibili in ritardo."
             if (crit or stale) and data_until else None)
@@ -165,10 +219,11 @@ def heartbeat(cur: dict | None, st: dict, now: pd.Timestamp, data_until: str, pr
 
 
 def health(data_until: str | None, problems: list[str], now: pd.Timestamp, errors: dict | None = None,
-           stale: dict | None = None) -> str:
-    """Riga di salute del riepilogo "Oggi"."""
+           stale: dict | None = None, behind: list[str] | None = None) -> str:
+    """Riga di salute del riepilogo "Oggi". `data_until` = data dei prezzi di W3.2 (la stessa di «Prezzi alla chiusura del …»
+    nel riepilogo); `behind` = fonti ferme a un giorno prima (behind_lines), nominate a parte."""
     return telegram.health_line(data_until, source_lines(errors or {}, stale or {}) + list(problems or []),
-                                weekly.next_decision(str(now.date())))
+                                weekly.next_decision(str(now.date())), behind)
 
 
 BRIEF_WAIT_H = 6   # se alle 06:00 UTC i dati non arrivano ancora a ieri, il riepilogo parte comunque (con la data dei dati)
@@ -203,6 +258,28 @@ def wallets_enabled() -> bool:
     return os.environ.get("RADAR_WALLETS", "0") == "1"
 
 
+def run_stopped_alert(err: str, now: pd.Timestamp, send=None) -> bool:
+    """Avviso «Problema tecnico: giro interrotto» al massimo una volta per fascia di 6 ore UTC (marcatore st["run_stopped_alert"],
+    scritto solo se Telegram conferma). Nel dubbio l'avviso parte: stato assente o illeggibile (e allora non lo si riscrive),
+    marcatore di un'altra fascia, salvataggio non riuscito. Il marcatore arriva al giro dopo solo se il workflow salva lo stato
+    anche dopo un giro fallito (daily.yml, passo «Salva cache dati e stato»)."""
+    send = send or telegram.send
+    fascia = f"{now.date()}-{now.hour // 6}"
+    st = _load_state()
+    if st.get("run_stopped_alert") == fascia:
+        print(f"[radar] giro interrotto ({err}): avviso già inviato nella fascia {fascia}")
+        return False
+    if not send(telegram.format_run_stopped(err)):
+        return False
+    if st:
+        try:
+            st["run_stopped_alert"] = fascia
+            _save_state(st)
+        except Exception as e:  # noqa: BLE001
+            print(f"[radar] marcatore dell'avviso «giro interrotto» non salvato ({e!r}): l'avviso può ripetersi")
+    return True
+
+
 def _soft(label: str, fn, *a, **k):
     """Fonte o modulo non essenziale per W3: un errore si registra e non ferma il giro."""
     try:
@@ -225,12 +302,13 @@ def daily() -> None:
     try:
         d = update_all(errors=errors)
     except Exception as e:  # noqa: BLE001   fonte W3 senza dati né cache: niente da valutare
-        telegram.send(telegram.format_run_stopped(type(e).__name__))
+        _soft("avviso di giro interrotto", lambda: run_stopped_alert(type(e).__name__, _now()))
         raise
     f = build_features(d)
     now = _now()
     stale = stale_sources(d, now)
-    data_until = min(str(d[k].index.max().date()) for k in CRITICAL)
+    dates = source_dates(d)
+    data_until = data_until_of(dates)   # tutte le fonti: decide quando parte il riepilogo (brief_due) e va nel messaggio di salute
     problems: list[str] = []   # problemi del giro diversi dalle fonti (le fonti: errors e stale, cli.source_lines)
     # ---- W3 per primo: valutazione e alert prima di tutto il resto (fonti accessorie, v2, dashboard)
     st = _load_state()
@@ -251,16 +329,19 @@ def daily() -> None:
             print(f"[radar] eventi settimanali non inviati: {e!r}")
     # ---- W3.2 ETH (dal 22/11/2026, capitale separato RADAR_ETH_CAPITAL): dopo BTC e isolato, dati ETH mancanti non bloccano nulla
     eth = None
+    eth_ko = eth_ko_line(st)   # prima del giro di ETH: dice se dall'ultimo stato salvato c'è uno stop di ETH da sorvegliare
     try:
         eth = asset_round("ETH", d, st, now, errors)
     except Exception as e:  # noqa: BLE001
         print(f"[radar] {ETH_KO}: {e!r}")
-        problems.append(ETH_KO)
     ecur = (eth or {}).get("cur")
     if eth:
         stale.update(eth["stale"])
-    elif ETH_KO not in problems:
-        problems.append(ETH_KO)
+        dates.update(source_dates(eth["d"], "ETH"))
+    else:
+        problems.append(eth_ko)
+    # gli avvisi di W3.2 appena inviati si salvano subito: se il giro si ferma più avanti (errore, limite di tempo) non si ripetono
+    _soft("stato dopo gli avvisi di W3.2", _save_state, st)
     # registro "provvisori vs definitivi" della decisione domenicale e soglie d'allarme: solo registro e avviso, W3 non cambia
     from importlib import import_module as _im   # import isolato: un modulo rotto non ferma il giro
     from .data import DATA_DIR as _ddir
@@ -280,7 +361,10 @@ def daily() -> None:
         problems += ["ETH " + x.split(" (")[0] for x in (coh_eth or {}).get("problems", [])]
     # salute: messaggio separato solo con problemi (fonti incluse); tutto ok = riga in fondo al riepilogo "Oggi"
     _soft("heartbeat", heartbeat, wcur, st, now, data_until, problems, others={"ETH": ecur}, errors=errors, stale=stale)
-    hl = _soft("riga di salute", health, data_until, problems, now, errors, stale)
+    # riga di salute del riepilogo: la data dei prezzi di W3.2 (la stessa di «Prezzi alla chiusura del …») e, a parte, le fonti
+    # ferme a un giorno prima (metrics arriva alle 07–09 UTC): prima il minimo di tutte le fonti contraddiceva il messaggio
+    price_until = dates.get(PRICE_SOURCE) or data_until
+    hl = _soft("riga di salute", health, price_until, problems, now, errors, stale, behind_lines(dates, price_until))
     _save_state(st)
     # ---- v2, moduli accessori e dashboard: ognuno isolato
     _soft("liquidazioni", collect_liquidations)

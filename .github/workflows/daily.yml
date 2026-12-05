@@ -38,8 +38,9 @@ jobs:
       - name: Fascia di 6 ore degli avvisi tecnici
         # anti-duplicato degli avvisi tecnici: al massimo uno per tipo in ogni fascia di 6 ore UTC; il marcatore è una voce di
         # cache per tipo e fascia. Se la cache non risponde l'avviso parte comunque (controllo del 04/12/2026, C5 · M5)
+        # Giorno e ora da una sola chiamata a date: con due, a cavallo della mezzanotte, usciva la fascia del giorno prima
         id: fascia
-        run: echo "f=$(date -u +%F)-$(( 10#$(date -u +%H) / 6 ))" >> "$GITHUB_OUTPUT"
+        run: t=$(date -u '+%F %H') && echo "f=${t% *}-$(( 10#${t#* } / 6 ))" >> "$GITHUB_OUTPUT"
       - name: Stato salvato in cache da un giro con push fallito
         # se un giro non è riuscito a spingere data/state.json (marker degli avvisi già inviati) l'ha salvato in cache:
         # si ripristina se più recente (last_run) di quello del repository, così gli avvisi non si ripetono
@@ -107,6 +108,11 @@ jobs:
           restore-keys: radar-scanner-
       - name: Aggiorna dati, segnale, alert, dashboard
         # prima dei test: un test rotto non deve mai bloccare valutazione W3 e alert
+        # limite di tempo più basso di quello del job (un giro normale dura 1–3 minuti): un giro bloccato risulta FALLITO e non
+        # annullato, così partono il salvataggio dello stato e l'avviso «giro non completato»; oltre il limite del job tutto il
+        # resto veniva annullato in silenzio (ricontrollo del 05/12/2026, stato/controllo/R3.md · M5)
+        id: giro
+        timeout-minutes: 12
         if: steps.gate.outputs.skip != 'true'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -137,9 +143,69 @@ jobs:
         with:
           path: .scanner-cache
           key: radar-scanner-${{ hashFiles('.scanner-cache/**') }}
+      - name: File integri dopo un giro fallito
+        # Solo se il passo Python è fallito (errore o limite di tempo). I file di data/ cambiati in questo giro si salvano
+        # comunque (R3 · M4: senza, i marcatori degli avvisi già inviati andavano persi e i messaggi si ripetevano), ma un giro
+        # fermato a metà di una scrittura può lasciare un file troncato: JSON non leggibile, gzip incompleto, CSV o JSONL vuoto o
+        # senza fine riga tornano alla versione del repository (un file nuovo si toglie), e così un CSV già nel repository che
+        # ha meno righe di prima (troncato proprio a fine riga). I CSV a finestra mobile perdono righe per progetto (FINESTRA):
+        # per loro conta solo un calo oltre la metà. data/state.json è scritto in modo atomico (radar.data.write_atomic), quindi
+        # qui è sempre una versione intera. Se questo controllo non riesce non si salva
+        id: integri
+        if: steps.giro.outcome == 'failure' && !cancelled()
+        continue-on-error: true
+        run: |
+          python3 - <<'PY'
+          import gzip, json, subprocess
+          from pathlib import Path
+
+          # finestre mobili (ultimi N giorni per serie): radar/context.py e radar/macro.py (HIST_DAYS), radar/dollaro.py e
+          # radar/onchain.py (KEEP_DAYS). Tutti gli altri CSV di data/ crescono soltanto
+          FINESTRA = {"data/context.csv", "data/macro.csv", "data/dollaro.csv", "data/mvrv.csv"}
+
+          def integro(p, nome, nuovo):
+              b = p.read_bytes()
+              n = p.name
+              if n.endswith(".json"):
+                  json.loads(b.decode())
+              elif n.endswith(".gz"):
+                  gzip.decompress(b)
+              elif n.endswith((".csv", ".jsonl")):
+                  if not b.endswith(b"\n"):
+                      raise ValueError("vuoto o senza fine riga")
+                  if n.endswith(".jsonl"):
+                      json.loads(b.decode().splitlines()[-1])
+                  elif not nuovo:
+                      prima = subprocess.run(["git", "show", f"HEAD:{nome}"], capture_output=True)
+                      ora, era = b.count(b"\n"), prima.stdout.count(b"\n")
+                      if prima.returncode == 0 and (ora * 2 < era if nome in FINESTRA else ora < era):
+                          raise ValueError(f"{ora} righe, nel repository {era}")
+
+          out = subprocess.run(["git", "status", "--porcelain", "-z", "--untracked-files=all", "--", "data"],
+                               capture_output=True, text=True, check=True).stdout
+          tolti = 0
+          for riga in [x for x in out.split("\0") if x]:
+              stato, nome = riga[:2], riga[3:]
+              p = Path(nome)
+              if not p.is_file():
+                  continue
+              try:
+                  integro(p, nome, stato == "??")
+              except Exception as e:  # noqa: BLE001
+                  tolti += 1
+                  if stato == "??":
+                      p.unlink()
+                      print(f"file a metà tolto (nuovo, non nel repository): {nome} ({e})")
+                  else:
+                      subprocess.run(["git", "checkout", "HEAD", "--", nome], check=True)
+                      print(f"file a metà riportato alla versione del repository: {nome} ({e})")
+          print(f"{tolti} file a metà non salvati" if tolti else "nessun file a metà: si salva quello che il giro ha scritto")
+          PY
       - name: Salva cache dati e stato
+        # anche dopo un passo Python fallito (con i file controllati dal passo sopra); mai dopo un annullamento né se il giro
+        # non è partito (cancello dei 25 minuti, installazione fallita)
         id: push
-        if: steps.gate.outputs.skip != 'true'
+        if: (steps.giro.outcome == 'success' || steps.integri.outcome == 'success') && !cancelled()
         continue-on-error: true
         run: |
           git config user.name "radar-bot"
@@ -155,17 +221,18 @@ jobs:
           done
           exit 1
       - name: Stato in cache (push fallito)
-        if: steps.push.outcome == 'failure'
+        # !cancelled(): questi passi valgono anche con il passo Python fallito (senza una funzione di stato varrebbe success())
+        if: steps.push.outcome == 'failure' && !cancelled()
         run: mkdir -p .state-cache && cp data/state.json .state-cache/state.json
       - name: Salva lo stato in cache
-        if: steps.push.outcome == 'failure'
+        if: steps.push.outcome == 'failure' && !cancelled()
         uses: actions/cache/save@v4
         with:
           path: .state-cache/state.json
           key: radar-state-${{ github.run_id }}
       - name: Avviso già inviato in questa fascia (push)?
         id: dup_push
-        if: steps.push.outcome == 'failure'
+        if: steps.push.outcome == 'failure' && !cancelled()
         continue-on-error: true
         uses: actions/cache/restore@v4
         with:
@@ -174,7 +241,7 @@ jobs:
           lookup-only: true
       - name: Avviso push fallito
         id: avviso_push
-        if: steps.push.outcome == 'failure' && steps.dup_push.outputs.cache-hit != 'true'
+        if: steps.push.outcome == 'failure' && !cancelled() && steps.dup_push.outputs.cache-hit != 'true'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -190,7 +257,7 @@ jobs:
           echo "avviso push fallito: HTTP ${code}"
           if [ "$code" = "200" ]; then mkdir -p .avvisi && date -u > .avvisi/push && echo "inviato=true" >> "$GITHUB_OUTPUT"; fi
       - name: Marcatore dell'avviso inviato (push)
-        if: steps.avviso_push.outputs.inviato == 'true' && steps.fascia.outputs.f != ''
+        if: steps.avviso_push.outputs.inviato == 'true' && steps.fascia.outputs.f != '' && !cancelled()
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
@@ -258,13 +325,15 @@ jobs:
         uses: actions/deploy-pages@v4
         if: steps.gate.outputs.skip != 'true' && steps.deploy.outcome == 'failure'
       - name: Avviso già inviato in questa fascia (giro)?
+        # chiave distinta per causa (passo Python fallito / qualunque altro passo): con una chiave sola un guasto della
+        # pubblicazione zittiva per 6 ore quello del passo Python (R3 · M3). L'avviso resta uno e dice la causa
         id: dup_giro
         if: failure()
         continue-on-error: true
         uses: actions/cache/restore@v4
         with:
           path: .avvisi/giro
-          key: radar-avviso-giro-${{ steps.fascia.outputs.f }}
+          key: radar-avviso-giro-${{ steps.giro.outcome == 'failure' && 'python' || 'altro' }}-${{ steps.fascia.outputs.f }}
           lookup-only: true
       - name: Avviso workflow fallito
         id: avviso_giro
@@ -273,11 +342,12 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           JOB: ${{ github.job }}
+          CAUSA: ${{ steps.giro.outcome == 'failure' && 'passo Python' || 'altro passo' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ] || { echo "segreti Telegram assenti"; exit 0; }
           esc() { printf '%s' "$1" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g; s/"/\&quot;/g'; }
-          text=$(printf '⚠️ <b>Radar · giro non completato (%s)</b>\n<a href="%s">Dettagli del giro</a>' "$(esc "$JOB")" "$(esc "$RUN_URL")")
+          text=$(printf '⚠️ <b>Radar · giro non completato (%s · %s)</b>\n<a href="%s">Dettagli del giro</a>' "$(esc "$JOB")" "$(esc "$CAUSA")" "$(esc "$RUN_URL")")
           code=$(curl -s -o /dev/null -w "%{http_code}" "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
             --data-urlencode "parse_mode=HTML" \
@@ -290,4 +360,4 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: .avvisi/giro
-          key: radar-avviso-giro-${{ steps.fascia.outputs.f }}
+          key: radar-avviso-giro-${{ steps.giro.outcome == 'failure' && 'python' || 'altro' }}-${{ steps.fascia.outputs.f }}

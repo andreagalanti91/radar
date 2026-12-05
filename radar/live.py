@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 
 from . import paper
-from .data import DATA_DIR
+from .data import DATA_DIR, write_atomic
 from .zones import latest_zone
 from .strategy import SETUPS, Params, compute_signals, conditions, explain
 
@@ -319,4 +319,4 @@ def save_state(report: dict) -> None:
                  v2={k: cur.get(k) for k in ("status", "signal_date", "side", "fills", "trigger", "deadline", "setup")},
                  v2_risk_frozen=report.get("risk_frozen", {}))
     state.pop("open", None)   # stato della vecchia strategia giornaliera
-    STATE_FILE.write_text(json.dumps(_clean(state), indent=2, default=str))
+    write_atomic(STATE_FILE, json.dumps(_clean(state), indent=2, default=str))

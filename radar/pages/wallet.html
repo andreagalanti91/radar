@@ -1,9 +1,9 @@
 <!-- ============ WALLET · posizioni reali dell'utente ============
      Pagina separata, iniettata da radar/dashboard.py. Dati su Supabase (wallet_posizioni e wallet_movimenti con RLS: supabase/schema.sql,
      supabase/LEGGIMI.md); accesso e client unico da window.RadarAuth (template); URL e chiave pubblica da radar/wallet_config.json, senza:
-     "Wallet non ancora configurato". Il modulo di accesso qui sotto serve solo con AUTH_GATE = false e nell'anteprima (?demo=1 in locale, dati finti).
-     window.WalletCalc: calcoli puri (prezzo medio, P/L, liquidazione, leva massima, confronto con W3.2, tasse in euro ai cambi BCE di
-     window.WalletFX, lettura dei numeri, scelta del prezzo fra le fonti), provati in tests/test_wallet.py e tests/test_wallet_b.py.
+     "Wallet non ancora configurato". Il modulo di accesso qui sotto serve solo con AUTH_GATE = false e nell'anteprima (?demo=1 in locale).
+     window.WalletCalc: calcoli puri (prezzo medio, P/L, liquidazione, leva massima, confronto con W3.2, tasse, lettura dei numeri,
+     scelta del prezzo), provati in tests/test_wallet.py e tests/test_wallet_b.py.
      window.WalletAPI serve il Profilo. window.PAGES.wallet: init alla prima visita, show/hide avviano e fermano l'aggiornamento dei prezzi. -->
 <div class="view" id="v-wallet" hidden>
   <div class="section" id="waGate"><div class="card waGate"><span class="spin" aria-hidden="true"></span><span>Caricamento del Wallet…</span></div></div>
@@ -55,12 +55,10 @@
 .waCta.del.solid{background:var(--red);color:#fff;border-color:transparent}
 :root[data-theme="dark"] .waCta.del.solid{color:#0c0d10}
 .waCta.sm{font-size:.8rem;padding:0 13px}
-.waCta:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
 .waCta:active{transform:scale(.97)}
 .waCta:disabled,.waCta[aria-disabled="true"]{opacity:.45;cursor:default;filter:none;transform:none;box-shadow:none}
 .waCta .waS{display:none}
 .waLink{font:600 .8rem var(--font);color:var(--tint);background:var(--raise);border:1px solid var(--line2);border-radius:999px;padding:6px 12px;cursor:pointer;white-space:nowrap}
-.waLink:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
 #v-wallet .waHero{display:grid;gap:16px}
 #v-wallet .waHero .wkBig small .waLink{padding:3px 10px;font-size:.74rem;margin-left:4px}
 #v-wallet .waHero .wkFacts{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px}
@@ -90,14 +88,13 @@
 .waNote b{color:var(--label);font-weight:600} .waNote b.pos{color:var(--green)} .waNote b.neg{color:var(--red)}
 .waAct{display:flex;gap:8px;flex-wrap:wrap}
 .waPos .waAct{border-top:1px solid var(--line);padding-top:14px}
-@media (max-width:440px){.waPos .waAct .waCta{flex:1 1 auto;padding:0 10px;gap:6px}}   /* a 360 px "Storico" va a capo a tutta larghezza invece di stringersi */
+@media (max-width:440px){.waPos .waAct .waCta{flex:1 1 auto;padding:0 10px;gap:6px}}   /* a 360 px "Storico" va a capo */
 .waMov .waAct{justify-content:flex-end}
 @media (max-width:440px){.waMov .waAct .waCta .waL{display:none} .waMov .waAct .waCta .waS{display:inline}}
 /* accordion del confronto */
 #v-wallet .waAcc>summary{list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer;padding:16px 18px;min-height:56px}
 #v-wallet .waAcc>summary::-webkit-details-marker{display:none}
 #v-wallet .waAcc>summary:hover{border-color:var(--line2)}
-#v-wallet .waAcc>summary:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
 .waAccT{display:grid;gap:3px;min-width:0;flex:1}
 .waAccT b{font:600 1.02rem/1.25 var(--font);letter-spacing:-.02em}
 .waAccT small{font:500 .82rem/1.35 var(--font);color:var(--label2);font-variant-numeric:tabular-nums}
@@ -171,7 +168,7 @@
 .waCoins{display:flex;flex-wrap:wrap;gap:8px}
 .waChip{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px 0 7px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--label);font:600 .84rem var(--font);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .waChip[aria-pressed="true"]{border-color:var(--tint);background:var(--tint-bg);color:var(--tint)}
-.waChip:focus-visible,.waSide button:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+.waLink:focus-visible,#v-wallet .waAcc>summary:focus-visible,.waChip:focus-visible,.waSide button:focus-visible,.waCta:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
 .waCoin{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--raise);color:var(--label2);font:700 .58rem/1 var(--font);letter-spacing:-.02em;flex:none;overflow:hidden;text-transform:uppercase}
 .waCoin svg{width:18px;height:18px}
 .waChip[aria-pressed="true"] .waCoin{background:var(--card);color:var(--tint)}
@@ -184,13 +181,14 @@
 .waSide button[data-side="short"][aria-pressed="true"]{border-color:var(--red);background:var(--red-bg)} .waSide button[data-side="short"][aria-pressed="true"] b{color:var(--red)}
 .waTwo{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 @media (min-width:560px){.waTwo{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}
-.waSrc{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;font-size:.8rem;color:var(--label2);margin-top:-4px}
+.waSrc,.waTaxH{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+.waSrc{font-size:.8rem;color:var(--label2);margin-top:-4px}
 .waSrc b{color:var(--label);font-weight:600;font-variant-numeric:tabular-nums}
 .waLev{display:flex;gap:8px;align-items:center} .waForm .waLev>.seg{flex:1 1 auto}
 .waForm .waLev input{width:68px;flex:0 0 68px;min-height:44px}
 .waCalc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .waCalc div,.waSumG div{align-content:start} .waCalc b,.waSumG b{overflow-wrap:anywhere}
-#sheet .waCalc div,#sheet .waSumG div{background:var(--card);border:1px solid var(--line)}   /* nel pannello (fondo --bg) le tessere hanno il fondo delle card */
+#sheet .waCalc div,#sheet .waSumG div{background:var(--card);border:1px solid var(--line)}   /* nel pannello: fondo delle card */
 #sheet .waCalc div.in{background:var(--tint-bg);border-color:transparent} .waCalc div.in span,.waCalc div.in small{color:var(--tint)}
 .waFee{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px;align-items:end}
 .waFee .waNote{padding-bottom:10px}
@@ -206,7 +204,6 @@
 .waSpin{width:16px;height:16px;flex:none;border-radius:50%;border:2px solid currentColor;border-top-color:transparent;animation:rspin .8s linear infinite}
 /* tasse stimate nel conto e per anno nelle chiuse */
 #v-wallet .waTax{grid-column:1/-1;display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px;min-width:0}
-.waTaxH{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
 .waTaxH>div{flex:1 1 220px;min-width:0} .waTaxH b{font:600 .95rem var(--font)} .waTaxH small{display:block;font-size:.76rem;color:var(--label2);margin-top:2px;line-height:1.35}
 @media (min-width:700px){.waTaxG{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .waTaxG b{font:650 1.05rem var(--font);font-variant-numeric:tabular-nums}
@@ -217,7 +214,7 @@
 <script>
 (function () {
   "use strict";
-  const CFG = /*__SUPABASE__*/null;   // {url, anon} da radar/dashboard.py (radar/wallet_config.json); null = non configurato
+  const CFG = /*__SUPABASE__*/null;   // {url, anon} da radar/dashboard.py; null = non configurato
   const DEMO = /[?&]demo=1(&|$)/.test(location.search) && (location.protocol === "file:" || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname));
   const MMR = 0.005;   // mantenimento usato per la liquidazione stimata (margine isolato)
   // fonti pubbliche dei prezzi (senza chiave): [URL, risposta → [ultimo, apertura 24 h, ora, scambi 24 h], host di riserva]
@@ -235,9 +232,8 @@
   const t0 = d => { const x = Date.parse(d); return isFinite(x) ? x : 0; };
   const C = window.WalletCalc = {
     MMR,
-    // lettura unica dei numeri scritti → { v, alt }; v null = non è un numero. Punto e virgola insieme: l'ultimo è il decimale ("1.234,5",
-    // "1,234.5"); lo stesso ripetuto = migliaia ("1.234.567"); uno solo = decimale ("2,8", "0.125"), ma seguito da tre cifre esatte dopo
-    // 1-3 cifre senza zero iniziale ("2.805", "66,100") è ambiguo: v = decimale, alt = migliaia e la pagina chiede quale vale (numHint, num)
+    // lettura unica dei numeri scritti → { v, alt }; v null = non è un numero. Punto e virgola insieme: l'ultimo è il decimale; lo stesso
+    // ripetuto = migliaia; uno solo = decimale, ma seguito da tre cifre esatte ("2.805", "66,100") è ambiguo: alt = lettura a migliaia
     readNum(s) {
       if (typeof s === "number") return { v: isFinite(s) ? s : null };
       const t = String(s == null ? "" : s).replace(/[\s$€%]/g, "").replace(/[−–]/g, "-");
@@ -246,20 +242,19 @@
       m = /^(-?\d{1,3}(?:([.,])\d{3})(?:\2\d{3})*)(?:(?!\2)[.,](\d+))?$/.exec(t);
       return { v: m ? +(m[1].replace(/[.,]/g, "") + "." + (m[3] || 0)) : /^-?\d+$/.test(t) ? +t : null };
     },
-    // prezzo dal vivo: una quotazione non si prende alla lettera (04/12/2026). pxRead: risposta di una fonte → { px, open, src, t } con t =
-    // ora della quotazione; null se senza scambi nelle 24 ore o ferma (le coppie sospese rispondono ancora l'ultimo prezzo): oltre PX_OLD
-    // prima di ref, la quotazione più recente ricevuta, o oltre 24 ore prima di now, l'orologio del dispositivo (che può essere sbagliato)
+    // prezzo dal vivo: pxRead legge la risposta di una fonte → { px, open, src, t = ora della quotazione }; null se senza scambi nelle
+    // 24 ore o ferma da oltre PX_OLD rispetto a now (ora di riferimento: clock); senza now, lettura grezza
     PX_OLD: 36e5, PX_GAP: 5,
-    pxRead(src, j, ref, now) { let r; try { r = SRC[src][1](j); } catch (_) {} if (!r) return null;
-      const [px, open, t, n] = r.map(Number); return px > 0 && n > 0 && t > 0 && !(ref - t > C.PX_OLD || now - t > 864e5) ? { px, open, src, t } : null; },
+    pxRead(src, j, now) { let r; try { r = SRC[src][1](j); } catch (_) {} if (!r) return null;
+      const [px, open, t, n] = r.map(Number); return px > 0 && n > 0 && t > 0 && !(now - t > C.PX_OLD) ? { px, open, src, t } : null; },
     // fonti in ordine: l'exchange e il mercato della posizione, poi lo stesso mercato altrove, poi l'altro mercato
     pxOrder(ex, mk) { const k = s => (s.endsWith(mk) ? 0 : 2) + (s.startsWith(ex) ? 0 : 1); return Object.keys(SRC).sort((a, b) => k(a) - k(b)); },
-    // quotazioni valide: la prima, a confronto con la prima di un ALTRO exchange (due mercati dello stesso non sono due fonti). Senza
-    // confronto = la prima così com'è; entro PX_GAP % = la prima con ok2 = chi la conferma; oltre = { alt: [le due] }, da verificare
+    // la prima quotazione valida a confronto con la prima di un ALTRO exchange: senza confronto resta com'è; entro PX_GAP % prende
+    // ok2 = chi la conferma; oltre = { alt: [le due] }, da verificare
     pxPick([a, ...r]) { const x = q => q.src.split(" ")[0], b = a && r.find(q => x(q) !== x(a));
       return !a ? null : !b ? a : Math.abs(a.px / b.px - 1) * 100 > C.PX_GAP ? { alt: [a, b] } : Object.assign({ ok2: b.src }, a); },
     // stato di una posizione dai movimenti: prezzo medio ponderato degli ingressi (le riduzioni non lo cambiano), quantità aperta, margine
-    // (inserito o prezzo×quantità/leva; le riduzioni lo scalano), realizzato netto di commissioni e funding, serie del realizzato (calo massimo)
+    // (inserito o prezzo×quantità/leva; le riduzioni lo scalano), realizzato netto di costi, serie del realizzato
     posState(movs, lato, leva) {
       const sg = lato === "short" ? -1 : 1, lv = Math.max(1, +leva || 1);
       const M = (movs || []).slice().sort(byT);
@@ -302,7 +297,7 @@
     },
     // distanza in % dal prezzo attuale (positiva = sopra)
     dist: (lvl, px) => lvl > 0 && px > 0 ? (lvl / px - 1) * 100 : null,
-    // leva massima compatibile con lo stop, stessa regola di radar/scanner.py lev_max: 1/(d + 0,05) per difetto a 0,5, tetto 10
+    // leva massima compatibile con lo stop, come radar/scanner.py lev_max: 1/(d + 0,05) per difetto a 0,5, tetto 10
     levMax(d) {
       if (d == null || !isFinite(d)) return null;
       const x = d + 0.05; if (x <= 0) return 10;
@@ -321,8 +316,8 @@
       return c.length ? c[c.length - 1] : null;
     },
     // reale contro modello nello stesso periodo. Reale: risultato totale (realizzato + aperto, netto di costi) sul valore investito.
-    // Modello: dal suo prezzo d'ingresso alla sua uscita se è uscito prima di te (o prima di oggi se sei ancora dentro), altrimenti al
-    // tuo prezzo di uscita / al prezzo attuale. Deriva = reale − modello (punti %), anche in dollari sulla tua quantità
+    // Modello: dal suo ingresso alla sua uscita se è uscito prima di te (o di oggi), altrimenti al tuo prezzo di uscita / attuale.
+    // Deriva = reale − modello (punti %), anche in dollari sulla tua quantità
     compare(st, lato, model, px) {
       if (!st || !model || !(model.entry_px > 0) || !(st.avgIn > 0)) return null;
       const sg = lato === "short" ? -1 : 1, inv = st.avgIn * st.qIn;
@@ -338,7 +333,7 @@
       return { realPct, realUsd: total, modelPct, modelUsd: modelPct == null ? null : modelPct / 100 * inv, drift,
         driftUsd: modelPct == null ? null : total - modelPct / 100 * inv, dPx, dDays, mClosed, sameSide: model.side === lato, costs: st.fees + st.funding };
     },
-    // calo massimo del conto vero: capitale + realizzato cumulato a ogni movimento, più il non realizzato di oggi come ultimo punto
+    // calo massimo del conto: capitale + realizzato cumulato a ogni movimento, più il non realizzato di oggi
     ddMax(evs, capital, unrealNow) {
       const E = (evs || []).slice().sort((a, b) => t0(a.t) - t0(b.t)), c0 = capital > 0 ? capital : 0;
       let eq = c0, peak = c0, dd = 0, ddp = 0;
@@ -359,7 +354,7 @@
     // deriva totale in dollari delle posizioni confrontabili con il modello
     driftSum(cmps) { const v = (cmps || []).filter(c => c && c.driftUsd != null && isFinite(c.driftUsd));
       return { usd: v.reduce((s, c) => s + c.driftUsd, 0), n: v.length }; },
-    // CSV (Profilo → Dati): una riga per movimento, più le posizioni senza movimenti; formato italiano per Excel (";", virgola, date ISO, BOM)
+    // CSV (Profilo → Dati): una riga per movimento, più le posizioni senza movimenti; formato italiano per Excel
     toCSV(pos, mov) {
       const H = ["posizione", "moneta", "lato", "mercato", "leva", "exchange", "strategia", "data_segnale", "stato", "tipo", "data", "prezzo", "quantita", "margine", "commissioni", "funding", "note_movimento", "note_posizione"];
       const num = x => x == null || x === "" || !isFinite(+x) ? "" : String(+x).replace(".", ",");
@@ -373,8 +368,8 @@
       });
       return "\ufeff" + [H].concat(rows).map(r => r.map(cell).join(";")).join("\r\n") + "\r\n";
     },
-    // risultato di oggi (24 h): realizzato con data di oggi + variazione del non realizzato dall'apertura di 24 h fa
-    // (dal prezzo medio se la posizione ha avuto ingressi nelle ultime 24 h)
+    // risultato di oggi (24 h): realizzato di oggi + variazione del non realizzato dall'apertura di 24 h fa (dal prezzo medio
+    // se la posizione ha avuto ingressi nelle ultime 24 h)
     today(items, now) {
       now = now || Date.now();
       const day = new Date(now).toDateString();
@@ -395,8 +390,7 @@
     FEE: { Bitget: { perp: 0.06, spot: 0.1 }, OKX: { perp: 0.05, spot: 0.1 }, altro: { perp: 0.06, spot: 0.1 } },
     feeRate(ex, mercato) { const t = C.FEE[ex] || C.FEE.altro; return mercato === "spot" ? t.spot : t.perp; },
     fee: (value, ratePct) => value > 0 && ratePct > 0 ? value * ratePct / 100 : 0,
-    // dimensione da un solo importo: margine $ (valore = margine × leva), quantità (valore = q × prezzo) o valore $ della posizione;
-    // gli altri due si ricavano con la leva (spot: leva 1)
+    // dimensione da un solo importo (margine $, quantità o valore $): gli altri due si ricavano con la leva (spot: leva 1)
     size(by, val, lev, px) {
       lev = Math.max(1, +lev || 1);
       if (!(val > 0) || !(px > 0)) return null;
@@ -410,7 +404,7 @@
       if (row && row.lato === lato && (lato === "long" || lato === "short")) return { strategia: "scanner", segnale: row.sig || null };
       return { strategia: "fuori segnale", segnale: null };
     },
-    // riepilogo prima di salvare: valore, margine, commissione, liquidazione, stop (distanza, leva massima), risultato allo stop, peso sul capitale
+    // riepilogo prima di salvare: valore, margine, commissione, liquidazione, stop, risultato allo stop, peso sul capitale
     plan(o) {
       const px = +o.px, qty = +o.qty, lev = Math.max(1, +o.lev || 1), sg = o.lato === "short" ? -1 : 1;
       const value = px * qty, margin = o.margin > 0 ? +o.margin : value / lev, fee = C.fee(value, o.feeRate);
@@ -436,10 +430,10 @@
       const full = rest <= st.qty * 1e-9;
       return { qty: qq, value: px * qq, gross, fee, net: gross - fee, rest: full ? 0 : rest, marginRest: full ? 0 : st.margin * rest / st.qty, full, pct: qq / st.qty * 100 };
     },
-    // aliquota sulle plusvalenze in %: quella del profilo (user_metadata.aliquota) se c'è, altrimenti 33% dal 2026 e 26% fino al 2025 (Italia)
+    // aliquota in %: quella del profilo se c'è, altrimenti 33% dal 2026 e 26% fino al 2025 (Italia)
     taxRate(aliq, year) { const a = aliq == null || aliq === "" ? NaN : +aliq; return isFinite(a) && a >= 0 && a <= 100 ? a : (year >= 2026 ? 33 : 26); },
-    // tasse per anno solare sul realizzato (netto di commissioni e funding): le perdite dell'anno compensano i guadagni dello stesso anno,
-    // si paga solo sul saldo positivo; minusvalenze riportate agli anni dopo non gestite. Netto al mese = netto dell'anno / 12
+    // tasse per anno solare sul realizzato netto: le perdite dell'anno compensano i guadagni, si paga sul saldo positivo; minusvalenze
+    // degli anni prima non gestite. Netto al mese = netto dell'anno / 12
     taxYears(evs, aliq) {
       const Y = {};
       (evs || []).forEach(e => { const y = +String(C.fxDay(e.t)).slice(0, 4); if (!y || !isFinite(e.d) || !e.d) return;
@@ -448,13 +442,13 @@
         const net = o.gains + o.losses, rate = C.taxRate(aliq, o.year), tax = Math.max(0, net) * rate / 100;
         return Object.assign(o, { net, rate, tax, after: net - tax, monthly: (net - tax) / 12 }); });
     },
-    // "se chiudessi oggi": realizzato dell'anno + non realizzato, con la stessa compensazione; extra = tasse in più rispetto al solo realizzato
+    // "se chiudessi oggi": realizzato dell'anno + non realizzato, stessa compensazione; extra = tasse in più
     taxIfClosed(yearNet, unreal, rate) {
       const pre = (+yearNet || 0) + (+unreal || 0), tax = Math.max(0, pre) * rate / 100, now = Math.max(0, +yearNet || 0) * rate / 100;
       return { pre, tax, after: pre - tax, monthly: (pre - tax) / 12, extra: tax - now };
     },
     // ---- tasse in euro ai cambi di riferimento BCE (27/11/2026)
-    // giorno "AAAA-MM-GG" in ora italiana di un istante (i movimenti sono timestamp UTC): vale per l'anno fiscale e per il giorno del cambio
+    // giorno "AAAA-MM-GG" in ora italiana di un istante: vale per l'anno fiscale e per il giorno del cambio
     fxDay: d => { const x = new Date(d || NaN); return isNaN(x) ? null : x.toLocaleDateString("sv-SE", { timeZone: "Europe/Rome" }); },
     // cambio USD→EUR (euro per 1 $) del giorno d da una tabella { "AAAA-MM-GG": cambio }: weekend e festivi = ultimo cambio precedente
     fxAt(tab, d) {
@@ -463,9 +457,8 @@
       let best = null; for (const k in tab) if (k <= day && tab[k] > 0 && (!best || k > best)) best = k;
       return best ? { date: best, rate: +tab[best] } : null;
     },
-    // eventi fiscali in euro di una posizione (stima): per ogni riduzione o chiusura spot long, plusvalenza = corrispettivo al cambio
-    // della data di uscita − costo medio ponderato in euro (ogni ingresso al cambio della sua data); per perp e short, risultato in $
-    // della riduzione al cambio della data di chiusura (approssimazione). Commissioni e funding al cambio della loro data.
+    // eventi fiscali in euro (stima): spot long = corrispettivo al cambio dell'uscita − costo medio in euro (ogni ingresso al suo cambio);
+    // perp e short = risultato in $ al cambio della chiusura (approssimazione); commissioni e funding al cambio della loro data.
     // rateOf(d) = euro per 1 $ nel giorno d, o null; missing = almeno un movimento senza cambio
     eurEvents(movs, lato, mercato, rateOf) {
       const sg = lato === "short" ? -1 : 1, spot = mercato === "spot" && sg === 1;
@@ -496,9 +489,8 @@
   };
 
   // ---- cambi USD→EUR di riferimento BCE (API pubblica Frankfurter, senza chiave)
-  // Una richiesta per anno solare (1/1–31/12: la risposta parte dall'ultimo giorno disponibile prima del 1/1), cache in memoria e in
-  // localStorage: anni passati definitivi, anno in corso ogni 6 ore; senza rete si usa la cache, anche vecchia.
-  // api.frankfurter.app risponde con un 301 senza CORS verso api.frankfurter.dev/v1: si chiama direttamente quest'ultima.
+  // Una richiesta per anno solare, cache in memoria e in localStorage: anni passati definitivi, anno in corso ogni 6 ore; senza rete
+  // si usa la cache, anche vecchia. api.frankfurter.app risponde con un 301 senza CORS: si chiama api.frankfurter.dev/v1
   const FX = window.WalletFX = {
     API: "https://api.frankfurter.dev/v1", KEY: "radar.fx.usdeur.", TTL: 6 * 3600e3,
     mem: {}, busy: {},
@@ -557,6 +549,7 @@
   const nameOf = a => NAMES[a] || a;
   const WARN = '<svg aria-hidden="true"><use href="#i-warn"/></svg>';
   const RETRY = `<button type="button" class="waCta ter" id="waRetry">Riprova</button></div>`;
+  const drf = c => `<b class="${cls(c.drift)}">${fPct(c.drift)}</b> (${fUsd(c.driftUsd, true)}`;
   const wr = (t, red) => `<p class="waWarn${red ? " red" : ""}">${WARN}<span>${t}</span></p>`;   // riga di avviso (rossa se red)
   const tile = (k, v, s, c) => `<div><span>${k}</span><b${c ? ` class="${c}"` : ""}>${v}</b><small>${s || ""}</small></div>`;   // tessera: etichetta, valore, nota
   const LS = l => l === "short" ? "Short" : "Long";
@@ -612,7 +605,7 @@
     async setCapital(c) { const { data, error } = await sb.auth.updateUser({ data: { capitale: c } }); if (error) throw error; return data.user; },
     async setMeta(o) { const { data, error } = await sb.auth.updateUser({ data: o }); if (error) throw error; return data.user; },   // es. { aliquota: 33 }
   };
-  // demo (solo ?demo=1 in locale): BTC short W3.2 in 2 tranche, ETH short W3.2, PIEVERSE long 5x fuori segnale, una chiusa
+  // demo (solo ?demo=1 in locale): BTC ed ETH short W3.2, PIEVERSE long 5x fuori segnale, una chiusa
   function demoStore() {
     const rp = getR() || {}, W = rp.weekly || {}, E = rp.weekly_eth || {};
     let n = 0; const id = () => "demo-" + (++n);
@@ -648,22 +641,30 @@
     };
   }
 
-  // ---- prezzi: BTC dal prezzo live della pagina; le altre monete dalle fonti di SRC nell'ordine di C.pxOrder, a confronto (C.pxPick).
-  // PX[asset] = { px, open, src, t, ok2 } oppure { alt: [a, b] }: due exchange discordi, nessun prezzo finché l'utente non sceglie la
-  // fonte o lo scrive a mano (localStorage: { src } oppure { px, t }; quello a mano prevale sempre)
+  // ---- prezzi: BTC dal prezzo live della pagina; le altre monete (e BTC senza live) dalle fonti di SRC a confronto (C.pxPick).
+  // PX[asset] = { px, open, src, t, ok2 } o { alt: [a, b] } (exchange discordi: sceglie l'utente); localStorage: { src } o { px, t } a mano, che prevale
   const PX = {};
-  let netT = 0, netD = 0;   // ora della quotazione più recente ricevuta e scarto dell'orologio del dispositivo rispetto a quella
-  const pxAge = q => Date.now() - q.t - (SRC[q.src] ? netD : 0);
+  // ora di riferimento per l'età delle quotazioni: netD = orologio del dispositivo − ora del server di un exchange (Bitget la scrive in
+  // ogni risposta; altrimenti netTime la chiede). Senza: la più avanti fra orologio, quotazione più recente (netT) e R.giro
+  let netD = null, netT = 0, netP;
+  const clock = () => netD != null ? Date.now() - netD : Math.max(Date.now(), netT, Date.parse((getR() || {}).giro) || 0);
+  const srvT = t => { if (t > 0) netD = Date.now() - t; };
+  const pxAge = q => (SRC[q.src] ? clock() : Date.now()) - q.t;   // prezzo a mano, live della pagina, chiusura: ora del dispositivo
   const manualKey = a => "radarWalletPx." + a;
   const getManual = a => { try { const v = JSON.parse(localStorage.getItem(manualKey(a)) || "null"); return v && (v.px > 0 || v.src) ? v : null; } catch (_) { return null; } };
   async function fetchJ(u) { const ac = window.AbortController ? new AbortController() : null, t = setTimeout(() => ac && ac.abort(), 8000);
     try { const r = await fetch(u, { signal: ac ? ac.signal : undefined }); if (!r.ok) return null; return await r.json(); } catch (_) { return null; } finally { clearTimeout(t); } }
+  const netTime = () => netP || (netP = (async () => {
+    for (const u of ["https://api.bitget.com/api/v2/public/time", "https://www.okx.com/api/v5/public/time"]) { const j = netD == null && await fetchJ(u); try { srvT(+(j.requestTime || j.data[0].ts)); } catch (_) {} }
+    if (netD == null) netP = 0;   // nessuna risposta: si riprova al prossimo giro
+  })());
   async function fetchPx(a, ex, mk) {
     const got = [];
+    await netTime();
     if (/^[A-Z0-9]{1,15}$/.test(a)) for (const s of C.pxOrder(ex, mk)) {
       const [url, , alt] = SRC[s], u = url(a), j = await fetchJ(u) || (alt ? await fetchJ(u.replace("api.binance.com", alt)) : null), t = (C.pxRead(s, j) || {}).t;
-      if (t > netT) netT = t, netD = Date.now() - t;
-      const r = C.pxRead(s, j, netT, Date.now());
+      srvT(j && +j.requestTime || /^Bit/.test(s) && t); if (t > netT) netT = t;
+      const r = C.pxRead(s, j, clock());
       if (r && got.push(r) && C.pxPick(got) !== got[0]) break;   // confermata o messa in dubbio da un altro exchange
     }
     return C.pxPick(got);
@@ -677,11 +678,11 @@
   function pxOf(a) {
     const p = PX[a] || {}, m = getManual(a), F = window.REF;
     if (m && m.px > 0) return { px: m.px, src: "a mano", manual: 1, t: m.t };   // prevale finché l'utente non lo toglie (pxForm)
-    if (a === "BTC" && F && F.px > 0) return { px: F.px, open: p.open, src: F.live ? "live" : "chiusura", t: F.t };
-    if (p.px > 0) return p;
+    if (a === "BTC" && F && F.px > 0 && (F.live || !p.px)) return { px: F.px, open: p.open, src: F.live ? "live" : "chiusura", t: F.t };
+    if (p.px > 0) return m && m.src === p.src ? Object.assign({ pick: 1 }, p) : p;
     const k = p.alt && m && p.alt.find(x => x.src === m.src);
     if (k) return Object.assign({ pick: 1 }, k);
-    if (a === "ETH" && !p.alt) { const W = Wof(a); if (W && W.price > 0) return { px: W.price, src: "chiusura", t: t0(getR().date) + 864e5 }; }
+    if (a === "ETH" && !p.alt) { const W = Wof(a); if (W && W.price > 0) return { px: W.price, src: "chiusura", t: t0(W.date || getR().date) + 864e5 }; }
     return null;
   }
   // una moneta: se nessuna fonte risponde resta l'ultimo prezzo con la sua ora (oltre PX_OLD la scheda lo dichiara fermo)
@@ -737,27 +738,31 @@
 
   const movsOf = id => MOV.filter(m => m.posizione_id === id), stOf = p => C.posState(movsOf(p.id), p.lato, p.leva);
   function build() {
-    return POS.map(p => { const st = stOf(p); return { pos: p, st, sx: stratOf(p, st), q: pxOf(p.asset) }; });
+    // far = prezzo non confermato dall'utente lontano dal prezzo medio (fonte unica: oltre 3 volte; altrimenti 10); old = fermo da oltre
+    // PX_OLD; ok = entra nei totali (quello a mano sempre: lo dice la nota accanto al totale)
+    return POS.map(p => { const st = stOf(p), q = pxOf(p.asset), k = q && SRC[q.src] && !q.ok2 ? 3 : 10, far = q && !q.manual && !q.pick && st.avg > 0 && (q.px < st.avg / k || q.px > st.avg * k),
+      old = q && pxAge(q) > C.PX_OLD; return { pos: p, st, sx: stratOf(p, st), q, far, old, ok: q && !far && (!old || q.manual) }; });
   }
 
   function render() {
     if (!user || $w("waApp").hidden) return;
     const L = build(), open = L.filter(x => x.st.open), closed = L.filter(x => !x.st.open && x.st.qOut > 0);
-    const unr = open.reduce((s, x) => s + (x.q ? C.pnl(x.st, x.q.px).usd : 0), 0), rea = L.reduce((s, x) => s + x.st.realized, 0);
-    const tot = rea + unr, td = C.today(open.map(x => ({ st: x.st, px: x.q && x.q.px, open24: x.q && x.q.open })).concat(closed.map(x => ({ st: x.st }))));
-    const mg = open.reduce((s, x) => s + x.st.margin, 0), noPx = open.filter(x => !x.q).length;
+    const unr = open.reduce((s, x) => s + (x.ok ? C.pnl(x.st, x.q.px).usd : 0), 0), rea = L.reduce((s, x) => s + x.st.realized, 0);
+    const tot = rea + unr, td = C.today(open.map(x => ({ st: x.st, px: x.ok && x.q.px, open24: x.q && x.q.open })).concat(closed.map(x => ({ st: x.st }))));
+    const mg = open.reduce((s, x) => s + x.st.margin, 0), noPx = open.filter(x => !x.ok).length, part = noPx ? `arziale: ${noPx} senza prezzo valido` : "";
+    const mn = open.filter(x => x.q && x.q.manual), mano = mn.length ? `comprende ${mn.length} prezz${mn.length > 1 ? "i" : "o"} a mano (dal ${fDay(Math.min(...mn.map(x => x.q.t)))})` : "";
     // conto
-    const big = capital ? `${fUsd(capital + tot)}<small>valore del conto · capitale di partenza ${fUsd(capital)} <button type="button" class="waLink" id="waCap">modifica</button></small>`
+    const big = capital ? `${fUsd(capital + tot)}<small>valore del conto${part && " (parziale)"} · capitale di partenza ${fUsd(capital)} <button type="button" class="waLink" id="waCap">modifica</button></small>`
       : `<span class="${cls(tot)}">${fUsd(tot, true)}</span><small>risultato totale · <button type="button" class="waLink" id="waCap">imposta il capitale</button> per il valore del conto</small>`;
     $w("waHero").innerHTML = `<div class="wkBig">${big}</div><div class="wkFacts">
-      ${tile("risultato totale", fUsd(tot, true), noPx ? `parziale: ${noPx} senza prezzo` : capital ? fPct(tot / capital * 100) + " sul capitale" : "realizzato + aperto", cls(tot))}
-      ${tile("oggi (24 h)", fUsd(td.usd, true), td.complete ? (capital ? fPct(td.usd / capital * 100, 2) + " sul capitale" : "variazione nelle 24 h") : "parziale: manca il prezzo di 24 h fa", cls(td.usd))}
-      ${tile("realizzato", fUsd(rea, true), `aperto ${fUsd(unr, true)}`, cls(rea))}
+      ${tile("risultato totale", fUsd(tot, true), [part && "p" + part, mano].filter(Boolean).join(" · ") || (capital ? fPct(tot / capital * 100) + " sul capitale" : "realizzato + aperto"), cls(tot))}
+      ${tile("oggi (24 h)", fUsd(td.usd, true), part ? "p" + part : td.complete ? (capital ? fPct(td.usd / capital * 100, 2) + " sul capitale" : "variazione nelle 24 h") : "parziale: manca il prezzo di 24 h fa", cls(td.usd))}
+      ${tile("realizzato", fUsd(rea, true), `aperto ${fUsd(unr, true)}${part && " (parziale)"}`, cls(rea))}
       ${tile("posizioni aperte", open.length, "margine " + fUsd(mg))}</div>`;
     // tasse stimate dell'anno e "se chiudessi oggi": in euro ai cambi BCE del giorno; senza cambio, in dollari con l'avviso
     const aliq = aliqOf(user), yNow = +C.fxDay(Date.now()).slice(0, 4), TX = taxCalc(L, aliq, unr, yNow), E = TX.eur, Ty = TX.Ty, TC = TX.TC;
     const rateS = nf(Ty.rate, Ty.rate % 1 ? 1 : 0) + "%", fM = E ? fEur : fUsd;
-    const sub = (x, txt, sign) => `<small>${E && x ? `≈ ${fUsd(x / E.rate, sign)} · ` : ""}${txt}</small>`;
+    const sub = (x, txt, sign) => `<small>${E && x ? `≈ ${fUsd(x / E.rate, sign)} al cambio di oggi · ` : ""}${txt}</small>`;
     const fxLine = E ? `Cambi BCE, ultimo ${fDM(E.date)}: 1\u00a0$\u00a0=\u00a0${nf(E.rate, 4)}\u00a0€ (anche per i controvalori in $)${TX.fx.fallback ? ". Servizio dei cambi non raggiungibile: uso l'ultimo cambio salvato." : ""}`
       : TX.loading ? "Cambi BCE in caricamento: per ora importi in dollari." : "";
     $w("waHero").insertAdjacentHTML("beforeend", `<div class="waTax">
@@ -771,7 +776,7 @@
         <div><span>netto al mese</span><b class="${cls(Ty.monthly)}">${fM(Ty.monthly, true)}</b>${sub(Ty.monthly, "netto annuo\u00a0/\u00a012", true)}</div>
       </div>
       ${fxLine ? `<p class="waFx" id="waFx">${fxLine}</p>` : ""}
-      <p class="waNote">Se chiudessi oggi: risultato ${yNow} <b class="${cls(TC.pre)}">${fM(TC.pre, true)}</b>, tasse <b>${fM(TC.tax)}</b>, netto <b class="${cls(TC.after)}">${fM(TC.after, true)}</b>, cioè <b class="${cls(TC.monthly)}">${fM(TC.monthly, true)}</b> al mese${E ? " (aperto al cambio di oggi)" : ""}.</p></div>`);
+      <p class="waNote">Se chiudessi oggi: risultato ${yNow} <b class="${cls(TC.pre)}">${fM(TC.pre, true)}</b>, tasse <b>${fM(TC.tax)}</b>, netto <b class="${cls(TC.after)}">${fM(TC.after, true)}</b>, cioè <b class="${cls(TC.monthly)}">${fM(TC.monthly, true)}</b> al mese${E ? " (aperto al cambio di oggi)" : ""}.${part && ` P${part}.`}</p></div>`);
     $w("waTaxI").onclick = () => taxInfo(Ty.rate, aliqCustom(aliq), E);
     $w("waCap").onclick = capForm;
     // aperte
@@ -813,12 +818,12 @@
         : "Importi in dollari perché il cambio non è disponibile: in Italia il calcolo si fa in euro al cambio della data di ogni operazione. ") + "Stima, non consulenza fiscale.";
     $w("waClosed").querySelectorAll("[data-mv]").forEach(b => b.onclick = () => { const p = POS.find(q => q.id === b.dataset.mv); if (p) movsSheet(p); });
     const empty = POS.filter(p => !movsOf(p.id).length);
-    $w("waFoot").innerHTML = `Prezzi: BTC dal prezzo live della pagina; le altre monete dall'exchange e dal mercato della posizione (API pubbliche di Bitget, OKX e Binance), a confronto con quello di un altro exchange. È scartato un prezzo senza scambi nelle 24 ore o fermo da oltre un'ora rispetto alla quotazione più recente ricevuta (per Bitget vale il volume a zero nelle 24 ore); se due exchange differiscono di oltre il ${C.PX_GAP}% scegli tu. Liquidazione stimata a margine isolato con mantenimento ${nf(MMR * 100, 1)}%: quella vera dipende dall'exchange.
+    $w("waFoot").innerHTML = `Prezzi: BTC dal prezzo live della pagina; le altre monete dall'exchange e dal mercato della posizione (API pubbliche di Bitget, OKX e Binance), a confronto con quello di un altro exchange. È scartato un prezzo senza scambi nelle 24 ore o fermo da oltre un'ora secondo l'ora del server degli exchange (per Bitget vale il volume a zero nelle 24 ore); se due exchange differiscono di oltre il ${C.PX_GAP}% scegli tu. Liquidazione stimata a margine isolato con mantenimento ${nf(MMR * 100, 1)}%: quella vera dipende dall'exchange.
       ${store.demo ? " <b>Anteprima con dati finti in memoria.</b>" : " Dati su Supabase, visibili solo al tuo account."}${empty.length ? ` ${empty.length} posizion${empty.length === 1 ? "e" : "i"} senza movimenti: <button type="button" class="waLink" id="waEmptyP">vedi</button>` : ""}`;
     if ($w("waEmptyP")) $w("waEmptyP").onclick = () => movsSheet(empty[0]);
   }
 
-  // cambi per gli anni dei movimenti: subito quelli in cache (sincrono), poi la richiesta alla rete e un nuovo render
+  // cambi per gli anni dei movimenti: subito la cache, poi la rete e un nuovo render
   let FXS = null, fxReq = "", fxAt0 = 0;
   function fxFor(years) {
     const k = years.slice().sort().join(","), now = Date.now();
@@ -852,7 +857,7 @@
   const aliqCustom = a => a != null && a >= 0 && a <= 100;
   function taxInfo(rate, custom, eur) {
     window.openSheet("Tasse stimate: come si calcolano", `<div class="waForm">
-      <p class="waNote"><b>Aliquota ${nf(rate, rate % 1 ? 1 : 0)}%</b>${custom ? ", impostata nel Profilo" : ""}. In Italia le plusvalenze da cripto-attività sono tassate al 33% dal 1° gennaio 2026 (26% fino al 2025); la franchigia di 2.000 € è abolita dal 2025. Senza un valore nel Profilo il Wallet usa 26% per gli anni fino al 2025 e 33% dal 2026.</p>
+      <p class="waNote"><b>Aliquota ${nf(rate, rate % 1 ? 1 : 0)}%</b>${custom ? ", impostata nel Profilo" : ""}. In Italia le plusvalenze da cripto-attività sono tassate al 33% dal 1° gennaio 2026 (26% fino al 2025); la franchigia di 2.000 € è abolita dal 2025. Senza un valore nel Profilo il Wallet usa queste aliquote.</p>
       <p class="waNote"><b>In euro, ai cambi BCE.</b> Ogni operazione si converte al cambio di riferimento BCE del suo giorno (sabato, domenica e festivi: l'ultimo cambio precedente). Spot: plusvalenza = incasso in euro al cambio dell'uscita − costo medio in euro degli ingressi, ciascuno al cambio della sua data. Perp: il risultato in dollari della riduzione è convertito al cambio della chiusura (approssimazione). Commissioni e funding al cambio della loro data.${eur ? ` Ultimo cambio: ${fDM(eur.date)}, 1\u00a0$\u00a0=\u00a0${nf(eur.rate, 4)}\u00a0€.` : " Ora il cambio non è disponibile: importi in dollari."}</p>
       <p class="waNote"><b>Compensazione nell'anno.</b> Le tasse si stimano solo sul saldo netto positivo in euro dell'anno solare: le perdite dell'anno compensano i guadagni dello stesso anno. Le minusvalenze riportabili agli anni successivi non sono gestite.</p>
       <p class="waNote"><b>Cosa entra.</b> Il realizzato di riduzioni e chiusure, al netto di commissioni e funding. Netto = profitto lordo − tasse; netto al mese = netto dell'anno / 12. "Se chiudessi oggi" aggiunge il risultato aperto al prezzo attuale, convertito al cambio di oggi, senza le commissioni di uscita.</p>
@@ -862,15 +867,16 @@
   }
 
   function cardHtml(x) {
-    const { pos: p, st, sx, q } = x, px = q && q.px, pl = C.pnl(st, px), alt = !q && altOf(p.asset), pxB = t => `<button type="button" class="waLink" data-a="px">${t}</button>`;
+    const { pos: p, st, sx, q } = x, px = q && q.px, levO = sx.lev != null && +p.leva > sx.lev, pl = C.pnl(st, px), alt = !q && altOf(p.asset), pxB = t => `<button type="button" class="waLink" data-a="px">${t}</button>`;
     const liq = C.liqPrice(st.avg, st.qty, st.margin, p.lato, p.mercato), dL = C.dist(liq, px), dS = C.dist(sx.stop, px);
     const tag = p.strategia === "fuori segnale" ? `<span class="waTag off">fuori segnale</span>` : `<span class="waTag sig">${esc(p.strategia)}</span>`;
     const warns = [];
     if (alt) warns.push(wr(`Prezzo da verificare: ${altTxt(alt)} differiscono di oltre il ${C.PX_GAP}%. P/L sospeso. ${pxB("Scegli il prezzo")}`, 1));
-    if (q && !q.manual && st.avg > 0 && (px < st.avg / 10 || px > st.avg * 10)) warns.push(wr(`Prezzo molto lontano dal tuo prezzo medio (${fPx(st.avg)}): controlla che sia la moneta giusta. ${pxB("Cambia il prezzo")}`));
-    if (q && pxAge(q) > C.PX_OLD) warns.push(wr(`Prezzo non aggiornato da oltre un'ora (${esc(pxWhen(q))}): P/L fermo a quel prezzo.`));
-    if (sx.lev != null && +p.leva > sx.lev) warns.push(wr(`Leva ${fLev(p.leva)} oltre la massima compatibile con lo ${sx.levSrc === "Scanner" ? "stop dello Scanner" : "stop"} (${fLev(sx.lev)}): la liquidazione arriva prima dello stop.`));
-    if (liq && px && sx.stop && (p.lato === "short" ? liq < sx.stop : liq > sx.stop) && !(sx.lev != null && +p.leva > sx.lev)) warns.push(wr(`La liquidazione stimata (${fPx(liq)}) è prima dello stop ${sx.stopSrc === "Scanner" ? "dello Scanner" : "W3.2"}.`));
+    const liqF = liq && sx.stop && (p.lato === "short" ? liq < sx.stop : liq > sx.stop);   // la liquidazione stimata viene prima dello stop
+    if (x.far) warns.push(wr(`Prezzo molto lontano dal tuo prezzo medio (${fPx(st.avg)}): controlla che sia la moneta giusta. Fuori dal totale finché non lo confermi o lo cambi. ${pxB("Controlla il prezzo")}`));
+    if (x.old) warns.push(wr(`Prezzo non aggiornato da oltre un'ora (${esc(pxWhen(q))}): P/L fermo a quel prezzo${q.manual ? "" : ", fuori dal totale"}.`));
+    if (levO) warns.push(wr(`Leva ${fLev(p.leva)} oltre la massima compatibile con lo ${sx.levSrc === "Scanner" ? "stop dello Scanner" : "stop"} (${fLev(sx.lev)}): ${liqF ? "la liquidazione arriva prima dello stop" : "margine di sicurezza non rispettato"}.`));
+    if (liqF && px && !levO) warns.push(wr(`La liquidazione stimata (${fPx(liq)}) è prima dello stop ${sx.stopSrc === "Scanner" ? "dello Scanner" : "W3.2"}.`));
     if (dL != null && (p.lato === "short" ? dL <= 0 : dL >= 0)) warns.push(wr(`Prezzo oltre la liquidazione stimata (${fPx(liq)}): sull'exchange la posizione può essere già stata liquidata. Controlla e registra la chiusura.`, 1));
     else if (dL != null && Math.abs(dL) < 10) warns.push(wr(`Liquidazione vicina: ${fPct(dL)} dal prezzo.`, 1));
     if (p.strategia === "W3.2" && sx.flat) warns.push(wr(`La strategia W3.2 su ${esc(p.asset)} non ha una posizione aperta: questa resta senza stop del modello.`));
@@ -880,7 +886,7 @@
       : tile("valore posizione", px ? fUsd(st.qty * px) : "–", p.mercato);
     const cmp = sx.model ? C.compare(st, p.lato, sx.model, px) : null;
     const line = p.strategia === "fuori segnale" ? `<p class="waNote">Fuori segnale: nessuna strategia di riferimento.</p>`
-      : cmp ? `<p class="waNote">Segnale ${esc(p.strategia)} ${artDay(sx.model.signal)} · deriva <b class="${cls(cmp.drift)}">${fPct(cmp.drift)}</b> (${fUsd(cmp.driftUsd, true)}) rispetto al modello</p>`
+      : cmp ? `<p class="waNote">Segnale ${esc(p.strategia)} ${artDay(sx.model.signal)} · deriva ${drf(cmp)}) rispetto al modello</p>`
       : `<p class="waNote">Nessun segnale ${esc(p.strategia)} trovato per questa posizione.</p>`;
     return `<article class="card waPos" id="waP-${esc(p.id)}">
       <div class="waTop"><div><b class="t">${esc(nameOf(p.asset))}</b><small>${LS(p.lato)} ${fLev(p.leva)} · ${esc(p.mercato)} · ${esc(p.exchange)} · dal ${fDay(st.first)}</small></div>
@@ -921,7 +927,7 @@
         ${tile("reale", fPct(cmp.realPct), fUsd(cmp.realUsd, true), cls(cmp.realPct))}
         ${tile("modello", fPct(cmp.modelPct), cmp.mClosed ? "uscito il " + fDay(M.exit) : st.open ? "fino a oggi" : "fino alla tua uscita", cls(cmp.modelPct))}
       </div>
-      <p class="waNote">Deriva <b class="${cls(cmp.drift)}">${fPct(cmp.drift)}</b> (${fUsd(cmp.driftUsd, true)} sulla tua quantità)${why.length ? ": " + why.join(", ") : ""}. Percentuali sul valore della posizione, senza leva.</p></div>`;
+      <p class="waNote">Deriva ${drf(cmp)} sulla tua quantità)${why.length ? ": " + why.join(", ") : ""}. Percentuali sul valore della posizione, senza leva.</p></div>`;
   }
 
   // ---- moduli
@@ -929,14 +935,15 @@
   const fDate = d => `<label>Data e ora<input type="datetime-local" name="data" value="${localDT(d)}"></label>`;
   const F_NOTE = `<label><span>Note <small>facoltative</small></span><input type="text" name="note" maxlength="200"></label>`;
   const F_MSG = `<label class="waOk" hidden><input type="checkbox" name="ok"><span></span></label><p class="err" role="alert" hidden></p>`;
-  // fondo dei moduli: conferma dei valori fuori scala, errore, Annulla (data-x: chiude il pannello, sheetForm) e invio
+  // fondo dei moduli: conferma dei valori fuori scala, errore, Annulla (data-x) e invio
   const bar = (label, fix) => F_MSG + `<div class="bar${fix ? " waBar" : ""}"><button type="button" class="waCta ter" data-x>Annulla</button><button type="submit" class="waCta pri">${label}</button></div>`;
   const segH = (name, opts, val) => `<div class="seg" role="radiogroup" data-seg="${name}">${opts.map(([v, l]) => `<button type="button" role="radio" data-v="${esc(v)}" aria-checked="${v === val}">${esc(l)}</button>`).join("")}</div>`;
+  const STRAT = [["W3.2", "W3.2"], ["scanner", "Scanner"], ["fuori segnale", "Fuori segnale"]];
   const segVal = (f, n) => { const b = f.querySelector(`[data-seg="${n}"] [aria-checked="true"]`); return b ? b.dataset.v : null; };
   const segWire = (f, cb) => f.querySelectorAll("[data-seg]").forEach(g => g.querySelectorAll("button").forEach(b => b.onclick = () => {
     g.querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", x === b)); cb && cb(g.dataset.seg, b.dataset.v); }));
-  // campi numerici (inputmode="decimal") di Wallet e Profilo, letti da C.readNum: sotto il campo compare la lettura ("= 65.286,5") o, se
-  // ambigua, due pulsanti; fino alla scelta il campo non ha valore. data-ok = testo già confermato (anche quello scritto dalla pagina)
+  // campi numerici di Wallet e Profilo, letti da C.readNum: sotto il campo la lettura ("= 65.286,5") o, se ambigua, due pulsanti;
+  // fino alla scelta il campo non ha valore. data-ok = testo già confermato (anche quello scritto dalla pagina)
   const numIn = (n, v, ph) => `<input type="text" inputmode="decimal" autocomplete="off" name="${n}" value="${inNum(v)}" placeholder="${ph || "es. 1234,5"}">`;
   const numAmb = (el, r) => r.alt != null && el.dataset.ok !== el.value;
   const num = el => { const r = C.readNum(el.value); return numAmb(el, r) ? null : r.v; };
@@ -962,8 +969,8 @@
     window.openSheet(title, f); return f;
   }
   const errOut = (f, m) => { const e = f.querySelector(".err"); e.hidden = !m; e.textContent = m || ""; };
-  // valori fuori scala: prezzo oltre il 50% da quello dal vivo (date entro 7 giorni) o margine oltre il 100% del capitale. È un blocco:
-  // si passa solo spuntando la conferma, che vale per quei valori e si azzera a ogni modifica. true = fermati
+  // valori fuori scala (prezzo oltre il 50% dal vivo, date entro 7 giorni; margine oltre il capitale): si passa solo con la spunta,
+  // che vale per quei valori. true = fermati
   function scaleStop(f, a, px, dt, margin) {
     const x = pxOf(a), L = [], o = f.ok;
     let k = "";   // la conferma vale per i valori scritti dall'utente, non per il prezzo dal vivo che si muove
@@ -1023,18 +1030,18 @@
   const TIPO_L = { ingresso: "Apertura", aggiunta: "Aumento", riduzione: "Riduzione", chiusura: "Chiusura" };
   const coinIco = a => /^(BTC|ETH)$/.test(a) ? `<span class="waCoin" aria-hidden="true"><svg><use href="#i-${a.toLowerCase()}"/></svg></span>`
     : `<span class="waCoin" aria-hidden="true">${esc(String(a || "?").slice(0, 4))}</span>`;
-  // ora di un prezzo e sua etichetta: fonte, ora della quotazione, "fonte unica" se nessun altro exchange la conferma
-  const hm = t => Date.now() - t < 864e5 ? "ore " + new Date(t).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) : fDT(t);
+  // etichetta di un prezzo: fonte, ora (e giorno se non è oggi), "fonte unica" se nessun altro exchange la conferma
+  const hm = t => new Date(t).toDateString() === new Date().toDateString() ? "ore " + new Date(t).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) : fDT(t);
   const pxWhen = q => ({ chiusura: "ultima chiusura", demo: "dati finti" }[q.src] || q.src) + (q.pick ? ", scelto da te" : "") + (q.t ? " · " + hm(q.t) : "") + (SRC[q.src] && !q.ok2 && !q.pick ? " · fonte unica" : "");
   const altTxt = v => v.map(x => `${x.src} ${fPx(x.px)} (${hm(x.t)})`).join(" e ");
   // numero nel campo: all'italiana, senza separatore delle migliaia e senza esponente (prezzi da frazioni di centesimo)
   const inNum = x => { if (x == null || x === "" || !isFinite(+x)) return ""; let s = String(+(+x).toPrecision(12)); if (s.includes("e-")) s = (+x).toFixed(18).replace(/0+$/, ""); return s.replace(".", ","); };
   const fPctU = (x, d = 1) => x == null || !isFinite(x) ? "–" : nf(x, d) + "%";
   const scanReady = () => { const rp = getR(); return !!(rp && rp.scanner && Array.isArray(rp.scanner.righe)) && !(window.lazyPending && window.lazyPending("scanner")); };
-  // emergente: fuori dalla top 100 dello Scanner o assente dalla sua lista (oltre la 200ª); null se lo Scanner non è disponibile
+  // emergente: fuori dalla top 100 dello Scanner o assente dalla sua lista; null se lo Scanner non è disponibile
   const isEmerg = a => { if (a === "BTC" || a === "ETH") return false; if (!scanReady()) return null; const r = scanRow(a); return !r || r.top100 === false; };
   const emergOpen = () => build().filter(x => x.st.open && isEmerg(x.pos.asset)).reduce((s, x) => s + x.st.margin, 0);
-  // stop della strategia per il riepilogo: trailing W3.2 su BTC/ETH (solo con W3.2 nello stesso lato), stop dello Scanner sulle altcoin
+  // stop per il riepilogo: trailing W3.2 su BTC/ETH (con W3.2 nello stesso lato), stop dello Scanner sulle altcoin
   const stopOf = (a, lato, strategia) => {
     const W = Wof(a);
     if (W) return strategia === "W3.2" && W.status === "aperto" && W.side === lato && W.trail > 0 ? { stop: W.trail, src: "trailing W3.2", lev: null } : null;
@@ -1042,10 +1049,9 @@
     if (!r || r.lato !== lato) return null;
     return { stop: r.trail > 0 ? r.trail : null, src: "stop dello Scanner", lev: r.lev_max != null ? r.lev_max : null };
   };
-  // prezzo per i moduli: quello già noto, altrimenti lo chiede subito all'exchange e al mercato indicati
-  async function needPx(a, ex, mk, cb) { if (!pxOf(a) && !altOf(a)) await loadPx(a, ex, mk); cb(); }
-  // riga "prezzo attuale" sotto il campo prezzo: lo precompila finché l'utente non lo tocca (S.pxT) e ha il pulsante che lo copia;
-  // un prezzo da verificare non si precompila
+  // prezzo per i moduli: senza una quotazione già ricevuta la chiede all'exchange e al mercato indicati (anche BTC ed ETH)
+  async function needPx(a, ex, mk, cb) { if (!PX[a]) await loadPx(a, ex, mk); cb(); }
+  // riga "prezzo attuale" sotto il campo: lo precompila finché l'utente non lo tocca (S.pxT), con il pulsante che lo copia; non se è da verificare
   function paintSrc(f, a, S, upd) {
     const x = pxOf(a), v = altOf(a), b = f.querySelector("[data-src]");
     b.innerHTML = x ? `<span>Prezzo attuale <b>${fPx(x.px)}</b> · ${esc(pxWhen(x))}</span><button type="button" class="waCta sec sm" data-usepx>Usa prezzo attuale</button>`
@@ -1061,8 +1067,7 @@
   const dateErr = f => { const dt = f.data.value ? new Date(f.data.value) : null;
     return !dt || isNaN(dt) ? "Data non valida." : dt.getTime() > Date.now() + 36e5 ? "La data è nel futuro." : null; };
 
-  // blocco "Quanto" (Apri posizione e Aumenta): un solo importo (margine, quantità o valore) e la leva, gli altri due si calcolano;
-  // commissione stimata dal tasso dell'exchange, modificabile
+  // blocco "Quanto" (Apri posizione e Aumenta): un solo importo e la leva, gli altri due si calcolano; commissione stimata, modificabile
   const LEVS = [1, 2, 3, 5, 10];
   const qtyHtml = o => `<div class="grp"><span>Inserisci l'importo come</span>${segH("by", [["margine", "Margine $"], ["quantita", "Quantità"], ["valore", "Valore $"]], "margine")}</div>
       <label><span data-amtl></span>${numIn("importo", "", "")}</label>
@@ -1108,7 +1113,7 @@
           <button type="button" data-side="long"><b>Long</b><small>guadagni se sale</small></button><button type="button" data-side="short"><b>Short</b><small>guadagni se scende</small></button></div></div>
         <div class="waTwo"><div class="grp"><span>Mercato</span>${segH("mercato", [["perp", "Perp"], ["spot", "Spot"]], "perp")}</div>
           <div class="grp"><span>Exchange</span>${segH("exchange", [["Bitget", "Bitget"], ["OKX", "OKX"], ["altro", "Altro"]], "Bitget")}</div></div>
-        <div class="grp"><span>Strategia</span>${segH("strategia", [["W3.2", "W3.2"], ["scanner", "Scanner"], ["fuori segnale", "Fuori segnale"]], "fuori segnale")}<p class="waNote" data-hint></p></div>
+        <div class="grp"><span>Strategia</span>${segH("strategia", STRAT, "fuori segnale")}<p class="waNote" data-hint></p></div>
         <label><span>Data del segnale <small>compilata dalla strategia</small></span><input type="date" name="segnale_data"></label>
       </div>
       <div class="waStep" data-step="2" hidden>
@@ -1163,7 +1168,7 @@
       const Pl = C.plan({ px: d.px, qty: sz.qty, margin: sz.margin, lev: d.lev, lato: p.lato, mercato: p.mercato, stop: so && so.stop, levMax: so && so.lev, capital, feeRate: d.rate });
       const em = isEmerg(p.asset), EB = em ? C.emergBudget(emergOpen(), sz.margin, capital) : null, sig = f.segnale_data.value;
       const warns = [];
-      if (Pl.levOver) warns.push(wr(`Leva ${fLev(d.lev)} oltre la massima compatibile con lo stop (${fLev(Pl.levMax)}): la liquidazione arriverebbe prima dello stop.`));
+      if (Pl.levOver) warns.push(wr(`Leva ${fLev(d.lev)} oltre la massima compatibile con lo stop (${fLev(Pl.levMax)}): ${Pl.liqFirst ? "la liquidazione arriverebbe prima dello stop" : "margine di sicurezza non rispettato"}.`));
       else if (Pl.liqFirst) warns.push(wr(`La liquidazione stimata (${fPx(Pl.liq)}) arriva prima dello stop (${fPx(Pl.stop)}).`));
       if (Pl.liqD != null && Math.abs(Pl.liqD) < 10) warns.push(wr(`Liquidazione vicina: ${fPct(Pl.liqD)} dal prezzo d'ingresso.`, 1));
       if (EB && EB.over) warns.push(wr(`Moneta emergente: con questa posizione il margine sulle emergenti arriva a ${fUsd(EB.total)}, oltre l'1% del capitale (${fUsd(EB.limit)}). Regola: al massimo l'1%.`, 1));
@@ -1273,7 +1278,7 @@
     };
   }
 
-  // Riduci o chiudi: quota 25/50/75/100% (o quantità libera), prezzo live, P/L realizzato stimato prima di salvare
+  // Riduci o chiudi: quota o quantità libera, prezzo live, P/L realizzato stimato prima di salvare
   function redForm(pos) {
     const st = stOf(pos), S = {};
     const f = sheetForm(`Riduci o chiudi · ${pos.asset}`, `${posHead(pos, st)}
@@ -1385,7 +1390,7 @@
   }
   function posForm(pos) {
     const f = sheetForm(`Modifica posizione · ${pos.asset}`, `
-      <div class="grp">Strategia${segH("strategia", [["W3.2", "W3.2"], ["scanner", "Scanner"], ["fuori segnale", "Fuori segnale"]], pos.strategia)}</div>
+      <div class="grp">Strategia${segH("strategia", STRAT, pos.strategia)}</div>
       <div class="f2"><label>Leva${numIn("leva", pos.leva)}</label><label>Exchange<select name="exchange">${["Bitget", "OKX", "altro"].map(x => `<option${x === pos.exchange ? " selected" : ""}>${x}</option>`).join("")}</select></label></div>
       <label><span>Data del segnale <small>facoltativa</small></span><input type="date" name="segnale_data" value="${esc(pos.segnale_data || "")}"></label>
       <label>Note<textarea name="note" maxlength="500">${esc(pos.note || "")}</textarea></label>
@@ -1401,9 +1406,9 @@
   // prezzo: si sceglie una delle due fonti discordi o lo si scrive a mano (con la sua ora); la scelta si può togliere
   function pxForm(a) {
     const m = getManual(a), v = altOf(a), p = PX[a] || {}, pk = (k, t) => `<button type="button" class="waCta sec" data-pick="${k}">${t}</button>`;
-    const f = sheetForm(`Prezzo di ${a}`, (v ? `<p class="waNote">Le due fonti differiscono di oltre il ${C.PX_GAP}%: può essere un'altra moneta con la stessa sigla o un mercato fermo. Scegli la fonte giusta o scrivi il prezzo.</p>` +
-        v.map(x => pk(x.src, `${x.src} · ${fPx(x.px)} · ${hm(x.t)}`)).join("")
-        : `<p class="waNote">${p.px > 0 ? `Prezzo pubblico: ${fPx(p.px)} (${esc(pxWhen(p))}). Se non è la tua moneta, scrivi tu il prezzo.` : `Nessuna fonte pubblica ha un prezzo valido per ${esc(a)}.`}</p>`) +
+    const f = sheetForm(`Prezzo di ${a}`, `<p class="waNote">${v ? `Le due fonti differiscono di oltre il ${C.PX_GAP}%: può essere un'altra moneta con la stessa sigla o un mercato fermo. Scegli la fonte giusta o scrivi il prezzo.`
+        : p.px > 0 ? `Prezzo pubblico: ${fPx(p.px)} (${esc(pxWhen(p))}). Se non è la tua moneta, scrivi tu il prezzo.` : `Nessuna fonte pubblica ha un prezzo valido per ${esc(a)}.`}</p>` +
+      (v ? v.map(x => pk(x.src, `${x.src} · ${fPx(x.px)} · ${hm(x.t)}`)).join("") : p.px > 0 && !m ? pk(p.src, "È la mia moneta: confermo " + p.src) : "") +
       `<label><span>Prezzo attuale <small>$, a mano</small></span>${numIn("px", m && m.px)}</label>
       <p class="waNote">Il prezzo a mano resta su questo dispositivo con la sua ora e vale finché non lo togli.</p>${m ? pk("", "Togli la mia scelta: torna il prezzo pubblico") : ""}${bar("Usa questo prezzo")}`);
     const set = o => { try { o ? localStorage.setItem(manualKey(a), JSON.stringify(o)) : localStorage.removeItem(manualKey(a)); } catch (_) {} window.closeSheet(); render(); };

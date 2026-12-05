@@ -471,5 +471,249 @@ class TestCapitaleMigliaia(unittest.TestCase):
             with mock.patch.dict(os.environ, {"X_TEST": raw}):
                 self.assertEqual(weekly._env_float("X_TEST", 1.0), exp, raw)
 
+
+def _fonti(spot="2026-12-04", perp="2026-12-04", funding="2026-12-04", metrics="2026-12-04"):
+    """Fonti finte di W3.2 con l'ultimo giorno indicato (basta l'indice)."""
+    return {k: pd.DataFrame({"x": [1.0, 1.0]}, index=pd.DatetimeIndex([pd.Timestamp(v) - pd.Timedelta(days=1), pd.Timestamp(v)]))
+            for k, v in (("spot", spot), ("perp", perp), ("funding", funding), ("metrics", metrics))}
+
+
+def _giro_finto(stack, d, eth, st, ora, **extra):
+    """cli.daily() senza rete né Telegram, fermato dopo W3.2 (v2 che fallisce: resta il ramo del solo riepilogo). `eth` = fonti di
+    ETH o un'eccezione. Ritorna i mock di daily_brief e heartbeat."""
+    from radar import cli
+    P = mock.patch
+    for p in (P.object(cli, "update_all", return_value=d),
+              P.object(cli, "update_asset", **({"side_effect": eth} if isinstance(eth, Exception) else {"return_value": eth})),
+              P.object(cli, "weekly_alerts", return_value=[]), P.object(cli, "_load_state", return_value=st),
+              P.object(cli, "_save_state"), P.object(cli, "_now", return_value=pd.Timestamp(ora)),
+              P.object(cli.journal, "poll", return_value=0), P.object(cli.telegram, "send", return_value=False),
+              P("radar.coinalyze.update", return_value=None), P("radar.provlog.update", return_value=None),
+              P("radar.guard.update", return_value=None), P("radar.limiti.update", return_value=None),
+              P("radar.vix.update", return_value=None), P("radar.coherence.update", return_value={"problems": []}),
+              P("radar.preview.build", return_value=None), P("radar.macro.build", return_value=None),
+              P.object(cli, "collect_liquidations"), P.object(cli, "evaluate", side_effect=RuntimeError("v2 fermo qui")),
+              P("builtins.print")):
+        stack.enter_context(p)
+    brief = stack.enter_context(P.object(cli, "daily_brief"))
+    hb = stack.enter_context(P.object(cli, "heartbeat", **extra))
+    return brief, hb
+
+
+class TestRicontrolloR3(unittest.TestCase):
+    """Ricontrollo del 05/12/2026 (stato/controllo/R3.md): voci M1, L1 e L7."""
+
+    def setUp(self):
+        p = mock.patch.dict("os.environ", {"RADAR_HEARTBEAT": "1", "RADAR_DAILY_BRIEF": "1"})
+        p.start()
+        self.addCleanup(p.stop)
+
+    # ---- M1: «Prezzi alla chiusura del 04/12» e sotto «dati fino al 03/12»
+    def test_m1_riga_di_salute_con_la_data_dei_prezzi(self):
+        """Prezzi, stop e medie di W3.2 vengono dalle candele spot: la riga di salute porta quella data; la fonte indietro
+        (metrics arriva alle 07–09 UTC) si nomina a parte."""
+        from radar import cli, telegram
+        now = pd.Timestamp("2026-12-05 06:07")
+        dt = cli.source_dates(_fonti(metrics="2026-12-03"))
+        self.assertEqual(dt, {"spot": "2026-12-04", "perp": "2026-12-04", "funding": "2026-12-04", "metrics": "2026-12-03"})
+        hl = cli.health(dt["spot"], [], now, behind=cli.behind_lines(dt, dt["spot"]))
+        self.assertEqual(hl, "✅ Sistema ok · prezzi fino al 04/12 · metriche fino al 03/12 · decisione dom 06/12")
+        txt = telegram.today_brief({"weekly": cur("aperto", date="2026-12-04")}, "2026-12-05", hl)
+        self.assertIn("Prezzi alla chiusura del 04/12", txt)
+        self.assertNotIn("dati fino al 03/12", txt)                              # prima: le due date nello stesso messaggio
+        # tutte le fonti alla stessa data: riga di prima
+        dt = cli.source_dates(_fonti())
+        self.assertEqual(cli.behind_lines(dt, dt["spot"]), [])
+        self.assertEqual(cli.health(dt["spot"], [], now, behind=[]), "✅ Sistema ok · dati fino al 04/12 · decisione dom 06/12")
+        # più fonti indietro, ETH compreso: una voce per fonte, senza ripetere la stessa di BTC
+        dt = cli.source_dates(_fonti(funding="2026-12-03", metrics="2026-12-03"))
+        dt.update(cli.source_dates(_fonti(spot="2026-12-03", metrics="2026-12-03"), "ETH"))
+        self.assertEqual(cli.behind_lines(dt, "2026-12-04"),
+                         ["funding fino al 03/12", "metriche fino al 03/12", "ETH prezzi fino al 03/12"])
+        # con problemi la riga resta l'elenco dei problemi
+        self.assertEqual(cli.health("2026-12-04", ["x"], now, behind=["metriche fino al 03/12"]), "⚠️ 1 problema tecnico: x")
+
+    def test_m1_il_riepilogo_parte_agli_stessi_orari(self):
+        """brief_due continua a ricevere il minimo di tutte le fonti: con metrics in arrivo alle 08 il riepilogo parte al giro
+        delle 06:0x, non di notte; esiti uguali alla regola di prima a ogni ora da 00 a 09 UTC."""
+        from radar import cli
+
+        def prima(st, now, d):   # regola in uso fino al 05/12/2026
+            du = min(str(d[k].index.max().date()) for k in ("spot", "perp", "funding", "metrics"))
+            ieri = str((now - pd.Timedelta(days=1)).date())
+            return st.get("daily_brief") != str(now.date()) and (du >= ieri or now.hour >= 6)
+        esiti = {}
+        for nome, arrivo in (("metrics alle 08", 8), ("metrics alle 03", 3), ("mai", 99)):
+            st, partito = {}, None
+            for h in range(0, 10):
+                now = pd.Timestamp("2026-12-05") + pd.Timedelta(hours=h, minutes=7)
+                d = _fonti(metrics="2026-12-04" if h >= arrivo else "2026-12-03")
+                dt = cli.source_dates(d)
+                self.assertEqual(cli.brief_due(st, now, cli.data_until_of(dt)), prima(st, now, d), (nome, h))
+                if partito is None and cli.brief_due(st, now, cli.data_until_of(dt)):
+                    partito, st["daily_brief"] = h, "2026-12-05"
+            esiti[nome] = partito
+        self.assertEqual(esiti, {"metrics alle 08": 6, "metrics alle 03": 3, "mai": 6})
+
+    def test_m1_nel_giro(self):
+        """cli.daily(): a daily_brief arriva il minimo di tutte le fonti (orario invariato), alla riga di salute la data dei prezzi."""
+        import contextlib
+        from radar import cli
+        from radar.data import DATA_DIR, load_all, load_asset
+        if not all((DATA_DIR / f"{n}.csv").exists() for n in ("spot", "perp", "funding", "metrics", "fng", "eth_spot", "eth_perp")):
+            self.skipTest("dati mancanti")
+        d, eth = load_all(), load_asset("ETH")
+        fine = min(d[k].index.max() for k in ("spot", "perp", "funding", "metrics"))
+        d = {k: v[v.index <= fine] for k, v in d.items()}
+        eth = {k: v[v.index <= fine] for k, v in eth.items()}
+        d["metrics"], eth["metrics"] = d["metrics"].iloc[:-1], eth["metrics"].iloc[:-1]      # metrics un giorno indietro
+        ieri, ier_laltro = fine.strftime("%d/%m"), (fine - pd.Timedelta(days=1)).strftime("%d/%m")
+        with contextlib.ExitStack() as stack:
+            brief, _ = _giro_finto(stack, d, eth, {}, fine + pd.Timedelta(days=1, hours=3, minutes=7))
+            cli.daily()
+        a, k = brief.call_args
+        self.assertEqual(a[3], str((fine - pd.Timedelta(days=1)).date()))        # minimo delle fonti: come prima
+        self.assertFalse(cli.brief_due({}, fine + pd.Timedelta(days=1, hours=3, minutes=7), a[3]))   # alle 03 non parte
+        self.assertTrue(cli.brief_due({}, fine + pd.Timedelta(days=1, hours=6, minutes=7), a[3]))    # alle 06 sì
+        self.assertTrue(k["health"].startswith(f"✅ Sistema ok · prezzi fino al {ieri} · metriche fino al {ier_laltro} · decisione "),
+                        k["health"])
+
+    # ---- L1: «W3.2 ETH non calcolato» due volte al giorno
+    def test_l1_eth_non_calcolato_una_volta_se_e_l_unico_problema(self):
+        from radar import cli
+        s, st = Sender(), {}
+        pr = [cli.eth_ko_line({"weekly_eth": {"status": "aperto"}})]
+        notte, mattina = pd.Timestamp("2026-12-05 03:07"), pd.Timestamp("2026-12-05 07:07")
+        self.assertTrue(cli.heartbeat(cur("aperto"), st, notte, "2026-12-04", pr, s))
+        self.assertEqual((st.get("eth_error_alert"), st.get("heartbeat")), ("2026-12-05", None))
+        self.assertFalse(cli.heartbeat(cur("aperto"), st, mattina, "2026-12-04", pr, s))     # già detto oggi: non si ripete alle 07
+        self.assertEqual(st["heartbeat"], "2026-12-05")
+        self.assertEqual(len(s.texts), 1)
+        self.assertFalse(cli.heartbeat(cur("aperto"), st, mattina + pd.Timedelta(hours=1), "2026-12-04", pr, s))
+        self.assertTrue(cli.heartbeat(cur("aperto"), st, notte + pd.Timedelta(days=1), "2026-12-05", pr, s))   # il giorno dopo
+        self.assertEqual(len(s.texts), 2)
+        # con un altro problema il controllo delle 07 parte come prima
+        s2, st2 = Sender(), {}
+        self.assertTrue(cli.heartbeat(cur("aperto"), st2, notte, "2026-12-04", pr, s2))
+        self.assertTrue(cli.heartbeat(cur("aperto"), st2, mattina, "2026-12-04", pr + ["laboratorio non aggiornato"], s2))
+        self.assertEqual(len(s2.texts), 2)
+        # non detto prima delle 07: parte alle 07, una volta
+        s3, st3 = Sender(), {}
+        self.assertTrue(cli.heartbeat(cur("aperto"), st3, mattina, "2026-12-04", pr, s3))
+        self.assertFalse(cli.heartbeat(cur("aperto"), st3, mattina + pd.Timedelta(hours=1), "2026-12-04", pr, s3))
+        self.assertEqual(len(s3.texts), 1)
+
+    def test_l1_testo_con_la_conseguenza_solo_se_vera(self):
+        """Senza la valutazione di ETH il controllo orario del suo stop non gira (cli.asset_round → weekly_alerts →
+        weekly.check_intraday): lo si scrive solo se dallo stato risulta una posizione aperta o un ingresso in arrivo."""
+        import contextlib
+        from radar import cli
+        self.assertEqual(cli.eth_ko_line({"weekly_eth": {"status": "aperto"}}),
+                         "W3.2 ETH non calcolato: stop di ETH non sorvegliato finché dura")
+        self.assertEqual(cli.eth_ko_line({"weekly_eth": {"status": "segnale"}}),
+                         "W3.2 ETH non calcolato: stop di ETH non sorvegliato finché dura")
+        for st in ({}, {"weekly_eth": {"status": "nessuno"}}, {"weekly_eth": {"status": "uscita"}}, {"weekly_eth": None}):
+            self.assertEqual(cli.eth_ko_line(st), "W3.2 ETH non calcolato", st)
+        s = Sender()
+        self.assertTrue(cli.heartbeat(cur("aperto"), {}, pd.Timestamp("2026-12-05 03:07"), "2026-12-04",
+                                      [cli.eth_ko_line({"weekly_eth": {"status": "aperto"}})], s))
+        self.assertIn("• W3.2 ETH non calcolato: stop di ETH non sorvegliato finché dura", s.texts[0])
+        # nel giro: ETH che fallisce con uno short aperto nello stato; il controllo orario di ETH non è stato chiamato
+        from radar.data import DATA_DIR, load_all
+        if not all((DATA_DIR / f"{n}.csv").exists() for n in ("spot", "perp", "funding", "metrics", "fng")):
+            self.skipTest("dati mancanti")
+        d = load_all()
+        with contextlib.ExitStack() as stack:
+            _, hb = _giro_finto(stack, d, RuntimeError("ETH rotto"), {"weekly_eth": {"status": "aperto"}},
+                                d["spot"].index.max() + pd.Timedelta(days=1, hours=3, minutes=7), return_value=False)
+            cli.daily()
+            self.assertEqual([weekly.asset_of(c.args[0]) for c in cli.weekly_alerts.call_args_list], ["BTC"])
+        self.assertEqual(hb.call_args[0][4], ["W3.2 ETH non calcolato: stop di ETH non sorvegliato finché dura"])
+
+    # ---- M4: stato salvato anche dopo un giro fallito (daily.yml), quindi mai un file a metà
+    def test_m4_stato_mai_a_meta(self):
+        """Il workflow ora salva data/state.json anche se il passo Python fallisce o supera il limite di tempo: una scrittura
+        interrotta non deve lasciare un file troncato (sarebbe salvato e al giro dopo letto come stato perso)."""
+        import json
+        import tempfile
+        from radar import cli, journal, live
+        vera = Path.write_text
+
+        def interrotta(self, text, *a, **k):   # il processo muore a metà della scrittura
+            vera(self, text[: len(text) // 2])
+            raise OSError("processo fermato")
+        buono = {"weekly": {"notified": ["2026-11-15"]}, "last_run": "2026-12-05T05:03:00"}
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "state.json"
+            for mod, scrivi in ((cli, lambda: cli._save_state(dict(buono, heartbeat="2026-12-05"))),
+                                (live, lambda: live.save_state({"date": "2026-12-04", "v2": {"status": "nessuno"}})),
+                                (journal, lambda: journal.write_atomic(journal.STATE_FILE, json.dumps(dict(buono, tg_offset=5))))):
+                f.write_text(json.dumps(buono))
+                with mock.patch.object(mod, "STATE_FILE", f), mock.patch.object(Path, "write_text", interrotta):
+                    with self.assertRaises(OSError):
+                        scrivi()
+                self.assertEqual(json.loads(f.read_text()), buono, mod.__name__)       # resta la versione precedente intera
+            with mock.patch.object(cli, "STATE_FILE", f):
+                cli._save_state(dict(buono, heartbeat="2026-12-05"))
+            self.assertEqual(json.loads(f.read_text())["heartbeat"], "2026-12-05")
+            self.assertEqual([x.name for x in Path(tmp).iterdir()], ["state.json"])        # nessun file provvisorio lasciato
+        src = Path(journal.__file__).read_text() + Path(live.__file__).read_text() + Path(cli.__file__).read_text()
+        self.assertNotIn("STATE_FILE.write_text", src)
+
+    # ---- L7: «Problema tecnico: giro interrotto» a ogni giro finché dura
+    def test_l7_giro_interrotto_una_volta_ogni_sei_ore(self):
+        import json
+        import tempfile
+        from radar import cli
+        T = pd.Timestamp
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(cli, "STATE_FILE", Path(tmp) / "state.json"), \
+                mock.patch("builtins.print"):
+            f = Path(tmp) / "state.json"
+            f.write_text(json.dumps({"last_run": "2026-12-05T05:03:00", "weekly": {"status": "aperto"}}))
+            s = Sender()
+            self.assertFalse(cli.run_stopped_alert("ConnectionError", T("2026-12-05 06:07"), Sender(fail=True)))
+            self.assertNotIn("run_stopped_alert", json.loads(f.read_text()))              # non confermato: si riprova
+            self.assertTrue(cli.run_stopped_alert("ConnectionError", T("2026-12-05 06:07"), s))
+            st = json.loads(f.read_text())
+            self.assertEqual(st["run_stopped_alert"], "2026-12-05-1")
+            self.assertEqual((st["last_run"], st["weekly"]), ("2026-12-05T05:03:00", {"status": "aperto"}))   # il resto intatto
+            for h in (7, 8, 11):
+                self.assertFalse(cli.run_stopped_alert("ConnectionError", T(f"2026-12-05 {h:02d}:07"), s))
+            self.assertTrue(cli.run_stopped_alert("ConnectionError", T("2026-12-05 12:07"), s))    # fascia successiva
+            self.assertEqual(len(s.texts), 2)
+            self.assertTrue(s.texts[0].startswith("⚠️ <b>Problema tecnico: giro interrotto</b>"))
+            # nel dubbio l'avviso parte: stato illeggibile o assente (e non lo si riscrive), salvataggio che fallisce
+            f.write_text("{rotto")
+            s2 = Sender()
+            self.assertTrue(cli.run_stopped_alert("X", T("2026-12-05 12:07"), s2))
+            self.assertTrue(cli.run_stopped_alert("X", T("2026-12-05 13:07"), s2))
+            self.assertEqual(f.read_text(), "{rotto")
+            f.unlink()
+            self.assertTrue(cli.run_stopped_alert("X", T("2026-12-05 13:07"), s2))
+            self.assertFalse(f.exists())
+            f.write_text(json.dumps({"last_run": "x"}))
+            with mock.patch.object(cli, "_save_state", side_effect=OSError("disco pieno")):
+                self.assertTrue(cli.run_stopped_alert("X", T("2026-12-05 13:07"), s2))
+            self.assertEqual(len(s2.texts), 4)
+
+    def test_l7_nel_giro_l_eccezione_risale_sempre(self):
+        import json
+        import tempfile
+        from radar import cli
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(cli, "STATE_FILE", Path(tmp) / "state.json"), \
+                mock.patch.object(cli, "update_all", side_effect=ValueError("nessuna riga")), \
+                mock.patch.object(cli.journal, "poll", return_value=0), mock.patch("radar.coinalyze.update", return_value=None), \
+                mock.patch.object(cli, "_now", return_value=pd.Timestamp("2026-12-05 06:07")), \
+                mock.patch.object(cli.telegram, "send", return_value=77) as send, mock.patch("builtins.print"):
+            (Path(tmp) / "state.json").write_text(json.dumps({"last_run": "2026-12-05T05:03:00"}))
+            for _ in range(3):                                                    # tre giri nella stessa fascia
+                with self.assertRaises(ValueError):
+                    cli.daily()
+            self.assertEqual(send.call_count, 1)
+            self.assertIn("giro interrotto", send.call_args[0][0])
+            with mock.patch.object(cli, "run_stopped_alert", side_effect=RuntimeError("avviso rotto")):
+                with self.assertRaises(ValueError):                               # un guasto dell'avviso non nasconde l'errore vero
+                    cli.daily()
+
 if __name__ == "__main__":
     unittest.main()

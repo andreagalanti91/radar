@@ -21,7 +21,7 @@ import re
 import pandas as pd
 import requests
 
-from .data import DATA_DIR
+from .data import DATA_DIR, write_atomic
 
 JOURNAL_FILE = DATA_DIR / "journal.json"
 STATE_FILE = DATA_DIR / "state.json"
@@ -63,7 +63,7 @@ def load() -> dict:
 
 
 def save(j: dict) -> None:
-    JOURNAL_FILE.write_text(json.dumps(j, indent=1, default=str))
+    write_atomic(JOURNAL_FILE, json.dumps(j, indent=1, default=str))
 
 
 # ---------------------------------------------------------------- parsing
@@ -545,7 +545,7 @@ def poll() -> int:
         save(j)
     state = _read(STATE_FILE, {})   # rilettura: lo stato potrebbe essere cambiato
     state["tg_offset"] = max(u["update_id"] for u in ups) + 1
-    STATE_FILE.write_text(json.dumps(state, indent=2, default=str))
+    write_atomic(STATE_FILE, json.dumps(state, indent=2, default=str))
     return done
 
 
