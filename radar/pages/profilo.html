@@ -60,6 +60,7 @@
 #v-profilo a.row:focus-visible{outline:2px solid var(--tint);outline-offset:-2px}
 #v-profilo a.row>svg{width:16px;height:16px;color:var(--label3);flex:none}
 #v-profilo .row .v small.prDef{font-size:.76rem;color:var(--label3)}
+#v-profilo .prJsN{flex:1 0 100%;font-size:.78rem;color:var(--label2);line-height:1.4} #v-profilo .prJs .prMsg{flex:1 0 100%}
 #v-profilo .prMsg{margin:0;font:600 .82rem/1.4 var(--font);color:var(--green)} #v-profilo .prMsg.err{color:var(--red)}
 #v-profilo .prBot{display:grid;gap:16px}
 #v-profilo .prBotTop{display:flex;gap:12px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
@@ -173,9 +174,13 @@
     $p("prDatiB").innerHTML = `
       <div class="row"><span class="k"><b>Esporta il mio Wallet in CSV</b><small>Posizioni e movimenti del tuo account, per Excel o Numbers (separatore punto e virgola).</small><p class="prMsg" id="prCsvMsg" hidden></p></span>
         <span class="v">${btn("ter", "prCsv", "down", "Esporta CSV", "Esporta il mio Wallet in CSV")}</span></div>
+      <div class="row prJs"><span class="k"><b>Backup dei miei dati</b>${u ? `<small>File JSON con posizioni, movimenti, capitale e impostazioni${demo ? " · anteprima: dati finti, file «demo»" : ""}.</small>` : ""}</span>
+        <span class="v">${btn("ter", "prJson", "down", u ? "Scarica i miei dati" : "Accedi per scaricare", u ? "Scarica i miei dati" : "Accedi al tuo account per scaricare i tuoi dati")}</span>
+        <small class="prJsN">${u ? "Copia dei tuoi dati del Wallet e del capitale. Conservala in un posto sicuro (es. Google Drive)." : RA && RA.configured ? "Accedi al tuo account (dal Wallet) per scaricare la copia dei tuoi dati." : "L'accesso con account non è configurato in questa pagina: non ci sono dati da scaricare."}</small><p class="prMsg" id="prJsonMsg" hidden></p></div>
       <div class="row"><span class="k"><b>Dati aggiornati${giro ? " il" : ""}</b><small>${giro ? esc(giro) + " · " : "alla "}chiusura giornaliera del ${esc(fD((rp.weekly || {}).date || (rp.weekly_eth || {}).date || rp.date))}</small></span></div>
       ${B.commit ? `<div class="row"><span class="k"><b>Versione</b><small>commit <code>${esc(B.commit)}</code></small></span></div>` : ""}`;
     const cb = $p("prCsv"); if (!u || !window.WalletAPI) cb.disabled = true; else cb.onclick = exportCsv;
+    const jb = $p("prJson"); if (!u || !window.WalletAPI) jb.disabled = true; else jb.onclick = exportJson;
     // Info
     $p("prInfoB").innerHTML = `<a class="row" href="#metodo"><span class="k"><b>Come funziona</b><small>Regole della strategia W3.2, uscite e rischio.</small></span><svg aria-hidden="true"><use href="#i-chev"/></svg></a>
       <div class="row"><span class="k"><b>Strumento di analisi, non consulenza finanziaria</b><small>Le decisioni di investimento restano tue; i risultati passati non garantiscono quelli futuri.</small></span></div>`;
@@ -275,6 +280,26 @@
       a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
       m.textContent = `Scaricato ${name}: ${pos.length} ${pos.length === 1 ? "posizione" : "posizioni"}, ${mov.length} ${mov.length === 1 ? "movimento" : "movimenti"}.`;
     } catch (e) { m.classList.add("err"); m.textContent = "Esportazione non riuscita: " + String(e && e.message || e).slice(0, 120); }
+    m.hidden = false; b.disabled = false;
+  }
+
+  // backup JSON del database: righe del Wallet come arrivano da Supabase (sessione e RLS dell'utente) e metadati dell'account senza email.
+  // Il file nasce nel browser solo dopo che tutte le letture sono riuscite: in caso di errore nessun file parziale
+  async function exportJson() {
+    const RA = A(), b = $p("prJson"), m = $p("prJsonMsg"), demo = !!(RA.isDemo && RA.isDemo()); b.disabled = true; m.hidden = true; m.classList.remove("err");
+    try {
+      const usr = demo ? RA.user() : await RA.session();
+      if (!usr) throw new Error("accesso richiesto");
+      const { pos, mov } = await window.WalletAPI.rows(), prof = Object.assign({}, usr.user_metadata);
+      if (demo) prof.capitale = await window.WalletAPI.capital();   // in demo il capitale vive nell'archivio finto del Wallet
+      delete prof.email;
+      const d = new Date(), z = n => String(n).padStart(2, "0"), name = `radar-dati-${demo ? "demo-" : ""}${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}.json`;
+      const txt = JSON.stringify({ versione: 1, creato: d.toISOString(), utente: demo ? "demo" : usr.id || null, wallet_posizioni: pos, wallet_movimenti: mov, profilo: prof }, null, 2);
+      const url = URL.createObjectURL(new Blob([txt], { type: "application/json" })), a = document.createElement("a");
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+      m.textContent = `Scaricato ${name}: ${pos.length} ${pos.length === 1 ? "posizione" : "posizioni"}, ${mov.length} ${mov.length === 1 ? "movimento" : "movimenti"}.`;
+    } catch (e) { m.classList.add("err");
+      m.textContent = /accesso richiesto/.test(e && e.message) ? "Sessione scaduta: accedi di nuovo per scaricare i tuoi dati." : `${RA.errIT(e).replace(/\.?$/, ".")} Nessun file salvato.`; }
     m.hidden = false; b.disabled = false;
   }
 
