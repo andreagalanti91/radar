@@ -104,9 +104,9 @@ function hBars(rows) {   // barre orizzontali con lo zero in comune (positivi a 
 }
 function monthBars(mm) {   // barre per mese (verde/rosso = risultato)
   const mx = Math.max(...mm.map(m => m.netto), 0), mn = Math.min(...mm.map(m => m.netto), 0), sp = mx - mn || 1, z = mx / sp * 100;
-  const best = mm.reduce((a, b) => b.netto > a.netto ? b : a), worst = mm.reduce((a, b) => b.netto < a.netto ? b : a);
+  const best = mm.reduce((a, b) => b.netto > a.netto ? b : a), neg = mm.filter(m => m.netto < 0), worst = neg.length ? neg.reduce((a, b) => b.netto < a.netto ? b : a) : null;
   const lab = m => `${MESI[+m.k.slice(5, 7) - 1]} ${m.k.slice(2, 4)}`;
-  return `<div class="sg-mon"><div class="sg-capL"><span>migliore: <b class="${cls(best.netto)}">${usdS(best.netto)}</b> (${lab(best)})</span><span>peggiore: <b class="${cls(worst.netto)}">${usdS(worst.netto)}</b> (${lab(worst)})</span></div>` +
+  return `<div class="sg-mon"><div class="sg-capL"><span>migliore: <b class="${cls(best.netto)}">${usdS(best.netto)}</b> (${lab(best)})</span><span>${worst ? `peggiore: <b class="neg">${usdS(worst.netto)}</b> (${lab(worst)})` : "nessun mese in perdita"}</span></div>` +
     `<div class="sg-monB" role="img" aria-label="Risultato delle operazioni chiuse, mese per mese">${mm.map(m => { const h = Math.abs(m.netto) / sp * 100;
       return `<div title="${lab(m)}: ${usdS(m.netto)}"><i class="${m.netto >= 0 ? "pos" : "neg"}" style="${m.netto >= 0 ? `bottom:${(100 - z).toFixed(2)}%` : `top:${z.toFixed(2)}%`};height:${h.toFixed(2)}%"></i><span class="z" style="top:${z.toFixed(2)}%"></span></div>`; }).join("")}</div>` +
     `<div class="sg-monX" aria-hidden="true">${mm.map(m => `<b>${MESI[+m.k.slice(5, 7) - 1][0].toUpperCase()}</b>`).join("")}</div>` +
@@ -206,7 +206,7 @@ function sMetodo(d, X) {
   const W = A && A.confronto_w32 && A.confronto_w32.riepilogo, WL = { "W3.2 fuori": "Quando il Radar era fuori", contro: "Lato opposto al Radar", "d'accordo": "Stesso lato del Radar" };
   const conf = W ? `<div class="k-list">${W.map(x => kRow("", WL[x.relazione] || E(x.relazione), `${pl(x.operazioni, "operazione", "operazioni")} · ${x.in_utile} in utile`, `<b class="${cls(x.netto)}">${usdS(x.netto)}</b>`)).join("")}</div><p class="k-note">Solo le sue operazioni su BTC ed ETH, le due monete della strategia del Radar, fino al ${dmY(A.aggiornato_il)}.</p>`
     : `<p class="k-note">Confronto non calcolato: per questo wallet non c'è un'analisi descrittiva scritta.</p>`;
-  return `<div class="kSheet"><section class="k-sec"><p class="k-ans sm">Comportamenti misurati ${X.all.length === 1 ? "sull'unica operazione visibile" : `sulle ${X.all.length} operazioni visibili`}: quante volte è successo, non cosa farà.</p></section>` +
+  return `<div class="kSheet"><section class="k-sec"><p class="k-ans sm">Comportamenti misurati ${A && A.comportamenti ? `sulle operazioni dell'analisi del ${dmY(A.aggiornato_il)} (il totale è nella riga)` : X.all.length === 1 ? "sull'unica operazione visibile" : `sulle ${X.all.length} operazioni visibili`}: quante volte è successo, non cosa farà.</p></section>` +
     (altre.length ? `<section class="k-sec"><h3>${A ? `In più · analisi del ${dmY(A.aggiornato_il)}${Number.isInteger(A.sintesi_oggi) ? `; «Oggi» dai dati del ${dmY(d.aggiornato_il)}` : ", i numeri «oggi» sono di quel giorno"}` : "In più"}</h3><ol class="sg-pts" start="4" style="counter-reset:sgp 3">${altre.map(f => `<li><span>${f}</span></li>`).join("")}</ol></section>` : "") +
     `<section class="k-sec"><h3>Comportamenti ricorrenti</h3><div class="k-list">${C.slice(0, 6).join("")}</div></section>` +
     (C.length > 6 ? `<details class="k-det"><summary>Altri ${C.length - 6} comportamenti</summary><div class="k-detB"><div class="k-list">${C.slice(6).join("")}</div></div></details>` : "") +
