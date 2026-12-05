@@ -1,5 +1,5 @@
 # STATO · Registro sulla carta di F3-M50, F4-FLOW, «metà dopo 30 giorni oltre +15%» · 05/12/2026
-Stato: FATTO (modulo, registro, test) · non committato · card per la UI da fare (agente UI)
+Stato: COMPLETATO (1c75e43, pubblicato 05/12; nel report come uscite_carta, nessuna card in pagina: pagina al limite di peso)
 
 Prompt: «Registro sulla carta di F3-M50, F4-FLOW, “metà dopo 30 giorni oltre +15%”». B2 approvato dall'utente il 05/12
 (stato/DECISIONI-05-12.md, «Tutto consigliato»). Nessuna regola applicata: W3.2 non cambia, nessun avviso Telegram.

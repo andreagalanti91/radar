@@ -1,5 +1,5 @@
 # STATO · Capitale impostabile in Oggi e Posizioni · 04/12/2026
-Stato: IN CORSO
+Stato: COMPLETATO (pubblicato e verificato il 05/12; «stesso numero» in Oggi e Posizioni, 02f6d91)
 
 ## Prompt originale (per intero)
 "Voglio rendere 'Oggi' e 'Posizioni' vorrei impostare il capitale da suddividere eventualmente tra BTC ed ETH.

@@ -1,5 +1,5 @@
 # STATO · Wallet seguiti (Hyperliquid) · 04/12/2026
-Stato: IN CORSO (fase 5 pronta, da pubblicare)
+Stato: COMPLETATO (pubblicato e verificato sul sito il 05/12, deploy 17:16 UTC; ritocchi testo ebd1d38)
 
 ## Prompt originale (per intero)
 "Voglio aggiungere una sezione dove controllo dei wallet di hyperdash.

@@ -26,3 +26,7 @@ Wallet seguiti in produzione (stato/STATO-wallet-seguiti-04-12.md, variante B) e
 (stato/STATO-uscite-carta.md). Utente: ok resoconto del lunedì (nuovo testo da incollare lui), backup lo legge, chiave
 Coinalyze e calcolo fiscale lasciati così. Prossima azione: alla consegna di ciascun agente suite su copia pulita, commit,
 pubblicazione, verifica sul sito; infine stati a COMPLETATO e pausa della ripresa oraria.
+
+**05/12 ~17:50 UTC · CHIUSURA.** Pubblicati e verificati sul sito: livelli sotto il prezzo, Wallet seguiti, B2, ritocchi, «stesso
+numero». Nessun lavoro aperto lato tool. In attesa solo dell'utente: backup sul suo computer (BACKUP.md), testo del resoconto del
+lunedì da incollare. Controllo orario di ripresa da disattivare.

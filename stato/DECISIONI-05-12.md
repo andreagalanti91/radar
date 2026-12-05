@@ -7,12 +7,12 @@ F confermo; G confermo; H azioni dell'utente. W3.2 non cambia in nessun caso.
 ## Esecuzione
 | Gruppo | Chi | Quando | Stato |
 |---|---|---|---|
-| D (testi weekly.py) poi C (bot) | radar-dati | subito | in corso |
-| E2 anteprima funding e flussi | radar-ricerca | subito | fatta; scelta A, produzione con radar-ui |
-| E1 sezioni spente fuori dalla pagina | radar-ui | dopo la pubblicazione del template (13:35 UTC) | in corso |
-| B3 indicatore «guadagno protetto» | radar-ui | dopo E1 | in coda |
-| A Wallet seguiti in produzione (variante B) | radar-wallet / radar-ui | dopo E1 | – |
-| B2 registro sulla carta delle tre uscite | radar-ricerca / radar-dati | dopo C | – |
+| D (testi weekly.py) poi C (bot) | radar-dati | 05/12 | pubblicato e verificato |
+| E2 indicatore funding e flussi | radar-ui | 05/12 | pubblicato e verificato |
+| E1 sezioni spente fuori dalla pagina | radar-ui | 05/12 | pubblicato e verificato |
+| B3 indicatore «guadagno protetto» | radar-ui | 05/12 | pubblicato e verificato |
+| A Wallet seguiti in produzione (variante B) | radar-wallet / radar-ui | 05/12 | pubblicato e verificato |
+| B2 registro sulla carta delle tre uscite | radar-dati | 05/12 | pubblicato (dati nel report, senza card) |
 
 ## A · Wallet seguiti (anteprime in stato/ux-varianti/seguiti/img/)
 - A1 Variante: A scheda unica a blocchi / **B tre viste Ora · Operazioni · Metodo** (consigliata)
@@ -67,3 +67,7 @@ F confermo; G confermo; H azioni dell'utente. W3.2 non cambia in nessun caso.
 - Priorità 1: verifica del sito; D; E1; C2 e C4; suite, pubblicazione, verifica, rapporto finale.
 - Priorità 2 (solo se c'è tempo): B3, E2 variante A, C1, C3.
 - Rimandati alla prossima release: A (Wallet seguiti in produzione), B2 (registro sulla carta delle tre uscite).
+
+**Chiusura 05/12 ~17:50 UTC.** Tutti i gruppi eseguiti. Decisioni aggiunte dall'utente: «stesso numero» in Oggi e Posizioni
+(pubblicato); H1 chiave Coinalyze e H2 commercialista «lasciamo così»; resoconto del lunedì: testo nuovo da incollare
+dall'utente (stato/RESOCONTO-LUNEDI-NUOVO-PROMPT.md); backup: l'utente legge BACKUP.md.
