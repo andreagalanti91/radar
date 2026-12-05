@@ -1,6 +1,18 @@
 # Decisioni chieste all'utente · 05/12/2026
 
-Risposta attesa: codice e scelta (es. «A1 B, A2 sì, …») oppure «tutto consigliato». W3.2 non cambia in nessun caso.
+**Risposta dell'utente (05/12, circa 10:20 UTC): «Tutto consigliato».** Valgono le scelte in grassetto: A1 B, A2 sì, A3 in sequenza,
+A4 3 frasi; B1 no, B2 sì, B3 sì, B4 no per ora; C1 sì, C2 sì, C3 riscritto, C4 togliere; D tutti; E1 sì, E2 sì, E3 tenere;
+F confermo; G confermo; H azioni dell'utente. W3.2 non cambia in nessun caso.
+
+## Esecuzione
+| Gruppo | Chi | Quando | Stato |
+|---|---|---|---|
+| D (testi weekly.py) poi C (bot) | radar-dati | subito | in corso |
+| E2 anteprima funding e flussi | radar-ricerca | subito | in corso |
+| E1 sezioni spente fuori dalla pagina | sessione + agente | dopo la pubblicazione del template | – |
+| B3 indicatore «guadagno protetto» | radar-ui | dopo E1 | – |
+| A Wallet seguiti in produzione (variante B) | radar-wallet / radar-ui | dopo E1 | – |
+| B2 registro sulla carta delle tre uscite | radar-ricerca / radar-dati | dopo C | – |
 
 ## A · Wallet seguiti (anteprime in stato/ux-varianti/seguiti/img/)
 - A1 Variante: A scheda unica a blocchi / **B tre viste Ora · Operazioni · Metodo** (consigliata)
