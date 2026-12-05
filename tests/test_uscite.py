@@ -112,9 +112,9 @@ class TestTemplate(unittest.TestCase):
         self.assertIn("Stop automatico a ${usd(tLv)}", card)
         self.assertIn('Esce se domenica chiude ${L ? "sotto" : "sopra"} ${usd(eLv)}', card)
         self.assertIn('body("BTC", W, r.px)', card)                        # ridisegno col prezzo live
-        self.assertIn('body("ETH", E, E.price)', card)
+        self.assertIn('body("ETH", E, REFE.px)', card)                     # 04/12 (A2): ETH col prezzo dal vivo come BTC, altrimenti la chiusura
         self.assertIn("qxHtml(X.uscite, px)", T)                          # popup #wkDlg, BTC ed ETH
-        self.assertIn("qExitBar(tag, X, tag === \"BTC\" ? px : p)", T)      # Oggi: barra stop ↔ prezzo ↔ uscita in utile
+        self.assertIn("openQ(px)", T); self.assertIn("qExitBar(tag, X, p)", T)   # 04/12 (A4): il prezzo mostrato di BTC entra in openQ(px), che scarta le posizioni senza prezzo      # Oggi: barra stop ↔ prezzo ↔ uscita in utile
         self.assertIn('kRow(null, "Stop mobile", `controllato ogni ora', T)  # popup della pre-analisi: tutte le uscite con i $
         self.assertIn('id="wkQxD"', T)                                    # anche nel pannello
 

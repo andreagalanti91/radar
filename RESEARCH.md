@@ -488,6 +488,12 @@ R 0,125 invece di 0,25, Holm m = 4): nessuna passa e W3.2 resta com'è.
 - **Limite di restituzione:** metà al −50% dal massimo pari sull'insieme (×1,00, DD −18,8) ma ETH ×0,80 e BTC 2018 ×0,84; uscita totale ×0,31–0,83.
 - **Uscite dai dati** (flusso perp 3 exchange, DVOL, MVRV, OI, liquidazioni): FLOW ×1,25 sull'insieme, ma "metà 30 giorni dopo la prima chiusura a +15%" senza dati fa ×1,24–1,32 e un giorno a caso sulle stesse operazioni ×1,27–1,41 (FLOW sotto la mediana, p 0,75–0,82). Effetto di periodo: ×0,92–0,99 fino al 2022, ×1,26–1,42 dal 2023.
 - **Metodo:** (1) un'uscita informata da un dato si confronta con la stessa uscita a calendario e con un placebo sul solo giorno, a operazioni fissate; se tutte le fonti "funzionano" insieme e solo dal 2023, è il periodo. (2) L'OOS è una fetta della corsa continua: ripartire da flat crea operazioni mai esistite (short fantasma del 02/01/2023).
+**Lezione 136**: controllo complessivo dei numeri mostrati (04/12/2026, stato/controllo/C1–C6.md), partito da un'opzione molto dentro al denaro valutata −1.478 $ invece di circa +5.900 $:
+- **Una quotazione sola non è un prezzo.** Il «denaro» di un contratto poco scambiato può essere un segnaposto (5 $ su un valore di 13.900 $). Ogni prezzo preso da un book si confronta con un riferimento indipendente (valore teorico con la volatilità e il termine dell'exchange, contratto gemello, valore intrinseco) e, se non regge, si usa il riferimento dichiarandone l'origine. Stessa classe nel Wallet: prezzo «attuale» da una fonte sola, anche ferma da ore.
+- **Ogni numero porta la sua data e la sua unità.** Trovati: VIX e Treasury in punti scritti come percentuali; valori di cinque giorni diversi sotto «chiusura di ieri»; ETH alla chiusura sommato a BTC dal vivo; una scadenza già passata fra le prossime; un supporto già rotto in giornata mostrato come primo supporto.
+- **Un dato mancante non è zero.** Funding provvisorio letto per una pagina sola (47 monete su 106 senza metà mese) trattato come assente; monete senza spot ferme a «dati insufficienti»; prezzi sotto 0,00001 $ arrotondati a una cifra (SHIB: leva 10x e stop a 0%).
+- **I numeri di W3.2 di BTC ed ETH erano giusti** (ricalcolo indipendente di ingresso, stop, risultato, prossima decisione): gli errori stavano nei moduli di contorno, nati dopo e meno provati.
+- **Metodo che ha funzionato:** sei controllori in sola lettura, ognuno con un ricalcolo o una fonte indipendente e la caccia alla stessa classe d'errore; poi una correzione alla volta con il test che riproduce. Un risultato salvato prima di una correzione va ricalcolato (versione del calcolo nel file: scanner `REGOLE`), altrimenti l'errore resta in pagina fino al ciclo successivo.
 - **Descrittivo (38 operazioni):** dopo +30% 13 su 24 chiudono sotto +30% ma una sola sotto +5%; a −10% se ne riprendono 5 su 13, da −15% 2 su 7.
 **Lezione 126**: la "v1 · voto di 17 indicatori" dell'utente (trend, momentum, rottura e OBV giornalieri e settimanali; long ≥
 +0,50, short ≤ −0,90, uscita a ±0,25; research/v1_confronto) si riproduce esattamente (184.406 $ dal 2018, 30 operazioni, anche
@@ -1576,7 +1582,7 @@ sugli ingressi W3 (che usa già pf14z). Contesto, non regola. File: research/flu
 - Resoconto settimanale 23/11: chiusura del 22/11 a 61.271 $ → W3.2 resta SHORT dal 16/11 (ingresso 65.286, esposizione 0,972, trailing 75.764, EMA21 74.273, flusso −1,53σ, regime short); nessuna uscita; registro reale vuoto; guardia DD −3,2%, nessun allarme; registro provvisori: prima riga 22/11 (funding OKX provvisorio); dal 2021 10k → 83.129 $, DD −21,1%, 14 trade, WR 93%.
 - Resoconto settimanale 16/11: chiusura del 15/11 a 65.351 $ → SEGNALE SHORT W3 (regime short, flusso −0,93σ, EMA21 75.574): ingresso lunedì 16/11 all'apertura, esposizione 0,97, stop 82.163 $ (+25,7%), perdita allo stop ~12.600 $ su 50.000; registro dei trade reali vuoto; dal 2021 invariato 10k → 78.474 $, DD −21,1%, 13 trade, WR 92%.
 
-## Errori operativi da non ripetere (aggiornata 22/11/2026)
+## Errori operativi da non ripetere (aggiornata 04/12/2026)
 - Revisione completa del 13/11 (5 revisori + verifica incrociata, stato/STATO-revisione.md): W3 corretta e riprodotta da zero; trovati e
   corretti avvisi falsi ("stop toccato" dopo un'uscita EMA), variabili con virgola/punto delle migliaia che bloccavano il giro o
   davano 50 $ invece di 50.000 $, giro 00:30 mai partito (ora avviato ogni ora dalla catena liqsnap), perdita silenziosa di dati
@@ -1600,6 +1606,10 @@ sugli ingressi W3 (che usa già pf14z). Contesto, non regola. File: research/flu
 - Tab o sezioni che puntano a pagine non ancora pubblicate: mai pubblicare un menu senza la pagina (pagine in radar/pages/).
 - Git con agenti al lavoro: niente stash/rebase sui file che un agente sta modificando; ogni agente ha file suoi, il commit lo fa
   la sessione principale dopo test e render.
+- Prezzi e dati di contorno (lezione 136): mai una quotazione sola presa alla lettera; data e unità su ogni numero; un dato
+  mancante si dichiara, non diventa zero; dopo una correzione del calcolo i risultati già salvati si ricalcolano.
+- Pubblicare una parte del ramo di lavoro: copia nuova del ramo pubblicato (`git worktree add`) e cherry-pick, mai azzerare una
+  copia esistente; un comando rifiutato dal controllo dei permessi non si aggira.
 - Ricerche: tradurre le idee dell'utente in regole meccaniche testate su TUTTI i segnali (lezione 79), placebo e periodi separati;
   scrivere le soglie prima di guardare i risultati.
 - Dati esterni: niente scraping di siti contro i loro termini (Coinglass, Hyperdash) né User-Agent falsi; usare le API pubbliche

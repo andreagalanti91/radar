@@ -25,3 +25,20 @@ Classifica: risultato totale / calo massimo in dollari; a parità, storia più l
 Preferenza dichiarata (non filtro): operatività anche su BTC ed ETH, long e short.
 Avvertenza da riportare: la classifica contiene solo chi ha vinto finora (selezione dei sopravvissuti); un wallet scelto così
 non è una prova di metodo. Uso previsto: contesto, mai segnale per W3.2. Nessun avviso Telegram.
+
+## Parte 3 · filtri aggiunti dopo il primo esito · 04/12/2026 (scritti prima di ricalcolare la classifica)
+Dichiarazione: questi filtri NON sono pre-registrati rispetto al primo esito (`simili/SIMILI.md`): nascono da due difetti
+visti nei primi 5 della classifica (un conto con una sola operazione che conta; tre detentori di spot il cui risultato sui
+perp è negativo). Sono scritti e salvati prima di ricalcolare; delle misure usate qui sotto, al momento della scrittura
+conosco il valore solo per i 6 conti della tabella di SIMILI.md (risultato dai perp) e per nessuno (operazioni chiuse).
+Soglie tonde, scelte senza provarle.
+9. Il risultato viene dal trading in perp: risultato dai perp positivo e ≥ 50% del risultato totale (`perp_pnl_all / pnl_all`).
+10. Abbastanza operazioni per distinguere il metodo dal caso: almeno 5 operazioni chiuse nei dati disponibili (`n_ops_closed`,
+    esecuzioni degli ultimi 90 giorni o le ultime 2.000).
+Non aggiunto: un filtro sul capitale medio (conto quasi vuoto fino a poco prima). La storia del valore del conto non è nei
+dati salvati e il caso che voleva escludere ha una sola operazione che conta: lo esclude già il filtro 10.
+Classifica invariata (risultato totale / calo massimo in dollari; a parità, storia più lunga): i primi 2 fra chi passa gli
+8 filtri della Parte 2 più il 9 e il 10; 3 riserve. La preferenza BTC/ETH resta una preferenza: se nessuno dei primi 2 opera
+su BTC o ETH, si indica a parte il primo in classifica che lo fa (quota BTC/ETH ≥ 30% del volume, long e short), senza
+sostituire i due scelti. Si riporta anche l'esito con la soglia del filtro 10 a 3 e a 10 operazioni, per mostrare quanto
+la scelta dipende dalla soglia.

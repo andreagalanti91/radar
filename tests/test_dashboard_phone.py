@@ -43,9 +43,8 @@ class TestPreanalisiTelefono(unittest.TestCase):
         self.assertIn(".pvCtx .row .k{min-width:45%}", T)
 
     def test_riga_decisione_corta_con_posizione(self):
-        # con la posizione aperta "oggi short aperto" ripete il blocco sopra: su telefono resta solo la data della decisione
-        self.assertIn('class="pvWhenX"', T)
-        self.assertRegex(T, r"@media \(max-width:700px\)\{[^\n]*\.pvWhenX\{display:none\}")
+        # la riga "oggi short aperto" (.pvWhenX) non esiste più: era costruita e mai mostrata, tolta il 04/12/2026 con il suo CSS
+        self.assertNotIn("pvWhenX", T)
         self.assertRegex(T, r"@media \(max-width:700px\)\{[^\n]*\.pvPos \.x\{display:none\}")
 
 

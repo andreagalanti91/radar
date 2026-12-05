@@ -212,3 +212,36 @@ Correzioni di misura fatte dopo il primo giro, scritte nel docstring, soglie inv
   chi non è arrivato alla fase 2.
 - `dati/`: `run.json` (istante), `universo.json`, `fase1.json`, `fase2.json`, `finali.json`, `schede.json`,
   `fills/` (esecuzioni compatte del riferimento e dei primi cinque). `cache/` contiene le risposte grezze (143 MB, esclusa da git).
+
+## Aggiornamento · classifica con i filtri 9 e 10 · 04/12/2026
+
+Filtri aggiunti in `../CRITERI.md`, Parte 3, scritti e salvati (commit d5c2454) prima di questo ricalcolo; non sono
+pre-registrati rispetto al primo esito qui sopra, e lo dichiarano. Stessi dati (`dati/fase1.json`, `dati/fase2.json`,
+scaricati il 04/12 alle 12:32 UTC), nessuna richiesta nuova.
+
+- Filtro 9 (risultato dai perp positivo e ≥ 50% del totale): lo superano 21 dei 30; cadono i detentori di spot con
+  copertura (n. 2, 3 e 5 della prima classifica) e altri 6.
+- Filtro 10 (almeno 5 operazioni chiuse nei dati disponibili): lo superano 8 dei 30; cade il n. 1 della prima classifica
+  (3 operazioni chiuse, una sola che conta).
+- Passano entrambi: **6 conti**. Classifica invariata (risultato totale / calo massimo in dollari).
+
+| # | Ruolo | Indirizzo | Conto $ | Risultato totale $ | di cui perp $ | Calo max | Calo max $ | Rapporto | Operazioni chiuse (90 g) | Aperture/mese | Durata mediana | BTC/ETH |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | scelto | `0x1271bf72a18549ee6d2ea3ab7e5dd4ae1c4eb05f` | 575.479 | 299.916 | 292.634 | 24,5% | 32.489 | 9,2 | 17 (94% in profitto) | 5,7 | 3,9 g | 0% |
+| 2 | scelto | `0x21eaaee21905a7b9fbbb093caba2ee27fc1e9352` | 1.526.877 | 1.248.436 | 1.383.562 | 24,9% | 321.335 | 3,9 | 13 (69% in profitto) | 6,0 | 11,1 g | 67% (3 long, 3 short) |
+| 3 | riserva | `0xc822d309fe533f62cb616fa3631bd5edf62344bb` | 419.664 | 69.766 | 69.595 | 7,4% | 33.233 | 2,1 | 5 (60% in profitto) | 6,1 | 4,5 g | 0% |
+| 4 | riserva | `0x5643fdc9a46cd78e3b048fbdb25ac454b66262c4` | 1.116.096 | 21.091 | 21.091 | 1,0% | 11.161 | 1,9 | 7 (100% in profitto) | 2,3 | 2,5 g | 0% |
+| 5 | riserva | `0xce508465b243216fcf372d3146fd62e8f7a7b8e2` | 1.705.954 | 304.130 | 304.130 | 12,6% | 193.632 | 1,6 | 31 (61% in profitto) | 9,7 | 7,0 g | 48% (4 long, 1 short) |
+| 6 | (sesto) | `0xa9156670a7db314211cce45e34861c411b89a2a5` | 1.162.873 | 38.075 | 182.873 | 22,9% | 310.411 | 0,1 | 5 (60% in profitto) | 0,7 | 475,9 g | 50% (0 long, 1 short) |
+
+Scelti: il n. 1 `0x1271bf72a18549ee6d2ea3ab7e5dd4ae1c4eb05f` (stile del riferimento: solo short su monete minori, leva
+bassa) e il n. 2 `0x21eaaee21905a7b9fbbb093caba2ee27fc1e9352` (BTC ed ETH, long e short: è anche il conto che soddisfa la
+preferenza dichiarata, quindi non serve indicarne uno a parte).
+
+Quanto dipende dalla soglia del filtro 10: con 10 operazioni passano in 3 e i due scelti sono gli stessi; con 3 operazioni
+passano in 10 e torna in testa il conto con una sola operazione che conta (`0xf39e1e…`), con `0x1271bf…` secondo. La scelta
+regge quindi con una soglia fra 4 e 13 operazioni (da 14 in su esce `0x21eaae…`, che ne ha 13).
+
+Limiti: il calo massimo di entrambi è vicino alla soglia del 25% (24,5% e 24,9%): "poco drawdown" qui vuol dire "entro la
+soglia", non "basso". Le operazioni chiuse sono contate su 90 giorni: 17 e 13 operazioni non bastano a dire che il metodo
+funziona. Vale l'avvertenza sulla selezione dei sopravvissuti scritta sopra. Uso previsto: contesto, mai segnale per W3.2.

@@ -239,7 +239,7 @@ class NelBrowser(unittest.TestCase):
             mf: [C.modelFor(%s, null, "2026-11-17", "short"), C.modelFor(%s, "2026-08-23", "2026-11-17", "short"), C.modelFor(%s, null, "2026-11-17", "long")],
             dd: C.ddMax([{ t: "2026-01-02", d: 500 }, { t: "2026-01-03", d: -1000 }, { t: "2026-01-01", d: 0 }], 10000, 200),
             dd0: C.ddMax([{ t: "2026-01-02", d: 500 }, { t: "2026-01-03", d: -1000 }], null, 0),
-            num: ["2,80", "65.286", "65.286,5", "66.100", "0.125", "1.234.567", "65286.5", "abc", "", "−3,5"].map(C.parseNum),
+            num: ["2,80", "65.286", "65.286,5", "66.100", "0.125", "1.234.567", "65286.5", "abc", "", "−3,5"].map(s => { const r = C.readNum(s); return r.alt == null ? r.v : null; }),
             stats: C.stats([{ st: cl, pos: { strategia: "W3.2" } }, { st: pie, pos: { strategia: "fuori segnale" } }]) }; }""" % ((json.dumps(WEEKLY["history"]["trades"]),) * 3))
         self.assertAlmostEqual(r["avg"], (65000 * 0.1 + 62000 * 0.2) / 0.3, places=6)            # prezzo medio DCA
         self.assertAlmostEqual(r["qty"], 0.3)
@@ -281,7 +281,7 @@ class NelBrowser(unittest.TestCase):
         self.assertAlmostEqual(r["dd"]["pct"], -1000 / 10500 * 100, places=6)
         self.assertAlmostEqual(r["dd0"]["usd"], -1000)
         self.assertIsNone(r["dd0"]["pct"])
-        self.assertEqual(r["num"], [2.8, 65286, 65286.5, 66100, 0.125, 1234567, 65286.5, None, None, -3.5])
+        self.assertEqual(r["num"], [2.8, None, 65286.5, None, 0.125, 1234567, 65286.5, None, None, -3.5])   # "65.286" e "66.100": ambigui, nessun numero indovinato (tests/test_wallet_b.py)
         s = r["stats"]
         self.assertEqual((s["n"], s["wins"], s["nSig"], s["nOff"]), (2, 1, 1, 1))
         self.assertEqual(self.errs, [])
@@ -522,6 +522,8 @@ class NelBrowser(unittest.TestCase):
             pg.click("#sheet [data-next]")
             self.assertIn("importo", pg.inner_text("#sheet .err"))
             pg.fill("#sheet input[name=importo]", "1.000")
+            self.assertNotIn("$3.000", pg.inner_text("#sheet [data-calc]"))                    # "1.000" si legge in due modi: nessun calcolo finché non si sceglie
+            pg.click("#sheet label:has(input[name=importo]) [data-rd=m]")                      # migliaia
             pg.click("#sheet [data-lev='3']")
             self.assertIn("$3.000", pg.inner_text("#sheet [data-calc]"))                       # valore = margine × leva
             self.assertIn("$1,80", pg.inner_text("#sheet [data-feev]"))                        # 0,06% di 3.000
@@ -574,6 +576,7 @@ class NelBrowser(unittest.TestCase):
             pg.click("#sheet .waForm button[type=submit]")
             self.assertIn("Prezzo", pg.inner_text("#sheet .waForm .err"))                     # validazione
             pg.fill("#sheet .waForm input[name=prezzo]", "61.000")
+            pg.click("#sheet label:has(input[name=prezzo]) [data-rd=m]")                       # "61.000" è ambiguo: si conferma la lettura a migliaia
             pg.click("#sheet [data-seg=by] [data-v=quantita]")
             pg.fill("#sheet .waForm input[name=importo]", "0,05")
             prev = pg.inner_text("#sheet [data-prev]")

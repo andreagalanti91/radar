@@ -20,3 +20,13 @@ Altra informazioni, non ho ben capito il funzionamento delle opzioni. In allegat
 Quando l'agente consegna: leggere il diff, suite completa, guardare i render; mostrare gli screenshot all'utente e pubblicare
 solo dopo il suo ok (regola: l'utente sceglie l'interfaccia dalle anteprime). Se l'agente si è fermato a metà (limite d'uso):
 controllare `git status`/`git diff radar/dashboard_template.html radar/pages/profilo.html` e riprenderlo o rilanciarlo.
+
+## Aggiornamento 04/12 18:15 UTC
+Fatto dall'agente UI e salvato sul ramo di lavoro (c325b2f): riga "Capitale della strategia" in Profilo (capitale in $, quota su
+BTC, scorciatoie), `window.CapU` nel template, Oggi/Posizioni/Opzioni/Pre-analisi riscalati per asset, tests/test_capitale.py
+(8 test), suite completa verde in copia pulita (818), pagina a 849.518 B. Immagini in stato/ux-varianti/capitale/img/ (8 nel
+repo), mandate all'utente. NON pubblicato.
+Da fare prima di pubblicare: contratti interi delle opzioni (voce A21 di stato/controllo/CORREZIONI-PAGINA.md, agente blocco A);
+nota "ricostruita" dell'opzione (A22). Dubbio lasciato all'utente: riga del capitale in vista anche nella pagina Opzioni.
+Prossima azione: pubblicare insieme alle correzioni della pagina del controllo; verificare sul sito con capitale non impostato
+(numeri dell'esempio invariati) e impostato.

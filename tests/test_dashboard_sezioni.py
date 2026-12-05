@@ -71,7 +71,8 @@ class TestMenu(unittest.TestCase):
         self.assertIn('const L = $("opLine"); if (!L || !OPZIONI_ON) return;', T)  # riga in Oggi solo con il flag
         self.assertIn('<div class="view" id="v-opzioni" hidden>', T)
         self.assertNotIn('href="#opzioni" data-v="opzioni"', T.split("<script")[0])   # voce aggiunta dal JS, prima di Scanner
-        self.assertIn("if (OPZIONI_ON && viewEl(\"opzioni\"))", T)
+        self.assertIn('[OPZIONI_ON, "opzioni", "opz", "Opzioni", "scanner"]', T)   # 04/12/2026: un ciclo solo per le tre voci riaccendibili
+        self.assertIn("if (on && viewEl(v))", T)
         self.assertIn("/* 8 voci (Opzioni nel menu dal 27/11, OPZIONI_ON): etichette intere, la barra scorre */", T)
 
     def test_book_spento_ma_presente(self):

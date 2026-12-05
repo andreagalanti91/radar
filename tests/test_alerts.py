@@ -239,6 +239,30 @@ class TestControlloC5(unittest.TestCase):
         self.assertIn("• W3.2 ETH non calcolato", s.texts[0])
 
 
+class TestStatoSenzaChiaviMorte(unittest.TestCase):
+    def test_chiavi_morte_tolte_al_salvataggio(self):
+        """C5 · L4: le chiavi dei moduli tolti non si riscrivono; quelle in uso (anche weekly_intraday_keys) restano; nessun
+        modulo le nomina più."""
+        import json
+        import tempfile
+        from pathlib import Path
+        from radar import cli
+        st = {"intra": {"seen": ["BNB:exit:1776816000"] * 50}, "commod": {"XAG": {}}, "intraday_keys": ["x"],
+              "weekly": {"announced": "2026-11-15"}, "weekly_intraday_keys": [], "v2": {"status": "nessuno"}, "heartbeat": "2026-12-04"}
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(cli, "STATE_FILE", Path(d) / "state.json"):
+            cli._save_state(st)
+            salvato = json.loads((Path(d) / "state.json").read_text())
+        self.assertEqual(sorted(salvato), ["heartbeat", "v2", "weekly", "weekly_intraday_keys"])
+        radice = Path(cli.__file__).parent
+        for f in radice.glob("*.py"):
+            if f.name == "cli.py":
+                continue
+            src = f.read_text()
+            for k in cli.CHIAVI_MORTE:
+                for forma in (f'["{k}"]', f'get("{k}"', f'setdefault("{k}"'):
+                    self.assertNotIn(forma, src, f"{f.name} usa ancora la chiave di stato {k}")
+
+
 class TestHeartbeatAndStale(unittest.TestCase):
     def test_heartbeat_una_volta_dopo_le_7(self):
         """Tutto ok: nessun messaggio separato (la riga «✅ Sistema ok» è nel riepilogo); con problemi un messaggio al giorno dopo

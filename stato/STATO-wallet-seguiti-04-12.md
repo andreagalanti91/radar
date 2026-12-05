@@ -23,14 +23,18 @@ Poco drawdown, buon p&l. La mia strategia la conosci. Poche mosse ma buone. Avvi
 2. Ricerca di 2 wallet simili secondo CRITERI.md (agente B). [x] commit e253e9d · 30 conti superano gli 8 filtri; i primi 5 della
    classifica scritta sono in gran parte non-trader (posizione unica, spot HYPE con copertura); più vicini allo stile dell'utente:
    n.4 0x1271bf… (short su monete minori, 16/17 in utile) e il 13° 0x21eaae… (BTC/ETH 67% del volume, long e short, 6 aperture/mese).
-   Decisione dell'utente: tenere i primi 2 come da regola scritta, oppure filtri aggiuntivi dichiarati prima (quota del risultato
-   dai perp, minimo di operazioni chiuse, capitale medio minimo) e nuova classifica sui dati già raccolti in simili/dati/.
+   Deciso con «Procedi come credi sia meglio» (04/12): filtri 9 e 10 scritti in CRITERI.md Parte 3 prima del ricalcolo (commit
+   d5c2454: risultato dai perp ≥ 50% del totale; almeno 5 operazioni chiuse) e classifica rifatta sugli stessi dati (834e90f,
+   simili/SIMILI.md, sezione "Aggiornamento"): passano in 6; SCELTI 0x1271bf72a18549ee6d2ea3ab7e5dd4ae1c4eb05f e
+   0x21eaaee21905a7b9fbbb093caba2ee27fc1e9352; riserve 0xc822d3…, 0x5643fd…, 0xce5084…. Scelta stabile con soglia fra 4 e 13 operazioni.
 3. Analisi del wallet (dopo 1). [x] research/wallet_seguiti/ANALISI.md, analisi_2fcb.json; revisione critica fatta (regge con correzioni, tutte applicate)
 4. Anteprima della sezione a 400/1280 (dopo 1). [x] stato/ux-varianti/seguiti/ (variante A a blocchi, B con selettore Ora/Operazioni/Metodo); in attesa della scelta dell'utente
 5. Revisione, test, aggiornamento automatico, pubblicazione dopo la scelta dell'utente. [ ]
 
-Prossima azione: attendere le decisioni dell'utente (quali 2 wallet simili; variante A o B; voce di menu; sequenza o scala del tempo;
-3 o 7 frasi di metodo); poi messa in produzione (adattare il JS alle chiavi nuove, sezione in file separato, workflow orario, test, deploy).
+Prossima azione: attendere le decisioni dell'utente sulle anteprime (variante A o B: consigliata B; voce di menu "Wallet seguiti";
+sequenza o scala del tempo; 3 o 7 frasi di metodo): NON erano fra le quattro decisioni delegate, l'aspetto lo sceglie l'utente.
+Poi messa in produzione con i tre wallet (riferimento + i due scelti): adattare il JS alle chiavi nuove, sezione in file
+separato, workflow orario, test, deploy.
 
 ## Note per la messa in produzione
 - Le anteprime in stato/ux-varianti/seguiti/dati/ usano la PRIMA versione di analisi_2fcb.json: dopo la revisione sono cambiate/tolte chiavi

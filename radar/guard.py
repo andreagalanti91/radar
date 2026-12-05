@@ -54,11 +54,24 @@ def compute(wcur: dict, start: str) -> dict:
             break
     out["stops_in_a_row"], out["last_stop"] = n, last
     if out["dd_pct"] is not None and out["dd_pct"] <= DD_ALARM:
-        out["why"].append(f"equity {out['dd_pct']:+.1f}% dal massimo del {out['peak_date']} (soglia {DD_ALARM:.0f}%)")
+        out["why"].append(f"equity {_pct(out['dd_pct'], 1)} dal massimo del {_gma(out['peak_date'])} (soglia {_pct(DD_ALARM, 0)})")
     if n >= STOPS_ALARM:
-        out["why"].append(f"{n} stop consecutivi in perdita (ultimo: segnale del {last}; soglia {STOPS_ALARM})")
+        out["why"].append(f"{n} stop consecutivi in perdita (ultimo: segnale del {_gma(last)}; soglia {STOPS_ALARM})")
     out["alarm"] = bool(out["why"])
     return out
+
+
+def _pct(x: float, d: int) -> str:
+    """−15,2%: virgola decimale e meno tipografico, come gli altri messaggi."""
+    return f"{x:+.{d}f}%".replace(".", ",").replace("-", "−")
+
+
+def _gma(day) -> str:
+    """'2026-12-03' -> '03/12/2026'."""
+    try:
+        return pd.Timestamp(day).strftime("%d/%m/%Y")
+    except Exception:  # noqa: BLE001
+        return str(day)
 
 
 def events(g: dict) -> list[str]:
