@@ -16,6 +16,10 @@ PAGES = Path(__file__).with_name("pages")   # pagine separate: Liquidazioni (spe
 # serve `const HL_ON = true;` nel template e la sua voce in VIEWS / PAGE_OF. Le pagine senza interruttore entrano sempre.
 INTERRUTTORI = {"book.html": "BOOK_ON", "liquidazioni.html": "LIQ_ON", "hyperliquid.html": "HL_ON"}
 BRAND = ROOT / "brand"
+# Wallet seguiti (#seguiti): codice in radar/pages/seguiti.{js,css} e dati in data/seguiti/ (radar/seguiti.py, ogni ora), pubblicati
+# come file a parte accanto a index.html (site/seguiti.js, site/seguiti/*.json) e scaricati solo aprendo la sezione (sgLoad nel template)
+SEGUITI_DATI = ROOT / "data" / "seguiti"
+SEGUITI_ANALISI = ROOT / "research" / "wallet_seguiti"   # analisi descrittive scritte (campo "analisi" di elenco.json)
 WALLET_CONFIG = Path(__file__).with_name("wallet_config.json")   # Wallet reale: URL Supabase e chiave pubblica (supabase_config)
 MANIFEST = {
     "name": "Radar Signal BTC", "short_name": "Radar Signal", "start_url": "./#oggi", "display": "standalone",
@@ -66,6 +70,9 @@ def render(report: dict, out: Path | None = None, standalone: bool = True) -> Pa
         from .scout import summary
         report = dict(report, scout=summary(ROOT / "data"))
     report, files = split(report)
+    sg = pubblica_seguiti(out.parent)
+    if sg:
+        report["_seguiti"] = sg
     # file secondari accanto a index.html (prima della pagina: chi apre la pagina nuova trova già i suoi file)
     for name, body in files.items():
         (out.parent / name).write_text(body)
@@ -80,6 +87,44 @@ def render(report: dict, out: Path | None = None, standalone: bool = True) -> Pa
             shutil.copy(BRAND / name, out.parent / name)
         (out.parent / "manifest.webmanifest").write_text(json.dumps(MANIFEST, indent=1))
     return out
+
+
+def pubblica_seguiti(site: Path, dati: Path | None = None) -> str | None:
+    """Wallet seguiti: site/seguiti.js (CSS di radar/pages/seguiti.css + JS di radar/pages/seguiti.js) e site/seguiti/ con
+    elenco.json, <indirizzo>.json e analisi_<indirizzo>.json (solo se elenco.json indica un file di research/wallet_seguiti/).
+    Ritorna "seguiti.js?v=impronta" (il template lo scarica alla prima apertura di #seguiti) o None se manca qualcosa:
+    un errore qui non ferma la pubblicazione del resto del sito."""
+    dati = dati or SEGUITI_DATI
+    js, css = PAGES / "seguiti.js", PAGES / "seguiti.css"
+    try:
+        elenco = json.loads((dati / "elenco.json").read_text(encoding="utf-8"))
+        if not (js.exists() and css.exists() and isinstance(elenco, list)):
+            return None
+        cart = site / "seguiti"
+        cart.mkdir(parents=True, exist_ok=True)
+        pubblicato = []
+        for v in elenco:
+            a = str((v or {}).get("indirizzo", "")).lower()
+            if not re.fullmatch(r"0x[0-9a-f]{40}", a):
+                continue
+            v = dict(v, indirizzo=a)
+            if (dati / f"{a}.json").exists():
+                shutil.copy(dati / f"{a}.json", cart / f"{a}.json")
+            else:
+                v.pop("riepilogo", None)   # nessun file da aprire: l'elenco lo mostra come "dati non ancora raccolti"
+            src = SEGUITI_ANALISI / Path(str(v.pop("analisi", "") or "")).name
+            if src.suffix == ".json" and src.is_file():
+                shutil.copy(src, cart / f"analisi_{a}.json")
+                v["analisi"] = f"analisi_{a}.json"
+            pubblicato.append(v)
+        (cart / "elenco.json").write_text(json.dumps(pubblicato, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        body = (f"(function(){{var s=document.createElement('style');s.textContent={json.dumps(css.read_text(encoding='utf-8'))};"
+                f"document.head.appendChild(s);}})();\n" + js.read_text(encoding="utf-8"))
+        (site / "seguiti.js").write_text(body, encoding="utf-8")
+        return f"seguiti.js?v={hashlib.sha1(body.encode()).hexdigest()[:10]}"
+    except (OSError, ValueError) as e:
+        print(f"[dashboard] Wallet seguiti non pubblicati: {e!r}")
+        return None
 
 
 def pagine_accese(template: str) -> list[Path]:

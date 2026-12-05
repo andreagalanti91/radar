@@ -22,6 +22,7 @@ import csv
 import gzip
 import io
 import json
+import os
 import re
 import sys
 import time
@@ -165,15 +166,40 @@ def leggi_fills(p: Path) -> list[dict]:
     return out
 
 
-def scrivi_fills(p: Path, fills: list[dict]) -> None:
+def scrivi_atomico(p: Path, dati: bytes) -> None:
+    """Scrittura in un file temporaneo accanto e sostituzione in un passo: un giro interrotto (limite di tempo del workflow)
+    lascia la versione precedente intera, mai un file a metà."""
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_name(p.name + ".tmp")
+    tmp.write_bytes(dati)
+    os.replace(tmp, p)
+
+
+def _csv_gz(fills: list[dict], intestazione: bool) -> bytes:
     buf = io.StringIO()
     w = csv.DictWriter(buf, fieldnames=COLONNE, lineterminator="\n")
-    w.writeheader()
+    if intestazione:
+        w.writeheader()
     for f in fills:
         w.writerow({k: f[k] for k in COLONNE})
-    p.parent.mkdir(parents=True, exist_ok=True)
-    with open(p, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as gz:   # mtime=0: file identico a parità di dati
-        gz.write(buf.getvalue().encode("utf-8"))
+    return gzip.compress(buf.getvalue().encode("utf-8"), mtime=0)   # mtime=0: file identico a parità di dati
+
+
+def scrivi_fills(p: Path, fills: list[dict], vecchie: list[dict] | None = None) -> str:
+    """Scrive il file delle esecuzioni. Caso normale del giro orario: le esecuzioni già salvate (`vecchie`, lette da `p`) sono
+    l'inizio di quelle nuove, e allora si AGGIUNGE in coda un membro gzip con le sole righe nuove (i byte già scritti non
+    cambiano: il file nel repository cresce di poco a ogni commit invece di essere riscritto da 750 KB). Se l'ordine delle
+    righe già salvate cambia (esecuzioni dello stesso millisecondo riordinate) il file si riscrive intero.
+    Ritorna 'invariato', 'aggiunte' o 'riscritto'."""
+    if vecchie and p.exists():
+        n = len(vecchie)
+        if [f["tid"] for f in fills[:n]] == [f["tid"] for f in vecchie]:
+            if len(fills) == n:
+                return "invariato"
+            scrivi_atomico(p, p.read_bytes() + _csv_gz(fills[n:], intestazione=False))
+            return "aggiunte"
+    scrivi_atomico(p, _csv_gz(fills, intestazione=True))
+    return "riscritto"
 
 
 # ------------------------------------------------------------------ ricostruzione pura: esecuzioni → operazioni
@@ -907,8 +933,8 @@ def aggiorna_uno(api: Api, voce: dict, dexes: list[str], data_dir: Path = DIR, o
     port = api.post({"type": "portfolio", "user": a}, 20)
     doc = componi(a, voce, fills, stato, flussi, port, funding, voci, prec, ora_ms, completo)
     data_dir.mkdir(parents=True, exist_ok=True)
-    scrivi_fills(p_fills, fills)
-    p_json.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    scrivi_fills(p_fills, fills, vecchie)
+    scrivi_atomico(p_json, (json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8"))
     q = doc["quadratura"]
     log(f"{voce.get('nome') or a}: {len(fills)} esecuzioni (+{len(fills) - len(vecchie)}), {doc['operazioni']['n_chiuse']} operazioni chiuse, "
         f"{doc['operazioni']['n_aperte']} aperte, posizioni {'ok' if q['posizioni']['ok'] else 'DIVERSE'}, {api.calls} richieste")
@@ -946,7 +972,7 @@ def aggiorna_elenco(esiti: dict, data_dir: Path = DIR) -> bool:
             cambiato = True
     if cambiato:
         righe = ",\n".join("  " + json.dumps(v, ensure_ascii=False, separators=(", ", ": ")) for v in elenco)
-        p.write_text("[\n" + righe + "\n]\n", encoding="utf-8")
+        scrivi_atomico(p, ("[\n" + righe + "\n]\n").encode("utf-8"))
     return cambiato
 
 
