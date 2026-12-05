@@ -16,6 +16,7 @@ Fonti:
 from __future__ import annotations
 
 import io
+import os
 import time
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
@@ -31,6 +32,16 @@ OKX_INST = "BTC-USDT-SWAP"
 # asset di W3.2: simbolo Binance (spot e perp USDT-M), contratto OKX per i giorni non ancora archiviati, prefisso dei file in data/
 ASSETS = {"BTC": {"symbol": SYMBOL, "okx": OKX_INST, "prefix": ""},
           "ETH": {"symbol": "ETHUSDT", "okx": "ETH-USDT-SWAP", "prefix": "eth_"}}
+
+
+def write_atomic(path, text: str) -> None:
+    """Scrive `text` in un file provvisorio accanto a `path` e lo sostituisce in un colpo solo (os.replace): se il processo è
+    fermato a metà (errore, limite di tempo del workflow) resta la versione precedente intera, mai un file troncato. Per
+    data/state.json (marcatori degli avvisi inviati) e data/journal.json."""
+    path = Path(path)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text)
+    os.replace(tmp, path)
 
 
 def cache_name(name: str, asset: str = "BTC") -> str:

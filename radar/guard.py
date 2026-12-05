@@ -88,7 +88,7 @@ def format_alarm(g: dict, asset: str = "BTC") -> str:
     return tg.msg(tg.head("⚠️", asset, "Soglia d'allarme: rivedi la strategia"),
                   *[f"• {tg.esc(x)}" for x in g["why"]],
                   "Consigliato: revisione e rischio dimezzato (decidi tu).",
-                  tg.details(f"Storico dal vivo dal {tg.dm(g['since'])}. Nessuna azione automatica: segnali e posizione "
+                  tg.details(f"Storico dal vivo dal {_gma(g['since'])}. Nessuna azione automatica: segnali e posizione "
                              "non cambiano."),
                   tg.foot())
 

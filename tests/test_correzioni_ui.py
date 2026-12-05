@@ -89,7 +89,7 @@ class Scanner(unittest.TestCase):
     """2, 12, 13, 15."""
 
     def test_con_contro_btc_con_lo_stesso_criterio(self):
-        self.assertIn("bv = r => bS(r) ? r.btc_sig : r.btc", SCAN)
+        self.assertIn('bv = r => r.t === "BTC" ? null : bS(r) ? r.btc_sig : r.btc', SCAN)   # ricontrollo R2 · L7: BTC non è «con BTC»
         cell = SCAN[SCAN.index("const btcCell = r =>"):SCAN.index("const oper = r =>")]
         self.assertIn("bv(r)", cell)
         self.assertIn("<small>oggi</small>", cell)                     # ripiego su btc dichiarato
@@ -165,7 +165,8 @@ class Scadenze(unittest.TestCase):
             p = Path(t) / "x.js"; p.write_text(js)
             out = subprocess.run([NODE, str(p)], capture_output=True, text=True, timeout=60)
         self.assertEqual(out.returncode, 0, out.stderr)
-        self.assertEqual(json.loads(out.stdout), ["00:03", "alle 00:03 UTC", "al dato del 02/11 04:00 UTC", "scadenza più grande: 25/12",
+        self.assertEqual(json.loads(out.stdout), ["00:03 UTC", "alle 00:03 UTC",   # ricontrollo R1 · L2: l'ora del dato porta sempre «UTC»
+                                                  "al dato del 02/11 04:00 UTC", "scadenza più grande: 25/12",
                                                   "scadenza trimestrale: 25/12", "al dato delle opzioni"])
 
     def test_mai_oggi_per_il_prezzo_delle_opzioni(self):

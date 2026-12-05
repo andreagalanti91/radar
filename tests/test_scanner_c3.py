@@ -15,7 +15,7 @@ import pandas as pd
 
 from radar import scanner as SC
 from radar import weekly as W
-from tests.test_scanner import FakeNet, feats_finte, seed_feats, serie, universo_finto
+from tests.test_scanner import SEED, FakeNet, feats_finte, seed_feats, serie, universo_finto
 
 UTC = timezone.utc
 DOM, SAB = pd.Timestamp("2026-11-29"), pd.Timestamp("2026-11-28")
@@ -469,6 +469,207 @@ class FundingProvvisorio(unittest.TestCase):
                     raise AssertionError(f"richiesta non attesa: {n}")
             again = SC.giro(None, dd, now + timedelta(hours=1), Muta(), cache, uni, None)
             self.assertEqual(again["calcolato"], out["calcolato"])
+
+
+# ------------------------------------------------------------------ ricontrollo del 05/12/2026 (stato/controllo/R2.md · M2)
+class ReteGram:
+    """Liste dell'universo come le fonti vere del 05/12/2026: CoinGecko chiama la moneta GRAM («Gram (prev. Toncoin)», id
+    the-open-network); GRAMUSDT è lo spot e il perp vivo di Binance, GRAM-USDT-SWAP su OKX, GRAMUSDT su Bitget; TONUSDT resta
+    nell'archivio con i file a volume zero."""
+
+    def __init__(self):
+        from tests.test_scanner import RetiUniverso, cg_top
+        self.base, self.calls = RetiUniverso(), []
+        self.top = cg_top()
+        self.top[4].update(id="the-open-network", symbol="gram", name="Gram (prev. Toncoin)")
+
+    def __call__(self, url, params=None):
+        self.calls.append(url)
+        if url == SC.CG_MARKETS:
+            return json.dumps(self.top).encode()
+        if url == SC.BITGET_CONTRACTS:
+            return json.dumps({"data": [{"symbol": "GRAMUSDT", "baseCoin": "GRAM", "quoteCoin": "USDT", "symbolType": "perpetual", "symbolStatus": "normal"}]}).encode()
+        if url == SC.OKX_INSTR:
+            return json.dumps({"data": [{"instId": "GRAM-USDT-SWAP" if params["instType"] == "SWAP" else "GRAM-USDT", "state": "live"}]}).encode()
+        if url == SC.BN_TICKER:
+            return json.dumps([{"symbol": "GRAMUSDT"}, {"symbol": "TONUSDT"}]).encode()
+        if url == SC.S3_LIST:
+            pre = params["prefix"]
+            return ("<ListBucketResult><Prefix>" + pre + "</Prefix><IsTruncated>false</IsTruncated>" +
+                    "".join(f"<CommonPrefixes><Prefix>{pre}{x}/</Prefix></CommonPrefixes>" for x in ("GRAMUSDT", "TONUSDT")) +
+                    "</ListBucketResult>").encode()
+        if "/daily/klines/" in url:
+            from tests.test_scanner import zip_csv
+            if "/GRAMUSDT/" in url or "/TONUSDT/" in url:
+                return zip_csv(f"1795449600000,1,1,1,1,{'1000' if '/GRAMUSDT/' in url else '0'},0,0,0,0,0,0")
+            return None
+        return self.base(url, params)
+
+
+class CambioDiSimbolo(unittest.TestCase):
+    """TON/Gram risultava «nessun perp»: lo scanner cercava ancora TONUSDT (fermo dal 30/06/2026), mentre dal 02/07/2026 spot e
+    perp sono GRAMUSDT. Ora il ticker è GRAM e la storia fino al cambio viene dai file dello studio di TON (cambio 1:1), come POL
+    con la storia di MATIC."""
+
+    def test_universo_con_il_simbolo_di_oggi(self):
+        self.assertEqual(SC.STORIA, {"GRAM": ("TON", "2026-07-02")})
+        self.assertNotIn("GRAM", SC.TICK)
+        u = SC.build_universo_top200(SC.Rete(ReteGram(), pausa=0), date(2026, 12, 5), SC.universo_precedente(Path("/inesistente")))
+        m = {x["ticker"]: x for x in u["monete"]}
+        self.assertNotIn("TON", m)
+        g = m["GRAM"]
+        self.assertEqual((g["fonte"], g["perp"], g["spot"], g["okx"], g["bitget"], g["div"]),
+                         ("binance", "GRAMUSDT", "GRAMUSDT", "GRAM-USDT-SWAP", "GRAMUSDT", 1))
+        self.assertEqual((g["id"], g["nome"], g["classe"]), ("the-open-network", "Gram (prev. Toncoin)", "breve"))   # classe dello studio (TON)
+        self.assertNotIn("nd", g)
+
+    def test_storia_raccordata(self):
+        """Serie di GRAM = file dello studio di TON fino al giorno prima del cambio + GRAMUSDT dal 02/07/2026. Una vecchia cache
+        TON_* con i prezzi fermi a volume zero (perp delistato) non entra."""
+        seme = {k: SC._seed("GRAM", k, SEED) for k in ("spot", "perp", "funding")}
+        self.assertEqual([str(seme[k].index[-1].date()) for k in ("spot", "perp", "funding")], ["2026-06-30", "2026-06-23", "2026-06-23"])
+        self.assertTrue((seme["perp"]["volume"] > 0).all())
+        self.assertIsNone(SC._seed("GRAM", "spot", None))
+        self.assertIsNone(SC._seed("NONESISTE", "spot", SEED))
+        nuova = serie(n=151, end="2026-11-29", drift=-1.0, seed=7, p0=1.6)        # dal 02/07/2026
+        self.assertEqual(str(nuova.index[0].date()), "2026-07-02")
+        fund = {"GRAMUSDT": pd.DataFrame({"funding": 0.0001}, index=nuova.index)}
+        net = ReteLunedi({"GRAMUSDT": nuova}, {"GRAMUSDT": nuova}, fund, "2026-11-29")
+        c = {"ticker": "GRAM", "fonte": "binance", "spot": "GRAMUSDT", "perp": "GRAMUSDT", "div": 1, "okx": None, "bitget": "GRAMUSDT"}
+        oggi = date(2026, 11, 30)
+        with tempfile.TemporaryDirectory() as d:
+            cache = Path(d)
+            ferma = pd.DataFrame({"open": 1.5901, "high": 1.5901, "low": 1.5901, "close": 1.5901, "volume": 0.0, "tbv": 0.0},
+                                 index=pd.date_range("2026-06-24", "2026-11-24", name="date"))
+            ferma.to_csv(cache / "TON_perp.csv.gz", compression="gzip")
+            s1 = SC.aggiorna_moneta(SC.Rete(net, pausa=0), c, cache, oggi, oggi - timedelta(days=SC.WINDOW_DAYS), SEED)
+            self.assertIsNone(s1["errore"])
+            self.assertFalse(any("TONUSDT" in u for u in net.calls))               # si scarica solo il simbolo di oggi
+            for k in ("spot", "perp", "funding"):
+                self.assertTrue((cache / f"GRAM_{k}.csv.gz").exists(), k)
+            sp, pp, fu = s1["spot"], s1["perp"], s1["funding"]
+            self.assertEqual((str(sp.index[0].date()), str(sp.index[-1].date())), ("2024-08-08", "2026-11-29"))
+            self.assertAlmostEqual(float(sp.loc["2026-06-30", "close"]), 1.6)       # ultimo giorno di TONUSDT
+            self.assertNotIn(pd.Timestamp("2026-07-01"), sp.index)                  # giorno senza scambi fra i due simboli
+            self.assertAlmostEqual(float(sp.loc["2026-07-02", "close"]), float(nuova.loc["2026-07-02", "close"]))
+            self.assertEqual(len(pp.loc["2026-06-24":"2026-07-01"]), 0)
+            self.assertTrue((pp["volume"] > 0).all())                               # nessun prezzo fermo del vecchio perp
+            self.assertEqual(str(fu.index[-1].date()), "2026-10-31")               # archivio mensile; novembre dalla fonte viva (qui vuota)
+            self.assertEqual(set(fu.loc["2026-07-02":, "source"]), {"binance"})
+            self.assertEqual(float(fu.loc["2026-06-23", "funding"]), float(seme["funding"].loc["2026-06-23", "funding"]))
+            st = SC.stato_moneta(SC.feats(sp, pp, fu), date(2026, 11, 29))
+            self.assertIn(st["lato"], ("flat", "long", "short"))                    # calcolabile: prima «nessun perp»
+            # secondo giro: riparte dalla cache di GRAM, poche richieste
+            n0 = len(net.calls)
+            s2 = SC.aggiorna_moneta(SC.Rete(net, pausa=0), c, cache, oggi, oggi - timedelta(days=SC.WINDOW_DAYS), SEED)
+            self.assertEqual(len(s2["spot"]), len(sp))
+            self.assertLess(len(net.calls) - n0, 20)
+
+    def test_il_risultato_salvato_si_ricalcola_una_volta_con_la_lista_aggiornata(self):
+        """Il risultato pubblicato (regole 2) e la lista della settimana già in cache hanno ancora TON senza fonte: al primo giro
+        il risultato si ricalcola e nella lista si risolve di nuovo solo la moneta con il simbolo cambiato. La classifica non si
+        rifà a metà settimana (cambierebbero le righe e gli ingressi dei registri sulla carta): le altre monete restano uguali."""
+        now = datetime(2026, 12, 5, 10, 6, tzinfo=UTC)
+        with tempfile.TemporaryDirectory() as d:
+            cache = Path(d)
+            aaa = {"ticker": "AAA", "nome": "Aaa", "id": "aaa", "rank_oggi": 10, "perp": "AAAUSDT", "fonte": "binance", "spot": "AAAUSDT"}
+            ton = {"ticker": "TON", "nome": "Gram (prev. Toncoin)", "id": "the-open-network", "rank_oggi": 31, "classe": "breve", "da": None,
+                   "scheda": None, "bitget": None, "okx": None, "spot": "TONUSDT", "fonte": None, "perp": None, "div": 1, "spot_okx": None,
+                   "nd": "nessun perp su Binance, OKX o Bitget: flusso perp non calcolabile"}
+            zzz = {"ticker": "ZZZ", "nome": "Zzz", "id": "zzz", "rank_oggi": 150, "perp": None, "fonte": None}
+            vecchia = {"aggiornato": "2026-11-30", "monete": [aaa, ton, zzz], "esclusi": [{"id": "tether", "t": "USDT", "motivo": "stablecoin"}]}
+            (cache / SC.UNIV_CACHE).write_text(json.dumps(vecchia))
+            net = ReteGram()
+            u = SC.aggiorna_universo(SC.Rete(net, pausa=0), now, cache)
+            self.assertFalse(any(x.startswith("https://api.coingecko.com/") for x in net.calls))   # classifica non rifatta
+            self.assertEqual([m["ticker"] for m in u["monete"]], ["AAA", "GRAM", "ZZZ"])
+            self.assertEqual((u["monete"][0], u["monete"][2]), (aaa, zzz))            # le altre monete: identiche
+            g = u["monete"][1]
+            self.assertEqual((g["fonte"], g["perp"], g["spot"], g["okx"], g["bitget"], g["rank_oggi"], g["classe"], g["id"]),
+                             ("binance", "GRAMUSDT", "GRAMUSDT", "GRAM-USDT-SWAP", "GRAMUSDT", 31, "breve", "the-open-network"))
+            salvata = json.loads((cache / SC.UNIV_CACHE).read_text())
+            self.assertEqual((salvata["regole"], salvata["aggiornato"], salvata["esclusi"]), (SC.REGOLE, "2026-11-30", vecchia["esclusi"]))
+            net2 = ReteGram()
+            SC.aggiorna_universo(SC.Rete(net2, pausa=0), now + timedelta(hours=1), cache)
+            self.assertEqual(net2.calls, [])                                         # stessa settimana, stessa versione: nessuna richiesta
+            # liste degli exchange non disponibili: la lista resta com'è e non si segna aggiornata; il giro dopo riprova
+            # (test_lista_non_aggiornata_si_riprova_al_giro_dopo)
+            (cache / SC.UNIV_CACHE).write_text(json.dumps(vecchia))
+
+            class Giu:
+                calls = []
+
+                def __call__(self, url, params=None):
+                    raise ConnectionError("rete giù")
+            u3 = SC.aggiorna_universo(SC.Rete(Giu(), pausa=0, max_err=10**6), now, cache)
+            self.assertEqual([m["ticker"] for m in u3["monete"]], ["AAA", "TON", "ZZZ"])
+            self.assertEqual(json.loads((cache / SC.UNIV_CACHE).read_text()), vecchia)
+        up, btc = serie(end="2026-11-29", drift=1.0, seed=2, p0=0.01), serie(end="2026-11-29", drift=1.0, seed=4, p0=20000)
+        net = ReteLunedi({"BTCUSDT": btc, "UPXUSDT": up}, {"BTCUSDT": btc}, {"BTCUSDT": pd.DataFrame({"funding": 0.0001}, index=btc.index)}, "2026-11-29")
+        uni = [c for c in universo_finto() if c["ticker"] in ("BTC", "UPX")]
+        with tempfile.TemporaryDirectory() as d:
+            dd, cache = Path(d) / "data", Path(d) / "cache"
+            dd.mkdir()
+            pubblicato = {"settimana": "2026-11-29", "provvisorio": False, "regole": 2, "righe": [{"t": "TON", "lato": None}], "dati": {}}
+            (dd / "scanner.json").write_text(json.dumps(pubblicato))
+            out = SC.giro(None, dd, now, SC.Rete(net, pausa=0), cache, uni, None)
+            self.assertNotIn("TON", [r["t"] for r in out["righe"]])
+            self.assertEqual(json.loads((dd / "scanner.json").read_text())["regole"], SC.REGOLE)
+
+    def test_lista_non_aggiornata_si_riprova_al_giro_dopo(self):
+        """Se nel giro del ricalcolo una lista degli exchange non risponde, la lista resta con TON: il risultato non deve portare
+        la versione corrente del calcolo, altrimenti non si riprova fino a lunedì. Al giro dopo, con la rete sana, GRAM è
+        calcolata; finché la lista resta da aggiornare il risultato salvato non si ricalcola a vuoto."""
+        nuova = serie(n=151, end="2026-11-29", drift=-1.0, seed=7, p0=1.6)        # GRAMUSDT dal 02/07/2026
+        liste = ReteGram()
+
+        class Rete(ReteLunedi):
+            bitget_giu = True
+
+            def __call__(self, url, params=None):
+                if url == SC.BITGET_CONTRACTS and self.bitget_giu:
+                    self.calls.append(url)
+                    raise ConnectionError("Bitget giù")
+                if url in (SC.BITGET_CONTRACTS, SC.OKX_INSTR, SC.BN_TICKER, SC.S3_LIST):
+                    self.calls.append(url)
+                    return liste(url, params)
+                return super().__call__(url, params)
+        net = Rete({"GRAMUSDT": nuova}, {"GRAMUSDT": nuova}, {"GRAMUSDT": pd.DataFrame({"funding": 0.0001}, index=nuova.index)},
+                   "2026-11-29", oggi="2026-12-01")
+        ton = {"ticker": "TON", "nome": "Gram (prev. Toncoin)", "id": "the-open-network", "rank_oggi": 31, "classe": "breve", "da": None,
+               "scheda": None, "bitget": None, "okx": None, "spot": "TONUSDT", "fonte": None, "perp": None, "div": 1, "spot_okx": None,
+               "nd": "nessun perp su Binance, OKX o Bitget: flusso perp non calcolabile"}
+        now = datetime(2026, 12, 1, 10, 6, tzinfo=UTC)
+        with tempfile.TemporaryDirectory() as d:
+            dd, cache = Path(d) / "data", Path(d) / "cache"
+            dd.mkdir()
+            cache.mkdir()
+            (cache / SC.UNIV_CACHE).write_text(json.dumps({"aggiornato": "2026-11-30", "monete": [ton], "esclusi": []}))
+            (dd / "scanner.json").write_text(json.dumps({"settimana": "2026-11-29", "provvisorio": False, "regole": 2,
+                                                         "righe": [{"t": "TON", "lato": None}], "dati": {}}))
+            giro = lambda ora: SC.giro(None, dd, now + timedelta(hours=ora), SC.Rete(net, pausa=0), cache, None, SEED)  # noqa: E731
+            uno = giro(0)                                                         # Bitget giù: lista non aggiornata
+            self.assertEqual([(r["t"], r["lato"]) for r in uno["righe"]], [("TON", None)])
+            self.assertNotEqual(uno.get("regole"), SC.REGOLE)                     # il giro dopo deve riprovare
+            self.assertNotEqual(json.loads((dd / "scanner.json").read_text()).get("regole"), SC.REGOLE)
+            self.assertIn("lista precedente", " ".join(uno["universo"]["avvisi"]))
+            n = len(net.calls)
+            due = giro(1)                                                         # ancora giù: si riprova la lista, non il calcolo
+            self.assertEqual(due["calcolato"], uno["calcolato"])
+            self.assertIn(SC.BITGET_CONTRACTS, net.calls[n:])
+            self.assertLess(len(net.calls) - n, 12)                               # liste e sonda del perp, non i dati delle monete
+            self.assertFalse(any("/monthly/" in u or u == SC.SPOT_API for u in net.calls[n:]))
+            net.bitget_giu = False
+            tre = giro(2)                                                         # rete sana: GRAM calcolata
+            r = {x["t"]: x for x in tre["righe"]}
+            self.assertEqual(list(r), ["GRAM"])
+            self.assertIn(r["GRAM"]["lato"], ("flat", "long", "short"))
+            self.assertTrue(r["GRAM"]["bg"])
+            self.assertEqual(tre["regole"], SC.REGOLE)
+            self.assertNotIn("lista_in_sospeso", tre)
+            n = len(net.calls)
+            quattro = giro(3)                                                     # a posto: nessuna richiesta
+            self.assertEqual((quattro["calcolato"], len(net.calls)), (tre["calcolato"], n))
 
 
 if __name__ == "__main__":

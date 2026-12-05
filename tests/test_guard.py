@@ -31,6 +31,14 @@ class TestGuard(unittest.TestCase):
         g = guard.compute(wcur([1.0] * 10, t), "2026-11-01")
         self.assertEqual(g["why"], ["2 stop consecutivi in perdita (ultimo: segnale del 04/11/2026; soglia 2)"])
 
+    def test_storico_dal_vivo_con_l_anno(self):
+        """Ricontrollo del 05/12/2026 (R3 · L5): «Storico dal vivo dal 31/10» senza anno, le altre date del messaggio lo hanno."""
+        g = guard.compute(wcur([1.0, 1.2, 1.1, 1.0]), "2026-10-31")
+        txt = guard.format_alarm(g)
+        self.assertIn("Storico dal vivo dal 31/10/2026. Nessuna azione automatica", txt)
+        self.assertIn("dal massimo del 02/11/2026", txt)
+        self.assertIn("Storico dal vivo dal 22/11/2026.", guard.format_alarm({"why": ["x"], "since": "2026-11-22"}, "ETH"))
+
     def test_stop_consecutivi(self):
         t = [tr("2026-11-01", "2026-11-03", "stop", -9.0), tr("2026-11-04", "2026-11-06", "trail", -2.0)]
         g = guard.compute(wcur([1.0] * 10, t), "2026-11-01")

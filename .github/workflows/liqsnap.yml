@@ -31,13 +31,18 @@ jobs:
       - name: Fascia di 6 ore degli avvisi tecnici
         # anti-duplicato degli avvisi tecnici: al massimo uno per tipo in ogni fascia di 6 ore UTC; il marcatore è una voce di
         # cache per tipo e fascia. Se la cache non risponde l'avviso parte comunque (controllo del 04/12/2026, C5 · M5)
+        # Giorno e ora da una sola chiamata a date: con due, a cavallo della mezzanotte, usciva la fascia del giorno prima
         id: fascia
-        run: echo "f=$(date -u +%F)-$(( 10#$(date -u +%H) / 6 ))" >> "$GITHUB_OUTPUT"
+        run: t=$(date -u '+%F %H') && echo "f=${t% *}-$(( 10#${t#* } / 6 ))" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - name: Una fotografia all'ora per ~5 ore (e avvio orario di daily.yml)
+        # limite di tempo più basso di quello del job: il ciclo finisce da solo entro 320 minuti più l'ultima fotografia e il
+        # suo push; se un comando resta bloccato (git, gh) il passo risulta FALLITO e non annullato, così partono il riavvio
+        # della catena e l'avviso; oltre il limite del job tutto veniva annullato in silenzio (ricontrollo del 05/12/2026, R3 · M5)
+        timeout-minutes: 340
         env:
           LOOP_MIN: ${{ vars.RADAR_LIQSNAP_LOOP_MIN || '320' }}
           GH_TOKEN: ${{ github.token }}

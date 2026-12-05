@@ -111,12 +111,16 @@ def art(side: str | None, prep: str = "") -> str:
     return f"{a} {side_up(side)}"
 
 
-def health_line(data_until: str | None, problems: list[str] | None, next_dec: str | None) -> str:
-    """Riga di salute in fondo al riepilogo "Oggi" (il messaggio di salute separato parte solo con problemi)."""
+def health_line(data_until: str | None, problems: list[str] | None, next_dec: str | None,
+                behind: list[str] | None = None) -> str:
+    """Riga di salute in fondo al riepilogo "Oggi" (il messaggio di salute separato parte solo con problemi). `data_until` è la
+    data dei prezzi di W3.2, la stessa di «Prezzi alla chiusura del …»; `behind` nomina le fonti ferme a un giorno prima
+    ("metriche fino al 03/12"): con una fonte indietro la data si dichiara dei prezzi, non di tutti i dati."""
     if problems:
         n = len(problems)
         return f"⚠️ {n} problem{'a' if n == 1 else 'i'} tecnic{'o' if n == 1 else 'i'}: " + esc("; ".join(problems))
-    return ("✅ Sistema ok" + (f" · dati fino al {dm(data_until)}" if data_until else "")
+    quando = (f" · {'prezzi' if behind else 'dati'} fino al {dm(data_until)}" if data_until else "")
+    return ("✅ Sistema ok" + quando + "".join(f" · {esc(x)}" for x in behind or [])
             + (f" · decisione {gdm(next_dec)}" if next_dec else ""))
 
 

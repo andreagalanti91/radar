@@ -108,7 +108,7 @@
     ["/uscito", "59800 btc comm 13,5", "Uscita; con una quantità minore di quella aperta è un'uscita parziale."],
     ["/registro", "", "Ultime operazioni vere confrontate con il modello."],
   ];
-  // stati del bot: lista definitiva PROPOSTA (stato/BOT-STATI.md, 27/11/2026), non ancora approvata né applicata al bot
+  // stati del bot: lista PROPOSTA (stato/BOT-STATI.md), non ancora approvata né applicata al bot
   const STATES = [
     ["Strategia W3.2 (BTC ed ETH)", [
       ["🟢", "Nuovo segnale long/short", "domenica dopo la chiusura"], ["⚪", "Segnale annullato", "raro, fra domenica e lunedì"],
@@ -124,8 +124,8 @@
   ];
   let u = null, cap = null, capErr = null, aliq = null;   // aliq = { value, custom } da window.WalletAPI.aliquota()
 
-  // R.giro = ora dell'ultimo giro (ISO in UTC, da radar/dashboard.py) mostrata nell'ora del dispositivo; "" se manca
-  const fDT = d => { const x = new Date(d || NaN); return isNaN(x) ? "" : x.toLocaleString("it-IT", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }); };
+  // R.giro = ora dell'ultimo giro (ISO in UTC, da radar/dashboard.py) mostrata in ora italiana, dichiarata; "" se manca
+  const fDT = d => { const x = new Date(d || NaN); return isNaN(x) ? "" : x.toLocaleString("it-IT", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" }) + " (ora italiana)"; };
   const fD = d => { const x = new Date(String(d).length <= 10 ? d + "T12:00:00" : d); return isNaN(x) ? "–" : x.toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" }); };
   const themeMode = () => { const t = ls.get("radarTheme"); return t === "dark" || t === "light" ? t : "auto"; };
   const startPage = () => { const s = ls.get("radarStart"); return s === "wallet" || s === "posizioni" ? s : "oggi"; };
@@ -173,7 +173,7 @@
     $p("prDatiB").innerHTML = `
       <div class="row"><span class="k"><b>Esporta il mio Wallet in CSV</b><small>Posizioni e movimenti del tuo account, per Excel o Numbers (separatore punto e virgola).</small><p class="prMsg" id="prCsvMsg" hidden></p></span>
         <span class="v">${btn("ter", "prCsv", "down", "Esporta CSV", "Esporta il mio Wallet in CSV")}</span></div>
-      <div class="row"><span class="k"><b>Dati aggiornati${giro ? " il" : ""}</b><small>${giro ? esc(giro) + " · " : "alla "}chiusura giornaliera del ${esc(fD(rp.date))}</small></span></div>
+      <div class="row"><span class="k"><b>Dati aggiornati${giro ? " il" : ""}</b><small>${giro ? esc(giro) + " · " : "alla "}chiusura giornaliera del ${esc(fD((rp.weekly || {}).date || (rp.weekly_eth || {}).date || rp.date))}</small></span></div>
       ${B.commit ? `<div class="row"><span class="k"><b>Versione</b><small>commit <code>${esc(B.commit)}</code></small></span></div>` : ""}`;
     const cb = $p("prCsv"); if (!u || !window.WalletAPI) cb.disabled = true; else cb.onclick = exportCsv;
     // Info
@@ -203,6 +203,7 @@
     }
   }
 
+  const inp = (n, v, ph) => `<input type="text" inputmode="decimal" autocomplete="off" name="${n}" value="${String(v).replace(".", ",")}" placeholder="${ph || ""}">`;
   // moduli e numeri: stesse regole del Wallet (window.WalletAPI: lettura unica, conferma delle scritture ambigue)
   const pn = el => window.WalletAPI.num(el), bad = f => window.WalletAPI.numErr(f);
   const noSave = (f, b, x) => { fail(f, "Salvataggio non riuscito: " + String(x && x.message || x).slice(0, 120)); b.disabled = false; };
@@ -225,7 +226,7 @@
   }
   function capForm() {
     const f = sheet("Capitale di partenza", `<p class="waNote">Quanto hai messo sul conto all'inizio. Salvato nel tuo account, lo usa il Wallet.</p>
-      <label><span>Capitale <small>$</small></span><input type="text" inputmode="decimal" autocomplete="off" name="cap" value="${cap > 0 ? esc(String(cap).replace(".", ",")) : ""}"></label>${bar("Salva")}`);
+      <label><span>Capitale <small>$</small></span>${inp("cap", cap > 0 ? cap : "")}</label>${bar("Salva")}`);
     f.onsubmit = async e => { e.preventDefault();
       const v = pn(f.cap), b = f.querySelector("button[type=submit]");
       if (!(v > 0)) return fail(f, bad(f) || "Capitale non valido.");
@@ -235,8 +236,8 @@
   }
   // capitale della strategia: totale in $ e quota su BTC (ETH = resto)
   function strForm() {
-    const CU = window.CapU, s = CU.get(), inp = (n, v) => `<input type="text" inputmode="decimal" autocomplete="off" name="${n}" value="${String(v).replace(".", ",")}">`;
-    const f = sheet("Capitale della strategia", `<p class="waNote">Gli importi di Oggi, Posizioni e Opzioni si calcolano su questa cifra; le percentuali non cambiano.</p>
+    const CU = window.CapU, s = CU.get();
+    const f = sheet("Capitale della strategia", `<p class="waNote">Gli importi di Oggi, Posizioni e Opzioni si calcolano su questa cifra. Le percentuali di ogni moneta restano uguali; il totale di Oggi dipende dalla quota BTC/ETH e le Opzioni dai contratti interi.</p>
       <label><span>Capitale <small>$</small></span>${inp("cap", s ? s.cap : "")}</label>
       <label><span>Quota su BTC <small>% · il resto su ETH</small></span>${inp("btc", s ? s.btc : 50)}</label>
       ${seg("prSplit", "BTC / ETH", [100, 70, 50, 30, 0].map(v => [v, `${v}/${100 - v}`]))}
@@ -253,10 +254,10 @@
     if (s) $p("prStrX").onclick = () => save(null);
     f.onsubmit = e => { e.preventDefault(); const r = read(); r ? save(r) : fail(f, bad(f) || "Capitale o quota non validi."); };
   }
-  // aliquota sulle plusvalenze, salvata in user_metadata.aliquota (vuoto = predefinita: 33% dal 2026, 26% fino al 2025)
+  // aliquota sulle plusvalenze, salvata in user_metadata.aliquota (vuoto = predefinita)
   function aliqForm() {
     const f = sheet("Aliquota sulle plusvalenze", `<p class="waNote">La usa il Wallet per stimare le tasse sul profitto realizzato. In Italia le plusvalenze da cripto-attività sono tassate al 33% dal 1° gennaio 2026 (26% fino al 2025); la franchigia di 2.000 € è abolita dal 2025. Lascia vuoto per la predefinita.</p>
-      <label><span>Aliquota <small>%</small></span><input type="text" inputmode="decimal" autocomplete="off" name="al" placeholder="33" value="${aliq && aliq.custom ? esc(String(aliq.value).replace(".", ",")) : ""}"></label>
+      <label><span>Aliquota <small>%</small></span>${inp("al", aliq && aliq.custom ? aliq.value : "", 33)}</label>
       <p class="waNote">Stima, non consulenza fiscale.</p>${bar("Salva aliquota")}`);
     f.onsubmit = async e => { e.preventDefault();
       const t = f.al.value.trim(), v = t ? pn(f.al) : null, b = f.querySelector("button[type=submit]");   // vuoto = predefinita

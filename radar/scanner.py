@@ -464,10 +464,18 @@ def _merge(old: pd.DataFrame | None, new: pd.DataFrame | None) -> pd.DataFrame |
 
 
 def _seed(t: str, kind: str, seed_dir: Path | None) -> pd.DataFrame | None:
-    """File dello studio (già in git, stesso formato e stessa scala dei prezzi): punto di partenza se la cache manca."""
+    """File dello studio (già in git, stesso formato e stessa scala dei prezzi): punto di partenza se la cache manca.
+    Moneta con il simbolo cambiato dopo lo studio (STORIA): i file del ticker di prima, fino al giorno prima del cambio; da lì
+    in poi aggiorna_moneta scarica il simbolo di oggi e la cache prende il nome del ticker nuovo (la storia resta raccordata,
+    come POL con la storia di MATIC nei file dello studio)."""
     if seed_dir is None:
         return None
     x = _rd(Path(seed_dir) / f"{t}_{kind}.csv.gz")
+    if x is None and t in STORIA:
+        prima, dal = STORIA[t]
+        x = _rd(Path(seed_dir) / f"{prima}_{kind}.csv.gz")
+        if x is not None:
+            x = x[x.index < pd.Timestamp(dal)]
     if x is not None and kind == "funding" and "source" not in x:
         x = x.assign(source="binance")
         x.loc[x.index >= pd.Timestamp("2026-11-01"), "source"] = "okx"   # novembre 2026 nello studio = OKX
@@ -988,7 +996,9 @@ def _archivio_ha(net: Rete, simboli: list[str], giorno: date) -> bool:
     return False
 
 
-REGOLE = 2   # versione del calcolo: un risultato salvato con un'altra versione si ricalcola al primo giro (2 = correzioni del 04/12/2026)
+# versione del calcolo: un risultato salvato con un'altra versione si ricalcola al primo giro, e con lui la lista della settimana
+# (aggiorna_universo). 2 = correzioni del 04/12/2026; 3 = TON/Gram con il simbolo di oggi (GRAM) e la storia raccordata, 05/12/2026
+REGOLE = 3
 
 
 def giro(f_btc: pd.DataFrame | None, data_dir: Path, now: datetime | None = None, net: Rete | None = None,
@@ -998,6 +1008,8 @@ def giro(f_btc: pd.DataFrame | None, data_dir: Path, now: datetime | None = None
     Un risultato della stessa settimana salvato con un'altra versione del calcolo (REGOLE) si ricalcola una volta.
     Provvisorio perché la domenica di alcuni perp senza spot non era ancora nell'archivio (dati.attesa): prima di ricalcolare una
     sonda di poche richieste guarda se l'archivio l'ha pubblicata; finché non c'è resta il risultato salvato.
+    Se la lista della settimana ha ancora un simbolo da aggiornare (aggiorna_universo, meta "da_migrare") il risultato non porta
+    la versione corrente: ogni giro riprova la lista (poche richieste) finché non riesce, poi ricalcola una volta.
     f_btc non serve allo scanner (BTC è una riga come le altre): resta per simmetria con trx_giro."""
     now = now or datetime.now(timezone.utc)
     data_dir = Path(data_dir)
@@ -1025,6 +1037,8 @@ def giro(f_btc: pd.DataFrame | None, data_dir: Path, now: datetime | None = None
         if universo is None:
             u = aggiorna_universo(net, now, cache)
             universo, meta = u["monete"], u["meta"]
+            if meta.get("da_migrare") and stessa and prev.get("lista_in_sospeso") == REGOLE:
+                return salvato()   # lista ancora da aggiornare: il risultato salvato è già quello che uscirebbe, niente ricalcolo
         out = calcola_scanner(universo, net, now, cache, seed_dir)
         if meta:
             out["universo"] = meta
@@ -1035,7 +1049,13 @@ def giro(f_btc: pd.DataFrame | None, data_dir: Path, now: datetime | None = None
                 + (f"risultato della settimana del {date.fromisoformat(prev['settimana']):%d/%m/%Y}." if prev and prev.get("settimana")
                    else "nessun risultato salvato."))
         return dict(base, dati=dict(base.get("dati") or {}, ritardo=True, nota=nota, errore=f"{type(e).__name__}: {str(e)[:120]}"))
-    out["regole"] = REGOLE
+    # la versione del calcolo si scrive solo se anche la lista usata è a posto: con un simbolo ancora da aggiornare (una lista
+    # degli exchange non ha risposto) il risultato resta "di un'altra versione" e il giro dopo riprova la lista; il calcolo si
+    # rifà solo quando la lista è aggiornata (lista_in_sospeso = versione con cui questo risultato è già stato calcolato)
+    if meta and meta.get("da_migrare"):
+        out["lista_in_sospeso"] = REGOLE
+    else:
+        out["regole"] = REGOLE
     data_dir.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":"), default=str))
     d = out["dati"]
@@ -1055,29 +1075,36 @@ def giro(f_btc: pd.DataFrame | None, data_dir: Path, now: datetime | None = None
 
 def aggiorna_universo(net: Rete, now: datetime, cache: Path = CACHE_DIR, static: Path = UNIVERSO_FILE) -> dict:
     """Lista della settimana: si rifà una volta per settimana (domenica chiusa più recente dell'ultima lista) dalle prime 200 di
-    CoinGecko; se CoinGecko non risponde resta la lista precedente (cache, altrimenti quella statica dello studio)."""
+    CoinGecko; se CoinGecko non risponde resta la lista precedente (cache, altrimenti quella statica dello studio). Una lista
+    della stessa settimana fatta con un'altra versione del calcolo (REGOLE) si aggiorna una volta senza rifare la classifica
+    (_migra_universo): senza, il ricalcolo del risultato userebbe ancora i simboli di prima."""
     dom = ultima_domenica(now)
     prev = universo_precedente(cache, static)
     nota = None
-    if (prev.get("aggiornato") or "") > str(dom):
+    stessa = (prev.get("aggiornato") or "") > str(dom)
+    if stessa and prev.get("regole") == REGOLE:
         u = prev
     else:
         try:
-            u = build_universo_top200(net, pd.Timestamp(now).date(), prev, static)
+            oggi = pd.Timestamp(now).date()
+            u = _migra_universo(net, oggi, prev, static) if stessa else dict(build_universo_top200(net, oggi, prev, static), regole=REGOLE)
             Path(cache).mkdir(parents=True, exist_ok=True)
             (Path(cache) / UNIV_CACHE).write_text(json.dumps(u, ensure_ascii=False, separators=(",", ":")))
         except ReteNonDisponibile:
             raise
         except Exception as e:  # noqa: BLE001
             print(f"[radar] scanner: universo top 200 non aggiornato ({e!r}): resta la lista precedente")
-            u, nota = prev, f"Classifica CoinGecko non disponibile ({type(e).__name__}): resta la lista precedente."
+            u, nota = prev, (f"Simboli della lista non aggiornati ({type(e).__name__}): resta la lista precedente." if stessa else
+                             f"Classifica CoinGecko non disponibile ({type(e).__name__}): resta la lista precedente.")
     m = u["monete"]
     cnt = {"binance": sum(x.get("fonte") == "binance" for x in m), "okx": sum(x.get("fonte") == "okx" for x in m),
            "senza": sum(not x.get("fonte") for x in m), "operabili": sum(bool(x.get("bitget") or x.get("okx")) for x in m)}
     ex = {}
     for x in u.get("esclusi", []):
         ex.setdefault(x["motivo"], []).append(x["t"])
-    meta = {"aggiornato": u.get("aggiornato"), "fonte": u.get("fonte"), "n": len(m), "fonti": cnt, "esclusi": ex,
+    vecchi = {prima for prima, _ in STORIA.values()}   # lista con un ticker di prima di un cambio di simbolo e non ancora aggiornata
+    da_migrare = u.get("regole") != REGOLE and any(x.get("ticker") in vecchi for x in m)
+    meta = {"aggiornato": u.get("aggiornato"), "fonte": u.get("fonte"), "n": len(m), "fonti": cnt, "esclusi": ex, "da_migrare": da_migrare,
             "avvisi": list(u.get("avvisi") or []) + ([nota] if nota else []), "richieste": u.get("richieste"), "secondi": u.get("secondi")}
     return {"monete": m, "meta": meta}
 
@@ -1229,8 +1256,16 @@ EXCL_CAT = {"stablecoins": "stablecoin", "yield-bearing-stablecoins": "stablecoi
             "tokenized-exchange-traded-funds-etfs": "rwa/fondo", "tokenized-products": "rwa/fondo"}
 NOT_EXCL = {"spx6900"}
 EXCL_MANUAL = {"midas-fasanara-global-open": "rwa/fondo"}
-TICK = {"GRAM": "TON", "BTT": "BTTC"}
+# simbolo CoinGecko -> ticker Binance di oggi. Lo studio (25/11/2026) aveva anche GRAM -> TON, ma TONUSDT è fermo dal 30/06/2026
+# (spot) e dal 23/06/2026 (perp): dal 02/07/2026 il simbolo è GRAM (GRAMUSDT spot e perp su Binance, GRAM-USDT-SWAP su OKX,
+# GRAMUSDT su Bitget; verificato il 05/12/2026 su data-api.binance.vision, data.binance.vision e sulle liste OKX e Bitget).
+# BTT -> BTTC resta giusto: lo spot è BTTCUSDT; il perp 1000BTTCUSDT è delistato e BTT non ha perp né su OKX né su Bitget
+TICK = {"BTT": "BTTC"}
 TICK_ID = {"beam-2": "BEAMX"}
+# cambi di simbolo 1:1 successivi allo studio: ticker di oggi -> (ticker dei file dello studio, primo giorno del simbolo nuovo).
+# La storia fino al giorno prima viene da quei file (_seed), poi si scarica il simbolo di oggi: serie raccordata, stessi prezzi
+# (TONUSDT chiude a 1,600 il 30/06/2026, GRAMUSDT apre a 1,600 il 02/07/2026)
+STORIA = {"GRAM": ("TON", "2026-07-02")}
 CUT_FROM = {"LIT": "2025-12-23", "SUN": "2021-06-18", "PUMP": "2025-07-10"}
 TOP_N = 200
 UNIV_CACHE = "universo_top200.json"      # in .scanner-cache/: lista della settimana (fuori da git)
@@ -1325,16 +1360,40 @@ def _perp_attivo(net: Rete, sym: str, oggi: date) -> bool:
     return False
 
 
-def build_universo_top200(net: Rete, oggi: date, prev: dict, static: Path = UNIVERSO_FILE, threads: int = THREADS) -> dict:
+def _migra_universo(net: Rete, oggi: date, prev: dict, static: Path = UNIVERSO_FILE) -> dict:
+    """Lista della settimana in corso fatta con un'altra versione del calcolo: restano le stesse monete con gli stessi dati (la
+    classifica non si rifà a metà settimana: cambierebbero le righe della pagina e gli ingressi dei registri sulla carta); solo
+    le monete salvate con il ticker di prima di un cambio di simbolo (STORIA) si risolvono di nuovo con le liste di oggi."""
+    vecchi = {prima: nuovo for nuovo, (prima, _) in STORIA.items()}
+    rifare = [m for m in prev.get("monete", []) if m.get("ticker") in vecchi and m.get("id")]
+    out = dict(prev, regole=REGOLE)
+    if rifare:
+        top = [{"id": m["id"], "symbol": vecchi[m["ticker"]], "name": m.get("nome"), "market_cap_rank": m.get("rank_oggi") or TOP_N}
+               for m in rifare]
+        nuove = build_universo_top200(net, oggi, prev, static, top=top)
+        if nuove.get("avvisi"):   # una lista degli exchange non ha risposto: meglio la lista di prima che una moneta risolta a metà
+            raise RuntimeError("liste degli exchange non disponibili: " + "; ".join(nuove["avvisi"])[:120])
+        per_id = {m["id"]: m for m in nuove["monete"]}
+        out["monete"] = [per_id.get(m.get("id"), m) if m.get("ticker") in vecchi else m for m in prev["monete"]]   # stesso ordine
+        out["avvisi"] = list(prev.get("avvisi") or []) + list(nuove.get("avvisi") or [])
+        print("[radar] scanner: lista della settimana aggiornata per i cambi di simbolo: "
+              + ", ".join(f"{m['ticker']} -> {vecchi[m['ticker']]}" for m in rifare if m["id"] in per_id))
+    return out
+
+
+def build_universo_top200(net: Rete, oggi: date, prev: dict, static: Path = UNIVERSO_FILE, threads: int = THREADS,
+                          top: list[dict] | None = None) -> dict:
     """Prime 200 di CoinGecko (/coins/markets) senza stablecoin, wrapped/bridged, staked, oro/argento, RWA/fondi/azioni
     tokenizzate (regole dello studio); operabilità dalle liste pubbliche Bitget (perp USDT) e OKX (SWAP); fonte dei dati: perp
     USDT-M Binance vivo nell'archivio, altrimenti perp OKX (candele, volumi taker, funding), altrimenti nessuna ("dati
     insufficienti"). Le monete dello studio tengono simboli, date e scheda di qualità di radar/scanner_universo.json.
-    Eccezione se la classifica CoinGecko non arriva: il chiamante tiene la lista precedente."""
+    Eccezione se la classifica CoinGecko non arriva: il chiamante tiene la lista precedente.
+    `top` = righe già note (id, symbol, name, market_cap_rank) al posto della classifica: solo quelle monete, senza chiedere
+    nulla a CoinGecko (_migra_universo)."""
     t0, n0 = time.time(), net.n
     avvisi = []
-    top = None
-    for k in range(3):                         # CoinGecko senza chiave risponde spesso 429: due nuovi tentativi distanziati
+    date_dal_chiamante = top is not None       # righe già note: nessuna richiesta a CoinGecko, nessun taglio alle prime 200
+    for k in range(0 if date_dal_chiamante else 3):   # CoinGecko senza chiave risponde spesso 429: due nuovi tentativi distanziati
         try:
             top = net.json(CG_MARKETS, {"vs_currency": "usd", "order": "market_cap_desc", "per_page": 250, "page": 1})
             break
@@ -1344,9 +1403,10 @@ def build_universo_top200(net: Rete, oggi: date, prev: dict, static: Path = UNIV
             if k == 2:
                 raise RuntimeError(f"classifica CoinGecko non disponibile ({type(e).__name__})") from e
             time.sleep(30 * (k + 1) if net.pausa else 0)
-    if not isinstance(top, list) or len(top) < TOP_N:
-        raise RuntimeError("classifica CoinGecko incompleta")
-    top = sorted([x for x in top if x.get("market_cap_rank")], key=lambda x: x["market_cap_rank"])[:TOP_N]
+    if not date_dal_chiamante:
+        if not isinstance(top, list) or len(top) < TOP_N:
+            raise RuntimeError("classifica CoinGecko incompleta")
+        top = sorted([x for x in top if x.get("market_cap_rank")], key=lambda x: x["market_cap_rank"])[:TOP_N]
     # classificazione: già nota (studio del 25/11/2026 e settimane precedenti) oppure, per gli id nuovi, categorie della singola
     # moneta (/coins/{id}) confrontate con i nomi delle categorie escluse. CoinGecko senza chiave limita molto (429): così bastano
     # poche richieste a settimana invece di 17 elenchi di categoria
@@ -1410,9 +1470,10 @@ def build_universo_top200(net: Rete, oggi: date, prev: dict, static: Path = UNIV
             continue
         viste.add(t)
         s = static_m.get(t)
+        ts = STORIA[t][0] if t in STORIA else t      # ticker con cui la moneta è nei file dello studio
         pv = prev_m.get(t, {})
         c = {"ticker": t, "nome": x.get("name"), "id": x["id"], "rank_oggi": int(x["market_cap_rank"]),
-             "classe": s["classe"] if s else ("nuova" if t not in cl_studio or cl_studio[t] == "esclusa" else cl_studio[t]), "da": (s or {}).get("da") or CUT_FROM.get(t), "scheda": (s or {}).get("scheda"),
+             "classe": s["classe"] if s else ("nuova" if ts not in cl_studio or cl_studio[ts] == "esclusa" else cl_studio[ts]), "da": (s or {}).get("da") or CUT_FROM.get(t), "scheda": (s or {}).get("scheda"),
              "bitget": (bg.get(t) if bg is not None else pv.get("bitget")), "okx": (ok_sw.get(t) if ok_sw is not None else pv.get("okx"))}
         if s:
             pp = [s["perp"]]

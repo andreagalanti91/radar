@@ -42,7 +42,7 @@ def riga(t, lato, rk, mv=None, cl="valutabile", **kw):
 RIGHE = [
     riga("BTC", "short", 1, mv=6.0, btc=None, cond=cond("short", flow=-0.4, px=-1, ema=-1)),
     riga("AAA", "long", 10, mv=10.0, cond=cond("long"), lev_max=6.2, d_stop_in=16.7, btc_sig="opposto", top100=True),
-    riga("BBB", "long", 20, mv=20.0, cl="breve", cond=cond("long", flow=-0.3, fund7=None), lev_max=1.5, d_stop_in=38.0, top100=False),
+    riga("BBB", "long", 20, mv=20.0, cl="breve", cond=cond("long", flow=-0.3, fund7=None), lev_max=1.5, d_stop_in=58.0, top100=False),
     riga("CCC", "short", 5, mv=-5.0, btc="opposto", cond=cond("short", flow=-0.2, fund7=-0.0005, px=-1, ema=-1), lev_max=3.4,
          d_stop_in=26.4, btc_sig="stesso", top100=False),
     riga("NEW", "short", 30, evento="ingresso", sig="2026-11-22", sett=0, cond=cond("short", flow=-0.6, px=-1, ema=-1)),
@@ -205,7 +205,7 @@ class NelBrowser(unittest.TestCase):
         bbb, aaa, ccc, btc = txt["BBB"], txt["AAA"], txt["CCC"], txt["BTC"]
         # BBB: long fuori top 100, leva 1,5x → avviso emergente, avviso arancio 2x, 5x non compatibile
         self.assertIn("Long su moneta emergente: nello studio i long hanno vinto il 29% (lezione 131)", bbb)
-        self.assertIn("Leva massima compatibile con lo stop: 1,5x (stop a 38% dall'ingresso)", bbb)
+        self.assertIn("Leva massima compatibile con lo stop: 1,5x (stop a 58% dall'ingresso)", bbb)   # ricontrollo R2 · L4: 1,5x = 1/(0,58 + 0,05); con lo stop al 38% a 2x la liquidazione non arriva prima
         self.assertIn("a 2x la liquidazione arriva prima dello stop", bbb)
         self.assertIn("5x non compatibile", bbb)
         # AAA: in top 100, leva 6,2x → nessun avviso, solo la nota dello studio

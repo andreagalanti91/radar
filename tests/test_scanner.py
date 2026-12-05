@@ -523,6 +523,11 @@ class TestUniversoSettimanale(unittest.TestCase):
         src = (ROOT / "research" / "w32_asset2" / "crypto" / "universe.py").read_text()
         val = {t.id: ast.literal_eval(n.value) for n in ast.parse(src).body if isinstance(n, ast.Assign)
                for t in n.targets if isinstance(t, ast.Name) and t.id in ("EXCL_CAT", "NOT_EXCL", "EXCL_MANUAL", "TICK", "TICK_ID", "CUT_FROM")}
+        # TICK: lo studio (25/11/2026) portava GRAM -> TON, ma dal 02/07/2026 il simbolo sugli exchange è GRAM. L'unica differenza
+        # ammessa sono i cambi di simbolo dichiarati in SC.STORIA (ricontrollo del 05/12/2026, R2 · M2: tests/test_scanner_c3.py)
+        cambi = {oggi: prima for oggi, (prima, _) in SC.STORIA.items()}
+        self.assertEqual(SC.TICK | cambi, val.pop("TICK"))
+        self.assertFalse(set(SC.TICK) & set(cambi))
         for k, v in val.items():
             self.assertEqual(getattr(SC, k), v, k)
         self.assertEqual(set(SC.CAT_NOMI.values()), set(SC.EXCL_CAT))       # ogni categoria esclusa ha il suo nome CoinGecko

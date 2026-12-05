@@ -79,8 +79,14 @@ durante la verifica finale e ripreso alle 03:37 UTC.
 | 1. Chiusura blocco A (suite verde, peso, render, capitale non impostato = numeri di prima) | radar-ui `a083a78721545e058` | fatto (commit 20c88a6) |
 | 2. Revisione critica delle modifiche a Wallet e Profilo | radar-review `aed32771ca923d7bf` | fatto: «regge con correzioni», 6 correzioni applicate (commit 930b756, suite 900 verde) |
 | 3. Revisione critica delle modifiche al template (dopo 1) | radar-review `a3e1c2889756a7b66` | fatto: «regge con correzioni» (M1 peso, M2 media e percentuale su basi diverse, M3 opzioni a 0 contratti con capitale, L1–L8, test mancanti) |
-| 4. Correzioni dalle revisioni (se servono) | radar-ui `a083a78721545e058` | in corso dalle 05/12 (template: M2, M3, L1–L8, test, peso); Wallet e Profilo chiusi |
-| 5. Commit, unione completa nel ramo pubblicato, giro, verifica sul sito | sessione principale + radar-verifica | – |
-| 6. Nuovo controllo sulle aree corrette (2–3 controllori in parallelo) | radar-review | – |
+| 4. Correzioni dalle revisioni (se servono) | radar-ui `a083a78721545e058` | fatto: template M2, M3, L1–L8, test mancanti, peso 848.061 byte, barra delle uscite in Oggi (commit 39eb213, suite 914 verde); Wallet e Profilo 930b756 |
+| 5. Commit, unione completa nel ramo pubblicato, giro, verifica sul sito | sessione principale + radar-verifica | unione fe08241 sul ramo pubblicato (suite 914 verde nella copia unita), giro `daily.yml` 47482359725 riuscito alle 05:11 UTC del 05/12; verifica del sito in corso (radar-verifica `a186abc00adcc9ae8`) |
+| 6. Nuovo controllo sulle aree corrette (2–3 controllori in parallelo) | radar-review | in corso dalle 05:15 UTC: pagina con capitale `a4a75cc6f3934a5bd`, Scanner/Wallet/Profilo `a52601bf62e684c33`, Telegram/stato/workflow `abaef799a1e43052b` |
 | 7. Elenco finale all'utente, file di stato, disattivare il controllo orario | sessione principale | – |
+
+### Ripresa del 05/12 alle 08:32 UTC (dopo il limite d'uso delle 05:50 circa, azzerato alle 08:30)
+- Ricontrolli consegnati: R3 (Telegram, stato, workflow) e R2 (Scanner, Wallet, Profilo): «regge con correzioni», 0 gravi; voci in `stato/controllo/R3.md` e `R2.md`.
+- Fermati dal limite e ripresi con SendMessage: correzioni Python e workflow (radar-dati `af107d2b988c6b980`, nessuna modifica su disco al momento della ripresa), verifica del sito (`a186abc00adcc9ae8`), ricontrollo della pagina con capitale (`a4a75cc6f3934a5bd`).
+- Prossima azione: alla consegna del ricontrollo della pagina lanciare le correzioni di pagina (radar-ui: Wallet quotazione ferma con fonte unica, data di chiusura nel Profilo e nell'intestazione = `R.weekly.date`, riga dello Scanner che diverge da W3.2, lievi di R2 e ciò che emerge dal ricontrollo 1); poi suite, commit, unione nel ramo pubblicato, giro, verifica; infine elenco finale all'utente e disattivazione del controllo orario.
+- Richiesta dell'utente delle 09:30 (ora italiana): rapporto sulle attività da concludere con tempi ed effort (dato in chat).
 

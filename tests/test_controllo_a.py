@@ -143,18 +143,36 @@ def _zero_chiuse():
 
 
 def _riga_chiusa(segnale, contratti, risultato):
+    """Operazione chiusa dell'esempio: 1.500 $ di budget spesi tutti, quindi costo per contratto = 1.500 / contratti."""
     return {"chiave": segnale + "|long", "verso": "long", "segnale": segnale, "entra": segnale, "capitale": 30000.0, "quota": 0.05, "stato": "venduta", "id": "BTC-USD_UM-260925-78000-C",
-            "tipo": "call", "strike": 78000.0, "scadenza": "2026-09-25", "prezzo_in": 3000.0, "contratti": contratti, "btc": contratti / 100, "spesa": 30.0 * contratti,
-            "chiusa": segnale, "prezzo_out": 3500.0, "incasso": 30.0 * contratti + risultato, "risultato": risultato, "risultato_pct": round(risultato / 300, 2)}
+            "tipo": "call", "strike": 78000.0, "scadenza": "2026-09-25", "prezzo_in": 150000.0 / contratti, "contratti": contratti, "btc": contratti / 100, "spesa": 1500.0,
+            "chiusa": segnale, "prezzo_out": 3500.0, "incasso": 1500.0 + risultato, "risultato": risultato, "risultato_pct": round(risultato / 300, 2)}
 
 
 def _registro_esclusa():
-    """Revisione · M3: tre chiuse nell'esempio su 30.000 $ (30 contratti +300, 5 contratti +50, 3 contratti −700 = −350) più l'aperta.
-    Con 7.000 $ su BTC: 7 contratti (+70), 1 contratto (+10), meno di 1 contratto (esclusa)."""
+    """Revisione · M3: tre chiuse nell'esempio su 30.000 $ (50 contratti +300, 6 contratti +60, 3 contratti −700 = −340) più l'aperta.
+    Con 7.000 $ su BTC il budget è 350 $: 11 contratti da 30 $ (+66), 1 contratto da 250 $ (+10), nessun contratto da 500 $ (esclusa)."""
     r = rep()
     O = r["opzioni"]
-    O["registro"] = [_riga_chiusa("2026-03-01", 30, 300.0), _riga_chiusa("2026-05-24", 5, 50.0), _riga_chiusa("2026-08-23", 3, -700.0)] + O["registro"]
+    O["registro"] = [_riga_chiusa("2026-03-01", 50, 300.0), _riga_chiusa("2026-05-24", 6, 60.0), _riga_chiusa("2026-08-23", 3, -700.0)] + O["registro"]
     O["ultima"] = dict(O["registro"][2])
+    return r
+
+
+def _proposta():
+    """Nessuna opzione aperta: proposta da comprare (38 contratti da 38,79 $) e due operazioni chiuse nel registro."""
+    r = _opzioni(azione="compra", posizione=None)
+    O = r["opzioni"]
+    O["registro"] = [dict(O["registro"][0], stato="venduta", chiusa="2026-11-20", prezzo_in_origine="gemello", prezzo_out=5000.0, prezzo_out_origine="teorico",
+                          incasso=2600.0, risultato=1119.06, risultato_pct=3.73),
+                     {"chiave": "2026-08-23|long", "verso": "long", "segnale": "2026-08-23", "entra": "2026-08-24", "capitale": 30000.0, "quota": 0.05, "stato": "scaduta",
+                      "id": "BTC-USD_UM-260925-78000-C", "tipo": "call", "strike": 78000.0, "scadenza": "2026-09-25", "prezzo_in": 3000.0, "contratti": 50, "btc": 0.5,
+                      "spesa": 1500.0, "chiusa": "2026-09-25", "regolamento_indicativo": True, "risultato": -1500.0, "risultato_pct": -5.0}]
+    O["proposta"] = {"contratto": {"id": "BTC-USD_UM-261225-52000-P", "tipo": "put", "strike": 52000.0, "scadenza": "2026-12-25", "scadenza_ora_utc": "08:00", "giorni": 21.0,
+                                   "denaro": 3105.0, "lettera": 3864.0, "lettera_origine": "gemello", "vol_pct": 70},
+                     "quantita": {"contratti": 38, "btc": 0.38, "controvalore": 19760, "spesa": 1474.0, "quota": 0.05, "costo_contratto": 38.79, "commissioni": 5.9,
+                                  "perdita_massima": 1474.0, "perdita_massima_pct": 4.91, "pareggio": 48121, "pareggio_pct": -7.5, "differenziale_pct": 21.8},
+                     "scenari": [{"btc": 41600.0, "mossa_pct": -20, "valore": 3952.0, "risultato": 2478.0, "sul_capitale_pct": 8.26}]}
     return r
 
 
@@ -179,6 +197,60 @@ def _sc_diversa():
     return r
 
 
+XSS = "<i class=xss>x</i>"
+
+
+def _marcatura():
+    """R1 · L9: valori del report con marcatura HTML nei punti che la pagina inseriva senza protezione."""
+    r = _proposta()
+    r["weekly_eth"].update(status="flat", regime=XSS)
+    r["weekly"]["history"]["trades"][0]["reason"] = XSS
+    r["opzioni"]["storico"][0].update(n=XSS, giorni=XSS, vol_pct=XSS)
+    r["opzioni"]["proposta"]["contratto"]["vol_pct"] = XSS
+    return r
+
+
+def _sc_testi():
+    """R2 · L4, L6, L7: BTC «con BTC», moneta non operabile con leva massima sotto 2x e stop a 47% (la liquidazione a 2x è al 50%),
+    stop già oltre l'ingresso (d_stop_in negativo), ingresso di lunedì senza prezzo."""
+    righe = copy.deepcopy(SC_RIGHE)
+    righe[0]["btc"] = "stesso"
+    righe += [sc_riga("SHIB", 30, bg=False, ok=False, lev_max=1.9, d_stop_in=47.0), sc_riga("RUNE", 31, lev_max=1.6, d_stop_in=57.5),
+              sc_riga("DOGE", 32, lev_max=10.0, d_stop_in=-25.0, trail=2.1, du=5.0),
+              sc_riga("PEPE", 40, evento="ingresso", ing=None, sett=None, px_in=None, trail=None, mv=None, du=None, lev_max=None, d_stop_in=None)]
+    return rep(scanner=scanner(righe))
+
+
+def _sc_date():
+    """R1 · M1 e verifica del sito: W3.2 su BTC alla chiusura del 04/12 (entrata il 16/11: 18 giorni) con lo Scanner di domenica 29/11 (2 chiusure);
+    ETH a −33,449% dal prezzo d'ingresso, con move_pct già arrotondato a 33,45 dal report."""
+    r = _date_diverse()
+    r["scanner"] = scanner(copy.deepcopy(SC_RIGHE))
+    E = r["weekly_eth"]
+    E.update(price=E["entry_px"] * (1 - .33449), move_pct=33.45)
+    return r
+
+
+def _sc_flat():
+    """R2 · M3: W3.2 short aperta su BTC, lo Scanner di domenica la dà flat (la riga diceva «moneta di W3.2 · flat», senza spiegazione)."""
+    righe = copy.deepcopy(SC_RIGHE)
+    righe[0].update(lato="flat", ing=None, sig=None, sett=None, px_in=None, trail=None, mv=None, du=None, lev_max=None, d_stop_in=None)
+    return rep(scanner=scanner(righe))
+
+
+def _date_diverse():
+    """R1 · M1: report del 03/12 (R.date, R.price) con W3.2 su BTC già alla chiusura del 04/12 (weekly.date, weekly.price), senza mappa delle liquidazioni.
+    Equity giornaliera fino al 04/12: 9 volte il capitale il 03/12, 10 volte il 04/12."""
+    r = rep()
+    W = r["weekly"]
+    W.update(date="2026-12-04", price=45500.0)
+    W["uscite"].update(price=45500.0)
+    W["uscite"]["calc"].update(px0=45500.0)
+    W["history"].update(eq_dates=["2021-01-01", "2026-05-25", "2026-08-20", "2026-08-24", "2026-11-09", "2026-11-16", "2026-12-03", "2026-12-04"],
+                        eq1=[1.0, 1.0, 1.0573, 1.0573, 1.014, 1.014, 9.0, 10.0])
+    return r
+
+
 VARIANTI = {"on": rep, "noeth": lambda: rep(weekly_eth=None), "nopx": _senza_prezzo_eth,
             "late": lambda: _opzioni(dati={"ritardo": True, "aggiornati": "2026-12-03", "nota": "OKX non raggiungibile: prezzi dell'ultima catena salvata (2026-12-03); registro non aggiornato in questo giro."}),
             "late0": lambda: _opzioni(dati={"ritardo": True, "aggiornati": None, "nota": "OKX non raggiungibile e nessuna catena salvata: prezzi non disponibili in questo giro."}),
@@ -188,7 +260,7 @@ VARIANTI = {"on": rep, "noeth": lambda: rep(weekly_eth=None), "nopx": _senza_pre
             "den": lambda: _opzioni(posizione={"prezzo_origine": "denaro", "prezzo_indicativo": False}),
             "ok": lambda: rep(livelli=dict(copy.deepcopy(LIVELLI), toccati=[], nota_intraday=NOTA_OK, intraday={"stato": "ok", "candele_fino": "2026-12-03", "toccati": 0})),
             "sc": lambda: rep(scanner=scanner(copy.deepcopy(SC_RIGHE))), "ox": lambda: rep(opex=copy.deepcopy(OPEX)),
-            "zc": _zero_chiuse, "regz": _registro_esclusa, "scn": _sc_chiusa, "scl": _sc_diversa, "nobtc": lambda: rep(weekly=None),
+            "zc": _zero_chiuse, "regz": _registro_esclusa, "scn": _sc_chiusa, "scl": _sc_diversa, "nobtc": lambda: rep(weekly=None), "m1": _date_diverse, "nodata": lambda: rep(weekly={k: v for k, v in rep()["weekly"].items() if k != "date"}), "sct": _sc_testi, "xss": _marcatura, "scd": _sc_date, "scf": _sc_flat, "ethflat": lambda: rep(weekly_eth=dict(rep()["weekly_eth"], status="flat")), "prop": _proposta,
             "sc2": lambda: rep(scanner=scanner(copy.deepcopy(SC_NUOVE), provvisorio=True, uscite=["UPX"], conteggi={"long": 0, "short": 6, "flat": 1, "nd": 0},
                                                dati={"ritardo": False, "nota": NOTA_SC, "attesa": ["RISXUSDT"], "riserva": {"okx": 1}, "fermi": []}))}
 
@@ -248,6 +320,11 @@ class Pagina(unittest.TestCase):
         pg.click(sel)
         pg.wait_for_selector("#sheet[open]")
         return pg.inner_text("#sheetB")
+
+    def visibile(self, pg, sel):
+        """Testo di un elemento davvero a schermo: inner_text restituisce il testo anche degli elementi nascosti."""
+        self.assertTrue(pg.locator(sel).first.is_visible(), sel + " non è visibile")
+        return pg.locator(sel).first.inner_text()
 
     def a_posto(self, pg):
         sw, cw = pg.evaluate("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
@@ -475,20 +552,6 @@ class Opzioni(Pagina):
             self.assertIn(x, T)
 
     def test_a7_registro_e_proposta(self):
-        r = _opzioni(azione="compra", posizione=None)
-        O = r["opzioni"]
-        O["registro"] = [dict(O["registro"][0], stato="venduta", chiusa="2026-11-20", prezzo_in_origine="gemello", prezzo_out=5000.0, prezzo_out_origine="teorico",
-                              incasso=2600.0, risultato=1119.06, risultato_pct=3.73),
-                         {"chiave": "2026-08-23|long", "verso": "long", "segnale": "2026-08-23", "entra": "2026-08-24", "capitale": 30000.0, "quota": 0.05, "stato": "scaduta",
-                          "id": "BTC-USD_UM-260925-78000-C", "tipo": "call", "strike": 78000.0, "scadenza": "2026-09-25", "prezzo_in": 3000.0, "contratti": 50, "btc": 0.5,
-                          "spesa": 1500.0, "chiusa": "2026-09-25", "regolamento_indicativo": True, "risultato": -1500.0, "risultato_pct": -5.0}]
-        O["proposta"] = {"contratto": {"id": "BTC-USD_UM-261225-52000-P", "tipo": "put", "strike": 52000.0, "scadenza": "2026-12-25", "scadenza_ora_utc": "08:00", "giorni": 21.0,
-                                       "denaro": 3105.0, "lettera": 3864.0, "lettera_origine": "gemello", "vol_pct": 70},
-                         "quantita": {"contratti": 38, "btc": 0.38, "controvalore": 19760, "spesa": 1474.0, "quota": 0.05, "costo_contratto": 38.79, "commissioni": 5.9,
-                                      "perdita_massima": 1474.0, "perdita_massima_pct": 4.91, "pareggio": 48121, "pareggio_pct": -7.5, "differenziale_pct": 21.8},
-                         "scenari": [{"btc": 41600.0, "mossa_pct": -20, "valore": 3952.0, "risultato": 2478.0, "sul_capitale_pct": 8.26}]}
-        with mock.patch.object(dashboard, "supabase_config", return_value=FINTO):
-            dashboard.render(r, Path(self.tmp.name) / "prop" / "index.html")
         pg = self.pagina("prop", vista="opzioni")
         txt = self.popup(pg, "#opPosM")
         self.assertIn("prezzo indicativo dal contratto inverso", txt)                 # la lettera della proposta
@@ -519,9 +582,6 @@ class Opzioni(Pagina):
         self.assertIn("+21,4%", card)                                                 # 1.498 / 7.000: coerente con gli importi
         self.assertNotIn("$346", card)
         self.assertNotIn("+22,1%", card)                                              # la % del report vale per 53 contratti su 30.000 $
-        riga = pg.inner_text("#opLine").replace("\n", " ")
-        self.assertIn("+$1.498", riga)
-        self.assertIn("+21,4% del capitale", riga)
         self.assertIn("+$1.498", pg.inner_text("#opRegB"))
         txt = self.popup(pg, "#opPosM")
         self.assertIn("valore $1.833", txt)
@@ -529,6 +589,11 @@ class Opzioni(Pagina):
         self.assertIn("$335", txt)
         self.assertIn("4,8% di $7.000", txt)                                          # 335 / 7.000, non il 5,0% nominale
         self.assertNotIn("$346", txt)
+        pg.evaluate("closeSheet()")
+        pg.goto(pg.url.replace("#opzioni", "#oggi"))                                  # la riga in Oggi, a schermo (prima era letta da nascosta)
+        riga = self.visibile(pg, "#opLine").replace("\n", " ")
+        self.assertIn("+$1.498", riga)
+        self.assertIn("+21,4% del capitale", riga)
         self.assertEqual(self.errs, [])
 
     def test_a22_nota_ricostruita_dichiarata_esempio(self):
@@ -809,14 +874,14 @@ class Revisione(Pagina):
     def test_m3_operazione_sotto_un_contratto_esclusa(self):
         """10.000 $ con il 70% su BTC: la chiusa da 3 contratti e −700 $ diventava "spesa $0 · 0 contratti · $0 · 0,0% del capitale" e spariva dal totale senza dirlo."""
         pg = self.pagina("regz", vista="opzioni")
-        self.assertIn("3 chiuse · −$350", pg.inner_text("#opRegB").replace("\n", " "))   # esempio: numeri del report
+        self.assertIn("3 chiuse · −$340", pg.inner_text("#opRegB").replace("\n", " "))   # esempio: numeri del report
         reg = self.popup(pg, "#opRegM")
         self.assertIn("3 contratti", reg)
         self.assertIn("−$700", reg)
         self.assertNotIn("meno di 1 contratto", pg.inner_text("#v-opzioni") + reg)
         pg.evaluate("closeSheet(); window.CapU.set({ cap: 10000, btc: 70 })")
         testa = pg.inner_text("#opRegB").replace("\n", " ")
-        self.assertIn("3 chiuse · +$80 · 1 esclusa: meno di 1 contratto", testa)        # 300 × 7/30 + 50 × 1/5
+        self.assertIn("3 chiuse · +$76 · 1 esclusa: meno di 1 contratto", testa)        # 300 × 11/50 + 60 × 1/6 (R1 · M3: contratti dal budget di 350 $)
         self.assertIn("Ultima: BTC-USD_UM-260925-78000-C · venduta il 23/08/2026 · meno di 1 contratto con il tuo capitale", testa)
         righe = [r.replace("\n", " ") for r in (self.popup(pg, "#opRegM"), pg.locator("#sheetB .opRegL .k-row").all_inner_texts())[1]]
         esclusa = [r for r in righe if r.startswith("23/08/2026")][0]
@@ -825,10 +890,10 @@ class Revisione(Pagina):
             self.assertNotIn(x, esclusa)
         una = [r for r in righe if r.startswith("24/05/2026")][0]
         self.assertIn("1 contratto", una)                                             # revisione · L7: era "1 contratti"
-        self.assertNotIn("1 contratti", una)
+        self.assertNotRegex(una, r"\b1 contratti")
         self.assertIn("+$10", una)
-        self.assertIn("7 contratti", [r for r in righe if r.startswith("01/03/2026")][0])
-        self.assertNotIn("1 contratti", pg.inner_text("#sheetB"))
+        self.assertIn("11 contratti", [r for r in righe if r.startswith("01/03/2026")][0])
+        self.assertNotRegex(pg.inner_text("#sheetB"), r"\b1 contratti")
         self.a_posto(pg)
 
     def test_m3_l7_capitale_sotto_un_contratto(self):
@@ -839,7 +904,7 @@ class Revisione(Pagina):
         self.assertNotIn("–%", txt)
         self.assertNotIn("–%", pg.inner_text("#opPosB"))
         self.assertIn("Capitale insufficiente per un contratto", pg.inner_text("#opPosB"))
-        self.assertIn("3 chiuse · 3 escluse: meno di 1 contratto", pg.inner_text("#opRegB").replace("\n", " "))   # 30 × 500/30.000 = 0,5
+        self.assertIn("3 chiuse · 3 escluse: meno di 1 contratto", pg.inner_text("#opRegB").replace("\n", " "))   # budget 25 $, il contratto meno caro ne costa 30
         self.assertEqual(self.errs, [])
 
     def test_l1_origine_accanto_al_risultato(self):
@@ -896,11 +961,20 @@ class Revisione(Pagina):
         self.assertIn("senza BTC", pg.inner_text("#kSum"))
         self.a_posto(pg)
         pg = self.pagina("nobtc", vista="posizioni")
-        self.assertIn("BTC: dati non disponibili, non compreso nel totale", pg.inner_text("#wkHero"))
-        self.assertIn("+24,0%", pg.inner_text("#ethCard"))                            # ETH resta com'è
+        # R1 · M2: la sezione restava nascosta (renderWeekly usciva prima di mostrarla) e questo test leggeva il testo di elementi non visibili
+        self.assertIn("BTC: dati non disponibili, non compreso nel totale", self.visibile(pg, "#wkHero"))
+        self.assertIn("+24,0%", self.visibile(pg, "#ethCard"))                        # ETH resta com'è
+        self.assertIn("chiusura settimanale del 29 nov 26", self.visibile(pg, "#wkSub"))   # R1 · L4: "settimanale"
+        pg.click("#ethMore")                                                          # il bottone Dettagli di ETH funziona anche senza BTC
+        pg.wait_for_selector("#wkDlg[open]")
+        self.assertIn("ETH", self.visibile(pg, "#wkDlgT"))
+        self.assertIn("In perdita se", self.visibile(pg, "#wkQxD"))
+        pg.evaluate("$('wkDlg').close()")
         pg.evaluate("setLiveE(1588.98, 0, 'coinbase')")                               # e segue il prezzo dal vivo anche senza BTC
         pg.wait_for_function("document.getElementById('ethCard').innerText.includes('+25,2%')")
         self.a_posto(pg)
+        pg = self.pagina("nobtc", vista="simulatore")                                 # nessun errore nelle altre viste
+        self.assertEqual(self.errs, [])
 
     def test_l4_prezzo_assente_stessa_frase_in_oggi_e_posizioni(self):
         """A4: Oggi "+$5.892 +19,6% · alla chiusura del 03/12" (pnl_pct del report) e Posizioni "prezzo non disponibile" per la stessa posizione."""
@@ -1003,6 +1077,345 @@ class Revisione(Pagina):
         pg.wait_for_function("!document.getElementById('posLine').innerText.includes('alla chiusura')")
         self.assertNotIn("BTC al", pg.inner_text("#kSum"))
         self.a_posto(pg)
+
+
+
+def dol(x):
+    """Importo con il segno come lo scrive la pagina: +$1.001, −$802."""
+    return ("+" if x >= 0 else "−") + "$" + f"{abs(round(x)):,}".replace(",", ".")
+
+
+class Ricontrollo(Pagina):
+    """Ricontrollo indipendente del 05/12/2026 (stato/controllo/R1.md, R2.md) sul template 39eb213."""
+    CAP = "window.CapU.set({ cap: 10000, btc: 70 })"                                  # 7.000 $ su BTC, 3.000 $ su ETH (esempio: 30.000 $ ciascuno)
+    IMPORTI = """(() => { const d = [...document.querySelectorAll('dialog[open]')];
+        d.forEach(x => { x.querySelectorAll('details').forEach(y => y.open = true); x.querySelectorAll('.kExP[hidden]').forEach(y => y.hidden = false); });
+        return d.map(x => x.innerText).join(' ').match(/[+−]\\$[\\d.]+/g) || []; })()"""
+
+    def test_g1_quando_esce_sul_capitale_dell_utente(self):
+        """R1 · G1: con 10.000 $ al 70% i popup delle uscite restavano sull'esempio da 30.000 $ (qxAt, out() di qxParts, exitList di qPreSheet)."""
+        pg = self.pagina(vista="posizioni")
+        pg.evaluate(self.CAP)
+        for tag, nodo, bottone, k in (("BTC", "weekly", "#wkMore", 7 / 30), ("ETH", "weekly_eth", "#ethMore", 3 / 30)):
+            U = REPORT[nodo]["uscite"]
+            scheda = pg.inner_text("#wkPos" if tag == "BTC" else "#ethPos")
+            dist = pg.evaluate(f"qxAt(R.{nodo}.uscite, R.{nodo}.price).usd")
+            pg.click(bottone)
+            qx = pg.inner_text("#wkQxD")
+            for v in (U["trail"]["usd"], U["ema21"]["usd"]):
+                self.assertIn(dol(v * k), qx, tag)                                    # −$534 e −$802 per BTC, −$207 e −$39 per ETH
+                self.assertIn(dol(v * k), scheda, tag)                                # gli stessi della scheda Posizioni
+                self.assertNotIn(dol(v), qx, tag)                                     # mai l'importo dell'esempio
+            self.assertIn(dol(dist * k), qx, tag)
+            self.assertNotIn(dol(dist), qx, tag)
+            pg.evaluate("$('wkDlg').close()")
+        pg.goto(pg.url.replace("#posizioni", "#oggi"))
+        self.popup(pg, "#kPreM")
+        for tag, nodo, k in (("BTC", "weekly", 7 / 30), ("ETH", "weekly_eth", 3 / 30)):
+            U = REPORT[nodo]["uscite"]
+            txt = pg.text_content(f'#sheetB .kExP[data-a="{tag}"]')
+            dist = pg.evaluate(f"qxAt(R.{nodo}.uscite, R.{nodo}.price).usd")
+            for v in (U["trail"]["usd"], U["ema21"]["usd"], dist):
+                self.assertIn(dol(v * k), txt, tag)
+                self.assertNotIn(dol(v), txt, tag)
+        self.assertEqual(self.errs, [])
+
+    def test_g1_asset_fuori_dal_capitale_niente_importi(self):
+        for btc, tag, bottone in ((0, "BTC", "#wkMore"), (100, "ETH", "#ethMore")):
+            pg = self.pagina(vista="posizioni")
+            pg.evaluate("window.CapU.set({ cap: 10000, btc: %d })" % btc)
+            pg.click(bottone)
+            qx = pg.inner_text("#wkQxD")
+            self.assertNotRegex(qx, r"[+−]\$\d|da ~\$0", tag)                           # prezzi sì ("Trailing a $70.406"), importi no
+            self.assertIn("in perdita", qx, tag)
+            pg.evaluate("$('wkDlg').close()")
+            pg.goto(pg.url.replace("#posizioni", "#oggi"))
+            self.popup(pg, "#kPreM")
+            txt = pg.text_content(f'#sheetB .kExP[data-a="{tag}"]')
+            self.assertNotRegex(txt, r"[+−]\$\d", tag)
+            self.assertNotIn("varrebbe", txt, tag)
+            self.assertEqual(self.errs, [])
+
+    def test_g1_nessun_importo_dell_esempio_nei_popup(self):
+        """Ogni popup aperto senza capitale e con 10.000 $ al 70%: nessun importo con il segno resta quello dell'esempio.
+        Fuori dal confronto, perché non dipendono dal capitale di W3.2: registri sulla carta dello Scanner (capitale proprio) e operazioni reali del diario."""
+        POPUP = [("oggi", "#kPreM"), ("oggi", "#kConeM"), ("oggi", "#qMpM"), ("posizioni", "#wkMore"), ("posizioni", "#ethMore"),
+                 ("opzioni", "#opNowM"), ("opzioni", "#opPosM"), ("opzioni", "#opRegM")]
+        visti = 0
+        for vista, sel in POPUP:
+            letti = []
+            for cap in (False, True):
+                pg = self.pagina("regz", vista=vista)
+                if cap:
+                    pg.evaluate(self.CAP)
+                pg.click(sel)
+                pg.wait_for_selector("dialog[open]")
+                letti.append(set(pg.evaluate(self.IMPORTI)))
+                self.assertEqual(self.errs, [], sel)
+                if cap:                                                               # il capitale dell'esempio (30.000 $ per asset) solo dove è dichiarato come esempio
+                    testo = pg.evaluate("[...document.querySelectorAll('dialog[open], .view:not([hidden])')].map(x => x.innerText).join('\\n')")
+                    self.assertEqual([r for r in testo.split("\n") if ("30.000" in r or "60.000" in r) and "esempio" not in r], [], sel)
+            esempio, mio = letti
+            visti += len(esempio)
+            self.assertEqual((esempio & mio) - {"+$0", "−$0"}, set(), sel)
+        self.assertGreater(visti, 15)                                                 # il confronto non è a vuoto
+
+
+    def test_m1_btc_alla_data_di_w32(self):
+        """R1 · M1, R2 · M4: R.date (03/12) usato per BTC al posto di weekly.date (04/12)."""
+        pg = self.pagina("m1")
+        self.assertEqual(pg.evaluate("REF.px"), 45500)                                # senza prezzo dal vivo né mappa: la chiusura di W3.2, non R.price
+        self.assertIn("4 dic", pg.evaluate("REF.lab"))
+        self.assertIn("chiusura del 4 dic", pg.inner_text("#kSum"))
+        self.assertIn("segnali sulla chiusura del 4 dicembre", self.visibile(self.pagina("m1", w=1280), "#sub"))   # sottotitolo: solo su desktop
+        pg.evaluate("setLiveE(1588.98, 0, 'coinbase')")                               # ETH dal vivo, BTC no: il totale lo dice con la data giusta
+        pg.wait_for_function("document.getElementById('posLine').innerText.includes('BTC alla chiusura')")
+        self.assertIn("BTC alla chiusura del 04/12", pg.inner_text("#posLine .k-stat"))
+        pg = self.pagina("m1", vista="posizioni")
+        self.assertIn("chiusura 04/12", pg.inner_text("#wkHero .k-bar"))
+        self.assertIn("da 3 settimane", pg.inner_text("#wkHero .k-pills"))
+        pg = self.pagina("m1", vista="simulatore")
+        pg.wait_for_function("document.getElementById('simOut').textContent.includes('$')")
+        self.assertIn("· 3 sett.", pg.locator("#wkTrM button").first.text_content())  # stessa durata della scheda Posizioni (era "2 sett.")
+        self.assertIn("$100.000", pg.text_content("#simOut"))                         # Capitale oggi: 10.000 $ × 10
+        riga = pg.locator("#simTrades tr").nth(1).text_content()                      # la posizione aperta, prima riga
+        self.assertIn("$100.000", riga)                                               # era $90.000: l'equity del 03/12
+        self.assertIn("4 dic 26", riga)
+        nota = pg.text_content("#simNote")
+        self.assertIn("al 4 dic 2026", nota)
+        self.assertNotIn("3 dic", nota)
+        self.assertEqual(pg.get_attribute("#simStart", "max"), "2026-12-04")
+        self.assertEqual(self.errs, [])
+
+
+    def test_m3_contratti_dal_budget_dell_utente(self):
+        """R1 · M3: i contratti erano quelli dell'esempio riscalati (53 × k per difetto), non quelli che il budget dell'utente compra."""
+        P = rep()["opzioni"]["posizione"]
+        costo = P["spesa"] / P["contratti"]                                           # 27,94 $ a contratto
+        self.assertEqual((int(50000 // costo), int(53 * 1000000 / 30000)), (1789, 1766))
+        pg = self.pagina(vista="opzioni")
+        pg.evaluate("window.CapU.set({ cap: 1000000, btc: 100 })")                    # budget: 5% di 1.000.000 $ = 50.000 $
+        card = self.visibile(pg, "#opPosB")
+        self.assertIn("1.789 contratti", card)
+        self.assertNotIn("1.766", card)
+        self.assertIn("$49.989", card)                                                # spesa = 1.789 × 27,94: dentro il budget
+        self.assertIn(dol(P["risultato"] * 1789 / 53), card)
+        self.assertIn("1.789 contratti (17,89 BTC)", self.popup(pg, "#opPosM"))
+        # proposta: 38 contratti da 38,79 $ nell'esempio; con 350 $ di budget 9 (38 × 7/30 = 8,87 dava 8)
+        pg = self.pagina("prop", vista="opzioni")
+        pg.evaluate(self.CAP)
+        card = self.visibile(pg, "#opPosB")
+        self.assertRegex(card, r"Contratti\s+9\b")
+        self.assertIn("$349", card)                                                   # 1.474 × 9/38
+        self.assertIn("9 contratti", self.popup(pg, "#opPosM"))
+        # senza capitale: i numeri del report, senza ricalcoli
+        pg = self.pagina("prop", vista="opzioni")
+        self.assertRegex(self.visibile(pg, "#opPosB"), r"Contratti\s+38\b")
+        self.assertEqual(self.errs, [])
+
+
+    def test_m4_percentuale_sul_capitale_totale(self):
+        """R1 · M4: con una sola posizione aperta la «% sul capitale» era sul capitale di quell'asset (+$933 = +18,7% con 10.000 $),
+        con due sul totale. Una sola base: tutto il capitale in strategia (dell'utente, oppure BTC + ETH dell'esempio)."""
+        import re
+        num = lambda t: float(re.search(r"([+−])\$([\d.]+)", t).group(0).replace("−", "-").replace("+", "").replace("$", "").replace(".", ""))
+        perc = lambda t: float(re.search(r"([+−][\d,]+)% sul capitale", t).group(1).replace("−", "-").replace(",", "."))
+        for var, n in (("ethflat", 1), ("on", 2)):
+            for cap, tot in ((None, 60000), (10000, 10000)):                           # esempio: 30.000 $ per asset
+                with self.subTest(var=var, cap=cap):
+                    pg = self.pagina(var)
+                    if cap:
+                        pg.evaluate("window.CapU.set({ cap: 10000, btc: 50 })")
+                    for sel in ("#qPos", "#kSum"):
+                        txt = self.visibile(pg, sel)
+                        self.assertAlmostEqual(perc(txt), num(txt) / tot * 100, delta=.06, msg=(sel, txt[:160]))
+                    self.assertIn("Risultato in tutto" if n > 1 else "Risultato della posizione aperta", pg.inner_text("#qPos"))
+                    self.assertIn("del capitale BTC", self.visibile(pg, "#opLine"))        # l'opzione è sul solo capitale BTC: detto
+        self.assertEqual(self.errs, [])
+
+
+    def test_r2_m3_scanner_diverso_da_w32_lo_dice(self):
+        """R2 · M3: se BTC o ETH nello Scanner hanno lato o stato diversi da W3.2 la riga lo dice e rimanda a W3.2."""
+        for var, w32, sc in (("scf", "W3.2 short dal 16/11", "Scanner flat"), ("scl", "W3.2 short dal 16/11", "Scanner long"), ("scn", "W3.2 senza posizione", "Scanner short")):
+            with self.subTest(var=var):
+                pg = self.pagina(var, vista="scanner")
+                pg.wait_for_selector("#scEvidB .scRowB")
+                riga = self.visibile(pg, '#scEvidB .scRowB[data-t="BTC"]').replace("\n", " ")
+                self.assertIn("diverso da W3.2", riga)
+                self.assertIn(w32, riga)
+                self.assertIn(sc, riga)
+                self.assertNotIn("moneta di W3.2", riga)
+                pg.click('#scEvidB .scRowB[data-t="BTC"]')
+                pg.wait_for_selector("#sheet[open]")
+                txt = self.visibile(pg, "#sheetB").replace("\n", " ")
+                self.assertIn("Diverso da W3.2", txt)
+                self.assertIn("vale W3.2", txt)
+                self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth"), 400)
+        pg = self.pagina("scl", vista="scanner")                                      # anche nell'elenco delle monete in posizione
+        pg.wait_for_selector("#scPosB .scRowB")
+        self.assertIn("diverso da W3.2", self.visibile(pg, '#scPosB .scRowB[data-t="BTC"]'))
+        pg = self.pagina("sc", vista="scanner")                                       # lato e stato uguali: nessun avviso
+        pg.wait_for_selector("#scEvidB .scRowB")
+        self.assertNotIn("iverso da W3.2", pg.inner_text("#v-scanner"))
+        self.assertEqual(self.errs, [])
+
+
+    def test_m1_durata_e_movimento_uguali_in_scanner_posizioni_simulatore(self):
+        """R1 · M1 e sito pubblicato: «da 3 settimane» in Posizioni e «2 sett.» in Scanner e Simulatore; ETH «+33,5%» nello Scanner e
+        «+33,4%» in Posizioni (33,449 arrotondato due volte). Stessa durata e un solo arrotondamento dal valore pieno."""
+        self.assertEqual(rep()["weekly_eth"]["side"], "short")
+        pg = self.pagina("scd", vista="scanner")
+        pg.wait_for_selector("#scEvidB .scRowB")
+        btc = self.visibile(pg, '#scEvidB .scRowB[data-t="BTC"]').replace("\n", " ")
+        eth = self.visibile(pg, '#scEvidB .scRowB[data-t="ETH"]').replace("\n", " ")
+        self.assertIn("dal 16/11 · 3 sett.", btc)
+        self.assertIn("+33,4%", eth)
+        self.assertNotIn("+33,5%", eth)
+        pg.click('#scEvidB .scRowB[data-t="BTC"]')                                    # popup della moneta: stessa durata
+        pg.wait_for_selector("#sheet[open]")
+        self.assertIn("· 3 settimane", self.visibile(pg, "#sheetB"))               # non «3 chiusure settimanali»: dal 16/11 al 04/12 le chiusure sono 2
+        pg = self.pagina("scd", vista="posizioni")
+        self.assertIn("da 3 settimane", self.visibile(pg, "#wkHero"))
+        self.assertIn("+33,4%", self.visibile(pg, "#ethCard"))
+        pg = self.pagina("scd", vista="simulatore")
+        self.assertIn("3 sett.", self.visibile(pg, "#wkTrM button"))
+        self.assertEqual(self.errs, [])
+
+
+    def test_l8_capitale_salvato_non_valido_ignorato(self):
+        """R1 · L8: `radarCapS` con `btc` non numerico dava «NaN contratti», con `cap` 1e400 importi infiniti."""
+        for salvato in ('{"cap":10000,"btc":"abc"}', '{"cap":1e400,"btc":70}', '{"cap":"abc"}', '{"cap":-5}', '[1,2]', 'null', '{'):
+            with self.subTest(salvato=salvato):
+                pg = self.pagina(vista="opzioni", init=f"try {{ localStorage.setItem('radarCapS', {salvato!r}); }} catch (e) {{}}")
+                self.assertIsNone(pg.evaluate("window.CapU.get()"))
+                testo = pg.evaluate("[...document.querySelectorAll('.view')].map(x => x.textContent).join(' ')")
+                self.assertNotRegex(testo, r"NaN|Infinity|∞|undefined")
+                self.assertIn("53 contratti", self.visibile(pg, "#opPosB"))             # l'esempio del report
+                self.assertEqual(self.errs, [])
+        pg = self.pagina(vista="opzioni", init="""try { localStorage.setItem('radarCapS', '{"cap":"10000","btc":"70"}'); } catch (e) {}""")
+        self.assertEqual(pg.evaluate("window.CapU.get()"), {"cap": 10000, "btc": 70})   # numeri scritti come testo: validi
+
+    def test_l9_valori_del_report_senza_marcatura(self):
+        """R1 · L9: `X.regime`, `t.reason`, `giorni`, `vol_pct`, `n` entravano nella pagina come HTML."""
+        for vista, sel, clic in (("posizioni", "#ethCard", None), ("posizioni", "#wkDlg", "#wkMore"), ("simulatore", "#wkTrM", None),
+                                 ("simulatore", "#sheetB", "#wkTrM button:last-child"), ("opzioni", "#sheetB", "#opPosM"), ("opzioni", "#sheetB", "#opRegM")):
+            with self.subTest(vista=vista, clic=clic):
+                pg = self.pagina("xss", vista=vista)
+                if clic:
+                    pg.click(clic)
+                    pg.wait_for_selector("dialog[open]")
+                self.assertEqual(pg.locator(".xss").count(), 0)
+                if clic != "#wkTrM button:last-child" and sel != "#wkTrM":
+                    self.assertIn(XSS, pg.text_content(sel))                           # il valore resta leggibile, come testo
+                self.assertEqual(self.errs, [])
+
+
+    def test_l5_asset_fuori_dal_capitale_frasi_coerenti(self):
+        """R1 · L5: con BTC fuori dal capitale restavano «nessuna posizione aperta», «meno di 1 contratto», «–» seguito da «indicativo»."""
+        fuori = "window.CapU.set({ cap: 10000, btc: 0 })"
+        pg = self.pagina("ethflat")                                                   # BTC aperta ma fuori dal capitale, ETH senza posizione
+        pg.evaluate(fuori)
+        tessera = self.visibile(pg, "#kSum")
+        self.assertNotIn("nessuna posizione aperta", tessera)
+        self.assertIn("non nel tuo capitale", tessera)
+        riga = self.visibile(pg, "#opLine").replace("\n", " ")
+        self.assertNotIn("indicativo", riga)
+        pg = self.pagina(vista="opzioni")
+        pg.evaluate(fuori)
+        for sel, clic in (("#opPosB", None), ("#opRegB", None), ("#sheetB", "#opPosM"), ("#sheetB", "#opRegM")):
+            with self.subTest(sel=sel, clic=clic):
+                if clic:
+                    pg.evaluate("document.querySelector('#sheet').close()")
+                    pg.click(clic)
+                    pg.wait_for_selector("#sheet[open]")
+                txt = self.visibile(pg, sel)
+                self.assertNotIn("meno di 1 contratto", txt)
+                self.assertNotIn("0 contratti", txt)
+                self.assertNotRegex(txt, r"–\s*\n?\s*indicativo|valore –|aperta –")
+        self.assertIn("non nel tuo capitale", self.visibile(pg, "#sheetB"))
+        self.assertEqual(self.errs, [])
+
+    def test_l6_vale_ora_parole_coerenti(self):
+        """R1 · L6: «Vale ora (indicativo)» accanto a «prezzo non verificabile»; valore al netto della commissione senza dirlo."""
+        txt = self.popup(self.pagina("nv", vista="opzioni"), "#opPosM")
+        self.assertIn("Vale ora (non verificabile)", txt)
+        self.assertNotIn("Vale ora (indicativo)", txt)
+        txt = self.popup(self.pagina(vista="opzioni"), "#opPosM")
+        self.assertIn("Vale ora (indicativo)", txt)
+        self.assertRegex(txt, r"valore \$[\d.]+ tolta la commissione")
+        self.assertEqual(self.errs, [])
+
+    def test_l7_simulatore_importo_e_periodo_fuori_limiti(self):
+        """R1 · L7: importo fuori limiti corretto senza dirlo; «0 trade» con rendimento annuo su «0,0 anni»; «(RADAR_ETH_CAPITAL)» a schermo."""
+        pg = self.pagina(vista="simulatore")
+        pg.click("#simDetOpen")
+        pg.click("#sheet button.wkMore >> nth=0")
+        pg.wait_for_selector("#simCap", state="visible")
+        pg.fill("#simCap", "5")
+        pg.dispatch_event("#simCap", "change")
+        nota = self.visibile(pg, "#simNote")
+        self.assertIn("Importo non valido (minimo $100): calcolato su $100.", nota)
+        self.assertIn("$100", pg.inner_text("#simOut") + nota)
+        pg.fill("#simCap", "10000")
+        pg.dispatch_event("#simCap", "change")
+        self.assertNotIn("Importo non valido", pg.inner_text("#simNote"))
+        pg.fill("#simStart", pg.evaluate("SD"))                                       # parte dall'ultima chiusura: nessun trade, nessun rendimento annuo
+        pg.dispatch_event("#simStart", "change")
+        nota = self.visibile(pg, "#simNote")
+        self.assertIn("nessun trade nel periodo", nota)
+        self.assertNotRegex(nota, r"0,0 anni|l'anno composto|trade l'anno")
+        self.assertNotIn("RADAR_ETH_CAPITAL", pg.evaluate("document.body.textContent.replace(document.querySelector('script:not([src])').textContent, '')"))
+        self.assertEqual(self.errs, [])
+
+    def test_l2_l1_l10_testi(self):
+        """R1 · L2: «alle 01:03» senza UTC · L1: barre «Short simili» senza dire che cosa misurano · L10: righe +$79 e +$68, totale +$148."""
+        pg = self.pagina("ox", vista="opzioni")
+        import re
+        ore = [r for r in self.visibile(pg, "#sxSec").split("\n") if re.search(r"\b\d\d:\d\d\b", r)]
+        self.assertGreaterEqual(len(ore), 2, ore)
+        for riga in ore:
+            self.assertIn("UTC", riga)
+            self.assertNotIn("UTC UTC", riga)
+        txt = self.popup(self.pagina(), "#kPreM")
+        self.assertIn("Barre: movimento del prezzo a favore", txt)
+        pg = self.pagina()
+        pg.evaluate("window.CapU.set({ cap: 500, btc: 50 })")
+        testo = self.visibile(pg, "#qPos")
+        v = [int(x.replace("−", "-").replace("+", "").replace("$", "").replace(".", "")) for x in re.findall(r"[+−]\$[\d.]+", testo)]
+        self.assertEqual(len(v), 3, testo)
+        self.assertEqual(v[0], v[1] + v[2])                                           # il totale è la somma delle righe a schermo
+        self.assertEqual(self.errs, [])
+
+    def test_r2_l4_l6_l7_testi_dello_scanner(self):
+        """R2 · L4: «la liquidazione arriva prima dello stop» anche con lo stop al 47% (a 2x la liquidazione è al 50%) · L6: «appena aperta»
+        giorni dopo · L7: «con BTC» su BTC, «operabile: non operabile», «stop a −25,0% dall'ingresso» senza dire che è in guadagno."""
+        pg = self.pagina("sct", vista="scanner")
+        pg.wait_for_selector("#scPosB .scRowB")
+        self.assertNotIn("con BTC", self.visibile(pg, '#scPosB .scRowB[data-t="BTC"]'))
+        apri = lambda t: (pg.evaluate("document.querySelector('#sheet').close()"), pg.click(f'#scPosB .scRowB[data-t="{t}"]'), pg.wait_for_selector("#sheet[open]"),
+                          self.visibile(pg, "#sheetB").replace("\n", " "))[-1]
+        shib = apri("SHIB")
+        self.assertIn("margine di sicurezza", shib)
+        self.assertNotIn("la liquidazione arriva prima dello stop", shib)
+        self.assertNotIn("operabile: non operabile", shib)
+        self.assertIn("non operabile", shib)
+        self.assertIn("la liquidazione arriva prima dello stop", apri("RUNE"))        # stop al 57,5%: a 2x è vero
+        doge = apri("DOGE")
+        self.assertNotIn("−25,0% dall'ingresso", doge)
+        self.assertIn("stop già in guadagno", doge)
+        pepe = apri("PEPE")
+        self.assertNotIn("appena aperta", pepe)
+        self.assertEqual(self.errs, [])
+
+
+    def test_m1_blocco_w32_senza_data(self):
+        """R1 · M1, ripiego: un report con il blocco W3.2 senza `date` (forma vecchia) usa R.date e non si ferma («Invalid time value»)."""
+        pg = self.pagina("nodata", vista="simulatore")
+        self.assertEqual(self.errs, [])
+        self.assertEqual(pg.evaluate("SD"), rep()["date"])
+        self.assertIn("chiusura del 3 dic", pg.evaluate("REF.lab"))
+        self.assertIn("segnali sulla chiusura del 3 dicembre", self.visibile(self.pagina("nodata", w=1280), "#sub"))
+        self.assertEqual(self.errs, [])
 
 
 if __name__ == "__main__":
