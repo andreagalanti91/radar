@@ -60,3 +60,50 @@ proporre all'utente; non pubblicato senza la sua scelta.
 ## Caso dello screenshot
 Il minuto del 05/12/2026 (~04:24, delta perp ≈ −6 M$) viene riportato con z, assorbimento, conferma e cosa è successo dopo:
 è un caso illustrativo, fuori dai periodi P1/P2 e non entra nella decisione.
+
+## Deviazioni
+Scritte il 06/12/2026 dall'agente di ricerca PRIMA di eseguire qualunque calcolo sui rendimenti (dettagli non coperti dal testo
+originale; nessuna soglia, orizzonte, periodo o criterio cambiato).
+
+1. **Minuti a volume zero del perp (369, fermi Binance)**: delta = mancante; non sono eventi né controlli e non entrano nella
+   deviazione standard mobile né nella regressione. Il prezzo (close) resta quello pubblicato.
+2. **Deviazione standard mobile**: sui 1.440 minuti precedenti a t (t escluso), ddof = 1, solo minuti validi; serve almeno
+   1.200 minuti validi su 1.440, altrimenti z non è definito. Quindi il primo z possibile è il 02/01/2020.
+3. **De-sovrapposizione**: separata per tipo (VENDITA/ACQUISTO) e per soglia S; un evento conta se sono passati ≥ 240 minuti
+   dall'ultimo evento CONTATO dello stesso tipo e soglia. Periodo assegnato in base al minuto t dell'evento; gli esiti di un
+   evento di fine P1 possono usare prezzi del 2024 (non è look-ahead per la regola). Eventi senza h minuti di futuro nei dati
+   sono esclusi per quell'h.
+4. **Rendimento e peggior discesa**: r_h = ln(close[t+1+h]/close[t+1]); peggior discesa = ln(min(low[t+2 … t+1+h])/close[t+1]).
+5. **Regressione dell'impatto (H2)**: r_m = ln(close_m/close_{m−1}) = a + b·(delta_m/quote_volume_m) + c·ln(quote_volume_m),
+   OLS con intercetta, rifatta ogni giorno UTC D sui minuti validi dei 30 giorni UTC precedenti (D−30 … D−1; il giorno D
+   escluso); il primo giorno stimabile è il 31/01/2020 (eventi prima: fuori da H2). Impatto atteso = previsione per il minuto t
+   + previsione per il minuto t+1 (entrambi noti alla chiusura di t+1); residuo = r_t + r_{t+1} − impatto atteso.
+   Se il minuto t+1 ha volume zero, la sua previsione è 0.
+6. **Controlli**: volatilità delle 24 ore = deviazione standard dei rendimenti a 1 minuto nei 1.440 minuti precedenti;
+   quintili calcolati fra i minuti validi dello stesso mese di calendario (servono solo all'abbinamento, non alla regola).
+   Ora UTC ±1 circolare (23 → 22, 23, 0). Esclusione: ±240 minuti intorno a ogni minuto con |z| ≥ 6 (eventi grezzi, prima
+   della de-sovrapposizione, entrambi i tipi). 20 controlli senza reinserimento per evento; se la cella ne ha meno di 20 si
+   estrae con reinserimento; se è vuota si toglie il vincolo del quintile (contato e dichiarato nei risultati).
+   Seed fisso 20261206 per controlli e bootstrap.
+7. **Bootstrap a blocchi per giorno (H1 e tabelle evento − controllo)**: per evento d_i = r_evento − media dei suoi 20
+   controlli; si ricampionano con reinserimento i giorni UTC che hanno eventi (2.000 volte) e si fa la media dei d_i.
+   **H2**: stesso ricampionamento dei giorni, statistica = media(non assorbiti) − media(assorbiti). IC 95% percentile.
+   p bilaterale = min(1, (2·min(k≤0, k≥0) + 1)/(B + 1)), k = numero di ricampionamenti; Holm sui 12 p (H1 e H2 × 3 S × P1, P2), α 5%.
+8. **Criterio 2 per H2**: almeno 30 eventi sia nel gruppo NON assorbiti sia negli ASSORBITI, per periodo.
+9. **Criterio 4 (prova operativa)**: per H1 short su tutti gli eventi VENDITA, per H2 solo sui NON assorbiti; esito per
+   operazione = −(e^{r240} − 1) − 2·(0,055% + 0,02%); funding ignorato (≤ 1 pagamento in 240 minuti, dichiarato come limite).
+10. **Criterio 5**: in ciascun periodo si tolgono il 10% (arrotondato per eccesso) degli eventi più favorevoli all'ipotesi
+    (H1: d_i più negativi; H2: r240 più negativi fra i NON assorbiti) e la differenza deve restare < 0.
+11. **Criterio 1**: «nel verso atteso» = differenza < 0 e IC 95% tutto sotto lo zero.
+12. **Caso dello screenshot**: il 05/12/2026 cade dentro P2 (che finisce il 05/12 compreso): i suoi minuti restano nel campione
+    P2 come tutti gli altri (la regola non li tratta a parte); il caso illustrativo è riportato in più e non pesa sul verdetto.
+13. (06/12, prima dei risultati) Se anche senza quintile la cella (mese, ora ±1) è vuota, i controlli si estraggono da tutto il
+    mese (contato nei risultati). Motivo: l'esclusione ±240 minuti intorno a ogni |z| ≥ 6 lascia circa 1,07 M di minuti
+    su 3,64 M come controlli possibili, e alcune celle restano vuote.
+14. (06/12, prima di eseguire H3) **H3**: CONFERMATO se il delta della seconda sede nello stesso minuto t è ≤ 0, SOLO BINANCE
+    se > 0; minuto mancante (o a volume zero) nella seconda sede → evento escluso da H3. Statistica: CONFERMATO − SOLO BINANCE
+    sul rendimento a h (atteso < 0), IC95 bootstrap a blocchi per giorno; più ciascun gruppo contro i suoi controlli.
+    Secondaria: niente Holm né criteri di promozione; si riporta solo la direzione e l'IC.
+15. (06/12, prima di eseguire H4) **H4**: liquidazioni long = somma di long_liq_usd di tutte le fonti di altri/liq_1h.csv
+    nell'ora UTC che contiene t; CON se > 0, SENZA se = 0 (ora assente nel file ma dentro la copertura = 0). Eventi fuori
+    dalla copertura del file esclusi. L'ora contiene fino a 59 minuti dopo t: è un'analisi descrittiva, non una regola.
