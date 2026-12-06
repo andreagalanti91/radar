@@ -177,11 +177,17 @@ def check(events, now_ms=None):
 
 
 def load(months=2, ev_dir=None):
+    """Eventi degli ultimi `months` file mensili, senza doppioni (exchange+id): store() non ne scrive, ma un merge di git
+    fra rami che hanno accodato le stesse righe sì (accaduto a novembre 2026: 904 OKX e 220 Gate ripetuti)."""
     ev_dir = Path(ev_dir or EV_DIR)
-    out = []
+    out, seen = [], set()
     for p in sorted(ev_dir.glob("20??-??.csv"))[-months:]:
         with open(p, newline="") as f:
             for r in csv.DictReader(f):
+                k = (r["exchange"], r["id"])
+                if k in seen:
+                    continue
+                seen.add(k)
                 r["ts"], r["price"], r["btc"], r["usd"] = int(r["ts"]), float(r["price"]), float(r["btc"]), float(r["usd"])
                 out.append(r)
     return out
