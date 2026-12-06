@@ -1,5 +1,5 @@
 # STATO · Registro in avanti dei casi «solo Binance»
-Stato: IN CORSO
+Stato: COMPLETATO (pubblicato 06/12, run 47639774250: passo success; primo giorno vero dal 07/12 ~08 UTC)
 
 ## Prompt originale (06/12/2026)
 «Avvia il registro in avanti dei casi solo Binance» (seguito dello studio research/delta_volume/, RISULTATI.md «Prossimi passi» 3:
@@ -43,3 +43,8 @@ registro in avanti dei casi «solo Binance» con z ≤ −6, sola osservazione, 
 Fase 2: suite su copia pulita, commit (radar/solo_binance.py, tests/test_solo_binance.py, tests/dati_solo_binance/,
 data/solo_binance/, daily.yml, test_workflows.py, test_alerts.py), pubblicazione; il 07/12 dopo le ~08 UTC verificare nel log
 del giro il primo giorno (06/12) e, il 09–10/12, il completamento di Bybit.
+
+## Pubblicazione (06/12)
+Commit eec9eb1, suite 1158 su copia pulita e sul ramo del sito; run 47639774250 success, passo «Registro solo Binance» success
+(«niente da fare», 06/12 non ancora pubblicato). Da controllare: 07/12 dopo ~08 UTC primo giorno nel log; 09–10/12 Bybit dal
+runner USA (se 403 il campo resta vuoto e si chiude dopo 10 giorni con una nota).
