@@ -1456,6 +1456,18 @@ da flat: solo nota operativa, non nei numeri. Dal 2021: 13 trade, WR 92%, 10k �
 −22,7%); 2018–20: ~25k con DD −36% contro 20k con DD −48%; 2018 −7% contro −33%. Trade di riferimento: research/weekly_w3_trades.csv.
 Le sezioni sotto descrivono W2: valgono ancora per tutto il resto delle regole.
 
+### Studio dell'utente · 06/12 — delta volume Binance al minuto (picco di vendite, assorbimento) · RESPINTO (research/delta_volume/)
+Screenshot dell'utente: delta perp Binance −6 M$ in un minuto, 6 exchange positivi, prezzo fermo. PREREG d11a7d6 prima dei dati.
+Klines 1m perp/spot 2020–2026 (data.binance.vision) + Bybit al minuto. Evento z ≤ −6/−10/−15 sulle 24 ore; P1 2020–23, P2 2024–26.
+H1 (discesa dopo il picco) respinta: S=10 h=240 +0,06% P1 / −0,07…−0,14% P2 contro i controlli; short −0,25%/−0,07% a operazione
+dopo i costi (10.000 $ → 670 $ / 5.655 $). H2 (non assorbito) si ribalta fra P1 e P2. H3 «solo Binance» 6–28 eventi: non testata.
+H4 liquidazioni non testabile. Revisione indipendente: numeri riprodotti, nessun errore di codice.
+**Lezione 137**: un minuto di delta taker estremo sul perp Binance non prevede il prezzo a 1–24 ore, in vendita né in acquisto;
+il delta di un minuto si legge solo rispetto alla variabilità del giorno (−6 M$ il 05/12 era z ≈ −0,4, rumore). Con ~1.000
+operazioni a 4 ore i costi da soli valgono −70/−80%: serve > 0,15% lordo a operazione. Conferma le lezioni 22–23 (il flusso
+taker serve al più come peso su barre lunghe). Errore di disegno ripetuto della lezione 98: contare i gruppi dei sottotest
+(assorbiti, solo Binance, senza liquidazioni) PRIMA di preregistrarli.
+
 ## Memoria dell'algoritmo principale · W2 + MACD (aggiornata 05/11/2026) — LEGGERE PER PRIMA
 Unica strategia del tool e dei segnali reali dal 05/11/2026 (decisione dell'utente: "il settimanale con grandi quantità di denaro
 e poco rischio funziona molto di più"). Tutto il resto (v2 giornaliera, intraday, materie prime) è spento o rimosso. Le sezioni
@@ -1594,6 +1606,8 @@ sugli ingressi W3 (che usa già pf14z). Contesto, non regola. File: research/flu
   avvisare. Testi con numeri della strategia (pagina "Come funziona", promemoria del lunedì) vanno letti dal report o riallineati
   a ogni cambio di strategia: la sezione "Limiti" mostrava ancora 78.000 $ e DD −21% (W3 al 25%) tre giorni dopo W3.1.
 - Preregistrazione: committare PREREG.md da solo, prima di eseguire qualsiasi script (l'ordine deve essere provabile con git). Il codice dei segnali va committato con il PREREG o prima (lezione 132).
+  Lo stesso vale per le «Deviazioni»: committarle PRIMA di lanciare gli script che producono i risultati (06/12: deviazioni
+  committate un minuto dopo i primi risultati, ordine non dimostrabile; research/delta_volume/RISULTATI.md).
 - Prima di pubblicare una correzione: test che fallisce prima e passa dopo, suite completa verde, render a 400/1280, deploy e
   verifica online. I test vanno scritti con unittest (pytest non è installato: test in stile pytest non girano mai).
 - Versioni delle librerie: fissarle a quelle realmente installate nei runner (log "Successfully installed"), non a quelle locali.

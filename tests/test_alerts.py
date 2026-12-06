@@ -438,7 +438,7 @@ class TestCorrezioniF3(unittest.TestCase):
 class TestWorkflow(unittest.TestCase):
     def test_struttura(self):
         s = WF.read_text()
-        self.assertIn("timeout-minutes: 24", s)   # 20 + 4 del passo Wallet seguiti (05/12/2026)
+        self.assertIn("timeout-minutes: 27", s)   # 20 + 4 del passo Wallet seguiti (05/12/2026) + 3 del Registro solo Binance (06/12/2026)
         self.assertLess(s.index("python -m radar.cli daily"), s.index("python -m radar.cli test"))
         self.assertIn("continue-on-error: true", s)
         self.assertIn("python -m radar.liqsnap sync", s)   # allineamento senza rebase "theirs" (M5, tests/test_workflows.py)
