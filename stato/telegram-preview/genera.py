@@ -288,7 +288,8 @@ def catalog() -> list[dict]:
     add("w32", "Posizione in corso al primo avvio",
         "Primo giro in cui il radar segue un asset (es. ETH dal 22/11) con una posizione già aperta.",
         "Una volta (marcatore dell'asset in state.json).", "radar/weekly.py: format_event · w_info", "media",
-        [V(E({"type": "w_info", "w": e_open}), "ETH", "10:07")])
+        [V(E({"type": "w_info", "w": e_open}), "ETH", "10:07"),
+         V(E({"type": "w_info", "w": btc("aperto", trail=88000.0)}), "BTC, uscita automatica già in profitto (icona neutra)", "10:07")])
     add("w32", "Uscita automatica spostata (trailing)",
         "Quando il livello migliora di almeno lo 0,5% del prezzo (alla chiusura giornaliera).",
         "Al massimo una volta al giorno (st.weekly.trail_notified); assorbito dall'ingresso nel giorno d'ingresso.",
@@ -439,6 +440,63 @@ def catalog() -> list[dict]:
     return C, spenti
 
 
+# ---------------------------------------------------------------- nuovi avvisi informativi (radar/avvisi_mercato.py)
+
+def nuovi() -> list[dict]:
+    """Avvisi informativi di mercato (Lezione 138, research/avvisi/RISULTATI.md): testi dalle funzioni vere del modulo con
+    eventi d'esempio, nessun invio."""
+    from radar import avvisi_mercato as AM
+    V = lambda t, label=None, time="07:12": {"text": t, "label": label, "time": time, "cmd": None}  # noqa: E731
+    fm_btc = {"tipo": "formazione_w32", "asset": "BTC", "side": "long", "price": 93850.0, "t": "2026-12-06 20:00:00",
+              "stop": 84850.0, "stop_pct": 9.59, "fascia": "sopra $93.500"}
+    fm_eth = {"tipo": "formazione_w32", "asset": "ETH", "side": "short", "price": 2840.0, "t": "2026-12-06 20:00:00",
+              "stop": 3315.0, "stop_pct": 16.73, "fascia": "sotto $2.905"}
+    sv = {"tipo": "stop_vicino", "asset": "BTC", "side": "long", "level": 82300.0, "price": 83650.0,
+          "dist": (83650.0 - 82300.0) / 83650.0, "t": "2026-12-05 14:00:00", "entry": "2026-11-23", "entry_px": 86420.0}
+    sv_eth = {"tipo": "stop_vicino", "asset": "ETH", "side": "short", "level": 3420.0, "price": 3368.0,
+              "dist": (3420.0 - 3368.0) / 3368.0, "t": "2026-12-05 09:00:00", "entry": "2026-11-16", "entry_px": 3180.0}
+    liq = {"stale": False, "total": {"1h": {"long_usd": 48_600_000.0, "short_usd": 2_900_000.0, "n": 1840}},
+           "per_exchange": {x: {"1h": {"n": 300}} for x in ("okx", "gate", "deribit", "kraken", "binance", "bybit")}}
+    mv = {"tipo": "movimento_forte", "asset": "BTC", "dir": -1, "ore": 1, "pct": -3.42, "sigma": 6.1, "price": 86100.0,
+          "t": "2026-12-05 14:00:00"}
+    mv4 = {"tipo": "movimento_forte", "asset": "ETH", "dir": 1, "ore": 4, "pct": 6.85, "sigma": 11.3, "price": 3215.0,
+           "t": "2026-12-05 18:00:00"}
+    notte = [dict(mv, t="2026-12-05 01:00:00", pct=-3.9, price=85400.0), dict(mv, asset="ETH", t="2026-12-05 01:00:00",
+                                                                                  pct=-5.1, price=2930.0),
+             dict(mv, t="2026-12-05 04:00:00", dir=1, pct=2.8, sigma=5.4, price=87810.0)]
+    q = [{"t": e["t"], "riga": AM.riga_movimento(e), "motivo": "notte"} for e in notte]
+    tt = dict(mv, t="2026-12-04 21:00:00", pct=-2.9, price=84200.0)
+    q_tetto = [{"t": tt["t"], "riga": AM.riga_movimento(tt), "motivo": "tetto"}]
+    pausa = f"Pausa {AM.PAUSA_MOV_H} ore per asset e direzione (st.avvisi_mercato.movimento)"
+    return [
+        {"name": "Ingresso W3.2 probabile stanotte", "pri": "media",
+         "when": "Domenica, primo giro orario dalle 20:00 UTC: W3.2 senza posizione e la pre-analisi (preview.outcome con l'ultima "
+                 "chiusura oraria) dice che con la settimana chiusa ora scatterebbe un ingresso. Circa 0,2 al mese per asset.",
+         "rep": "Una valutazione per asset e settimana (st.avvisi_mercato.formazione); se Telegram non conferma si riprova al giro dopo.",
+         "src": "radar/avvisi_mercato.py: formazione → format_formazione",
+         "v": [V(AM.format_formazione(fm_btc), "BTC long", "20:07"), V(AM.format_formazione(fm_eth), "ETH short", "20:07")]},
+        {"name": "Stop vicino (entro il 2%)", "pri": "media",
+         "when": "Ogni giro orario: chiusura oraria entro il 2% dal livello del controllo orario (lo stesso di «Stop toccato»), "
+                 "non ancora toccato. Raro: circa 1 l'anno su BTC.",
+         "rep": f"Pausa {AM.PAUSA_STOP_H} ore per posizione e livello (st.avvisi_mercato.stop). Notifica normale, anche di notte.",
+         "src": "radar/avvisi_mercato.py: stop_vicino → format_stop_vicino",
+         "v": [V(AM.format_stop_vicino(sv, btc("aperto")), "BTC long, con esito al livello", "14:07"),
+               V(AM.format_stop_vicino(sv_eth, eth("aperto")), "ETH short", "09:07")]},
+        {"name": "Movimento forte (oltre 5σ)", "pri": "bassa",
+         "when": "Ogni giro orario: rendimento dell'ultima ora oltre 5σ o delle ultime 4 ore oltre 10σ (σ sulle 720 ore precedenti). "
+                 "Circa 3 al mese per asset.",
+         "rep": pausa + ". Notifica silenziosa; di notte e oltre 4 al giorno va nel riepilogo.",
+         "src": "radar/avvisi_mercato.py: movimenti → format_movimento",
+         "v": [V(AM.format_movimento(mv, AM.liq_riga(liq, None)), "BTC 1 ora, con liquidazioni reali", "14:07"),
+               V(AM.format_movimento(mv4), "ETH 4 ore", "18:07")]},
+        {"name": "Riepilogo degli avvisi informativi", "pri": "bassa",
+         "when": "Primo giro dalle 07:00 ora italiana se nella notte (23:00–07:00) o oltre il tetto di 4 al giorno ci sono avvisi ⚪ in coda.",
+         "rep": "Un messaggio; la coda si svuota solo se Telegram conferma (st.avvisi_mercato.coda). Notifica silenziosa.",
+         "src": "radar/avvisi_mercato.py: format_riepilogo",
+         "v": [V(AM.format_riepilogo(q), "notte", "07:07"), V(AM.format_riepilogo(q + q_tetto, 2), "notte e tetto, coda piena", "07:07")]},
+    ]
+
+
 # ---------------------------------------------------------------- HTML
 
 def tg_html(t: str) -> str:
@@ -519,7 +577,16 @@ def page(C, spenti) -> str:
                     f'{" + " + str(n_sp) + " spenti" if n_sp else ""}</span></h2>{"".join(body)}</section>')
     total = len(C)
     n_var = sum(len(c["v"]) for c in C)
-    return TEMPLATE.format(total=total, n_var=n_var, toc="".join(toc), rows="".join(rows), secs="".join(secs))
+    nv = []
+    for i, c in enumerate(nuovi(), 1):
+        ic, pl = PRI[c["pri"]]
+        nv.append(f'<article class="state" id="n{i:02d}"><h3><span class="num">N{i}</span>{html.escape(c["name"])}'
+                  f'<span class="badge p-{c["pri"]}">{ic} {pl.split(":")[0]}</span></h3>'
+                  f'<p class="when"><b>Quando parte</b>: {html.escape(c["when"])}</p>'
+                  f'<p class="when"><b>Anti-ripetizione</b>: {html.escape(c["rep"])}</p>'
+                  f'<p class="fn"><b>Sorgente</b>: <code>{html.escape(c["src"])}</code></p>'
+                  f'<div class="variants">{"".join(bubble(v) for v in c["v"])}</div></article>')
+    return TEMPLATE.format(total=total, n_var=n_var, toc="".join(toc), rows="".join(rows), secs="".join(secs), nuovi="".join(nv))
 
 
 TEMPLATE = """<!doctype html>
@@ -624,21 +691,24 @@ html.open .msg blockquote.exp::after {{ content:"⌃"; }}
   stato del codice al 06/12/2026; i testi dei workflow sono estratti dai file yml. Nessun messaggio inviato.
   Generatore: <code>stato/telegram-preview/genera.py</code>.</p>
   <p class="mut">Priorità: 🔴 alta (azione sul capitale) · 🟠 media (da leggere in giornata) · ⚪ bassa (informativo).
-  È una classificazione di lettura: oggi tutti i messaggi partono con la stessa notifica sonora (nessun
-  <code>disable_notification</code>). La riga grigia sopra ogni chat è l'anteprima della notifica; le citazioni con ⌄ sono
+  È una classificazione di lettura: i messaggi qui sopra partono tutti con la stessa notifica sonora; solo i nuovi avvisi
+  informativi ⚪ in fondo partono silenziosi (<code>disable_notification</code>). La riga grigia sopra ogni chat è l'anteprima della notifica; le citazioni con ⌄ sono
   espandibili (chiuse su 3 righe, si aprono con un tocco).</p>
   <div class="bar">
     <button onclick="setTheme('dark')">Tema scuro</button><button onclick="setTheme('light')">Tema chiaro</button>
     <button onclick="setTheme('')">Tema del sistema</button>
     <label><input type="checkbox" id="openq" onchange="document.documentElement.classList.toggle('open', this.checked)"> Apri le citazioni</label>
   </div>
-  <nav class="toc">{toc}<a href="#nuovi">Nuovi avvisi (in arrivo)</a></nav>
+  <nav class="toc">{toc}<a href="#nuovi">Nuovi avvisi informativi <span>4</span></a></nav>
 </header>
 <details class="inv" open><summary>Tabella inventario</summary><div class="tw"><table>
 <thead><tr><th>n°</th><th>Famiglia</th><th>Nome</th><th>Quando parte · anti-ripetizione</th><th>Sorgente</th><th>Priorità</th></tr></thead>
 <tbody>{rows}</tbody></table></div></details>
 {secs}
-<section class="fam" id="nuovi"><h2>Nuovi avvisi (in arrivo)</h2></section>
+<section class="fam" id="nuovi"><h2>Nuovi avvisi informativi <span class="cnt">4 · radar/avvisi_mercato.py</span></h2>
+<p class="when">Approvati il 06/12/2026 (Lezione 138, soglie in research/avvisi/RISULTATI.md). Solo messaggi: W3.2 non cambia.
+Gli ⚪ partono con notifica silenziosa, di notte (23:00–07:00 ora italiana) si accodano nel riepilogo delle 07:00, al massimo 4 al
+giorno; i 🟠 partono subito con notifica normale.</p>{nuovi}</section>
 </div>
 <script>
 function setTheme(t) {{ if (t) document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme'); }}

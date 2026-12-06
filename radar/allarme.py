@@ -22,10 +22,35 @@ def _cap(x: str) -> str:
     return x[:1].upper() + x[1:]
 
 
+DD_MODELLO = "Calo del conto del modello dal massimo"   # inizio della riga del calo in limiti.model_check
+
+
+def _facts(level: int, g: dict | None, lim: dict | None) -> list[str]:
+    """Righe dei fatti, una per fatto (INCOERENZE.md, voce 3): al livello 2 lo stesso calo del conto del modello (stesso
+    valore e stesso massimo nei due controlli) non si ripete con due nomi, la riga dei limiti porta anche la soglia
+    d'attenzione; «equity» delle soglie si legge «calo del conto del modello». Solo testo: eventi e marcatori invariati."""
+    g = g or {}
+    lw = list((lim or {}).get("why") or []) if level == 2 else []
+    m = (lim or {}).get("model") or {}
+    out = []
+    for x in g.get("why") or []:
+        if x.startswith("equity "):
+            same = (level == 2 and m.get("dd_pct") is not None and g.get("dd_pct") is not None
+                    and round(m["dd_pct"], 1) == round(g["dd_pct"], 1) and m.get("peak_date") == g.get("peak_date")
+                    and any(y.startswith(DD_MODELLO) for y in lw))
+            if same:
+                soglia = f" (soglia {guard._pct(guard.DD_ALARM, 0)}, peggiore storico"
+                lw = [y.replace(" (peggiore storico", soglia, 1) if y.startswith(DD_MODELLO) else y for y in lw]
+                continue
+            x = "calo del conto del modello " + x[len("equity "):]
+        out.append(_cap(x))
+    return lw + out
+
+
 def format_alarm(asset: str, level: int, g: dict | None, lim: dict | None) -> str:
     """Riga 1 = asset e livello; poi i fatti (prima quelli del livello più alto), il consiglio e i dettagli richiudibili."""
     L = (lim or {}).get("limits") or limiti.LIMITS[asset]
-    lines = (list((lim or {}).get("why") or []) if level == 2 else []) + [_cap(x) for x in (g or {}).get("why") or []]
+    lines = _facts(level, g, lim)
     soglie = f"conto {guard._pct(guard.DD_ALARM, 0)} dal massimo, {guard.STOPS_ALARM} stop di fila in perdita"
     storici = (f"calo {limiti._pc(L['dd_pct'])} · perdite di fila {L['losses']} · peggiore operazione {limiti._pc(L['trade_pct'])}")
     if level == 2:

@@ -31,6 +31,10 @@ Cosa ne dici? Dammi idee e migliora" → scheda di avvio → "Ok procedi in auto
   (70–80% rientri). Totale ~6,4 avvisi/mese. PREREG non committato prima dell'esecuzione: dichiarato.
 - Fase 3 avviata (agente radar-dati): radar/avvisi_mercato.py, anti-rumore (notte 23–07 Roma in coda, tetto 4/giorno, ⚪ silenziosi),
   correzioni testi principali, test, galleria sezione "nuovi".
+- Fase 3 FATTA (agente radar-dati, non committata): radar/avvisi_mercato.py integrato in cli.daily dopo W3.2 (_soft), 3 avvisi +
+  riepilogo, anti-rumore (notte in coda, tetto 4 con eccedenti nel riepilogo della mattina dopo, ⚪ silenziosi), correzioni testi
+  (w2 nel diario, calo doppio allarme L2, 📍 su uscita automatica in profitto, docstring coherence/wallets). Suite 1198 test verde.
+  Galleria: sezione "nuovi" + render/nuovi_*.png e corretto_*_400.png.
 
 ## Prossima azione
 Attendere l'agente; rivedere diff; suite su copia pulita; commit; deploy; verifica giro e invio di prova.

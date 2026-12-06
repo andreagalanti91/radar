@@ -195,7 +195,20 @@ La pagina *Metodo* (regole complete e limiti) si apre dalla card della posizione
 
 Avvisi della strategia: segnale settimanale con piano in dollari, trailing aggiornato, allerta distribuzione, uscita, trailing
 toccato in tempo reale. Avvisi di salute: buchi nei dati di W3.2, storico riscritto, decisione cambiata con i dati
-definitivi ([`radar/coherence.py`](radar/coherence.py)), equity −15% dal massimo o 2 stop consecutivi ([`radar/guard.py`](radar/guard.py)).
+definitivi ([`radar/coherence.py`](radar/coherence.py)), conto del modello −15% dal massimo o 2 stop consecutivi ([`radar/guard.py`](radar/guard.py)).
+**Avvisi informativi di mercato** ([`radar/avvisi_mercato.py`](radar/avvisi_mercato.py), soglie da
+[`research/avvisi/RISULTATI.md`](research/avvisi/RISULTATI.md), Lezione 138; solo messaggi, W3.2 non cambia), BTC ed ETH:
+
+| Avviso | Priorità | Quando | Anti-ripetizione |
+|---|---|---|---|
+| Ingresso W3.2 probabile stanotte | 🟠 | domenica, primo giro dalle 20:00 UTC: W3.2 senza posizione e la pre-analisi dice che con la settimana chiusa ora scatterebbe un ingresso (lato, prezzo, stop previsto; conferma con «Nuovo segnale» dopo le 00:00 UTC) | 1 per asset a settimana |
+| Stop vicino | 🟠 | chiusura oraria entro il 2% dal livello del controllo orario (stesso di «Stop toccato»), non ancora toccato | pausa 12 ore per posizione e livello |
+| Movimento forte | ⚪ | rendimento di 1 ora oltre 5σ (4 ore: oltre 10σ), σ = dev. std dei rendimenti orari delle 720 ore precedenti; per BTC riga con le liquidazioni reali dell'ultima ora | pausa 6 ore per asset e direzione |
+
+Anti-rumore, solo per gli ⚪ (i messaggi 🟠/🔴 di W3.2 partono come prima): notifica silenziosa (`disable_notification`); fra le
+23:00 e le 07:00 ora italiana si accodano e al primo giro dalle 07:00 escono in un solo riepilogo; al massimo 4 al giorno, gli
+altri entrano nel riepilogo della mattina dopo. Stato in `data/state.json` sotto la sola chiave `avvisi_mercato`. Prezzi orari da
+data-api.binance.vision (raggiungibile dai runner USA), riserva Coinbase; candele più vecchie di 2 ore: nessun avviso.
 Formato dei messaggi (dal 25/11/2026, [`radar/telegram.py`](radar/telegram.py)): riga 1 = cosa fare con un'icona di stato, numeri
 come righe "etichetta: valore", dettagli in una citazione espandibile, link alla dashboard. Il riepilogo "Oggi" porta in fondo la
 riga «✅ Sistema ok»: il messaggio di salute separato parte solo se ci sono problemi (fonti non scaricate e dati fermi da oltre
@@ -297,6 +310,7 @@ radar/                 il tool
   liqmap.py, liqsnap.py, liqsources.py, liqcascade.py, liquidations.py   liquidazioni (stime e reali)
   news.py, macro.py, context.py   notizie, calendario, chiusure multi-asset, riquadro Contesto (mercato e Fed)
   telegram.py, journal.py, allarme.py   messaggi, registro dei trade reali, allarme strategia a due livelli
+  avvisi_mercato.py    avvisi informativi: ingresso W3.2 probabile, stop vicino, movimento forte (notte e tetto)
   resoconto.py                          resoconto del lunedì in formato W3.2 (python3 -m radar.resoconto)
   dashboard.py, dashboard_template.html, pages/   dashboard
   wallets.py, scout.py sentinella e balene Hyperliquid (in pausa)

@@ -641,6 +641,18 @@ def _if_hit(w: dict, label: str = "Se scatta", icon: bool = True) -> str | None:
     return f"{ic}{label}: {tg.money(t['pct_cap'], t['usd'])}"
 
 
+def _exit_icon(w: dict) -> str:
+    """Icona della riga «Uscita automatica»: 🛑 se il livello chiude in perdita rispetto all'ingresso (o se non si sa), 📍 neutra
+    se è già oltre l'ingresso (in profitto). 🛑 resta di «stop toccato», «uscita in perdita» e «chiuso in perdita» (INCOERENZE.md,
+    voce 4). Solo l'icona: livello e testo invariati."""
+    try:
+        if (float(w["trail"]) - float(w["entry_px"])) * _sg(w.get("side")) > 0:
+            return "📍"
+    except (KeyError, TypeError, ValueError):
+        pass
+    return "🛑"
+
+
 def _state_plain(w: dict | None) -> str:
     if not w:
         return "non calcolato"
@@ -688,7 +700,7 @@ def format_event(ev: dict) -> str:
             H(ic, a, f"{S} già aperto dal {dm(w['entry'])} (segnale in ritardo)"),
             f"Entrata {gdm(w['entry'])} a <b>{usd(w['entry_px'])}</b> · ora {usd(w['price'])}",
             f"Risultato: {tg.money_cap(w['capital'], w['pnl_pct'])}",
-            f"🛑 Uscita automatica: <b>{usd(w['trail'])}</b>",
+            f"{_exit_icon(w)} Uscita automatica: <b>{usd(w['trail'])}</b>",
             f"Media a 21 settimane: {usd(w['ema21'])}",
             tg.details(f"Segnale del {dm(w['signal_date'])}: i giri precedenti non l'avevano comunicato. "
                        "Se entri ora, entri a un prezzo diverso.", _mkt(w["market"], w["expo"]), _exit_rules(side)),
@@ -702,7 +714,7 @@ def format_event(ev: dict) -> str:
                 f"Entrata {gdm(x['entry'])} all'apertura (segnale del {dm(x['signal'])})",
                 _amount(w, a),
                 f"Prezzo ora: {usd(w['price'])} · {tg.money_cap(w['capital'], w['pnl_pct'])}",
-                f"🛑 Uscita automatica: <b>{usd(w['trail'])}</b>",
+                f"{_exit_icon(w)} Uscita automatica: <b>{usd(w['trail'])}</b>",
                 tg.details(f"Stop iniziale {usd(w['stop0'])}. {_mkt(x['market'], x['expo'])}"),
                 foot)
         if x.get("reason") == "open" or x.get("exit_px") is None:
@@ -723,7 +735,7 @@ def format_event(ev: dict) -> str:
             f"Entrata {gdm(w['entry'])} a <b>{usd(w['entry_px'])}</b> · ora {usd(w['price'])}",
             f"Risultato: {tg.money_cap(w['capital'], w['pnl_pct'])} · {pc(w['move_pct'])} sul prezzo",
             _amount(w, a),
-            f"🛑 Uscita automatica: <b>{usd(w['trail'])}</b>",
+            f"{_exit_icon(w)} Uscita automatica: <b>{usd(w['trail'])}</b>",
             f"Media a 21 settimane: {usd(w['ema21'])}",
             tg.details("Se decidi di seguirla ora, entri a un prezzo diverso.", _mkt(w["market"], w["expo"]), _exit_rules(side)),
             foot)
@@ -742,7 +754,7 @@ def format_event(ev: dict) -> str:
             "Se la settimana chiudesse oggi si uscirebbe lunedì per distribuzione.",
             f"Funding medio 7g {pc(w['fund7'] * 100, 4)}/giorno · flusso futures {tg.sig(w['flow'])}",
             f"<b>Nessuna azione ora</b>: decide la chiusura di {gdm(next_decision(w['date']))} (UTC).",
-            f"🛑 Uscita automatica: {usd(w['trail'])}",
+            f"{_exit_icon(w)} Uscita automatica: {usd(w['trail'])}",
             tg.details("Distribuzione = funding e flusso dei futures contrari alla posizione: "
                        + ("funding medio 7g sopra 0,09%/giorno con flusso negativo." if L
                           else "funding medio 7g sotto −0,03%/giorno con flusso positivo.")),
@@ -758,7 +770,7 @@ def format_event(ev: dict) -> str:
             H("⚠️", a, "Avvisi ripristinati: nessuna azione"),
             "Lo stato degli avvisi mancava: ricostruito dalla simulazione.",
             pos or f"Situazione: {_state_plain(w)}",
-            f"🛑 Uscita automatica: {usd(w['trail'])} · media 21 sett. {usd(w['ema21'])}" if pos else None,
+            f"{_exit_icon(w)} Uscita automatica: {usd(w['trail'])} · media 21 sett. {usd(w['ema21'])}" if pos else None,
             tg.details((f"Ultima chiusa: {x['side']} dal {dm(x['entry'])} a {usd(x['entry_px'])}, uscita {dm(x['exit'])} a "
                         f"{usd(x['exit_px'])} ({tg.esc(_reason_txt(x['reason'], x['side']))}), {pc(x['pnl_pct'])} sul capitale."
                         if x else None),
@@ -804,7 +816,7 @@ def format_event(ev: dict) -> str:
             H(ic, a, f"Uscita annullata: tieni {tg.art(side)}"),
             "L'uscita annunciata per lunedì non è più valida:",
             f"<i>{tg.esc(ev['why'])}</i>",
-            f"🛑 Uscita automatica: {usd(w['trail'])} · media 21 sett. {usd(w['ema21'])}" if w.get("trail") else None,
+            f"{_exit_icon(w)} Uscita automatica: {usd(w['trail'])} · media 21 sett. {usd(w['ema21'])}" if w.get("trail") else None,
             foot)
     return tg.esc(str(ev))
 

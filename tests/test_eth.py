@@ -164,6 +164,7 @@ class TestIsolamento(unittest.TestCase):
                 mock.patch.object(cli.journal, "poll", return_value=0), mock.patch.object(cli.telegram, "send", return_value=False), \
                 mock.patch("radar.provlog.update", return_value=None), mock.patch("radar.allarme.update", return_value={}), \
                 mock.patch("radar.coherence.update", return_value={"problems": []}), \
+                mock.patch.object(cli, "avvisi_mercato", return_value=None), \
                 mock.patch.object(cli, "collect_liquidations"), mock.patch.object(cli, "daily_brief"), \
                 mock.patch.object(cli, "evaluate", side_effect=RuntimeError("v2 fermo qui")), mock.patch("builtins.print"):
             cli.daily()

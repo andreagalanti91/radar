@@ -98,7 +98,17 @@ def asset_round(asset: str, d: dict, st: dict, now: pd.Timestamp, errors: dict, 
         print(f"[radar] W3 {asset} {cur['status']} · eventi inviati: {[e['type'] for e in sent]}")
     except Exception as e:  # noqa: BLE001
         print(f"[radar] eventi settimanali {asset} non inviati: {e!r}")
-    return {"cur": cur, "d": da, "stale": stale}
+    return {"cur": cur, "d": da, "f": f, "stale": stale}
+
+
+def avvisi_mercato(st: dict, wcur: dict | None, f, ecur: dict | None, f_eth) -> dict | None:
+    """Giro degli avvisi informativi (radar/avvisi_mercato.update) con lo stato di W3.2 in sola lettura: livello comunicato
+    (weekly.told_level) e liquidazioni reali dell'ultima ora (liqsources.summary, solo file)."""
+    from importlib import import_module
+    am = import_module(".avvisi_mercato", __package__)
+    told = {a: weekly.told_level(st.get(state_key(a)), c) for a, c in (("BTC", wcur), ("ETH", ecur)) if c}
+    return am.update(st, _now(), {"BTC": (wcur, f), "ETH": (ecur, f_eth)}, told=told,
+                     liq=lambda: import_module(".liqsources", __package__).summary())
 
 
 def _src(k: str) -> str:
@@ -343,6 +353,10 @@ def daily() -> None:
         problems.append(eth_ko)
     # gli avvisi di W3.2 appena inviati si salvano subito: se il giro si ferma più avanti (errore, limite di tempo) non si ripetono
     _soft("stato dopo gli avvisi di W3.2", _save_state, st)
+    # avvisi informativi di mercato (radar/avvisi_mercato.py, Lezione 138): ingresso W3.2 probabile la domenica sera, stop vicino,
+    # movimento forte. Solo messaggi, chiave st["avvisi_mercato"]: W3.2 non cambia; prezzi orari vecchi = nessun avviso
+    _soft("avvisi di mercato", avvisi_mercato, st, wcur, f, ecur, (eth or {}).get("f"))
+    _soft("stato dopo gli avvisi di mercato", _save_state, st)
     # registro "provvisori vs definitivi" della decisione domenicale e soglie d'allarme: solo registro e avviso, W3 non cambia
     from importlib import import_module as _im   # import isolato: un modulo rotto non ferma il giro
     from .data import DATA_DIR as _ddir
