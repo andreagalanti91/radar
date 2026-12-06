@@ -1,5 +1,5 @@
 # STATO — liquidazioni OKX (data/liquidations.csv incompleto)
-**Stato:** IN CORSO
+**Stato:** COMPLETATO
 **Prompt:** "Correggi e migliora. Procedi in autonomia per come ti sembra giusto" (riferito a: data/liquidations.csv ha ~26% dei dollari rispetto a data/liq_events).
 ## Causa
 radar/liquidations.py scarica una sola pagina da 100 eventi per giro orario: nelle ore attive gli eventi oltre i 100 si perdono.
@@ -15,5 +15,8 @@ Nessun effetto su W3.2 (consumatore: liqmap.feed_summary → pagina Liquidazioni
   la differenza sono 904 righe OKX ripetute in liq_events/2026-11.csv (+220 Gate), nate da merge di git (22/11, 23/11, 27/11), non dal raccoglitore.
 - liqsources.load scarta i doppioni exchange+id (test LoadSenzaDoppioni). Nessun lettore attuale cambia (finestre 30 min/24h, doppioni solo a novembre).
 - Suite completa verde (1163). Dati non committati: li ricostruisce il giro orario sul ramo di deploy.
-## Prossima azione
-Deploy e controllo che il run riscriva data/liquidations.csv (righe e M$ più alti).
+## Pubblicato
+- Commit f55e391, deploy b0cf437, run 47646173734 verde (test e pubblicazione ok); sito 200.
+- Commit dati 15d4c28 del run: data/liquidations.csv 147.115 righe, 1.309,5 M$ dal 30/10, 0 doppioni;
+  nel periodo comune 1.270,5 M$ contro 1.270,0 M$ di liq_events senza doppioni (100%). Ore 04 del 05/12: 531 eventi (prima 5).
+- Nessuna modifica visibile: la pagina Liquidazioni è spenta (E1). W3.2 invariata.
