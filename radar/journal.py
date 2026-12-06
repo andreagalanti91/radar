@@ -411,7 +411,7 @@ def handle(text: str, when: str, j: dict, state: dict) -> str:
         side = a["side"] or (act.get(rk) or (None,))[0]
         if not side:
             return (f"Nessun segnale {label({'strategy': strat})} {asset} attivo: specifica il lato, es. "
-                    f"/entrato {a['price']:.0f} {asset.lower()} {strat} long")
+                    f"/entrato {a['price']:.0f} {asset.lower()} long")
         sd = act[rk][1] if rk in act and act[rk][0] == side else None
         ref = j["ref"].get(rk) or {}
         sig = {k: ref.get(k) for k in ("entry", "entry_time", "limit", "market")} if ref.get("signal_date") == sd and sd else {}

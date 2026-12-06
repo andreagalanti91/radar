@@ -489,7 +489,7 @@ def _giro_finto(stack, d, eth, st, ora, **extra):
               P.object(cli, "_save_state"), P.object(cli, "_now", return_value=pd.Timestamp(ora)),
               P.object(cli.journal, "poll", return_value=0), P.object(cli.telegram, "send", return_value=False),
               P("radar.coinalyze.update", return_value=None), P("radar.provlog.update", return_value=None),
-              P("radar.allarme.update", return_value={}),
+              P("radar.allarme.update", return_value={}), P.object(cli, "avvisi_mercato", return_value=None),
               P("radar.vix.update", return_value=None), P("radar.coherence.update", return_value={"problems": []}),
               P("radar.preview.build", return_value=None), P("radar.macro.build", return_value=None),
               P.object(cli, "collect_liquidations"), P.object(cli, "evaluate", side_effect=RuntimeError("v2 fermo qui")),

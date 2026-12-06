@@ -310,17 +310,19 @@ def format_test() -> str:
     return head("✅", None, "Radar · connessione riuscita")
 
 
-def send(text: str):
+def send(text: str, disable_notification: bool = False):
     """Invia un messaggio. Restituisce il message_id di Telegram (o True) se l'invio è confermato, False altrimenti:
-    chi chiama marca l'evento come inviato SOLO con un valore vero. Mai eccezioni (rete, timeout): False."""
+    chi chiama marca l'evento come inviato SOLO con un valore vero. Mai eccezioni (rete, timeout): False.
+    disable_notification=True: notifica silenziosa (avvisi informativi ⚪, radar/avvisi_mercato.py); predefinito come prima."""
     token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
     if not token or not chat:
         print("[telegram] TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID non impostati, messaggio non inviato:\n" + text)
         return False
     try:
-        r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage",
-                          json={"chat_id": chat, "text": text, "parse_mode": "HTML", "disable_web_page_preview": True},
-                          timeout=20)
+        payload = {"chat_id": chat, "text": text, "parse_mode": "HTML", "disable_web_page_preview": True}
+        if disable_notification:
+            payload["disable_notification"] = True
+        r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", json=payload, timeout=20)
     except requests.RequestException as e:   # il messaggio d'errore non contiene l'URL con il token
         print(f"[telegram] errore di rete: {type(e).__name__}")
         return False

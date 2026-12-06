@@ -8,7 +8,8 @@ A ogni giro (radar.cli.daily, dopo la valutazione di W3.2 e prima del messaggio 
   quelli definitivi (archivio Binance) e una decisione passata non è più la stessa;
 - decisione cambiata: riga del registro domenicale provvisori/definitivi (radar/provlog.py) con "changed" vero.
 Un solo messaggio Telegram per evento: marker in data/state.json (chiave "coherence"), scritti solo se Telegram conferma.
-I problemi in corso entrano anche nel messaggio di salute quotidiano. Le soglie d'allarme sull'equity sono in radar/guard.py.
+I problemi in corso entrano anche nella riga di salute del riepilogo «Oggi», non nel messaggio di salute separato (dal
+05/12/2026, radar/cli.py). Le soglie d'allarme sul conto del modello sono in radar/guard.py (messaggio in radar/allarme.py).
 """
 from __future__ import annotations
 

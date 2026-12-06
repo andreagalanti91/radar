@@ -1468,6 +1468,12 @@ operazioni a 4 ore i costi da soli valgono −70/−80%: serve > 0,15% lordo a o
 taker serve al più come peso su barre lunghe). Errore di disegno ripetuto della lezione 98: contare i gruppi dei sottotest
 (assorbiti, solo Binance, senza liquidazioni) PRIMA di preregistrarli.
 
+**Lezione 138** (avvisi informativi, research/avvisi/, 06/12/2026; PREREG non committato prima dell'esecuzione: ordine provato solo dagli orari dei file): con soglie tarate sulla frequenza dal 2021, solo tre avvisi restano silenziosi e utili:
+conferma di un ingresso W3.2 alla domenica 20:00 UTC (100% di precisione, ma solo 4 ore di anticipo: prima di venerdì la
+proiezione sbaglia 1 volta su 3–2), stop vicino al 2% (raro: gli stop di W3.2 scattano su crolli improvvisi, 7 su 9 senza
+preavviso) e movimento orario oltre 5σ (≈ 3 al mese per asset; le code grasse rendono 3σ inutilizzabile, 12 al mese). Le rotture
+orarie dei livelli di struttura sono rumore (4–9 al mese, 70–80% di rientri entro 5 giorni): restano mappa, non avviso.
+
 ## Memoria dell'algoritmo principale · W2 + MACD (aggiornata 05/11/2026) — LEGGERE PER PRIMA
 Unica strategia del tool e dei segnali reali dal 05/11/2026 (decisione dell'utente: "il settimanale con grandi quantità di denaro
 e poco rischio funziona molto di più"). Tutto il resto (v2 giornaliera, intraday, materie prime) è spento o rimosso. Le sezioni

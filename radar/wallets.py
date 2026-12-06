@@ -1,4 +1,6 @@
-"""Wallet osservati (esattamente 3) e alert Telegram su di loro (Hyperliquid): posizioni e ordini, confronto fra due fotografie.
+"""Wallet osservati (esattamente 3) su Hyperliquid: posizioni e ordini, confronto fra due fotografie. In pausa dal 22/11/2026
+(RADAR_WALLETS=0); il messaggio Telegram della sentinella è stato tolto il 05/12/2026: i cambi vanno solo nel log, e i comandi
+wallet (command) non sono più chiamati da radar/journal.py. Il testo sotto descrive il funzionamento quando era attivo.
 
 Lista osservata: data/wallets_watch.json (posti 1–3). La cambia solo l'utente, via Telegram (/sostituisci, /conferma, gestiti
 qui da command() e chiamati da radar/journal.py durante il giro orario); radar/scout.py propone i candidati ma non sostituisce.
