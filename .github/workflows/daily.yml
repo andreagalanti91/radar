@@ -28,8 +28,8 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    # 24 = 20 di prima + i 4 del passo Wallet seguiti (05/12/2026)
-    timeout-minutes: 24
+    # 27 = 20 di prima + i 4 del passo Wallet seguiti (05/12/2026) + i 3 del Registro solo Binance (06/12/2026)
+    timeout-minutes: 27
     steps:
       - uses: actions/checkout@v4
         with:
@@ -165,6 +165,16 @@ jobs:
           RADAR_SUPABASE_URL: ${{ secrets.RADAR_SUPABASE_URL }}
           RADAR_SUPABASE_ANON: ${{ secrets.RADAR_SUPABASE_ANON }}
         run: python -m radar.cli daily
+      - name: Registro solo Binance (sola osservazione)
+        # data/solo_binance/ (radar/solo_binance.py): minuti con vendite a mercato estreme sul perp BTCUSDT Binance (z ≤ −6 come
+        # lo studio research/delta_volume/) e conferma o no di spot Binance, Bybit, OKX; solo archivi pubblici, nessun avviso,
+        # nessun effetto su W3.2, niente in pagina. Lavora solo con un giorno nuovo pubblicato o un campo da completare
+        # (altrimenti esce subito); limite interno 150 s; scritture atomiche, quindi un'interruzione lascia i file interi.
+        # Dopo il giro principale (W3.2 e avvisi non aspettano) e prima del salvataggio, che fa `git add data/`
+        if: steps.gate.outputs.skip != 'true'
+        continue-on-error: true
+        timeout-minutes: 3
+        run: python -m radar.solo_binance
       - name: Salva i dati grezzi dello scanner in cache
         # chiave = impronta dei file: una nuova voce solo quando il contenuto cambia (TRX una volta al giorno, scanner la domenica);
         # se la voce esiste già il passo non fa nulla
