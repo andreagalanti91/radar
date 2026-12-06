@@ -266,7 +266,7 @@ def whale_levels(states: dict[str, dict], names: dict[str, str], price: float, c
 
 
 def feed_summary(liq: pd.DataFrame, now: pd.Timestamp, events: int = 25) -> dict:
-    """Liquidazioni reali raccolte (data/liquidations.csv, OKX): totali 1h/4h/24h/7g long vs short, barre orarie 72h, ultimi eventi."""
+    """Liquidazioni reali raccolte (data/liquidations.csv, OKX, tutte dal 06/12/2026: unione con data/liq_events): totali 1h/4h/24h/7g long vs short, barre orarie 72h, ultimi eventi."""
     liq = liq[liq["time"] <= now]
     tot = {}
     for k, hrs in (("1h", 1), ("4h", 4), ("24h", 24), ("7g", 168)):
