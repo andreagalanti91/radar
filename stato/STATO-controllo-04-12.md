@@ -1,5 +1,5 @@
 # STATO · Controllo complessivo dei numeri mostrati · 04/12/2026
-Stato: IN CORSO
+Stato: COMPLETATO (rapporto finale in stato/controllo/RAPPORTO-FINALE-05-12.md)
 
 ## Prompt originale (per intero)
 (dopo la scoperta dell'errore di valutazione dell'opzione: put 65.000 mostrata a −1.478 $ invece di circa +5.500 $)

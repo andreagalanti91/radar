@@ -1,5 +1,5 @@
 # STATO · Strategia di uscita (guadagno protetto, stop a scalini, prese parziali) · 04/12/2026
-Stato: STUDIO CONCLUSO · in attesa delle decisioni dell'utente
+Stato: COMPLETATO · decisioni 05/12: B1 no, B2 sì (registro sulla carta, stato/STATO-uscite-carta.md), B3 sì (pubblicato), B4 no per ora
 
 Richiesta: strategia di uscita per W3.2 — stop di perdita (vincolo dell'utente: chiudere se va contro più del 20% dall'ingresso),
 prese di profitto parziali (esempi 10/15/20%) e guadagno protetto/stop a scalini; "dimmi tu la migliore secondo i dati"; usare

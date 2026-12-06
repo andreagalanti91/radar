@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 JS = (ROOT / "radar/pages/seguiti.js").read_text()
 AN = ROOT / "research/wallet_seguiti/analisi_2fcb.json"
 W1 = ROOT / "data/seguiti/0x2fcb6898d5a0623de19c3691904927685014c4d8.json"
+# copia fissa dei dati del Wallet 1 (05/12/2026): i file di data/seguiti/ cambiano a ogni giro orario, i test non devono dipenderne
+W1_FISSO = ROOT / "tests/dati_seguiti_oggi/w1_20261205.json"
 NODE = shutil.which("node")
 
 
@@ -27,8 +29,12 @@ class Analisi(unittest.TestCase):
             self.assertNotRegex(c["frase"], r"(?i)\boggi\b", c["frase"])
 
     def test_analisi_allineata_ai_dati(self):
+        # l'analisi scritta ha la sua data (la pagina la dichiara); i dati del wallet si aggiornano ogni ora, quindi l'analisi
+        # può essere più vecchia dei dati ma mai più nuova. Il confronto per giorno uguale falliva al primo giro dopo mezzanotte
+        # (avviso «test falliti» del 06/12 00:02 UTC)
         a, d = json.loads(AN.read_text()), json.loads(W1.read_text())
-        self.assertEqual(a["aggiornato_il"][:10], d["aggiornato_il"][:10])   # rigenerata sugli stessi dati della pagina
+        self.assertRegex(a["aggiornato_il"], r"^\d{4}-\d{2}-\d{2}T")
+        self.assertLessEqual(a["aggiornato_il"][:10], d["aggiornato_il"][:10])
         self.assertNotIn("97.886", json.dumps(a, ensure_ascii=False))
 
 
@@ -38,7 +44,7 @@ class FraseOggi(unittest.TestCase):
         i, j = JS.index("const E = t =>"), JS.index("// ---- grafici")
         k0, k1 = JS.index("function oggiFrase(d, X)"), JS.index("const srcNote = d =>")
         stub = "const nfIT = (x, d = 0) => Number(x).toLocaleString('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d });\n"
-        d = json.loads(W1.read_text())
+        d = json.loads(W1_FISSO.read_text())
         a = json.loads(AN.read_text())
         js = (stub + JS[i:j] + JS[k0:k1] + f"\nconst d = {json.dumps(d)}; d._analisi = {json.dumps(a)};\nconst X = derive(d);\n"
               "console.log(JSON.stringify({ oggi: oggiFrase(d, X), F: frasi(d, X), pos: d._analisi.sintesi_oggi }));")
