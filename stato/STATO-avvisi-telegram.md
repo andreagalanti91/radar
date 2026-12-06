@@ -26,5 +26,11 @@ Cosa ne dici? Dammi idee e migliora" → scheda di avvio → "Ok procedi in auto
   Incoerenze principali da correggere in fase 3: esempio «w2» nel diario; doppio nome del calo nell'allarme L2; 🛑 su uscita in profitto;
   formati $ e date diversi; testi superati (wallets, coherence docstring).
 
+- Fase 2 FATTA (commit b4b8e72, Lezione 138): attivare formazione W3.2 (dom 20:00 UTC, 1/asset/settimana, precisione 100%),
+  stop vicino 2% (pausa 12h, raro), movimento forte 5σ su 1h/4h (pausa 6h, ~3/mese per asset); NON attivare rottura di livello
+  (70–80% rientri). Totale ~6,4 avvisi/mese. PREREG non committato prima dell'esecuzione: dichiarato.
+- Fase 3 avviata (agente radar-dati): radar/avvisi_mercato.py, anti-rumore (notte 23–07 Roma in coda, tetto 4/giorno, ⚪ silenziosi),
+  correzioni testi principali, test, galleria sezione "nuovi".
+
 ## Prossima azione
-Attendere i due agenti, leggere research/avvisi/RISULTATI.md, decidere soglie, brief fase 3.
+Attendere l'agente; rivedere diff; suite su copia pulita; commit; deploy; verifica giro e invio di prova.
