@@ -1,0 +1,3925 @@
+{
+ "prereg_sha256": "a53a0b8d0ed0e69d18de578208c865cd161df8f41e2516942ba5a7c45ffdf838",
+ "assets": {
+  "BTC": {
+   "ore": 51874,
+   "ore_mancanti": 14,
+   "diff_chiusura_max_pct": 0.0,
+   "ingressi_veri": [
+    {
+     "S": "2021-01-31",
+     "side": 1
+    },
+    {
+     "S": "2021-08-01",
+     "side": 1
+    },
+    {
+     "S": "2021-10-03",
+     "side": 1
+    },
+    {
+     "S": "2022-01-02",
+     "side": -1
+    },
+    {
+     "S": "2022-08-14",
+     "side": -1
+    },
+    {
+     "S": "2023-01-22",
+     "side": 1
+    },
+    {
+     "S": "2023-10-22",
+     "side": 1
+    },
+    {
+     "S": "2024-02-11",
+     "side": 1
+    },
+    {
+     "S": "2024-09-22",
+     "side": 1
+    },
+    {
+     "S": "2025-04-27",
+     "side": 1
+    },
+    {
+     "S": "2025-11-30",
+     "side": -1
+    },
+    {
+     "S": "2026-05-24",
+     "side": -1
+    },
+    {
+     "S": "2026-08-23",
+     "side": 1
+    },
+    {
+     "S": "2026-11-15",
+     "side": -1
+    }
+   ],
+   "formazione": {
+    "verifica_campione": [
+     21,
+     0
+    ],
+    "ore_vere": 1907,
+    "ore": 51874,
+    "varianti": {
+     "F0": {
+      "2021→oggi": {
+       "avvisi": 26,
+       "al_mese": 0.37,
+       "precisione": 0.5,
+       "ingressi": 14,
+       "coperti": 13,
+       "copertura": 0.929,
+       "anticipo_medio_h": 103.0
+      },
+      "2021–23": {
+       "avvisi": 16,
+       "al_mese": 0.44,
+       "precisione": 0.375,
+       "ingressi": 7,
+       "coperti": 6,
+       "copertura": 0.857,
+       "anticipo_medio_h": 99.0
+      },
+      "2024→oggi": {
+       "avvisi": 10,
+       "al_mese": 0.29,
+       "precisione": 0.7,
+       "ingressi": 7,
+       "coperti": 7,
+       "copertura": 1.0,
+       "anticipo_medio_h": 106.4
+      },
+      "ultimi 12 mesi": {
+       "avvisi": 3,
+       "al_mese": 0.25,
+       "precisione": 1.0,
+       "ingressi": 3,
+       "coperti": 3,
+       "copertura": 1.0,
+       "anticipo_medio_h": 74.3
+      },
+      "_lista": [
+       {
+        "T": "2021-01-01 01:00:00",
+        "S": "2021-01-03",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2021-01-21 00:00:00",
+        "S": "2021-01-24",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2021-01-26 00:00:00",
+        "S": "2021-01-31",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2021-07-26 19:00:00",
+        "S": "2021-08-01",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2021-10-01 08:00:00",
+        "S": "2021-10-03",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2021-12-13 02:00:00",
+        "S": "2021-12-19",
+        "side": -1,
+        "ok": false
+       },
+       {
+        "T": "2021-12-27 18:00:00",
+        "S": "2022-01-02",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2022-03-29 00:00:00",
+        "S": "2022-04-03",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2022-04-05 05:00:00",
+        "S": "2022-04-10",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2022-05-09 00:00:00",
+        "S": "2022-05-15",
+        "side": -1,
+        "ok": false
+       },
+       {
+        "T": "2022-06-16 00:00:00",
+        "S": "2022-06-19",
+        "side": -1,
+        "ok": false
+       },
+       {
+        "T": "2022-08-14 00:00:00",
+        "S": "2022-08-14",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2023-01-20 21:00:00",
+        "S": "2023-01-22",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2023-10-02 04:00:00",
+        "S": "2023-10-08",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2023-10-09 00:00:00",
+        "S": "2023-10-15",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2023-10-16 06:00:00",
+        "S": "2023-10-22",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2024-02-09 12:00:00",
+        "S": "2024-02-11",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2024-03-12 00:00:00",
+        "S": "2024-03-17",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2024-07-29 00:00:00",
+        "S": "2024-08-04",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2024-09-17 16:00:00",
+        "S": "2024-09-22",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2025-04-21 02:00:00",
+        "S": "2025-04-27",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2025-11-21 10:00:00",
+        "S": "2025-11-23",
+        "side": -1,
+        "ok": false
+       },
+       {
+        "T": "2025-11-24 00:00:00",
+        "S": "2025-11-30",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2026-05-22 00:00:00",
+        "S": "2026-05-24",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2026-08-21 02:00:00",
+        "S": "2026-08-23",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2026-11-12 15:00:00",
+        "S": "2026-11-15",
+        "side": -1,
+        "ok": true
+       }
+      ]
+     },
+     "F6": {
+      "2021→oggi": {
+       "avvisi": 24,
+       "al_mese": 0.34,
+       "precisione": 0.583,
+       "ingressi": 14,
+       "coperti": 14,
+       "copertura": 1.0,
+       "anticipo_medio_h": 91.4
+      },
+      "2021–23": {
+       "avvisi": 15,
+       "al_mese": 0.42,
+       "precisione": 0.467,
+       "ingressi": 7,
+       "coperti": 7,
+       "copertura": 1.0,
+       "anticipo_medio_h": 85.7
+      },
+      "2024→oggi": {
+       "avvisi": 9,
+       "al_mese": 0.26,
+       "precisione": 0.778,
+       "ingressi": 7,
+       "coperti": 7,
+       "copertura": 1.0,
+       "anticipo_medio_h": 97.0
+      },
+      "ultimi 12 mesi": {
+       "avvisi": 3,
+       "al_mese": 0.25,
+       "precisione": 1.0,
+       "ingressi": 3,
+       "coperti": 3,
+       "copertura": 1.0,
+       "anticipo_medio_h": 69.3
+      },
+      "_lista": [
+       {
+        "T": "2021-01-01 06:00:00",
+        "S": "2021-01-03",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2021-01-21 05:00:00",
+        "S": "2021-01-24",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2021-01-26 05:00:00",
+        "S": "2021-01-31",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2021-07-28 07:00:00",
+        "S": "2021-08-01",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2021-10-01 13:00:00",
+        "S": "2021-10-03",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2021-12-13 18:00:00",
+        "S": "2021-12-19",
+        "side": -1,
+        "ok": false
+       },
+       {
+        "T": "2021-12-31 05:00:00",
+        "S": "2022-01-02",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2022-03-29 05:00:00",
+        "S": "2022-04-03",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2022-05-09 05:00:00",
+        "S": "2022-05-15",
+        "side": -1,
+        "ok": false
+       },
+       {
+        "T": "2022-06-16 05:00:00",
+        "S": "2022-06-19",
+        "side": -1,
+        "ok": false
+       },
+       {
+        "T": "2022-08-14 05:00:00",
+        "S": "2022-08-14",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2023-01-21 02:00:00",
+        "S": "2023-01-22",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2023-10-02 12:00:00",
+        "S": "2023-10-08",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2023-10-09 05:00:00",
+        "S": "2023-10-15",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2023-10-16 11:00:00",
+        "S": "2023-10-22",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2024-02-09 17:00:00",
+        "S": "2024-02-11",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2024-03-12 05:00:00",
+        "S": "2024-03-17",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2024-07-29 05:00:00",
+        "S": "2024-08-04",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2024-09-19 04:00:00",
+        "S": "2024-09-22",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2025-04-21 07:00:00",
+        "S": "2025-04-27",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2025-11-24 05:00:00",
+        "S": "2025-11-30",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2026-05-22 05:00:00",
+        "S": "2026-05-24",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2026-08-21 07:00:00",
+        "S": "2026-08-23",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2026-11-12 20:00:00",
+        "S": "2026-11-15",
+        "side": -1,
+        "ok": true
+       }
+      ]
+     },
+     "F12": {
+      "2021→oggi": {
+       "avvisi": 23,
+       "al_mese": 0.32,
+       "precisione": 0.609,
+       "ingressi": 14,
+       "coperti": 14,
+       "copertura": 1.0,
+       "anticipo_medio_h": 84.6
+      },
+      "2021–23": {
+       "avvisi": 14,
+       "al_mese": 0.39,
+       "precisione": 0.5,
+       "ingressi": 7,
+       "coperti": 7,
+       "copertura": 1.0,
+       "anticipo_medio_h": 78.1
+      },
+      "2024→oggi": {
+       "avvisi": 9,
+       "al_mese": 0.26,
+       "precisione": 0.778,
+       "ingressi": 7,
+       "coperti": 7,
+       "copertura": 1.0,
+       "anticipo_medio_h": 91.0
+      },
+      "ultimi 12 mesi": {
+       "avvisi": 3,
+       "al_mese": 0.25,
+       "precisione": 1.0,
+       "ingressi": 3,
+       "coperti": 3,
+       "copertura": 1.0,
+       "anticipo_medio_h": 63.3
+      },
+      "_lista": [
+       {
+        "T": "2021-01-01 12:00:00",
+        "S": "2021-01-03",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2021-01-21 11:00:00",
+        "S": "2021-01-24",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2021-01-26 11:00:00",
+        "S": "2021-01-31",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2021-07-28 13:00:00",
+        "S": "2021-08-01",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2021-10-01 19:00:00",
+        "S": "2021-10-03",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2021-12-14 00:00:00",
+        "S": "2021-12-19",
+        "side": -1,
+        "ok": false
+       },
+       {
+        "T": "2021-12-31 22:00:00",
+        "S": "2022-01-02",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2022-03-29 11:00:00",
+        "S": "2022-04-03",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2022-05-09 11:00:00",
+        "S": "2022-05-15",
+        "side": -1,
+        "ok": false
+       },
+       {
+        "T": "2022-06-16 11:00:00",
+        "S": "2022-06-19",
+        "side": -1,
+        "ok": false
+       },
+       {
+        "T": "2022-08-14 11:00:00",
+        "S": "2022-08-14",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2023-01-21 08:00:00",
+        "S": "2023-01-22",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2023-10-09 11:00:00",
+        "S": "2023-10-15",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2023-10-16 17:00:00",
+        "S": "2023-10-22",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2024-02-09 23:00:00",
+        "S": "2024-02-11",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2024-03-12 11:00:00",
+        "S": "2024-03-17",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2024-07-29 11:00:00",
+        "S": "2024-08-04",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2024-09-19 10:00:00",
+        "S": "2024-09-22",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2025-04-21 13:00:00",
+        "S": "2025-04-27",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2025-11-24 11:00:00",
+        "S": "2025-11-30",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2026-05-22 11:00:00",
+        "S": "2026-05-24",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2026-08-21 13:00:00",
+        "S": "2026-08-23",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2026-11-13 02:00:00",
+        "S": "2026-11-15",
+        "side": -1,
+        "ok": true
+       }
+      ]
+     },
+     "F24": {
+      "2021→oggi": {
+       "avvisi": 21,
+       "al_mese": 0.3,
+       "precisione": 0.667,
+       "ingressi": 14,
+       "coperti": 14,
+       "copertura": 1.0,
+       "anticipo_medio_h": 71.4
+      },
+      "2021–23": {
+       "avvisi": 13,
+       "al_mese": 0.36,
+       "precisione": 0.538,
+       "ingressi": 7,
+       "coperti": 7,
+       "copertura": 1.0,
+       "anticipo_medio_h": 63.7
+      },
+      "2024→oggi": {
+       "avvisi": 8,
+       "al_mese": 0.23,
+       "precisione": 0.875,
+       "ingressi": 7,
+       "coperti": 7,
+       "copertura": 1.0,
+       "anticipo_medio_h": 79.0
+      },
+      "ultimi 12 mesi": {
+       "avvisi": 3,
+       "al_mese": 0.25,
+       "precisione": 1.0,
+       "ingressi": 3,
+       "coperti": 3,
+       "copertura": 1.0,
+       "anticipo_medio_h": 51.3
+      },
+      "_lista": [
+       {
+        "T": "2021-01-02 00:00:00",
+        "S": "2021-01-03",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2021-01-21 23:00:00",
+        "S": "2021-01-24",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2021-01-26 23:00:00",
+        "S": "2021-01-31",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2021-07-29 18:00:00",
+        "S": "2021-08-01",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2021-10-02 07:00:00",
+        "S": "2021-10-03",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2021-12-14 12:00:00",
+        "S": "2021-12-19",
+        "side": -1,
+        "ok": false
+       },
+       {
+        "T": "2022-01-01 10:00:00",
+        "S": "2022-01-02",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2022-03-29 23:00:00",
+        "S": "2022-04-03",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2022-05-09 23:00:00",
+        "S": "2022-05-15",
+        "side": -1,
+        "ok": false
+       },
+       {
+        "T": "2022-06-16 23:00:00",
+        "S": "2022-06-19",
+        "side": -1,
+        "ok": false
+       },
+       {
+        "T": "2022-08-14 23:00:00",
+        "S": "2022-08-14",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2023-01-21 20:00:00",
+        "S": "2023-01-22",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2023-10-17 05:00:00",
+        "S": "2023-10-22",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2024-02-10 11:00:00",
+        "S": "2024-02-11",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2024-03-12 23:00:00",
+        "S": "2024-03-17",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2024-09-19 22:00:00",
+        "S": "2024-09-22",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2025-04-22 01:00:00",
+        "S": "2025-04-27",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2025-11-24 23:00:00",
+        "S": "2025-11-30",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2026-05-22 23:00:00",
+        "S": "2026-05-24",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2026-08-22 01:00:00",
+        "S": "2026-08-23",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2026-11-13 14:00:00",
+        "S": "2026-11-15",
+        "side": -1,
+        "ok": true
+       }
+      ]
+     },
+     "FV": {
+      "2021→oggi": {
+       "avvisi": 19,
+       "al_mese": 0.27,
+       "precisione": 0.737,
+       "ingressi": 14,
+       "coperti": 14,
+       "copertura": 1.0,
+       "anticipo_medio_h": 48.9
+      },
+      "2021–23": {
+       "avvisi": 12,
+       "al_mese": 0.33,
+       "precisione": 0.583,
+       "ingressi": 7,
+       "coperti": 7,
+       "copertura": 1.0,
+       "anticipo_medio_h": 45.7
+      },
+      "2024→oggi": {
+       "avvisi": 7,
+       "al_mese": 0.2,
+       "precisione": 1.0,
+       "ingressi": 7,
+       "coperti": 7,
+       "copertura": 1.0,
+       "anticipo_medio_h": 52.0
+      },
+      "ultimi 12 mesi": {
+       "avvisi": 3,
+       "al_mese": 0.25,
+       "precisione": 1.0,
+       "ingressi": 3,
+       "coperti": 3,
+       "copertura": 1.0,
+       "anticipo_medio_h": 52.0
+      },
+      "_lista": [
+       {
+        "T": "2021-01-01 20:00:00",
+        "S": "2021-01-03",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2021-01-22 20:00:00",
+        "S": "2021-01-24",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2021-01-29 20:00:00",
+        "S": "2021-01-31",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2021-07-31 01:00:00",
+        "S": "2021-08-01",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2021-10-01 20:00:00",
+        "S": "2021-10-03",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2021-12-17 20:00:00",
+        "S": "2021-12-19",
+        "side": -1,
+        "ok": false
+       },
+       {
+        "T": "2021-12-31 20:00:00",
+        "S": "2022-01-02",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2022-04-02 06:00:00",
+        "S": "2022-04-03",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2022-05-13 20:00:00",
+        "S": "2022-05-15",
+        "side": -1,
+        "ok": false
+       },
+       {
+        "T": "2022-08-14 05:00:00",
+        "S": "2022-08-14",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2023-01-21 02:00:00",
+        "S": "2023-01-22",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2023-10-20 20:00:00",
+        "S": "2023-10-22",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2024-02-09 20:00:00",
+        "S": "2024-02-11",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2024-09-20 20:00:00",
+        "S": "2024-09-22",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2025-04-25 20:00:00",
+        "S": "2025-04-27",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2025-11-28 20:00:00",
+        "S": "2025-11-30",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2026-05-22 20:00:00",
+        "S": "2026-05-24",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2026-08-21 20:00:00",
+        "S": "2026-08-23",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2026-11-13 20:00:00",
+        "S": "2026-11-15",
+        "side": -1,
+        "ok": true
+       }
+      ]
+     },
+     "FD": {
+      "2021→oggi": {
+       "avvisi": 14,
+       "al_mese": 0.2,
+       "precisione": 1.0,
+       "ingressi": 14,
+       "coperti": 14,
+       "copertura": 1.0,
+       "anticipo_medio_h": 4.0
+      },
+      "2021–23": {
+       "avvisi": 7,
+       "al_mese": 0.19,
+       "precisione": 1.0,
+       "ingressi": 7,
+       "coperti": 7,
+       "copertura": 1.0,
+       "anticipo_medio_h": 4.0
+      },
+      "2024→oggi": {
+       "avvisi": 7,
+       "al_mese": 0.2,
+       "precisione": 1.0,
+       "ingressi": 7,
+       "coperti": 7,
+       "copertura": 1.0,
+       "anticipo_medio_h": 4.0
+      },
+      "ultimi 12 mesi": {
+       "avvisi": 3,
+       "al_mese": 0.25,
+       "precisione": 1.0,
+       "ingressi": 3,
+       "coperti": 3,
+       "copertura": 1.0,
+       "anticipo_medio_h": 4.0
+      },
+      "_lista": [
+       {
+        "T": "2021-01-31 20:00:00",
+        "S": "2021-01-31",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2021-08-01 20:00:00",
+        "S": "2021-08-01",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2021-10-03 20:00:00",
+        "S": "2021-10-03",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2022-01-02 20:00:00",
+        "S": "2022-01-02",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2022-08-14 20:00:00",
+        "S": "2022-08-14",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2023-01-22 20:00:00",
+        "S": "2023-01-22",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2023-10-22 20:00:00",
+        "S": "2023-10-22",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2024-02-11 20:00:00",
+        "S": "2024-02-11",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2024-09-22 20:00:00",
+        "S": "2024-09-22",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2025-04-27 20:00:00",
+        "S": "2025-04-27",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2025-11-30 20:00:00",
+        "S": "2025-11-30",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2026-05-24 20:00:00",
+        "S": "2026-05-24",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2026-08-23 20:00:00",
+        "S": "2026-08-23",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2026-11-15 20:00:00",
+        "S": "2026-11-15",
+        "side": -1,
+        "ok": true
+       }
+      ]
+     }
+    },
+    "mancati": {
+     "F0": [
+      "2022-01-02"
+     ],
+     "F6": [],
+     "F12": [],
+     "F24": [],
+     "FV": [],
+     "FD": []
+    }
+   },
+   "stop": {
+    "base": {
+     "hit24": 0.0030620056136769582,
+     "hit72": 0.009186016841030875,
+     "ore": 31352
+    },
+    "varianti": {
+     "0.005": {
+      "2021→oggi": {
+       "avvisi": 0,
+       "al_mese": 0.0,
+       "al_mese_in_posizione": 0.0,
+       "toccato24": null,
+       "toccato72": null,
+       "notte": null
+      },
+      "2021–23": {
+       "avvisi": 0,
+       "al_mese": 0.0,
+       "al_mese_in_posizione": 0.0,
+       "toccato24": null,
+       "toccato72": null,
+       "notte": null
+      },
+      "2024→oggi": {
+       "avvisi": 0,
+       "al_mese": 0.0,
+       "al_mese_in_posizione": 0.0,
+       "toccato24": null,
+       "toccato72": null,
+       "notte": null
+      },
+      "ultimi 12 mesi": {
+       "avvisi": 0,
+       "al_mese": 0.0,
+       "al_mese_in_posizione": 0.0,
+       "toccato24": null,
+       "toccato72": null,
+       "notte": null
+      },
+      "tocchi_preavvisati_72h": [
+       0,
+       4
+      ]
+     },
+     "0.01": {
+      "2021→oggi": {
+       "avvisi": 2,
+       "al_mese": 0.03,
+       "al_mese_in_posizione": 0.05,
+       "toccato24": 1.0,
+       "toccato72": 1.0,
+       "notte": 0.0
+      },
+      "2021–23": {
+       "avvisi": 0,
+       "al_mese": 0.0,
+       "al_mese_in_posizione": 0.0,
+       "toccato24": null,
+       "toccato72": null,
+       "notte": null
+      },
+      "2024→oggi": {
+       "avvisi": 2,
+       "al_mese": 0.06,
+       "al_mese_in_posizione": 0.09,
+       "toccato24": 1.0,
+       "toccato72": 1.0,
+       "notte": 0.0
+      },
+      "ultimi 12 mesi": {
+       "avvisi": 1,
+       "al_mese": 0.08,
+       "al_mese_in_posizione": 0.09,
+       "toccato24": 1.0,
+       "toccato72": 1.0,
+       "notte": 0.0
+      },
+      "tocchi_preavvisati_72h": [
+       2,
+       4
+      ]
+     },
+     "0.015": {
+      "2021→oggi": {
+       "avvisi": 2,
+       "al_mese": 0.03,
+       "al_mese_in_posizione": 0.05,
+       "toccato24": 1.0,
+       "toccato72": 1.0,
+       "notte": 0.0
+      },
+      "2021–23": {
+       "avvisi": 0,
+       "al_mese": 0.0,
+       "al_mese_in_posizione": 0.0,
+       "toccato24": null,
+       "toccato72": null,
+       "notte": null
+      },
+      "2024→oggi": {
+       "avvisi": 2,
+       "al_mese": 0.06,
+       "al_mese_in_posizione": 0.09,
+       "toccato24": 1.0,
+       "toccato72": 1.0,
+       "notte": 0.0
+      },
+      "ultimi 12 mesi": {
+       "avvisi": 1,
+       "al_mese": 0.08,
+       "al_mese_in_posizione": 0.09,
+       "toccato24": 1.0,
+       "toccato72": 1.0,
+       "notte": 0.0
+      },
+      "tocchi_preavvisati_72h": [
+       2,
+       4
+      ]
+     },
+     "0.02": {
+      "2021→oggi": {
+       "avvisi": 7,
+       "al_mese": 0.1,
+       "al_mese_in_posizione": 0.16,
+       "toccato24": 0.571,
+       "toccato72": 0.571,
+       "notte": 0.286
+      },
+      "2021–23": {
+       "avvisi": 3,
+       "al_mese": 0.08,
+       "al_mese_in_posizione": 0.15,
+       "toccato24": 0.0,
+       "toccato72": 0.0,
+       "notte": 0.333
+      },
+      "2024→oggi": {
+       "avvisi": 4,
+       "al_mese": 0.11,
+       "al_mese_in_posizione": 0.18,
+       "toccato24": 1.0,
+       "toccato72": 1.0,
+       "notte": 0.25
+      },
+      "ultimi 12 mesi": {
+       "avvisi": 2,
+       "al_mese": 0.17,
+       "al_mese_in_posizione": 0.19,
+       "toccato24": 1.0,
+       "toccato72": 1.0,
+       "notte": 0.5
+      },
+      "tocchi_preavvisati_72h": [
+       2,
+       4
+      ]
+     },
+     "0.03": {
+      "2021→oggi": {
+       "avvisi": 10,
+       "al_mese": 0.14,
+       "al_mese_in_posizione": 0.23,
+       "toccato24": 0.3,
+       "toccato72": 0.4,
+       "notte": 0.4
+      },
+      "2021–23": {
+       "avvisi": 6,
+       "al_mese": 0.17,
+       "al_mese_in_posizione": 0.29,
+       "toccato24": 0.0,
+       "toccato72": 0.0,
+       "notte": 0.5
+      },
+      "2024→oggi": {
+       "avvisi": 4,
+       "al_mese": 0.11,
+       "al_mese_in_posizione": 0.18,
+       "toccato24": 0.75,
+       "toccato72": 1.0,
+       "notte": 0.25
+      },
+      "ultimi 12 mesi": {
+       "avvisi": 2,
+       "al_mese": 0.17,
+       "al_mese_in_posizione": 0.19,
+       "toccato24": 1.0,
+       "toccato72": 1.0,
+       "notte": 0.5
+      },
+      "tocchi_preavvisati_72h": [
+       2,
+       4
+      ]
+     },
+     "0.05": {
+      "2021→oggi": {
+       "avvisi": 26,
+       "al_mese": 0.37,
+       "al_mese_in_posizione": 0.61,
+       "toccato24": 0.154,
+       "toccato72": 0.192,
+       "notte": 0.346
+      },
+      "2021–23": {
+       "avvisi": 11,
+       "al_mese": 0.31,
+       "al_mese_in_posizione": 0.53,
+       "toccato24": 0.0,
+       "toccato72": 0.0,
+       "notte": 0.455
+      },
+      "2024→oggi": {
+       "avvisi": 15,
+       "al_mese": 0.43,
+       "al_mese_in_posizione": 0.67,
+       "toccato24": 0.267,
+       "toccato72": 0.333,
+       "notte": 0.267
+      },
+      "ultimi 12 mesi": {
+       "avvisi": 3,
+       "al_mese": 0.25,
+       "al_mese_in_posizione": 0.28,
+       "toccato24": 0.667,
+       "toccato72": 0.667,
+       "notte": 0.333
+      },
+      "tocchi_preavvisati_72h": [
+       2,
+       4
+      ]
+     }
+    },
+    "tocchi": [
+     {
+      "T": "2023-08-17 22:00:00",
+      "sig": "2023-01-22"
+     },
+     {
+      "T": "2025-02-26 19:00:00",
+      "sig": "2024-09-22"
+     },
+     {
+      "T": "2025-10-10 22:00:00",
+      "sig": "2025-04-27"
+     },
+     {
+      "T": "2026-08-21 00:00:00",
+      "sig": "2026-05-24"
+     }
+    ],
+    "mesi_in_posizione": {
+     "2021→oggi": 42.9,
+     "2021–23": 20.6,
+     "2024→oggi": 22.3,
+     "ultimi 12 mesi": 10.7
+    }
+   },
+   "movimento": {
+    "2.0|1h": {
+     "2021→oggi": {
+      "avvisi": 2088,
+      "al_mese": 29.4,
+      "notte": 0.301
+     },
+     "2021–23": {
+      "avvisi": 1016,
+      "al_mese": 28.24,
+      "notte": 0.311
+     },
+     "2024→oggi": {
+      "avvisi": 1072,
+      "al_mese": 30.58,
+      "notte": 0.291
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 364,
+      "al_mese": 30.35,
+      "notte": 0.321
+     }
+    },
+    "2.0|4h": {
+     "2021→oggi": {
+      "avvisi": 1213,
+      "al_mese": 17.08,
+      "notte": 0.303
+     },
+     "2021–23": {
+      "avvisi": 576,
+      "al_mese": 16.01,
+      "notte": 0.332
+     },
+     "2024→oggi": {
+      "avvisi": 637,
+      "al_mese": 18.17,
+      "notte": 0.278
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 211,
+      "al_mese": 17.6,
+      "notte": 0.284
+     }
+    },
+    "2.0|union": {
+     "2021→oggi": {
+      "avvisi": 2247,
+      "al_mese": 31.63,
+      "notte": 0.304
+     },
+     "2021–23": {
+      "avvisi": 1095,
+      "al_mese": 30.44,
+      "notte": 0.317
+     },
+     "2024→oggi": {
+      "avvisi": 1152,
+      "al_mese": 32.86,
+      "notte": 0.291
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 393,
+      "al_mese": 32.77,
+      "notte": 0.308
+     }
+    },
+    "2.5|1h": {
+     "2021→oggi": {
+      "avvisi": 1301,
+      "al_mese": 18.32,
+      "notte": 0.288
+     },
+     "2021–23": {
+      "avvisi": 620,
+      "al_mese": 17.23,
+      "notte": 0.31
+     },
+     "2024→oggi": {
+      "avvisi": 681,
+      "al_mese": 19.43,
+      "notte": 0.269
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 217,
+      "al_mese": 18.1,
+      "notte": 0.286
+     }
+    },
+    "2.5|4h": {
+     "2021→oggi": {
+      "avvisi": 731,
+      "al_mese": 10.29,
+      "notte": 0.287
+     },
+     "2021–23": {
+      "avvisi": 342,
+      "al_mese": 9.51,
+      "notte": 0.316
+     },
+     "2024→oggi": {
+      "avvisi": 389,
+      "al_mese": 11.1,
+      "notte": 0.262
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 134,
+      "al_mese": 11.17,
+      "notte": 0.291
+     }
+    },
+    "2.5|union": {
+     "2021→oggi": {
+      "avvisi": 1407,
+      "al_mese": 19.81,
+      "notte": 0.291
+     },
+     "2021–23": {
+      "avvisi": 672,
+      "al_mese": 18.68,
+      "notte": 0.314
+     },
+     "2024→oggi": {
+      "avvisi": 735,
+      "al_mese": 20.97,
+      "notte": 0.269
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 237,
+      "al_mese": 19.76,
+      "notte": 0.287
+     }
+    },
+    "3.0|1h": {
+     "2021→oggi": {
+      "avvisi": 845,
+      "al_mese": 11.9,
+      "notte": 0.293
+     },
+     "2021–23": {
+      "avvisi": 407,
+      "al_mese": 11.31,
+      "notte": 0.322
+     },
+     "2024→oggi": {
+      "avvisi": 438,
+      "al_mese": 12.49,
+      "notte": 0.267
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 149,
+      "al_mese": 12.43,
+      "notte": 0.295
+     }
+    },
+    "3.0|4h": {
+     "2021→oggi": {
+      "avvisi": 444,
+      "al_mese": 6.25,
+      "notte": 0.284
+     },
+     "2021–23": {
+      "avvisi": 206,
+      "al_mese": 5.73,
+      "notte": 0.325
+     },
+     "2024→oggi": {
+      "avvisi": 238,
+      "al_mese": 6.79,
+      "notte": 0.248
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 86,
+      "al_mese": 7.17,
+      "notte": 0.256
+     }
+    },
+    "3.0|union": {
+     "2021→oggi": {
+      "avvisi": 906,
+      "al_mese": 12.76,
+      "notte": 0.288
+     },
+     "2021–23": {
+      "avvisi": 434,
+      "al_mese": 12.06,
+      "notte": 0.316
+     },
+     "2024→oggi": {
+      "avvisi": 472,
+      "al_mese": 13.46,
+      "notte": 0.263
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 160,
+      "al_mese": 13.34,
+      "notte": 0.294
+     }
+    },
+    "3.5|1h": {
+     "2021→oggi": {
+      "avvisi": 561,
+      "al_mese": 7.9,
+      "notte": 0.294
+     },
+     "2021–23": {
+      "avvisi": 265,
+      "al_mese": 7.37,
+      "notte": 0.306
+     },
+     "2024→oggi": {
+      "avvisi": 296,
+      "al_mese": 8.44,
+      "notte": 0.284
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 101,
+      "al_mese": 8.42,
+      "notte": 0.307
+     }
+    },
+    "3.5|4h": {
+     "2021→oggi": {
+      "avvisi": 263,
+      "al_mese": 3.7,
+      "notte": 0.312
+     },
+     "2021–23": {
+      "avvisi": 126,
+      "al_mese": 3.5,
+      "notte": 0.341
+     },
+     "2024→oggi": {
+      "avvisi": 137,
+      "al_mese": 3.91,
+      "notte": 0.285
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 46,
+      "al_mese": 3.84,
+      "notte": 0.326
+     }
+    },
+    "3.5|union": {
+     "2021→oggi": {
+      "avvisi": 600,
+      "al_mese": 8.45,
+      "notte": 0.293
+     },
+     "2021–23": {
+      "avvisi": 278,
+      "al_mese": 7.73,
+      "notte": 0.313
+     },
+     "2024→oggi": {
+      "avvisi": 322,
+      "al_mese": 9.19,
+      "notte": 0.276
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 111,
+      "al_mese": 9.26,
+      "notte": 0.306
+     }
+    },
+    "4.0|1h": {
+     "2021→oggi": {
+      "avvisi": 384,
+      "al_mese": 5.41,
+      "notte": 0.32
+     },
+     "2021–23": {
+      "avvisi": 187,
+      "al_mese": 5.2,
+      "notte": 0.326
+     },
+     "2024→oggi": {
+      "avvisi": 197,
+      "al_mese": 5.62,
+      "notte": 0.315
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 71,
+      "al_mese": 5.92,
+      "notte": 0.366
+     }
+    },
+    "4.0|4h": {
+     "2021→oggi": {
+      "avvisi": 184,
+      "al_mese": 2.59,
+      "notte": 0.283
+     },
+     "2021–23": {
+      "avvisi": 95,
+      "al_mese": 2.64,
+      "notte": 0.316
+     },
+     "2024→oggi": {
+      "avvisi": 89,
+      "al_mese": 2.54,
+      "notte": 0.247
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 29,
+      "al_mese": 2.42,
+      "notte": 0.276
+     }
+    },
+    "4.0|union": {
+     "2021→oggi": {
+      "avvisi": 422,
+      "al_mese": 5.94,
+      "notte": 0.308
+     },
+     "2021–23": {
+      "avvisi": 205,
+      "al_mese": 5.7,
+      "notte": 0.317
+     },
+     "2024→oggi": {
+      "avvisi": 217,
+      "al_mese": 6.19,
+      "notte": 0.3
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 76,
+      "al_mese": 6.34,
+      "notte": 0.355
+     }
+    },
+    "5.0|1h": {
+     "2021→oggi": {
+      "avvisi": 210,
+      "al_mese": 2.96,
+      "notte": 0.31
+     },
+     "2021–23": {
+      "avvisi": 107,
+      "al_mese": 2.97,
+      "notte": 0.308
+     },
+     "2024→oggi": {
+      "avvisi": 103,
+      "al_mese": 2.94,
+      "notte": 0.311
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 39,
+      "al_mese": 3.25,
+      "notte": 0.282
+     }
+    },
+    "5.0|4h": {
+     "2021→oggi": {
+      "avvisi": 87,
+      "al_mese": 1.22,
+      "notte": 0.31
+     },
+     "2021–23": {
+      "avvisi": 49,
+      "al_mese": 1.36,
+      "notte": 0.367
+     },
+     "2024→oggi": {
+      "avvisi": 38,
+      "al_mese": 1.08,
+      "notte": 0.237
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 15,
+      "al_mese": 1.25,
+      "notte": 0.133
+     }
+    },
+    "5.0|union": {
+     "2021→oggi": {
+      "avvisi": 229,
+      "al_mese": 3.22,
+      "notte": 0.31
+     },
+     "2021–23": {
+      "avvisi": 119,
+      "al_mese": 3.31,
+      "notte": 0.319
+     },
+     "2024→oggi": {
+      "avvisi": 110,
+      "al_mese": 3.14,
+      "notte": 0.3
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 41,
+      "al_mese": 3.42,
+      "notte": 0.268
+     }
+    },
+    "6.0|1h": {
+     "2021→oggi": {
+      "avvisi": 113,
+      "al_mese": 1.59,
+      "notte": 0.301
+     },
+     "2021–23": {
+      "avvisi": 63,
+      "al_mese": 1.75,
+      "notte": 0.302
+     },
+     "2024→oggi": {
+      "avvisi": 50,
+      "al_mese": 1.43,
+      "notte": 0.3
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 18,
+      "al_mese": 1.5,
+      "notte": 0.222
+     }
+    },
+    "6.0|4h": {
+     "2021→oggi": {
+      "avvisi": 36,
+      "al_mese": 0.51,
+      "notte": 0.389
+     },
+     "2021–23": {
+      "avvisi": 22,
+      "al_mese": 0.61,
+      "notte": 0.409
+     },
+     "2024→oggi": {
+      "avvisi": 14,
+      "al_mese": 0.4,
+      "notte": 0.357
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 5,
+      "al_mese": 0.42,
+      "notte": 0.2
+     }
+    },
+    "6.0|union": {
+     "2021→oggi": {
+      "avvisi": 118,
+      "al_mese": 1.66,
+      "notte": 0.331
+     },
+     "2021–23": {
+      "avvisi": 65,
+      "al_mese": 1.81,
+      "notte": 0.323
+     },
+     "2024→oggi": {
+      "avvisi": 53,
+      "al_mese": 1.51,
+      "notte": 0.34
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 19,
+      "al_mese": 1.58,
+      "notte": 0.263
+     }
+    }
+   },
+   "rottura": {
+    "C2": {
+     "2021→oggi": {
+      "avvisi": 388,
+      "al_mese": 5.46,
+      "rientri5g": 0.783,
+      "notte": 0.397
+     },
+     "2021–23": {
+      "avvisi": 141,
+      "al_mese": 3.92,
+      "rientri5g": 0.73,
+      "notte": 0.411
+     },
+     "2024→oggi": {
+      "avvisi": 247,
+      "al_mese": 7.05,
+      "rientri5g": 0.813,
+      "notte": 0.389
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 96,
+      "al_mese": 8.01,
+      "rientri5g": 0.768,
+      "notte": 0.344
+     }
+    },
+    "M03": {
+     "2021→oggi": {
+      "avvisi": 337,
+      "al_mese": 4.74,
+      "rientri5g": 0.678,
+      "notte": 0.312
+     },
+     "2021–23": {
+      "avvisi": 121,
+      "al_mese": 3.36,
+      "rientri5g": 0.62,
+      "notte": 0.322
+     },
+     "2024→oggi": {
+      "avvisi": 216,
+      "al_mese": 6.16,
+      "rientri5g": 0.71,
+      "notte": 0.306
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 83,
+      "al_mese": 6.92,
+      "rientri5g": 0.667,
+      "notte": 0.337
+     }
+    },
+    "C2oM": {
+     "2021→oggi": {
+      "avvisi": 388,
+      "al_mese": 5.46,
+      "rientri5g": 0.791,
+      "notte": 0.389
+     },
+     "2021–23": {
+      "avvisi": 141,
+      "al_mese": 3.92,
+      "rientri5g": 0.738,
+      "notte": 0.411
+     },
+     "2024→oggi": {
+      "avvisi": 247,
+      "al_mese": 7.05,
+      "rientri5g": 0.821,
+      "notte": 0.377
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 96,
+      "al_mese": 8.01,
+      "rientri5g": 0.789,
+      "notte": 0.354
+     }
+    },
+    "grezzi": {
+     "2021→oggi": {
+      "avvisi": 412,
+      "al_mese": 5.8,
+      "rientri5g": 0.833,
+      "notte": 0.405
+     },
+     "2021–23": {
+      "avvisi": 151,
+      "al_mese": 4.2,
+      "rientri5g": 0.801,
+      "notte": 0.483
+     },
+     "2024→oggi": {
+      "avvisi": 261,
+      "al_mese": 7.45,
+      "rientri5g": 0.851,
+      "notte": 0.36
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 102,
+      "al_mese": 8.51,
+      "rientri5g": 0.824,
+      "notte": 0.373
+     }
+    }
+   }
+  },
+  "ETH": {
+   "ore": 51874,
+   "ore_mancanti": 14,
+   "diff_chiusura_max_pct": 0.0,
+   "ingressi_veri": [
+    {
+     "S": "2021-03-07",
+     "side": 1
+    },
+    {
+     "S": "2021-08-08",
+     "side": 1
+    },
+    {
+     "S": "2022-03-27",
+     "side": 1
+    },
+    {
+     "S": "2022-08-07",
+     "side": -1
+    },
+    {
+     "S": "2022-09-18",
+     "side": -1
+    },
+    {
+     "S": "2023-01-22",
+     "side": 1
+    },
+    {
+     "S": "2023-10-29",
+     "side": 1
+    },
+    {
+     "S": "2024-01-21",
+     "side": 1
+    },
+    {
+     "S": "2024-06-02",
+     "side": 1
+    },
+    {
+     "S": "2024-11-10",
+     "side": 1
+    },
+    {
+     "S": "2025-02-02",
+     "side": -1
+    },
+    {
+     "S": "2025-07-13",
+     "side": 1
+    },
+    {
+     "S": "2026-05-03",
+     "side": -1
+    },
+    {
+     "S": "2026-08-23",
+     "side": 1
+    },
+    {
+     "S": "2026-11-08",
+     "side": -1
+    }
+   ],
+   "formazione": {
+    "verifica_campione": [
+     28,
+     0
+    ],
+    "ore_vere": 1322,
+    "ore": 51874,
+    "varianti": {
+     "F0": {
+      "2021→oggi": {
+       "avvisi": 28,
+       "al_mese": 0.39,
+       "precisione": 0.536,
+       "ingressi": 15,
+       "coperti": 15,
+       "copertura": 1.0,
+       "anticipo_medio_h": 80.7
+      },
+      "2021–23": {
+       "avvisi": 12,
+       "al_mese": 0.33,
+       "precisione": 0.583,
+       "ingressi": 7,
+       "coperti": 7,
+       "copertura": 1.0,
+       "anticipo_medio_h": 86.4
+      },
+      "2024→oggi": {
+       "avvisi": 16,
+       "al_mese": 0.46,
+       "precisione": 0.5,
+       "ingressi": 8,
+       "coperti": 8,
+       "copertura": 1.0,
+       "anticipo_medio_h": 75.8
+      },
+      "ultimi 12 mesi": {
+       "avvisi": 4,
+       "al_mese": 0.33,
+       "precisione": 0.75,
+       "ingressi": 3,
+       "coperti": 3,
+       "copertura": 1.0,
+       "anticipo_medio_h": 32.7
+      },
+      "_lista": [
+       {
+        "T": "2021-03-06 06:00:00",
+        "S": "2021-03-07",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2021-05-22 00:00:00",
+        "S": "2021-05-23",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2021-08-02 16:00:00",
+        "S": "2021-08-08",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2021-10-06 15:00:00",
+        "S": "2021-10-10",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2021-10-14 02:00:00",
+        "S": "2021-10-17",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2022-03-27 22:00:00",
+        "S": "2022-03-27",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2022-06-14 00:00:00",
+        "S": "2022-06-19",
+        "side": -1,
+        "ok": false
+       },
+       {
+        "T": "2022-08-04 00:00:00",
+        "S": "2022-08-07",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2022-09-18 00:00:00",
+        "S": "2022-09-18",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2023-01-17 00:00:00",
+        "S": "2023-01-22",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2023-10-01 23:00:00",
+        "S": "2023-10-01",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2023-10-23 23:00:00",
+        "S": "2023-10-29",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2024-01-20 00:00:00",
+        "S": "2024-01-21",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2024-05-27 00:00:00",
+        "S": "2024-06-02",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2024-11-10 00:00:00",
+        "S": "2024-11-10",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2025-01-14 10:00:00",
+        "S": "2025-01-19",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2025-01-27 07:00:00",
+        "S": "2025-02-02",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2025-05-13 19:00:00",
+        "S": "2025-05-18",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2025-05-22 09:00:00",
+        "S": "2025-05-25",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2025-06-04 16:00:00",
+        "S": "2025-06-08",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2025-06-09 23:00:00",
+        "S": "2025-06-15",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2025-06-16 21:00:00",
+        "S": "2025-06-22",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2025-07-09 13:00:00",
+        "S": "2025-07-13",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2025-10-11 00:00:00",
+        "S": "2025-10-12",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2026-01-14 17:00:00",
+        "S": "2026-01-18",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2026-05-03 00:00:00",
+        "S": "2026-05-03",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2026-08-21 00:00:00",
+        "S": "2026-08-23",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2026-11-08 22:00:00",
+        "S": "2026-11-08",
+        "side": -1,
+        "ok": true
+       }
+      ]
+     },
+     "F6": {
+      "2021→oggi": {
+       "avvisi": 22,
+       "al_mese": 0.31,
+       "precisione": 0.591,
+       "ingressi": 15,
+       "coperti": 13,
+       "copertura": 0.867,
+       "anticipo_medio_h": 84.0
+      },
+      "2021–23": {
+       "avvisi": 10,
+       "al_mese": 0.28,
+       "precisione": 0.6,
+       "ingressi": 7,
+       "coperti": 6,
+       "copertura": 0.857,
+       "anticipo_medio_h": 87.7
+      },
+      "2024→oggi": {
+       "avvisi": 12,
+       "al_mese": 0.34,
+       "precisione": 0.583,
+       "ingressi": 8,
+       "coperti": 7,
+       "copertura": 0.875,
+       "anticipo_medio_h": 80.9
+      },
+      "ultimi 12 mesi": {
+       "avvisi": 2,
+       "al_mese": 0.17,
+       "precisione": 1.0,
+       "ingressi": 3,
+       "coperti": 2,
+       "copertura": 0.667,
+       "anticipo_medio_h": 43.0
+      },
+      "_lista": [
+       {
+        "T": "2021-03-06 11:00:00",
+        "S": "2021-03-07",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2021-05-22 05:00:00",
+        "S": "2021-05-23",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2021-08-04 20:00:00",
+        "S": "2021-08-08",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2021-10-07 22:00:00",
+        "S": "2021-10-10",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2021-10-14 17:00:00",
+        "S": "2021-10-17",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2022-06-14 05:00:00",
+        "S": "2022-06-19",
+        "side": -1,
+        "ok": false
+       },
+       {
+        "T": "2022-08-04 05:00:00",
+        "S": "2022-08-07",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2022-09-18 05:00:00",
+        "S": "2022-09-18",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2023-01-17 05:00:00",
+        "S": "2023-01-22",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2023-10-24 04:00:00",
+        "S": "2023-10-29",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2024-01-20 05:00:00",
+        "S": "2024-01-21",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2024-05-27 05:00:00",
+        "S": "2024-06-02",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2024-11-10 05:00:00",
+        "S": "2024-11-10",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2025-01-14 23:00:00",
+        "S": "2025-01-19",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2025-01-27 12:00:00",
+        "S": "2025-02-02",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2025-05-14 00:00:00",
+        "S": "2025-05-18",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2025-05-23 05:00:00",
+        "S": "2025-05-25",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2025-06-10 04:00:00",
+        "S": "2025-06-15",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2025-07-09 21:00:00",
+        "S": "2025-07-13",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2025-10-11 08:00:00",
+        "S": "2025-10-12",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2026-05-03 05:00:00",
+        "S": "2026-05-03",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2026-08-21 05:00:00",
+        "S": "2026-08-23",
+        "side": 1,
+        "ok": true
+       }
+      ]
+     },
+     "F12": {
+      "2021→oggi": {
+       "avvisi": 20,
+       "al_mese": 0.28,
+       "precisione": 0.65,
+       "ingressi": 15,
+       "coperti": 13,
+       "copertura": 0.867,
+       "anticipo_medio_h": 65.7
+      },
+      "2021–23": {
+       "avvisi": 10,
+       "al_mese": 0.28,
+       "precisione": 0.6,
+       "ingressi": 7,
+       "coperti": 6,
+       "copertura": 0.857,
+       "anticipo_medio_h": 79.8
+      },
+      "2024→oggi": {
+       "avvisi": 10,
+       "al_mese": 0.29,
+       "precisione": 0.7,
+       "ingressi": 8,
+       "coperti": 7,
+       "copertura": 0.875,
+       "anticipo_medio_h": 53.6
+      },
+      "ultimi 12 mesi": {
+       "avvisi": 2,
+       "al_mese": 0.17,
+       "precisione": 1.0,
+       "ingressi": 3,
+       "coperti": 2,
+       "copertura": 0.667,
+       "anticipo_medio_h": 37.0
+      },
+      "_lista": [
+       {
+        "T": "2021-03-07 04:00:00",
+        "S": "2021-03-07",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2021-05-22 11:00:00",
+        "S": "2021-05-23",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2021-08-05 02:00:00",
+        "S": "2021-08-08",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2021-10-08 19:00:00",
+        "S": "2021-10-10",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2021-10-14 23:00:00",
+        "S": "2021-10-17",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2022-06-14 11:00:00",
+        "S": "2022-06-19",
+        "side": -1,
+        "ok": false
+       },
+       {
+        "T": "2022-08-04 11:00:00",
+        "S": "2022-08-07",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2022-09-18 11:00:00",
+        "S": "2022-09-18",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2023-01-17 11:00:00",
+        "S": "2023-01-22",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2023-10-24 10:00:00",
+        "S": "2023-10-29",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2024-01-20 11:00:00",
+        "S": "2024-01-21",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2024-05-27 11:00:00",
+        "S": "2024-06-02",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2024-11-10 11:00:00",
+        "S": "2024-11-10",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2025-02-02 23:00:00",
+        "S": "2025-02-02",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2025-05-23 11:00:00",
+        "S": "2025-05-25",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2025-06-10 10:00:00",
+        "S": "2025-06-15",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2025-07-10 03:00:00",
+        "S": "2025-07-13",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2025-10-11 14:00:00",
+        "S": "2025-10-12",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2026-05-03 11:00:00",
+        "S": "2026-05-03",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2026-08-21 11:00:00",
+        "S": "2026-08-23",
+        "side": 1,
+        "ok": true
+       }
+      ]
+     },
+     "F24": {
+      "2021→oggi": {
+       "avvisi": 16,
+       "al_mese": 0.23,
+       "precisione": 0.75,
+       "ingressi": 15,
+       "coperti": 12,
+       "copertura": 0.8,
+       "anticipo_medio_h": 57.2
+      },
+      "2021–23": {
+       "avvisi": 9,
+       "al_mese": 0.25,
+       "precisione": 0.667,
+       "ingressi": 7,
+       "coperti": 6,
+       "copertura": 0.857,
+       "anticipo_medio_h": 64.0
+      },
+      "2024→oggi": {
+       "avvisi": 7,
+       "al_mese": 0.2,
+       "precisione": 0.857,
+       "ingressi": 8,
+       "coperti": 6,
+       "copertura": 0.75,
+       "anticipo_medio_h": 50.3
+      },
+      "ultimi 12 mesi": {
+       "avvisi": 2,
+       "al_mese": 0.17,
+       "precisione": 1.0,
+       "ingressi": 3,
+       "coperti": 2,
+       "copertura": 0.667,
+       "anticipo_medio_h": 25.0
+      },
+      "_lista": [
+       {
+        "T": "2021-03-07 16:00:00",
+        "S": "2021-03-07",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2021-05-22 23:00:00",
+        "S": "2021-05-23",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2021-08-06 13:00:00",
+        "S": "2021-08-08",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2021-10-15 11:00:00",
+        "S": "2021-10-17",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2022-06-14 23:00:00",
+        "S": "2022-06-19",
+        "side": -1,
+        "ok": false
+       },
+       {
+        "T": "2022-08-04 23:00:00",
+        "S": "2022-08-07",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2022-09-18 23:00:00",
+        "S": "2022-09-18",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2023-01-17 23:00:00",
+        "S": "2023-01-22",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2023-10-24 22:00:00",
+        "S": "2023-10-29",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2024-01-20 23:00:00",
+        "S": "2024-01-21",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2024-05-27 23:00:00",
+        "S": "2024-06-02",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2024-11-10 23:00:00",
+        "S": "2024-11-10",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2025-06-10 22:00:00",
+        "S": "2025-06-15",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2025-07-10 15:00:00",
+        "S": "2025-07-13",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2026-05-03 23:00:00",
+        "S": "2026-05-03",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2026-08-21 23:00:00",
+        "S": "2026-08-23",
+        "side": 1,
+        "ok": true
+       }
+      ]
+     },
+     "FV": {
+      "2021→oggi": {
+       "avvisi": 17,
+       "al_mese": 0.24,
+       "precisione": 0.765,
+       "ingressi": 15,
+       "coperti": 13,
+       "copertura": 0.867,
+       "anticipo_medio_h": 39.1
+      },
+      "2021–23": {
+       "avvisi": 9,
+       "al_mese": 0.25,
+       "precisione": 0.667,
+       "ingressi": 7,
+       "coperti": 6,
+       "copertura": 0.857,
+       "anticipo_medio_h": 44.0
+      },
+      "2024→oggi": {
+       "avvisi": 8,
+       "al_mese": 0.23,
+       "precisione": 0.875,
+       "ingressi": 8,
+       "coperti": 7,
+       "copertura": 0.875,
+       "anticipo_medio_h": 34.9
+      },
+      "ultimi 12 mesi": {
+       "avvisi": 2,
+       "al_mese": 0.17,
+       "precisione": 1.0,
+       "ingressi": 3,
+       "coperti": 2,
+       "copertura": 0.667,
+       "anticipo_medio_h": 35.5
+      },
+      "_lista": [
+       {
+        "T": "2021-03-06 11:00:00",
+        "S": "2021-03-07",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2021-05-22 05:00:00",
+        "S": "2021-05-23",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2021-08-06 20:00:00",
+        "S": "2021-08-08",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2021-10-08 20:00:00",
+        "S": "2021-10-10",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2021-10-15 20:00:00",
+        "S": "2021-10-17",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2022-08-05 20:00:00",
+        "S": "2022-08-07",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2022-09-18 05:00:00",
+        "S": "2022-09-18",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2023-01-20 20:00:00",
+        "S": "2023-01-22",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2023-10-27 20:00:00",
+        "S": "2023-10-29",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2024-01-20 05:00:00",
+        "S": "2024-01-21",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2024-05-31 20:00:00",
+        "S": "2024-06-02",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2024-11-10 05:00:00",
+        "S": "2024-11-10",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2025-02-02 17:00:00",
+        "S": "2025-02-02",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2025-07-11 20:00:00",
+        "S": "2025-07-13",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2025-10-11 08:00:00",
+        "S": "2025-10-12",
+        "side": 1,
+        "ok": false
+       },
+       {
+        "T": "2026-05-03 05:00:00",
+        "S": "2026-05-03",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2026-08-21 20:00:00",
+        "S": "2026-08-23",
+        "side": 1,
+        "ok": true
+       }
+      ]
+     },
+     "FD": {
+      "2021→oggi": {
+       "avvisi": 13,
+       "al_mese": 0.18,
+       "precisione": 1.0,
+       "ingressi": 15,
+       "coperti": 13,
+       "copertura": 0.867,
+       "anticipo_medio_h": 4.0
+      },
+      "2021–23": {
+       "avvisi": 6,
+       "al_mese": 0.17,
+       "precisione": 1.0,
+       "ingressi": 7,
+       "coperti": 6,
+       "copertura": 0.857,
+       "anticipo_medio_h": 4.0
+      },
+      "2024→oggi": {
+       "avvisi": 7,
+       "al_mese": 0.2,
+       "precisione": 1.0,
+       "ingressi": 8,
+       "coperti": 7,
+       "copertura": 0.875,
+       "anticipo_medio_h": 4.0
+      },
+      "ultimi 12 mesi": {
+       "avvisi": 2,
+       "al_mese": 0.17,
+       "precisione": 1.0,
+       "ingressi": 3,
+       "coperti": 2,
+       "copertura": 0.667,
+       "anticipo_medio_h": 4.0
+      },
+      "_lista": [
+       {
+        "T": "2021-03-07 20:00:00",
+        "S": "2021-03-07",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2021-08-08 20:00:00",
+        "S": "2021-08-08",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2022-08-07 20:00:00",
+        "S": "2022-08-07",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2022-09-18 20:00:00",
+        "S": "2022-09-18",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2023-01-22 20:00:00",
+        "S": "2023-01-22",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2023-10-29 20:00:00",
+        "S": "2023-10-29",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2024-01-21 20:00:00",
+        "S": "2024-01-21",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2024-06-02 20:00:00",
+        "S": "2024-06-02",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2024-11-10 20:00:00",
+        "S": "2024-11-10",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2025-02-02 20:00:00",
+        "S": "2025-02-02",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2025-07-13 20:00:00",
+        "S": "2025-07-13",
+        "side": 1,
+        "ok": true
+       },
+       {
+        "T": "2026-05-03 20:00:00",
+        "S": "2026-05-03",
+        "side": -1,
+        "ok": true
+       },
+       {
+        "T": "2026-08-23 20:00:00",
+        "S": "2026-08-23",
+        "side": 1,
+        "ok": true
+       }
+      ]
+     }
+    },
+    "mancati": {
+     "F0": [],
+     "F6": [
+      "2022-03-27",
+      "2026-11-08"
+     ],
+     "F12": [
+      "2022-03-27",
+      "2026-11-08"
+     ],
+     "F24": [
+      "2022-03-27",
+      "2025-02-02",
+      "2026-11-08"
+     ],
+     "FV": [
+      "2022-03-27",
+      "2026-11-08"
+     ],
+     "FD": [
+      "2022-03-27",
+      "2026-11-08"
+     ]
+    }
+   },
+   "stop": {
+    "base": {
+     "hit24": 0.00496134287013685,
+     "hit72": 0.01488402861041055,
+     "ore": 24187
+    },
+    "varianti": {
+     "0.005": {
+      "2021→oggi": {
+       "avvisi": 0,
+       "al_mese": 0.0,
+       "al_mese_in_posizione": 0.0,
+       "toccato24": null,
+       "toccato72": null,
+       "notte": null
+      },
+      "2021–23": {
+       "avvisi": 0,
+       "al_mese": 0.0,
+       "al_mese_in_posizione": 0.0,
+       "toccato24": null,
+       "toccato72": null,
+       "notte": null
+      },
+      "2024→oggi": {
+       "avvisi": 0,
+       "al_mese": 0.0,
+       "al_mese_in_posizione": 0.0,
+       "toccato24": null,
+       "toccato72": null,
+       "notte": null
+      },
+      "ultimi 12 mesi": {
+       "avvisi": 0,
+       "al_mese": 0.0,
+       "al_mese_in_posizione": 0.0,
+       "toccato24": null,
+       "toccato72": null,
+       "notte": null
+      },
+      "tocchi_preavvisati_72h": [
+       0,
+       5
+      ]
+     },
+     "0.01": {
+      "2021→oggi": {
+       "avvisi": 0,
+       "al_mese": 0.0,
+       "al_mese_in_posizione": 0.0,
+       "toccato24": null,
+       "toccato72": null,
+       "notte": null
+      },
+      "2021–23": {
+       "avvisi": 0,
+       "al_mese": 0.0,
+       "al_mese_in_posizione": 0.0,
+       "toccato24": null,
+       "toccato72": null,
+       "notte": null
+      },
+      "2024→oggi": {
+       "avvisi": 0,
+       "al_mese": 0.0,
+       "al_mese_in_posizione": 0.0,
+       "toccato24": null,
+       "toccato72": null,
+       "notte": null
+      },
+      "ultimi 12 mesi": {
+       "avvisi": 0,
+       "al_mese": 0.0,
+       "al_mese_in_posizione": 0.0,
+       "toccato24": null,
+       "toccato72": null,
+       "notte": null
+      },
+      "tocchi_preavvisati_72h": [
+       0,
+       5
+      ]
+     },
+     "0.015": {
+      "2021→oggi": {
+       "avvisi": 0,
+       "al_mese": 0.0,
+       "al_mese_in_posizione": 0.0,
+       "toccato24": null,
+       "toccato72": null,
+       "notte": null
+      },
+      "2021–23": {
+       "avvisi": 0,
+       "al_mese": 0.0,
+       "al_mese_in_posizione": 0.0,
+       "toccato24": null,
+       "toccato72": null,
+       "notte": null
+      },
+      "2024→oggi": {
+       "avvisi": 0,
+       "al_mese": 0.0,
+       "al_mese_in_posizione": 0.0,
+       "toccato24": null,
+       "toccato72": null,
+       "notte": null
+      },
+      "ultimi 12 mesi": {
+       "avvisi": 0,
+       "al_mese": 0.0,
+       "al_mese_in_posizione": 0.0,
+       "toccato24": null,
+       "toccato72": null,
+       "notte": null
+      },
+      "tocchi_preavvisati_72h": [
+       0,
+       5
+      ]
+     },
+     "0.02": {
+      "2021→oggi": {
+       "avvisi": 1,
+       "al_mese": 0.01,
+       "al_mese_in_posizione": 0.03,
+       "toccato24": 0.0,
+       "toccato72": 0.0,
+       "notte": 1.0
+      },
+      "2021–23": {
+       "avvisi": 0,
+       "al_mese": 0.0,
+       "al_mese_in_posizione": 0.0,
+       "toccato24": null,
+       "toccato72": null,
+       "notte": null
+      },
+      "2024→oggi": {
+       "avvisi": 1,
+       "al_mese": 0.03,
+       "al_mese_in_posizione": 0.06,
+       "toccato24": 0.0,
+       "toccato72": 0.0,
+       "notte": 1.0
+      },
+      "ultimi 12 mesi": {
+       "avvisi": 1,
+       "al_mese": 0.08,
+       "al_mese_in_posizione": 0.15,
+       "toccato24": 0.0,
+       "toccato72": 0.0,
+       "notte": 1.0
+      },
+      "tocchi_preavvisati_72h": [
+       0,
+       5
+      ]
+     },
+     "0.03": {
+      "2021→oggi": {
+       "avvisi": 3,
+       "al_mese": 0.04,
+       "al_mese_in_posizione": 0.09,
+       "toccato24": 0.667,
+       "toccato72": 0.667,
+       "notte": 0.333
+      },
+      "2021–23": {
+       "avvisi": 0,
+       "al_mese": 0.0,
+       "al_mese_in_posizione": 0.0,
+       "toccato24": null,
+       "toccato72": null,
+       "notte": null
+      },
+      "2024→oggi": {
+       "avvisi": 3,
+       "al_mese": 0.09,
+       "al_mese_in_posizione": 0.17,
+       "toccato24": 0.667,
+       "toccato72": 0.667,
+       "notte": 0.333
+      },
+      "ultimi 12 mesi": {
+       "avvisi": 2,
+       "al_mese": 0.17,
+       "al_mese_in_posizione": 0.3,
+       "toccato24": 0.5,
+       "toccato72": 0.5,
+       "notte": 0.5
+      },
+      "tocchi_preavvisati_72h": [
+       2,
+       5
+      ]
+     },
+     "0.05": {
+      "2021→oggi": {
+       "avvisi": 12,
+       "al_mese": 0.17,
+       "al_mese_in_posizione": 0.36,
+       "toccato24": 0.333,
+       "toccato72": 0.333,
+       "notte": 0.167
+      },
+      "2021–23": {
+       "avvisi": 1,
+       "al_mese": 0.03,
+       "al_mese_in_posizione": 0.06,
+       "toccato24": 0.0,
+       "toccato72": 0.0,
+       "notte": 1.0
+      },
+      "2024→oggi": {
+       "avvisi": 11,
+       "al_mese": 0.31,
+       "al_mese_in_posizione": 0.63,
+       "toccato24": 0.364,
+       "toccato72": 0.364,
+       "notte": 0.091
+      },
+      "ultimi 12 mesi": {
+       "avvisi": 7,
+       "al_mese": 0.58,
+       "al_mese_in_posizione": 1.05,
+       "toccato24": 0.143,
+       "toccato72": 0.143,
+       "notte": 0.0
+      },
+      "tocchi_preavvisati_72h": [
+       4,
+       5
+      ]
+     }
+    },
+    "tocchi": [
+     {
+      "T": "2024-07-05 03:00:00",
+      "sig": "2024-06-02"
+     },
+     {
+      "T": "2025-01-13 15:00:00",
+      "sig": "2024-11-10"
+     },
+     {
+      "T": "2025-05-09 09:00:00",
+      "sig": "2025-02-02"
+     },
+     {
+      "T": "2025-10-10 22:00:00",
+      "sig": "2025-07-13"
+     },
+     {
+      "T": "2026-08-19 21:00:00",
+      "sig": "2026-05-03"
+     }
+    ],
+    "mesi_in_posizione": {
+     "2021→oggi": 33.1,
+     "2021–23": 15.6,
+     "2024→oggi": 17.5,
+     "ultimi 12 mesi": 6.6
+    }
+   },
+   "movimento": {
+    "2.0|1h": {
+     "2021→oggi": {
+      "avvisi": 2072,
+      "al_mese": 29.17,
+      "notte": 0.302
+     },
+     "2021–23": {
+      "avvisi": 1017,
+      "al_mese": 28.27,
+      "notte": 0.311
+     },
+     "2024→oggi": {
+      "avvisi": 1055,
+      "al_mese": 30.1,
+      "notte": 0.293
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 333,
+      "al_mese": 27.77,
+      "notte": 0.288
+     }
+    },
+    "2.0|4h": {
+     "2021→oggi": {
+      "avvisi": 1215,
+      "al_mese": 17.11,
+      "notte": 0.316
+     },
+     "2021–23": {
+      "avvisi": 604,
+      "al_mese": 16.79,
+      "notte": 0.344
+     },
+     "2024→oggi": {
+      "avvisi": 611,
+      "al_mese": 17.43,
+      "notte": 0.288
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 213,
+      "al_mese": 17.76,
+      "notte": 0.291
+     }
+    },
+    "2.0|union": {
+     "2021→oggi": {
+      "avvisi": 2258,
+      "al_mese": 31.79,
+      "notte": 0.311
+     },
+     "2021–23": {
+      "avvisi": 1114,
+      "al_mese": 30.97,
+      "notte": 0.327
+     },
+     "2024→oggi": {
+      "avvisi": 1144,
+      "al_mese": 32.63,
+      "notte": 0.295
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 363,
+      "al_mese": 30.27,
+      "notte": 0.303
+     }
+    },
+    "2.5|1h": {
+     "2021→oggi": {
+      "avvisi": 1293,
+      "al_mese": 18.2,
+      "notte": 0.317
+     },
+     "2021–23": {
+      "avvisi": 616,
+      "al_mese": 17.12,
+      "notte": 0.331
+     },
+     "2024→oggi": {
+      "avvisi": 677,
+      "al_mese": 19.31,
+      "notte": 0.304
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 226,
+      "al_mese": 18.85,
+      "notte": 0.319
+     }
+    },
+    "2.5|4h": {
+     "2021→oggi": {
+      "avvisi": 694,
+      "al_mese": 9.77,
+      "notte": 0.288
+     },
+     "2021–23": {
+      "avvisi": 346,
+      "al_mese": 9.62,
+      "notte": 0.295
+     },
+     "2024→oggi": {
+      "avvisi": 348,
+      "al_mese": 9.93,
+      "notte": 0.282
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 127,
+      "al_mese": 10.59,
+      "notte": 0.307
+     }
+    },
+    "2.5|union": {
+     "2021→oggi": {
+      "avvisi": 1410,
+      "al_mese": 19.85,
+      "notte": 0.316
+     },
+     "2021–23": {
+      "avvisi": 689,
+      "al_mese": 19.15,
+      "notte": 0.329
+     },
+     "2024→oggi": {
+      "avvisi": 721,
+      "al_mese": 20.57,
+      "notte": 0.302
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 243,
+      "al_mese": 20.26,
+      "notte": 0.317
+     }
+    },
+    "3.0|1h": {
+     "2021→oggi": {
+      "avvisi": 814,
+      "al_mese": 11.46,
+      "notte": 0.313
+     },
+     "2021–23": {
+      "avvisi": 399,
+      "al_mese": 11.09,
+      "notte": 0.326
+     },
+     "2024→oggi": {
+      "avvisi": 415,
+      "al_mese": 11.84,
+      "notte": 0.301
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 152,
+      "al_mese": 12.68,
+      "notte": 0.342
+     }
+    },
+    "3.0|4h": {
+     "2021→oggi": {
+      "avvisi": 435,
+      "al_mese": 6.12,
+      "notte": 0.308
+     },
+     "2021–23": {
+      "avvisi": 217,
+      "al_mese": 6.03,
+      "notte": 0.323
+     },
+     "2024→oggi": {
+      "avvisi": 218,
+      "al_mese": 6.22,
+      "notte": 0.294
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 86,
+      "al_mese": 7.17,
+      "notte": 0.279
+     }
+    },
+    "3.0|union": {
+     "2021→oggi": {
+      "avvisi": 897,
+      "al_mese": 12.63,
+      "notte": 0.315
+     },
+     "2021–23": {
+      "avvisi": 435,
+      "al_mese": 12.09,
+      "notte": 0.333
+     },
+     "2024→oggi": {
+      "avvisi": 462,
+      "al_mese": 13.18,
+      "notte": 0.299
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 168,
+      "al_mese": 14.01,
+      "notte": 0.327
+     }
+    },
+    "3.5|1h": {
+     "2021→oggi": {
+      "avvisi": 530,
+      "al_mese": 7.46,
+      "notte": 0.325
+     },
+     "2021–23": {
+      "avvisi": 265,
+      "al_mese": 7.37,
+      "notte": 0.321
+     },
+     "2024→oggi": {
+      "avvisi": 265,
+      "al_mese": 7.56,
+      "notte": 0.328
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 102,
+      "al_mese": 8.51,
+      "notte": 0.363
+     }
+    },
+    "3.5|4h": {
+     "2021→oggi": {
+      "avvisi": 273,
+      "al_mese": 3.84,
+      "notte": 0.322
+     },
+     "2021–23": {
+      "avvisi": 139,
+      "al_mese": 3.86,
+      "notte": 0.331
+     },
+     "2024→oggi": {
+      "avvisi": 134,
+      "al_mese": 3.82,
+      "notte": 0.313
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 59,
+      "al_mese": 4.92,
+      "notte": 0.288
+     }
+    },
+    "3.5|union": {
+     "2021→oggi": {
+      "avvisi": 575,
+      "al_mese": 8.1,
+      "notte": 0.315
+     },
+     "2021–23": {
+      "avvisi": 287,
+      "al_mese": 7.98,
+      "notte": 0.314
+     },
+     "2024→oggi": {
+      "avvisi": 288,
+      "al_mese": 8.22,
+      "notte": 0.316
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 113,
+      "al_mese": 9.42,
+      "notte": 0.345
+     }
+    },
+    "4.0|1h": {
+     "2021→oggi": {
+      "avvisi": 377,
+      "al_mese": 5.31,
+      "notte": 0.324
+     },
+     "2021–23": {
+      "avvisi": 185,
+      "al_mese": 5.14,
+      "notte": 0.314
+     },
+     "2024→oggi": {
+      "avvisi": 192,
+      "al_mese": 5.48,
+      "notte": 0.333
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 72,
+      "al_mese": 6.0,
+      "notte": 0.347
+     }
+    },
+    "4.0|4h": {
+     "2021→oggi": {
+      "avvisi": 177,
+      "al_mese": 2.49,
+      "notte": 0.345
+     },
+     "2021–23": {
+      "avvisi": 91,
+      "al_mese": 2.53,
+      "notte": 0.341
+     },
+     "2024→oggi": {
+      "avvisi": 86,
+      "al_mese": 2.45,
+      "notte": 0.349
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 35,
+      "al_mese": 2.92,
+      "notte": 0.314
+     }
+    },
+    "4.0|union": {
+     "2021→oggi": {
+      "avvisi": 410,
+      "al_mese": 5.77,
+      "notte": 0.324
+     },
+     "2021–23": {
+      "avvisi": 202,
+      "al_mese": 5.61,
+      "notte": 0.317
+     },
+     "2024→oggi": {
+      "avvisi": 208,
+      "al_mese": 5.93,
+      "notte": 0.332
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 79,
+      "al_mese": 6.59,
+      "notte": 0.342
+     }
+    },
+    "5.0|1h": {
+     "2021→oggi": {
+      "avvisi": 180,
+      "al_mese": 2.53,
+      "notte": 0.311
+     },
+     "2021–23": {
+      "avvisi": 84,
+      "al_mese": 2.33,
+      "notte": 0.298
+     },
+     "2024→oggi": {
+      "avvisi": 96,
+      "al_mese": 2.74,
+      "notte": 0.323
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 43,
+      "al_mese": 3.59,
+      "notte": 0.302
+     }
+    },
+    "5.0|4h": {
+     "2021→oggi": {
+      "avvisi": 78,
+      "al_mese": 1.1,
+      "notte": 0.321
+     },
+     "2021–23": {
+      "avvisi": 40,
+      "al_mese": 1.11,
+      "notte": 0.375
+     },
+     "2024→oggi": {
+      "avvisi": 38,
+      "al_mese": 1.08,
+      "notte": 0.263
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 11,
+      "al_mese": 0.92,
+      "notte": 0.364
+     }
+    },
+    "5.0|union": {
+     "2021→oggi": {
+      "avvisi": 193,
+      "al_mese": 2.72,
+      "notte": 0.306
+     },
+     "2021–23": {
+      "avvisi": 89,
+      "al_mese": 2.47,
+      "notte": 0.303
+     },
+     "2024→oggi": {
+      "avvisi": 104,
+      "al_mese": 2.97,
+      "notte": 0.308
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 44,
+      "al_mese": 3.67,
+      "notte": 0.318
+     }
+    },
+    "6.0|1h": {
+     "2021→oggi": {
+      "avvisi": 99,
+      "al_mese": 1.39,
+      "notte": 0.354
+     },
+     "2021–23": {
+      "avvisi": 48,
+      "al_mese": 1.33,
+      "notte": 0.312
+     },
+     "2024→oggi": {
+      "avvisi": 51,
+      "al_mese": 1.45,
+      "notte": 0.392
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 22,
+      "al_mese": 1.83,
+      "notte": 0.318
+     }
+    },
+    "6.0|4h": {
+     "2021→oggi": {
+      "avvisi": 36,
+      "al_mese": 0.51,
+      "notte": 0.306
+     },
+     "2021–23": {
+      "avvisi": 18,
+      "al_mese": 0.5,
+      "notte": 0.278
+     },
+     "2024→oggi": {
+      "avvisi": 18,
+      "al_mese": 0.51,
+      "notte": 0.333
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 4,
+      "al_mese": 0.33,
+      "notte": 0.25
+     }
+    },
+    "6.0|union": {
+     "2021→oggi": {
+      "avvisi": 102,
+      "al_mese": 1.44,
+      "notte": 0.343
+     },
+     "2021–23": {
+      "avvisi": 49,
+      "al_mese": 1.36,
+      "notte": 0.306
+     },
+     "2024→oggi": {
+      "avvisi": 53,
+      "al_mese": 1.51,
+      "notte": 0.377
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 22,
+      "al_mese": 1.83,
+      "notte": 0.318
+     }
+    }
+   },
+   "rottura": {
+    "C2": {
+     "2021→oggi": {
+      "avvisi": 364,
+      "al_mese": 5.12,
+      "rientri5g": 0.809,
+      "notte": 0.291
+     },
+     "2021–23": {
+      "avvisi": 122,
+      "al_mese": 3.39,
+      "rientri5g": 0.795,
+      "notte": 0.279
+     },
+     "2024→oggi": {
+      "avvisi": 242,
+      "al_mese": 6.9,
+      "rientri5g": 0.816,
+      "notte": 0.298
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 105,
+      "al_mese": 8.76,
+      "rientri5g": 0.882,
+      "notte": 0.305
+     }
+    },
+    "M03": {
+     "2021→oggi": {
+      "avvisi": 306,
+      "al_mese": 4.31,
+      "rientri5g": 0.69,
+      "notte": 0.297
+     },
+     "2021–23": {
+      "avvisi": 98,
+      "al_mese": 2.72,
+      "rientri5g": 0.694,
+      "notte": 0.367
+     },
+     "2024→oggi": {
+      "avvisi": 208,
+      "al_mese": 5.93,
+      "rientri5g": 0.688,
+      "notte": 0.264
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 91,
+      "al_mese": 7.59,
+      "rientri5g": 0.773,
+      "notte": 0.22
+     }
+    },
+    "C2oM": {
+     "2021→oggi": {
+      "avvisi": 364,
+      "al_mese": 5.12,
+      "rientri5g": 0.809,
+      "notte": 0.297
+     },
+     "2021–23": {
+      "avvisi": 122,
+      "al_mese": 3.39,
+      "rientri5g": 0.795,
+      "notte": 0.295
+     },
+     "2024→oggi": {
+      "avvisi": 242,
+      "al_mese": 6.9,
+      "rientri5g": 0.816,
+      "notte": 0.298
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 105,
+      "al_mese": 8.76,
+      "rientri5g": 0.882,
+      "notte": 0.305
+     }
+    },
+    "grezzi": {
+     "2021→oggi": {
+      "avvisi": 384,
+      "al_mese": 5.41,
+      "rientri5g": 0.858,
+      "notte": 0.26
+     },
+     "2021–23": {
+      "avvisi": 129,
+      "al_mese": 3.59,
+      "rientri5g": 0.837,
+      "notte": 0.287
+     },
+     "2024→oggi": {
+      "avvisi": 255,
+      "al_mese": 7.27,
+      "rientri5g": 0.869,
+      "notte": 0.247
+     },
+     "ultimi 12 mesi": {
+      "avvisi": 109,
+      "al_mese": 9.09,
+      "rientri5g": 0.934,
+      "notte": 0.275
+     }
+    }
+   }
+  }
+ },
+ "scelte": {
+  "formazione": "FD",
+  "stop": 0.02,
+  "movimento": 5.0,
+  "movimento_estensione": true,
+  "rottura": null,
+  "rottura_solo_contesto": false
+ },
+ "anti_rumore": {
+  "2021→oggi": {
+   "avvisi": 457,
+   "al_mese": 6.43,
+   "per_tipo_al_mese": {
+    "formazione": 0.38,
+    "movimento": 5.94,
+    "stop": 0.11
+   },
+   "per_asset_al_mese": {
+    "BTC": 3.52,
+    "ETH": 2.91
+   },
+   "giorni_con_avvisi": 279,
+   "giorni": 2162,
+   "giorni_oltre_4": 6,
+   "max_giorno": 8,
+   "distribuzione": {
+    "1": 162,
+    "2": 86,
+    "3": 12,
+    "4": 13,
+    "5": 3,
+    "6": 2,
+    "8": 1,
+    "0": 1883
+   },
+   "quota_notte": 0.291,
+   "messaggi_con_notte_silenziosa": 416,
+   "giorni_oltre_4_messaggi": 4,
+   "max_messaggi_giorno": 7,
+   "settimana_media": 1.48
+  },
+  "2021–23": {
+   "avvisi": 224,
+   "al_mese": 6.23,
+   "per_tipo_al_mese": {
+    "formazione": 0.36,
+    "movimento": 5.78,
+    "stop": 0.08
+   },
+   "per_asset_al_mese": {
+    "BTC": 3.59,
+    "ETH": 2.64
+   },
+   "giorni_con_avvisi": 136,
+   "giorni": 1095,
+   "giorni_oltre_4": 5,
+   "max_giorno": 6,
+   "distribuzione": {
+    "1": 83,
+    "2": 36,
+    "3": 6,
+    "4": 6,
+    "5": 3,
+    "6": 2,
+    "0": 959
+   },
+   "quota_notte": 0.295,
+   "messaggi_con_notte_silenziosa": 202,
+   "giorni_oltre_4_messaggi": 3,
+   "max_messaggi_giorno": 6,
+   "settimana_media": 1.43
+  },
+  "2024→oggi": {
+   "avvisi": 233,
+   "al_mese": 6.65,
+   "per_tipo_al_mese": {
+    "formazione": 0.4,
+    "movimento": 6.1,
+    "stop": 0.14
+   },
+   "per_asset_al_mese": {
+    "BTC": 3.45,
+    "ETH": 3.19
+   },
+   "giorni_con_avvisi": 143,
+   "giorni": 1067,
+   "giorni_oltre_4": 1,
+   "max_giorno": 8,
+   "distribuzione": {
+    "1": 79,
+    "2": 50,
+    "3": 6,
+    "4": 7,
+    "8": 1,
+    "0": 924
+   },
+   "quota_notte": 0.288,
+   "messaggi_con_notte_silenziosa": 214,
+   "giorni_oltre_4_messaggi": 1,
+   "max_messaggi_giorno": 7,
+   "settimana_media": 1.53
+  },
+  "ultimi 12 mesi": {
+   "avvisi": 93,
+   "al_mese": 7.76,
+   "per_tipo_al_mese": {
+    "formazione": 0.42,
+    "movimento": 7.09,
+    "stop": 0.25
+   },
+   "per_asset_al_mese": {
+    "BTC": 3.84,
+    "ETH": 3.92
+   },
+   "giorni_con_avvisi": 54,
+   "giorni": 365,
+   "giorni_oltre_4": 0,
+   "max_giorno": 4,
+   "distribuzione": {
+    "1": 28,
+    "2": 18,
+    "3": 3,
+    "4": 5,
+    "0": 311
+   },
+   "quota_notte": 0.29,
+   "messaggi_con_notte_silenziosa": 86,
+   "giorni_oltre_4_messaggi": 0,
+   "max_messaggi_giorno": 4,
+   "settimana_media": 1.78
+  }
+ }
+}
