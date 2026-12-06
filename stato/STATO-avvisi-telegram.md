@@ -1,5 +1,5 @@
 # STATO — Avvisi Telegram: inventario, galleria, nuovi avvisi di mercato
-**Stato:** IN CORSO (avviato 06/12/2026)
+**Stato:** COMPLETATO (06/12/2026)
 
 ## Prompt originale
 "Dimmi quali sono gli alert di telegram. Vorrei una lista e la loro visualizzazione. Migliora gli alert
@@ -36,5 +36,10 @@ Cosa ne dici? Dammi idee e migliora" → scheda di avvio → "Ok procedi in auto
   (w2 nel diario, calo doppio allarme L2, 📍 su uscita automatica in profitto, docstring coherence/wallets). Suite 1198 test verde.
   Galleria: sezione "nuovi" + render/nuovi_*.png e corretto_*_400.png.
 
-## Prossima azione
-Attendere l'agente; rivedere diff; suite su copia pulita; commit; deploy; verifica giro e invio di prova.
+## Pubblicato
+- Commit ce70dc5 (radar/avvisi_mercato.py, telegram.send con disable_notification, correzioni testi, 35 test), deploy 5e12585,
+  run 47685211219 verde; suite 1198 verde su copia pulita e sul ramo di deploy. Primo giro: «[avvisi] inviati [] · oggi 0/4»;
+  chiave avvisi_mercato in data/state.json, nessuna chiave di W3.2 toccata.
+- «riepilogo incompleto: KeyError» nel log: viene dal passo dei test (python -m radar.cli test, dati incompleti voluti), non dal giro.
+- Invio di prova NON fatto: un finto «Ingresso W3.2 probabile» in chat sarebbe un messaggio di trading falso; anteprime nella galleria.
+- Lasciate per decisione futura: voci 2, 5, 6, 7 (workflow), 8–9, 11–24 di INCOERENZE.md.
