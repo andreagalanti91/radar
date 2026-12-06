@@ -1,11 +1,28 @@
 # Delta volume Binance al minuto · RISULTATI (06/12/2026)
 
-**Verdetto: RESPINTO.** Un picco di vendite a mercato sul perp Binance (z ≤ −6/−10/−15 rispetto alle 24 ore precedenti) non
-prevede una discesa nelle ore successive: dopo l'evento il prezzo fa come nei minuti di controllo, in P1 e in P2, e lo short di
-prova perde in tutte le 6 combinazioni soglia × periodo. L'idea «se non viene assorbito è la discesa» (H2) cambia segno fra P1 e
-P2. H3 (conferma su Bybit) e H4 (liquidazioni)
-sono non conclusive: il caso «solo Binance» dello screenshot è rarissimo (6–28 eventi per periodo) e il gruppo «senza
-liquidazioni» quasi vuoto (3–56); dove ci sono numeri, i segni cambiano fra P1 e P2.
+**Verdetto (dopo la revisione critica del 06/12): H1 RESPINTO · H2 RESPINTO per instabilità · H3 NON TESTATA (campione
+insufficiente) · H4 NON TESTABILE.**
+- **H1** — un picco di vendite a mercato sul perp Binance (z ≤ −6/−10/−15 rispetto alle 24 ore) non prevede una discesa a 1–24 ore:
+  P1 di segno opposto (S=10, h=240: +0,06% [−0,04; +0,17] contro i controlli), P2 −0,07/−0,14% secondo come si scelgono i
+  controlli, IC al limite. Lo short di prova perde dopo i costi in tutte le 6 combinazioni soglia × periodo. 23 IC95 su 24
+  contengono lo zero; l'unico che non lo contiene (S=6, P1, h=60: +0,049% [+0,009; +0,087]) è un rimbalzo, nel verso opposto.
+- **H2** — «assorbito» nei fatti vuol dire prezzo fermo o in salita nel minuto e nel successivo (la regressione dell'impatto
+  sottostima di 5–9 volte i minuti estremi). Test valido a S=6/10 (gruppi > 30). L'effetto si ribalta fra P1 e P2; a S=15 è
+  significativo dopo Holm in entrambi i periodi ma con segni opposti (P1 +0,87%, P2 −0,73%; gruppi di 19 e 24). Instabile: respinto.
+- **H3** — il caso dello screenshot («solo Binance»: vendite sul perp Binance, Bybit positivo) conta 6–28 eventi per periodo
+  (1–3 a S=15): NON testato. Con lo spot come seconda sede 10–61 eventi, nessuna differenza.
+- **H4** — gruppo «senza liquidazioni» di 3–56 eventi, solo su sedi minori e con l'ora che include il dopo-evento: non testabile.
+
+**Trasparenza sull'ordine dei passi.** Il PREREG originale (d11a7d6) è committato prima di ogni dato. Le «Deviazioni» 1–15 sono
+state committate (569df2d, 09:06:48) un minuto DOPO che i primi file di risultati H1/H2 erano già scritti (09:04–09:05), e il
+codice `bt/` è committato insieme ai risultati (f03ba0e); le deviazioni 16–18 sono nello stesso commit dei risultati H3/H4.
+L'agente dichiara di averle scritte prima dei risultati, ma git non lo dimostra. Le deviazioni sono tecniche e nessuna favorisce un
+esito positivo: il verdetto non cambia. Errore operativo registrato in RESEARCH.md.
+
+**Revisione critica indipendente** (ricalcolo con script separato da `bt/`): eventi, medie, short netto e capitale finale
+riprodotti esattamente (S=10: 1.010/738 eventi; S=6 2.194/1.688; S=15 498/326); nessun errore di codice (look-ahead, segno,
+unità, allineamento Bybit, Holm, costi). Gli IC con bootstrap a blocchi di un giorno possono essere un po' stretti nelle settimane
+agitate: rafforza H1 (nessun effetto nemmeno così), indebolisce la significatività di H2 in P2.
 
 PREREG: `PREREG.md` (commit d11a7d6, scritto prima dei dati) + sezione «Deviazioni» (punti 1–18, scritti prima dei risultati
 che ne dipendono). Script: `bt/` · tabelle complete: `risultati/tabelle_H1H2.md`, `risultati/tabelle_H3H4.md` · eventi:
@@ -70,7 +87,7 @@ eventi più favorevoli all'ipotesi.
 
 ## Cosa dicono i dati, in breve
 - Dopo un picco di vendite a mercato il rendimento medio a 1, 4, 12 e 24 ore è indistinguibile dai controlli (stesso mese,
-  stessa ora ±1, stessa volatilità): tutti gli IC95 di H1 contengono lo zero in tutte le soglie, orizzonti e periodi
+  stessa ora ±1, stessa volatilità): 23 IC95 di H1 su 24 contengono lo zero (l'eccezione, S=6 P1 h=60, è un rimbalzo: verso opposto)
   (grafico `risultati/h1_evento_controllo.png`). Lo stesso vale per i picchi di acquisto (simmetria: nessun effetto).
 - Se c'è un'inclinazione, è opposta all'idea: la mediana a 4 ore dopo le VENDITE è positiva (+0,05/+0,20%) e i casi negativi sono
   il 43–47% (descrittivo, non testato).
@@ -88,7 +105,7 @@ eventi più favorevoli all'ipotesi.
 | 6 | Tutto 2020–26 | 3882 | 38% | 4 $ | -100.0% | -100.0% | -0.68 | +500% |
 | 6 | Dal 2021 | 3315 | 39% | 17 $ | -99.8% | -99.9% | -0.66 | +49% |
 | 10 | P1 2020–23 | 1010 | 37% | 670 $ | -93.3% | -94.9% | -0.52 | +489% |
-| 10 | P2 2024–26 | 738 | 41% | 5,655 $ | -43.5% | -57.5% | -0.31 | +2% |
+| 10 | P2 2024–26 | 738 | 41% | 5.655 $ | -43.5% | -57.5% | -0.31 | +2% |
 | 10 | Tutto 2020–26 | 1748 | 39% | 379 $ | -96.2% | -97.7% | -0.39 | +500% |
 | 10 | Dal 2021 | 1490 | 39% | 608 $ | -93.9% | -95.3% | -0.39 | +49% |
 | 15 | P1 2020–23 | 498 | 40% | 2,695 $ | -73.0% | -75.9% | -0.37 | +489% |
@@ -139,10 +156,21 @@ completo la discesa non è più probabile che nei minuti di controllo.
   (come il 05/12, dev. std ~13,7 M$) è rumore. È la scelta voluta (lezione 98: niente soglie assolute).
 - Controlli: l'esclusione di ±240 minuti intorno a ogni |z| ≥ 6 lascia 1,07 M di minuti su 3,64 M; per 1.025 eventi la cella
   con lo stesso quintile di volatilità era vuota (abbinati senza quintile) e per 17 si è usato tutto il mese (Deviazioni 6, 13).
-  Gli eventi grezzi hanno rendimenti medi vicini a quelli grezzi dei controlli, quindi l'abbinamento non cambia la conclusione.
+  Gli eventi grezzi hanno rendimenti medi vicini a quelli grezzi dei controlli: l'abbinamento non cambia la conclusione, ma in P2 sposta la stima (S=10: −0,07% con tutti i minuti dello stesso mese e ora ±1, −0,14% con l'esclusione ±240 senza quintile, −0,10% con la regola usata).
 - Funding ignorato nella prova operativa (≤ 1 pagamento in 4 ore); 2020 incluso in P1 come da PREREG (crollo di marzo 2020).
 
 ## Cosa significa per W3.2
 Nessuna modifica: W3.2 è settimanale e il segnale non ha valore nemmeno a 1–24 ore. Non si propone neppure l'indicatore di
 contesto (il PREREG lo prevedeva solo se l'ipotesi passava). Il «delta volume Binance» dello screenshot è da leggere come
 rumore del minuto, non come anticipo di una discesa.
+
+## Prova in capitale, lettura corretta
+10.000 $ in short 1x, tutto il capitale reinvestito a ogni evento (S=10): diventano 670 $ in P1 (−93%) e 5.655 $ in P2 (−44%).
+I soli costi (0,15% per operazione completa × n) valgono circa −78% in P1 e −67% in P2. In P2 a S=10 lo short PRIMA dei costi è
+leggermente positivo (~+0,08% a operazione), ma in P1 è di segno opposto: nessun vantaggio sfruttabile. Con ~1.000 operazioni a
+4 ore un segnale deve rendere più dello 0,15% lordo a operazione solo per coprire i costi.
+
+## Prossimi passi possibili (solo in avanti, dal 06/12/2026; nessuna variante nuova su questi dati)
+1. Delta come peso continuo (media spot/perp, lezione 23) cumulato su 1–4 ore invece del picco di un minuto.
+2. Divergenza perp−spot o Binance−Bybit su 15–60 minuti, contando prima i gruppi (servono > 100 eventi per gruppo).
+3. Registro in avanti dei casi «solo Binance» con z ≤ −6 (sola osservazione, nessuna regola).

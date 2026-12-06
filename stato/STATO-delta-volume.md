@@ -1,5 +1,5 @@
 # STATO · Delta volume Binance: previsione di discesa? (assorbimento)
-Stato: IN CORSO
+Stato: COMPLETATO (lato studio; dati Bybit/liquidazioni dell'agente da salvare alla sua consegna)
 
 ## Prompt originale (per intero, 06/12/2026)
 [screenshot TradingView BTCUSDT 1m Binance perp, 05/12 01:15–04:30: Delta Volume BINANCE −6 M$ alle ~04:24, Delta Volume
@@ -41,3 +41,8 @@ Seguito: «Procedi con tutto» (scheda di avvio accettata: Opus, effort alto, tu
 Revisione critica (fase 4) dalla sessione principale; README/lezione per RESEARCH.md da proporre; nessun commit fatto.
 
 (precedente) Attendere i due agenti dati (Binance 1m perp+spot; Bybit/OKX+liquidazioni); poi agente radar-ricerca per il backtest secondo PREREG.
+
+## Esito (06/12)
+Revisione critica fatta (ricalcolo indipendente, nessun errore di codice). Verdetto: H1 RESPINTO, H2 RESPINTO per instabilità,
+H3 NON TESTATA (6–28 eventi «solo Binance»), H4 NON TESTABILE. Rapporto research/delta_volume/RISULTATI.md; lezione 137 in
+RESEARCH.md; errore operativo registrato (deviazioni committate un minuto dopo i primi risultati). W3.2 invariata, nessun indicatore.
