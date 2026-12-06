@@ -21,6 +21,10 @@ Cosa ne dici? Dammi idee e migliora" → scheda di avvio → "Ok procedi in auto
 
 ## Avanzamento
 - Fasi 1 e 2 avviate in parallelo.
+- Fase 1 FATTA: stato/telegram-preview/ (index.html, genera.py, INCOERENZE.md con 24 voci, render/). 36 tipi (49 anteprime);
+  wallet: nessun messaggio parte dal 05/12 (3 testi spenti). Vecchi 28 PNG cancellati. Nessuna notifica usa disable_notification.
+  Incoerenze principali da correggere in fase 3: esempio «w2» nel diario; doppio nome del calo nell'allarme L2; 🛑 su uscita in profitto;
+  formati $ e date diversi; testi superati (wallets, coherence docstring).
 
 ## Prossima azione
 Attendere i due agenti, leggere research/avvisi/RISULTATI.md, decidere soglie, brief fase 3.
