@@ -1,0 +1,26 @@
+# STATO — Avvisi Telegram: inventario, galleria, nuovi avvisi di mercato
+**Stato:** IN CORSO (avviato 06/12/2026)
+
+## Prompt originale
+"Dimmi quali sono gli alert di telegram. Vorrei una lista e la loro visualizzazione. Migliora gli alert
+Vorrei che ci fossero alert sul radar quando ci sono nuovi ingressi long o short o comunque quando il mercato si muove.
+Cosa ne dici? Dammi idee e migliora" → scheda di avvio → "Ok procedi in autonomia" (tutti i punti in A).
+
+## Decisioni (autonomia A)
+- Idee proposte: 1 segnale W3.2 in formazione, 2 stop vicino, 3 movimento forte, 4 rottura di livello, 5 anti-rumore
+  (priorità 🔴/🟠/⚪, max 4 informativi/giorno, notte silenziosa 23–07 ora italiana per i soli informativi, /silenzio), 6 galleria.
+- Si attivano solo le idee la cui frequenza storica misurata è ragionevole (soglie tarate dai dati dal 2021).
+- Gli avvisi nuovi sono informativi: non cambiano dati, segnali, stop né posizioni di W3.2.
+- Ritocchi ai messaggi esistenti: solo grafica/chiarezza, contenuti W3.2 invariati.
+
+## Fasi
+1. Inventario + galleria aggiornata (radar-ui) — stato/telegram-preview/
+2. Misura storica frequenze e soglie (radar-ricerca) — research/avvisi/
+3. Implementazione + test (radar-dati)
+4. Suite, deploy, verifica, invio di prova
+
+## Avanzamento
+- Fasi 1 e 2 avviate in parallelo.
+
+## Prossima azione
+Attendere i due agenti, leggere research/avvisi/RISULTATI.md, decidere soglie, brief fase 3.

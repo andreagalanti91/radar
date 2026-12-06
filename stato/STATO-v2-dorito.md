@@ -1,6 +1,6 @@
 # STATO · Oggi in variante V2 + studio indicatore "dorito" · avviato 26/11/2026
 
-Stato: IN CORSO
+Stato: COMPLETATO (studio concluso: Lezione 127 in RESEARCH.md; chiuso in archivio il 06/12/2026)
 
 ## Prompt originale
 "Analizza questo indicatore come gli altri. Stesso procedimento avvia ciclo di backtest e se serve implementare nella strategia.
