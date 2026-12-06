@@ -26,9 +26,18 @@ Seguito: «Procedi con tutto» (scheda di avvio accettata: Opus, effort alto, tu
 ## Fasi
 1. Dati: minuti BTCUSDT perp e spot (data.binance.vision) dal 2020 [ ] · Bybit/OKX + liquidazioni storiche [ ]
 2. PREREG committato prima dei risultati [x] d11a7d6 (research/delta_volume/PREREG.md)
-3. Backtest e confronti (H1 delta negativo → discesa; H2 solo se non assorbito/confermato) [ ]
+3. Backtest e confronti (H1 delta negativo → discesa; H2 solo se non assorbito/confermato) [x] 06/12 ~10:10
+   - H1/H2 fatti (bt/prepara.py, bt/analisi.py): H1 RESPINTO, H2 RESPINTO (0 soglie su 3; H2 cambia segno P1→P2)
+   - Deviazioni 1–17 in PREREG.md (scritte prima dei risultati che ne dipendono)
+   - H4 (liquidazioni Binance coin-margined 2023-06 → 2024-10): gruppo SENZA quasi vuoto (4–38 eventi) → non conclusivo
+   - H3 con Bybit (2020-03-25 → 2026-12-03): solo Binance rarissimo (6–28 eventi/periodo), segni opposti P1/P2 → non conclusiva; spot come confronto, stesso quadro
+   - Prova in capitale (bt/operativa.py): short a ogni VENDITA brucia il capitale in ogni soglia/periodo
+   - Caso screenshot: risultati/caso_0512.md (05/12 z ≈ −0,4…−0,7: rumore; screenshot probabilmente del 06/12)
+   - Risultati: research/delta_volume/RISULTATI.md, risultati/
 4. Revisione critica [ ]
 5. Rapporto research/delta_volume/README.md + caso del 05/12 04:24 [ ]
 
 ## Prossima azione
-Attendere i due agenti dati (Binance 1m perp+spot; Bybit/OKX+liquidazioni); poi agente radar-ricerca per il backtest secondo PREREG.
+Revisione critica (fase 4) dalla sessione principale; README/lezione per RESEARCH.md da proporre; nessun commit fatto.
+
+(precedente) Attendere i due agenti dati (Binance 1m perp+spot; Bybit/OKX+liquidazioni); poi agente radar-ricerca per il backtest secondo PREREG.

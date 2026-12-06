@@ -107,3 +107,15 @@ originale; nessuna soglia, orizzonte, periodo o criterio cambiato).
 15. (06/12, prima di eseguire H4) **H4**: liquidazioni long = somma di long_liq_usd di tutte le fonti di altri/liq_1h.csv
     nell'ora UTC che contiene t; CON se > 0, SENZA se = 0 (ora assente nel file ma dentro la copertura = 0). Eventi fuori
     dalla copertura del file esclusi. L'ora contiene fino a 59 minuti dopo t: è un'analisi descrittiva, non una regola.
+16. (06/12, dopo aver letto altri/FONTI.md e PRIMA di eseguire H4; corregge il punto 15) Le fonti di liq_1h.csv non vanno
+    sommate (coprono ore diverse e alcune hanno solo le ore con eventi). H4 usa solo le fonti complete con righe a zero:
+    `binance_cm_BTCUSD_PERP` (2023-06-25 → 2024-10-14, 6 giorni mancanti) e, se presente nel file al momento del calcolo,
+    `gate_BTC_USDT`; un'ora è coperta se la fonte ha la riga (ora assente = esclusa, non zero); se entrambe coprono la stessa
+    ora vale binance_cm. Escluse le fonti `radar_*` (zero non distinguibile da un buco; parziali). Sono mercati piccoli
+    (coin-margined Binance, Gate): «CON» misura liquidazioni su una sede minore, non su Binance USDT-M.
+17. (06/12, prima di eseguire H3) Seconda sede per H3 = **Bybit BTCUSDT perp** (FONTI.md: disponibile dal 2020-03-25), usata
+    solo nei minuti presenti nel file finale; eventi prima del 2020-03-25 o dopo l'ultimo giorno pubblicato, o in minuti senza
+    trade su Bybit, esclusi da H3. Per confronto, la stessa tabella con lo spot Binance (seconda sede prevista dal PREREG in
+    assenza di Bybit) è riportata come secondaria della secondaria, senza scelta fra le due dopo i risultati.
+18. (06/12, nota a posteriori senza effetto sulle regole) H3 eseguito con il file Bybit finale (2020-03-25 → 2026-12-03, unito
+    alle 10:03 UTC); H4 con liq_1h.csv aggiornato alle 09:45 UTC, che contiene anche `gate_BTC_USDT` (9.600 ore).
