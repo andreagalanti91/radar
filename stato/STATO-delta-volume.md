@@ -25,10 +25,10 @@ Seguito: «Procedi con tutto» (scheda di avvio accettata: Opus, effort alto, tu
 
 ## Fasi
 1. Dati: minuti BTCUSDT perp e spot (data.binance.vision) dal 2020 [ ] · Bybit/OKX + liquidazioni storiche [ ]
-2. PREREG committato prima dei risultati [ ]
+2. PREREG committato prima dei risultati [x] d11a7d6 (research/delta_volume/PREREG.md)
 3. Backtest e confronti (H1 delta negativo → discesa; H2 solo se non assorbito/confermato) [ ]
 4. Revisione critica [ ]
 5. Rapporto research/delta_volume/README.md + caso del 05/12 04:24 [ ]
 
 ## Prossima azione
-Attendere i due agenti dati; poi scrivere e committare research/delta_volume/PREREG.md.
+Attendere i due agenti dati (Binance 1m perp+spot; Bybit/OKX+liquidazioni); poi agente radar-ricerca per il backtest secondo PREREG.
