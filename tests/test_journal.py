@@ -46,7 +46,8 @@ class TestHandle(unittest.TestCase):
         st = {"weekly": {"status": "aperto", "side": "long", "signal_date": "2026-10-30"}}
         self.j["ref"]["w2"] = {"signal_date": "2026-10-30", "entry": 67000.0, "entry_time": "2026-10-31 04:00:00", "limit": None}
         r = journal.handle("/entrato 67.134 0,01", "2026-10-31 08:00:00", self.j, st)
-        self.assertIn("long W3.2", r)
+        self.assertIn("BTC · Ingresso LONG registrato", r)   # formato comune dal 07/12/2026 (INCOERENZE.md, voce 20)
+        self.assertIn("W3.2 · id", r)
         t = self.j["trades"][0]
         self.assertEqual((t["strategy"], t["side"], t["signal_date"]), ("w2", "long", "2026-10-30"))
         self.assertAlmostEqual(t["compare"]["slip_entry_pct"], 0.2, places=3)   # comprato 0,2% più caro
@@ -55,7 +56,7 @@ class TestHandle(unittest.TestCase):
         self.assertAlmostEqual(t["avg"], (67134 * 0.01 + 66500 * 0.015) / 0.025, places=1)
         self.assertIn("non riconosciuto", journal.handle("/limit 66500 0,015", "2026-10-31 12:00:00", self.j, st))
         r = journal.handle("/uscito 68000 tp", "2026-11-01 09:00:00", self.j, st)
-        self.assertIn("risultato", r)
+        self.assertIn("Risultato", r)
         self.assertGreater(t["result_pct"], 0)
         self.assertEqual(t["exit"]["reason"], "tp")
 
@@ -63,11 +64,12 @@ class TestHandle(unittest.TestCase):
         st = {"v2": {"status": "aperto", "side": "long", "signal_date": "2026-10-30"},
               "weekly": {"status": "aperto", "side": "long", "signal_date": "2026-08-23"}}
         r = journal.handle("/entrato 67000", "2026-10-31 08:00:00", self.j, st)   # dal 26/11: W3.2 se non scritto
-        self.assertIn("W3.2 BTC", r)
+        self.assertIn("BTC · Ingresso LONG", r)
+        self.assertIn("W3.2 · id", r)
         self.assertEqual(self.j["trades"][0]["strategy"], "w2")
         self.j["trades"].clear()
         r = journal.handle("/entrato 67000 v2 short", "2026-10-31 08:00:00", {**self.j}, {})
-        self.assertIn("Registrato", r)
+        self.assertIn("registrato", r)
         self.assertIn("specifica il lato", journal.handle("/entrato 67000 w2", "2026-10-31 08:00:00", self.j, {}))
         self.assertIn("Nessun trade", journal.handle("/uscito 1000", "2026-10-31 08:00:00",
                                                      {"exchange": "x", "trades": [], "ref": {}}, {}))
@@ -83,7 +85,7 @@ class TestHandle(unittest.TestCase):
         self.assertAlmostEqual(t["compare"]["slip_exit_pct"], 0.5, places=3)      # ricomprato più caro: peggio
         self.assertEqual(t["compare"]["delay_exit_h"], 3.0)
         self.assertAlmostEqual(t["result_pct"], (1 - 65325 / 70000) * 100, places=2)
-        self.assertIn("Medie su 1 trade", journal.summary(self.j))
+        self.assertIn("Medie su 1 operazione (1 chiusa): slittamento", journal.summary(self.j))   # voce 19
 
 
 class TestPoll(unittest.TestCase):
@@ -187,15 +189,15 @@ class TestW32(unittest.TestCase):
 
     def test_ingresso_btc_ed_eth_dedotti(self):
         r = journal.handle("/entrato 65.150 0,45 comm 14,7", "2026-11-16 09:00:00", self.j, ST_W3)
-        self.assertIn("W3.2 BTC", r)
+        self.assertTrue(r.startswith("✅ <b>BTC · Ingresso SHORT registrato"), r)
         r2 = journal.handle("/entrato 2120,5 importo 14000 comm 7", "2026-11-09 08:00:00", self.j, ST_W3)
-        self.assertIn("W3.2 ETH", r2)
+        self.assertTrue(r2.startswith("✅ <b>ETH · Ingresso SHORT registrato"), r2)
         b, e = self.j["trades"]
         self.assertEqual((b["strategy"], b["asset"], b["side"], b["signal_date"]), ("w2", "BTC", "short", "2026-11-15"))
         self.assertEqual((e["asset"], e["signal_date"]), ("ETH", "2026-11-08"))
         self.assertEqual(b["fees"], 14.7)
         self.assertAlmostEqual(e["qty"] * e["avg"], 14000, places=0)
-        self.assertIn("commissioni $14,70", r)
+        self.assertIn("Commissioni: $14,70", r)
 
     def test_uscita_parziale_poi_totale_e_confronto(self):
         journal.handle("/entrato 65150 0,45 btc comm 14,7", "2026-11-16 09:00:00", self.j, ST_W3)
@@ -204,7 +206,7 @@ class TestW32(unittest.TestCase):
         t = self.j["trades"][0]
         self.assertIsNone(t["exit"])
         r = journal.handle("/uscito 59900 0,25 btc comm 7 trailing", "2026-12-01 10:00:00", self.j, ST_W3)
-        self.assertIn("Uscita W3.2 BTC short", r)
+        self.assertIn("BTC · Uscita dallo SHORT registrata", r)
         xa = (59800 * 0.2 + 59900 * 0.25) / 0.45
         self.assertAlmostEqual(t["exit"]["price"], xa, places=1)
         self.assertAlmostEqual(t["pnl_usd"], 0.45 * (65150 - xa) - 27.7, places=1)   # short: guadagno quando scende

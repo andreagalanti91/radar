@@ -47,8 +47,10 @@ def _facts(level: int, g: dict | None, lim: dict | None) -> list[str]:
     return lw + out
 
 
-def format_alarm(asset: str, level: int, g: dict | None, lim: dict | None) -> str:
-    """Riga 1 = asset e livello; poi i fatti (prima quelli del livello più alto), il consiglio e i dettagli richiudibili."""
+def format_alarm(asset: str, level: int, g: dict | None, lim: dict | None, rif=None) -> str:
+    """Riga 1 = asset e livello; poi i fatti (prima quelli del livello più alto), il consiglio e i dettagli richiudibili.
+    `rif` = giorno del messaggio: date con la regola comune (telegram.anni_brevi: l'anno solo oltre 6 mesi), le stesse per
+    tutte le date del messaggio; senza `rif` tutte con l'anno, come prima. Solo testo."""
     L = (lim or {}).get("limits") or limiti.LIMITS[asset]
     lines = _facts(level, g, lim)
     soglie = f"conto {guard._pct(guard.DD_ALARM, 0)} dal massimo, {guard.STOPS_ALARM} stop di fila in perdita"
@@ -61,6 +63,9 @@ def format_alarm(asset: str, level: int, g: dict | None, lim: dict | None) -> st
     else:
         det = [f"Livello 1 di 2. Soglie di attenzione: {soglie}, sullo storico dal vivo dal {guard._gma((g or {}).get('since'))}.",
                f"Livello 2 (fuori dal backtest): {storici}."]
+    if rif is not None:
+        lines = [tg.anni_brevi(x, rif) for x in lines]
+        det = [tg.anni_brevi(x, rif) for x in det]
     return tg.msg(tg.head("🚨", asset, f"Allarme strategia: {LEVEL[level]}"),
                   *[f"• {tg.esc(x)}" for x in lines],
                   f"Limiti storici: {tg.esc(storici)}" if level == 2 else None,
@@ -96,7 +101,7 @@ def update(curs: dict, st: dict, journal: dict | None = None, send=None) -> dict
         if not (new_g or new_l):
             continue
         level = 2 if new_l or (lim is not None and not lim.get("inside", True)) else 1
-        if send(format_alarm(a, level, g, lim)):
+        if send(format_alarm(a, level, g, lim, w.get("date"))):   # date con la regola comune, riferite al giorno dei dati
             if new_g:
                 guard.mark(st, a, new_g)
             if new_l:

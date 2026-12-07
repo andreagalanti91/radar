@@ -38,7 +38,7 @@ HELP = ("📒 <b>Diario delle operazioni vere · W3.2 su BTC ed ETH</b>\n"
         "/aggiungi 65300 0,05 comm 1,6 · altro pezzo dello stesso ingresso\n"
         "/uscito 59800 btc comm 13,5 · uscita (con una quantità minore di quella aperta: uscita parziale)\n"
         "/registro · ultime operazioni vere contro il modello · /exchange bybit|okx\n"
-        "Asset, lato e segnale si deducono se non li scrivi (BTC se il prezzo è ≥ 20.000 $, altrimenti ETH). "
+        "Asset, lato e segnale si deducono se non li scrivi (BTC se il prezzo è ≥ $20.000, altrimenti ETH). "
         "Commissioni: il totale in $ dell'eseguito (funding incluso, se vuoi). Virgola o punto vanno bene.\n"
         "Confronto con il modello e slittamento: al giro dopo, e nella pagina Movimenti («Reale contro modello»).\n"
         "Il bot legge i messaggi a ogni giro orario: la risposta arriva entro un'ora.")
@@ -361,7 +361,42 @@ def _q(x: float | None) -> str:
     return "" if not x else f"{x:.6f}".rstrip("0").rstrip(".").replace(".", ",")
 
 
+def _n(n: int, uno: str, molti: str) -> str:
+    """«1 operazione», «2 operazioni» (come il resoconto del lunedì)."""
+    return f"{n} {uno if n == 1 else molti}"
+
+
+def _S(side: str | None) -> str:
+    """Lato in maiuscolo, come negli altri messaggi (LONG/SHORT)."""
+    return (side or "").upper()
+
+
+def _art_da(side: str | None) -> str:
+    """«dal LONG» / «dallo SHORT» (telegram.art)."""
+    from .telegram import art
+    return art(side, "da")
+
+
+def _fee_line(fee: float | None, exchange: str) -> str:
+    """«Commissioni: $13,40 · bybit» (centesimi solo sotto i 100 $, telegram.usd_c); senza commissioni solo l'exchange."""
+    from .telegram import esc, usd_c
+    return (f"Commissioni: {usd_c(fee)} · {esc(exchange)}" if fee else f"Exchange: {esc(exchange)}")
+
+
+def errore_comando(nome: str) -> str:
+    """Risposta a un comando che va in errore (poll): il comando non è registrato."""
+    from .telegram import esc
+    return _reply_text("❔", None, "Comando non registrato", f"Errore: {esc(nome)}. Scrivi /aiuto per il formato.")
+
+
+def _reply_text(icon: str, asset: str | None, title: str, *lines: str | None) -> str:
+    """Risposta del diario nel formato comune dei messaggi: riga 1 in grassetto con icona e asset, poi una riga per fatto."""
+    from .telegram import head, msg
+    return msg(head(icon, asset, title), *lines)
+
+
 def _cmp_text(t: dict) -> str:
+    """Riga del confronto col modello (o col segnale, per le operazioni v2 già nel registro)."""
     c, sig = t.get("compare", {}), t.get("signal") or {}
     w3 = t.get("strategy") in ("w2", "w3")
     lab = "modello" if w3 else "Segnale"
@@ -388,30 +423,31 @@ def _fill(a: dict, when: str, kind: str) -> dict:
 def handle(text: str, when: str, j: dict, state: dict) -> str:
     """Esegue un comando sul registro j (modificato sul posto) e restituisce la risposta (HTML di Telegram)."""
     from .telegram import esc
+    E = lambda title, *lines: _reply_text("❔", None, title, *lines)   # noqa: E731   errori: stesso formato, icona ❔
     cmd, a = parse(text)
     if cmd in ("aiuto", "help", "start", "diario"):
         return HELP
     if cmd == "exchange":
         ex = next((w.lower() for w in a["words"] if w.lower() in ("bybit", "okx")), None)
         if not ex:
-            return "Scrivi /exchange bybit oppure /exchange okx."
+            return E("Exchange non indicato", "Scrivi /exchange bybit oppure /exchange okx.")
         j["exchange"] = ex
         for t in _open(j, None):
             t["exchange"] = ex
-        return f"Exchange impostato: {ex} (trade aperti e prossimi)."
+        return _reply_text("✅", None, f"Exchange impostato: {esc(ex)}", "Vale per i trade aperti e per i prossimi.")
     if cmd == "registro":
         return summary(j)
     if cmd == "entrato":
         if not a["price"]:
-            return "Manca il prezzo: /entrato 65150 0,45 btc comm 14,7"
+            return E("Manca il prezzo", "Esempio: /entrato 65150 0,45 btc comm 14,7")
         act = _active(state)
         strat = "w2"   # sempre W3.2 ("w2" = chiave storica nel registro)
         asset = _guess_asset(a)
         rk = _rkey(strat, asset)
         side = a["side"] or (act.get(rk) or (None,))[0]
         if not side:
-            return (f"Nessun segnale {label({'strategy': strat})} {asset} attivo: specifica il lato, es. "
-                    f"/entrato {a['price']:.0f} {asset.lower()} long")
+            return E(f"Nessun segnale {label({'strategy': strat})} {asset} attivo: specifica il lato",
+                     f"Esempio: /entrato {a['price']:.0f} {asset.lower()} long")
         sd = act[rk][1] if rk in act and act[rk][0] == side else None
         ref = j["ref"].get(rk) or {}
         sig = {k: ref.get(k) for k in ("entry", "entry_time", "limit", "market")} if ref.get("signal_date") == sd and sd else {}
@@ -420,33 +456,35 @@ def handle(text: str, when: str, j: dict, state: dict) -> str:
              "signal_date": sd, "entries": [_fill(a, when, "ingresso")], "exits": [], "exit": None,
              "result_pct": None, "signal": sig, "note": " ".join(a["words"]) or None}
         j["trades"].append(compare(t))
-        q = f" · {_q(a['qty'])} {asset}" if a["qty"] else ""
-        imp = f" = {_usd(a['qty'] * a['price'])}" if a["qty"] else ""
-        fee = f" · commissioni {_usd2(a['fee'])}" if a.get("fee") else ""
-        warn = "" if sd or strat == "v2" else "\nNessun segnale W3.2 attivo con questo lato: registrata, senza confronto col modello."
-        return (f"✅ Registrato ingresso {side} {label(t)} {asset} a {_px(a['price'])}{q}{imp}{fee} ({esc(t['exchange'])}) · "
-                f"id {t['id']}\n" + _cmp_text(t) + warn)
+        # risposta nel formato comune (INCOERENZE.md, voce 20): riga 1 in grassetto, poi righe «etichetta: valore»
+        return _reply_text("✅", asset, f"Ingresso {_S(side)} registrato a {_px(a['price'])}",
+                           f"Quantità: {_q(a['qty'])} {asset} = {_usd(a['qty'] * a['price'])}" if a["qty"] else None,
+                           _fee_line(a.get("fee"), t["exchange"]),
+                           _cmp_text(t),
+                           None if sd else "Nessun segnale W3.2 attivo con questo lato: registrata, senza confronto col modello.",
+                           f"{label(t)} · id {t['id']}")
     if cmd in ("aggiungi", "uscito"):
         if not a["price"]:
-            return f"Manca il prezzo: /{cmd} 59800" + (" [quantità] [comm 13,5] [motivo]" if cmd == "uscito" else " [quantità]")
-        asset = a["asset"] or (None if a["strategy"] == "v2" else _guess_asset(a))
+            return E("Manca il prezzo", f"Esempio: /{cmd} 59800" + (" [quantità] [comm 13,5] [motivo]" if cmd == "uscito" else " [quantità]"))
+        asset = a["asset"] or _guess_asset(a)   # parse non dà mai «v2» (05/12/2026): ramo v2 tolto (INCOERENZE.md, voce 9)
         op_all = _open(j, a["strategy"])
         op = [t for t in op_all if asset is None or t["strategy"] == "v2" or asset_of(t) == asset]
         if not op_all:
-            return "Nessun trade reale aperto: registra prima l'ingresso con /entrato."
+            return E("Nessun trade reale aperto", "Registra prima l'ingresso con /entrato.")
         if not op:
-            return (f"Nessun trade {asset} aperto (aperti: {', '.join(label(t) + ' ' + asset_of(t) for t in op_all)}): "
-                    f"controlla il prezzo o scrivi l'asset, es. /{cmd} {a['price']:.0f} {asset_of(op_all[0]).lower()}")
+            return E(f"Nessun trade {asset} aperto",
+                     f"Aperti: {', '.join(label(t) + ' ' + asset_of(t) for t in op_all)}",
+                     f"Controlla il prezzo o scrivi l'asset, es. /{cmd} {a['price']:.0f} {asset_of(op_all[0]).lower()}")
         if len(op) > 1:
-            return (f"Più trade aperti ({', '.join(label(t) + ' ' + asset_of(t) for t in op)}): specifica, es. "
-                    f"/{cmd} {a['price']:.0f} eth")
+            return E("Più trade aperti: specifica l'asset", f"Aperti: {', '.join(label(t) + ' ' + asset_of(t) for t in op)}",
+                     f"Esempio: /{cmd} {a['price']:.0f} eth")
         t = op[0]
         if cmd == "aggiungi":
             t["entries"].append(_fill(a, when, "aggiunta"))
             compare(t)
-            return (f"✅ Aggiunto all’ingresso a {_px(a['price'])} · medio "
-                    f"{_px(t['avg'])}" + (f" · totale {_q(t['qty'])} {asset_of(t)}" if t.get("qty") else "")
-                    + f" ({label(t)} {asset_of(t)} {t['side']})")
+            return _reply_text("✅", asset_of(t), f"Pezzo aggiunto all'ingresso {_S(t['side'])} a {_px(a['price'])}",
+                               f"Medio: {_px(t['avg'])}" + (f" · totale {_q(t['qty'])} {asset_of(t)}" if t.get("qty") else ""),
+                               f"{label(t)} · id {t['id']}")
         fill = _fill(a, when, "uscita")
         fill["reason"] = " ".join(a["words"]) or None
         t.setdefault("exits", []).append(fill)
@@ -455,35 +493,41 @@ def handle(text: str, when: str, j: dict, state: dict) -> str:
             left = round(qi - qty_out(t), 8)
         if left is not None and left > qi * 1e-4:
             compare(t)
-            return (f"✅ Uscita parziale {label(t)} {asset_of(t)} a {_px(a['price'])} · {_q(a['qty'])} {asset_of(t)}; "
-                    f"restano aperti {_q(left)} {asset_of(t)}. Per chiudere: /uscito &lt;prezzo&gt; {_q(left)} {asset_of(t).lower()}")
+            return _reply_text("✅", asset_of(t), f"Uscita parziale {_art_da(t['side'])} a {_px(a['price'])}",
+                               f"Uscita: {_q(a['qty'])} {asset_of(t)} · restano aperti {_q(left)} {asset_of(t)}",
+                               f"Per chiudere: /uscito &lt;prezzo&gt; {_q(left)} {asset_of(t).lower()}",
+                               f"{label(t)} · id {t['id']}")
         t["exit"] = {"price": round(_exit_avg(t), 2), "time": when, "reason": fill["reason"]}
         compare(t)
         cap = capital_of(asset_of(t)) if t["strategy"] != "v2" else None
-        res = (f" · {_sdusd(t['pnl_usd'])}" + (f" ({_pct(t['pnl_usd'] / cap * 100)} sul capitale {asset_of(t)})" if cap else "")
-               if t.get("pnl_usd") is not None else "")
-        return (f"✅ Uscita {label(t)} {asset_of(t) if t['strategy'] != 'v2' else ''} {t['side']} a {_px(t['exit']['price'])} · "
-                f"medio {_px(t['avg'])} · risultato {_pct(t['result_pct'])} sul prezzo{res}\n".replace("  ", " ") + _cmp_text(t))
-    return "❔ Comando non riconosciuto. Scrivi /aiuto per l'elenco."
+        res = (f"Risultato: {_sdusd(t['pnl_usd'])}" + (f" ({_pct(t['pnl_usd'] / cap * 100)} sul capitale {asset_of(t)})" if cap else "")
+               if t.get("pnl_usd") is not None else None)
+        return _reply_text("✅", asset_of(t) if t["strategy"] != "v2" else None,
+                           f"Uscita {_art_da(t['side'])} registrata a {_px(t['exit']['price'])}",
+                           f"Medio d'ingresso: {_px(t['avg'])} · {_pct(t['result_pct'])} sul prezzo",
+                           res, _cmp_text(t), f"{label(t)} · id {t['id']}")
+    return E("Comando non riconosciuto", "Scrivi /aiuto per l'elenco.")
 
 
 def summary(j: dict, n: int = 5) -> str:
     if not j["trades"]:
-        return "Registro vuoto: nessun trade reale. Scrivi /aiuto per i comandi."
+        return _reply_text("📒", None, "Diario delle operazioni vere: vuoto", "Nessun trade reale. Scrivi /aiuto per i comandi.")
     lines = ["📒 <b>Diario delle operazioni vere</b>"]
     for t in j["trades"][-n:][::-1]:
         c = t.get("compare", {})
         st = (f"uscita {_px(t['exit']['price'])} · {_pct(t['result_pct'])}" + (f" · {_sdusd(t['pnl_usd'])}" if t.get("pnl_usd") is not None else "")
               if t.get("exit") else "aperto")
-        lines.append(f"{t['id']} · {label(t)} {asset_of(t)} {t['side']} · medio {_px(t['avg'])} · {st} · "
+        lines.append(f"{t['id']} · {label(t)} {asset_of(t)} {_S(t['side'])} · medio {_px(t['avg'])} · {st} · "
                      f"slittamento ingresso {_pct(c.get('slip_entry_pct'), 3)}, ritardo {_h(c.get('delay_entry_h'))} h"
                      + (f" · esecuzione {_sdusd(c['effect_usd'])}" if c.get("effect_usd") is not None else ""))
     m = averages(j)
-    lines.append(f"Medie su {m['n']} trade ({m['closed']} chiusi): slippage {_pct(m['slip_pct'], 3)} · ritardo ingresso "
-                 f"{_h(m['delay_entry_h'])} h (slippage positivo = peggio del segnale)")
+    lines.append(f"Medie su {_n(m['n'], 'operazione', 'operazioni')} ({_n(m['closed'], 'chiusa', 'chiuse')}): slittamento "
+                 f"{_pct(m['slip_pct'], 3)} · ritardo ingresso {_h(m['delay_entry_h'])} h "
+                 "(slittamento positivo = peggio del modello)")
     rv = real_vs_model(j)
     if rv["effect_usd"] is not None:
-        lines.append(f"Esecuzione reale contro modello (W3.2, {rv['n_effect']} operazioni): {_sdusd(rv['effect_usd'])}")
+        lines.append(f"Esecuzione reale contro modello (W3.2, {_n(rv['n_effect'], 'operazione', 'operazioni')}): "
+                     f"{_sdusd(rv['effect_usd'])}")
     return "\n".join(lines)
 
 
@@ -566,7 +610,7 @@ def poll() -> int:
         try:
             reply = handle(m["text"], when, j, state)
         except Exception as e:  # noqa: BLE001  un comando malformato non deve bloccare l'offset
-            reply = f"❔ Comando non registrato ({type(e).__name__}). Scrivi /aiuto per il formato."
+            reply = errore_comando(type(e).__name__)
         if not _reply(chat, reply, m.get("message_id")):
             print("[journal] risposta non confermata da Telegram: riparte al prossimo giro")
             pending.append({"text": reply, "to": m.get("message_id"), "since": now.isoformat(timespec="seconds"), "tries": 1})

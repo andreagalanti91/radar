@@ -4,11 +4,23 @@
 Formato (approvato il 25/11/2026, stato/telegram-preview/PROPOSTA.md): riga 1 = cosa fare, in grassetto con un'icona di stato
 (è l'anteprima della notifica); 3–6 righe "etichetta: valore"; dettagli in un <blockquote expandable>; link alla dashboard in
 fondo ai messaggi di trading. Tag usati: b, i, code, a, blockquote expandable. I valori testuali dinamici passano da esc().
+
+Regole di forma comuni a tutti i messaggi (INCOERENZE.md, voci 12–19, 07/12/2026; solo testo, nessun dato cambia):
+- dollari: simbolo davanti e punto delle migliaia, «$30.000», «+$2.250», «−$4.745» (usd, susd); i centesimi solo sotto i 100 $
+  («$13,40», «+$1,62»: usd_c); milioni «$38,2M»;
+- date: «gg/mm»; con l'anno («gg/mm/aaaa») solo se la data dista più di 6 mesi dal giorno del messaggio (storico, backtest:
+  data_breve, anni_brevi); senza un giorno di riferimento l'anno resta;
+- lato: LONG e SHORT in maiuscolo quando sono il lato di una posizione, di un segnale o di uno scenario (W3.2, diario, registri
+  sulla carta); in minuscolo solo come categoria di dati di mercato (liquidazioni long/short, conteggi dello scanner);
+- fonti di W3.2 con i nomi di NOMI_FONTI: «prezzi», «futures», «funding», «metriche» (mai «perp» o «spot» come nome di fonte);
+- stato senza posizione: «nessuna posizione»;
+- lunedì: se il messaggio è di lunedì, «oggi all'apertura (00:00 UTC)» al posto di «lunedì all'apertura» (apertura).
 """
 from __future__ import annotations
 
 import html
 import os
+import re
 
 import pandas as pd
 import requests
@@ -37,6 +49,30 @@ def susd(x: float) -> str:
     return ("+" if x >= 0 else "−") + usd(abs(x))
 
 
+def usd_c(x: float, sign: bool = False) -> str:
+    """Dollari con i centesimi solo sotto i 100 $: «$13,40», «+$1,62», ma «$1.250» e «−$2.024» (regola dei dollari)."""
+    if abs(x) >= 100:
+        return susd(x) if sign else usd(x)
+    v = "$" + f"{abs(x):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    return (("+" if x >= 0 else "−") + v) if sign else (("−" if x < 0 else "") + v)
+
+
+def musd(text: str) -> str:
+    """«38,2 M$» -> «$38,2M»: milioni di dollari scritti come gli altri importi (testi della pre-analisi)."""
+    return re.sub(r"(\d[\d.,]*) M\$", r"$\1M", str(text))
+
+
+NOMI_FONTI = {"spot": "prezzi", "perp": "futures", "funding": "funding", "metrics": "metriche"}
+
+
+def nome_fonte(k: str) -> str:
+    """Nome di una fonte di W3.2 per l'utente: "perp" -> "futures", "eth_spot" -> "ETH prezzi" (come cli.behind_lines); le
+    altre restano come sono."""
+    eth = str(k).startswith("eth_")
+    base = k[4:] if eth else k
+    return ("ETH " if eth else "") + NOMI_FONTI.get(base, base)
+
+
 def pc(x: float, d: int = 2) -> str:
     return f"{x:+.{d}f}%".replace(".", ",").replace("-", "−")
 
@@ -55,6 +91,51 @@ def dm(day) -> str:
         return pd.Timestamp(day).strftime("%d/%m")
     except Exception:  # noqa: BLE001
         return "—"
+
+
+MESI_SENZA_ANNO = 183   # oltre ~6 mesi dal giorno del messaggio la data porta l'anno
+
+
+def data_breve(day, rif=None) -> str:
+    """Data con la regola unica: «gg/mm» se dista al massimo 6 mesi da `rif` (giorno del messaggio), altrimenti «gg/mm/aaaa».
+    Senza `rif` l'anno resta (non si sa di quando è il messaggio)."""
+    try:
+        t = pd.Timestamp(day)
+    except Exception:  # noqa: BLE001
+        return str(day)
+    try:
+        vicino = rif is not None and abs((t.normalize() - pd.Timestamp(rif).normalize()).days) <= MESI_SENZA_ANNO
+    except Exception:  # noqa: BLE001
+        vicino = False
+    return t.strftime("%d/%m" if vicino else "%d/%m/%Y")
+
+
+def anni_brevi(text: str, rif=None) -> str:
+    """Applica data_breve alle date «gg/mm/aaaa» già scritte in un testo (righe composte da guard.py e limiti.py)."""
+    if rif is None:
+        return str(text)
+
+    def f(m):
+        try:
+            return data_breve(pd.Timestamp(int(m.group(3)), int(m.group(2)), int(m.group(1))), rif)
+        except Exception:  # noqa: BLE001
+            return m.group(0)
+    return re.sub(r"\b(\d{2})/(\d{2})/(\d{4})\b", f, str(text))
+
+
+def lunedi(day) -> bool:
+    try:
+        return pd.Timestamp(day).dayofweek == 0
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def apertura(day=None, ora: bool = True) -> str:
+    """Quando si esegue un ingresso o un'uscita decisi alla chiusura di domenica: «lunedì all'apertura», oppure, se il messaggio
+    è già di lunedì (`day`), «oggi all'apertura (00:00 UTC)» (INCOERENZE.md, voce 2)."""
+    if lunedi(day):
+        return "oggi all'apertura" + (" (00:00 UTC)" if ora else "")
+    return "lunedì all'apertura"
 
 
 def gdm(day) -> str:
@@ -140,8 +221,9 @@ def _levels_line(pv: dict) -> str | None:
     return ("Livelli: " + " · ".join(out)) if out else None
 
 
-def _btc_lines(pv: dict, wk: dict) -> tuple[list[str], str | None]:
-    """Righe di BTC (posizione dalla pre-analisi, altrimenti dallo stato di W3.2) e stato per l'azione del giorno."""
+def _btc_lines(pv: dict, wk: dict, day=None) -> tuple[list[str], str | None]:
+    """Righe di BTC (posizione dalla pre-analisi, altrimenti dallo stato di W3.2) e stato per l'azione del giorno. `day` = giorno
+    del messaggio: di lunedì ingresso e uscita decisi domenica si dicono «oggi all'apertura (00:00 UTC)» (apertura)."""
     pb = pv.get("position_block")
     sun = pv.get("week_close_utc")
     st = wk.get("status")
@@ -152,7 +234,7 @@ def _btc_lines(pv: dict, wk: dict) -> tuple[list[str], str | None]:
         cap = wk.get("capital") or pb.get("capital_usd")   # quello di W3.2, come gli eventi; la pre-analisi lo arrotonda
         pnl = cap * (pb.get("pnl_pct") or 0) / 100 if cap else pb.get("pnl_usd") or 0
         px = pb.get("price") or pv.get("price") or wk.get("price")
-        out = [f"{ICON.get(side, '⚪')} <b>BTC {side}</b> · {money(pb['pnl_pct'], pnl)}",
+        out = [f"{ICON.get(side, '⚪')} <b>BTC {side_up(side)}</b> · {money(pb['pnl_pct'], pnl)}",
                f"da {usd(pb['entry_px'])} ({dm(pb['entry_date'])})" + (f" · ora {usd(px)}" if px else "")]
         l3 = f"uscita {usd(pb['stop'])}"
         if pb.get("exit_ema21_threshold") is not None:
@@ -162,21 +244,21 @@ def _btc_lines(pv: dict, wk: dict) -> tuple[list[str], str | None]:
         return out + [l3], "aperto"
     if pb:   # segnale di domenica: ingresso all'apertura di lunedì, prezzo non ancora noto
         side = pb["side"]
-        return [f"{ICON.get(side, '⚪')} <b>BTC</b>: nuovo {side}, entrata lunedì all'apertura",
+        return [f"{ICON.get(side, '⚪')} <b>BTC</b>: nuovo {side_up(side)}, entrata {apertura(day)}",
                 f"uscita in perdita {usd(pb['stop'])}"], "segnale"
     if st == "uscita":
         side = wk["side"]
-        out = [f"{ICON.get(side, '⚪')} <b>BTC {side}</b> · {money_cap(wk.get('capital') or 0, wk['pnl_pct'])}",
+        out = [f"{ICON.get(side, '⚪')} <b>BTC {side_up(side)}</b> · {money_cap(wk.get('capital') or 0, wk['pnl_pct'])}",
                f"da {usd(wk['entry_px'])} ({dm(wk['entry'])}) · ora {usd(wk['price'])}",
-               f"<b>Chiusura lunedì all'apertura</b> ({esc(_reason(wk.get('reason'), side))})"]
+               f"<b>Chiusura {apertura(day)}</b> ({esc(_reason(wk.get('reason'), side))})"]
         return out, "uscita"
     if st == "aperto":
         side = wk["side"]
-        return [f"{ICON.get(side, '⚪')} <b>BTC {side}</b> · {money_cap(wk.get('capital') or 0, wk['pnl_pct'])}",
+        return [f"{ICON.get(side, '⚪')} <b>BTC {side_up(side)}</b> · {money_cap(wk.get('capital') or 0, wk['pnl_pct'])}",
                 f"da {usd(wk['entry_px'])} ({dm(wk['entry'])}) · ora {usd(wk['price'])}",
                 f"uscita {usd(wk['trail'])}"], "aperto"
     if st == "segnale":
-        return [f"{ICON.get(wk['side'], '⚪')} <b>BTC</b>: nuovo {wk['side']}, entrata lunedì all'apertura"], "segnale"
+        return [f"{ICON.get(wk['side'], '⚪')} <b>BTC</b>: nuovo {side_up(wk['side'])}, entrata {apertura(day)}"], "segnale"
     if not pv and not st:
         return ["⚪ <b>BTC</b>: segnale non calcolato in questo giro"], None
     px = pv.get("price") or wk.get("price")
@@ -186,7 +268,7 @@ def _btc_lines(pv: dict, wk: dict) -> tuple[list[str], str | None]:
         sh, lg = _signal_band(sc, "short"), _signal_band(sc, "long")
         if sh or lg:
             out.append(f"Dom {dm(sun)}: " + " · ".join(
-                x for x in ((f"short se chiude {sh}" if sh else None), (f"long se chiude {lg}" if lg else None)) if x))
+                x for x in ((f"SHORT se chiude {sh}" if sh else None), (f"LONG se chiude {lg}" if lg else None)) if x))
         else:
             out.append(f"Dom {dm(sun)}: nessuna chiusura dà un segnale con il flusso attuale")
     return out, "nessuno"
@@ -199,32 +281,34 @@ def _reason(r: str | None, side: str | None) -> str:
             "dist": "distribuzione (funding e flusso dei futures)"}.get(r, r or "")
 
 
-def _asset_lines(w: dict) -> tuple[list[str], str | None]:
-    """Righe di un asset di W3.2 diverso da BTC (oggi ETH), dal suo stato e sul suo capitale."""
+def _asset_lines(w: dict, day=None) -> tuple[list[str], str | None]:
+    """Righe di un asset di W3.2 diverso da BTC (oggi ETH), dal suo stato e sul suo capitale (`day` come in _btc_lines)."""
     a = w.get("asset") or "ETH"
     st = w.get("status")
     if st in ("aperto", "uscita"):
         side = w["side"]
-        out = [f"{ICON.get(side, '⚪')} <b>{a} {side}</b> · {money_cap(w.get('capital') or 0, w.get('pnl_pct') or 0)}",
+        out = [f"{ICON.get(side, '⚪')} <b>{a} {side_up(side)}</b> · {money_cap(w.get('capital') or 0, w.get('pnl_pct') or 0)}",
                f"da {usd(w['entry_px'])} ({dm(w['entry'])}) · ora {usd(w['price'])}"]
         why = esc(_reason(w.get("reason"), side)) if st == "uscita" else ""   # come BTC: l'uscita dice il motivo
-        out.append("<b>Chiusura lunedì all'apertura</b>" + (f" ({why})" if why else "") if st == "uscita"
+        out.append(f"<b>Chiusura {apertura(day)}</b>" + (f" ({why})" if why else "") if st == "uscita"
                    else f"uscita {usd(w['trail'])}")
         return out, st
     if st == "segnale":
-        return [f"{ICON.get(w['side'], '⚪')} <b>{a}</b>: nuovo {w['side']}, entrata lunedì all'apertura"], st
+        return [f"{ICON.get(w['side'], '⚪')} <b>{a}</b>: nuovo {side_up(w['side'])}, entrata {apertura(day)}"], st
     return [f"⚪ <b>{a}</b>: nessuna posizione" + (f" · {usd(w['price'])}" if w.get("price") else "")], "nessuno"
 
 
-def _todo(states: list[tuple[str, str | None, str | None]]) -> str:
-    """Azione del giorno per la riga 1 del riepilogo: [(asset, stato, lato)]."""
-    acts = [f"entra {sd} su {a} lunedì" if st == "segnale" else f"chiudi {a} lunedì"
+def _todo(states: list[tuple[str, str | None, str | None]], day=None) -> str:
+    """Azione del giorno per la riga 1 del riepilogo: [(asset, stato, lato)]. Di lunedì (`day`) «oggi all'apertura»."""
+    oggi = lunedi(day)
+    quando = "" if oggi else " lunedì"
+    acts = [f"entra {side_up(sd)} su {a}{quando}" if st == "segnale" else f"chiudi {a}{quando}"
             for a, st, sd in states if st in ("segnale", "uscita")]
     if acts:
-        return "; ".join(acts)
+        return "; ".join(acts) + (" all'apertura di oggi" if oggi else "")
     if any(st == "aperto" for _, st, _ in states):
         return "nessuna azione"
-    return "fuori dal mercato, nessuna azione" if states and all(st == "nessuno" for _, st, _ in states) else "nessuna azione"
+    return "nessuna posizione, nessuna azione" if states and all(st == "nessuno" for _, st, _ in states) else "nessuna azione"
 
 
 def today_brief(report: dict, day: str | None = None, health: str | None = None) -> str:
@@ -235,7 +319,7 @@ def today_brief(report: dict, day: str | None = None, health: str | None = None)
     eth = report.get("weekly_eth")
     states: list = []
     try:
-        lines, st = _btc_lines(pv, wk)
+        lines, st = _btc_lines(pv, wk, day)
         side = (pv.get("position_block") or {}).get("side") or wk.get("side")
         states.append(("BTC", st, side))
     except Exception as e:  # noqa: BLE001
@@ -243,7 +327,7 @@ def today_brief(report: dict, day: str | None = None, health: str | None = None)
         lines = ["Dati del riepilogo incompleti in questo giro."]
     if eth:
         try:   # altri asset di W3.2 (report["weekly_eth"]): subito dopo BTC
-            el, est = _asset_lines(eth)
+            el, est = _asset_lines(eth, day)
             lines += el
             states.append((eth.get("asset") or "ETH", est, eth.get("side")))
         except Exception as e:  # noqa: BLE001
@@ -267,7 +351,7 @@ def today_brief(report: dict, day: str | None = None, health: str | None = None)
         lv = None
     data_day = wk.get("date") or report.get("date")
     note = (f"Prezzi alla chiusura del {dm(data_day)}. " if data_day else "") + "Contesto, non segnale: decide W3.2."
-    top = head("📋", None, f"Oggi {dm(day)} · {_todo(states)}" if day else f"Oggi · {_todo(states)}")
+    top = head("📋", None, f"Oggi {dm(day)} · {_todo(states, day)}" if day else f"Oggi · {_todo(states)}")
     return msg(top, *lines, details(*ctx, *mk, lv, note), health, foot())
 
 
@@ -277,13 +361,15 @@ def _ctx_lines(td: dict | None) -> list[str]:
         return []
     it = {x["key"]: x for x in td.get("items") or []}
     out = []
-    fl = [f"{lab} {it[k]['value']} ({it[k]['read'].split(': ', 1)[-1].split(';')[0].removeprefix(lab + ' ')})"
-          for k, lab in (("pf14z", "perp"), ("sf14z", "spot")) if k in it]
+    # nomi delle fonti come nel resto dei messaggi (NOMI_FONTI): «futures» e «spot» per i due flussi; la lettura della
+    # pre-analisi comincia con il nome tecnico («perp in acquisto»), che si toglie
+    fl = [f"{lab} {it[k]['value']} ({it[k]['read'].split(': ', 1)[-1].split(';')[0].removeprefix(tec + ' ')})"
+          for k, lab, tec in (("pf14z", "futures", "perp"), ("sf14z", "spot", "spot")) if k in it]
     if fl:
         out.append("Flussi: " + " · ".join(fl))
     dv = [f"{lab} {it[k]['value'].split(' · ')[-1]}" for k, lab in (("funding", "funding"), ("oi7", "OI 7g")) if k in it]
     if "liq24h" in it:
-        dv.append(f"liquidazioni 24h {it['liq24h']['value'].replace(' · ', ' / ')}")
+        dv.append(f"liquidazioni 24h {musd(it['liq24h']['value']).replace(' · ', ' / ')}")
     if dv:
         out.append("Derivati: " + " · ".join(dv))
     an = td.get("analog")
@@ -301,9 +387,14 @@ def format_run_stopped(err: str) -> str:
                f"Dati di W3.2 assenti ({esc(err)}): nessun segnale calcolato in questo giro.")
 
 
-def format_w3_error(err: str, asset: str = "BTC") -> str:
+def format_w3_error(err: str, asset: str = "BTC", stop_scoperto: bool = False) -> str:
+    """Errore nel calcolo di W3.2 di un asset. `stop_scoperto` (dall'ultimo stato salvato: posizione aperta o ingresso in arrivo):
+    senza il calcolo il controllo orario dello stop non gira, e il messaggio lo dice con la stessa frase della riga di salute
+    di ETH (cli.w3_ko_line; INCOERENZE.md, voce 6). Solo testo: quando parte non cambia."""
     return msg(head("⚠️", asset, "Segnale non calcolato in questo giro"), f"<code>{esc(err)}</code>",
-               "Il prossimo giro riprova; posizione e livelli comunicati restano validi.")
+               "Il prossimo giro riprova; posizione e livelli comunicati restano validi.",
+               f"Stop di {esc(asset)} non sorvegliato finché dura: il controllo orario dello stop non gira senza il segnale."
+               if stop_scoperto else None)
 
 
 def format_test() -> str:

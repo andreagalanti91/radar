@@ -211,7 +211,7 @@ def format_formazione(ev: dict) -> str:
         tg.head("🟠", a, f"Ingresso W3.2 probabile stanotte: {S}"),
         f"Prezzo: <b>{tg.usd(ev['price'])}</b> (chiusura oraria delle {pd.Timestamp(ev['t']):%H:%M} UTC)",
         f"Se la settimana chiudesse a questo prezzo scatterebbe {tg.art(side)}"
-        + (f" ({side} se chiude {ev['fascia']})." if ev.get("fascia") else "."),
+        + (f" ({S} se chiude {ev['fascia']})." if ev.get("fascia") else "."),
         stop,
         "La conferma arriva con il messaggio «Nuovo segnale» dopo la chiusura delle 00:00 UTC.",
         tg.details("Avviso informativo: decide solo la chiusura settimanale di domenica (UTC); fino ad allora il prezzo può "
@@ -327,8 +327,8 @@ def liq_riga(liq: dict | None, now: pd.Timestamp) -> str | None:
     if not t.get("n"):
         return None
     nx = sum(1 for p in (liq.get("per_exchange") or {}).values() if (p.get("1h") or {}).get("n"))
-    return (f"Liquidazioni reali dell'ultima ora: long {tg.num(t['long_usd'] / 1e6, 1)} M$ · short "
-            f"{tg.num(t['short_usd'] / 1e6, 1)} M$ ({nx} exchange)")
+    return (f"Liquidazioni reali dell'ultima ora: long ${tg.num(t['long_usd'] / 1e6, 1)}M · short "
+            f"${tg.num(t['short_usd'] / 1e6, 1)}M ({nx} exchange)")
 
 
 def _finestra(n: int) -> str:

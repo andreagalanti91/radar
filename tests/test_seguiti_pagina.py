@@ -18,7 +18,7 @@ T = (ROOT / "radar" / "dashboard_template.html").read_text()
 JS = (ROOT / "radar" / "pages" / "seguiti.js").read_text()
 DATI = ROOT / "data" / "seguiti"
 TRE = ["0x2fcb6898d5a0623de19c3691904927685014c4d8", "0x1271bf72a18549ee6d2ea3ab7e5dd4ae1c4eb05f", "0x21eaaee21905a7b9fbbb093caba2ee27fc1e9352"]
-SOGLIA_TEST = 640_000   # pagina del report sintetico di tests/test_pagina_leggera.py: 637.342 byte prima della sezione
+SOGLIA_TEST = 480_000   # pagina del report sintetico di tests/test_pagina_leggera.py: 637.342 byte prima della sezione; 409.239 dal 07/12 (codice delle viste secondarie a parte), stessa soglia di SOGLIA_INDEX
 
 
 def elenco():

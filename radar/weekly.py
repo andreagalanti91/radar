@@ -437,11 +437,12 @@ def _why_not_signal(cur: dict, side: str | None) -> str:
     c = (cur.get("chart") or {}).get("c") or [None]
     close = c[-1]
     if cur.get("regime") != side:
-        why.append(f"regime settimanale ora {cur.get('regime')}")
+        reg = {"long": "rialzista", "short": "ribassista"}.get(cur.get("regime"), "neutra")
+        why.append(f"tendenza settimanale ora {reg}")
     if close is not None and cur.get("ema21") is not None and ((close <= cur["ema21"]) if L else (close >= cur["ema21"])):
         why.append(f"chiusura settimanale {_usd(close)} {'sotto' if L else 'sopra'} la EMA 21 ({_usd(cur['ema21'])})")
     if cur.get("flow") is not None and ((cur["flow"] <= 0) if L else (cur["flow"] >= 0)):
-        why.append(f"flusso perp ora {cur['flow']:+.2f}σ")
+        why.append(f"flusso dei futures ora {tg.sig(cur['flow'])}")
     if L and cur.get("f1_ok") is False:
         why.append("filtro MACD dei trend vecchi non soddisfatto")
     return "; ".join(why) or "i dati rivisti non confermano più la decisione"
@@ -607,7 +608,7 @@ def _exit_rules(side: str, trail_dist: float | None = None, ema21: float | None 
 
 def _mkt(market: str, expo: float) -> str:
     base = (f"spot, esposizione {tg.num(expo)}x, niente leva né funding" if market == "spot"
-            else f"perp, margine isolato, esposizione {tg.num(expo)}x del capitale")
+            else f"futures perpetui, margine isolato, esposizione {tg.num(expo)}x del capitale")
     return f"<b>Mercato</b>: {base}."
 
 
@@ -658,11 +659,11 @@ def _state_plain(w: dict | None) -> str:
         return "non calcolato"
     s = w.get("status")
     if s == "aperto":
-        return f"{w['side']} aperto, uscita automatica {tg.usd(w['trail'])}"
+        return f"{tg.side_up(w['side'])} aperto, uscita automatica {tg.usd(w['trail'])}"
     if s == "uscita":
-        return f"{w['side']}, chiusura lunedì all'apertura"
+        return f"{tg.side_up(w['side'])}, chiusura lunedì all'apertura"
     if s == "segnale":
-        return f"segnale {w['side']}, entrata lunedì all'apertura"
+        return f"segnale {tg.side_up(w['side'])}, entrata lunedì all'apertura"
     return "nessuna posizione"
 
 
@@ -752,7 +753,7 @@ def format_event(ev: dict) -> str:
         return M(
             H("⏳", a, f"Possibile uscita {tg.art(side, 'da')}: decide domenica"),
             "Se la settimana chiudesse oggi si uscirebbe lunedì per distribuzione.",
-            f"Funding medio 7g {pc(w['fund7'] * 100, 4)}/giorno · flusso futures {tg.sig(w['flow'])}",
+            f"Funding medio 7g {pc(w['fund7'] * 100, 4)}/giorno · flusso dei futures {tg.sig(w['flow'])}",
             f"<b>Nessuna azione ora</b>: decide la chiusura di {gdm(next_decision(w['date']))} (UTC).",
             f"{_exit_icon(w)} Uscita automatica: {usd(w['trail'])}",
             tg.details("Distribuzione = funding e flusso dei futures contrari alla posizione: "
@@ -767,11 +768,11 @@ def format_event(ev: dict) -> str:
             pos = (f"{tg.ICON.get(w['side'], '⚪')} {tg.side_up(w['side'])} dal {dm(w['entry'])} a {usd(w['entry_px'])} · "
                    f"{tg.money_cap(w['capital'], w['pnl_pct'])}")
         return M(
-            H("⚠️", a, "Avvisi ripristinati: nessuna azione"),
+            H("ℹ️", a, "Avvisi ripristinati: nessuna azione"),   # ⚠️ solo per i guasti (INCOERENZE.md, voce 22)
             "Lo stato degli avvisi mancava: ricostruito dalla simulazione.",
             pos or f"Situazione: {_state_plain(w)}",
             f"{_exit_icon(w)} Uscita automatica: {usd(w['trail'])} · media 21 sett. {usd(w['ema21'])}" if pos else None,
-            tg.details((f"Ultima chiusa: {x['side']} dal {dm(x['entry'])} a {usd(x['entry_px'])}, uscita {dm(x['exit'])} a "
+            tg.details((f"Ultima chiusa: {tg.side_up(x['side'])} dal {dm(x['entry'])} a {usd(x['entry_px'])}, uscita {dm(x['exit'])} a "
                         f"{usd(x['exit_px'])} ({tg.esc(_reason_txt(x['reason'], x['side']))}), {pc(x['pnl_pct'])} sul capitale."
                         if x else None),
                        f"Dati fino al {dm(w['date'])}. Ingressi e uscite degli ultimi {RECENT_DAYS} giorni seguono in "
@@ -827,12 +828,13 @@ def next_decision(today: str | pd.Timestamp) -> str:
 
 
 def _state_short(a: str, c: dict | None) -> str:
-    """'🔴 BTC short' / '⚪ BTC fuori' / 'BTC non calcolato' per la riga di stato del messaggio di salute."""
+    """'🔴 BTC SHORT' / '⚪ BTC nessuna posizione' / '⚪ BTC non calcolato' per la riga di stato del messaggio di salute (stesse
+    parole del riepilogo «Oggi», INCOERENZE.md, voci 13–14)."""
     if not c:
-        return f"{a} non calcolato"
+        return f"⚪ {a} non calcolato"
     if c.get("status") in ("segnale", "aperto", "uscita"):
-        return f"{tg.ICON.get(c.get('side'), '⚪')} {a} {c.get('side')}"
-    return f"⚪ {a} fuori"
+        return f"{tg.ICON.get(c.get('side'), '⚪')} {a} {tg.side_up(c.get('side'))}"
+    return f"⚪ {a} nessuna posizione"
 
 
 def format_heartbeat(cur: dict | None, data_until: str, last_run: str, problems: list[str], today: str,
@@ -844,7 +846,9 @@ def format_heartbeat(cur: dict | None, data_until: str, last_run: str, problems:
     fino al …», come la riga di salute del riepilogo (telegram.health_line)."""
     state = " · ".join([_state_short("BTC", cur)] + [_state_short(a, c) for a, c in (others or {}).items()])
     state += f" · prossima decisione {tg.gdm(next_decision(today))}"
-    tail = (f"{'Prezzi' if behind else 'Dati'} fino al {tg.dm(data_until)}" + "".join(f" · {tg.esc(x)}" for x in behind or [])
+    # con la nota «Segnali calcolati sui dati fino al …» la stessa data non si ripete nella riga sotto (INCOERENZE.md, voce 18)
+    tail = (f"Ultimo giro {tg.esc(last_run)}" if note and not behind else
+            f"{'Prezzi' if behind else 'Dati'} fino al {tg.dm(data_until)}" + "".join(f" · {tg.esc(x)}" for x in behind or [])
             + f" · ultimo giro {tg.esc(last_run)}")
     n = len(problems)
     return tg.msg(tg.head("⚠️", None, f"Radar · {n} problem{'a' if n == 1 else 'i'} tecnic{'o' if n == 1 else 'i'}"),

@@ -1,5 +1,5 @@
 # STATO — Dwell time (permanenza del prezzo ai livelli): backtest + livelli nel Grafico
-**Stato:** IN CORSO (avviato 07/12/2026)
+**Stato:** COMPLETATO (07/12/2026)
 
 ## Prompt originale
 "Analisi Dwell time. Approfondisci argomento" → scheda di avvio (interpretazione: permanenza del PREZZO oltre un livello,
@@ -24,5 +24,9 @@ backtest, apprendi e compara"
   20/55 g, EMA21w, tondi, profilo di volume 30 g, tempo al prezzo 30 g); config primaria C2 rifiuto ≤12 h / accettazione ≥24 h.
 - Fase 2 avviata (stesso agente).
 
-## Prossima azione
-Attendere risultati; revisione radar-review; Lezione 140; poi fase 3 UI (definizioni da research/dwell_time/livelli_fam.py).
+## Esito
+- Studio: 0/6 famiglie (c74e3cb), revisione + correzioni + Lezione 140 (5b24067). Metrica "prosegue 1 ATR" esclusa dalla legenda.
+- Grafico: e716d99 (radar/livelli_famiglie.py, pages/grafico_famiglie.js, finestra ±50%), deploy 38163a4, run 47785980763 verde,
+  verifica sul sito OK (400/1280, chiaro/scuro, nessun errore JS, W3.2 invariata). Rilievo minore: etichette a 68–71k si toccano
+  di ~8 px con tutte le famiglie accese.
+- Margine peso pagina: ~250 byte sotto 640.000 (la prossima aggiunta al template va compensata).

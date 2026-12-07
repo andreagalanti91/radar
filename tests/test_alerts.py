@@ -179,7 +179,7 @@ class TestRetract(unittest.TestCase):
         sent, st = weekly.send_events(cur("nessuno", date="2026-08-23", regime="neutro", flow=-0.2), st, s)
         self.assertEqual([e["type"] for e in sent], ["w_retract"])
         self.assertIn("Segnale LONG annullato: non entrare", s.texts[-1])
-        self.assertIn("flusso perp ora -0.20σ", s.texts[-1])
+        self.assertIn("tendenza settimanale ora neutra; flusso dei futures ora −0,20σ", s.texts[-1])
         self.assertIsNone(st["pending_signal"])
         self.assertNotIn(SIG, st["notified"])
         self.assertEqual(weekly.send_events(cur("nessuno", date="2026-08-24"), st, s)[0], [])
@@ -306,8 +306,10 @@ class TestHeartbeatAndStale(unittest.TestCase):
         errors, stale = {"perp": "HTTPError", "fng": "Timeout"}, {"spot": "2026-11-08"}
         self.assertTrue(cli.heartbeat(None, st, now, "2026-11-08", [], s, errors=errors, stale=stale))
         self.assertEqual(len(s.texts), 1)
-        self.assertIn("• fonte perp non disponibile (HTTPError)", s.texts[0])
-        self.assertIn("• dati spot vecchi (ultimo giorno 08/11)", s.texts[0])
+        self.assertIn("• fonte futures non disponibile (HTTPError)", s.texts[0])
+        self.assertIn("• fonte prezzi ferma al 08/11", s.texts[0])
+        self.assertIn("\nUltimo giro 11/11 03:00 UTC\n", s.texts[0])   # la data dei dati è già nella nota (voce 18)
+        self.assertNotIn("Dati fino al", s.texts[0])
         self.assertIn("Segnali calcolati sui dati fino al 08/11: decisioni possibili in ritardo.", s.texts[0])
         self.assertEqual((st["source_alert"], st["stale_alert"]), ("2026-11-11", "2026-11-11"))
         self.assertNotIn("heartbeat", st)                                       # prima delle 07: resta il controllo delle 07

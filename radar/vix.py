@@ -122,7 +122,12 @@ def since(q: dict) -> dict:
 
 
 def _pt(x: float) -> str:
-    return f"{x:+.2f}".replace(".", ",").replace("-", "−")
+    return f"{x:+.1f}".replace(".", ",").replace("-", "−")
+
+
+def _v(x: float) -> str:
+    """Valore del VIX con un decimale, come nella riga «Mercati» del riepilogo (INCOERENZE.md, voce 17)."""
+    return num(x, 1)
 
 
 def _dm(t) -> str:
@@ -131,7 +136,7 @@ def _dm(t) -> str:
 
 def _value_line(q: dict) -> str:
     when = f"alle {pd.Timestamp(q['time']).strftime('%H:%M')} UTC" if q.get("live") else f"chiusura del {_dm(q['day'])}"
-    line = f"VIX <b>{num(q['value'])}</b> {when}"
+    line = f"VIX <b>{_v(q['value'])}</b> {when}"
     if q.get("prev"):
         d = q["value"] - q["prev"]
         line += f" · oggi {_pt(d)} punti ({pc(d / q['prev'] * 100, 1)})" if q.get("live") else \
@@ -151,7 +156,7 @@ def _since_line(q: dict) -> str:
         txt = f"{where} dal {_dm(s['entered'])}"
     if z != "neutra" and s["prev_episode"]:
         d, v = s["prev_episode"]
-        txt += f"; episodio precedente il {_dm(d)} ({num(v)})"
+        txt += f"; episodio precedente il {_dm(d)} ({_v(v)})"
     if z == "neutra":
         seen = [f"sopra {HIGH:.0f} il {_dm(s['last']['alta'])}" if s["last"]["alta"] is not None else None,
                 f"sotto {LOW:.0f} il {_dm(s['last']['bassa'])}" if s["last"]["bassa"] is not None else None]
@@ -162,7 +167,7 @@ def _since_line(q: dict) -> str:
 
 
 def _src(q: dict) -> str:
-    return f"Fonte: {esc(q['source'])} · controllo ogni {STEP_H} ore · dati storici: research/vix_alert"
+    return f"Fonte: {esc(q['source'])} · controllo ogni {STEP_H} ore"   # niente percorsi interni nei messaggi (voce 18)
 
 
 def format_buy(q: dict) -> str:
@@ -192,7 +197,7 @@ def format_first(q: dict) -> str:
     z = zone(q["value"])
     rearm = {"alta": f" Il prossimo avviso «sopra {HIGH:.0f}» arriva dopo un ritorno sotto {REARM_HIGH:.0f}.",
              "bassa": f" Il prossimo avviso «sotto {LOW:.0f}» arriva dopo un ritorno sopra {REARM_LOW:.0f}.", "neutra": ""}[z]
-    return msg(head("📊", None, f"VIX {num(q['value'])} · {LABEL[z]}"),
+    return msg(head("📊", None, f"VIX {_v(q['value'])} · {LABEL[z]}"),
                _value_line(q),
                _since_line(q) + ".",
                f"Soglie: sopra {HIGH:.0f} paura alta, sotto {LOW:.0f} borse tranquille, in mezzo nella norma.",

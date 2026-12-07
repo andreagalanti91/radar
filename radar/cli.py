@@ -112,14 +112,15 @@ def avvisi_mercato(st: dict, wcur: dict | None, f, ecur: dict | None, f_eth) -> 
 
 
 def _src(k: str) -> str:
-    """Nome di una fonte per l'utente: "eth_funding" -> "ETH funding"."""
-    return "ETH " + k[4:] if k.startswith("eth_") else k
+    """Nome di una fonte per l'utente, uguale in tutti i messaggi (telegram.NOMI_FONTI): "perp" -> "futures",
+    "eth_funding" -> "ETH funding" (INCOERENZE.md, voce 15)."""
+    return telegram.nome_fonte(k)
 
 
 def source_lines(errors: dict, stale: dict) -> list[str]:
     """Problemi delle fonti per il messaggio di salute: fonti non scaricate (si usa l'ultima cache) e dati fermi."""
     return ([f"fonte {_src(k)} non disponibile ({str(v)[:60]})" for k, v in (errors or {}).items()]
-            + [f"dati {_src(k)} vecchi (ultimo giorno {telegram.dm(v)})" for k, v in (stale or {}).items()])
+            + [f"fonte {_src(k)} ferma al {telegram.dm(v)}" for k, v in (stale or {}).items()])
 
 
 # Da dove viene ogni numero di W3.2 (features.build_features, weekly.weekly_bars e simulate): prezzo, ingresso, stop, uscita
@@ -127,7 +128,7 @@ def source_lines(errors: dict, stale: dict) -> list[str]:
 # `metrics` solo per stimare gli acquisti aggressivi dei giorni non ancora in archivio, e ritardato di un giorno
 # (weekly.live_flow): con i prezzi al giorno D il flusso usa i dati fino a D−1. `metrics` dà anche OI e long/short del contesto.
 PRICE_SOURCE = "spot"
-NOMI_FONTI = {"spot": "prezzi", "perp": "futures", "funding": "funding", "metrics": "metriche"}
+NOMI_FONTI = telegram.NOMI_FONTI   # nomi delle fonti per l'utente, gli stessi in tutti i messaggi
 
 
 def source_dates(d: dict, asset: str = "BTC", names=None) -> dict[str, str]:
@@ -170,12 +171,23 @@ ETH_KO = "W3.2 ETH non calcolato"   # problema del giro: W3.2 su ETH non valutat
 ETH_KO_STOP = ": stop di ETH non sorvegliato finché dura"
 
 
+def stop_scoperto(st: dict | None, asset: str = "BTC") -> bool:
+    """Dall'ultimo stato salvato c'è uno stop da sorvegliare (posizione aperta o ingresso in arrivo)? Senza la valutazione di
+    W3.2 il controllo orario dello stop non gira (sta in weekly_alerts, chiamato solo dopo weekly.evaluate). Sola lettura."""
+    w = (st or {}).get(state_key(asset)) or {}
+    return w.get("status") in ("aperto", "segnale")
+
+
+def w3_ko_line(st: dict | None, asset: str = "BTC") -> str:
+    """Riga del problema «W3.2 <asset> non calcolato», con la conseguenza sullo stop solo se vera (stop_scoperto). Stessa forma
+    per BTC ed ETH (INCOERENZE.md, voce 6)."""
+    return f"W3.2 {asset} non calcolato" + (f": stop di {asset} non sorvegliato finché dura" if stop_scoperto(st, asset) else "")
+
+
 def eth_ko_line(st: dict | None) -> str:
-    """Riga del problema «W3.2 ETH non calcolato». Senza la valutazione il controllo orario dello stop di ETH non gira (sta in
-    weekly_alerts, che asset_round chiama solo dopo weekly.evaluate; nessun altro modulo lo fa): lo si scrive solo quando
+    """Riga del problema «W3.2 ETH non calcolato» (w3_ko_line di ETH): la conseguenza sullo stop si scrive solo quando
     dall'ultimo stato salvato risulta uno stop da sorvegliare, cioè una posizione aperta o un ingresso in arrivo."""
-    w = (st or {}).get(state_key("ETH")) or {}
-    return ETH_KO + (ETH_KO_STOP if w.get("status") in ("aperto", "segnale") else "")
+    return w3_ko_line(st, "ETH")
 
 
 def heartbeat_due(st: dict, now: pd.Timestamp) -> bool:
@@ -328,9 +340,9 @@ def daily() -> None:
         wcur = weekly.evaluate(f)
     except Exception as e:  # noqa: BLE001
         print(f"[radar] settimanale W3 non calcolato: {e!r}")
-        problems.append("W3.2 non calcolato")
+        problems.append(w3_ko_line(st, "BTC"))   # come ETH: dice se lo stop resta senza sorveglianza (solo testo)
         if st.get("w3_error_alert") != str(now.date()) and telegram.send(
-                telegram.format_w3_error(f"{type(e).__name__}: {str(e)[:200]}")):
+                telegram.format_w3_error(f"{type(e).__name__}: {str(e)[:200]}", "BTC", stop_scoperto(st, "BTC"))):
             st["w3_error_alert"] = str(now.date())
     if wcur:
         try:
