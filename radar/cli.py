@@ -430,6 +430,10 @@ def daily() -> None:
     # minimo e massimo dopo l'ultima chiusura giornaliera (candele spot Binance, riserva OKX e Coinbase; mai eccezioni): un
     # livello già attraversato oggi va in "toccati" e non resta primo supporto / prima resistenza; fonte giù = mappa delle chiusure
     report["livelli"] = _soft("mappa dei livelli", lambda: mod("livelli").compute(f, report, DATA_DIR, intraday=mod("livelli").intraday(f)))
+    # famiglie di livelli L1–L6 dello studio research/dwell_time per il selettore del Grafico (radar/livelli_famiglie.py), con
+    # l'affidabilità storica (nessuna batte i livelli casuali). Solo informativo: nessun avviso, W3.2 non cambia. Orario riusato
+    # dagli avvisi di mercato dello stesso giro (avvisi_mercato.hourly_giro); orario assente = L5/L6 senza livelli, col motivo
+    report["livelli_famiglie"] = _soft("famiglie di livelli (Grafico)", lambda: mod("livelli_famiglie").build(f, now=_now()))
     report["derivati"] = cz_summary
     # pre-analisi della prossima decisione W3 (chiusura della domenica) con i dati di oggi: solo lettura (radar/preview.py)
     report["preview"] = _soft("pre-analisi W3", lambda: mod("preview").build(f, report)) if wcur else None
@@ -494,7 +498,7 @@ def daily() -> None:
     # registro V3 sulla carta (radar/emergenti_carta.py, research/emergenti/PREREG-AVANTI-V3.md): solo short di W3.2 sulle monete
     # 101–200 della lista d'inizio anno, dal 30/11/2026, budget di carta 10.000 $, ricalcolo a settimana nuova. Nessun ordine né avviso
     report["emergenti_carta"] = _soft("emergenti sulla carta (V3)", lambda: mod("emergenti_carta").giro(f, DATA_DIR))
-    for k in ("levels", "liqmap", "orderbook", "preview", "cone", "livelli", "opzioni", "trx_carta", "scanner", "scommesse", "emergenti_carta", "mercato", "opex", "onchain", "dollaro"):
+    for k in ("levels", "liqmap", "orderbook", "preview", "cone", "livelli", "livelli_famiglie", "opzioni", "trx_carta", "scanner", "scommesse", "emergenti_carta", "mercato", "opex", "onchain", "dollaro"):
         if report.get(k) is None:
             report.pop(k, None)
     # v2: solo stato e storico per la dashboard (messaggi Telegram di v2 eliminati il 25/11/2026; il calcolo degli eventi, mai

@@ -218,6 +218,12 @@ def split(report: dict) -> tuple[dict, dict[str, str]]:
     if isinstance(r.get("livelli"), dict) and "serie" in r["livelli"]:   # candele 1D del Grafico
         r["livelli"] = dict(r["livelli"])
         lazy["grafico"]["livelli"] = {"serie": r["livelli"].pop("serie")}
+    if "livelli_famiglie" in r:   # famiglie di livelli informativi (radar/livelli_famiglie.py): servono solo al Grafico
+        lazy["grafico"]["livelli_famiglie"] = r.pop("livelli_famiglie")
+    gf = PAGES / "grafico_famiglie.js"   # il loro selettore: codice a parte, scaricato da renderChart (R._gxf)
+    if gf.exists():
+        files[gf.name] = gf.read_text(encoding="utf-8")
+        r["_gxf"] = f"{gf.name}?v={hashlib.sha1(files[gf.name].encode()).hexdigest()[:10]}"
     for k in ("scanner", "trx_carta", "scommesse", "emergenti_carta"):
         if k in r:
             lazy["scanner"][k] = r.pop(k)

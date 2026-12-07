@@ -1,0 +1,460 @@
+{
+ "fonte": "research/dwell_time (PREREG.md sez. 11)",
+ "dal": "2018-02-01",
+ "fino": "2026-12-06 23:00:00",
+ "definizione": "test = tocco fresco del livello (72 ore dallo stesso lato); tenuta = il prezzo si allontana di 1 ATR giornaliero dal lato di partenza prima che una rottura sia accettata (24 chiusure orarie consecutive oltre); falsa rottura = tenuta dopo almeno una chiusura oltre; entro 14 giorni; confronto con gli stessi livelli spostati a caso di 0,5–2 ATR (200 ripetizioni).",
+ "famiglie": {
+  "L1": {
+   "nome": "supporti e resistenze di struttura (mappa del tool)",
+   "BTC": {
+    "tutto": {
+     "test": 302,
+     "tenute_pct": 39.7,
+     "di_cui_false_rotture_pct": 25.8,
+     "rotture_accettate_pct": 60.3,
+     "indecise_pct": 0.0
+    },
+    "P1": {
+     "test": 116,
+     "tenute_pct": 40.6,
+     "di_cui_false_rotture_pct": 32.8,
+     "rotture_accettate_pct": 59.5,
+     "indecise_pct": 0.0
+    },
+    "P2": {
+     "test": 186,
+     "tenute_pct": 39.2,
+     "di_cui_false_rotture_pct": 21.5,
+     "rotture_accettate_pct": 60.8,
+     "indecise_pct": 0.0
+    },
+    "placebo_tenute_pct_mediana": 43.2,
+    "p_tenute_sopra_placebo": 0.9303,
+    "rotture": {
+     "eventi_classificati": 228,
+     "rifiutate_pct": 61.0,
+     "accettate": 87,
+     "accettate_prosegue_1atr_pct": 74.7,
+     "placebo_prosegue_1atr_pct_mediana": 70.7,
+     "p_prosegue_sopra_placebo": 0.1891,
+     "p_holm_prosegue": 1.0
+    },
+    "p_holm_tenute": 1.0
+   },
+   "ETH": {
+    "tutto": {
+     "test": 275,
+     "tenute_pct": 40.7,
+     "di_cui_false_rotture_pct": 27.6,
+     "rotture_accettate_pct": 59.3,
+     "indecise_pct": 0.0
+    },
+    "P1": {
+     "test": 117,
+     "tenute_pct": 42.8,
+     "di_cui_false_rotture_pct": 27.4,
+     "rotture_accettate_pct": 57.3,
+     "indecise_pct": 0.0
+    },
+    "P2": {
+     "test": 158,
+     "tenute_pct": 39.2,
+     "di_cui_false_rotture_pct": 27.8,
+     "rotture_accettate_pct": 60.8,
+     "indecise_pct": 0.0
+    },
+    "placebo_tenute_pct_mediana": 43.6,
+    "p_tenute_sopra_placebo": 0.8905,
+    "rotture": {
+     "eventi_classificati": 213,
+     "rifiutate_pct": 61.0,
+     "accettate": 82,
+     "accettate_prosegue_1atr_pct": 70.7,
+     "placebo_prosegue_1atr_pct_mediana": 70.4,
+     "p_prosegue_sopra_placebo": 0.4776,
+     "p_holm_prosegue": 1.0
+    },
+    "p_holm_tenute": 1.0
+   },
+   "frase": "Supporti e resistenze di struttura (mappa del tool), dal 2018 · BTC: tiene 40% (casuali 43%), rotture accettate che proseguono di 1 ATR 75% (casuali 71%); ETH: tiene 41% (casuali 44%), rotture accettate che proseguono di 1 ATR 71% (casuali 70%). Non più affidabile di un livello qualsiasi: è una mappa, non un segnale.",
+   "meglio_del_caso": false
+  },
+  "L2": {
+   "nome": "massimi e minimi a 20 e 55 giorni",
+   "BTC": {
+    "tutto": {
+     "test": 429,
+     "tenute_pct": 42.7,
+     "di_cui_false_rotture_pct": 29.4,
+     "rotture_accettate_pct": 57.1,
+     "indecise_pct": 0.2
+    },
+    "P1": {
+     "test": 197,
+     "tenute_pct": 43.1,
+     "di_cui_false_rotture_pct": 28.4,
+     "rotture_accettate_pct": 56.3,
+     "indecise_pct": 0.5
+    },
+    "P2": {
+     "test": 232,
+     "tenute_pct": 42.3,
+     "di_cui_false_rotture_pct": 30.2,
+     "rotture_accettate_pct": 57.8,
+     "indecise_pct": 0.0
+    },
+    "placebo_tenute_pct_mediana": 40.1,
+    "p_tenute_sopra_placebo": 0.209,
+    "rotture": {
+     "eventi_classificati": 312,
+     "rifiutate_pct": 59.9,
+     "accettate": 124,
+     "accettate_prosegue_1atr_pct": 73.4,
+     "placebo_prosegue_1atr_pct_mediana": 73.4,
+     "p_prosegue_sopra_placebo": 0.5025,
+     "p_holm_prosegue": 1.0
+    },
+    "p_holm_tenute": 1.0
+   },
+   "ETH": {
+    "tutto": {
+     "test": 395,
+     "tenute_pct": 40.8,
+     "di_cui_false_rotture_pct": 29.4,
+     "rotture_accettate_pct": 59.2,
+     "indecise_pct": 0.0
+    },
+    "P1": {
+     "test": 189,
+     "tenute_pct": 39.1,
+     "di_cui_false_rotture_pct": 29.6,
+     "rotture_accettate_pct": 60.8,
+     "indecise_pct": 0.0
+    },
+    "P2": {
+     "test": 206,
+     "tenute_pct": 42.2,
+     "di_cui_false_rotture_pct": 29.1,
+     "rotture_accettate_pct": 57.8,
+     "indecise_pct": 0.0
+    },
+    "placebo_tenute_pct_mediana": 39.8,
+    "p_tenute_sopra_placebo": 0.3532,
+    "rotture": {
+     "eventi_classificati": 297,
+     "rifiutate_pct": 60.3,
+     "accettate": 117,
+     "accettate_prosegue_1atr_pct": 73.5,
+     "placebo_prosegue_1atr_pct_mediana": 72.9,
+     "p_prosegue_sopra_placebo": 0.4328,
+     "p_holm_prosegue": 1.0
+    },
+    "p_holm_tenute": 1.0
+   },
+   "frase": "Massimi e minimi a 20 e 55 giorni, dal 2018 · BTC: tiene 43% (casuali 40%), rotture accettate che proseguono di 1 ATR 73% (casuali 73%); ETH: tiene 41% (casuali 40%), rotture accettate che proseguono di 1 ATR 74% (casuali 73%). Non più affidabile di un livello qualsiasi: è una mappa, non un segnale.",
+   "meglio_del_caso": false
+  },
+  "L3": {
+   "nome": "EMA 21 settimane (quella di W3.2)",
+   "BTC": {
+    "tutto": {
+     "test": 67,
+     "tenute_pct": 46.3,
+     "di_cui_false_rotture_pct": 26.9,
+     "rotture_accettate_pct": 53.7,
+     "indecise_pct": 0.0
+    },
+    "P1": {
+     "test": 26,
+     "tenute_pct": 42.3,
+     "di_cui_false_rotture_pct": 15.4,
+     "rotture_accettate_pct": 57.7,
+     "indecise_pct": 0.0
+    },
+    "P2": {
+     "test": 41,
+     "tenute_pct": 48.7,
+     "di_cui_false_rotture_pct": 34.1,
+     "rotture_accettate_pct": 51.2,
+     "indecise_pct": 0.0
+    },
+    "placebo_tenute_pct_mediana": 34.9,
+    "p_tenute_sopra_placebo": 0.0846,
+    "rotture": {
+     "eventi_classificati": 47,
+     "rifiutate_pct": 68.1,
+     "accettate": 15,
+     "accettate_prosegue_1atr_pct": 100.0,
+     "placebo_prosegue_1atr_pct_mediana": 73.7,
+     "p_prosegue_sopra_placebo": 0.005,
+     "p_holm_prosegue": 0.12
+    },
+    "p_holm_tenute": 1.0
+   },
+   "ETH": {
+    "tutto": {
+     "test": 75,
+     "tenute_pct": 42.7,
+     "di_cui_false_rotture_pct": 22.7,
+     "rotture_accettate_pct": 57.3,
+     "indecise_pct": 0.0
+    },
+    "P1": {
+     "test": 36,
+     "tenute_pct": 41.7,
+     "di_cui_false_rotture_pct": 30.6,
+     "rotture_accettate_pct": 58.3,
+     "indecise_pct": 0.0
+    },
+    "P2": {
+     "test": 39,
+     "tenute_pct": 43.6,
+     "di_cui_false_rotture_pct": 15.4,
+     "rotture_accettate_pct": 56.4,
+     "indecise_pct": 0.0
+    },
+    "placebo_tenute_pct_mediana": 44.2,
+    "p_tenute_sopra_placebo": 0.597,
+    "rotture": {
+     "eventi_classificati": 53,
+     "rifiutate_pct": 67.9,
+     "accettate": 17,
+     "accettate_prosegue_1atr_pct": 64.7,
+     "placebo_prosegue_1atr_pct_mediana": 75.0,
+     "p_prosegue_sopra_placebo": 0.9104,
+     "p_holm_prosegue": 1.0
+    },
+    "p_holm_tenute": 1.0
+   },
+   "frase": "EMA 21 settimane (quella di W3.2), dal 2018 · BTC: tiene 46% (casuali 35%), rotture accettate che proseguono di 1 ATR 100% (casuali 74%); ETH: tiene 43% (casuali 44%), rotture accettate che proseguono di 1 ATR 65% (casuali 75%). Non più affidabile di un livello qualsiasi: è una mappa, non un segnale.",
+   "meglio_del_caso": false
+  },
+  "L4": {
+   "nome": "numeri tondi",
+   "BTC": {
+    "tutto": {
+     "test": 339,
+     "tenute_pct": 45.5,
+     "di_cui_false_rotture_pct": 31.3,
+     "rotture_accettate_pct": 54.3,
+     "indecise_pct": 0.3
+    },
+    "P1": {
+     "test": 117,
+     "tenute_pct": 46.2,
+     "di_cui_false_rotture_pct": 30.8,
+     "rotture_accettate_pct": 53.0,
+     "indecise_pct": 0.9
+    },
+    "P2": {
+     "test": 222,
+     "tenute_pct": 45.0,
+     "di_cui_false_rotture_pct": 31.5,
+     "rotture_accettate_pct": 55.0,
+     "indecise_pct": 0.0
+    },
+    "placebo_tenute_pct_mediana": 43.3,
+    "p_tenute_sopra_placebo": 0.2438,
+    "rotture": {
+     "eventi_classificati": 254,
+     "rifiutate_pct": 71.3,
+     "accettate": 71,
+     "accettate_prosegue_1atr_pct": 74.6,
+     "placebo_prosegue_1atr_pct_mediana": 67.8,
+     "p_prosegue_sopra_placebo": 0.0896,
+     "p_holm_prosegue": 1.0
+    },
+    "p_holm_tenute": 1.0
+   },
+   "ETH": {
+    "tutto": {
+     "test": 362,
+     "tenute_pct": 38.7,
+     "di_cui_false_rotture_pct": 29.3,
+     "rotture_accettate_pct": 61.0,
+     "indecise_pct": 0.3
+    },
+    "P1": {
+     "test": 151,
+     "tenute_pct": 44.4,
+     "di_cui_false_rotture_pct": 31.8,
+     "rotture_accettate_pct": 55.6,
+     "indecise_pct": 0.0
+    },
+    "P2": {
+     "test": 211,
+     "tenute_pct": 34.6,
+     "di_cui_false_rotture_pct": 27.5,
+     "rotture_accettate_pct": 64.9,
+     "indecise_pct": 0.5
+    },
+    "placebo_tenute_pct_mediana": 42.9,
+    "p_tenute_sopra_placebo": 0.9652,
+    "rotture": {
+     "eventi_classificati": 302,
+     "rifiutate_pct": 67.9,
+     "accettate": 96,
+     "accettate_prosegue_1atr_pct": 71.9,
+     "placebo_prosegue_1atr_pct_mediana": 69.8,
+     "p_prosegue_sopra_placebo": 0.3532,
+     "p_holm_prosegue": 1.0
+    },
+    "p_holm_tenute": 1.0
+   },
+   "frase": "Numeri tondi, dal 2018 · BTC: tiene 46% (casuali 43%), rotture accettate che proseguono di 1 ATR 75% (casuali 68%); ETH: tiene 39% (casuali 43%), rotture accettate che proseguono di 1 ATR 72% (casuali 70%). Non più affidabile di un livello qualsiasi: è una mappa, non un segnale.",
+   "meglio_del_caso": false
+  },
+  "L5": {
+   "nome": "profilo di volume 30 giorni (POC, VAH, VAL)",
+   "BTC": {
+    "tutto": {
+     "test": 422,
+     "tenute_pct": 42.0,
+     "di_cui_false_rotture_pct": 28.7,
+     "rotture_accettate_pct": 58.1,
+     "indecise_pct": 0.0
+    },
+    "P1": {
+     "test": 200,
+     "tenute_pct": 41.0,
+     "di_cui_false_rotture_pct": 29.0,
+     "rotture_accettate_pct": 59.0,
+     "indecise_pct": 0.0
+    },
+    "P2": {
+     "test": 222,
+     "tenute_pct": 42.8,
+     "di_cui_false_rotture_pct": 28.4,
+     "rotture_accettate_pct": 57.2,
+     "indecise_pct": 0.0
+    },
+    "placebo_tenute_pct_mediana": 40.4,
+    "p_tenute_sopra_placebo": 0.2239,
+    "rotture": {
+     "eventi_classificati": 295,
+     "rifiutate_pct": 68.5,
+     "accettate": 92,
+     "accettate_prosegue_1atr_pct": 69.6,
+     "placebo_prosegue_1atr_pct_mediana": 70.0,
+     "p_prosegue_sopra_placebo": 0.5522,
+     "p_holm_prosegue": 1.0
+    },
+    "p_holm_tenute": 1.0
+   },
+   "ETH": {
+    "tutto": {
+     "test": 401,
+     "tenute_pct": 43.4,
+     "di_cui_false_rotture_pct": 30.7,
+     "rotture_accettate_pct": 56.4,
+     "indecise_pct": 0.2
+    },
+    "P1": {
+     "test": 170,
+     "tenute_pct": 38.9,
+     "di_cui_false_rotture_pct": 26.5,
+     "rotture_accettate_pct": 60.6,
+     "indecise_pct": 0.6
+    },
+    "P2": {
+     "test": 231,
+     "tenute_pct": 46.8,
+     "di_cui_false_rotture_pct": 33.8,
+     "rotture_accettate_pct": 53.2,
+     "indecise_pct": 0.0
+    },
+    "placebo_tenute_pct_mediana": 40.9,
+    "p_tenute_sopra_placebo": 0.1443,
+    "rotture": {
+     "eventi_classificati": 288,
+     "rifiutate_pct": 70.1,
+     "accettate": 85,
+     "accettate_prosegue_1atr_pct": 63.5,
+     "placebo_prosegue_1atr_pct_mediana": 73.2,
+     "p_prosegue_sopra_placebo": 0.9851,
+     "p_holm_prosegue": 1.0
+    },
+    "p_holm_tenute": 1.0
+   },
+   "frase": "Profilo di volume 30 giorni (POC, VAH, VAL), dal 2018 · BTC: tiene 42% (casuali 40%), rotture accettate che proseguono di 1 ATR 70% (casuali 70%); ETH: tiene 43% (casuali 41%), rotture accettate che proseguono di 1 ATR 64% (casuali 73%). Non più affidabile di un livello qualsiasi: è una mappa, non un segnale.",
+   "meglio_del_caso": false
+  },
+  "L6": {
+   "nome": "tempo al prezzo 30 giorni (picchi TPO)",
+   "BTC": {
+    "tutto": {
+     "test": 334,
+     "tenute_pct": 40.4,
+     "di_cui_false_rotture_pct": 27.8,
+     "rotture_accettate_pct": 59.6,
+     "indecise_pct": 0.0
+    },
+    "P1": {
+     "test": 157,
+     "tenute_pct": 38.9,
+     "di_cui_false_rotture_pct": 29.3,
+     "rotture_accettate_pct": 61.1,
+     "indecise_pct": 0.0
+    },
+    "P2": {
+     "test": 177,
+     "tenute_pct": 41.9,
+     "di_cui_false_rotture_pct": 26.6,
+     "rotture_accettate_pct": 58.2,
+     "indecise_pct": 0.0
+    },
+    "placebo_tenute_pct_mediana": 41.2,
+    "p_tenute_sopra_placebo": 0.6269,
+    "rotture": {
+     "eventi_classificati": 244,
+     "rifiutate_pct": 68.9,
+     "accettate": 76,
+     "accettate_prosegue_1atr_pct": 63.2,
+     "placebo_prosegue_1atr_pct_mediana": 70.3,
+     "p_prosegue_sopra_placebo": 0.9502,
+     "p_holm_prosegue": 1.0
+    },
+    "p_holm_tenute": 1.0
+   },
+   "ETH": {
+    "tutto": {
+     "test": 275,
+     "tenute_pct": 38.2,
+     "di_cui_false_rotture_pct": 27.3,
+     "rotture_accettate_pct": 61.5,
+     "indecise_pct": 0.4
+    },
+    "P1": {
+     "test": 126,
+     "tenute_pct": 38.1,
+     "di_cui_false_rotture_pct": 27.8,
+     "rotture_accettate_pct": 61.1,
+     "indecise_pct": 0.8
+    },
+    "P2": {
+     "test": 149,
+     "tenute_pct": 38.2,
+     "di_cui_false_rotture_pct": 26.8,
+     "rotture_accettate_pct": 61.7,
+     "indecise_pct": 0.0
+    },
+    "placebo_tenute_pct_mediana": 40.8,
+    "p_tenute_sopra_placebo": 0.806,
+    "rotture": {
+     "eventi_classificati": 208,
+     "rifiutate_pct": 65.9,
+     "accettate": 71,
+     "accettate_prosegue_1atr_pct": 71.8,
+     "placebo_prosegue_1atr_pct_mediana": 71.2,
+     "p_prosegue_sopra_placebo": 0.4826,
+     "p_holm_prosegue": 1.0
+    },
+    "p_holm_tenute": 1.0
+   },
+   "frase": "Tempo al prezzo 30 giorni (picchi TPO), dal 2018 · BTC: tiene 40% (casuali 41%), rotture accettate che proseguono di 1 ATR 63% (casuali 70%); ETH: tiene 38% (casuali 41%), rotture accettate che proseguono di 1 ATR 72% (casuali 71%). Non più affidabile di un livello qualsiasi: è una mappa, non un segnale.",
+   "meglio_del_caso": false
+  }
+ },
+ "definizione_rotture": "rottura = chiusura oraria oltre il livello dopo 72 ore dallo stesso lato; rifiutata = rientro entro 12 ore; accettata = 24 ore consecutive oltre; prosegue = tocca il livello + 1 ATR giornaliero nel verso della rottura prima di richiudere dal lato di partenza (Deviazione 3).",
+ "nota_p": "p grezzi per confronto (24 confronti descrittivi: 6 famiglie x 2 asset x tenute/proseguimento); p_holm corretti su tutti e 24. 'meglio_del_caso' usa p_holm < 0,10 (regola fissata dopo aver visto i p grezzi: Deviazione 3)."
+}

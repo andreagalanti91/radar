@@ -1,0 +1,208 @@
+{
+ "ultima_ora": "2026-12-06 23:00:00",
+ "famiglie_promosse": [],
+ "alfa": 0.1,
+ "placebo_ripetizioni": 1000,
+ "placebo": {
+  "L1": {
+   "S_reale": 0.00152,
+   "p": 0.441558,
+   "pl_q05": -0.016428,
+   "pl_mediana": 5.6e-05,
+   "pl_q95": 0.017537,
+   "pl_nan": 0,
+   "celle": {
+    "BTC P1": 0.003910838278904993,
+    "BTC P2": -0.0059052610894075345,
+    "ETH P1": 0.034957889482212026,
+    "ETH P2": -0.026884321264205282
+   },
+   "n": {
+    "BTC P1 A": 39,
+    "BTC P1 R": 50,
+    "BTC P2 A": 48,
+    "BTC P2 R": 89,
+    "ETH P1 A": 37,
+    "ETH P1 R": 54,
+    "ETH P2 A": 45,
+    "ETH P2 R": 76
+   },
+   "p_holm": 1.0
+  },
+  "L2": {
+   "S_reale": -0.011951,
+   "p": 0.981019,
+   "pl_q05": -0.00837,
+   "pl_mediana": 0.009099,
+   "pl_q95": 0.027264,
+   "pl_nan": 0,
+   "celle": {
+    "BTC P1": -0.011649580294466565,
+    "BTC P2": 0.016886058256041434,
+    "ETH P1": -0.05059882405100082,
+    "ETH P2": -0.0024435053289922626
+   },
+   "n": {
+    "BTC P1 A": 63,
+    "BTC P1 R": 78,
+    "BTC P2 A": 61,
+    "BTC P2 R": 108,
+    "ETH P1 A": 62,
+    "ETH P1 R": 94,
+    "ETH P2 A": 55,
+    "ETH P2 R": 84
+   },
+   "p_holm": 1.0
+  },
+  "L3": {
+   "S_reale": -0.011653,
+   "p": 0.774226,
+   "pl_q05": -0.032946,
+   "pl_mediana": 0.005902,
+   "pl_q95": 0.042716,
+   "pl_nan": 0,
+   "celle": {
+    "BTC P1": -0.07395585323194401,
+    "BTC P2": 0.039900386581828984,
+    "ETH P1": -0.08597988566592703,
+    "ETH P2": 0.0734235994032735
+   },
+   "n": {
+    "BTC P1 A": 6,
+    "BTC P1 R": 10,
+    "BTC P2 A": 9,
+    "BTC P2 R": 22,
+    "ETH P1 A": 6,
+    "ETH P1 R": 21,
+    "ETH P2 A": 11,
+    "ETH P2 R": 15
+   },
+   "p_holm": 1.0
+  },
+  "L4": {
+   "S_reale": 0.000761,
+   "p": 0.521479,
+   "pl_q05": -0.015774,
+   "pl_mediana": 0.001158,
+   "pl_q95": 0.019252,
+   "pl_nan": 0,
+   "celle": {
+    "BTC P1": -0.011389158403449897,
+    "BTC P2": 0.006982110429720682,
+    "ETH P1": -0.0026877166645533634,
+    "ETH P2": 0.01013921579823045
+   },
+   "n": {
+    "BTC P1 A": 24,
+    "BTC P1 R": 62,
+    "BTC P2 A": 47,
+    "BTC P2 R": 119,
+    "ETH P1 A": 37,
+    "ETH P1 R": 87,
+    "ETH P2 A": 59,
+    "ETH P2 R": 118
+   },
+   "p_holm": 1.0
+  },
+  "L5": {
+   "S_reale": 0.01427,
+   "p": 0.080919,
+   "pl_q05": -0.014109,
+   "pl_mediana": 0.000545,
+   "pl_q95": 0.016574,
+   "pl_nan": 0,
+   "celle": {
+    "BTC P1": -0.003310298439955241,
+    "BTC P2": 0.03412964927163501,
+    "ETH P1": 0.008440892045888451,
+    "ETH P2": 0.017819478093867764
+   },
+   "n": {
+    "BTC P1 A": 40,
+    "BTC P1 R": 95,
+    "BTC P2 A": 52,
+    "BTC P2 R": 107,
+    "ETH P1 A": 39,
+    "ETH P1 R": 81,
+    "ETH P2 A": 46,
+    "ETH P2 R": 120
+   },
+   "p_holm": 0.485514
+  },
+  "L6": {
+   "S_reale": 0.010364,
+   "p": 0.168831,
+   "pl_q05": -0.015057,
+   "pl_mediana": 0.00082,
+   "pl_q95": 0.015933,
+   "pl_nan": 0,
+   "celle": {
+    "BTC P1": -0.013552908239591915,
+    "BTC P2": 0.027685474707919634,
+    "ETH P1": 0.03050660927516121,
+    "ETH P2": -0.0031849076713198633
+   },
+   "n": {
+    "BTC P1 A": 36,
+    "BTC P1 R": 82,
+    "BTC P2 A": 40,
+    "BTC P2 R": 86,
+    "ETH P1 A": 30,
+    "ETH P1 R": 66,
+    "ETH P2 A": 41,
+    "ETH P2 R": 71
+   },
+   "p_holm": 0.844156
+  }
+ },
+ "criteri": [
+  {
+   "fam": "L1",
+   "C1_verso_4_celle": false,
+   "C2_placebo_holm": false,
+   "C3_vicini": false,
+   "C4_costi": false,
+   "funziona": false
+  },
+  {
+   "fam": "L2",
+   "C1_verso_4_celle": false,
+   "C2_placebo_holm": false,
+   "C3_vicini": false,
+   "C4_costi": false,
+   "funziona": false
+  },
+  {
+   "fam": "L3",
+   "C1_verso_4_celle": false,
+   "C2_placebo_holm": false,
+   "C3_vicini": false,
+   "C4_costi": false,
+   "funziona": false
+  },
+  {
+   "fam": "L4",
+   "C1_verso_4_celle": false,
+   "C2_placebo_holm": false,
+   "C3_vicini": false,
+   "C4_costi": false,
+   "funziona": false
+  },
+  {
+   "fam": "L5",
+   "C1_verso_4_celle": false,
+   "C2_placebo_holm": false,
+   "C3_vicini": true,
+   "C4_costi": false,
+   "funziona": false
+  },
+  {
+   "fam": "L6",
+   "C1_verso_4_celle": false,
+   "C2_placebo_holm": false,
+   "C3_vicini": false,
+   "C4_costi": false,
+   "funziona": false
+  }
+ ]
+}

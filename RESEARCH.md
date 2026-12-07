@@ -1474,6 +1474,31 @@ proiezione sbaglia 1 volta su 3–2), stop vicino al 2% (raro: gli stop di W3.2 
 preavviso) e movimento orario oltre 5σ (≈ 3 al mese per asset; le code grasse rendono 3σ inutilizzabile, 12 al mese). Le rotture
 orarie dei livelli di struttura sono rumore (4–9 al mese, 70–80% di rientri entro 5 giorni): restano mappa, non avviso.
 
+**Lezione 139** (07/12/2026, revisione indipendente: verdetto confermato): la presa di profitto parziale su W3.2 condizionata a un evento di eccesso a favore non migliora nulla:
+0/11 varianti (research/tp_capitolazione, PREREG 8943faa). Eventi provati: velocità di 1,5–2 ATRw in 3 giorni, oppure
+3–4 ATRw dalla EMA21w. Azioni: vendere 25/50%, stringere il trailing a 1,5 ATRw, rientro.
+BTC 2021→ 80–109k $ contro 115k (W3.2); senza lo short aperto 62–84k contro 89k; 2018–20 sotto W3.2 tranne V3/V4 (alla pari) e il trailing stretto V9 (un solo trade, il long del 2019).
+Nei long dopo questi eventi il prezzo continua (mediana a 2 settimane +5/+13% contro +0,8% di un giorno qualsiasi) e il
+trailing esce oltre il prezzo dell'evento: vendere lì taglia la coda. Sui short è il contrario: nei 3 casi chiusi (BTC 11/2022,
+02/2026, ETH 11/2022) il prezzo è rimbalzato entro una settimana e W3.2 è uscita 25–41% peggio dell'evento; vendere metà avrebbe
+dato +5/+7 punti log per trade. Il caso aperto di dicembre 2026 vale +0,5 punti al 06/12 (provvisorio). Sono 3 casi: è
+un'ipotesi da preregistrare (solo short, campione minimo dichiarato), non una regola. Vendere su evento migliora il DD come
+rischiare meno e batte solo la vendita in un giorno casuale (placebo p 0,001–0,05, in parte meccanico), non il tenere. Il caso del 05/12/2026: le regole su candele chiuse avrebbero venduto a 45.500 $ o 43.078 $,
+non al minimo di 40.833 $. Non riproporre prese di profitto su eventi di prezzo nei trade settimanali senza un'ipotesi nuova
+e un campione di short più grande.
+
+**Lezione 140** (07/12/2026, revisione indipendente: verdetto confermato): il tempo di permanenza oltre un livello non distingue le rotture che proseguono da quelle che invertono
+(research/dwell_time, PREREG bad1ac9; BTC ed ETH orari dal 2018, 6 famiglie di livelli, 1000 placebo, Holm m = 6): 0/6
+famiglie passano; il delta accettazione − rifiuto a 7 giorni cambia segno fra periodi o fra asset in tutte le famiglie, i rifiuti
+(60–71% delle rotture, come nella lezione 138) non portano a un'inversione media e il trade "segui l'accettazione, vai contro
+il rifiuto" perde su tutte le famiglie e su entrambi gli asset dal 2018 e resta sotto il buy & hold dal 2021 (BTC 3–7k, ETH
+2–11k; buy & hold 16k/19,5k; W3.2 115k). La quota di rotture accettate che "proseguono di 1 ATR" (~70%) è quasi tutta movimento
+già avvenuto prima che l'accettazione sia nota: non usarla come probabilità. Struttura, estremi 20/55
+giorni, EMA21w, numeri tondi, POC/VAH/VAL e picchi TPO tengono il 38–46% dei test, quanto livelli spostati a caso: sono mappa,
+non segnale, e la legenda del Grafico deve dirlo. Il rifiuto del 05/12/2026 sotto 42k (1 ora) seguito dal rimbalzo a 48k è un
+caso, non una regola. Con le lezioni 68, 75–77, 106–107 e 138 l'idea "livello + conferma di prezzo" è chiusa anche su base
+oraria; riaprirla solo con un'informazione diversa dal prezzo (flusso, posizionamento).
+
 ## Memoria dell'algoritmo principale · W2 + MACD (aggiornata 05/11/2026) — LEGGERE PER PRIMA
 Unica strategia del tool e dei segnali reali dal 05/11/2026 (decisione dell'utente: "il settimanale con grandi quantità di denaro
 e poco rischio funziona molto di più"). Tutto il resto (v2 giornaliera, intraday, materie prime) è spento o rimosso. Le sezioni
