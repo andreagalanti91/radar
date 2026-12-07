@@ -145,7 +145,7 @@ class TestTelegram(unittest.TestCase):
 
     def test_riga(self):
         ls = M.telegram_lines(self.M)
-        self.assertEqual(ls[0], "Mercati: S&P 7.176 (−2,0%) · Nasdaq 23.879 (−2,3%) · oro 3.550 (+0,1%) · "
+        self.assertEqual(ls[0], "Mercati: S&P 500 7.176 (−2,0%) · Nasdaq 23.879 (−2,3%) · oro 3.550 (+0,1%) · "
                                 "dollaro 122,7 (+0,1%) · VIX 28,4 (+3,9)")
         self.assertEqual(ls[1:], ["Da rivedere: a", "Da rivedere: b"])      # al massimo 2 flag
         self.assertEqual(M.telegram_lines(None), [])
@@ -157,7 +157,7 @@ class TestTelegram(unittest.TestCase):
         m = {"assets": [{"key": "spx", "close": 7401.0, "d1_pct": 0.3, "date": "2026-12-02"}, {"key": "gold", "close": 3550.2, "d1_pct": 0.1, "date": "2026-12-03"},
                         {"key": "usd", "close": 124.0, "d1_pct": -0.1, "date": "2026-11-27"}, {"key": "vix", "close": 18.4, "d1_pct": -0.9, "date": "2026-12-02"}]}
         self.assertEqual(M.telegram_lines(m, giorno="2026-12-03")[0],
-                         "Mercati: S&P 7.401 (+0,3%, al 02/12) · oro 3.550 (+0,1%) · dollaro 124,0 (−0,1%, al 27/11) · VIX 18,4 (−0,9, al 02/12)")
+                         "Mercati: S&P 500 7.401 (+0,3%, al 02/12) · oro 3.550 (+0,1%) · dollaro 124,0 (−0,1%, al 27/11) · VIX 18,4 (−0,9, al 02/12)")
         self.assertNotIn("al ", M.telegram_lines(m)[0])                       # senza giorno di riferimento: come prima
         t = telegram.today_brief({"macro": m, "weekly": {"date": "2026-12-03"}}, "2026-12-04")
         self.assertIn("dollaro 124,0 (−0,1%, al 27/11)", t)

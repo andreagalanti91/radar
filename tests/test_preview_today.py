@@ -184,7 +184,7 @@ class TestBrief(unittest.TestCase):
         self.assertEqual(lines[4], "⚪ <b>ETH</b>: non calcolato in questo giro")   # D4 (05/12/2026): ETH assente dal giro ha la sua riga
         self.assertEqual(lines[0], "📋 <b>Oggi 18/11 · nessuna azione</b>")
         # D5 (05/12/2026): dollari = capitale per la percentuale mostrata (50.000 × 0,46%), come negli eventi; prima +$232
-        self.assertEqual(lines[1], "🔴 <b>BTC short</b> · <b>+0,46%</b> (+$230)")
+        self.assertEqual(lines[1], "🔴 <b>BTC SHORT</b> · <b>+0,46%</b> (+$230)")   # lato in maiuscolo (07/12/2026)
         self.assertEqual(lines[2], "da $65.286 (16/11) · ora $64.947")
         self.assertEqual(lines[3], "uscita $81.695 · o domenica sopra $75.574")
         self.assertIn("Prezzi alla chiusura del 17/11. Contesto, non segnale: decide W3.2.</blockquote>", t)
@@ -198,7 +198,7 @@ class TestBrief(unittest.TestCase):
                                                        {"lo": 60000.0, "hi": None, "outcome": "none"}])
         t = telegram.today_brief({"preview": pv}, "2026-11-18")
         self.assertIn("nessuna posizione", t)
-        self.assertIn("short se chiude sotto $60.000", t)
+        self.assertIn("SHORT se chiude sotto $60.000", t)
 
     def test_dati_mancanti(self):
         for rep in ({}, None, {"weekly": {"status": "aperto"}}, {"preview": {"today": None}},

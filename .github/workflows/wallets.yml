@@ -1,9 +1,11 @@
 name: Sentinella wallet (Hyperliquid)
 
-# (Quando attivo) ogni 5 minuti: posizioni e ordini dei 3 wallet osservati (data/wallets_watch.json), alert Telegram sui cambi (radar/wallets.py).
+# (Quando attivo) ogni 5 minuti: posizioni e ordini dei 3 wallet osservati (data/wallets_watch.json); i cambi vanno solo nel log
+# del giro (radar/wallets.py): il messaggio Telegram della sentinella è stato tolto il 05/12/2026.
 # Lo stato fra un giro e l'altro sta nella cache di Actions, non nel repository.
 # Sentinella in pausa dal 22/11/2026 (richiesta dell'utente: sezione Wallet nascosta, niente notifiche): schedule tolto, resta l'avvio
-# manuale. Per riprendere: rimettere `schedule: - cron: "*/5 * * * *"` e impostare le variabili RADAR_WALLETS=1, RADAR_WALLET_ALERTS=1.
+# manuale. Per riprendere il controllo: rimettere `schedule: - cron: "*/5 * * * *"` e impostare RADAR_WALLETS=1. Riaccendere
+# RADAR_WALLET_ALERTS oggi non manda nulla (nessun modulo la legge): un avviso Telegram andrebbe rifatto e approvato.
 on:
   workflow_dispatch:
 

@@ -153,7 +153,7 @@ class TestMovimento(Base):
         tg, _ = self.giro({}, self.NOW, {"BTC": ore(self.NOW, ultimo=-7), "ETH": ore(self.NOW, seed=1, ultimo=-7)},
                           liq=lambda: liq)
         btc, eth = tg.texts
-        self.assertIn("Liquidazioni reali dell'ultima ora: long 45,2 M$ · short 3,1 M$ (2 exchange)", btc)
+        self.assertIn("Liquidazioni reali dell'ultima ora: long $45,2M · short $3,1M (2 exchange)", btc)
         self.assertNotIn("Liquidazioni", eth)
         tg, _ = self.giro({}, self.NOW, {"BTC": ore(self.NOW, ultimo=-7)}, liq=lambda: dict(liq, stale=True))
         self.assertNotIn("Liquidazioni", tg.texts[0])                            # dato fermo: nessuna riga
@@ -376,7 +376,7 @@ class TestFormazione(Base):
         self.assertEqual(kw, {})                                                 # 🟠
         self.assertEqual(t.split("\n")[0], "🟠 <b>BTC · Ingresso W3.2 probabile stanotte: LONG</b>")
         self.assertIn("Prezzo: <b>$100</b> (chiusura oraria delle 20:00 UTC)", t)
-        self.assertIn("scatterebbe il LONG (long se chiude sopra $99).", t)
+        self.assertIn("scatterebbe il LONG (LONG se chiude sopra $99).", t)
         self.assertIn("🛑 Stop previsto: ~$90 (−10,0% dal prezzo)", t)
         self.assertIn("La conferma arriva con il messaggio «Nuovo segnale» dopo la chiusura delle 00:00 UTC.", t)
         self.assertEqual(oc.call_args[0][1:], (100.0, 0))                        # ultima chiusura oraria, W3.2 senza posizione
@@ -526,7 +526,7 @@ class TestCorrezioniTesti(unittest.TestCase):
     def test_esempio_entrato_senza_w2(self):
         from radar import journal
         r = journal.handle("/entrato 89310 0,30", "2026-12-07 06:12:00", {"exchange": "bybit", "trades": [], "ref": {}}, {})
-        self.assertIn("es. /entrato 89310 btc long", r)
+        self.assertIn("Esempio: /entrato 89310 btc long", r)
         self.assertNotIn("w2", r)
 
     def test_allarme_livello_2_un_calo_una_riga(self):

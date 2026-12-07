@@ -96,12 +96,11 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          JOB: ${{ github.job }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ] || { echo "segreti Telegram assenti"; exit 0; }
           esc() { printf '%s' "$1" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g; s/"/\&quot;/g'; }
-          text=$(printf '⚠️ <b>Radar · giro non completato (liqsnap %s)</b>\n<a href="%s">Dettagli del giro</a>' "$(esc "$JOB")" "$(esc "$RUN_URL")")
+          text=$(printf '⚠️ <b>Radar · catena oraria non completata</b>\nPasso fallito: fotografia delle liquidazioni on-chain o avvio del giro orario.\n<a href="%s">Dettagli del giro</a>' "$(esc "$RUN_URL")")
           code=$(curl -s -o /dev/null -w "%{http_code}" "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
             --data-urlencode "parse_mode=HTML" \

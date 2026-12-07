@@ -43,3 +43,6 @@ Cosa ne dici? Dammi idee e migliora" → scheda di avvio → "Ok procedi in auto
 - «riepilogo incompleto: KeyError» nel log: viene dal passo dei test (python -m radar.cli test, dati incompleti voluti), non dal giro.
 - Invio di prova NON fatto: un finto «Ingresso W3.2 probabile» in chat sarebbe un messaggio di trading falso; anteprime nella galleria.
 - Lasciate per decisione futura: voci 2, 5, 6, 7 (workflow), 8–9, 11–24 di INCOERENZE.md.
+- 07/12/2026 · incoerenze residue (agente dati, non committato): risolte 2, 6, 7, 11–20, parziali 9 e 22; lasciate 5 (doppio
+  canale, non sicuro al 100%), 8 (usato dai test), 21, 23–24 (decisioni). Dettaglio ed esiti in telegram-preview/INCOERENZE.md;
+  test in tests/test_incoerenze_telegram.py; galleria rigenerata.

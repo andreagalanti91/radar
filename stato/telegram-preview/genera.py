@@ -135,7 +135,7 @@ def capture(fn, *a, **k):
 
 def equity(eq, start="2026-11-01"):
     dates = [str(x.date()) for x in pd.date_range(start, periods=len(eq), freq="D")]
-    return {"history": {"eq_dates": dates, "eq1": list(eq), "trades": []}}
+    return {"date": dates[-1], "history": {"eq_dates": dates, "eq1": list(eq), "trades": []}}
 
 
 def yml_text(path: str, marker: str, args: list[str]) -> str:
@@ -176,7 +176,7 @@ def journal_replies() -> dict[str, str]:
     r["err_lato"] = journal.handle("/entrato 89310 0,30", "2026-12-07 06:12:00", e, {})
     r["err_aperto"] = journal.handle("/uscito 95420", "2026-12-07 06:12:00", {"exchange": "bybit", "trades": [], "ref": {}}, {})
     r["err_ignoto"] = journal.handle("/ciao", "2026-12-07 06:12:00", e, {})
-    r["err_eccezione"] = "❔ Comando non registrato (ValueError). Scrivi /aiuto per il formato."   # testo di journal.poll
+    r["err_eccezione"] = journal.errore_comando("ValueError")   # testo di journal.poll
     r["err_vuoto"] = journal.summary({"trades": []})
     return r
 
@@ -257,8 +257,9 @@ def catalog() -> list[dict]:
     run_url = "https://github.com/OWNER/radar/actions/runs/123456789"
     wf_push = yml_text(".github/workflows/daily.yml", "name: Avviso push fallito", [run_url])
     wf_test = yml_text(".github/workflows/daily.yml", "name: Avviso test falliti", [run_url])
-    wf_giro = yml_text(".github/workflows/daily.yml", "name: Avviso workflow fallito", ["run", "passo Python", run_url])
-    wf_liq = yml_text(".github/workflows/liqsnap.yml", "name: Avviso workflow fallito", ["snap", run_url])
+    wf_giro = yml_text(".github/workflows/daily.yml", "name: Avviso workflow fallito",
+                       ["calcolo del giro (dati, segnali, avvisi)", run_url])
+    wf_liq = yml_text(".github/workflows/liqsnap.yml", "name: Avviso workflow fallito", [run_url])
 
     V = lambda t, label=None, time="07:12", cmd=None: {"text": t, "label": label, "time": time, "cmd": cmd}  # noqa: E731
     E = weekly.format_event
@@ -406,7 +407,8 @@ def catalog() -> list[dict]:
     add("tecnici", "Segnale non calcolato (BTC)",
         "weekly.evaluate di BTC va in errore.", "Una volta al giorno (st.w3_error_alert).",
         "radar/telegram.py: format_w3_error (cli.daily)", "media",
-        [V(telegram.format_w3_error("KeyError: 'close'"), None, "03:07")])
+        [V(telegram.format_w3_error("KeyError: 'close'", "BTC", True), "con una posizione aperta (stop non sorvegliato)", "03:07"),
+         V(telegram.format_w3_error("KeyError: 'close'"), "senza posizione", "03:07")])
     add("tecnici", "Workflow · salvataggio (push) fallito",
         "daily.yml: 5 tentativi di push falliti.", "Una volta per fascia di 6 ore (cache .avvisi/push).",
         ".github/workflows/daily.yml: passo «Avviso push fallito»", "media", [V(wf_push, None, "05:12")])
@@ -414,11 +416,11 @@ def catalog() -> list[dict]:
         "daily.yml: python -m radar.cli test fallisce (gli avvisi partono comunque).",
         "Una volta per fascia di 6 ore (cache .avvisi/test).", ".github/workflows/daily.yml: passo «Avviso test falliti»",
         "bassa", [V(wf_test, None, "05:12")])
-    add("tecnici", "Workflow · giro non completato (daily)",
+    add("tecnici", "Workflow · giro orario non completato (daily)",
         "daily.yml: un passo qualunque fallisce (failure()).",
         "Una volta per fascia di 6 ore e per causa (passo Python / altro passo).",
         ".github/workflows/daily.yml: passo «Avviso workflow fallito»", "media", [V(wf_giro, None, "05:12")])
-    add("tecnici", "Workflow · giro non completato (liqsnap)",
+    add("tecnici", "Workflow · catena oraria non completata (liqsnap)",
         "liqsnap.yml: il job orario (fotografia on-chain e orologio del radar) fallisce.",
         "Una volta per fascia di 6 ore (cache .avvisi/liqsnap).",
         ".github/workflows/liqsnap.yml: passo «Avviso workflow fallito»", "media", [V(wf_liq, None, "05:20")])

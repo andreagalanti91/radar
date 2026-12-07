@@ -294,7 +294,7 @@ def telegram_lines(m: dict | None, max_flags: int = 2, giorno: str | None = None
             return []
         a = {x["key"]: x for x in m["assets"]}
         parts = []
-        for key, lab, d in (("spx", "S&P", 0), ("ndx", "Nasdaq", 0), ("gold", "oro", 0), ("usd", "dollaro", 1), ("vix", "VIX", 1)):
+        for key, lab, d in (("spx", "S&P 500", 0), ("ndx", "Nasdaq", 0), ("gold", "oro", 0), ("usd", "dollaro", 1), ("vix", "VIX", 1)):
             x = a.get(key)
             if not x or x.get("close") is None:
                 continue

@@ -129,9 +129,9 @@ FIRST = {   # riga 1 attesa: icona + asset + azione (anteprima della notifica)
     "stop": "🛑 <b>BTC · Stop toccato: chiudi il LONG</b>",
     "segnale_annullato": "⚪ <b>BTC · Segnale LONG annullato: non entrare</b>",
     "uscita_annullata": "🟢 <b>BTC · Uscita annullata: tieni il LONG</b>",
-    "ripristino": "⚠️ <b>BTC · Avvisi ripristinati: nessuna azione</b>",
+    "ripristino": "ℹ️ <b>BTC · Avvisi ripristinati: nessuna azione</b>",   # ⚠️ solo per i guasti (voce 22)
     "oggi": "📋 <b>Oggi 25/11 · nessuna azione</b>",
-    "oggi_fuori": "📋 <b>Oggi 25/11 · fuori dal mercato, nessuna azione</b>",
+    "oggi_fuori": "📋 <b>Oggi 25/11 · nessuna posizione, nessuna azione</b>",
     "salute_problemi": "⚠️ <b>Radar · 1 problema tecnico</b>",
     "allarme": "🚨 <b>BTC · Allarme strategia: attenzione</b>",
     "coerenza": "⚠️ <b>BTC · Dati da verificare prima della prossima decisione</b>",
@@ -184,8 +184,8 @@ class TestNumeri(unittest.TestCase):
         self.assertIn("Risultato: <b>+5,73%</b> (+$2.865) del capitale", v["uscita_profitto"])
         self.assertIn("Risultato stimato: <b>−1,00%</b> (−$500)", v["uscita_annunciata"])
         # riepilogo: posizione, P&L in $ sul capitale dell'asset, uscita
-        self.assertIn("🟢 <b>BTC long</b> · <b>−1,00%</b> (−$500)", v["oggi"])
-        self.assertIn("🔴 <b>ETH short</b> · <b>+16,70%</b> (+$1.670)", v["oggi"])
+        self.assertIn("🟢 <b>BTC LONG</b> · <b>−1,00%</b> (−$500)", v["oggi"])
+        self.assertIn("🔴 <b>ETH SHORT</b> · <b>+16,70%</b> (+$1.670)", v["oggi"])
         self.assertIn("uscita $70.000", v["oggi"])
 
     def test_dettagli_in_citazione_espandibile(self):
@@ -266,10 +266,11 @@ class TestSalute(unittest.TestCase):
         self.assertEqual(len(s.texts), 1)                                     # un solo messaggio, non tre
         t = s.texts[0]
         self.assertTrue(t.startswith("⚠️ <b>Radar · 3 problemi tecnici</b>"))
-        for line in ("• fonte perp non disponibile (HTTPError 503)", "• fonte ETH funding non disponibile (Timeout)",
-                     "• dati ETH spot vecchi (ultimo giorno 22/11)",
+        # nomi delle fonti di NOMI_FONTI e lato in maiuscolo (INCOERENZE.md, voci 13 e 15)
+        for line in ("• fonte futures non disponibile (HTTPError 503)", "• fonte ETH funding non disponibile (Timeout)",
+                     "• fonte ETH prezzi ferma al 22/11",
                      "Segnali calcolati sui dati fino al 24/11: decisioni possibili in ritardo.",
-                     "🟢 BTC long · 🔴 ETH short · prossima decisione dom 29/11"):
+                     "🟢 BTC LONG · 🔴 ETH SHORT · prossima decisione dom 29/11"):
             self.assertIn(line, t)
         self.assertFalse(hasattr(cli, "source_alerts"))                       # nessun avviso separato sulle fonti
 

@@ -111,7 +111,7 @@ class TestC2Vix(unittest.TestCase):
     def test_righe_di_testa(self):
         self.assertTrue(vix.format_buy(q(31.2)).startswith("📊 <b>VIX sopra 30 · paura alta sulle borse</b>"))
         self.assertTrue(vix.format_sell(q(14.1)).startswith("📊 <b>VIX sotto 15 · borse tranquille</b>"))
-        self.assertTrue(vix.format_first(q(18.4)).startswith("📊 <b>VIX 18,40 · borse nella norma</b>"))
+        self.assertTrue(vix.format_first(q(18.4)).startswith("📊 <b>VIX 18,4 · borse nella norma</b>"))   # un decimale (voce 17)
 
     def test_soglie_e_orari_invariati(self):
         self.assertEqual((vix.HIGH, vix.LOW, vix.REARM_HIGH, vix.REARM_LOW, vix.STEP_H), (30.0, 15.0, 25.0, 17.0, 4))
@@ -136,7 +136,8 @@ class TestC1MessaggiTolti(_Diario):
         j = {"exchange": "bybit/okx", "trades": [], "ref": {}}
         st = {"weekly": {"status": "aperto", "side": "long", "signal_date": "2026-10-25"}}
         r = journal.handle("/entrato 67000 0,01 v2", "2026-12-05 08:00:00", j, st)
-        self.assertIn("W3.2 BTC", r)                                             # «v2» non sceglie più un'altra strategia
+        self.assertIn("BTC · Ingresso LONG", r)                                  # «v2» non sceglie più un'altra strategia
+        self.assertIn("W3.2 · id", r)
         self.assertEqual(j["trades"][0]["strategy"], "w2")
         self.assertIn("Comando non riconosciuto", journal.handle("/limit 66500 0,015", "2026-12-05 09:00:00", j, st))
         self.assertEqual(len(j["trades"][0]["entries"]), 1)
@@ -279,11 +280,11 @@ class TestP2RisposteDelDiario(_Diario):
         st = self.stato()
         self.assertEqual(st["tg_offset"], 11)
         self.assertEqual(len(st["tg_pending"]), 1)                               # il comando è registrato, la risposta in sospeso
-        self.assertIn("Registrato ingresso", st["tg_pending"][0]["text"])
+        self.assertIn("Ingresso LONG registrato", st["tg_pending"][0]["text"])
         self.assertEqual(len(json.loads((self.tmp / "journal.json").read_text())["trades"]), 1)
         n, sent = self.giro([])                                                  # giro dopo: nessun comando nuovo, parte la risposta
         self.assertEqual(len(sent), 1)
-        self.assertIn("Registrato ingresso", sent[0]["text"])
+        self.assertIn("Ingresso LONG registrato", sent[0]["text"])
         self.assertEqual(sent[0]["reply_to_message_id"], 10)
         self.assertEqual(self.stato().get("tg_pending"), [])
         self.assertEqual(len(json.loads((self.tmp / "journal.json").read_text())["trades"]), 1)   # nessuna doppia registrazione
@@ -391,8 +392,8 @@ class TestP6Formati(unittest.TestCase):
         prov = {"last": [{"date": "2026-11-15", "changed": True, "decision_p": "ingresso short", "decision_d": "nessuna"}]}
         with mock.patch("builtins.print"):
             coherence.update(d, None, prov, {}, send=lambda t: out.append(t) or True)
-        self.assertIn("dati funding: 1 giorno mancante negli ultimi 60 (12/11)", out[0])
-        self.assertIn("decisione del 15/11/2026", out[0])
+        self.assertIn("fonte funding: 1 giorno mancante negli ultimi 60 (12/11)", out[0])
+        self.assertIn("decisione del 15/11:", out[0])   # data recente: senza anno (regola comune delle date, 07/12/2026)
         self.assertNotRegex(out[0], r"\d{4}-\d{2}-\d{2}")
 
     def test_prefisso_unico_degli_avvisi_tecnici(self):
@@ -403,7 +404,8 @@ class TestP6Formati(unittest.TestCase):
         e = cur("uscita", date="2026-12-06")
         e.update(asset="ETH", reason="ema", side="long")
         m = telegram.today_brief({"weekly": cur("nessuno", date="2026-12-06"), "weekly_eth": e}, "2026-12-07")
-        self.assertIn("<b>Chiusura lunedì all'apertura</b> (settimana chiusa sotto la media a 21 settimane)", m)
+        # 07/12 è lunedì: «oggi all'apertura (00:00 UTC)» (INCOERENZE.md, voce 2)
+        self.assertIn("<b>Chiusura oggi all'apertura (00:00 UTC)</b> (settimana chiusa sotto la media a 21 settimane)", m)
 
     def test_guard_senza_punto_decimale_ne_date_iso(self):
         from radar import guard
@@ -442,7 +444,7 @@ class TestC3ResocontoDelLunedi(unittest.TestCase):
         self.assertEqual(check_html(m)[0], [])
         self.assertLess(len(m), LIMIT)
         vista = m.split("<blockquote")[0]
-        for x in ("<b>BTC short</b>", "<b>ETH</b>: nessuna posizione", "Scanner", "Sulla carta"):
+        for x in ("<b>BTC SHORT</b>", "<b>ETH</b>: nessuna posizione", "Scanner", "Sulla carta"):
             self.assertIn(x, vista)
         for x in ("Scommesse", "Short emergenti", "TRX"):
             self.assertIn(x, m)
@@ -453,7 +455,9 @@ class TestC3ResocontoDelLunedi(unittest.TestCase):
     def test_azione_del_lunedi_nella_prima_riga(self):
         rep = _rep()
         rep["weekly_eth"] = dict(cur("segnale", date="2026-12-06"), asset="ETH", side="long")
-        self.assertIn("entra long su ETH lunedì", self.r.build(rep, "2026-12-07").split("\n")[0])
+        # il resoconto è di lunedì: l'ingresso deciso domenica è «all'apertura di oggi» (INCOERENZE.md, voce 2)
+        self.assertIn("entra LONG su ETH all'apertura di oggi", self.r.build(rep, "2026-12-07").split("\n")[0])
+        self.assertIn("entra LONG su ETH lunedì", self.r.build(rep, "2026-12-06").split("\n")[0])
 
     def test_registri_mancanti_si_dicono_senza_inventare(self):
         rep = {"weekly": _rep()["weekly"]}
@@ -570,7 +574,7 @@ class TestRevisioneMinori(unittest.TestCase):
         ev = weekly.format_event({"type": "w_trail", "w": dict(w, entry_px=100000.0, price=130000.0, trail=120000.0), "old": 118000.0})
         brief = telegram.today_brief({"weekly": w, "preview": {"position_block": pb}, "weekly_eth": w}, "2026-12-05")
         self.assertIn("(+$3.005)", ev)
-        self.assertIn("<b>BTC long</b> · <b>+10,00%</b> (+$3.005)", brief)
+        self.assertIn("<b>BTC LONG</b> · <b>+10,00%</b> (+$3.005)", brief)
 
     def test_resoconto_avvisa_se_i_dati_sono_prima_della_domenica(self):
         from radar import resoconto

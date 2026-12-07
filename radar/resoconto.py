@@ -52,7 +52,8 @@ def _n(n: int, uno: str, molti: str) -> str:
 
 
 def _usd2(x: float) -> str:
-    return ("+" if x >= 0 else "−") + "$" + f"{abs(x):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    """Dollari con segno, centesimi solo sotto i 100 $ (regola comune dei dollari, telegram.usd_c)."""
+    return tg.usd_c(x, sign=True)
 
 
 def _scanner(sc: dict | None) -> str:
@@ -86,7 +87,7 @@ def _carta(rep: dict) -> list[str]:
         lato = (tx["stato"] or {}).get("lato")
         cap, ora = tx.get("capitale"), tx.get("capitale_ora")
         res = f" {tg.pc((ora / cap - 1) * 100, 1)}" if cap and ora is not None else ""
-        out.append(f"TRX {'fuori' if lato in (None, 'flat') else lato}{res}")
+        out.append(f"TRX {'nessuna posizione' if lato in (None, 'flat') else tg.side_up(lato)}{res}")
     return out
 
 
@@ -95,7 +96,7 @@ def _storico(a: str, w: dict | None) -> str | None:
     m = h.get("m1") or {}
     if not m or h.get("final_10k_1x") is None:
         return None
-    return (f"{a} dal 2021: 10.000 $ → {tg.usd(h['final_10k_1x'])[1:]} $ · {m.get('n')} operazioni · "
+    return (f"{a} dal 2021: {tg.usd(10000)} → {tg.usd(h['final_10k_1x'])} · {m.get('n')} operazioni · "
             f"{tg.num(m.get('win_rate') or 0, 0)}% vinte · calo massimo {tg.pc(m.get('max_dd_pct') or 0, 1)}")
 
 
@@ -109,13 +110,13 @@ def build(rep: dict | None, today=None) -> str:
                       "W3.2 non calcolato su BTC né su ETH: nessun resoconto. Controlla l'ultimo giro.", tg.foot())
     lines, states = [], []
     if wk:
-        bl, st = tg._btc_lines({}, wk)
+        bl, st = tg._btc_lines({}, wk, today)   # di lunedì: «oggi all'apertura (00:00 UTC)»
         lines += bl
         states.append(("BTC", st, wk.get("side")))
     else:
         lines.append("⚪ <b>BTC</b>: non calcolato")
     if eth:
-        el, st = tg._asset_lines(eth)
+        el, st = tg._asset_lines(eth, today)
         lines += el
         states.append((eth.get("asset") or "ETH", st, eth.get("side")))
     else:
@@ -131,7 +132,7 @@ def build(rep: dict | None, today=None) -> str:
     det = [tg.esc(x) for x in (_storico("BTC", wk), _storico("ETH", eth)) if x]
     det.append((f"Prezzi alla chiusura del {tg.dm(data_day)}. " if data_day else "")
                + "Scanner e registri sulla carta: solo informativi, nessun capitale. Decide W3.2.")
-    return tg.msg(tg.head("📋", None, f"Settimana chiusa {tg.gdm(dom)} · {tg._todo(states)}"),
+    return tg.msg(tg.head("📋", None, f"Settimana chiusa {tg.gdm(dom)} · {tg._todo(states, today)}"),
                   *lines, tg.details(*det), tg.foot())
 
 

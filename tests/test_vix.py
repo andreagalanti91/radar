@@ -48,7 +48,7 @@ class TestIsteresi(unittest.TestCase):
         t = self.run_seq(st, [28, 31, 33, 29, 27, 31, 26, 24.5, 26, 31.5, 35])
         self.assertEqual(len(t), 2)                       # 31 (primo) e 31,5 dopo il ritorno sotto 25
         self.assertTrue(all(x.startswith("📊 <b>VIX sopra 30 · paura alta sulle borse</b>") for x in t))
-        self.assertIn("31,50", t[1])
+        self.assertIn("VIX <b>31,5</b>", t[1])   # un decimale come nel riepilogo (voce 17)
         self.assertFalse(st["vix"]["armato_alto"])
         self.assertEqual(st["vix"]["zona"], "alta")
         self.assertEqual(st["vix"]["ultimo_avviso"]["tipo"], "buy")
@@ -117,7 +117,7 @@ class TestPrimoAvvio(unittest.TestCase):
 
     def test_sopra_30(self):
         v, t = self.first(33.54, (35.89, 26.62, 26.36))
-        self.assertTrue(t.startswith("📊 <b>VIX 33,54 · paura alta sulle borse</b>"))
+        self.assertTrue(t.startswith("📊 <b>VIX 33,5 · paura alta sulle borse</b>"))
         self.assertIn("Sopra 30 da oggi (25/11)", t)
         self.assertIn("episodio precedente", t)
         self.assertIn("ti avviso quando supera 30 o scende sotto 15, controllo ogni 4 ore".lower(), t.lower())
@@ -128,13 +128,13 @@ class TestPrimoAvvio(unittest.TestCase):
 
     def test_neutra(self):
         v, t = self.first(22.0, (35.0, 31.0, 20.0, 21.0))
-        self.assertIn("VIX 22,00 · borse nella norma", t)
+        self.assertIn("VIX 22,0 · borse nella norma", t)
         self.assertIn("ultima chiusura sopra 30", t)
         self.assertEqual((v["zona"], v["armato_alto"], v["armato_basso"]), ("neutra", True, True))
 
     def test_sotto_15(self):
         v, t = self.first(13.4, (16.0, 14.0, 13.8))
-        self.assertIn("VIX 13,40 · borse tranquille", t)
+        self.assertIn("VIX 13,4 · borse tranquille", t)
         self.assertRegex(t, r"Sotto 15 dal \d\d/11")
         self.assertEqual((v["zona"], v["armato_alto"], v["armato_basso"]), ("bassa", True, False))
 
@@ -200,7 +200,7 @@ class TestFormato(unittest.TestCase):
         _, b = check_html(vix.format_buy(q(31.2)))
         self.assertIn("Storico S&P 500: +5,5% mediano a 90 giorni (giorno qualsiasi +3,1%); su BTC misto.", b)
         self.assertIn("Solo contesto: W3.2 non cambia.", b)
-        self.assertIn("oggi +9,20 punti", b)
+        self.assertIn("oggi +9,2 punti", b)
         _, s = check_html(vix.format_sell(q(14.1)))
         self.assertIn("Storicamente dopo un VIX sotto 15 le azioni hanno continuato a salire (+6,2% mediano a 180 "
                       "giorni): indicazione debole.", s)

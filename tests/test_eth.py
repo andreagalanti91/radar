@@ -122,13 +122,13 @@ class TestAvvisi(unittest.TestCase):
 
     def test_riepilogo_oggi_e_guard(self):
         txt = telegram.today_brief({"weekly": cur("aperto"), "weekly_eth": eth_cur("aperto")}, "2026-11-22")
-        self.assertIn("🔴 <b>ETH short</b> · <b>+16,70%</b> (+$1.670)", txt)    # sul capitale ETH ($10.000)
+        self.assertIn("🔴 <b>ETH SHORT</b> · <b>+16,70%</b> (+$1.670)", txt)    # sul capitale ETH ($10.000)
         self.assertIn("uscita $2.311", txt)
         from radar import allarme
         self.assertIn("ETH · Allarme strategia: attenzione", allarme.format_alarm("ETH", 1, {"why": ["x"], "since": "2026-11-22"}, None))
         self.assertIn("ETH · Dati da verificare", coherence.format_alert(["x"], "ETH"))
         hb = weekly.format_heartbeat(cur("aperto"), "2026-11-21", "22/11", ["x"], "2026-11-22", {"ETH": eth_cur("aperto")})
-        self.assertIn("🟢 BTC long · 🔴 ETH short", hb)
+        self.assertIn("🟢 BTC LONG · 🔴 ETH SHORT", hb)
 
 
 class TestIsolamento(unittest.TestCase):
@@ -140,7 +140,7 @@ class TestIsolamento(unittest.TestCase):
         self.assertTrue(is_critical("eth_perp"))
         s, st = Sender(), {}
         cli.heartbeat(None, st, pd.Timestamp("2026-11-22 08:00"), "2026-11-21", [], send=s, errors=errors)
-        self.assertIn("fonte ETH perp non disponibile", s.texts[0])        # avviso sulla fonte dentro la salute
+        self.assertIn("fonte ETH futures non disponibile", s.texts[0])        # avviso sulla fonte dentro la salute
 
     def test_update_asset_senza_rete(self):
         from radar import data

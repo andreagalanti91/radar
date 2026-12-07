@@ -85,7 +85,8 @@ class TestUpdate(unittest.TestCase):
         out = coherence.update(d, wcur(self.a), prov, st, send=s)
         self.assertEqual(len(out["problems"]), 3)                           # buco, storico riscritto, decisione cambiata
         self.assertEqual(len(s.msgs), 1)
-        for x in ("funding", "(12/11)", "15/11/2026", "ingresso short", "nessuna", "Nessuna azione automatica"):
+        # date recenti senza anno (regola comune delle date, 07/12/2026); fonte col nome per l'utente
+        for x in ("fonte funding", "(12/11)", "del 15/11", "ingresso short", "nessuna", "Nessuna azione automatica"):
             self.assertIn(x, s.msgs[0])
         coherence.update(d, wcur(self.a), prov, st, send=s)                 # stessi eventi al giro dopo: nessun nuovo messaggio
         self.assertEqual(len(s.msgs), 1)

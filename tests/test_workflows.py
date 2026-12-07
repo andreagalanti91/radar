@@ -275,8 +275,11 @@ class TestRicontrolloR3(unittest.TestCase):
         self.assertEqual((dup["with"]["key"], marc["with"]["key"]), (chiave, chiave))
         # nessun avviso nuovo: sempre tre in daily.yml; quello del giro dice la causa
         self.assertEqual(sum("sendMessage" in str(s.get("run", "")) for s in self.passi["daily.yml"]), 3)
-        self.assertEqual(avviso["env"]["CAUSA"], "${{ steps.giro.outcome == 'failure' && 'passo Python' || 'altro passo' }}")
-        self.assertIn("giro non completato (%s · %s)", avviso["run"])
+        # testi per l'utente senza nomi tecnici dei job (INCOERENZE.md, voce 11, 07/12/2026)
+        self.assertEqual(avviso["env"]["CAUSA"], "${{ steps.giro.outcome == 'failure' && 'calcolo del giro (dati, segnali, avvisi)'"
+                                                 " || 'un altro passo (preparazione, salvataggio o pubblicazione)' }}")
+        self.assertIn("giro orario non completato</b>\\nPasso fallito: %s.", avviso["run"])
+        self.assertNotIn("JOB", avviso["env"])
 
     def test_m4_salvataggio_anche_dopo_un_giro_fallito(self):
         """Se il passo Python falliva dopo aver inviato messaggi, stato e dati non si salvavano e i messaggi si ripetevano."""
