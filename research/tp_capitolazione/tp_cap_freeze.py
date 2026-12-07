@@ -22,9 +22,16 @@ ROOT = HERE.parents[1]
 D = HERE / "data"
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "research" / "short_w2"))
-from radar.data import load_all, load_asset, DATA_DIR  # noqa: E402
+import radar.data as RD  # noqa: E402
+from radar.data import load_all, load_asset  # noqa: E402
 from radar.features import build_features  # noqa: E402
 import short_lab  # noqa: E402
+
+# Deviazione 1 (RISULTATI.md): SRC = cartella con i CSV di data/ esportati da un ramo git più aggiornato (data/ locale ferma
+# al 02/12); radar.data legge DATA_DIR al momento della chiamata, quindi basta reindirizzarla. data/ non viene toccata.
+if os.environ.get("SRC"):
+    RD.DATA_DIR = Path(os.environ["SRC"])
+DATA_DIR = RD.DATA_DIR
 
 CUT = pd.Timestamp(os.environ.get("CUT") or (pd.Timestamp.utcnow().tz_localize(None).normalize() - pd.Timedelta(days=1)))
 
@@ -43,7 +50,7 @@ def prov(name: str) -> str:
 
 def main() -> None:
     D.mkdir(exist_ok=True)
-    log = [f"Congelamento {pd.Timestamp.utcnow():%Y-%m-%d %H:%M} UTC · taglio {CUT.date()}"]
+    log = [f"Congelamento {pd.Timestamp.utcnow():%Y-%m-%d %H:%M} UTC · taglio {CUT.date()} · fonte {DATA_DIR}"]
     fb = build_features(load_all())
     fb = fb[fb["close"].notna() & (fb.index <= CUT)]
     fl = short_lab.load_long(fb)
