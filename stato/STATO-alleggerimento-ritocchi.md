@@ -21,5 +21,10 @@ Poi suite su copia pulita, commit, deploy, verifica sul sito 400/1280.
   Grafico con precaricamento a pagina ferma: tocco 3 s dopo il load 4G 0,95 -> 0,80-0,93 s, 3G 2,35 -> 1,65 s;
   tocco immediato 4G 0,97 -> 1,35 s, 3G 2,36 -> 4,0 s (load+tocco comunque piu' veloce). Etichette senza sovrapposizioni.
 
+- Commit 0154d15 pubblicato (run 47855861607), verificato sul sito 400/1280: OK.
+  Trovato: secret RADAR_SUPABASE_ANON contiene chiave service_role (non pubblicata dal codice) -> utente deve ruotarla e mettere la anon.
+- Richiesta aggiuntiva utente: "loader anche degli oggetti" -> skeleton (skH, lzSkel/lzEnd). CLS Oggi 0,852 -> 0,008; Scanner 0,737 -> 0,008;
+  load Oggi invariato. Corretta sovrapposizione 1 px etichette Grafico 4h a 400 px. Suite pulita 1278 OK.
+
 ## Prossima azione
-Suite su copia pulita (scratchpad/pulita) -> commit file UI -> deploy -> verifica 400/1280.
+Commit skeleton -> deploy -> verifica 400/1280 -> Stato COMPLETATO.
