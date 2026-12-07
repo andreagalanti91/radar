@@ -369,6 +369,95 @@ class CodiceAParteNelBrowser(unittest.TestCase):
                 pg.close()
 
 
+    # ---- skeleton (07/12/2026): mentre il file della vista arriva, segnaposto con la forma del contenuto, aria-busy e testo per gli
+    # screen reader; spariscono all'arrivo dei dati o dell'errore (che tiene il Riprova)
+    def apri_trattenuto(self, vista, file):
+        """Pagina aperta su `vista` con `file` trattenuti (nessuna risposta finché non si chiama il rilascio restituito)."""
+        pg = self.b.new_page(viewport={"width": 400, "height": 860})
+        self.err, held, stato = [], [], {"hold": True}
+        pg.on("pageerror", lambda e: self.err.append(str(e)))
+        base = f"http://127.0.0.1:{self.srv.server_address[1]}/"
+
+        def rotta(r):
+            u = r.request.url
+            if not u.startswith(base):
+                return r.abort()
+            if stato["hold"] and u[len(base):].split("?")[0] in file:
+                return held.append(r)
+            r.continue_()
+        pg.route("**/*", rotta)
+        pg.goto(f"{base}index.html?demo=1#{vista}", wait_until="domcontentloaded")
+
+        def rilascia():
+            stato["hold"] = False
+            for r in held:
+                r.continue_()
+        return pg, rilascia
+
+    SK = "[...document.querySelectorAll('#v-%s .sk')].filter(e => e.offsetParent).map(e => e.getBoundingClientRect().height)"
+
+    def test_skeleton_grafico(self):
+        pg, rilascia = self.apri_trattenuto("grafico", ("grafico.json", "grafico.js"))
+        pg.wait_for_selector("#lzGraf.lzSk .sk", timeout=15000)
+        self.assertEqual(pg.get_attribute("#v-grafico", "aria-busy"), "true")
+        self.assertIn("Caricamento del grafico", pg.text_content("#lzGraf .k-sr"))
+        self.assertGreaterEqual(pg.evaluate("document.querySelector('#lzGraf .skC').getBoundingClientRect().height"), 359)   # area del grafico, altezza vera
+        h_sk = pg.evaluate("document.getElementById('lzGraf').getBoundingClientRect().height")
+        rilascia()
+        pg.wait_for_function("!document.getElementById('grSec').hidden", timeout=15000)
+        h_fin = pg.evaluate("document.getElementById('gxCard').getBoundingClientRect().height")
+        self.assertLess(abs(h_sk - h_fin) / h_fin, 0.2, (h_sk, h_fin))                          # stessa forma: niente salto
+        self.assertEqual(pg.evaluate(self.SK % "grafico"), [])
+        self.assertIsNone(pg.get_attribute("#v-grafico", "aria-busy"))
+        self.assertTrue(pg.evaluate("document.getElementById('lzGraf').hidden"))
+        self.assertEqual(self.err, [])
+        pg.close()
+
+    def test_skeleton_scanner(self):
+        pg, rilascia = self.apri_trattenuto("scanner", ("scanner.json", "scanner.js"))
+        pg.wait_for_selector("#scSumB .sk", timeout=15000)
+        self.assertEqual(pg.get_attribute("#v-scanner", "aria-busy"), "true")
+        self.assertIn("Caricamento dello Scanner", pg.text_content("#lzScan"))
+        corpi = ("scSumB", "scEvidB", "scIngB", "scRegB")
+        h_sk = pg.evaluate("ids => ids.map(i => document.getElementById(i).getBoundingClientRect().height)", corpi)
+        self.assertTrue(all(h > 100 for h in h_sk), h_sk)                                       # ogni card ha già la sua forma
+        warn = pg.evaluate("document.getElementById('scWarn').getBoundingClientRect().top")
+        rilascia()
+        pg.wait_for_function("document.getElementById('lzScan').hidden && document.getElementById('scSumB').childElementCount > 0", timeout=15000)
+        self.assertEqual(pg.evaluate(self.SK % "scanner"), [])
+        self.assertIsNone(pg.get_attribute("#v-scanner", "aria-busy"))
+        self.assertLess(abs(pg.evaluate("document.getElementById('scWarn').getBoundingClientRect().top") - warn), 40)   # testata stabile
+        self.assertEqual(self.err, [])
+        pg.close()
+
+    def test_skeleton_sparisce_con_errore_e_resta_riprova(self):
+        for vista, file, box in (("grafico", "grafico.json", "#lzGraf"), ("scanner", "scanner.json", "#lzScan")):
+            with self.subTest(vista=vista):
+                pg = self.apri(vista, blocca=[file])
+                pg.wait_for_selector(f"{box}.err button", timeout=15000)
+                self.assertIn("Riprova", pg.inner_text(box))
+                self.assertEqual(pg.evaluate(self.SK % vista), [])
+                self.assertIsNone(pg.get_attribute(f"#v-{vista}", "aria-busy"))
+                self.assertTrue(pg.is_visible(box))
+                self.bloccati.clear()
+                pg.click(f"{box} button")
+                pg.wait_for_function(f"document.querySelector('{box}').hidden", timeout=15000)
+                self.assertEqual(self.err, [])
+                pg.close()
+
+    def test_oggi_skeleton_mentre_la_pagina_arriva(self):
+        """Classe boot fino al DOMContentLoaded: segnaposto in Oggi (scritti durante il parsing), poi solo il contenuto."""
+        self.assertIn('<div class="skO"><script>if (window.skH) { document.write(skH("k4"));', T)
+        pg = self.apri("oggi")
+        pg.wait_for_load_state("load")
+        self.assertFalse(pg.evaluate("document.documentElement.classList.contains('boot')"))
+        self.assertEqual(pg.evaluate(self.SK % "oggi"), [])
+        self.assertIsNone(pg.get_attribute("#v-oggi", "aria-busy"))
+        self.assertTrue(pg.is_visible("#qPos"))
+        self.assertEqual(self.err, [])
+        pg.close()
+
+
 class LegendaGrafico(unittest.TestCase):
     def test_pulsante_su_telefono(self):
         g = T[T.index("<!-- ============ GRAFICO"):T.index("<!-- ============ SIMULATORE")]

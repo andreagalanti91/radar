@@ -309,12 +309,21 @@ class EtichetteReali(unittest.TestCase):
         cls.srv.server_close()
         cls.tmp.cleanup()
 
-    def misura(self, w):
+    K4 = ROOT / "tests/dati_livelli_famiglie/klines_4h_20261207.json"   # candele 4h Binance del 07/12/2026 (open time, o, h, l, c, v)
+
+    def misura(self, w, tf="1d"):
         pg = self.b.new_page(viewport={"width": w, "height": 900})
         err = []
         pg.on("pageerror", lambda e: err.append(str(e)))
         port = self.srv.server_address[1]
-        pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{port}/") or "lightweight-charts" in r.request.url else r.abort())
+        k4 = self.K4.read_text()
+
+        def rotta(r):
+            u = r.request.url
+            if "/api/v3/klines" in u and "interval=4h" in u:   # 4 ore: candele salvate al posto di Binance
+                return r.fulfill(status=200, content_type="application/json", body=k4, headers={"Access-Control-Allow-Origin": "*"})
+            return r.continue_() if u.startswith(f"http://127.0.0.1:{port}/") or "lightweight-charts" in u else r.abort()
+        pg.route("**/*", rotta)
         pg.add_init_script("localStorage.setItem('radarGraficoFam', JSON.stringify({L2: true, L3: true, L4: true, L5: true, L6: true}));")
         pg.goto(f"http://127.0.0.1:{port}/index.html?demo=1#grafico")
         try:
@@ -322,6 +331,10 @@ class EtichetteReali(unittest.TestCase):
         except Exception:  # noqa: BLE001
             pg.close()
             self.skipTest("libreria del grafico non raggiungibile (CDN)")
+        if tf != "1d":
+            pg.click(f'#gxTf button[data-v="{tf}"]')
+            if tf == "4h":
+                pg.wait_for_function("document.getElementById('gxSub').textContent.includes('Binance')", timeout=15000)
         pg.wait_for_timeout(800)
         r = pg.evaluate(self.SOVRAPPOSTE)
         pg.close()
@@ -335,6 +348,15 @@ class EtichetteReali(unittest.TestCase):
                 self.assertGreaterEqual(r["n"], 15)          # caso affollato: livelli, medie e famiglie insieme
                 self.assertGreaterEqual(r["fam"], 4)
                 self.assertEqual(r["o"], [])
+
+    def test_riquadro_fuori_scala_non_tocca_le_etichette(self):
+        """07/12/2026, vista 4h a 400 px: il riquadro «▲ 200s 68.475 · altri 3» (alto 16 px: riga 14 + bordo) toccava di 1 px
+        «R 64.854» e «TPO 2 64.849» spinte al limite alto, calcolato per un riquadro di 14 px. Ora il limite usa l'altezza misurata."""
+        for tf in ("4h", "1d", "1w", "1m"):
+            for w in (360, 400, 1280):
+                with self.subTest(intervallo=tf, larghezza=w):
+                    r = self.misura(w, tf)
+                    self.assertEqual(r["o"], [])
 
     def test_larghezza_misurata_non_stimata(self):
         J2 = block("  const place = (tags, lo, hi) =>", "  const relabel = () =>")

@@ -2,6 +2,17 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <script>/* tema: chiaro di base, scuro come opzione (salvato su questo dispositivo) */
 (function () { let t = null; try { t = localStorage.getItem("radarTheme"); } catch (_) {} if (t !== "dark" && t !== "light") t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; document.documentElement.dataset.theme = t; })();   /* scelta salvata, altrimenti il tema del dispositivo */</script>
+<script>/* segnaposto (skeleton) con la forma di ciò che sta arrivando, stessi spazi del contenuto finale: niente salti di pagina.
+skH("t n l60 p3 k4 r5 c440/360 b90 s8") → HTML. Parole: t titolo · n numero grande · a riga di risposta · l<%> riga di testo · p<n>[/<alt>] pillole
+k<n> tessere (.k-stat) · r<n> righe di lista · c<alt>[/<alt telefono>] grafico · b<alt> blocco · s<alt> spazio; "m" davanti: solo su telefono. Usato da Oggi (.skO, scritti durante il parsing:
+visibili con la classe boot finché la pagina arriva, tolta al DOMContentLoaded, cioè dopo il render) e dai riquadri di lazyView/pgView (data-sk). */
+window.skH = s => '<div class="sk" aria-hidden="true">' + s.split(" ").map(w => { const ph = w[0] === "m" ? " data-m" : ""; if (ph) w = w.slice(1);
+  const c = w[0], n = parseInt(w.slice(1)) || 0, m = w.split("/")[1], R = f => Array(n || 1).fill(f).join("");
+  return c === "t" ? `<i class="skT"${ph}></i>` : c === "n" ? `<i class="skN"${ph}></i>` : c === "a" ? `<i class="skA" style="width:${n || 100}%"${ph}></i>` : c === "l" ? `<i style="width:${n || 100}%"${ph}></i>`
+    : c === "p" ? `<span class="skP"${m ? ` style="--h:${m}px"` : ""}>${R("<i></i>")}</span>` : c === "k" ? `<span class="k-stats">${R('<span class="k-stat"><i></i><i class="skV"></i><i></i><i></i></span>')}</span>`
+    : c === "r" ? R(`<span class="skR"${ph}><i></i><span><i></i><i></i></span><i></i></span>`) : c === "c" ? `<i class="skC" style="--h:${n}px${m ? `;--hm:${m}px` : ""}"></i>`
+    : c === "b" || c === "s" ? `<i class="${c === "s" ? "skS" : ""}" style="height:${n}px"${ph}></i>` : ""; }).join("") + "</div>";
+document.documentElement.classList.add("boot"); addEventListener("DOMContentLoaded", () => { document.documentElement.classList.remove("boot"); const o = document.getElementById("v-oggi"); if (o) o.removeAttribute("aria-busy"); });</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
@@ -624,13 +635,30 @@ body.noscroll{overflow:hidden}
 .gxLegBtn{margin-top:8px;display:inline-flex;align-items:center;gap:6px;font:600 .8rem var(--font);color:var(--tint);background:var(--raise);border:1px solid var(--line2);border-radius:999px;padding:7px 14px;cursor:pointer}
 .gxLegBtn i{display:flex;gap:2px}.gxLegBtn i b{width:9px;height:3px;border-radius:2px}
 .gxLeg.inSheet{margin-top:0;display:grid;gap:10px;font-size:.84rem;color:var(--label)}.gxLeg.inSheet i{width:18px}
-/* pagine secondarie in attesa del loro file JSON (lazyView): caricamento, oppure messaggio con Riprova */
+/* pagine secondarie in attesa del loro file (lazyView, pgView): skeleton (.lzSk, sotto), oppure messaggio con Riprova */
 .lzBox{display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;padding:16px;font-size:.86rem;color:var(--label2);margin-bottom:12px}
-.gxMsg .spin,.lzBox .spin{width:18px;height:18px;flex:none;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--tint);animation:gxs .8s linear infinite}
+.gxMsg .spin{width:18px;height:18px;flex:none;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--tint);animation:gxs .8s linear infinite}
 .lzBox.err{color:var(--label)}.lzBox.err span{flex:1 1 220px;min-width:0}
 .lzBox button{font:600 .8rem var(--font);color:var(--tint);background:var(--raise);border:1px solid var(--line2);border-radius:999px;padding:7px 14px;cursor:pointer}
-@media (prefers-reduced-motion:reduce){.lzBox .spin{animation:none}}
 #simPanel.lzWait>:not(.lzBox){display:none!important}
+/* skeleton (window.skH): barre grigie con riflesso leggero, colori dai token (chiaro/scuro), fermo con prefers-reduced-motion */
+.sk{display:grid;gap:8px;align-content:start;min-width:0}
+.sk i{display:block;height:12px;margin:3px 0;border-radius:6px;background:linear-gradient(90deg,var(--skA) 30%,var(--skB) 50%,var(--skA) 70%) 0 0/300% 100%;animation:skW 1.5s ease-in-out infinite}
+:root{--skA:color-mix(in srgb,var(--label) 8%,var(--card));--skB:color-mix(in srgb,var(--label) 3%,var(--card))}
+@keyframes skW{from{background-position:100% 0}to{background-position:0 0}}
+.sk .skT{height:16px;width:45%}.sk .skN{height:34px;width:55%;border-radius:10px}.sk .skA{height:20px;margin:3px 0}.sk .skS{background:none;animation:none}
+.sk .skP{display:flex;gap:6px;overflow:hidden}.sk .skP i{flex:none;width:96px;height:var(--h,28px);margin:0;border-radius:999px}
+.sk .skR{display:grid;grid-template-columns:36px minmax(0,1fr) 56px;gap:12px;align-items:center;min-height:52px;border-top:1px solid var(--line)}
+.sk .skR>i:first-child{width:36px;height:36px;border-radius:10px}.sk .skR span i:last-child{width:60%;height:10px}
+.sk .skC{height:var(--h);border-radius:12px;margin:0}.sk .k-stat i{width:55%}.sk .k-stat .skV{height:19px;width:70%}.sk .k-stat i:last-child{width:40%}
+@media (max-width:700px){.sk .skC{height:var(--hm,var(--h))}}@media (min-width:701px){.sk [data-m]{display:none}}
+@media (max-width:899px){.sk .k-stat i:last-child{height:5px;margin:0;opacity:0}}
+@media (min-width:900px){.sk .k-stat .skV{height:23px}}
+@media (prefers-reduced-motion:reduce){.sk i{animation:none;background:var(--skA)}}
+.lzBox.lzSk{display:block;padding:20px}.lzBox.lzSk:not([data-sk]){position:absolute;width:1px;height:1px;padding:0;margin:0;border:0;overflow:hidden;clip:rect(0 0 0 0)}
+#v-scanner[aria-busy] #scSub:empty{min-width:200px;background:var(--skA)}   /* pillola della settimana: stesso ingombro mentre arriva */
+.skO{display:none}.boot .skO{display:grid}.boot #kSum,.boot #posLine,.boot #pvQ,.boot #cnCard,.boot #cxCard,.boot #todayN{display:none}
+.boot #price:empty::before{content:"\a0";display:inline-block;width:5.2em;border-radius:12px;background:var(--skA)}
 .gxT .lvL[role="button"],.gxT .lvZ[role="button"]{cursor:pointer}.gxT .lvL[role="button"]:hover{background:var(--fill)}
 .gxT .lvL.on,.gxT .lvZ.on{background:var(--tint-bg);box-shadow:inset 3px 0 0 var(--tint)}
 .gxScroll{margin-top:4px}.gxTbl{min-width:300px}
@@ -1247,24 +1275,24 @@ const AUTH_GATE = true; // interruttore del gate: false = tool aperto senza acce
 <!-- ============ OGGI · DASHBOARD (03/12/2026, componenti "k-"): quattro numeri in testa; cinque schede in ordine fisso (posizioni · pre-analisi ·
 30 giorni · mercato · oggi), il resto nel popup "Dettagli" (kSheet). Ogni dato una volta sola. -->
 <div class="view" id="v-oggi">
-<div class="k-stats" id="kSum" aria-label="Riepilogo"></div>
+<div class="skO"><script>if (window.skH) { document.write(skH("k4")); document.getElementById("v-oggi").setAttribute("aria-busy", "true"); }</script></div><div class="k-stats" id="kSum" aria-label="Riepilogo"></div>
 <div class="qGrid kGrid">
 <section class="k-card q" id="qPos" aria-labelledby="qPosH"><header><h2 class="k-h qH" id="qPosH">Come vanno le posizioni?</h2>
 <a class="k-more qMore" href="#posizioni" aria-label="Dettagli: apri la pagina Posizioni">Dettagli<svg aria-hidden="true"><use href="#i-chev"/></svg></a></header>
-<div id="posLine"></div>
+<div id="posLine"></div><div class="skO"><script>window.skH && document.write(skH("l30 n l55 r3 l l l40 l l ml ml s8"))</script></div>
 <a class="k-row qOp" id="opLine" href="#opzioni" hidden></a></section>
 <section class="k-card q" id="qPre" aria-labelledby="qPreH"><header><h2 class="k-h qH" id="qPreH">Pre-analisi · prossima decisione</h2>
 <button type="button" class="k-more qMore" id="kPreM" aria-haspopup="dialog">Dettagli<svg aria-hidden="true"><use href="#i-chev"/></svg></button></header>
-<div id="pvQ"><p class="k-ans">Pre-analisi non disponibile in questo momento.</p></div></section>
+<div id="pvQ"><p class="k-ans">Pre-analisi non disponibile in questo momento.</p></div><div class="skO"><script>window.skH && document.write(skH("p2 a a60 b250 r3 l"))</script></div></section>
 <section class="k-card q" id="qCone" aria-labelledby="qConeH"><header><h2 class="k-h qH" id="qConeH">Dove può andare BTC in 30 giorni?</h2>
 <button type="button" class="k-more qMore" id="kConeM" aria-haspopup="dialog" hidden>Dettagli<svg aria-hidden="true"><use href="#i-chev"/></svg></button></header>
-<div id="cnCard"><p class="k-ans">Livelli e probabilità non disponibili in questo momento.</p></div></section>
+<div id="cnCard"><p class="k-ans">Livelli e probabilità non disponibili in questo momento.</p></div><div class="skO"><script>window.skH && document.write(skH("a a60 b74 l40 r4"))</script></div></section>
 <section class="k-card q" id="qMp" aria-labelledby="qMpH"><header><h2 class="k-h qH" id="qMpH">Il mercato è con noi?</h2>
 <button type="button" class="k-more qMore" id="qMpM" aria-haspopup="dialog" hidden>Dettagli<svg aria-hidden="true"><use href="#i-chev"/></svg></button></header>
-<div id="cxCard"><p class="k-ans">Dati del mercato non disponibili in questo momento.</p></div></section>
+<div id="cxCard"><p class="k-ans">Dati del mercato non disponibili in questo momento.</p></div><div class="skO"><script>window.skH && document.write(skH("a p3 b104 l l50"))</script></div></section>
 <section class="k-card q" id="todaySec" aria-labelledby="qNewsH"><header><h2 class="k-h qH" id="qNewsH">Cosa succede oggi?</h2>
 <a class="k-more qMore" href="#notizie" aria-label="Dettagli: apri calendario e notizie">Dettagli<svg aria-hidden="true"><use href="#i-chev"/></svg></a></header>
-<div id="todayN"></div></section>
+<div id="todayN"></div><div class="skO"><script>window.skH && document.write(skH("p1 r3"))</script></div></section>
 </div>
 </div>
 
@@ -1333,18 +1361,18 @@ sulle uscite) e la card del contesto con tre semafori; il resto (perché, condiz
 <div><dt><b>Sett.</b></dt><dd>Settimane in posizione: chiusure della domenica (UTC) dall'ingresso.</dd></div>
 <div><dt><b>Uscita</b></dt><dd>Quanto manca, in %, all'uscita automatica (trailing stop).</dd></div>
 </dl></template>
-<section class="k-card" id="scSum" aria-labelledby="scSumH"><header><h2 class="k-h" id="scSumH">Com'è messo il mercato crypto?</h2></header><div id="scSumB"></div></section>
-<section class="k-card" id="scEvid" aria-labelledby="scEvidH"><header><h2 class="k-h" id="scEvidH">Le monete che segui</h2></header><div id="scEvidB"></div></section>
+<section class="k-card" id="scSum" aria-labelledby="scSumH"><header><h2 class="k-h" id="scSumH">Com'è messo il mercato crypto?</h2></header><div id="scSumB" data-sk="b72 b12 l l50 p3 s9"></div></section>
+<section class="k-card" id="scEvid" aria-labelledby="scEvidH"><header><h2 class="k-h" id="scEvidH">Le monete che segui</h2></header><div id="scEvidB" data-sk="r6"></div></section>
 <section class="k-card" id="scIng" aria-labelledby="scIngH"><header><h2 class="k-h" id="scIngH">Cosa è cambiato questa settimana?</h2>
-<button type="button" class="k-more" id="scIngM" aria-haspopup="dialog">Dettagli<svg aria-hidden="true"><use href="#i-chev"/></svg></button></header><div id="scIngB"></div></section>
-<section class="k-card" id="scPos" aria-labelledby="scPosH"><header><h2 class="k-h" id="scPosH">Monete in posizione</h2></header><div id="scPosB"></div></section>
-<section class="k-card" id="scReg" aria-labelledby="scRegH"><header><h2 class="k-h" id="scRegH">Registri sulla carta</h2><span class="k-pill warn">Solo carta · nessun ordine</span></header><div id="scRegB"></div></section>
+<button type="button" class="k-more" id="scIngM" aria-haspopup="dialog">Dettagli<svg aria-hidden="true"><use href="#i-chev"/></svg></button></header><div id="scIngB" data-sk="a b90 l l60 l"></div></section>
+<section class="k-card" id="scPos" aria-labelledby="scPosH"><header><h2 class="k-h" id="scPosH">Monete in posizione</h2></header><div id="scPosB" data-sk="l l60 b100 r20"></div></section>
+<section class="k-card" id="scReg" aria-labelledby="scRegH"><header><h2 class="k-h" id="scRegH">Registri sulla carta</h2><span class="k-pill warn">Solo carta · nessun ordine</span></header><div id="scRegB" data-sk="r4"></div></section>
 </div>
 </div>
 
 <!-- ============ GRAFICO (solo BTC): candele e volumi 4h/1D/1W/1M, livelli della mappa unica (report.livelli) con interruttori, tabella completa -->
 <div class="view" id="v-grafico" hidden>
-<div class="card lzBox" id="lzGraf" role="status" hidden></div>
+<div class="card lzBox" id="lzGraf" role="status" data-sk="l45 b50 p3/44 l l60 c440/360 p1/36" hidden></div>
 <div class="section" id="grSec" hidden>
 <div class="card wkChartCard gx" id="gxCard">
 <div class="wkTop gxTop"><span class="gxTitle"><b>BTC</b><span class="cap" id="gxSub"></span></span>
@@ -1394,7 +1422,7 @@ sulle uscite) e la card del contesto con tre semafori; il resto (perché, condiz
 </div>
 <div id="stoHold" hidden>
 <div id="simPanel" style="display:grid;gap:14px;min-width:0">
-<div class="card lzBox" id="lzSim" role="status" style="margin:0" hidden></div>
+<div class="card lzBox" id="lzSim" role="status" style="margin:0" data-sk="r2 l n c280 t r2 n" hidden></div>
 <div class="section">
 <div class="list">
 <label class="row"><span class="k">Capitale iniziale</span><input id="simCap" type="number" inputmode="decimal" min="100" step="1000" value="10000" enterkeyhint="done"></label>
@@ -1431,7 +1459,7 @@ sulle uscite) e la card del contesto con tre semafori; il resto (perché, condiz
 </div>
 <div id="detPanel" style="display:grid;gap:12px;min-width:0">
 <div class="card" id="wkYearsM"><div class="tapHead" style="margin-bottom:8px"><b>Anno per anno</b></div><div class="yBars" id="wkYearsMB"></div></div>
-<div class="card"><div class="tapHead" style="margin-bottom:8px"><b>Equity da 10.000 $</b></div><div class="lzBox" id="lzDet" role="status" style="padding:8px 0" hidden></div><div id="detEq" class="chart" style="height:220px"></div></div>
+<div class="card"><div class="tapHead" style="margin-bottom:8px"><b>Equity da 10.000 $</b></div><div class="lzBox" id="lzDet" role="status" style="padding:8px 0" data-sk="c204" hidden></div><div id="detEq" class="chart" style="height:220px"></div></div>
 <div class="card" style="padding:4px 6px"><div class="scroll"><table class="grid" id="wkSum"></table></div></div>
 <div class="card" style="padding:4px 6px"><div class="scroll"><table class="grid" id="wkYears"></table></div></div>
 <p class="foot" id="wkStatFoot" style="margin:0">Simulazione giornaliera sulle candele settimanali chiuse: long in spot e short in perp con tetto di rischio 25% allo stop iniziale (0,1%/lato spot, 0,05%/lato perp e funding reale), slippage 0,1%. La posizione aperta conta come chiusa all'ultima chiusura.</p>
@@ -1454,7 +1482,7 @@ sulle uscite) e la card del contesto con tre semafori; il resto (perché, condiz
 <div class="banks" id="banks"></div>
 </details>
 </div>
-<div class="card lzBox" id="lzNews" role="status" hidden></div>
+<div class="card lzBox" id="lzNews" role="status" data-sk="t r6" hidden></div>
 <div class="section" id="nwSec">
 <div class="sh">Notizie che toccano le posizioni <small id="newsUpd"></small></div>
 <div class="nwGrid" id="nwGroups"></div>
@@ -1544,15 +1572,21 @@ window.lazyData = k => {
 window.preGrafico = () => { const c = navigator.connection; if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ""))) return Promise.resolve(false);
   return needLC().then(() => lazyData("grafico")).then(() => true, () => false); };   // errore: niente messaggi, il tocco riprova con lazyView
 window.addEventListener("load", () => { const go = () => preGrafico(); if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2000 }); else setTimeout(go, 1000); });
-// riquadro di stato di una pagina in attesa del suo file: "Caricamento …"; se il file non arriva, messaggio e Riprova.
-// ready() parte una volta sola, quando i dati sono in R (subito se sono già nella pagina)
+// riquadro di stato di una pagina in attesa del suo file: skeleton con la forma del contenuto (data-sk del riquadro e dei corpi
+// [data-sk] della pagina, window.skH) e "Caricamento …" per gli screen reader, aria-busy sulla pagina; se il file non arriva, messaggio e
+// Riprova. ready() parte una volta sola, quando i dati sono in R (subito se sono già nella pagina)
+const lzSkel = (b, what) => { const v = b.closest(".view") || b.parentNode; b.hidden = false; b.classList.remove("err"); b.classList.add("lzSk"); v.setAttribute("aria-busy", "true");
+  b.innerHTML = `<span class="k-sr">Caricamento ${what}…</span>` + (b.dataset.sk ? skH(b.dataset.sk) : "");
+  v.querySelectorAll("[data-sk]:not(.lzBox)").forEach(e => { if (!e.childElementCount) e.innerHTML = skH(e.dataset.sk); }); };
+const lzEnd = b => { const v = b.closest(".view") || b.parentNode; b.classList.remove("lzSk"); v.removeAttribute("aria-busy");
+  v.querySelectorAll("[data-sk]:not(.lzBox) > .sk").forEach(e => e.remove()); };
 window.lazyView = (k, boxIds, what, ready, onErr) => {
   const B = [].concat(boxIds).map(id => $(id)).filter(Boolean);
-  const done = () => { B.forEach(b => { b.hidden = true; b.innerHTML = ""; }); if (!ready._ok) { ready._ok = true; try { ready(); } catch (e) { console.error(e); } } };
+  const done = () => { B.forEach(b => { lzEnd(b); b.hidden = true; b.innerHTML = ""; }); if (!ready._ok) { ready._ok = true; try { ready(); } catch (e) { console.error(e); } } };
   if (!lazyPending(k)) { done(); return; }
-  B.forEach(b => { b.hidden = false; b.classList.remove("err"); b.innerHTML = `<span class="spin" aria-hidden="true"></span><span>Caricamento ${what}…</span>`; });
+  B.forEach(b => lzSkel(b, what));
   lazyData(k).then(done).catch(() => {
-    B.forEach(b => { b.classList.add("err");
+    B.forEach(b => { lzEnd(b); b.classList.add("err");
       b.innerHTML = `<span><b>I dati ${what} non sono arrivati.</b> Connessione lenta o assente: il resto del sito funziona.</span><button type="button">Riprova</button>`;
       b.querySelector("button").onclick = () => lazyView(k, boxIds, what, ready, onErr); });
     if (onErr) try { onErr(); } catch (e) { console.error(e); } });
@@ -3794,10 +3828,14 @@ function renderChart() { // avviata da route() quando grafico.json è arrivato (
       if (vis !== q.vis) { q.vis = vis; q.line.applyOptions({ lineVisible: vis }); }
       if (y != null && !inR) (y <= 4 ? over : under).push(q.o);
       if (inR) tags.push({ o: q.o, y, s: `${short(q.o)} ${nfIT(q.o.prezzo)}` }); });
-    const tLo = over.length ? 26 : 8, tHi = yMax - (under.length ? 11 : 5);
     const off = (L, dn) => { if (!L.length) return ""; const n = L.slice().sort((a, b) => Math.abs(a.dist) - Math.abs(b.dist))[0];
       return `<span class="off" style="top:${dn ? (yMax - 1).toFixed(1) + "px" : "4px"};--c:var(${LVX.col(n)})">${dn ? "▼" : "▲"} ${short(n)} ${nfIT(n.prezzo)}${L.length > 1 ? ` · altri ${L.length - 1}` : ""}</span>`; };
-    $("gxLabs").innerHTML = place(twM(tags), tLo, tHi).map(t => `<span${t.o.tag ? ' class="fm"' : ""} style="top:${t.ty.toFixed(1)}px;left:${t.x.toFixed(0)}px;--c:var(${LVX.col(t.o)})">${t.s}</span>`).join("") + off(over, false) + off(under, true);
+    // riquadri fuori scala prima, misurati: il limite delle etichette (alte 14 px, centrate) parte dal loro bordo reale (16 px con il
+    // bordo; con 26 fisso il riquadro in alto toccava di 1 px l'etichetta spinta al limite, vista 4h a 400 px, 07/12/2026)
+    const LB = $("gxLabs"); LB.innerHTML = off(over, false) + off(under, true);
+    const oh = (LB.querySelector(".off") || { getBoundingClientRect: () => ({ height: 16 }) }).getBoundingClientRect().height;
+    const tLo = over.length ? 4 + Math.ceil(oh) + 8 : 8, tHi = yMax - (under.length ? 11 : 5);
+    LB.insertAdjacentHTML("afterbegin", place(twM(tags), tLo, tHi).map(t => `<span${t.o.tag ? ' class="fm"' : ""} style="top:${t.ty.toFixed(1)}px;left:${t.x.toFixed(0)}px;--c:var(${LVX.col(t.o)})">${t.s}</span>`).join(""));
     // zone come fasce (HTML sopra il grafico, sotto l'asse dei prezzi)
     const box = $("gxBands"), w = ch ? ch.timeScale().width() : 0;
     box.innerHTML = !st.sw.zon ? "" : LVX.zones().map(z => { const a = cs.priceToCoordinate(z.a), b = cs.priceToCoordinate(z.da); if (a == null || b == null) return "";
@@ -4230,11 +4268,12 @@ route._n = 0;
 // pagine di radar/pages in un file a parte (R._pg, radar/dashboard.py): markup, stile e codice scaricati alla prima apertura, prima le
 // dipendenze (R._pgDep: il Profilo usa window.WalletAPI del Wallet); riquadro "Caricamento…", se non arriva messaggio e Riprova
 const PG_WHAT = { wallet: "del Wallet", profilo: "del Profilo" };
+const PG_SK = { wallet: "t l70 s8 l20 b46 l20 b46 b48 l80", profilo: "n l40 s8 t r3 t r3" };   // forma del Wallet e del Profilo nel riquadro
 function pgView(pk, v) {
   const b = $("lzPg_" + pk), what = PG_WHAT[pk] || "della pagina", src = [].concat(((R._pgDep || {})[pk] || []).map(d => R._pg[d]), R._pg[pk]).filter(Boolean);
-  if (b) { b.hidden = false; b.classList.remove("err"); b.innerHTML = `<span class="spin" aria-hidden="true"></span><span>Caricamento ${what}…</span>`; }
+  if (b) { b.dataset.sk = PG_SK[pk] || "t l l60 r4"; lzSkel(b, what); }   // testo per gli screen reader: Caricamento ${what}…
   src.reduce((p, s) => p.then(() => lazyScript(s)), Promise.resolve()).then(() => { const el = viewEl(v); if (el && !el.hidden) route(); })
-    .catch(() => { if (!b) return; b.classList.add("err");
+    .catch(() => { if (!b) return; lzEnd(b); b.classList.add("err");
       b.innerHTML = `<span><b>Caricamento ${what} non riuscito.</b> Connessione lenta o assente: il resto del sito funziona.</span><button type="button">Riprova</button>`;
       b.querySelector("button").onclick = () => pgView(pk, v); });
 }
