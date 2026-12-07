@@ -1,5 +1,5 @@
 # STATO — Presa di profitto parziale nelle capitolazioni (W3.2)
-**Stato:** IN CORSO (avviato 07/12/2026)
+**Stato:** COMPLETATO (07/12/2026)
 
 ## Prompt originale
 "Evento di' capitolazione fino quasi ai 40k. Come leggerla nella strategia mon conveniva fare un leggero take profit? In eventi del
@@ -18,5 +18,7 @@ genere. Adesso siamo a 48k. Analizziamo e apprendi"
 3. Esecuzione, revisione critica (radar-review), RISULTATI.md, Lezione in RESEARCH.md.
 4. Nessuna modifica a W3.2 senza decisione dell'utente.
 
-## Prossima azione
-Attendere il PREREG dell'agente.
+## Esito
+- PREREG + codice 8943faa; risultati 839e5dd; revisione e Lezione 139 fc20d90. 0/11 varianti: W3.2 invariata.
+- Correzione dalla revisione: continuazione dopo l'evento solo nei long; nei short (3 chiusi) il prezzo è rimbalzato e vendere
+  metà avrebbe aiutato. Ipotesi «presa parziale solo sugli short» possibile come studio nuovo, ma con 3 casi non è testabile oggi.
