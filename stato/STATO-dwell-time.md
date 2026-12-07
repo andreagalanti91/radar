@@ -19,5 +19,10 @@ backtest, apprendi e compara"
 2. Esecuzione, revisione (radar-review), Lezione
 3. UI Grafico (radar-ui) + calcolo livelli nel tool (radar/livelli.py), test, render 400/1280, deploy, verifica
 
+## Avanzamento
+- PREREG + 6 script committati (bad1ac9), con Deviazione 1 (dati dal ramo di deploy 62209f4). Famiglie L1–L6 (struttura, max/min
+  20/55 g, EMA21w, tondi, profilo di volume 30 g, tempo al prezzo 30 g); config primaria C2 rifiuto ≤12 h / accettazione ≥24 h.
+- Fase 2 avviata (stesso agente).
+
 ## Prossima azione
-Attendere PREREG; commit; via all'esecuzione.
+Attendere risultati; revisione radar-review; Lezione 140; poi fase 3 UI (definizioni da research/dwell_time/livelli_fam.py).
