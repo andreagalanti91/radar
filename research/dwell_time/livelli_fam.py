@@ -46,7 +46,9 @@ ATR_N = 14
 # ------------------------------------------------------------------------------------------------------------ dati
 def carica_orario(asset: str) -> pd.DataFrame:
     """Candele orarie su griglia completa; `manca` = ora assente nella fonte (prezzi riempiti con l'ultima chiusura, volume 0)."""
-    h = pd.read_csv(DATI / f"{asset}_1h.csv.gz", index_col=0, parse_dates=True).sort_index()
+    h = pd.read_csv(DATI / f"{asset}_1h.csv.gz", index_col=0)
+    h.index = pd.to_datetime(h.index, format="ISO8601")   # deviazione 2: pandas 3 non converte formati misti (.000)
+    h = h.sort_index()
     h = h[~h.index.duplicated(keep="last")]
     g = pd.date_range(h.index[0], h.index[-1], freq="h")
     h = h.reindex(g)
