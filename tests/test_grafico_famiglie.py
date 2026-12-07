@@ -265,5 +265,83 @@ class NelBrowser(unittest.TestCase):
         pg.close()
 
 
+class EtichetteReali(unittest.TestCase):
+    """Report pubblicato il 07/12/2026 (tests/dati_livelli_famiglie/report_grafico_20261207.json) con tutte le famiglie accese: in zona
+    68–71k le etichette si toccavano di 4–8 px («200g 70.763» contro «VAH 70.412» a 400 px, «200s 68.475» contro «VAH 70.412» a 1280)
+    perché la larghezza era stimata dai caratteri. Ora è misurata nel browser: nessuna coppia di etichette si sovrappone."""
+    REALE = ROOT / "tests/dati_livelli_famiglie/report_grafico_20261207.json"
+    SOVRAPPOSTE = """() => { const S = [...document.querySelectorAll('#gxLabs span')].map(e => ({ t: e.textContent, r: e.getBoundingClientRect() })), o = [];
+      for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) { const a = S[i].r, c = S[j].r;
+        const dx = Math.min(a.right, c.right) - Math.max(a.left, c.left), dy = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top);
+        if (dx > 0.5 && dy > 0.5) o.push(S[i].t + ' × ' + S[j].t + ': ' + dx.toFixed(1) + ' px'); }
+      return { n: S.length, fam: S.filter(s => /^(L\\d|VAH|VAL|POC|TPO|Max|Min|EMA)/.test(s.t)).length, o }; }"""
+
+    @classmethod
+    def setUpClass(cls):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            raise unittest.SkipTest("playwright non installato")
+        from radar.dashboard import render
+        cls.tmp = tempfile.TemporaryDirectory()
+        rep = json.loads(cls.REALE.read_text())
+        rep.pop("_nota", None)
+        render(rep, Path(cls.tmp.name) / "index.html")
+
+        class Q(http.server.SimpleHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+        cls.srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Q, directory=cls.tmp.name))
+        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+        try:
+            cls.p = sync_playwright().start()
+            cls.b = cls.p.chromium.launch()
+        except Exception as e:  # noqa: BLE001
+            cls.srv.shutdown()
+            cls.srv.server_close()
+            raise unittest.SkipTest(f"chromium non disponibile: {e}")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.b.close()
+        cls.p.stop()
+        cls.srv.shutdown()
+        cls.srv.server_close()
+        cls.tmp.cleanup()
+
+    def misura(self, w):
+        pg = self.b.new_page(viewport={"width": w, "height": 900})
+        err = []
+        pg.on("pageerror", lambda e: err.append(str(e)))
+        port = self.srv.server_address[1]
+        pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{port}/") or "lightweight-charts" in r.request.url else r.abort())
+        pg.add_init_script("localStorage.setItem('radarGraficoFam', JSON.stringify({L2: true, L3: true, L4: true, L5: true, L6: true}));")
+        pg.goto(f"http://127.0.0.1:{port}/index.html?demo=1#grafico")
+        try:
+            pg.wait_for_selector("#gxLabs span", timeout=30000)
+        except Exception:  # noqa: BLE001
+            pg.close()
+            self.skipTest("libreria del grafico non raggiungibile (CDN)")
+        pg.wait_for_timeout(800)
+        r = pg.evaluate(self.SOVRAPPOSTE)
+        pg.close()
+        self.assertEqual(err, [])
+        return r
+
+    def test_nessuna_etichetta_sovrapposta(self):
+        for w in (360, 400, 1280):
+            with self.subTest(larghezza=w):
+                r = self.misura(w)
+                self.assertGreaterEqual(r["n"], 15)          # caso affollato: livelli, medie e famiglie insieme
+                self.assertGreaterEqual(r["fam"], 4)
+                self.assertEqual(r["o"], [])
+
+    def test_larghezza_misurata_non_stimata(self):
+        J2 = block("  const place = (tags, lo, hi) =>", "  const relabel = () =>")
+        self.assertIn("w = t.w || tw(t.s)", J2)
+        self.assertIn("place(twM(tags), tLo, tHi)", T)
+        self.assertIn("getBoundingClientRect().width", block("  const twM = tags =>", "  let rq = 0; const reL"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -238,7 +238,7 @@ class NelBrowser(unittest.TestCase):
         ctx.close()
 
     def test_csv_da_dati_finti(self):
-        ctx, pg = self.pagina("off/index.html#oggi")
+        ctx, pg = self.pagina("off/index.html#wallet")   # WalletCalc arriva con wallet.js, alla prima apertura del Wallet (07/12/2026)
         pg.wait_for_function("window.WalletCalc")
         csv = pg.evaluate("""() => window.WalletCalc.toCSV(
           [{ id: "p1", asset: "BTC", lato: "short", mercato: "perp", leva: 3, exchange: "Bitget", strategia: "W3.2", segnale_data: "2026-11-15", stato: "aperta", note: 'nota; con "virgolette"', created_at: "2026-11-16T10:00:00Z" },

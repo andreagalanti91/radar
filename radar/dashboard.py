@@ -69,17 +69,32 @@ def render(report: dict, out: Path | None = None, standalone: bool = True) -> Pa
     if "scout" not in report and (ROOT / "data" / "wallet_picks.json").exists():   # balene del giorno (radar/scout.py)
         from .scout import summary
         report = dict(report, scout=summary(ROOT / "data"))
-    report, files = split(report)
+    tpl = TEMPLATE.read_text()
+    report, files = split(report, liq_on=re.search(r"^\s*const LIQ_ON = true\b", tpl, re.M) is not None)
     sg = pubblica_seguiti(out.parent)
     if sg:
         report["_seguiti"] = sg
+    sb = json.dumps(supabase_config()).replace("</", "<\\/")
+    tpl, codice = parti_a_parte(tpl)   # codice di Scanner e Grafico (marcatori /*@parte:…*/ nel template)
+    report["_js"] = {}
+    for k, body in codice.items():
+        files[f"{k}.js"] = body
+        report["_js"][k] = f"{k}.js?v={_impronta(body)}"
+    inline, report["_pg"] = [], {}
+    for f in pagine_accese(tpl):
+        if f.name not in PAGINE_A_PARTE:
+            inline.append(f.read_text())
+            continue
+        segnaposto, body = pagina_a_parte(f.read_text().replace("/*__SUPABASE__*/null", sb))
+        inline.append(segnaposto)
+        files[f"{f.stem}.js"] = body
+        report["_pg"][f.stem] = f"{f.stem}.js?v={_impronta(body)}"
+    report["_pgDep"] = {k: [d for d in PAGINE_A_PARTE[f"{k}.html"] if d in report["_pg"]] for k in report["_pg"]}
     # file secondari accanto a index.html (prima della pagina: chi apre la pagina nuova trova già i suoi file)
     for name, body in files.items():
-        (out.parent / name).write_text(body)
-    tpl = TEMPLATE.read_text()
-    pages = "\n".join(f.read_text() for f in pagine_accese(tpl))
-    html = tpl.replace("/*__DATA__*/null", json.dumps(report, default=str)).replace("<!--__PAGES__-->", pages)
-    html = html.replace("/*__SUPABASE__*/null", json.dumps(supabase_config()).replace("</", "<\\/"))
+        (out.parent / name).write_text(body, encoding="utf-8")
+    html = tpl.replace("/*__DATA__*/null", json.dumps(report, default=str)).replace("<!--__PAGES__-->", "\n".join(inline))
+    html = html.replace("/*__SUPABASE__*/null", sb)
     html = html.replace("/*__BUILD__*/null", json.dumps(build_info()).replace("</", "<\\/"))
     out.write_text((HEAD + html + "\n</body>\n</html>\n") if standalone else html)
     if standalone:
@@ -125,6 +140,51 @@ def pubblica_seguiti(site: Path, dati: Path | None = None) -> str | None:
     except (OSError, ValueError) as e:
         print(f"[dashboard] Wallet seguiti non pubblicati: {e!r}")
         return None
+
+
+# ---- prima apertura leggera (07/12/2026): oltre ai dati, anche il codice delle viste secondarie sta in file a parte accanto a index.html.
+# 1) Pagine di radar/pages in PAGINE_A_PARTE (Wallet, Profilo): in index.html resta solo la sezione vuota con il riquadro di stato
+#    (id="lzPg_<nome>"); <nome>.js porta markup, CSS e script della pagina e la scarica il router alla prima apertura (pgView nel
+#    template), prima le dipendenze (il Profilo usa window.WalletAPI della pagina Wallet). R._pg = {nome: "nome.js?v=impronta"}.
+# 2) Codice del template tra /*@parte:<k>*/ e /*@fine:<k>*/ (JS nello <script>, CSS nello <style>): va in <k>.js e lo scarica
+#    lazyData(k) insieme a <k>.json (stesso riquadro "Caricamento…" e Riprova di lazyView). R._js = {k: "k.js?v=impronta"}.
+PAGINE_A_PARTE = {"wallet.html": (), "profilo.html": ("wallet",)}   # pagina → pagine da caricare prima
+PARTE = re.compile(r"/\*@parte:(\w+)\*/(.*?)/\*@fine:\1\*/", re.S)
+
+
+def _impronta(body: str) -> str:
+    return hashlib.sha1(body.encode("utf-8")).hexdigest()[:10]
+
+
+def _js_stile(css: str) -> str:
+    """Script che aggiunge il CSS in fondo al body: dopo lo <style> della pagina, come quando era incollato lì."""
+    return f"(function(){{var s=document.createElement('style');s.textContent={json.dumps(css)};document.body.appendChild(s);}})();\n" if css.strip() else ""
+
+
+def parti_a_parte(template: str) -> tuple[str, dict[str, str]]:
+    """(template senza le parti marcate, {k: contenuto di k.js}). CSS o JS secondo dove sta il marcatore (dentro <style> o no)."""
+    css, js = {}, {}
+    for m in PARTE.finditer(template):
+        prima = template[:m.start()]
+        in_style = prima.rfind("<style") > prima.rfind("</style>")
+        (css if in_style else js).setdefault(m.group(1), []).append(m.group(2))
+    out = PARTE.sub(lambda m: f"/*@{m.group(1)}: file a parte*/", template)
+    return out, {k: _js_stile("\n".join(css.get(k, []))) + "\n".join(js.get(k, [])) for k in sorted(set(css) | set(js))}
+
+
+def pagina_a_parte(txt: str) -> tuple[str, str]:
+    """(segnaposto per index.html, contenuto di <nome>.js) di una pagina di radar/pages: markup, CSS e script."""
+    css = "\n".join(re.findall(r"<style>(.*?)</style>", txt, re.S))
+    js = "\n".join(re.findall(r"<script>(.*?)</script>", txt, re.S))
+    markup = re.sub(r"<style>.*?</style>|<script>.*?</script>|<!--.*?-->", "", txt, flags=re.S).strip()
+    m = re.match(r'<div class="view" id="v-(\w+)" hidden>', markup)
+    if not m:
+        raise ValueError("pagina senza <div class=\"view\" id=\"v-…\" hidden> in testa")
+    v = m.group(1)
+    segnaposto = f'<div class="view" id="v-{v}" hidden><div class="card lzBox" id="lzPg_{v}" role="status" hidden></div></div>'
+    inserisci = (f"(function(){{var o=document.getElementById({json.dumps('v-' + v)}),t=document.createElement('template');t.innerHTML={json.dumps(markup)};"
+                 f"var n=t.content.firstElementChild;if(o){{n.hidden=o.hidden;o.parentNode.replaceChild(n,o);}}else document.body.appendChild(n);}})();\n")
+    return segnaposto, _js_stile(css) + inserisci + js
 
 
 def pagine_accese(template: str) -> list[Path]:
@@ -192,7 +252,9 @@ def _secret_key(k: str) -> bool:
 # R._lazy = {pagina: "file.json?v=impronta"}: l'impronta del contenuto evita di unire un file vecchio rimasto in cache a una pagina
 # nuova. resto.json raccoglie ciò che la pagina non usa (resta pubblicato, nessuna pagina lo scarica).
 LAZY_FILES = {"grafico": "grafico.json", "scanner": "scanner.json", "movimenti": "movimenti.json", "notizie": "news.json"}
-RESTO = ("equity", "trades", "series", "scout", "orderbook")   # non letti dalla pagina (scout: pagina Wallet in pausa)
+RESTO = ("equity", "trades", "series", "scout", "orderbook",   # non letti dalla pagina (scout: pagina Wallet in pausa)
+         "stats", "liqsources", "uscite_carta")   # 07/12/2026: nessuna vista li legge (uscite_carta: registro sulla carta, fuori dal tool)
+LIQMAP_KEEP = ("price", "sources", "as_of", "ts")   # liqmap: Oggi legge solo prezzo e fonti (REF); il resto serve solo a Liquidazioni (spenta)
 CHART_KEEP = 5   # weekly[_eth].chart: la pagina legge solo l'ultima chiusura e la SMA 40 di 4 settimane fa (condsHtml)
 
 
@@ -201,8 +263,9 @@ def _is_noi(n: dict) -> bool:
     return n.get("group") == "noi" if n.get("group") else n.get("level") != "basso"
 
 
-def split(report: dict) -> tuple[dict, dict[str, str]]:
-    """(report per la pagina, {nome file: contenuto JSON}). Non modifica il report ricevuto."""
+def split(report: dict, liq_on: bool = False) -> tuple[dict, dict[str, str]]:
+    """(report per la pagina, {nome file: contenuto JSON}). Non modifica il report ricevuto.
+    liq_on: pagina Liquidazioni accesa (LIQ_ON nel template): liqmap resta intera nella pagina."""
     r, files, resto = dict(report), {}, {}
     lazy = {k: {} for k in LAZY_FILES}
 
@@ -212,6 +275,11 @@ def split(report: dict) -> tuple[dict, dict[str, str]]:
     for k in RESTO:
         if k in r:
             resto[k] = r.pop(k)
+    if not liq_on and isinstance(r.get("liqmap"), dict):
+        lq = r["liqmap"]
+        r["liqmap"] = {k: v for k, v in lq.items() if k in LIQMAP_KEEP}
+        if len(r["liqmap"]) < len(lq):
+            resto["liqmap"] = {k: v for k, v in lq.items() if k not in LIQMAP_KEEP}
     s = resto.get("series")
     if isinstance(s, dict) and s.get("date"):
         r["series_start"] = s["date"][0]   # prima data dello storico giornaliero (simulatore senza W3.2)

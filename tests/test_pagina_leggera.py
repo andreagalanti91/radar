@@ -10,12 +10,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from radar.dashboard import LAZY_FILES, render, split
+from radar.dashboard import LAZY_FILES, render, split, supabase_config
 
 ROOT = Path(__file__).resolve().parents[1]
 T = (ROOT / "radar" / "dashboard_template.html").read_text()
 PAGES = "".join(f.read_text() for f in sorted((ROOT / "radar" / "pages").glob("*.html")))
-SOGLIA_INDEX = 850_000   # byte; misura col report pubblicato del 26/11/2026: 1.463.028 prima, 652.781 dopo (template e pagine ~510 KB); 27/11: +~30 KB di codice (accesso al tool e pagina Profilo), nessun dato in più; 27/11 sera: +~35 KB di codice del Wallet (Apri posizione a passi, Aumenta/Riduci, tasse), nessun dato in più; 03/12: +~1 KB dopo l'unione di Oggi a dashboard e Simulatore ; 03/12: pulizia di Posizioni e Opzioni (CSS e JS morti tolti) → 843.695, soglia di nuovo 850 KB
+SOGLIA_INDEX = 480_000   # byte; misura col report pubblicato del 26/11/2026: 1.463.028 prima, 652.781 dopo (template e pagine ~510 KB); 27/11: +~30 KB di codice (accesso al tool e pagina Profilo), nessun dato in più; 27/11 sera: +~35 KB di codice del Wallet (Apri posizione a passi, Aumenta/Riduci, tasse), nessun dato in più; 03/12: +~1 KB dopo l'unione di Oggi a dashboard e Simulatore ; 03/12: pulizia di Posizioni e Opzioni (CSS e JS morti tolti) → 843.695, soglia di nuovo 850 KB; 07/12/2026: codice di Wallet, Profilo, Scanner e Grafico e libreria dei grafici in file a parte → 409.239 (report pubblicato: 796.568 → 535.886), soglia abbassata a 480 KB: ~70 KB di margine per le aggiunte, una crescita oltre si vede subito
 
 
 def report() -> dict:
@@ -168,6 +168,207 @@ class CaricamentoPigro(unittest.TestCase):
         self.assertRegex(up[:200], r"with:\s*\n\s*path: site\n")
 
 
+class CodiceAParte(unittest.TestCase):
+    """Prima apertura leggera (07/12/2026): in index.html restano Oggi e il codice comune; il codice di Scanner e Grafico (parti
+    /*@parte:k*/ del template) e le pagine Wallet e Profilo sono file .js accanto a index.html con l'impronta nel nome (R._js, R._pg),
+    scaricati alla prima apertura con il loro riquadro di stato e Riprova; la libreria dei grafici arriva solo con Grafico e Simulatore."""
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.d = Path(cls.tmp.name)
+        cls.html = render(json.loads(json.dumps(report())), cls.d / "index.html").read_text()
+        cls.R = json.JSONDecoder().raw_decode(cls.html, cls.html.index("const R = ") + len("const R = "))[0]
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def js(self, name):
+        return (self.d / name).read_text(encoding="utf-8")
+
+    def test_file_con_impronta(self):
+        self.assertEqual(set(self.R["_js"]), {"scanner", "grafico"})
+        self.assertEqual(set(self.R["_pg"]), {"wallet", "profilo"})
+        for k, src in list(self.R["_js"].items()) + list(self.R["_pg"].items()):
+            body = (self.d / f"{k}.js").read_bytes()
+            self.assertEqual(src, f"{k}.js?v={hashlib.sha1(body).hexdigest()[:10]}")
+        self.assertEqual(self.R["_pgDep"], {"wallet": [], "profilo": ["wallet"]})     # il Profilo usa window.WalletAPI
+
+    def test_codice_fuori_da_index(self):
+        h = self.html
+        for x in ("function renderScanner()", "const scPref", "function renderChart()", "window.PAGES.wallet = {", "window.PAGES.profilo = {",
+                  "window.WalletAPI = {", "lightweight-charts.standalone.production.js\"></script>", "@parte:", "@fine:"):
+            self.assertNotIn(x, h, x)
+        self.assertIn("function renderScanner()", self.js("scanner.js"))
+        self.assertIn("const scPref", self.js("scanner.js"))
+        self.assertIn("function renderChart()", self.js("grafico.js"))
+        w, pr = self.js("wallet.js"), self.js("profilo.js")
+        self.assertIn("window.PAGES.wallet = {", w)
+        self.assertIn("window.WalletAPI = {", w)
+        self.assertIn("window.PAGES.profilo = {", pr)
+        self.assertNotIn("/*__SUPABASE__*/", w)                                       # configurazione dell'accesso sostituita come in index
+        self.assertIn("const CFG = " + json.dumps(supabase_config()).replace("</", "<\\/"), w)
+        for f, v in ((w, "v-wallet"), (pr, "v-profilo")):                                # markup e stile della pagina nel file
+            self.assertIn(f'getElementById("{v}")', f)
+            self.assertIn("document.body.appendChild(s)", f)
+        # Oggi resta tutta nella pagina: le sue funzioni non stanno nei file a parte
+        for x in ("function renderToday()", "(function renderCone()", "(function renderMercato()", "(function renderPreview()"):
+            self.assertIn(x, h)
+            for k in ("scanner", "grafico", "wallet", "profilo"):
+                self.assertNotIn(x, self.js(f"{k}.js"))
+
+    def test_parti_marcate_nel_template(self):
+        from radar.dashboard import parti_a_parte
+        out, files = parti_a_parte(T)
+        self.assertEqual(set(files), {"scanner", "grafico"})
+        self.assertEqual(T.count("/*@parte:"), T.count("/*@fine:"))
+        self.assertNotIn("/*@parte:", out)
+        tpl = "<style>\n.a{}\n/*@parte:x*/.b{color:red}/*@fine:x*/\n</style>\n<script>\n/*@parte:x*/function f(){}/*@fine:x*/\n</script>"
+        o, f = parti_a_parte(tpl)
+        self.assertEqual(o.count("@x: file a parte"), 2)
+        self.assertIn('s.textContent=".b{color:red}"', f["x"])                            # CSS iniettato con uno <style>
+        self.assertTrue(f["x"].rstrip().endswith("function f(){}"))
+
+    def test_caricatori_nel_template(self):
+        self.assertIn("window.lazyScript = src =>", T)
+        self.assertIn("if (R._js && R._js[k]) P.push(lazyScript(R._js[k])", T)
+        self.assertIn("if (LZLC[k]) P.push(needLC());", T)
+        self.assertNotIn('<script src="https://unpkg.com/lightweight-charts', T)
+        r = T[T.index("function route() {"):T.index("window.addEventListener(\"hashchange\"")]
+        self.assertIn("if (pk && !PG && R._pg && R._pg[pk]) pgView(pk, ok);", r)
+        self.assertIn('lazyView("scanner", "lzScan", "dello Scanner", () => renderScanner())', r)   # renderScanner arriva con scanner.js
+        pv = T[T.index("function pgView(pk, v) {"):T.index("function grReady()")]
+        for x in ("Caricamento ${what}…", "non riuscito.", "Riprova", "R._pgDep"):
+            self.assertIn(x, pv)
+
+
+class CodiceAParteNelBrowser(unittest.TestCase):
+    """Pagina vera servita in locale: Oggi non scarica nessun file a parte; Scanner, Wallet e Profilo arrivano all'apertura; file
+    che non arriva → messaggio e Riprova che funziona. Rete esterna bloccata (anche la libreria dei grafici)."""
+    @classmethod
+    def setUpClass(cls):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            raise unittest.SkipTest("playwright non installato")
+        import functools
+        import http.server
+        import threading
+        cls.tmp = tempfile.TemporaryDirectory()
+        rep = json.loads(json.dumps(report()))
+        for k in ("weekly", "weekly_eth"):   # campi della card di Posizioni che il report sintetico non ha (mercato ed esposizione)
+            rep[k].update(market="perp", expo=1.0)
+        render(rep, Path(cls.tmp.name) / "index.html")
+
+        class Q(http.server.SimpleHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+        cls.srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Q, directory=cls.tmp.name))
+        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+        try:
+            cls.p = sync_playwright().start()
+            cls.b = cls.p.chromium.launch()
+        except Exception as e:  # noqa: BLE001
+            cls.srv.shutdown()
+            cls.srv.server_close()
+            raise unittest.SkipTest(f"chromium non disponibile: {e}")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.b.close()
+        cls.p.stop()
+        cls.srv.shutdown()
+        cls.srv.server_close()
+        cls.tmp.cleanup()
+
+    def apri(self, vista, blocca=(), init=""):
+        pg = self.b.new_page(viewport={"width": 400, "height": 860})
+        if init:
+            pg.add_init_script(init)
+        self.err, self.req, self.bloccati = [], [], set(blocca)
+        pg.on("pageerror", lambda e: self.err.append(str(e)))
+        port = self.srv.server_address[1]
+        base = f"http://127.0.0.1:{port}/"
+
+        def rotta(r):
+            u = r.request.url
+            if not u.startswith(base) or u[len(base):].split("?")[0] in self.bloccati:
+                return r.abort()
+            self.req.append(u[len(base):].split("?")[0])
+            r.continue_()
+        pg.route("**/*", rotta)
+        pg.goto(f"{base}index.html?demo=1#{vista}")
+        return pg
+
+    def test_oggi_senza_file_a_parte(self):
+        """Fino al load Oggi non scarica nessun file a parte; a pagina ferma precarica libreria dei grafici, grafico.js e grafico.json
+        (in quest'ordine) senza disegnare il Grafico; Scanner, Wallet e Profilo restano da scaricare."""
+        # elenco delle risorse preso dentro la pagina all'evento load (ascoltatore registrato prima di quelli della pagina): nessuna gara
+        pg = self.apri("oggi", init="addEventListener('load', () => { window.__alLoad = performance.getEntriesByType('resource').map(e => e.name.split('/').pop().split('?')[0]); });")
+        pg.wait_for_function("window.__alLoad", timeout=15000)
+        al_load = pg.evaluate("window.__alLoad")
+        self.assertFalse({"scanner.js", "grafico.js", "wallet.js", "profilo.js", "scanner.json", "grafico.json", "lightweight-charts.standalone.production.js"} & set(al_load), al_load)
+        pg.wait_for_function("!window.lazyPending('grafico')", timeout=15000)                  # precaricato a pagina ferma
+        g = [x for x in self.req if x in ("grafico.js", "grafico.json")]
+        self.assertEqual(sorted(g), ["grafico.js", "grafico.json"])
+        self.assertFalse({"scanner.js", "wallet.js", "profilo.js", "scanner.json"} & set(self.req), self.req)
+        self.assertTrue(pg.evaluate("typeof renderChart === 'function' && !!R.livelli.serie && document.getElementById('grSec').hidden"))   # niente render
+        self.assertTrue(pg.is_visible("#qPos"))
+        pg.evaluate("location.hash = '#grafico'")                                               # il tocco non scarica più nulla
+        pg.wait_for_function("!document.getElementById('grSec').hidden", timeout=10000)
+        self.assertEqual(self.req.count("grafico.json"), 1)
+        self.assertEqual(self.err, [])
+        pg.close()
+
+    def test_niente_precaricamento_con_risparmio_dati(self):
+        pg = self.b.new_page(viewport={"width": 400, "height": 860})
+        pg.add_init_script("Object.defineProperty(navigator, 'connection', { value: { saveData: true, effectiveType: '4g' } });")
+        req = []
+        port = self.srv.server_address[1]
+        pg.route("**/*", lambda r: (req.append(r.request.url), r.continue_() if f"127.0.0.1:{port}" in r.request.url else r.abort()))
+        pg.goto(f"http://127.0.0.1:{port}/index.html?demo=1#oggi")
+        pg.wait_for_load_state("load")
+        pg.wait_for_timeout(2500)
+        self.assertFalse([u for u in req if "grafico.j" in u or "lightweight" in u], req)
+        pg.close()
+
+    def test_precaricamento_nel_template(self):
+        self.assertIn('needLC().then(() => lazyData("grafico"))', T)
+        self.assertIn("c.saveData", T)
+        self.assertRegex(T, r'window\.addEventListener\("load", \(\) => \{ const go = \(\) => preGrafico\(\); if \(window\.requestIdleCallback\)')
+
+    def test_scanner_e_profilo_alla_prima_apertura(self):
+        pg = self.apri("scanner")
+        pg.wait_for_function("typeof renderScanner === 'function' && document.getElementById('lzScan').hidden", timeout=15000)
+        self.assertIn("scanner.js", self.req)
+        self.assertNotIn("wallet.js", self.req)
+        pg.evaluate("location.hash = '#profilo'")
+        pg.wait_for_function("window.PAGES && window.PAGES.profilo && window.PAGES.profilo._done", timeout=15000)
+        self.assertLess(self.req.index("wallet.js"), self.req.index("profilo.js"))   # prima la dipendenza
+        self.assertTrue(pg.evaluate("!!window.WalletAPI && !document.getElementById('v-profilo').hidden && !document.getElementById('lzPg_profilo')"))
+        pg.evaluate("location.hash = '#wallet'")
+        pg.wait_for_function("window.PAGES.wallet._done && !document.getElementById('v-wallet').hidden", timeout=15000)
+        self.assertEqual(self.req.count("wallet.js"), 1)                                  # già scaricato: nessun secondo download
+        self.assertEqual(self.err, [])
+        pg.close()
+
+    def test_file_che_non_arriva_e_riprova(self):
+        for vista, file, box in (("wallet", "wallet.js", "#lzPg_wallet"), ("scanner", "scanner.js", "#lzScan")):
+            with self.subTest(vista=vista):
+                pg = self.apri(vista, blocca=[file])
+                pg.wait_for_selector(f"{box}.err button", timeout=15000)
+                self.assertIn("Riprova", pg.inner_text(box))
+                self.assertIn("il resto del sito funziona", pg.inner_text(box))
+                self.bloccati.clear()
+                pg.click(f"{box} button")
+                if vista == "wallet":
+                    pg.wait_for_function("window.PAGES && window.PAGES.wallet && window.PAGES.wallet._done", timeout=15000)
+                else:
+                    pg.wait_for_function("document.getElementById('lzScan').hidden", timeout=15000)
+                self.assertEqual(self.err, [])
+                pg.close()
+
+
 class LegendaGrafico(unittest.TestCase):
     def test_pulsante_su_telefono(self):
         g = T[T.index("<!-- ============ GRAFICO"):T.index("<!-- ============ SIMULATORE")]
@@ -198,10 +399,11 @@ class SezioniSpente(unittest.TestCase):
         for nome, (segno, _) in self.SPENTE.items():
             self.assertIn(segno, (ROOT / "radar" / "pages" / nome).read_text(), nome)      # il file resta nel repository
             self.assertNotIn(segno, h, nome)
-        for segno in ("window.PAGES.wallet = {", "window.PAGES.profilo = {"):               # le pagine accese restano
-            self.assertIn(segno, h)
+        for v in ("wallet", "profilo"):                                                     # le pagine accese restano (in un file a parte)
+            self.assertIn(f'id="v-{v}"', h)
+            self.assertIn(f'id="lzPg_{v}"', h)
         self.assertNotIn("<!--__PAGES__-->", h)
-        self.assertLess(len(h.encode()), 640_000)                                           # era 848.420 con le tre pagine
+        self.assertLess(len(h.encode()), SOGLIA_INDEX)                                      # era 848.420 con le tre pagine; 637.342 prima del 07/12
 
     def test_interruttore_acceso_la_pagina_rientra(self):
         for nome, (segno, sw) in self.SPENTE.items():
