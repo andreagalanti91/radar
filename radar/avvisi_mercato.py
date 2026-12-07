@@ -61,16 +61,25 @@ PAUSA_EVAL_MAX = 3             # candele recuperate al massimo dopo un giro salt
 
 def _frame(rows: list, cols: tuple) -> pd.DataFrame:
     d = pd.DataFrame(rows, columns=list(cols))
-    d = d[["t", "open", "high", "low", "close"]]
+    d = d[["t", "open", "high", "low", "close"] + (["quote_volume"] if "quote_volume" in cols else [])]
     return d.set_index("t").astype(float).sort_index()
+
+
+def _qv(x: list, i: int, mult=None) -> float:
+    """Volume in valuta di quotazione dalla riga x (colonna i); NaN se la fonte non lo dà (mai uno zero inventato)."""
+    try:
+        v = float(x[i])
+        return v * float(mult) if mult is not None else v
+    except (IndexError, TypeError, ValueError):
+        return float("nan")
 
 
 def _binance(asset: str, get) -> pd.DataFrame:
     r = get("https://data-api.binance.vision/api/v3/klines",
             params={"symbol": SYMBOL[asset], "interval": "1h", "limit": ORE}, timeout=TIMEOUT)
     r.raise_for_status()
-    rows = [x[:5] for x in r.json()]
-    d = _frame(rows, ("t", "open", "high", "low", "close"))
+    rows = [list(x[:5]) + [_qv(x, 7)] for x in r.json()]            # x[7] = volume in USDT (profilo di volume del Grafico)
+    d = _frame(rows, ("t", "open", "high", "low", "close", "quote_volume"))
     d.index = pd.to_datetime(pd.to_numeric(d.index), unit="ms")
     return d
 
@@ -84,15 +93,34 @@ def _coinbase(asset: str, get, now: pd.Timestamp) -> pd.DataFrame:
                 params={"granularity": 3600, "start": start.strftime("%Y-%m-%dT%H:%M:%SZ"),
                         "end": end.strftime("%Y-%m-%dT%H:%M:%SZ")}, timeout=TIMEOUT)
         r.raise_for_status()
-        rows += [[x[0], x[3], x[2], x[1], x[4]] for x in r.json()]
+        rows += [[x[0], x[3], x[2], x[1], x[4], _qv(x, 5, x[4] if len(x) > 4 else None)] for x in r.json()]  # BTC × chiusura ≈ USD
         end = start
-    d = _frame(rows, ("t", "open", "high", "low", "close"))
+    d = _frame(rows, ("t", "open", "high", "low", "close", "quote_volume"))
     d.index = pd.to_datetime(pd.to_numeric(d.index), unit="s")
     return d[~d.index.duplicated(keep="last")]
 
 
+_ULTIMO: dict = {}             # {asset: (ora del giro arrotondata, candele, fonte)}: le riusa hourly_giro nello stesso giro
+
+
+def hourly_giro(asset: str, now: pd.Timestamp, get=None) -> tuple[pd.DataFrame | None, str | None]:
+    """Come hourly(), ma riusa le candele già scaricate in questo giro (stessa ora UTC): il Grafico (radar/livelli_famiglie.py)
+    non scarica una seconda volta le 760 ore degli avvisi. Se gli avvisi non le hanno lette, prova a scaricarle ora."""
+    c = _ULTIMO.get(asset)
+    if c and c[0] == now.floor("h") and c[1] is not None:
+        return c[1].copy(), c[2]
+    return hourly(asset, now, get)
+
+
 def hourly(asset: str, now: pd.Timestamp, get=None) -> tuple[pd.DataFrame | None, str | None]:
-    """Candele orarie chiuse (indice = apertura, UTC senza fuso) e nome della fonte; (None, None) se nessuna fonte risponde."""
+    """Candele orarie chiuse (indice = apertura, UTC senza fuso) e nome della fonte; (None, None) se nessuna fonte risponde.
+    Colonne open/high/low/close e quote_volume (USDT da Binance; da Coinbase volume in BTC × chiusura, NaN se assente)."""
+    d, name = _hourly(asset, now, get)
+    _ULTIMO[asset] = (now.floor("h"), d, name)
+    return d, name
+
+
+def _hourly(asset: str, now: pd.Timestamp, get=None) -> tuple[pd.DataFrame | None, str | None]:
     get = get or requests.get
     for name, fn in (("Binance spot", lambda: _binance(asset, get)), ("Coinbase", lambda: _coinbase(asset, get, now))):
         try:

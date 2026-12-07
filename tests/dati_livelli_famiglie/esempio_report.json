@@ -1,0 +1,162 @@
+{
+ "asset": "BTC",
+ "prezzo": 47879.16,
+ "calcolato_al": "2026-12-07 08:26 UTC",
+ "fonte_affidabilita": "research/dwell_time (Lezione 140)",
+ "famiglie": [
+  {
+   "id": "L1",
+   "nome": "Struttura",
+   "descrizione": "Supporti e resistenze di struttura: massimi e minimi di swing settimanali (la mappa del tool).",
+   "affidabilita": {
+    "frase": "Tiene nel 40% dei 302 test (incluse false rotture) contro il 43% di livelli casuali: nessun vantaggio dimostrato (2018–2026).",
+    "tenute_pct": 39.7,
+    "caso_pct": 43.2,
+    "test": 302
+   },
+   "livelli": [
+    {
+     "prezzo": 57800.19,
+     "etichetta": "Swing min 07/2026",
+     "lato": "sopra",
+     "dist_pct": 20.72
+    },
+    {
+     "prezzo": 53485.93,
+     "etichetta": "Swing min 07/2024",
+     "lato": "sopra",
+     "dist_pct": 11.71
+    },
+    {
+     "prezzo": 49000.0,
+     "etichetta": "Swing min 08/2024",
+     "lato": "sopra",
+     "dist_pct": 2.34
+    },
+    {
+     "prezzo": 45821.0,
+     "etichetta": "Swing max 02/2022",
+     "lato": "sotto",
+     "dist_pct": -4.3
+    },
+    {
+     "prezzo": 42000.3,
+     "etichetta": "Swing min 12/2021",
+     "lato": "sotto",
+     "dist_pct": -12.28
+    },
+    {
+     "prezzo": 38555.0,
+     "etichetta": "Swing min 01/2024",
+     "lato": "sotto",
+     "dist_pct": -19.47
+    }
+   ],
+   "nota": null
+  },
+  {
+   "id": "L2",
+   "nome": "Massimi e minimi 20/55 g",
+   "descrizione": "Massimo e minimo degli ultimi 20 e 55 giorni completi.",
+   "affidabilita": {
+    "frase": "Tiene nel 43% dei 429 test (incluse false rotture) contro il 40% di livelli casuali: nessun vantaggio dimostrato, differenza non significativa (2018–2026).",
+    "tenute_pct": 42.7,
+    "caso_pct": 40.1,
+    "test": 429
+   },
+   "livelli": [
+    {
+     "prezzo": 40832.87,
+     "etichetta": "Min 20 g / Min 55 g",
+     "lato": "sotto",
+     "dist_pct": -14.72
+    }
+   ],
+   "nota": null
+  },
+  {
+   "id": "L3",
+   "nome": "EMA 21 settimane",
+   "descrizione": "Media esponenziale a 21 settimane delle chiusure settimanali: la stessa media di W3.2.",
+   "affidabilita": {
+    "frase": "Tiene nel 46% dei 67 test (incluse false rotture) contro il 35% di livelli casuali: nessun vantaggio dimostrato, differenza non significativa (2018–2026). Pochi casi (67 test): numeri poco stabili.",
+    "tenute_pct": 46.3,
+    "caso_pct": 34.9,
+    "test": 67
+   },
+   "livelli": [],
+   "nota": "Nessun livello entro ±25% dal prezzo: il più vicino è EMA 21 sett. a 70.564 $ (+47,4%)."
+  },
+  {
+   "id": "L4",
+   "nome": "Numeri tondi",
+   "descrizione": "Multipli di 5.000 $ vicini al prezzo.",
+   "affidabilita": {
+    "frase": "Tiene nel 46% dei 339 test (incluse false rotture) contro il 43% di livelli casuali: nessun vantaggio dimostrato, differenza non significativa (2018–2026).",
+    "tenute_pct": 45.5,
+    "caso_pct": 43.3,
+    "test": 339
+   },
+   "livelli": [
+    {
+     "prezzo": 55000.0,
+     "etichetta": "55.000",
+     "lato": "sopra",
+     "dist_pct": 14.87
+    },
+    {
+     "prezzo": 50000.0,
+     "etichetta": "50.000",
+     "lato": "sopra",
+     "dist_pct": 4.43
+    },
+    {
+     "prezzo": 45000.0,
+     "etichetta": "45.000",
+     "lato": "sotto",
+     "dist_pct": -6.01
+    },
+    {
+     "prezzo": 40000.0,
+     "etichetta": "40.000",
+     "lato": "sotto",
+     "dist_pct": -16.46
+    }
+   ],
+   "nota": null
+  },
+  {
+   "id": "L5",
+   "nome": "Profilo di volume 30 g",
+   "descrizione": "Profilo di volume delle ultime 720 ore: prezzo con più volume (POC) e area dove è passato il 70% del volume (VAH-VAL).",
+   "affidabilita": {
+    "frase": "Tiene nel 42% dei 422 test (incluse false rotture) contro il 40% di livelli casuali: nessun vantaggio dimostrato, differenza non significativa (2018–2026).",
+    "tenute_pct": 42.0,
+    "caso_pct": 40.4,
+    "test": 422
+   },
+   "livelli": [
+    {
+     "prezzo": 50662.44,
+     "etichetta": "VAL",
+     "lato": "sopra",
+     "dist_pct": 5.81
+    }
+   ],
+   "nota": null
+  },
+  {
+   "id": "L6",
+   "nome": "Tempo al prezzo 30 g",
+   "descrizione": "Tempo al prezzo delle ultime 720 ore: fino a 3 prezzi dove il mercato è rimasto più ore.",
+   "affidabilita": {
+    "frase": "Tiene nel 40% dei 334 test (incluse false rotture) contro il 41% di livelli casuali: nessun vantaggio dimostrato (2018–2026).",
+    "tenute_pct": 40.4,
+    "caso_pct": 41.2,
+    "test": 334
+   },
+   "livelli": [],
+   "nota": "Nessun livello entro ±25% dal prezzo: il più vicino è TPO 1 a 59.876 $ (+25,1%)."
+  }
+ ]
+}
