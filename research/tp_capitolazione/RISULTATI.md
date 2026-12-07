@@ -7,12 +7,15 @@ separata non ancora fatta.
 **Nessuna variante passa: 0 su 11.** Il criterio 1 (finale non peggiore in BTC P1, BTC P2 ed ETH P2) fallisce sempre.
 Fallisce anche quando si toglie il trade aperto, e i vicini non lo soddisfano mai. W3.2 resta invariata.
 
-Dopo un evento di eccesso il prezzo in media continua nella direzione del trade, non torna indietro. Vendere in quel momento
-taglia la coda che fa il rendimento: è la stessa conclusione delle lezioni 73 e 109.
+Nei LONG, dopo un evento di eccesso il prezzo in mediana continua nella direzione del trade: vendere in quel momento taglia la
+coda che fa il rendimento (stessa conclusione delle lezioni 73 e 109). Nei SHORT è il contrario: nei 3 casi chiusi il prezzo è
+rimbalzato entro una settimana (vedi paragrafo Short). Correzione dalla revisione indipendente del 07/12.
 
 Il placebo è sotto 0,10 per V1–V4, V7 e V8, ma va letto bene. Le varianti sono peggiori di W3.2; la stessa vendita fatta
 in un giorno casuale dello stesso trade è ancora peggiore. Quindi l'evento è un momento di vendita meno cattivo del caso,
-non un miglioramento rispetto a non vendere.
+non un miglioramento rispetto a non vendere. Il p basso è in parte meccanico: il giorno casuale può cadere già al 2° giorno
+del trade, prima di qualsiasi corsa, e vendere presto nei trade vincenti costa di più; dice solo che vendere dopo una corsa costa
+meno che vendere in un giorno qualsiasi, non che l'evento porti informazione.
 
 ## Tabella (finale in $ · DD giornaliero % · CAGR/DD)
 Curva continua dal 2018 (ETH da 09/2019). Ogni finestra riparte da 10.000 $.
@@ -68,9 +71,9 @@ Curva continua dal 2018 (ETH da 09/2019). Ogni finestra riparte da 10.000 $.
 
   Dopo un evento di eccesso il prezzo continua nella stessa direzione più che in un giorno qualsiasi del trade. Il trailing
   di W3.2 esce in mediana oltre il prezzo dell'evento.
-- **Short.** Gli eventi A1,5 sui short sono 4 (BTC 11/2022, 02/2026, 12/2026; ETH 11/2022). Lì vendere a metà avrebbe
-  aiutato: +5,0, +6,8, +0,5 e +5,8 punti log. Sono 4 casi, scelti guardando i risultati: non è una regola. Andrebbe
-  preregistrata a parte e fallirebbe quasi certamente per numerosità (come la lezione 125).
+- **Short.** Gli eventi A1,5 sui short sono 3 chiusi + 1 aperto. Vendere a metà avrebbe dato +5,0 (BTC 11/2022), +6,8
+  (BTC 02/2026), +5,8 (ETH 11/2022) punti log e +0,5 sul trade aperto BTC 12/2026 (al 06/12, provvisorio). Sono 3 casi chiusi,
+  notati guardando i risultati: non è una regola. Andrebbe preregistrata a parte e fallirebbe quasi certamente per numerosità (come la lezione 125).
 
 ## Caso dicembre 2026 (solo descrizione)
 - **BTC.** Short dal 16/11 a 65.285,70 $; ultima chiusura 46.428,74 $ (06/12); trailing 60.631,09 $; MFE intragiornaliero
@@ -87,7 +90,9 @@ Curva continua dal 2018 (ETH da 09/2019). Ogni finestra riparte da 10.000 $.
    ramo `origin/claude/vibrant-brahmagupta-fvv2gh` (commit 1d372e5, 07/12 07:21 UTC; `radar/data.py`, `features.py` e
    `weekly.py` sono identici a HEAD) in una cartella temporanea. `tp_cap_freeze.py` ha avuto un'aggiunta dopo il commit:
    la variabile `SRC` reindirizza `radar.data.DATA_DIR`. La logica non cambia e `data/` non è stata toccata. Un primo
-   congelamento al 02/12 è stato sovrascritto prima di qualsiasi risultato.
+   congelamento al 02/12 è stato sovrascritto prima di qualsiasi risultato (non verificabile da git). **Violazione del PREREG**
+   (sez. deviazioni: committare prima di rilanciare): l'aggiunta di `SRC` non è stata committata prima del congelamento; tocca
+   solo il percorso dei dati, non i rendimenti, quindi è innocua per il verdetto.
 2. **Dati provvisori.** Il perp del 06/12 (BTC ed ETH) viene da OKX (provvisorio); il funding degli ultimi 6 giorni viene da
    Coinalyze, non dall'archivio Binance.
 3. **Dati congelati in `.gitignore`** (`research/tp_capitolazione/data/`, ~2,6 MB): si rigenerano con
@@ -99,10 +104,18 @@ Curva continua dal 2018 (ETH da 09/2019). Ogni finestra riparte da 10.000 $.
 0/11 varianti (research/tp_capitolazione, PREREG 8943faa). Eventi provati: velocità di 1,5–2 ATRw in 3 giorni, oppure
 3–4 ATRw dalla EMA21w. Azioni: vendere 25/50%, stringere il trailing a 1,5 ATRw, rientro.
 BTC 2021→ 80–109k $ contro 115k (W3.2); senza lo short aperto 62–84k contro 89k; 2018–20 sotto W3.2 tranne V3/V4 (alla pari) e il trailing stretto V9 (un solo trade, il long del 2019).
-Dopo questi eventi il prezzo continua nella direzione del trade (mediana a 2 settimane +5/+13% contro +0,8% di un giorno
-qualsiasi) e il trailing esce oltre il prezzo dell'evento (+4/+20%). La capitolazione a favore è di solito l'inizio della
-coda, non la fine. Vendere lì migliora il DD come rischiare meno, e la vendita su evento batte solo la vendita in un giorno
-casuale (placebo p 0,001–0,05), non il tenere. Sui short 4 eventi su 4 avrebbero aiutato (fino a +7 punti), ma sono 4 casi:
-è al più una nota di contesto. Il caso del 05/12/2026: le regole su candele chiuse avrebbero venduto a 45.500 $ o 43.078 $,
+Nei long dopo questi eventi il prezzo continua (mediana a 2 settimane +5/+13% contro +0,8% di un giorno qualsiasi) e il
+trailing esce oltre il prezzo dell'evento: vendere lì taglia la coda. Sui short è il contrario: nei 3 casi chiusi (BTC 11/2022,
+02/2026, ETH 11/2022) il prezzo è rimbalzato entro una settimana e W3.2 è uscita 25–41% peggio dell'evento; vendere metà avrebbe
+dato +5/+7 punti log per trade. Il caso aperto di dicembre 2026 vale +0,5 punti al 06/12 (provvisorio). Sono 3 casi: è
+un'ipotesi da preregistrare (solo short, campione minimo dichiarato), non una regola. Vendere su evento migliora il DD come
+rischiare meno e batte solo la vendita in un giorno casuale (placebo p 0,001–0,05, in parte meccanico), non il tenere. Il caso del 05/12/2026: le regole su candele chiuse avrebbero venduto a 45.500 $ o 43.078 $,
 non al minimo di 40.833 $. Non riproporre prese di profitto su eventi di prezzo nei trade settimanali senza un'ipotesi nuova
 e un campione di short più grande.
+
+## Revisione indipendente (07/12/2026)
+Verdetto 0/11 confermato, nessun problema grave; identità con radar.weekly.simulate e assenza di look-ahead riprodotte (troncando
+i dati al giorno dopo 31 eventi). Cifre: 78.474 $ di RESEARCH.md = partenza flat 2021 sul frame del tool con dati al 15/11; la curva
+continua è più alta di un fattore 1,138 perché al 01/01/2021 è già dentro il long del 14/12/2020; con lo short aperto (+28,2% al
+06/12) 78k → 100,6k e 89k → 114,5k. Correzioni applicate: lato short (continuazione solo nei long), p del placebo in parte
+meccanico, violazione procedurale di SRC, «3 chiusi + 1 aperto».
