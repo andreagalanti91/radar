@@ -26,7 +26,7 @@
 .sg-w.ph .v{font-size:1rem;font-weight:600;letter-spacing:0;color:var(--label2)}
 @media (min-width:900px){.sg-ws{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px} .sg-w .r svg.ch{display:none}}
 /* telefono: o l'elenco o la scheda; desktop: elenco in alto e scheda sotto */
-@media (max-width:899px){#v-seguiti[data-open="1"] .sg-ws,#v-seguiti[data-open="1"] .sg-top{display:none} #v-seguiti:not([data-open="1"]) #sgDet{display:none}}
+@media (max-width:899px){#v-seguiti[data-open="1"] .sg-ws,#v-seguiti[data-open="1"] .sg-top,#v-seguiti[data-open="1"] #sgProp{display:none} #v-seguiti:not([data-open="1"]) #sgDet{display:none}}
 @media (min-width:900px){.sg-back{display:none}}
 
 /* scheda: bento a due colonne da 900 px */
@@ -173,3 +173,21 @@
 .sg-lim b{color:var(--label);font-weight:600}
 #sheet .sg-pts li{font-size:.875rem}
 .k-row .rv>.k-ring{display:inline-grid;justify-items:center}
+/* validità giornaliera (validita.json): etichetta nell'elenco, scheda «Ancora valido?», proposte */
+.sg-w .sg-vs{display:grid;justify-items:start;gap:4px;min-width:0;margin-top:6px}
+.sg-w .sg-vs .k-pill{flex:none}
+.sg-w .sg-vs small{min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.sg-vh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.8125rem;color:var(--label2)}
+.sg-vm{margin:0;font-size:.9375rem;line-height:1.45;color:var(--label)}
+#sgVal{display:grid;gap:var(--s2)}
+#sgProp:empty{display:none}
+#sgProp{margin-top:16px}
+.sg-prop{display:grid;gap:var(--s2);min-width:0}
+.sg-ph{margin:4px 0 0;font:600 .9375rem/1.3 var(--font)}
+.sg-pt{overflow-x:auto;min-width:0}
+.sg-pt table{width:100%;border-collapse:collapse;font-size:.8125rem;font-variant-numeric:tabular-nums}
+.sg-pt th,.sg-pt td{padding:7px 10px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+.sg-pt thead th{border-top:0;vertical-align:bottom}
+.sg-pt th[scope="row"]{text-align:left;font-weight:500;color:var(--label2)}
+.sg-pt td:last-child,.sg-pt thead th:last-child{color:var(--label2)}
+.sg-pt code{font:500 .75rem var(--mono)} .sg-pt small{display:block;color:var(--teal);font-weight:600}

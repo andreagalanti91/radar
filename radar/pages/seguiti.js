@@ -1,7 +1,8 @@
 // ============ WALLET SEGUITI (sezione #seguiti) ============
 // File a parte: radar/dashboard.py lo pubblica come site/seguiti.js (con il CSS di radar/pages/seguiti.css davanti) e il template lo
 // scarica alla prima apertura di #seguiti (sgLoad). Dati in site/seguiti/: elenco.json (wallet + riepilogo), <indirizzo>.json
-// (radar/seguiti.py, ogni ora) e, se c'è, analisi_<indirizzo>.json (research/wallet_seguiti/analisi.py, descrizione con data).
+// (radar/seguiti.py, ogni ora), se c'è, analisi_<indirizzo>.json (research/wallet_seguiti/analisi.py, descrizione con data) e, se c'è,
+// validita.json (radar/seguiti_check.py: stato giornaliero di ogni wallet con il motivo, proposte di sostituzione).
 // Tre viste: Ora · Operazioni · Metodo. Si descrive il comportamento del wallet: nessuna indicazione operativa.
 // Dipende dai componenti k- del template: kStat kPill kSpark kRing kSide kRow kSheet nfIT.
 (() => {
@@ -9,7 +10,7 @@ const BASE = "seguiti/";
 const root = document.getElementById("v-seguiti");
 if (!root || root.dataset.sg) return;
 root.dataset.sg = "1";
-const S = { list: [], addr: null, D: {}, tab: "ora", lato: "tutti", esito: "tutte", ord: "data", n: 8, open: null, chart: "conto", res: "mese" };
+const S = { V: null, list: [], addr: null, D: {}, tab: "ora", lato: "tutti", esito: "tutte", ord: "data", n: 8, open: null, chart: "conto", res: "mese" };
 const E = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const ico = n => `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
 
@@ -361,13 +362,50 @@ function bLim(d, X) {
 }
 const sLim = d => `<div class="kSheet"><section class="k-sec"><p class="k-ans sm">Quello che questi dati non possono dire.</p></section><ul class="sg-lim">${[].concat(d._analisi.limiti).map(t => `<li>${norm(t)}</li>`).join("")}</ul></div>`;
 
+// ---- validità giornaliera (validita.json, CRITERI.md Parte 4): etichetta per wallet, scheda, proposte. Nessuna sostituzione automatica
+const VS = { "valido": ["Valido", "pos"], "da osservare": ["Da osservare", "warn"], "non più valido": ["Non più valido", "neg"] };
+const vOf = a => ((S.V || {}).wallet || {})[a];
+const vPill = v => { const k = VS[v.stato] || [E(v.stato), ""]; return kPill(k[0], k[1]); };
+const pcR = x => x == null ? "–" : pcF(x * 100, 1);
+const cap = t => { t = String(t || ""); return t.charAt(0).toUpperCase() + t.slice(1); };
+function vList(a) {
+  const v = vOf(a); if (!v) return "";
+  return `<span class="sg-vs">${vPill(v)}<small>${E(cap(v.motivo))}</small></span>`;
+}
+function bVal(d) {
+  const v = vOf(d.indirizzo); if (!v) return "";
+  const m = v.misure || {}, t30 = m.twr_30 || {}, t90 = m.twr_90 || {}, c7 = m.variazione_7g, p = v.profilo || {};
+  const head = `<div class="sg-vh">${vPill(v)}<span>dal ${dm(v.dal)} · controllo del ${dm(S.V.giorno)}</span></div><p class="sg-vm">${E(cap(v.motivo))}</p>`;
+  const nums = `<div class="sg-st four">` +
+    kStat("Rendimento 30 giorni", pcR(t30.rendimento), "depositi e prelievi esclusi", cls(t30.rendimento)) +
+    kStat("Rendimento 90 giorni", pcR(t90.rendimento), "depositi e prelievi esclusi", cls(t90.rendimento)) +
+    kStat("Calo massimo 90 giorni", t90.calo == null ? "–" : nfIT(t90.calo * 100, 1) + "%", p.calo != null ? "riferimento " + nfIT(p.calo * 100, 1) + "%" : "") +
+    (c7 ? kStat("Conto in 7 giorni", usdS(c7.variazione), `risultato ${usdS(c7.risultato)} · flussi ${usdS(c7.flussi)}`, cls(c7.variazione)) : "") + `</div>`;
+  return card("sgVal", "Ancora valido?", head + nums +
+    `<p class="k-note">Controllo giornaliero con soglie fissate prima (rendimento e calo time-weighted, inattività, stile rispetto al profilo con cui è stato scelto). «Non più valido» dopo 3 giorni consecutivi, o subito per una causa grave.</p>`, "", "full");
+}
+function propHtml() {
+  const P = ((S.V || {}).proposte || []).filter(p => p && p.candidati); if (!P.length) return "";
+  const rows = [["conto", "Conto", x => x == null ? "–" : usdC(x)], ["rendimento_30", "Rendimento 30 g", pcR], ["rendimento_90", "Rendimento 90 g", pcR],
+    ["calo", "Calo massimo", x => x == null ? "–" : nfIT(x * 100, 1) + "%"], ["aperture_mese", "Aperture al mese", x => x == null ? "–" : nfIT(x, 1)],
+    ["durata_mediana_g", "Durata mediana", x => x == null ? "–" : nfIT(x, 1) + " g"], ["leva", "Leva", x => x == null ? "–" : nfIT(x, 2)],
+    ["quota_btc_eth", "Quota BTC/ETH", x => x == null ? "–" : nfIT(x * 100, 0) + "%"]];
+  const one = p => { const w = S.list.find(x => x.indirizzo === p.per) || {}, C = p.candidati;
+    if (!C.length) return `<p class="k-note">Per ${E(w.nome || short(p.per))} (${dm(p.giorno)}): nessun candidato passa i filtri oggi.</p>`;
+    const th = `<tr><th scope="col"></th>${C.map(c => `<th scope="col"><code title="${E(c.indirizzo)}">${short(c.indirizzo)}</code>${c.preferenza_btc_eth ? "<small>BTC/ETH</small>" : ""}</th>`).join("")}<th scope="col">${E(w.nome || "attuale")}</th></tr>`;
+    const tb = rows.map(([k, l, f]) => `<tr><th scope="row">${l}</th>${C.map(c => `<td>${f((c.confronto[k] || [])[0])}</td>`).join("")}<td>${f(((C[0].confronto[k]) || [])[1])}</td></tr>`).join("");
+    return `<h3 class="sg-ph">Per ${E(w.nome || short(p.per))} · ${dm(p.giorno)}</h3><div class="sg-pt"><table><thead>${th}</thead><tbody>${tb}</tbody></table></div>`; };
+  return `<section class="k-card sg-card sg-prop" aria-labelledby="sgPropH"><header><h2 class="k-h" id="sgPropH">Proposte</h2></header>` + P.map(one).join("") +
+    `<p class="sg-warn">${ico("warn")}<span>Nessuna sostituzione automatica: decidi tu. I candidati vengono da una classifica di chi ha vinto finora, non sono una prova di metodo.</span></p></section>`;
+}
+
 // ---- elenco (dal riepilogo di elenco.json: non scarica i file dei wallet), scheda, eventi
 function listHtml() {
   return S.list.map(w => { const r = w.riepilogo, a = E(w.indirizzo);
     if (!r) return `<button type="button" class="sg-w" data-w="${a}"><span class="n">${E(w.nome)} <code>${short(w.indirizzo)}</code></span><small>dati non ancora raccolti</small></button>`;
     const sp = (r.serie_valore || []).map(p => p[1]);
     return `<button type="button" class="sg-w" data-w="${a}" aria-current="${S.addr === w.indirizzo}"><span class="n">${E(w.nome)} <code>${short(w.indirizzo)}</code></span>` +
-      `<span class="v">${usdC(r.valore_conto)}</span><small>${r.n_posizioni} ${r.n_posizioni === 1 ? "posizione aperta" : "posizioni aperte"} · ${r.n_ordini} ${r.n_ordini === 1 ? "ordine" : "ordini"} in attesa</small>` +
+      `<span class="v">${usdC(r.valore_conto)}</span><small>${r.n_posizioni} ${r.n_posizioni === 1 ? "posizione aperta" : "posizioni aperte"} · ${r.n_ordini} ${r.n_ordini === 1 ? "ordine" : "ordini"} in attesa</small>${vList(w.indirizzo)}` +
       `<span class="r">${kSpark(sp, { w: 84, h: 32, label: "Valore del conto negli ultimi 30 giorni" })}<small class="${cls(r.risultato_visibile)}" style="font-weight:650">${usdS(r.risultato_visibile)}</small>${ico("chev").replace("<svg", '<svg class="ch"')}</span></button>`; }).join("");
 }
 function detHtml() {
@@ -376,9 +414,9 @@ function detHtml() {
   const X = d._X, back = `<button type="button" class="sg-back" data-back="1">${ico("chev")}Wallet seguiti</button>`;
   const tabs = `<div class="sg-bar"><div class="seg" role="tablist" aria-label="Viste del wallet" data-seg="tab">${[["ora", "Ora"], ["ops", "Operazioni"], ["met", "Metodo"]].map(([k, t]) => `<button type="button" role="tab" data-k="${k}" aria-selected="${S.tab === k}">${t}</button>`).join("")}</div></div>`;
   const body = S.tab === "ora" ? bPos(d, X) + bChart(d) + bOrd(d, X) : S.tab === "ops" ? bOps(d, X) + bRes(d, X) + bFlu(d) : bMetodo(d, X) + bLim(d, X);
-  return back + warn(d) + `<div class="sg-grid">${bHead(d, X)}</div>${tabs}<div class="sg-grid" role="tabpanel">${body}</div>`;
+  return back + warn(d) + `<div class="sg-grid">${bHead(d, X)}${bVal(d)}</div>${tabs}<div class="sg-grid" role="tabpanel">${body}</div>`;
 }
-const draw = () => { root.querySelector("#sgList").innerHTML = listHtml(); root.querySelector("#sgDet").innerHTML = S.addr ? detHtml() : ""; root.dataset.open = S.open1 ? "1" : "0"; };
+const draw = () => { root.querySelector("#sgList").innerHTML = listHtml(); root.querySelector("#sgProp").innerHTML = propHtml(); root.querySelector("#sgDet").innerHTML = S.addr ? detHtml() : ""; root.dataset.open = S.open1 ? "1" : "0"; };
 async function load(a) {
   if (S.D[a]) return S.D[a];
   const w = S.list.find(x => x.indirizzo === a) || {}, d = await get(a + ".json");
@@ -411,8 +449,10 @@ root.addEventListener("click", e => {
 });
 
 (async () => {
-  root.innerHTML = `<div class="sg-top"><span class="cap">Hyperliquid</span><h1>Wallet seguiti</h1><p class="sg-warn">${ico("warn")}<span>Contesto, non segnale: si guarda come operano, non si copiano. Non è consulenza finanziaria.</span></p></div><div class="sg-ws" id="sgList"><p class="k-note">Caricamento…</p></div><div id="sgDet"></div>`;
-  S.list = (await get("elenco.json")).filter(w => w && /^0x[0-9a-f]{40}$/.test(w.indirizzo)); draw();
+  root.innerHTML = `<div class="sg-top"><span class="cap">Hyperliquid</span><h1>Wallet seguiti</h1><p class="sg-warn">${ico("warn")}<span>Contesto, non segnale: si guarda come operano, non si copiano. Non è consulenza finanziaria.</span></p></div><div class="sg-ws" id="sgList"><p class="k-note">Caricamento…</p></div><div id="sgProp"></div><div id="sgDet"></div>`;
+  const [el, V] = await Promise.all([get("elenco.json"), get("validita.json").catch(() => null)]);   // validita.json è facoltativo
+  S.V = V && V.wallet ? V : null;
+  S.list = el.filter(w => w && /^0x[0-9a-f]{40}$/.test(w.indirizzo)); draw();
   // parametri per controlli e link diretti: ?sgw=2 (secondo wallet) · &tab=ora|ops|met · &w=1 apre la scheda su telefono · &vista=elenco
   const h = new URLSearchParams(location.search), w = S.list[Math.max(0, (+h.get("sgw") || 1) - 1)] || S.list[0];
   if (h.get("tab")) S.tab = h.get("tab");

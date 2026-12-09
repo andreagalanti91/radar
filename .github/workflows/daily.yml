@@ -131,11 +131,21 @@ jobs:
         # data/seguiti/: posizioni, ordini e operazioni dei wallet di data/seguiti/elenco.json (radar/seguiti.py, solo API pubblica
         # di Hyperliquid, circa 30-40 richieste per wallet, nessun avviso Telegram). Prima del giro: la dashboard pubblica i file
         # aggiornati (site/seguiti/). Non bloccante: un errore o il limite di tempo non fermano W3.2, alert e pubblicazione; i file
-        # si scrivono in modo atomico, quindi un'interruzione lascia la versione precedente intera
+        # si scrivono in modo atomico, quindi un'interruzione lascia la versione precedente intera.
+        # Poi la validità giornaliera (radar/seguiti_check.py, CRITERI.md Parte 4): data/seguiti/validita.json, avviso Telegram
+        # solo al cambio di stato o con una proposta nuova (al massimo uno al giorno, mai fra 23 e 07 a Roma); gira anche se
+        # radar.seguiti fallisce (usa i file del giro precedente) e il suo errore non cambia l'esito del passo
         if: steps.gate.outputs.skip != 'true'
         continue-on-error: true
         timeout-minutes: 4
-        run: python -m radar.seguiti
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          rc=0
+          python -m radar.seguiti || rc=$?
+          python -m radar.seguiti_check || echo "seguiti_check non riuscito"
+          exit $rc
       - name: Aggiorna dati, segnale, alert, dashboard
         # prima dei test: un test rotto non deve mai bloccare valutazione W3 e alert
         # limite di tempo più basso di quello del job (un giro normale dura 1–3 minuti): un giro bloccato risulta FALLITO e non
