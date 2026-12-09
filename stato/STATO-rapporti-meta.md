@@ -15,5 +15,9 @@ approfondire nella nostra strategia" (allegato radarbtc-rapporti-2026-12-09.zip;
 ## In corso
 - radar-ricerca: research/w33_verifica, fase 1 (PREREG + codice). Poi commit PREREG, poi esecuzione.
 
+## Decisioni utente (09/12)
+- "Procedi": correzione XSS (radar-ui) e retry Telegram + riserva del controllo stop (radar-dati) avviate.
+- Riservatezza: "Lascia così per ora" (repo pubblico, state/journal invariati).
+
 ## Prossima azione
 Committare PREREG quando arriva; decisioni utente sulle correzioni operative.
