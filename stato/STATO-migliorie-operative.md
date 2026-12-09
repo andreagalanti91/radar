@@ -14,4 +14,4 @@ A (radar-dati): piano con quantità nozionale sul prezzo eseguito + banda; stop-
 B (radar-ricerca): diagnosi robustezza soglia FUND_HOT su ETH (PREREG prima, nessuna variante da adottare).
 
 ## Prossima azione
-A: commit 3fe5de6, deploy 060c6cd, run 48303347294 in corso; poi verifica sito 400/1280 e testi prima/dopo all'utente. Promemoria d'uscita spenti (USCITE=False) in attesa di approvazione. B COMPLETATO (lezione 143).
+Nessuna. A pubblicato e verificato (run 48303347294, sito identico all'artifact, 400/1280 chiaro/scuro OK). B: lezione 143. In attesa dell'utente: promemoria d'uscita (USCITE), nota funding ETH in dashboard.
