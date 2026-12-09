@@ -1,0 +1,291 @@
+{
+ "versione": 1,
+ "strumenti": {
+  "w32_btc": {
+   "nome": "W3.2 BTC",
+   "stato": "ok",
+   "avvio": "2026-10-31",
+   "n_segnali": 1,
+   "chiusi": 0,
+   "aperti": 1,
+   "wr": null,
+   "medio_pct": null,
+   "cumulato_pct": null,
+   "pre": {
+    "n": 1,
+    "aperte": 0,
+    "nota": "posizioni nate prima dell'avvio dal vivo: non contano nei segnali in avanti"
+   },
+   "unita": "% sul capitale dell'asset (modello, 1x)",
+   "limiti": {
+    "stato": "dentro",
+    "riferimento": {
+     "dd_pct": -21.1,
+     "losses": 2,
+     "trade_pct": -25.1,
+     "src": "storico BTC (calo dal 2021, perdite di fila e peggiore operazione dal 2018)"
+    },
+    "fonte": "radar/limiti.py"
+   },
+   "diario": {
+    "n": 0,
+    "stato": "nessuna operazione vera registrata"
+   }
+  },
+  "w32_eth": {
+   "nome": "W3.2 ETH",
+   "stato": "ok",
+   "avvio": "2026-11-22",
+   "n_segnali": 0,
+   "chiusi": 0,
+   "aperti": 0,
+   "wr": null,
+   "medio_pct": null,
+   "cumulato_pct": null,
+   "pre": {
+    "n": 1,
+    "aperte": 1,
+    "nota": "posizioni nate prima dell'avvio dal vivo: non contano nei segnali in avanti"
+   },
+   "unita": "% sul capitale dell'asset (modello, 1x)",
+   "limiti": {
+    "stato": "dentro",
+    "riferimento": {
+     "dd_pct": -27.5,
+     "losses": 3,
+     "trade_pct": -21.4,
+     "src": "storico ETH dal 2021"
+    },
+    "fonte": "radar/limiti.py"
+   },
+   "diario": {
+    "n": 0,
+    "stato": "nessuna operazione vera registrata"
+   }
+  },
+  "diario": {
+   "nome": "Diario reale (W3.2)",
+   "stato": "vuoto",
+   "motivo": "nessuna operazione vera registrata",
+   "n_segnali": 0,
+   "chiusi": 0,
+   "aperti": 0,
+   "per_asset": {
+    "BTC": {
+     "n": 0,
+     "stato": "nessuna operazione vera registrata"
+    },
+    "ETH": {
+     "n": 0,
+     "stato": "nessuna operazione vera registrata"
+    }
+   },
+   "limiti": {
+    "stato": "vedi W3.2 (limiti.real_check)"
+   }
+  },
+  "scanner": {
+   "nome": "Scanner sulla carta",
+   "stato": "ok",
+   "avvio": "2026-12-06",
+   "n_segnali": 9,
+   "chiusi": 0,
+   "aperti": 9,
+   "wr": null,
+   "medio_pct": null,
+   "cumulato_pct": 0.0,
+   "stimati": 0,
+   "pre": 38,
+   "unita": "% sul prezzo per operazione; cumulato = curva a pesi uguali (base 100)",
+   "limiti": {
+    "stato": "non dichiarato",
+    "dato": "nessun backtest dichiarato per il registro dello scanner"
+   }
+  },
+  "trx": {
+   "nome": "TRX sulla carta",
+   "stato": "ok",
+   "avvio": "2026-11-25",
+   "n_segnali": 0,
+   "chiusi": 0,
+   "aperti": 0,
+   "wr": null,
+   "medio_pct": null,
+   "cumulato_pct": 0.0,
+   "calo_pct": 0.0,
+   "unita": "% sul capitale di carta (10.000 $)",
+   "limiti": {
+    "stato": "dentro",
+    "riferimento": {
+     "dd_pct": -22.5,
+     "wr": 83,
+     "n": 12
+    },
+    "fonte": "radar/scanner.py TRX_RIF (OSSERVAZIONE-TRX.md)"
+   }
+  },
+  "emergenti": {
+   "nome": "Emergenti V3 sulla carta",
+   "stato": "ok",
+   "avvio": "2026-11-30",
+   "n_segnali": 0,
+   "chiusi": 0,
+   "aperti": 0,
+   "esclusi": 0,
+   "wr": null,
+   "medio_pct": null,
+   "cumulato_pct": 0.0,
+   "unita": "% sul margine per operazione; cumulato = budget di carta",
+   "calo_pct": 0.0,
+   "limiti": {
+    "stato": "dentro",
+    "riferimento": {
+     "dd_pct": -25.0
+    },
+    "fonte": "research/emergenti/PREREG-AVANTI-V3.md"
+   }
+  },
+  "uscite_carta": {
+   "nome": "Uscite sulla carta",
+   "stato": "ok",
+   "avvio": "2026-11-01",
+   "n_segnali": 2,
+   "chiusi": 0,
+   "aperti": 2,
+   "wr": null,
+   "medio_pct": null,
+   "cumulato_pct": null,
+   "per_regola": {
+    "F3-M50": {
+     "chiusi": 0,
+     "aperti": 2,
+     "wr": null,
+     "medio_pct": null,
+     "cumulato_pct": null,
+     "differenza_media_punti": null,
+     "meglio_di_w32": 0
+    },
+    "F4-FLOW": {
+     "chiusi": 0,
+     "aperti": 2,
+     "wr": null,
+     "medio_pct": null,
+     "cumulato_pct": null,
+     "differenza_media_punti": null,
+     "meglio_di_w32": 0
+    },
+    "META-30G": {
+     "chiusi": 0,
+     "aperti": 2,
+     "wr": null,
+     "medio_pct": null,
+     "cumulato_pct": null,
+     "differenza_media_punti": null,
+     "meglio_di_w32": 0
+    }
+   },
+   "ricostruiti": 6,
+   "unita": "punti % di movimento del prezzo pesati per quota (senza costi)",
+   "limiti": {
+    "stato": "non dichiarato",
+    "dato": "lo studio (lezione 135) non dichiara limiti per regola"
+   }
+  },
+  "previsioni": {
+   "nome": "Previsioni esterne",
+   "stato": "ok",
+   "avvio": "2026-12-09",
+   "n_segnali": 3,
+   "chiusi": 0,
+   "aperti": 3,
+   "wr": null,
+   "medio_pct": null,
+   "cumulato_pct": null,
+   "esiti": {
+    "aperta": 3,
+    "parziale": 0,
+    "riuscita": 0,
+    "fallita": 0,
+    "scaduta": 0
+   },
+   "unita": "WR = riuscite / (riuscite + fallite); le scadute non contano",
+   "limiti": {
+    "stato": "non applicabile",
+    "dato": "previsioni di terzi, nessun backtest"
+   }
+  },
+  "eccesso_short": {
+   "nome": "Registro eccesso short",
+   "stato": "ok",
+   "avvio": "2026-11-01",
+   "n_segnali": 2,
+   "chiusi": 0,
+   "aperti": 2,
+   "wr": null,
+   "medio_pct": null,
+   "cumulato_pct": null,
+   "dlog_medio": null,
+   "unita": "Δlog sul capitale del trade (vendere metà all'evento contro W3.2)",
+   "limiti": {
+    "stato": "non applicabile",
+    "dato": "ipotesi (lezione 141): si valuta come candidato"
+   }
+  }
+ },
+ "allarmi": [],
+ "controlli": [],
+ "revisioni": [
+  {
+   "settimana": "2026-12-06",
+   "eseguita": "2026-12-09T19:26Z",
+   "candidati": [
+    {
+     "id": "eccesso_short",
+     "descrizione": "Short di W3.2: vendere metà all'apertura successiva al primo evento di eccesso a favore (A1,5: discesa ≥ 1,5 ATRw in 3 giorni | B3: chiusura ≥ 3 ATRw sotto la EMA21w)",
+     "fonte": "PREREG 6a775ca (research/w33_verifica); lezioni 139, 141 e 142: «resta ipotesi», verifica solo dal vivo",
+     "registrato": "2026-12-09",
+     "settimane": 0,
+     "settimane_minime": 0,
+     "eventi_minimi": 3,
+     "eventi": 0,
+     "numeri": {
+      "eventi_fuori_campione": 0,
+      "chiusi": 0,
+      "positivi": 0,
+      "dlog_medio": null,
+      "esclusi_prima_della_registrazione": 2
+     },
+     "esito": "in raccolta",
+     "motivazione": "0/3 eventi fuori campione"
+    },
+    {
+     "id": "emergenti_v3",
+     "descrizione": "V3: short di W3.2 (parametri di BTC) solo sulle monete con rank 101–200 nella classifica d'inizio anno, budget di carta 10.000 $, 5 posizioni",
+     "fonte": "PREREG-AVANTI-V3 9abda83 (research/emergenti, studio PREREG 1110e53); lezione 131: «da tenere solo sulla carta»",
+     "registrato": "2026-11-30",
+     "settimane": 0,
+     "settimane_minime": 26,
+     "eventi_minimi": 20,
+     "eventi": 0,
+     "numeri": {
+      "chiuse": 0,
+      "wr": null,
+      "rendimento_pct": 0.0,
+      "dd_pct": 0.0,
+      "fase_btc_long_ok": false,
+      "condizioni": {
+       "wr": false,
+       "rendimento": false,
+       "dd": true,
+       "fase_btc_long": false
+      }
+     },
+     "esito": "in raccolta",
+     "motivazione": "0/26 settimane, 0/20 eventi fuori campione"
+    }
+   ]
+  }
+ ],
+ "decisioni": {},
+ "aggiornato": "2026-12-09T19:26Z"
+}
