@@ -1,0 +1,118 @@
+failed_breakout · dati reali Binance UM · fine dati 2026-11-30 · permutazioni 2000 · ritardo primario 5 min
+
+== Tabella standard dal 01/01/2021 (10.000 $, rischio 1%, BTC+ETH, ritardo 5, costi base)
+V1 n   23 (  3.9/anno) | fin    11092 | ret   10.92% | DD  -3.97% | MAR  0.45 | WR  52.2% | PF  2.02 | R +0.461 | target 43.5%
+V2 n   22 (  3.7/anno) | fin    10076 | ret    0.76% | DD  -4.72% | MAR  0.03 | WR  45.5% | PF  1.07 | R +0.041 | target 18.2%
+V3 n   76 ( 12.9/anno) | fin    12073 | ret   20.73% | DD  -4.86% | MAR  0.67 | WR  51.3% | PF  1.69 | R +0.255 | target 25.0%
+V4 n   82 ( 13.9/anno) | fin     9304 | ret   -6.96% | DD  -8.50% | MAR -0.14 | WR  46.3% | PF  0.81 | R -0.083 | target 11.0%
+B&H BTCUSDT dal 2021: fin 20311 ret 103.1% DD -76.7% MAR 0.17
+B&H ETHUSDT dal 2021: fin 22814 ret 128.1% DD -79.4% MAR 0.19
+W3.2 in uso dal 2021 (RESEARCH.md, non ricalcolata): 78.474 $, DD -21,1%, WR 92%
+
+== sviluppo · ritardi (0, 5, 15) costi base, e ritardo 5 stress (BTC+ETH)
+V1 d0  n   17 (  3.5/anno) | fin     9997 | ret   -0.03% | DD  -6.06% | MAR -0.00 | WR  35.3% | PF  1.00 | R +0.007 | target 29.4%
+V1 d5  n   17 (  3.5/anno) | fin    10309 | ret    3.09% | DD  -3.97% | MAR  0.16 | WR  41.2% | PF  1.33 | R +0.189 | target 35.3%
+V1 d15 n   17 (  3.5/anno) | fin    10334 | ret    3.34% | DD  -3.81% | MAR  0.18 | WR  41.2% | PF  1.36 | R +0.203 | target 35.3%
+V1 d5 stress n   17 (  3.5/anno) | fin    10286 | ret    2.86% | DD  -4.03% | MAR  0.14 | WR  41.2% | PF  1.30 | R +0.175 | target 35.3%
+V2 d0  n   14 (  2.8/anno) | fin     9769 | ret   -2.31% | DD  -3.55% | MAR -0.13 | WR  42.9% | PF  0.70 | R -0.160 | target 14.3%
+V2 d5  n   14 (  2.8/anno) | fin     9994 | ret   -0.06% | DD  -3.07% | MAR -0.00 | WR  50.0% | PF  0.99 | R +0.004 | target 21.4%
+V2 d15 n   14 (  2.8/anno) | fin     9785 | ret   -2.15% | DD  -3.49% | MAR -0.13 | WR  42.9% | PF  0.72 | R -0.149 | target 14.3%
+V2 d5 stress n   14 (  2.8/anno) | fin     9976 | ret   -0.24% | DD  -3.08% | MAR -0.02 | WR  50.0% | PF  0.97 | R -0.010 | target 21.4%
+V3 d0  n   55 ( 11.2/anno) | fin    10091 | ret    0.91% | DD  -4.74% | MAR  0.04 | WR  38.2% | PF  1.03 | R +0.020 | target 21.8%
+V3 d5  n   55 ( 11.2/anno) | fin    10658 | ret    6.58% | DD  -4.73% | MAR  0.28 | WR  41.8% | PF  1.24 | R +0.120 | target 25.5%
+V3 d15 n   55 ( 11.2/anno) | fin    10600 | ret    6.00% | DD  -4.88% | MAR  0.24 | WR  41.8% | PF  1.22 | R +0.111 | target 23.6%
+V3 d5 stress n   55 ( 11.2/anno) | fin    10581 | ret    5.81% | DD  -4.97% | MAR  0.23 | WR  41.8% | PF  1.21 | R +0.107 | target 25.5%
+V4 d0  n   55 ( 11.2/anno) | fin     9124 | ret   -8.76% | DD -10.33% | MAR -0.18 | WR  45.5% | PF  0.65 | R -0.161 | target  7.3%
+V4 d5  n   55 ( 11.2/anno) | fin     9295 | ret   -7.05% | DD  -8.45% | MAR -0.17 | WR  47.3% | PF  0.71 | R -0.127 | target  9.1%
+V4 d15 n   55 ( 11.2/anno) | fin     9196 | ret   -8.04% | DD  -9.82% | MAR -0.17 | WR  47.3% | PF  0.68 | R -0.147 | target  7.3%
+V4 d5 stress n   55 ( 11.2/anno) | fin     9230 | ret   -7.70% | DD  -8.70% | MAR -0.19 | WR  47.3% | PF  0.69 | R -0.140 | target  9.1%
+
+== prova · ritardi (0, 5, 15) costi base, e ritardo 5 stress (BTC+ETH)
+V1 d0  n    8 (  4.2/anno) | fin    10781 | ret    7.81% | DD  -1.32% | MAR  3.05 | WR  75.0% | PF  4.44 | R +0.952 | target 50.0%
+V1 d5  n    8 (  4.2/anno) | fin    10867 | ret    8.67% | DD  -1.34% | MAR  3.32 | WR  75.0% | PF  4.80 | R +1.052 | target 62.5%
+V1 d15 n    8 (  4.2/anno) | fin    10782 | ret    7.82% | DD  -1.24% | MAR  3.25 | WR  75.0% | PF  4.46 | R +0.953 | target 50.0%
+V1 d5 stress n    8 (  4.2/anno) | fin    10544 | ret    5.44% | DD  -1.63% | MAR  1.72 | WR  62.5% | PF  3.01 | R +0.672 | target 37.5%
+V2 d0  n   10 (  5.2/anno) | fin     9748 | ret   -2.52% | DD  -4.66% | MAR -0.28 | WR  30.0% | PF  0.54 | R -0.251 | target  0.0%
+V2 d5  n   10 (  5.2/anno) | fin     9876 | ret   -1.24% | DD  -4.72% | MAR -0.14 | WR  30.0% | PF  0.77 | R -0.119 | target 10.0%
+V2 d15 n   10 (  5.2/anno) | fin     9940 | ret   -0.60% | DD  -4.65% | MAR -0.07 | WR  30.0% | PF  0.89 | R -0.053 | target 20.0%
+V2 d5 stress n   10 (  5.2/anno) | fin     9857 | ret   -1.43% | DD  -4.83% | MAR -0.15 | WR  30.0% | PF  0.74 | R -0.138 | target 10.0%
+V3 d0  n   29 ( 15.2/anno) | fin    11081 | ret   10.81% | DD  -3.18% | MAR  1.73 | WR  65.5% | PF  2.58 | R +0.359 | target 17.2%
+V3 d5  n   29 ( 15.2/anno) | fin    11393 | ret   13.93% | DD  -2.08% | MAR  3.39 | WR  65.5% | PF  3.02 | R +0.456 | target 24.1%
+V3 d15 n   29 ( 15.2/anno) | fin    11086 | ret   10.86% | DD  -3.40% | MAR  1.63 | WR  65.5% | PF  2.59 | R +0.361 | target 17.2%
+V3 d5 stress n   29 ( 15.2/anno) | fin    10813 | ret    8.13% | DD  -3.51% | MAR  1.19 | WR  62.1% | PF  2.11 | R +0.274 | target 13.8%
+V4 d0  n   34 ( 17.8/anno) | fin     9654 | ret   -3.46% | DD  -8.60% | MAR -0.21 | WR  44.1% | PF  0.79 | R -0.099 | target  8.8%
+V4 d5  n   34 ( 17.8/anno) | fin     9798 | ret   -2.02% | DD  -8.50% | MAR -0.12 | WR  44.1% | PF  0.88 | R -0.054 | target 11.8%
+V4 d15 n   34 ( 17.8/anno) | fin     9874 | ret   -1.26% | DD  -8.33% | MAR -0.08 | WR  44.1% | PF  0.92 | R -0.032 | target 14.7%
+V4 d5 stress n   34 ( 17.8/anno) | fin     9740 | ret   -2.60% | DD  -8.94% | MAR -0.15 | WR  44.1% | PF  0.84 | R -0.072 | target 11.8%
+
+== 2021-23 · ritardi (0, 5, 15) costi base, e ritardo 5 stress (BTC+ETH)
+V1 d0  n    8 (  2.7/anno) | fin     9584 | ret   -4.16% | DD  -6.06% | MAR -0.23 | WR  12.5% | PF  0.33 | R -0.524 | target 12.5%
+V1 d5  n    8 (  2.7/anno) | fin     9886 | ret   -1.14% | DD  -3.97% | MAR -0.10 | WR  25.0% | PF  0.78 | R -0.135 | target 25.0%
+V1 d15 n    8 (  2.7/anno) | fin     9904 | ret   -0.96% | DD  -3.81% | MAR -0.08 | WR  25.0% | PF  0.81 | R -0.113 | target 25.0%
+V1 d5 stress n    8 (  2.7/anno) | fin     9876 | ret   -1.24% | DD  -4.03% | MAR -0.10 | WR  25.0% | PF  0.76 | R -0.148 | target 25.0%
+V2 d0  n    7 (  2.3/anno) | fin     9936 | ret   -0.64% | DD  -2.02% | MAR -0.11 | WR  42.9% | PF  0.82 | R -0.087 | target 14.3%
+V2 d5  n    7 (  2.3/anno) | fin    10168 | ret    1.68% | DD  -2.02% | MAR  0.28 | WR  57.1% | PF  1.54 | R +0.246 | target 28.6%
+V2 d15 n    7 (  2.3/anno) | fin     9939 | ret   -0.61% | DD  -2.02% | MAR -0.10 | WR  42.9% | PF  0.83 | R -0.082 | target 14.3%
+V2 d5 stress n    7 (  2.3/anno) | fin    10159 | ret    1.59% | DD  -2.02% | MAR  0.26 | WR  57.1% | PF  1.50 | R +0.233 | target 28.6%
+V3 d0  n   26 (  8.7/anno) | fin    10118 | ret    1.18% | DD  -3.22% | MAR  0.12 | WR  38.5% | PF  1.10 | R +0.052 | target 23.1%
+V3 d5  n   26 (  8.7/anno) | fin    10426 | ret    4.26% | DD  -3.18% | MAR  0.44 | WR  42.3% | PF  1.38 | R +0.168 | target 26.9%
+V3 d15 n   26 (  8.7/anno) | fin    10392 | ret    3.92% | DD  -3.35% | MAR  0.39 | WR  42.3% | PF  1.35 | R +0.155 | target 23.1%
+V3 d5 stress n   26 (  8.7/anno) | fin    10395 | ret    3.95% | DD  -3.38% | MAR  0.38 | WR  42.3% | PF  1.35 | R +0.156 | target 26.9%
+V4 d0  n   36 ( 12.0/anno) | fin     9513 | ret   -4.87% | DD  -8.25% | MAR -0.20 | WR  44.4% | PF  0.70 | R -0.133 | target  8.3%
+V4 d5  n   36 ( 12.0/anno) | fin     9691 | ret   -3.09% | DD  -6.48% | MAR -0.16 | WR  47.2% | PF  0.80 | R -0.081 | target 11.1%
+V4 d15 n   36 ( 12.0/anno) | fin     9549 | ret   -4.51% | DD  -7.98% | MAR -0.19 | WR  47.2% | PF  0.72 | R -0.123 | target  8.3%
+V4 d5 stress n   36 ( 12.0/anno) | fin     9646 | ret   -3.54% | DD  -6.66% | MAR -0.18 | WR  47.2% | PF  0.78 | R -0.094 | target 11.1%
+
+== 2024-oggi · ritardi (0, 5, 15) costi base, e ritardo 5 stress (BTC+ETH)
+V1 d0  n   15 (  5.1/anno) | fin    11135 | ret   11.35% | DD  -1.32% | MAR  2.85 | WR  66.7% | PF  3.02 | R +0.728 | target 46.7%
+V1 d5  n   15 (  5.1/anno) | fin    11220 | ret   12.20% | DD  -1.34% | MAR  3.01 | WR  66.7% | PF  3.17 | R +0.780 | target 53.3%
+V1 d15 n   15 (  5.1/anno) | fin    11138 | ret   11.38% | DD  -1.24% | MAR  3.05 | WR  66.7% | PF  3.03 | R +0.730 | target 46.7%
+V1 d5 stress n   15 (  5.1/anno) | fin    10876 | ret    8.76% | DD  -1.63% | MAR  1.79 | WR  60.0% | PF  2.44 | R +0.570 | target 40.0%
+V2 d0  n   15 (  5.1/anno) | fin     9785 | ret   -2.15% | DD  -4.66% | MAR -0.16 | WR  40.0% | PF  0.72 | R -0.140 | target  6.7%
+V2 d5  n   15 (  5.1/anno) | fin     9909 | ret   -0.91% | DD  -4.72% | MAR -0.07 | WR  40.0% | PF  0.88 | R -0.055 | target 13.3%
+V2 d15 n   15 (  5.1/anno) | fin     9990 | ret   -0.10% | DD  -4.65% | MAR -0.01 | WR  40.0% | PF  0.99 | R +0.000 | target 20.0%
+V2 d5 stress n   15 (  5.1/anno) | fin     9882 | ret   -1.18% | DD  -4.83% | MAR -0.08 | WR  40.0% | PF  0.85 | R -0.073 | target 13.3%
+V3 d0  n   50 ( 17.1/anno) | fin    11018 | ret   10.18% | DD  -4.86% | MAR  0.70 | WR  54.0% | PF  1.57 | R +0.199 | target 18.0%
+V3 d5  n   50 ( 17.1/anno) | fin    11579 | ret   15.79% | DD  -4.86% | MAR  1.06 | WR  56.0% | PF  1.87 | R +0.300 | target 24.0%
+V3 d15 n   50 ( 17.1/anno) | fin    11251 | ret   12.51% | DD  -4.80% | MAR  0.86 | WR  56.0% | PF  1.70 | R +0.242 | target 20.0%
+V3 d5 stress n   50 ( 17.1/anno) | fin    10955 | ret    9.55% | DD  -4.93% | MAR  0.64 | WR  54.0% | PF  1.51 | R +0.188 | target 18.0%
+V4 d0  n   46 ( 15.8/anno) | fin     9475 | ret   -5.25% | DD  -8.60% | MAR -0.21 | WR  45.7% | PF  0.76 | R -0.112 | target  8.7%
+V4 d5  n   46 ( 15.8/anno) | fin     9600 | ret   -4.00% | DD  -8.50% | MAR -0.16 | WR  45.7% | PF  0.82 | R -0.083 | target 10.9%
+V4 d15 n   46 ( 15.8/anno) | fin     9704 | ret   -2.96% | DD  -8.33% | MAR -0.12 | WR  45.7% | PF  0.86 | R -0.060 | target 13.0%
+V4 d5 stress n   46 ( 15.8/anno) | fin     9527 | ret   -4.73% | DD  -8.94% | MAR -0.18 | WR  45.7% | PF  0.78 | R -0.100 | target 10.9%
+
+== Per asset (stessi parametri), ritardo 5 base
+sviluppo V1 BTC n    8 (  1.6/anno) | fin    10117 | ret    1.17% | DD  -3.95% | MAR  0.06 | WR  37.5% | PF  1.26 | R +0.156 | target 37.5%
+sviluppo V1 ETH n    9 (  1.8/anno) | fin    10190 | ret    1.90% | DD  -4.01% | MAR  0.10 | WR  44.4% | PF  1.39 | R +0.219 | target 33.3%
+sviluppo V2 BTC n    8 (  1.6/anno) | fin    10518 | ret    5.18% | DD  -1.36% | MAR  0.76 | WR  75.0% | PF  3.41 | R +0.640 | target 37.5%
+sviluppo V2 ETH n    6 (  1.2/anno) | fin     9503 | ret   -4.97% | DD  -4.97% | MAR -0.21 | WR  16.7% | PF  0.01 | R -0.845 | target  0.0%
+sviluppo V3 BTC n   30 (  6.1/anno) | fin    10021 | ret    0.21% | DD  -4.28% | MAR  0.01 | WR  36.7% | PF  1.01 | R +0.015 | target 26.7%
+sviluppo V3 ETH n   25 (  5.1/anno) | fin    10635 | ret    6.35% | DD  -2.73% | MAR  0.46 | WR  48.0% | PF  1.61 | R +0.246 | target 24.0%
+sviluppo V4 BTC n   32 (  6.5/anno) | fin     9736 | ret   -2.64% | DD  -5.00% | MAR -0.11 | WR  46.9% | PF  0.81 | R -0.079 | target 12.5%
+sviluppo V4 ETH n   23 (  4.7/anno) | fin     9552 | ret   -4.48% | DD  -6.15% | MAR -0.15 | WR  47.8% | PF  0.60 | R -0.195 | target  4.3%
+prova V1 BTC n    4 (  2.1/anno) | fin    10466 | ret    4.66% | DD  -1.09% | MAR  2.22 | WR  75.0% | PF  5.13 | R +1.154 | target 75.0%
+prova V1 ETH n    4 (  2.1/anno) | fin    10383 | ret    3.83% | DD  -1.34% | MAR  1.48 | WR  75.0% | PF  4.58 | R +0.951 | target 50.0%
+prova V2 BTC n    3 (  1.6/anno) | fin     9863 | ret   -1.37% | DD  -2.24% | MAR -0.32 | WR  33.3% | PF  0.38 | R -0.453 | target  0.0%
+prova V2 ETH n    7 (  3.7/anno) | fin    10013 | ret    0.13% | DD  -3.40% | MAR  0.02 | WR  28.6% | PF  1.04 | R +0.025 | target 14.3%
+prova V3 BTC n   13 (  6.8/anno) | fin    10723 | ret    7.23% | DD  -1.50% | MAR  2.47 | WR  69.2% | PF  2.97 | R +0.545 | target 30.8%
+prova V3 ETH n   16 (  8.4/anno) | fin    10625 | ret    6.25% | DD  -2.35% | MAR  1.37 | WR  62.5% | PF  3.07 | R +0.384 | target 18.8%
+prova V4 BTC n   15 (  7.8/anno) | fin     9560 | ret   -4.40% | DD  -5.77% | MAR -0.40 | WR  40.0% | PF  0.47 | R -0.295 | target  6.7%
+prova V4 ETH n   19 (  9.9/anno) | fin    10250 | ret    2.50% | DD  -4.30% | MAR  0.30 | WR  47.4% | PF  1.32 | R +0.136 | target 15.8%
+
+== Placebo (a) ingressi casuali, Holm m = 4 per campione; (b) filtro contro senza filtro
+V1 sviluppo: n 17 R +0.189 mediana placebo -0.107 p_a 0.1654 holm 0.4963 p_b 0.3813
+V1 prova: n 8 R +1.052 mediana placebo -0.083 p_a 0.0050 holm 0.0200 p_b 0.0300
+V2 sviluppo: n 14 R +0.004 mediana placebo -0.023 p_a 0.4653 holm 0.9305 p_b 0.2759
+V2 prova: n 10 R -0.119 mediana placebo -0.090 p_a 0.5262 holm 0.9285 p_b 0.5737
+V3 sviluppo: n 55 R +0.120 mediana placebo -0.073 p_a 0.0915 holm 0.3658 p_b nan
+V3 prova: n 29 R +0.456 mediana placebo -0.021 p_a 0.0095 holm 0.0285 p_b nan
+V4 sviluppo: n 55 R -0.127 mediana placebo +0.003 p_a 0.8256 holm 0.9305 p_b nan
+V4 prova: n 34 R -0.054 mediana placebo -0.074 p_a 0.4643 holm 0.9285 p_b nan
+
+== Verdetti
+var V1 | C1 False | C2 False | C3 False | C4 False | C5 True | C6 True | C7 True | vicini_coerenti 8/9 | coerenza True | verdetto respinta | senza3_svil -0.028806161348899684 | senza3_prova 0.026152030644946533 | senza1_dal2021 0.08804065055947818 | dd_senza1_dal2021 -0.03969067698678208 | anni_senza_migliore 0.059536714167427895 | dd_da 2021-08-22 | dd_a 2023-05-18 | trade_peggiore_nel_dd 2023-01-11 ETHUSDT R -1.07
+var V2 | C1 False | C2 False | C3 False | C4 False | C5 False | C6 False | C7 False | vicini_coerenti 6/9 | coerenza False | verdetto respinta | senza3_svil -0.05633130062370495 | senza3_prova -0.05289597726045325 | senza1_dal2021 -0.011996664171211924 | dd_senza1_dal2021 -0.04717325497189351 | anni_senza_migliore -0.026811638636584645 | dd_da 2025-06-03 | dd_a 2026-05-19 | trade_peggiore_nel_dd 2025-08-19 BTCUSDT R -1.11
+var V3 | C1 True | C2 False | C3 False | C4 True | C5 True | C6 True | C7 True | vicini_coerenti 6/7 | coerenza True | verdetto resta ipotesi | senza3_svil 0.005562814512917402 | senza3_prova 0.07586025411173325 | senza1_dal2021 0.18457940223599345 | dd_senza1_dal2021 -0.04861014576832612 | anni_senza_migliore 0.1386604147275421 | dd_da 2024-09-25 | dd_a 2025-01-14 | trade_peggiore_nel_dd 2024-09-25 BTCUSDT R -1.07
+var V4 | C1 False | C2 False | C3 False | C4 False | C5 False | C6 False | C7 False | vicini_coerenti 4/7 | coerenza False | verdetto respinta | senza3_svil -0.12235197289532884 | senza3_prova -0.07576795581761997 | senza1_dal2021 -0.0874789638057537 | dd_senza1_dal2021 -0.08853187194388334 | anni_senza_migliore -0.10044447134644685 | dd_da 2020-02-01 | dd_a 2026-11-29 | trade_peggiore_nel_dd 2025-08-19 BTCUSDT R -1.11
+
+tempo totale 21 s

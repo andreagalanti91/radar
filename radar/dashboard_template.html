@@ -861,6 +861,29 @@ a.qP.qOp{color:var(--label);text-decoration:none}.qOp .opCt2{display:none;white-
 .scCv .c0{stroke:var(--tint)}.scCv .c1{stroke:var(--label3);stroke-dasharray:4 3}.scCv .c2{stroke:var(--violet)}
 .scCv .xs{grid-column:2;display:flex;justify-content:space-between;font:500 .75rem var(--font);color:var(--label2)}
 #scCarta table.grid{width:100%}#scCarta table.grid th,#scCarta table.grid td{padding-left:7px;padding-right:7px}
+/* «Cosa ha imparato il radar» (#scApp): tabella degli strumenti (da 560 px), sul telefono ogni riga diventa una scheda a due colonne */
+#scApp>header{flex-wrap:wrap}
+table.grid.apT{font-size:.8125rem;white-space:normal}table.grid.apT th,table.grid.apT td{padding:9px 8px;vertical-align:middle}
+.apT td.n b{display:block;font-weight:600;color:var(--label)}.apT td small{display:block;font:500 .75rem/1.35 var(--font);color:var(--label2)}
+.apT td.r b{font-weight:700;font-variant-numeric:tabular-nums}.apT .k-pill{min-height:24px;padding:2px 9px;font-size:.75rem;white-space:nowrap}
+.apT .apM{display:none}
+@media (max-width:559px){
+  table.grid.apT,.apT tbody{display:block}.apT thead{display:none}
+  .apT tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n l" "n r";gap:4px 10px;align-items:start;margin:0 0 6px;padding:10px 12px;border-radius:12px;background:var(--card2)}
+  .apT td{display:block;padding:0!important;background:none!important;border-radius:0!important;text-align:left}
+  .apT td.n{grid-area:n}.apT td.l{grid-area:l;text-align:right}.apT td.r{grid-area:r;text-align:right}.apT td.s,.apT td.c{display:none}
+  .apT .apM{display:block}
+}
+.apAl{display:grid;gap:6px;margin:0;padding:10px 12px;border-radius:12px;font-size:.8125rem;line-height:1.4;background:var(--red-bg);color:var(--label)}
+.apAl.w{background:color-mix(in srgb,var(--orange) 12%,transparent)}.apAl b{font-weight:650}.apAl p{margin:0}
+.apOk{margin:0;font-size:.875rem;color:var(--label2)}
+.apC{display:grid;gap:8px;min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.apC.on{border-color:color-mix(in srgb,var(--tint) 55%,var(--line))}
+.apCh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px}.apCh b{font:650 .9375rem/1.3 var(--font)}
+.apC p{margin:0;font-size:.8125rem;line-height:1.45;color:var(--label2);overflow-wrap:anywhere}.apC p b{color:var(--label);font-weight:600}
+.apPr{display:flex;flex-wrap:wrap;gap:6px 16px}.apPr span{display:inline-flex;align-items:center;gap:8px;font:600 .8125rem var(--font);font-variant-numeric:tabular-nums}
+.apPp{display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:var(--tint-bg)}.apPp p{color:var(--label)}
+.apN{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8125rem;color:var(--label2)}.apN b{color:var(--label);font-variant-numeric:tabular-nums}
 .k-legend i.c0{background:var(--tint)}.k-legend i.c1{background:var(--label3)}.k-legend i.c2{background:var(--violet)}
 .scCoinH{display:flex;align-items:center;gap:8px;margin:-6px 0 -4px -10px}.scCoinH b{display:block;font:650 1.06rem/1.3 var(--font)}.scCoinH small{display:block;font-size:.8125rem;color:var(--label2)}
 .scWarns{display:grid;gap:6px}
@@ -900,9 +923,9 @@ dialog#sheet.scFull{width:min(1100px,calc(100% - 24px));height:calc(100dvh - 40p
 @media (max-width:639px){.scT th.w,.scT td.w{display:none}.scT td,.scT th{padding:4px 3px}
   .scT .scTag.nuovo,.scT .scTag.uscita{display:none}.scT .scTag{white-space:normal;text-align:center;line-height:1.15;letter-spacing:.02em}}
 @media (min-width:900px){
-  #scSec{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"top top" "lz lz" "warn warn" "esp esp" "sum evid" "pos ing" "pos reg" "pos carta" "pos .";align-items:start}
+  #scSec{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"top top" "lz lz" "warn warn" "esp esp" "sum evid" "pos ing" "pos reg" "pos carta" "pos ." "app app";align-items:start}
   #scSec>.scTop{grid-area:top}#lzScan{grid-area:lz}#scWarn{grid-area:warn}#scSum{grid-area:sum;align-self:stretch}#scEvid{grid-area:evid;align-self:stretch}
-  #scPos{grid-area:pos}#scIng{grid-area:ing}#scReg{grid-area:reg}#scEsp{grid-area:esp}#scCarta{grid-area:carta}
+  #scPos{grid-area:pos}#scIng{grid-area:ing}#scReg{grid-area:reg}#scEsp{grid-area:esp}#scCarta{grid-area:carta}#scApp{grid-area:app}
 }
 .pzSem .k-light,.pzKey .k-light{width:20px;height:20px;font-size:.75rem;vertical-align:-5px}.pzKey{line-height:2}.emcV{color:var(--orange);font-weight:600}
 /* ---------- Oggi: resti della variante V2 usati nei popup (short simili, pannello del Mercato power, Contesto senza semafori) */
@@ -1410,6 +1433,9 @@ sulle uscite) e la card del contesto con tre semafori; il resto (perché, condiz
 <section class="k-card" id="scPos" aria-labelledby="scPosH"><header><h2 class="k-h" id="scPosH">Monete in posizione</h2></header><div id="scPosB" data-sk="l l60 b100 r20"></div></section>
 <section class="k-card" id="scCarta" aria-labelledby="scCartaH"><header><h2 class="k-h" id="scCartaH">Operazioni dello scanner · carta</h2><span class="k-pill warn">Solo carta · nessun ordine</span></header><div id="scCartaB" data-sk="p4 c120 r3"></div></section>
 <section class="k-card" id="scReg" aria-labelledby="scRegH"><header><h2 class="k-h" id="scRegH">Registri sulla carta</h2><span class="k-pill warn">Solo carta · nessun ordine</span></header><div id="scRegB" data-sk="r4"></div></section>
+<!-- «Cosa ha imparato il radar» (09/12/2026): report.apprendimento (radar/apprendimento.py), solo lettura. Sta qui, dopo i registri sulla carta che
+riassume: registro in avanti per strumento, allarmi di deriva, ipotesi preregistrate in osservazione. Nessuna regola cambia da sola. -->
+<section class="k-card" id="scApp" aria-labelledby="scAppH"><header><h2 class="k-h" id="scAppH">Cosa ha imparato il radar</h2><span class="k-pill" id="scAppP">Solo dati · decide l'utente</span></header><div id="scAppB" data-sk="r6 l l60 b90"></div></section>
 </div>
 </div>
 
@@ -3255,6 +3281,60 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
       `<b>${usd(X.valore == null ? M.bud : X.valore)}</b><small class="${cz(X.valore == null ? null : X.valore - M.bud)}">${X.valore == null ? "budget" : pct((X.valore / M.bud - 1) * 100, 1)}</small>`);
     const lt = [T && T.dati, B && B.dati, X.dati].map(late).join("");
     $("scRegB").innerHTML = `<div class="k-list">${h}</div>` + (lt ? `<div class="k-pills">${lt}</div>` : ""); };
+  // ---- Cosa ha imparato il radar (report.apprendimento, radar/apprendimento.py): solo lettura, misura in avanti, nessuna regola cambia da sola
+  const APP_NOTA = "Misura in avanti: solo dati arrivati dopo l'avvio di ogni registro. Nessuna regola cambia da sola.";
+  const drawApp = () => { const B = $("scAppB"), P = $("scAppP"), A = R.apprendimento, foot = note(APP_NOTA);
+    if (!B) return;
+    if (!A || typeof A !== "object" || !A.strumenti || typeof A.strumenti !== "object" || !Object.keys(A.strumenti).length) {
+      if (P) P.textContent = "non disponibile";
+      B.innerHTML = note("Dati dell'apprendimento non disponibili in questo aggiornamento.") + foot; return; }
+    const ST = A.strumenti, num = x => typeof x === "number" && isFinite(x);
+    const LIM = { "dentro": ["dentro", "pos"], "fuori dai limiti": ["fuori", "neg"], "non dichiarato": ["non dichiarato", ""], "non applicabile": ["non applicabile", ""], "non valutabile": ["non valutabile", "warn"] };
+    const lim = L => { const s = (L && L.stato) || "", m = LIM[s] || (s.startsWith("vedi ") ? ["non applicabile", ""] : [s || "non dichiarato", ""]); return kPill(e(m[0]), m[1]); };
+    const n0 = x => num(x) ? nfIT(x, 0) : "–";
+    const ore = x => num(x) ? `${nfIT(x, 1)} h` : null;
+    // diario: slittamento e ritardo medi delle esecuzioni vere contro il modello (dai blocchi diario di W3.2 BTC ed ETH)
+    const diaSub = () => [["BTC", ST.w32_btc], ["ETH", ST.w32_eth]].map(([a, X]) => { const d = X && X.diario; if (!d || !d.n) return "";
+      const sl = [num(d.slip_ingresso_pct) ? "ingresso " + pct(d.slip_ingresso_pct, 2) : "", num(d.slip_uscita_pct) ? "uscita " + pct(d.slip_uscita_pct, 2) : ""].filter(Boolean).join(", ");
+      const rt = [ore(d.ritardo_ingresso_h) ? "ingresso " + ore(d.ritardo_ingresso_h) : "", ore(d.ritardo_uscita_h) ? "uscita " + ore(d.ritardo_uscita_h) : ""].filter(Boolean).join(", ");
+      return `${a}: ${pl(d.n, "operazione", "operazioni")}${sl ? ` · slittamento medio ${sl}` : ""}${rt ? ` · ritardo medio ${rt}` : ""}`; }).filter(Boolean).join("<br>");
+    const ris = s => { const ch = s.chiusi || 0, ap = (s.aperti_pnl_pct || []).filter(num);
+      const sub = ch ? (num(s.wr) ? `WR ${nfIT(s.wr, 0)}% su ${pl(ch, "chiuso", "chiusi")}` : pl(ch, "chiuso", "chiusi")) : ap.length ? `${ap.length === 1 ? "aperta" : "aperte"} ${ap.map(x => pct(x, 1)).join(", ")}` : "nessuna chiusa";
+      const v = ch && num(s.cumulato_pct) ? s.cumulato_pct : ch && num(s.medio_pct) ? s.medio_pct : !ch && num(s.cumulato_pct) ? s.cumulato_pct : null;
+      const b = v != null ? `<b class="${cz(v)}">${pct(v, 1)}</b>` : num(s.dlog_medio) ? `<b class="${cz(s.dlog_medio)}">Δlog ${nfIT(s.dlog_medio, 3)}</b>` : ch && num(s.wr) ? `<b>WR ${nfIT(s.wr, 0)}%</b>` : "<b>–</b>";
+      return b + `<small>${sub}</small>`; };
+    const rows = Object.entries(ST).map(([k, s]) => { s = s || {}; const ok = s.stato === "ok";
+      const sub = k === "diario" ? (diaSub() || e(s.motivo || "nessuna operazione vera registrata")) : !ok && s.motivo ? e(s.motivo) : s.avvio ? `dal ${dIt(s.avvio)}` : "";
+      const mob = num(s.n_segnali) ? `${pl(s.n_segnali, "segnale", "segnali")} · ${n0(s.chiusi)} ${s.chiusi === 1 ? "chiuso" : "chiusi"} / ${n0(s.aperti)} ${s.aperti === 1 ? "aperto" : "aperti"}` : "";
+      return `<tr><td class="n"><b>${e(s.nome || k)}</b>${sub ? `<small>${sub}</small>` : ""}${mob ? `<small class="apM">${mob}</small>` : ""}</td>` +
+        `<td class="s">${n0(s.n_segnali)}</td><td class="c">${num(s.chiusi) || num(s.aperti) ? `${n0(s.chiusi)} / ${n0(s.aperti)}` : "–"}</td>` +
+        `<td class="r">${ris(s)}</td><td class="l">${lim(s.limiti)}</td></tr>`; }).join("");
+    const tab = `<table class="grid apT"><thead><tr><th>Strumento</th><th>Segnali in avanti</th><th>Chiusi / aperti</th><th>Risultato</th><th>Limiti del backtest</th></tr></thead><tbody>${rows}</tbody></table>`;
+    const unita = Object.entries(ST).filter(([, s]) => s && (s.unita || (s.limiti && s.limiti.dato))).map(([k, s]) =>
+      `<p class="k-note"><b>${e(s.nome || k)}</b>: ${[s.unita ? e(s.unita) : "", s.limiti && s.limiti.dato ? "limiti: " + e(s.limiti.dato) : ""].filter(Boolean).join(" · ")}</p>`).join("");
+    // allarmi di deriva e controlli: in evidenza solo se ci sono
+    const AL = Array.isArray(A.allarmi) ? A.allarmi : [], CO = Array.isArray(A.controlli) ? A.controlli : [];
+    const al = AL.length || CO.length ? (AL.length ? `<div class="apAl" role="alert">${AL.map(a => `<p><b>${e(a.nome || a.strumento)}</b> fuori dai limiti del backtest${a.dato ? ": " + e(a.dato) : ""}</p>`).join("")}</div>` : "") +
+      (CO.length ? `<div class="apAl w">${CO.map(c => `<p>${e(c)}</p>`).join("")}</div>` : "") : `<p class="apOk">Nessun allarme.</p>`;
+    // ipotesi in osservazione: candidati preregistrati della revisione settimanale
+    const RV = A.revisione && typeof A.revisione === "object" ? A.revisione : null;
+    const CA = RV && Array.isArray(RV.candidati) ? RV.candidati : (A.proposte || []).map(x => Object.assign({ esito: "proposta" }, x));
+    const nome = id => { const s = String(id || "ipotesi").replace(/_/g, " ").replace(/\bv(\d+)\b/gi, "V$1"); return s.charAt(0).toUpperCase() + s.slice(1); };
+    const fonteT = f => e(f || "non indicata");
+    const prog = (n, m, w) => `<span>${kPbar(m ? Math.min(100, (n || 0) / m * 100) : 0)}${nfIT(n || 0, 0)}/${nfIT(m, 0)} ${w}</span>`;
+    const SI = { true: "sì", false: "no" };
+    const val = v => v == null ? "–" : typeof v === "boolean" ? SI[v] : num(v) ? nfIT(v, Number.isInteger(v) ? 0 : Math.abs(v) < 1 ? 4 : 2) : typeof v === "object" ? Object.entries(v).map(([k, x]) => `${e(k.replace(/_/g, " "))} ${val(x)}`).join(", ") : e(v);
+    const numeri = o => o && typeof o === "object" && Object.keys(o).length ? `<ul class="apN">${Object.entries(o).map(([k, v]) => `<li>${e(k.replace(/_/g, " "))}: <b>${val(v)}</b></li>`).join("")}</ul>` : "";
+    const ES = { "proposta": "tint", "respinta": "", "in raccolta": "", "non valutabile": "warn" };
+    const cands = CA.map(c => { const pr = c.esito === "proposta", pg = [c.settimane_minime ? prog(c.settimane, c.settimane_minime, "settimane") : "", c.eventi_minimi ? prog(c.eventi, c.eventi_minimi, "eventi") : ""].join("");
+      return `<div class="apC${pr ? " on" : ""}"><div class="apCh"><b>${e(nome(c.id))}</b>${kPill(e(c.esito || "–"), ES[c.esito] || "")}</div>` +
+        `<p>Fonte: ${fonteT(c.fonte)}</p>` + (pg ? `<div class="apPr">${pg}</div>` : "") + (c.descrizione ? `<p>${e(c.descrizione)}</p>` : "") +
+        (pr ? `<div class="apPp"><p><b>Motivazione:</b> ${e(c.motivazione || "–")}${c.decisa_il ? ` (revisione del ${dIt(c.decisa_il)})` : ""}</p>${numeri(c.numeri)}<p><b>Proposta: non si applica da sola, decide l'utente.</b></p></div>`
+          : c.motivazione && !pg ? `<p>${e(c.motivazione)}</p>` : "") + `</div>`; }).join("");
+    if (P) P.textContent = RV && RV.settimana ? `revisione del ${dIt(RV.settimana)}` : "Solo dati · decide l'utente";
+    B.innerHTML = kSec("Strumenti", tab) + kSec("Allarmi di deriva e controlli", al) +
+      kSec("Ipotesi in osservazione", cands || note(RV ? "Nessun candidato registrato." : "Nessuna revisione settimanale ancora.")) +
+      (unita ? det("Unità di misura e limiti", unita) : "") + foot; };
   const trxHtml = () => { if (!T || !T.stato) return note(`Registro di TRX non disponibile in questo aggiornamento${T && T.dati && T.dati.nota ? ": " + e(T.dati.nota) : "."}`);
     const st = T.stato, OP = T.operazioni || [], F = T.rif || {}, V = T.valutazioni || [];
     return note(`${tag("carta", T.nota)} W3.2 su TRX entra solo se W3.2 su BTC è nello stesso verso (cancello). ${st.lato === "flat" && st.perche ? e(st.perche.charAt(0).toUpperCase() + st.perche.slice(1)) + "." : ""}`) +
@@ -3366,6 +3446,7 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
   $("scIngM").onclick = openIng;
 
   drawReg(); drawEv();
+  try { drawApp(); } catch (err) { console.error("[apprendimento]", err); const b = $("scAppB"); if (b) b.innerHTML = note("Dati dell'apprendimento non leggibili in questo aggiornamento.") + note(APP_NOTA); }
   if (!S || !RW.length) {
     const na = note(`Scanner non disponibile in questo aggiornamento${S && S.dati && S.dati.nota ? ": " + e(S.dati.nota) : "."}`);
     $("scSumB").innerHTML = na; $("scPosB").innerHTML = ""; $("scEspB").innerHTML = ""; $("scCartaB").innerHTML = ""; $("scIngB").innerHTML = ""; $("scIngM").hidden = true; $("scSub").textContent = "informativa"; return;

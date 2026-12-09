@@ -13,14 +13,18 @@ Regole dichiarate (le stesse nella pagina, che le ricalcola dal vivo ogni minuto
   t = ultima ora chiusa; σ1h = deviazione standard dei rendimenti log orari delle ore dei 30 giorni prima del giorno UTC di t
   (almeno 600 ore valide, rendimenti solo fra ore consecutive).
 - FUNDING: ultimo pagamento 8h Binance già avvenuto (data/cz_funding_8h.csv, da Coinalyze) e media dei pagamenti degli
-  ultimi 7 giorni; per BTC anche l'ultimo campione orario stimato (data/funding_live.csv), se ha meno di 3 ore.
+  ultimi 7 giorni; anche l'ultimo campione orario stimato, se ha meno di 3 ore (BTC data/funding_live.csv, ETH
+  data/funding_live_eth.csv: file a parte perché funding_live.csv alimenta il funding provvisorio di W3.2).
 - OI: open interest orario OKX in unità della moneta (rubik open-interest-history, oiCcy: la stessa fonte della mappa delle
-  liquidazioni, radar/liqmap.okx_hourly; in moneta come nello studio, non in $), variazione a 4 e 24 ore.
+  liquidazioni, radar/liqmap.okx_hourly; in moneta come nello studio, non in $), variazione a 4 e 24 ore. Registro compatto
+  data/oi_1h.csv (time, asset, oi; solo aggiunte, al massimo OI_GIORNI giorni): si legge il file e si chiama OKX (una volta
+  per asset e per giro, solo le ore mancanti) soltanto se il file non ha l'ora corrente o i campioni a 4 e 24 ore. Se OKX
+  non risponde si usa il file, purché l'ultimo campione abbia al massimo OI_MAX_ETA_H ore.
 - SQUEEZE IN CORSO (solo informativo, lezione 144): spinta ≥ 2σ ∧ OI in salita a 4 ore ∧ ultimo funding ≤ 0.
   Un dato mancante = «non valutabile», mai un valore inventato.
 - LIVELLI: massimo e minimo del giorno UTC precedente e della settimana precedente (lunedì–domenica, UTC) dalle candele
-  orarie; cluster di liquidazione Hyperliquid più vicini sopra e sotto (posizioni reali di data/liqsnap/hl_state.json, stesse
-  fasce e stessa regola dei cluster di radar/liqsnap: solo BTC, il registratore non legge ETH). I livelli del tool (mappa unica
+  orarie; cluster di liquidazione Hyperliquid più vicini sopra e sotto (posizioni reali di data/liqsnap/hl_state.json per BTC
+  e data/liqsnap/hl_eth_state.json per ETH, stesse fasce e stessa regola dei cluster di radar/liqsnap). I livelli del tool (mappa unica
   report["livelli"], trailing di W3.2) li aggiunge la pagina, che ha il report intero.
 - DISTANZE: in % dal prezzo e in ATR 4h (media semplice del true range delle ultime 14 candele 4h chiuse).
 
@@ -52,6 +56,10 @@ SIG_GIORNI, SIG_MIN = 30, 600
 SPINTA_ORE, SQUEEZE_K = 4, 2.0
 ATR_N = 14
 FUNDING_LIVE_MAX_H = 3.0
+LIVE_FILES = ("funding_live.csv", "funding_live_eth.csv")
+HL_STATE = {"BTC": "hl_state.json", "ETH": "hl_eth_state.json"}
+OI_FILE, OI_GIORNI, OI_TAGLIO_GIORNI = "oi_1h.csv", 60, 55   # oltre 60 giorni si taglia a 55 (riscrittura ogni ~5 giorni)
+OI_MAX_ETA_H = 3.0           # OKX giù e file con l'ultimo campione più vecchio: OI non disponibile (nessun dato vecchio spacciato per attuale)
 LEZIONE = 144
 NOTA = "Monitor: stati e livelli, nessun setup ha superato i test (lezione 144). Non è un segnale."
 REGOLE = {
@@ -267,10 +275,10 @@ def candele_15m(asset: str, now: pd.Timestamp, get) -> tuple[pd.DataFrame | None
     return None, None
 
 
-def oi_okx(asset: str, get) -> pd.Series | None:
-    """OI orario OKX in moneta (oiCcy, colonna 2 di [ts, oi, oiCcy, oiUsd]) delle ultime 30 ore."""
+def oi_okx(asset: str, get, limit: int = 30) -> pd.Series | None:
+    """OI orario OKX in moneta (oiCcy, colonna 2 di [ts, oi, oiCcy, oiUsd]) delle ultime `limit` ore."""
     try:
-        r = get(OKX_OI, params={"instId": OKX_INST[asset], "period": "1H", "limit": 30}, timeout=TIMEOUT)
+        r = get(OKX_OI, params={"instId": OKX_INST[asset], "period": "1H", "limit": limit}, timeout=TIMEOUT)
         r.raise_for_status()
         rows = r.json().get("data") or []
         s = pd.Series({pd.to_datetime(int(x[0]), unit="ms"): float(x[2]) for x in rows}, dtype=float).sort_index()
@@ -278,6 +286,82 @@ def oi_okx(asset: str, get) -> pd.Series | None:
     except Exception as e:  # noqa: BLE001
         print(f"[breve] {asset} OI OKX non letto ({type(e).__name__})")
         return None
+
+
+def oi_mancanti(s: pd.Series | None, now: pd.Timestamp) -> int:
+    """Ore da chiedere a OKX: 0 se il file ha già l'ora corrente e i campioni a −4 e −24 ore; altrimenti le ore dall'ultimo
+    campione (+2 di margine), tra 6 e 30 (30 = senza file, come prima)."""
+    t = now.floor("h")
+    if s is None or not len(s):
+        return 30
+    have = set(s.index)
+    if all(t - pd.Timedelta(hours=h) in have for h in (0, 4, 24)):
+        return 0
+    if t - pd.Timedelta(hours=24) not in have:
+        return 30
+    return int(min(30, max(6, (t - s.index.max()) / pd.Timedelta(hours=1) + 2)))
+
+
+def oi_file_leggi(path: Path, asset: str) -> pd.Series | None:
+    """Serie oraria dell'OI di un asset da data/oi_1h.csv (None se il file manca o non ha l'asset)."""
+    try:
+        if not path.exists():
+            return None
+        d = pd.read_csv(path, parse_dates=["time"])
+        d = d[(d["asset"] == asset) & (d["oi"] > 0)].dropna(subset=["oi"])
+        s = d.groupby("time")["oi"].first().astype(float).sort_index()
+        return s if len(s) else None
+    except Exception as e:  # noqa: BLE001
+        print(f"[breve] {path.name} non letto ({type(e).__name__})")
+        return None
+
+
+def oi_file_aggiungi(path: Path, asset: str, nuovi: pd.Series | None, now: pd.Timestamp) -> int:
+    """Aggiunge in coda le ore nuove (successive all'ultima già salvata per l'asset; nessuna riscrittura delle vecchie).
+    Oltre OI_GIORNI giorni si taglia a OI_TAGLIO_GIORNI (unica riscrittura). Ritorna le righe aggiunte."""
+    if nuovi is None or not len(nuovi):
+        return 0
+    old = pd.read_csv(path, parse_dates=["time"]) if path.exists() else pd.DataFrame(columns=["time", "asset", "oi"])
+    mine = old[old["asset"] == asset]
+    last = mine["time"].max() if len(mine) else None
+    n = nuovi[(nuovi > 0) & (nuovi.index <= now)]
+    if last is not None and not pd.isna(last):
+        n = n[n.index > last]
+    rows = pd.DataFrame({"time": n.index.strftime("%Y-%m-%d %H:%M"), "asset": asset, "oi": n.round(2).values})
+    if len(old) and pd.to_datetime(old["time"]).min() < now - pd.Timedelta(days=OI_GIORNI):
+        from .data import write_atomic
+        keep = old[old["time"] >= now - pd.Timedelta(days=OI_TAGLIO_GIORNI)].copy()
+        keep["time"] = keep["time"].dt.strftime("%Y-%m-%d %H:%M")
+        write_atomic(path, pd.concat([keep, rows]).to_csv(index=False))
+        return len(rows)
+    if len(rows):
+        new = not path.exists()
+        with open(path, "a") as fh:
+            fh.write(rows.to_csv(index=False, header=new))
+    return len(rows)
+
+
+def oi_serie(asset: str, now: pd.Timestamp, get, data_dir: Path) -> tuple[pd.Series | None, str | None]:
+    """OI orario per oi_var: file data/oi_1h.csv, completato con AL MASSIMO una chiamata OKX (solo se il file non basta).
+    Ritorna (serie, fonte) con fonte "file", "OKX" o "file (OKX non disponibile)"."""
+    path = Path(data_dir) / OI_FILE
+    s = oi_file_leggi(path, asset)
+    k = oi_mancanti(s, now)
+    if not k:
+        return s, "file"
+    o = oi_okx(asset, get, limit=k)
+    if o is not None:
+        try:
+            oi_file_aggiungi(path, asset, o, now)
+        except Exception as e:  # noqa: BLE001
+            print(f"[breve] {asset} {OI_FILE} non aggiornato ({type(e).__name__})")
+        if s is not None:   # stesso istante: vince OKX (valore appena letto); niente buchi coperti con valori inventati
+            o = pd.concat([s[~s.index.isin(o.index)], o]).sort_index()
+        return o, "OKX"
+    if s is not None and now - s.index.max() <= pd.Timedelta(hours=OI_MAX_ETA_H):
+        print(f"[breve] {asset} OI OKX non letto: uso {OI_FILE} (ultimo campione {s.index.max()})")
+        return s, "file (OKX non disponibile)"
+    return None, None
 
 
 def _csv_t(path: Path, col: str) -> pd.DataFrame | None:
@@ -289,7 +373,8 @@ def _csv_t(path: Path, col: str) -> pd.DataFrame | None:
 
 
 def asset_giro(asset: str, now: pd.Timestamp, get, data_dir: Path, cz, live, hl_state, hourly=None) -> dict:
-    """Blocco di un asset. `hourly(asset, now)` → (candele orarie chiuse, fonte): di norma avvisi_mercato.hourly_giro."""
+    """Blocco di un asset. `hourly(asset, now)` → (candele orarie chiuse, fonte): di norma avvisi_mercato.hourly_giro.
+    `hl_state`: stato del registratore on-chain DELL'ASSET (data/liqsnap/hl_state.json o hl_eth_state.json), None se manca."""
     note = []
     if hourly is None:
         from .avvisi_mercato import hourly_giro
@@ -319,19 +404,20 @@ def asset_giro(asset: str, now: pd.Timestamp, get, data_dir: Path, cz, live, hl_
     fu = funding(cz, asset, now, live)
     if fu is None:
         note.append("funding non disponibile")
-    oi = oi_var(oi_okx(asset, get), now)
+    oi_s, oi_fonte = oi_serie(asset, now, get, data_dir)
+    oi = oi_var(oi_s, now)
     if oi is None:
         note.append("open interest non disponibile")
+    else:
+        oi["fonte"] = oi_fonte
     liv = giorno_settimana(h, now)
-    hl = None
-    if asset == "BTC":
-        hl = hl_livelli(hl_state, prezzo, now.timestamp() if now.tzinfo else now.tz_localize("UTC").timestamp())
-        for lato, nome in (("sopra", "Liquidazioni short Hyperliquid"), ("sotto", "Liquidazioni long Hyperliquid")):
-            c = (hl or {}).get(lato)
-            if c:
-                liv.append({"nome": nome, "tipo": "liq_hl", "lato": lato, "prezzo": c["price"], "usd": c["usd"], "n": c["n"]})
-        if not hl:
-            note.append("livelli Hyperliquid non disponibili")
+    hl = hl_livelli(hl_state, prezzo, now.timestamp() if now.tzinfo else now.tz_localize("UTC").timestamp())
+    for lato, nome in (("sopra", "Liquidazioni short Hyperliquid"), ("sotto", "Liquidazioni long Hyperliquid")):
+        c = (hl or {}).get(lato)
+        if c:
+            liv.append({"nome": nome, "tipo": "liq_hl", "lato": lato, "prezzo": c["price"], "usd": c["usd"], "n": c["n"]})
+    if not hl:
+        note.append("livelli Hyperliquid non disponibili")
     return {
         "ok": prezzo is not None, "prezzo": _f(prezzo, 2), "prezzo_t": prezzo_t, "fonte": fonte_m or fonte_h,
         "trend": {"15m": trend(chiuse15), "1h": trend(h), "4h": trend(c4)},
@@ -347,16 +433,25 @@ def giro(d=None, f=None, now=None, data_dir: Path | None = None, get=None, hourl
     data_dir = Path(data_dir or DATA_DIR)
     get = get or requests.get
     cz = _csv_t(data_dir / "cz_funding_8h.csv", "time")
-    live = _csv_t(data_dir / "funding_live.csv", "time")
-    try:
-        hl_state = json.loads((data_dir / "liqsnap" / "hl_state.json").read_text())
-    except (OSError, ValueError):
-        hl_state = None
+    lv = [x for x in (_csv_t(data_dir / n, "time") for n in LIVE_FILES) if x is not None and len(x)]
+    live = pd.concat(lv).sort_index() if lv else None
+    hl_state = {}
+    for a, n in HL_STATE.items():
+        try:
+            hl_state[a] = json.loads((data_dir / "liqsnap" / n).read_text())
+        except (OSError, ValueError):
+            hl_state[a] = None
     out = {"versione": 1, "ts": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "nota": NOTA, "lezione": LEZIONE, "regole": REGOLE, "asset": {}}
     for a in ASSETS:
         try:
-            out["asset"][a] = asset_giro(a, now, get, data_dir, cz, live, hl_state, hourly)
+            out["asset"][a] = asset_giro(a, now, get, data_dir, cz, live, hl_state.get(a), hourly)
         except Exception as e:  # noqa: BLE001
             print(f"[breve] {a} non calcolato: {e!r}")
             out["asset"][a] = {"ok": False, "note": [f"errore: {type(e).__name__}"]}
+    try:   # registro delle operazioni brevi del diario Telegram (radar/journal.py, parola «breve»): solo lettura
+        from . import journal
+        out["registro"] = journal.breve_registro(journal._read(data_dir / "journal.json", {}))
+    except Exception as e:  # noqa: BLE001
+        print(f"[breve] registro non letto: {e!r}")
+        out["registro"] = None
     return out

@@ -13,7 +13,8 @@ radar/avvisi_mercato.py): un promemoria che scade di notte parte al primo giro d
 entrambi, parte un solo messaggio (l'ultimo). Il contatore si aggiorna SOLO se Telegram conferma l'invio (stesso schema degli
 altri avvisi): un invio fallito si ripropone al giro dopo.
 
-Nessun promemoria (l'attesa si chiude) se: il diario ha l'operazione (ingresso o uscita dello stesso asset dopo il riferimento),
+Nessun promemoria (l'attesa si chiude) se: il diario ha l'operazione (ingresso o uscita dello stesso asset dopo il riferimento;
+le operazioni di breve termine, strategy "breve", non contano),
 c'è un /nonentro dello stesso asset dopo il riferimento, la posizione del modello è già chiusa (ingresso) o il segnale/l'uscita
 è stato ritirato. Senza la valutazione dell'asset in questo giro non si decide nulla (nessun invio, nessuna chiusura).
 Solo messaggi: segnali, stop, uscite e storico di W3.2 non cambiano.
@@ -110,8 +111,8 @@ def confermata(x: dict, j: dict) -> str | None:
         if (s.get("asset") or "BTC") == a and _after(s.get("time"), rif):
             return "/nonentro"
     for t in j.get("trades") or []:
-        if (t.get("asset") or "BTC") != a:
-            continue
+        if t.get("strategy") == "breve" or (t.get("asset") or "BTC") != a:
+            continue   # operazioni di breve termine (/entrato … breve): non confermano W3.2
         if x["kind"] == "ingresso":
             e0 = (t.get("entries") or [{}])[0]
             if _after(e0.get("time"), rif) and (not x.get("side") or t.get("side") == x["side"]):

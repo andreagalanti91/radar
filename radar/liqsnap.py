@@ -28,6 +28,14 @@ fasce già aggregate. data/liqsnap/{hl,lighter}_YYYY-MM.csv.gz, colonne ts, mid,
 fascia k = prezzi di liquidazione in [mid·(1+k·0,25%), mid·(1+(k+1)·0,25%)), k da −60 a 59 (±15%), solo fasce non vuote.
 Ogni ora si AGGIUNGE un membro gzip in coda (il file non si riscrive: i delta git restano piccoli). Una riga di copertura per giro
 in data/liqsnap/coverage_YYYY-MM.csv (conti letti, nozionale BTC, posizioni scartate e perché, fuori fascia, secondi).
+
+ETH (dal 09/12/2026, per il monitor Breve): stesse fonti, stesse fasce, stesso formato, file separati
+data/liqsnap/{hl,lighter}_eth_YYYY-MM.csv.gz, stati {hl,lighter}_eth_state.json, copertura data/liqsnap/coverage_eth_YYYY-MM.csv
+(colonna ex = hl_eth / lighter_eth). I file BTC non cambiano. Nessuna richiesta in più per i conti già letti: clearinghouseState
+(Hyperliquid) e account (Lighter) restituiscono tutte le posizioni del conto, e l'ETH si ricava dalle stesse risposte. In più solo
+i conti "caldi" in ETH non già letti (al massimo HOT_MAX["hl_eth"] / HOT_MAX["lighter_eth"], stesso limitatore e stesse pause) e
+l'OI ETH di Lighter (una richiesta). La parte ETH gira DOPO che la fotografia BTC è salvata, in try/except: un errore ETH non tocca
+BTC. Nei file ETH la colonna/campo "btc" delle posizioni è la quantità in ETH (nome tenuto per riusare le stesse funzioni).
 """
 from __future__ import annotations
 
@@ -52,7 +60,9 @@ KMIN, KMAX = -int(round(RNG / STEP)), int(round(RNG / STEP)) - 1   # −60 … 5
 MIN_ACCOUNT_USD = 1e6  # conti della classifica da coprire
 ROT_SLOTS = 6          # ogni conto almeno ogni 6 ore
 HOT_USD = 1e6          # posizioni BTC ≥ $1M: si rileggono ogni ora
-HOT_MAX = {"hl": 150, "lighter": 25}
+HOT_MAX = {"hl": 150, "lighter": 25, "hl_eth": 60, "lighter_eth": 10}
+COINS = {"hl": "BTC", "lighter": "BTC", "hl_eth": "ETH", "lighter_eth": "ETH"}
+LT_MARKET = {"BTC": 1, "ETH": 0}   # market_id di Lighter (orderBookDetails)
 MAX_AGE_H = 6.5        # letture più vecchie: scartate (dati vecchi)
 FRESH_S = 900          # una lettura Hyperliquid con "time" più vecchio di 15 minuti è considerata vecchia
 HL_RATE = 7.0          # richieste/s verso Hyperliquid (peso 2 → ~840/min, sotto il limite di 1.200)
@@ -319,8 +329,12 @@ def _compact(ps: list[dict]) -> list[dict]:
              "lev": p.get("lev"), "ts": round(p["ts"]) if p.get("ts") else None, "acct": p["acct"], "ex": p["ex"]} for p in ps]
 
 
+_COV_LOCK = threading.Lock()
+
+
 def _record(ex: str, d: Path, ts: str, now: float, mid: float, fresh: dict[str, list], target: int, failed: int, n429: int,
             stale_reads: int, t0: float, write: bool, oi_usd: float | None = None, chain: bool = False) -> dict:
+    coin = COINS.get(ex, "BTC")
     """Unisce letture fresche e stato, controlla, aggrega, scrive fotografia + copertura, logga. Ritorna il riassunto."""
     sp = d / f"{ex}_state.json"
     st = _load(sp)
@@ -333,11 +347,11 @@ def _record(ex: str, d: Path, ts: str, now: float, mid: float, fresh: dict[str, 
            "cached": cached, "holders": len(acc), "positions": c["positions"], **{k: round(c[k]) for k in
            ("ntl_long", "ntl_short", "binned_long", "binned_short", "beyond_long", "beyond_short", "no_liq_usd")},
            "wrong_side": c["wrong_side"], "stale": stale + stale_reads, "dupes": dupes, "secs": round(time.time() - t0, 1)}
-    print(f"[liqsnap] {ex}: conti letti {cov['read']}/{target} (falliti {failed}, 429: {n429}), con BTC {len(acc)} "
-          f"({len(acc) - cached} freschi, {cached} da letture ≤ {MAX_AGE_H} h); nozionale BTC long ${c['ntl_long'] / 1e6:,.0f}M "
+    print(f"[liqsnap] {ex}: conti letti {cov['read']}/{target} (falliti {failed}, 429: {n429}), con {coin} {len(acc)} "
+          f"({len(acc) - cached} freschi, {cached} da letture ≤ {MAX_AGE_H} h); nozionale {coin} long ${c['ntl_long'] / 1e6:,.0f}M "
           f"short ${c['ntl_short'] / 1e6:,.0f}M; in fascia ±15% long ${c['binned_long'] / 1e6:,.0f}M short ${c['binned_short'] / 1e6:,.0f}M; "
           f"senza liq ${c['no_liq_usd'] / 1e6:,.0f}M; scartate: lato sbagliato {c['wrong_side']}, vecchie {stale + stale_reads}, doppioni {dupes}; "
-          f"{cov['secs']} s" + (f"; copertura dell'OI BTC dell'exchange (${oi_usd / 1e6:,.0f}M per lato): long "
+          f"{cov['secs']} s" + (f"; copertura dell'OI {coin} dell'exchange (${oi_usd / 1e6:,.0f}M per lato): long "
                                 f"{c['ntl_long'] / oi_usd:.0%}, short {c['ntl_short'] / oi_usd:.0%}" if oi_usd else ""))
     if target and failed > target / 2:
         print(f"[liqsnap] {ex}: più di metà delle letture fallite: fotografia parziale")
@@ -345,13 +359,14 @@ def _record(ex: str, d: Path, ts: str, now: float, mid: float, fresh: dict[str, 
     if write and target - failed > 0 and c["positions"] > 0:
         m = ts[:7]
         append_gz(d / f"{ex}_{m}.csv.gz", snapshot_rows(ts, mid, b), ["ts", "mid", "k", "long_usd", "short_usd", "n_long", "n_short"])
-        cf = d / f"coverage_{m}.csv"
-        new = not cf.exists()
-        with open(cf, "a", newline="") as fh:
-            w = csv.DictWriter(fh, COV_FIELDS, lineterminator="\n")
-            if new:
-                w.writeheader()
-            w.writerow(cov)
+        cf = d / (f"coverage_{m}.csv" if coin == "BTC" else f"coverage_{coin.lower()}_{m}.csv")
+        with _COV_LOCK:   # hl e lighter scrivono in parallelo: senza lucchetto il primo giro del mese aveva due intestazioni
+            new = not cf.exists()
+            with open(cf, "a", newline="") as fh:
+                w = csv.DictWriter(fh, COV_FIELDS, lineterminator="\n")
+                if new:
+                    w.writeheader()
+                w.writerow(cov)
         wrote = True
     elif write:
         print(f"[liqsnap] {ex}: nessuna lettura valida, fotografia non scritta (nessun dato inventato)")
@@ -406,7 +421,9 @@ def todo_list(prio: list[str], hot_: list[str], rot: list[str], skip=()) -> list
     return [a for a in dict.fromkeys(x.lower() for x in list(prio) + list(hot_) + list(rot)) if a not in skip]
 
 
-def run_lighter(d: Path, ts: str, hour: int, mid: float, write: bool, deadline: float | None = None, chain: bool = False) -> dict:
+def run_lighter(d: Path, ts: str, hour: int, mid: float, write: bool, deadline: float | None = None, chain: bool = False,
+                keep: dict | None = None) -> dict:
+    """`keep`: se dato, riceve le risposte lette {indirizzo: (risposta, ora)} (riuso per ETH, nessuna richiesta in più)."""
     t0, now, s = time.time(), time.time(), requests.Session()
     addrs = lighter_accounts(d, s)
     st = _load(d / "lighter_state.json")
@@ -427,20 +444,26 @@ def run_lighter(d: Path, ts: str, hour: int, mid: float, write: bool, deadline: 
             if r is None:
                 failed += 1; n429 += 1
                 continue
-            fresh[a] = parse_lighter(r, time.time())
+            tr = time.time()
+            fresh[a] = parse_lighter(r, tr)
+            if keep is not None:
+                keep[a] = (r, tr)
         except Exception:  # noqa: BLE001
             failed += 1
     return _record("lighter", d, ts, now, mid, fresh, len(todo), failed, n429, 0, t0, write, oi, chain)
 
 
 def run_hl(d: Path, ts: str, hour: int, mid: float, write: bool, big: list[str], base_states: dict | None, hl: _HL,
-           oi: float | None = None, prio: list[str] | None = None, chain: bool = False) -> dict:
+           oi: float | None = None, prio: list[str] | None = None, chain: bool = False, keep: dict | None = None) -> dict:
+    """`keep`: se dato, riceve tutti gli stati letti {indirizzo: clearinghouseState} (riuso per ETH)."""
     t0, now = time.time(), time.time()
     st = _load(d / "hl_state.json")
     base_states = {a.lower(): v for a, v in (base_states or {}).items()}
     todo = todo_list(prio or [], hot(st.get("acc", {}), mid, cap=HOT_MAX["hl"]), rotation(big, hour) if write else [], base_states)
     got, failed = hl.states(todo)
     states = {**base_states, **{a.lower(): v for a, v in got.items()}}
+    if keep is not None:
+        keep.update(states)
     fresh, stale_reads = {}, 0
     for a, s in states.items():
         t = _f((s or {}).get("time")) / 1000
@@ -450,6 +473,55 @@ def run_hl(d: Path, ts: str, hour: int, mid: float, write: bool, big: list[str],
         fresh[a] = parse_hl(s, a)
     target = len(todo) + len(base_states)
     return _record("hl", d, ts, now, mid, fresh, target, failed, hl.n429, stale_reads, t0, write, oi, chain)
+
+
+def run_hl_eth(d: Path, ts: str, mid: float, write: bool, states: dict, hl: _HL, oi: float | None = None,
+               chain: bool = False) -> dict:
+    """Fotografia ETH di Hyperliquid dagli stati già letti per BTC (`states`) + i conti "caldi" in ETH non ancora letti
+    (stesso limitatore e stessa scadenza del giro). File hl_eth_*."""
+    t0, now = time.time(), time.time()
+    st = _load(d / "hl_eth_state.json")
+    states = {a.lower(): v for a, v in (states or {}).items()}
+    extra = [a for a in hot(st.get("acc", {}), mid, cap=HOT_MAX["hl_eth"]) if a.lower() not in states]
+    got, failed = hl.states(extra) if extra else ({}, 0)
+    states = {**states, **{a.lower(): v for a, v in got.items()}}
+    fresh, stale_reads = {}, 0
+    for a, s in states.items():
+        t = _f((s or {}).get("time")) / 1000
+        if not t or now - t > FRESH_S:
+            stale_reads += 1
+            continue
+        fresh[a] = parse_hl(s, a, "ETH")
+    return _record("hl_eth", d, ts, now, mid, fresh, len(states) - len(got) + len(extra), failed, hl.n429, stale_reads, t0,
+                   write, oi, chain)
+
+
+def run_lighter_eth(d: Path, ts: str, mid: float, write: bool, reads: dict, deadline: float | None = None,
+                    chain: bool = False, session=None) -> dict:
+    """Fotografia ETH di Lighter dalle risposte già lette per BTC (`reads` = {indirizzo: (risposta, ora)}) + i conti "caldi"
+    in ETH non ancora letti (stessa pausa di 1,1 s). File lighter_eth_*."""
+    t0, now, s = time.time(), time.time(), session or requests.Session()
+    st = _load(d / "lighter_eth_state.json")
+    extra = [a for a in hot(st.get("acc", {}), mid, cap=HOT_MAX["lighter_eth"]) if a not in reads]
+    fresh, failed, n429, oi = {a: parse_lighter(r, tr, "ETH") for a, (r, tr) in (reads or {}).items()}, 0, 0, None
+    try:   # open interest ETH di Lighter (mercato 0): misura della copertura
+        o = ((_lt_get(s, "orderBookDetails", {"market_id": LT_MARKET["ETH"]}) or {}).get("order_book_details") or [{}])[0]
+        oi = _f(o.get("open_interest")) * mid if o.get("symbol") == "ETH" else None
+    except Exception:  # noqa: BLE001
+        pass
+    for a in extra:
+        if deadline and time.monotonic() > deadline:
+            failed += 1
+            continue
+        try:
+            r = _lt_get(s, "account", {"by": "l1_address", "value": a, "active_only": "true"})
+            if r is None:
+                failed += 1; n429 += 1
+                continue
+            fresh[a] = parse_lighter(r, time.time(), "ETH")
+        except Exception:  # noqa: BLE001
+            failed += 1
+    return _record("lighter_eth", d, ts, now, mid, fresh, len(reads or {}) + len(extra), failed, n429, 0, t0, write, oi, chain)
 
 
 CHAIN_ALIVE_H = 2.0    # la catena oraria (liqsnap.yml) è "viva" se ha aggiornato uno stato da meno di 2 ore
@@ -503,7 +575,7 @@ def record(data_dir, base_states: dict | None, big: list[str], ref_price: float 
         return view(d, ref_price)
     deadline = time.monotonic() + budget_s
     hl = _HL(deadline=deadline)
-    mid, hl_oi = 0.0, None
+    mid, hl_oi, meta, ctx = 0.0, None, {}, []
     try:   # prezzo medio e open interest BTC di Hyperliquid in una chiamata (peso 20)
         meta, ctx = hl.post({"type": "metaAndAssetCtxs"}) or ({}, [])
         i = [u.get("name") for u in meta.get("universe", [])].index("BTC")
@@ -511,6 +583,13 @@ def record(data_dir, base_states: dict | None, big: list[str], ref_price: float 
         hl_oi = _f(ctx[i].get("openInterest")) * mid or None
     except Exception as e:  # noqa: BLE001
         print(f"[liqsnap] prezzo medio Hyperliquid non letto: {e!r}")
+    eth_mid, eth_oi = 0.0, None
+    try:   # ETH dalla stessa risposta (nessuna richiesta in più); senza prezzo ETH la parte ETH si salta (nessun riserva inventata)
+        j = [u.get("name") for u in meta.get("universe", [])].index("ETH")
+        eth_mid = _f(ctx[j].get("midPx")) or _f(ctx[j].get("markPx"))
+        eth_oi = _f(ctx[j].get("openInterest")) * eth_mid or None
+    except Exception as e:  # noqa: BLE001
+        print(f"[liqsnap] prezzo ETH Hyperliquid non letto ({type(e).__name__}): fotografia ETH saltata")
     if not mid:   # riserva: chiusura dell'ultima ora usata dalla mappa stimata
         mid = _f(ref_price)
         if not mid:
@@ -521,20 +600,36 @@ def record(data_dir, base_states: dict | None, big: list[str], ref_price: float 
     t = time.gmtime()
     ts, hour = time.strftime("%Y-%m-%dT%H:%M", t), int(time.time() // 3600)
     out = {"ts": ts, "mid": round(mid, 1), "bin_pct": STEP * 100, "range_pct": RNG * 100}
-    res = {}
+    res, res_eth = {}, {}
 
     def one(ex):
+        keep = {}
         try:
             write = _load(d / f"{ex}_state.json").get("last_hour") != ts[:13]   # una sola fotografia per ora (giro di riserva :37)
             if ex == "hl":
-                return ex, run_hl(d, ts, hour, mid, write, big, base_states, hl, hl_oi, prio, chain)
-            return ex, run_lighter(d, ts, hour, mid, write, deadline, chain)
+                r = run_hl(d, ts, hour, mid, write, big, base_states, hl, hl_oi, prio, chain, keep=keep)
+            else:
+                r = run_lighter(d, ts, hour, mid, write, deadline, chain, keep=keep)
         except Exception as e:  # noqa: BLE001
             print(f"[liqsnap] {ex} non disponibile: {e!r}")
-            return ex, None
+            r = None
+        return ex, r, eth_one(ex, keep)
+
+    def eth_one(ex, keep):
+        """ETH dopo che BTC è salvato: qualsiasi errore qui lascia intatta la fotografia BTC."""
+        if not eth_mid or not keep:
+            return None
+        try:
+            we = _load(d / f"{ex}_eth_state.json").get("last_hour") != ts[:13]
+            if ex == "hl":
+                return run_hl_eth(d, ts, eth_mid, we, keep, hl, eth_oi, chain)
+            return run_lighter_eth(d, ts, eth_mid, we, keep, deadline, chain)
+        except Exception as e:  # noqa: BLE001
+            print(f"[liqsnap] {ex} ETH non disponibile: {e!r} (fotografia BTC non toccata)")
+            return None
     with ThreadPoolExecutor(2) as ex:
-        for k, r in ex.map(one, ("hl", "lighter")):
-            res[k] = r
+        for k, r, re_ in ex.map(one, ("hl", "lighter")):
+            res[k], res_eth[k] = r, re_
     comb: dict[int, list] = {}
     for k, r in res.items():
         out[k] = {"ok": r is not None, **({"coverage": r["cov"], "recorded": r["wrote"], **summary(r["bins"], mid)} if r else {})}
@@ -544,6 +639,9 @@ def record(data_dir, base_states: dict | None, big: list[str], ref_price: float 
                 c[i] += v[i]
     out.update(summary(comb, mid))
     out["bins"] = [[k, round(v[0]), round(v[1]), v[2] + v[3]] for k, v in sorted(comb.items())]
+    if eth_mid:   # riassunto ETH (solo informativo; i lettori BTC usano le chiavi di sopra, invariate)
+        out["eth"] = {"mid": round(eth_mid, 2), **{k: {"ok": r is not None, **({"coverage": r["cov"], "recorded": r["wrote"],
+                      **summary(r["bins"], eth_mid)} if r else {})} for k, r in res_eth.items()}}
     return out
 
 
@@ -573,6 +671,7 @@ def main() -> int:
     names = liqmap.hl_accounts(DATA_DIR / "hl_accounts.json")   # cache giornaliera; classifica riletta solo se scaduta
     out = record(DATA_DIR, None, liqmap.hl_big(DATA_DIR / "hl_accounts.json"), None, prio=list(names), chain=True)
     rec = [ex for ex in ("hl", "lighter") if (out.get(ex) or {}).get("recorded")]
+    rec += [ex + "_eth" for ex in ("hl", "lighter") if ((out.get("eth") or {}).get(ex) or {}).get("recorded")]
     print(f"[liqsnap] giro autonomo {out['ts']}: fotografie salvate {rec or 'nessuna'}")
     return 0
 
