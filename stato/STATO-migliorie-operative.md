@@ -14,4 +14,4 @@ A (radar-dati): piano con quantità nozionale sul prezzo eseguito + banda; stop-
 B (radar-ricerca): diagnosi robustezza soglia FUND_HOT su ETH (PREREG prima, nessuna variante da adottare).
 
 ## Prossima azione
-A in corso. B: PREREG committato (3e2f926), fase 2 avviata; poi revisione indipendente e frase in RESEARCH.md.
+A in corso. B COMPLETATO: lezione 143 in RESEARCH.md, revisione integrata in RISULTATI.md.

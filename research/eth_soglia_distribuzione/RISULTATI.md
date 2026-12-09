@@ -100,3 +100,31 @@ ma i numeri di ETH vanno letti con questa incertezza.
 - La fascia di attenzione è 0,75–1,3: è lì che, nello storico, la decisione di uscita è cambiata.
 - Nel paper conviene dichiarare il risultato di ETH come "MAR 1,00 su un tratto ×0,80–1,25; 0,5–0,7 fuori", non come
   stima puntuale.
+
+## Revisione indipendente (09/12/2026)
+
+Esito: nessun problema bloccante. Riesecuzione dal commit 3d3fa48 identica byte per byte (7 CSV), identità 4/4,
+verdetto preregistrato confermato ("robusta" a tutti i ritardi, rischio non confermato, origine "diffuso").
+Deviazioni 1 (git archive) e 2 (arrotondamento 0,85017: c reale in (0,85; 0,8505)) confermate. Le correzioni sotto
+prevalgono sul testo precedente.
+
+1. "±20%" vale solo a ritardo 0. A 8 e 24 h l'IF è 7/9, il minimo della classe "robusta": a ×0,80 il MAR scende del
+   14–24% (0,84 e 0,75 contro 0,98 e 0,99) e il DD a −32,5/−33,9%. Con i ritardi il tratto buono è −10%/+25%.
+2. "Il MAR si dimezza" è inesatto: ai due lati scende del 30–40% (1,00 → 0,70 a ×0,75 e 0,59 a ×1,30); si dimezza
+   solo a ×0,5–0,6 o da ×1,5. La lettura "scogli/plateau" è esplorativa, non prevista dalle regole del PREREG.
+3. Ciascuno scoglio dipende da un solo trade: in basso il long dell'11/11/2024 (c_giu 0,850), in alto il long del
+   09/08/2021 (c_su 1,268, +17,1% → −6,6%). Il long dell'08/03/2021 (c_su 1,162) costa solo MAR 1,00 → 0,95.
+   I 6 trade che cambiano in [0,75; 1,5] nascono da 4 decisioni di soglia (03/2021, 08/2021, 12/2023, 11/2024):
+   il 22/01/2024 sparisce a ×1,25 come conseguenza del 30/10/2023; lo short del 02/02/2025 si sposta di una
+   settimana per il rientro del 06/01/2025.
+4. Etichetta errata nella sezione dei trade: "×0,85 → ×0,80" va letto "×0,90 → ×0,85" (×0,80 e ×0,85 sono identici,
+   59.226 $); l'altro gradino è ×0,80 → ×0,75.
+5. Plateau: MAR ≥ 90% fra ×0,80 e ×1,25; con trade identici a W3.2 solo ×0,90–1,15. ×1,25 regge per compensazione
+   (il long del 30/10/2023 ingloba quello del 22/01/2024).
+6. Minori: BTC in [0,8; 1,2] ha MAR 1,18–1,25 (1,27 è a ×0,60–0,75). La quota 9,2% di ETH è su 65 domeniche
+   (circa 6). Sul DD pesano solo le uscite del 08/2021 e 11/2024. Lo ×0,5 (0,54) non è confrontabile con lo 0,56
+   della lezione 142, dove era dimezzata anche la soglia short.
+7. Look-ahead: nessuno.
+8. Nota di monitoraggio: invariata, con fascia di attenzione 0,85–1,3.
+
+Lezione registrata in RESEARCH.md: lezione 143.
