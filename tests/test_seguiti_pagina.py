@@ -167,12 +167,13 @@ class Workflow(unittest.TestCase):
         wf = (ROOT / ".github" / "workflows" / "daily.yml").read_text()
         i = wf.index("      - name: Wallet seguiti (Hyperliquid)")
         passo = wf[i:wf.index("      - name:", i + 10)]
-        self.assertIn("run: python -m radar.seguiti", passo)
+        self.assertIn("python -m radar.seguiti || rc=$?", passo)   # dal 09/12 poi radar.seguiti_check (tests/test_seguiti_check.py)
         self.assertIn("continue-on-error: true", passo)
         self.assertRegex(passo, r"timeout-minutes: \d+")
         self.assertIn("if: steps.gate.outputs.skip != 'true'", passo)
         self.assertLess(i, wf.index("run: python -m radar.cli daily"))   # prima del giro: la dashboard pubblica i dati nuovi
-        self.assertNotIn("TELEGRAM", passo)
+        # i segreti Telegram nel passo servono solo a radar.seguiti_check (avviso di validità, 09/12/2026): radar.seguiti non invia nulla
+        self.assertNotIn("telegram", (ROOT / "radar" / "seguiti.py").read_text().lower().replace("nessun avviso telegram", ""))
 
 
 class FileDelleEsecuzioni(unittest.TestCase):

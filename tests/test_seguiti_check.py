@@ -368,3 +368,125 @@ class GiroCompleto(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FintaApi:
+    """Risposte finte di POST /info per la ricerca dei candidati (nessuna rete)."""
+
+    def __init__(self, ora=ORA):
+        self.ora, self.chiamate = ora, []
+
+    def post(self, body, weight=20):
+        self.chiamate.append((body["type"], weight))
+        t = body["type"]
+        if t == "perpDexs":
+            return [None, {"name": "xyz"}]
+        if t == "portfolio":
+            # 400 giorni, +0,2% al giorno senza flussi; punti settimanali in allTime, giornalieri in month
+            def win(giorni, passo):
+                # stessa curva in tutte le finestre: valore = 1 M$ × 1,002^(giorni da 400 giorni fa), risultato = valore − 1 M$
+                av, pnl = [], []
+                for i in range(giorni // passo + 1):
+                    eta = 400 - giorni + i * passo
+                    ts = self.ora - (giorni - i * passo) * DAY
+                    v = 1e6 * 1.002 ** eta
+                    av.append([ts, str(v)])
+                    pnl.append([ts, str(v - 1e6)])
+                return {"accountValueHistory": av, "pnlHistory": pnl, "vlm": "3000000"}
+            return [["allTime", win(400, 7)], ["month", win(30, 1)], ["week", win(7, 1)], ["perpAllTime", win(400, 7)]]
+        if t == "userFills":
+            out, tid = [], 0
+            for k in range(8):   # 8 operazioni BTC long e short da 5 giorni, una ogni 10 giorni
+                s = 1 if k % 2 else -1
+                for j, start in ((0, 0.0), (5, float(s))):
+                    tid += 1
+                    lato = ("B" if s > 0 else "A") if j == 0 else ("A" if s > 0 else "B")
+                    out.append({"time": self.ora - (85 - 10 * k - j) * DAY, "coin": "BTC", "side": lato, "sz": "1", "px": "40000",
+                                "startPosition": str(start), "dir": "Open" if j == 0 else "Close", "closedPnl": "100" if j else "0",
+                                "fee": "1", "tid": tid})
+            return out
+        if t == "clearinghouseState":
+            return {"marginSummary": {"accountValue": "500000"}, "assetPositions": []}
+        if t == "userRole":
+            return {"role": "user"}
+        if t == "userNonFundingLedgerUpdates":
+            return [{"delta": {"type": "send", "user": "0xamico", "destination": "0x" + "1" * 40}}] if body["user"] == "0xb" else []
+        raise AssertionError(t)
+
+
+class RicercaCandidati(unittest.TestCase):
+    def test_misure_del_giorno_e_tempo(self):
+        api = FintaApi()
+        base = [cand("0xa", 9), cand("0xb", 8), cand("0xc", 7)]
+        r = C.cerca_candidati(api, {"0xs"}, ORA, righe_base=base, log=lambda *_: None)
+        self.assertEqual(r["info"]["misurati"], 3)
+        m = r["righe"][0]
+        self.assertTrue(all(C.filtri(m).values()), C.filtri(m))
+        # l'ancora è l'ultimo punto ≤ 30 giorni fa: un punto settimanale di allTime, fra 30 e 37 giorni fa
+        self.assertTrue(1.002 ** 30 - 1 < m["ret_30d"] < 1.002 ** 37 - 1, m["ret_30d"])
+        self.assertEqual(m["openings_month"], 8 / 3)
+        self.assertEqual(m["btc_eth_share"], 1.0)
+        self.assertEqual(m["lev"], 0.0)
+        self.assertEqual(sum(w for t, w in api.chiamate if t == "clearinghouseState"), 3 * 2 * 2)   # 2 per dex
+        # tempo finito dopo il primo candidato: ricerca parziale, dichiarata
+        orologio = iter([0.0, 0.0, 200.0, 200.0, 200.0])
+        r = C.cerca_candidati(FintaApi(), set(), ORA, righe_base=base, orologio=lambda: next(orologio), log=lambda *_: None)
+        self.assertEqual(r["info"]["misurati"], 1)
+        self.assertFalse(r["info"]["completo"])
+
+    def test_collegato(self):
+        api = FintaApi()
+        self.assertFalse(C.collegato(api, "0xa", {"0x" + "1" * 40}))
+        self.assertTrue(C.collegato(api, "0xb", {"0x" + "1" * 40}))
+
+    def test_proposta_salta_i_collegati(self):
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            g = GiroCompleto()
+            v = piatta(100, 1e6)
+            v[-1] = (500_000.0, -500_000.0)
+            g.prepara(d, v)
+            righe = [cand(a, 10 - i) for i, a in enumerate(["0xa", "0xb", "0xc", "0xd"])]
+            C._LEGAMI.clear()
+            doc, _ = C.controlla(d, ORA, FintaApi(), lambda api, seg: {"righe": righe, "info": {"misurati": 4}}, log=lambda *_: None,
+                                 verifica=C.collegato)
+            p = doc["proposte"][0]
+            self.assertEqual([c["indirizzo"] for c in p["candidati"]], ["0xa", "0xc", "0xd"])
+            self.assertEqual(p["esclusi_collegati"], ["0xb"])
+            self.assertEqual(p["ricerca"], {"misurati": 4})
+
+
+class Pagina(unittest.TestCase):
+    """Pagina Wallet seguiti: validita.json pubblicato se c'è, etichetta per wallet e sezione «Proposte»."""
+
+    def test_pubblicazione_facoltativa(self):
+        from radar.dashboard import pubblica_seguiti
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as td:
+            dati, site = Path(td) / "dati", Path(td) / "site"
+            dati.mkdir()
+            a = "0x" + "1" * 40
+            (dati / "elenco.json").write_text(json.dumps([{"indirizzo": a, "nome": "W"}]))
+            self.assertTrue(pubblica_seguiti(site, dati))
+            self.assertFalse((site / "seguiti" / "validita.json").exists())
+            (dati / "validita.json").write_text(json.dumps({"wallet": {}, "proposte": []}))
+            pubblica_seguiti(site, dati)
+            self.assertTrue((site / "seguiti" / "validita.json").exists())
+        js = (root / "radar" / "pages" / "seguiti.js").read_text()
+        self.assertIn('get("validita.json").catch(() => null)', js)     # senza il file la pagina resta com'era
+        self.assertIn("${vList(w.indirizzo)}", js)
+        self.assertIn('root.querySelector("#sgProp").innerHTML = propHtml()', js)
+        self.assertIn("Nessuna sostituzione automatica: decidi tu.", js)
+        css = (root / "radar" / "pages" / "seguiti.css").read_text()
+        self.assertIn('#v-seguiti[data-open="1"] #sgProp{display:none}', css)
+
+
+class Workflow(unittest.TestCase):
+    def test_passo_wallet_seguiti(self):
+        y = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "daily.yml").read_text()
+        passo = y[y.index("- name: Wallet seguiti (Hyperliquid)"):y.index("- name: Aggiorna dati, segnale")]
+        self.assertIn("continue-on-error: true", passo)
+        self.assertIn("python -m radar.seguiti || rc=$?", passo)
+        self.assertIn('python -m radar.seguiti_check || echo "seguiti_check non riuscito"', passo)
+        self.assertIn("TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}", passo)
+        self.assertIn("TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}", passo)

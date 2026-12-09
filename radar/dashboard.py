@@ -117,7 +117,8 @@ def render(report: dict, out: Path | None = None, standalone: bool = True) -> Pa
 
 def pubblica_seguiti(site: Path, dati: Path | None = None) -> str | None:
     """Wallet seguiti: site/seguiti.js (CSS di radar/pages/seguiti.css + JS di radar/pages/seguiti.js) e site/seguiti/ con
-    elenco.json, <indirizzo>.json e analisi_<indirizzo>.json (solo se elenco.json indica un file di research/wallet_seguiti/).
+    elenco.json, <indirizzo>.json, analisi_<indirizzo>.json (solo se elenco.json indica un file di research/wallet_seguiti/) e,
+    se c'è, validita.json (radar/seguiti_check.py).
     Ritorna "seguiti.js?v=impronta" (il template lo scarica alla prima apertura di #seguiti) o None se manca qualcosa:
     un errore qui non ferma la pubblicazione del resto del sito."""
     dati = dati or SEGUITI_DATI
@@ -144,6 +145,8 @@ def pubblica_seguiti(site: Path, dati: Path | None = None) -> str | None:
                 v["analisi"] = f"analisi_{a}.json"
             pubblicato.append(v)
         (cart / "elenco.json").write_text(json.dumps(pubblicato, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        if (dati / "validita.json").is_file():   # validità giornaliera e proposte (radar/seguiti_check.py): facoltativo
+            shutil.copy(dati / "validita.json", cart / "validita.json")
         body = (f"(function(){{var s=document.createElement('style');s.textContent={json.dumps(css.read_text(encoding='utf-8'))};"
                 f"document.head.appendChild(s);}})();\n" + js.read_text(encoding="utf-8"))
         (site / "seguiti.js").write_text(body, encoding="utf-8")

@@ -9,7 +9,7 @@ Rete: solo API pubblica di Hyperliquid, con la classe Api di radar/scout.py (bud
 usano i file di seguiti.py; si legge `portfolio` (una chiamata) solo per un wallet il cui file ha più di 36 ore.
 Le funzioni di misura, stato, proposta e messaggio sono pure (tests/test_seguiti_check.py, dati sintetici).
 
-Uso: python3 -m radar.seguiti_check [--senza-telegram]
+Uso: python3 -m radar.seguiti_check [--senza-telegram] [--dati cartella]
 """
 from __future__ import annotations
 
@@ -510,7 +510,109 @@ def leggi_portfolio(api, a: str, doc: dict) -> dict:
     return {**doc, "serie": serie, "conto": {**(doc.get("conto") or {}), "valore_totale": serie["conto"][-1][1] if serie["conto"] else None}}
 
 
-def controlla(data_dir: Path = DIR, ora_ms: int | None = None, api=None, cerca_righe=None, log=print) -> dict:
+# ------------------------------------------------------------------ candidati con i dati del giorno (4.5, rete)
+SIMILI = ROOT / "research" / "wallet_seguiti" / "simili"
+N_POOL = 40                  # 4.5: al massimo 40 conti riverificati
+TEMPO_RICERCA = 100.0        # secondi: il passo del workflow ha 4 minuti, divisi con radar.seguiti
+
+
+def _cerca():
+    """research/wallet_seguiti/simili/cerca.py come libreria (port_metrics, fill_metrics, slim_fill: funzioni pure)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("simili_cerca", SIMILI / "cerca.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def righe_ricerca(dati: Path = SIMILI / "dati") -> list[dict]:
+    """Righe della ricerca più recente: fase 1 (portfolio) + fase 2 (esecuzioni, posizioni) per i conti della fase 2."""
+    f1, f2 = _carica(dati / "fase1.json", {}), _carica(dati / "fase2.json", {})
+    return [{**f1[a], **r} for a, r in f2.items() if a in f1]
+
+
+def misura_candidato(api, cerca, a: str, dexes: list[str], ora_ms: int, base: dict) -> dict:
+    """Misure del giorno di un candidato con le funzioni di cerca.py: portfolio (20), userFills (20), clearinghouseState
+    (2 per dex). Le esecuzioni sono solo le ultime 2.000: se non coprono 90 giorni il ritmo vale sul tratto coperto (A5)."""
+    port = api.post({"type": "portfolio", "user": a}, 20)
+    pm = cerca.port_metrics(port, ora_ms)
+    if not pm.get("ok"):
+        return {"address": a, "ok": False}
+    rows = api.post({"type": "userFills", "user": a}, 20) or []
+    fills = sorted((cerca.slim_fill(f) for f in rows), key=lambda f: (f[0], f[9] or 0))
+    completo = len(rows) < 2000 or (fills and fills[0][0] <= ora_ms - 90 * DAY)
+    av = ntl = 0.0
+    monete = set()
+    for dx in dexes:
+        cs = api.post({"type": "clearinghouseState", "user": a, **({"dex": dx} if dx else {})}, 2) or {}
+        av += float((cs.get("marginSummary") or {}).get("accountValue") or 0)
+        for x in cs.get("assetPositions") or []:
+            ntl += abs(float(x["position"]["positionValue"]))
+            monete.add(x["position"]["coin"])
+    fm = cerca.fill_metrics({"complete_90d": bool(completo), "fills": fills}, ora_ms, monete)
+    pts = punti(SG.serie_giornaliera(port))
+    return {**pm, **fm, "address": a, "ok": True, "perp_value": av, "exposure": ntl,
+            "lev": ntl / av if av > 0 else (0.0 if ntl == 0 else float("inf")), "lev_total": ntl / pm["value"] if pm["value"] > 0 else None,
+            "is_vault": bool(base.get("is_vault")), "ret_30d": twr(pts, ora_ms, 30)["rendimento"],
+            "ret_90d": twr(pts, ora_ms, 90)["rendimento"], "misurato_il": giorno_roma(ora_ms)}
+
+
+def collegato(api, a: str, seguiti: set[str]) -> bool:
+    """Filtro 8 per un candidato da proporre: vault o sub-account di un seguito (userRole, 60), oppure scambi diretti con
+    un wallet seguito nel registro di depositi e trasferimenti (userNonFundingLedgerUpdates, 20)."""
+    ruolo = api.post({"type": "userRole", "user": a}, 60) or {}
+    if ruolo.get("role") == "vault":
+        return True
+    if ruolo.get("role") == "subAccount" and str((ruolo.get("data") or {}).get("master", "")).lower() in seguiti:
+        return True
+    for e in api.post({"type": "userNonFundingLedgerUpdates", "user": a, "startTime": 0}, 20) or []:
+        d = e.get("delta") or {}
+        if {str(d.get("user", "")).lower(), str(d.get("destination", "")).lower()} & seguiti:
+            return True
+    return False
+
+
+def cerca_candidati(api, seguiti: set[str], ora_ms: int, righe_base: list[dict] | None = None, n_max: int = N_POOL,
+                    tempo_max: float = TEMPO_RICERCA, orologio=None, log=print) -> dict:
+    """4.5: riverifica con i dati del giorno i conti del pool, in ordine di classifica, entro `tempo_max` secondi."""
+    import time
+    orologio = orologio or time.monotonic
+    t0 = orologio()
+    cerca = _cerca()
+    base = pool(righe_base if righe_base is not None else righe_ricerca(), seguiti)[:n_max]
+    dexes = [""] + [d["name"] for d in (api.post({"type": "perpDexs"}, 20) or []) if d]
+    out, errori = [], 0
+    for r in base:
+        if orologio() - t0 > tempo_max:
+            break
+        try:
+            m = misura_candidato(api, cerca, r["address"], dexes, ora_ms, r)
+        except Exception as e:  # noqa: BLE001 - un candidato non letto non ferma gli altri
+            errori += 1
+            log(f"candidato {r['address'][:10]}: {type(e).__name__}")
+            continue
+        if m.get("ok"):
+            out.append(m)
+    info = {"pool": len(base), "misurati": len(out), "errori": errori, "completo": len(out) + errori == len(base),
+            "secondi": round(orologio() - t0, 1)}
+    log(f"candidati: {info}")
+    return {"righe": out, "info": info}
+
+
+_LEGAMI: dict[str, bool] = {}
+
+
+def _collegato(verifica, api, a: str, seguiti: set[str], log) -> bool:
+    if a not in _LEGAMI:
+        try:
+            _LEGAMI[a] = bool(verifica(api, a, seguiti))
+        except Exception as e:  # noqa: BLE001 - non verificabile: si propone, con la verifica mancante nel log
+            log(f"filtro 8 non verificato per {a[:10]}: {type(e).__name__}")
+            _LEGAMI[a] = False
+    return _LEGAMI[a]
+
+
+def controlla(data_dir: Path = DIR, ora_ms: int | None = None, api=None, cerca_righe=None, log=print, verifica=None) -> dict:
     """Un giro: misure, stati, proposte. `cerca_righe(api, seguiti)` = funzione che restituisce le righe dei candidati
     con le misure del giorno (4.5); se manca, nessuna proposta. Ritorna (documento nuovo, documento precedente)."""
     ora_ms = ora_ms or int(datetime.now(timezone.utc).timestamp() * 1000)
@@ -544,16 +646,27 @@ def controlla(data_dir: Path = DIR, ora_ms: int | None = None, api=None, cerca_r
     proposte = [p for p in (prec or {}).get("proposte") or [] if p.get("per") in seguiti
                 and (datetime.strptime(oggi, "%Y-%m-%d") - datetime.strptime(p["giorno"], "%Y-%m-%d")).days < PROPOSTA_GIORNI]
     storico = dict((prec or {}).get("proposti_storico") or {})
+    ricerca = None   # una sola ricerca per giro, anche con più wallet da sostituire
     for a, w in out_w.items():
         if not serve_proposta(w, proposte, oggi) or cerca_righe is None:
             continue
         try:
-            righe = cerca_righe(api, seguiti)
+            if ricerca is None:
+                ricerca = cerca_righe(api, seguiti)
+                if isinstance(ricerca, list):
+                    ricerca = {"righe": ricerca, "info": {}}
         except Exception as e:  # noqa: BLE001
             log(f"ricerca candidati non riuscita ({type(e).__name__}: {e})")
-            continue
-        cand = proponi(righe, a, w.get("profilo") or {}, w.get("misure"), seguiti, esclusi_cooldown(storico, oggi))
-        proposte.append({"id": f"{a[:10]}-{oggi}", "per": a, "giorno": oggi, "candidati": cand})
+            break
+        esclusi = esclusi_cooldown(storico, oggi)
+        while True:
+            cand = proponi(ricerca["righe"], a, w.get("profilo") or {}, w.get("misure"), seguiti, esclusi)
+            legati = [c["indirizzo"] for c in cand if verifica is not None and _collegato(verifica, api, c["indirizzo"], seguiti, log)]
+            if not legati:
+                break
+            esclusi |= set(legati)
+        proposte.append({"id": f"{a[:10]}-{oggi}", "per": a, "giorno": oggi, "candidati": cand,
+                         "ricerca": ricerca.get("info") or {}, "esclusi_collegati": sorted(esclusi - esclusi_cooldown(storico, oggi))})
         for c in cand:
             storico[c["indirizzo"]] = oggi
     nuovo = {"versione": VERSIONE, "aggiornato_il": datetime.fromtimestamp(ora_ms / 1000, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -566,10 +679,10 @@ def scrivi(doc: dict, data_dir: Path = DIR) -> None:
     SG.scrivi_atomico(data_dir / FILE, (json.dumps(doc, ensure_ascii=False, indent=1) + "\n").encode("utf-8"))
 
 
-def esegui(data_dir: Path = DIR, ora_ms: int | None = None, api=None, cerca_righe=None, invia=None, log=print) -> dict:
+def esegui(data_dir: Path = DIR, ora_ms: int | None = None, api=None, cerca_righe=None, invia=None, log=print, verifica=None) -> dict:
     """controlla + decisione Telegram + scrittura. `invia(testo)` → valore vero se consegnato (telegram.send)."""
     ora_ms = ora_ms or int(datetime.now(timezone.utc).timestamp() * 1000)
-    doc, prec = controlla(data_dir, ora_ms, api, cerca_righe, log)
+    doc, prec = controlla(data_dir, ora_ms, api, cerca_righe, log, verifica)
     tg = doc["telegram"]
     if prec is None:
         tg.update(stati_avvisati={a: w["stato"] for a, w in doc["wallet"].items()},
@@ -595,7 +708,10 @@ def main(argv: list[str] | None = None) -> int:
     if "--senza-telegram" not in argv:
         from . import telegram as T
         invia = T.send
-    esegui(api=Api(), invia=invia)
+    dati = Path(argv[argv.index("--dati") + 1]) if "--dati" in argv else DIR
+    ora = int(datetime.now(timezone.utc).timestamp() * 1000)
+    esegui(dati, ora, api=Api(), invia=invia, verifica=collegato,
+           cerca_righe=lambda api, seguiti: cerca_candidati(api, seguiti, ora))
     return 0
 
 

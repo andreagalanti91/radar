@@ -83,3 +83,28 @@ breakdown long perde ovunque** (V4 −7% dal 2021). A rischio 1% sono pochi punt
 (78.474 $): per l'utente è solo un registro su carta di V3, da rivalutare con un anno di dati nuovi. Metodo: con meno di 10
 trade nella prova un PF di 4,8 e un Holm di 0,02 non contano se lo sviluppo è piatto; contare gli eventi prima della fase 2
 (senza rendimenti) dice in anticipo che il verdetto massimo è «resta ipotesi». Conferma le lezioni 78, 82 e 144.
+
+## Revisione indipendente (09/12/2026)
+
+Esito: nessun look-ahead (87 setup invariati alterando i dati dopo la conferma), costi/funding/sizing corretti, V1 e V3
+riprodotte esattamente. Verdetti confermati: V1, V2, V4 respinte; V3 "resta ipotesi" solo come etichetta formale, probabile
+falso positivo della sola prova. Le correzioni sotto prevalgono sul testo precedente.
+
+**Deviazioni.** «Nessuna deviazione» va letto: una deviazione dopo la revisione (commit 3bf9e4e): i vicini floor 2,0R e
+3,0R riusavano il filtro a 2,5R (la chiave della cache dei setup non conteneva floor_R). Valori corretti calcolati dalla
+revisione: V1 floor 2,0R sviluppo 25 trade +6,8%, prova 9 trade +9,2%; floor 3,0R sviluppo 12 trade +0,1%, prova 6 trade
++4,7%; V2 floor 3,0R +0,5% / +0,2%. C7: V1 8/9, V2 5/9 (non 6/9). Nessun verdetto cambia.
+
+**V3.** Positiva in entrambi i campioni a ritardo 5, ma in sviluppo il risultato è sottile e concentrato: BTC piatto (30
+trade, PF 1,01), ETH +0,25R; i 3 trade migliori fanno 6,0R su 6,6R (senza di loro +0,01R per trade, t ≈ 0,7); a ritardo 0 PF
+1,03. Nella prova R +0,46 (Holm 0,03, 29 trade), che scende a +0,03R con N = 18; in prova escono per tempo 17 trade su 29 e gli
+stop scendono dal 36% al 17% (effetto di regime). Fallisce per potenza (C2, C3 in sviluppo); C7 passa al limite (6/7, solo per
+segno): con «rendimento > 0 e PF ≥ 1,2 in entrambi i campioni» passa 1 vicino su 5 fra quelli che cambiano gli ingressi.
+
+**Filtro del floor.** Dal 2021, filtro 2,0R / 2,5R / 3,0R: +13,2% / +10,9% / +5,8% (sviluppo +6,8% / +3,1% / +0,1%): più il
+filtro è severo, peggio va.
+
+**Livello.** Il risultato dipende dalla definizione del livello: con il massimo del giorno precedente (la forma più comune,
+circa 3 volte i trade) lo short perde in sviluppo (−12,6%) e in prova (−7,9%).
+
+Lezione registrata in RESEARCH.md: lezione 145.

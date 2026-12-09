@@ -345,7 +345,7 @@ def run_trades(m: Market, cfg: Cfg, day_from: int, day_to: int, setups=None) -> 
     S = setups if setups is not None else find_setups(B, cfg)
     out, busy_until = [], -1
     for s in S:
-        if cfg.floor_R is not None and not s["filt_ok"]:
+        if cfg.floor_R is not None and not (s["room_R"] is None or s["room_R"] >= cfg.floor_R):
             continue
         d = int(m.bar_day[s["e"]])
         if d < day_from or d > day_to:
