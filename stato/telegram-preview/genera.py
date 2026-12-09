@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT))
 
 import pandas as pd  # noqa: E402
 
-from radar import allarme, cli, coherence, conferme, journal, resoconto, telegram, vix, wallets, weekly  # noqa: E402
+from radar import allarme, cli, coherence, conferme, journal, resoconto, scanner_telegram, telegram, vix, wallets, weekly  # noqa: E402
 
 
 def _vietato(*a, **k):
@@ -368,6 +368,36 @@ def catalog() -> list[dict]:
         [V(oggi_in, "in posizione, sistema ok", "00:07"),
          V(oggi_out, "fuori dal mercato, con un problema tecnico", "00:07"),
          V(oggi_uscita, "uscita e nuovo segnale (senza pre-analisi)", "00:07")])
+    sc_righe = [
+        {"t": "BTC", "lato": "short", "ing": "2026-11-16", "px_in": 98420.0, "ult": 89150.0, "trail": 95300.0, "mv": 9.4,
+         "d_in": -0.0317, "d_stop_in": -3.2, "lev_max": 10.0},
+        {"t": "SOL", "lato": "short", "ing": "2026-11-09", "px_in": 182.4, "ult": 151.3, "trail": 176.9, "mv": 17.1,
+         "d_in": -0.0302, "d_stop_in": -3.0, "lev_max": 10.0},
+        {"t": "LINK", "lato": "short", "ing": "2026-11-16", "px_in": 16.92, "ult": 14.85, "trail": 18.4, "mv": 12.2,
+         "d_in": 0.0875, "d_stop_in": 8.7, "lev_max": 7.0},
+        {"t": "TAO", "lato": "long", "ing": "2026-11-23", "px_in": 412.0, "ult": 389.5, "trail": 331.0, "mv": -5.5,
+         "d_in": 0.1966, "d_stop_in": 19.7, "lev_max": 4.0},
+        {"t": "DOGE", "lato": "short", "ing": "2026-10-26", "px_in": 0.1912, "ult": 0.1488, "trail": 0.1795, "mv": 22.2,
+         "d_in": -0.0612, "d_stop_in": -6.1, "lev_max": 10.0}]
+    sc_nov = [{"t": "SUI", "lato": "long", "evento": "ingresso", "ult": 3.412, "d0": 0.218, "d_stop_in": 21.8, "lev_max": 3.5},
+              {"t": "ENA", "lato": "short", "evento": "ingresso", "ult": 0.4127, "d0": 0.312, "d_stop_in": 31.2, "lev_max": 2.5},
+              {"t": "XLM", "lato": "flat", "evento": "uscita", "da": "short", "motivo": "distribuzione", "px_in": 0.3105,
+               "ult": 0.2641},
+              {"t": "ARB", "lato": "flat", "evento": "uscita", "da": "long", "motivo": "trailing", "uscita": "2026-12-03",
+               "px_in": 0.512, "px_out": 0.468, "ult": 0.455}]
+
+    def sc_out(righe):
+        from radar.scanner_registro import esposizione
+        o = {"settimana": "2026-12-06", "provvisorio": False, "righe": righe}
+        o["esposizione"] = esposizione(o)
+        return o
+    add("riepiloghi", "Scanner · posizioni della settimana (solo informativo)",
+        "Una volta a settimana, al primo giro con il risultato dello scanner definitivo (lunedì dopo la chiusura della domenica "
+        "UTC; se resta provvisorio, dopo 2 giorni con la nota «provvisorio»). Notte 23–07 ora italiana: parte alle 07:00.",
+        "Una volta per settimana (st.scanner_telegram.settimane, scritto solo a invio confermato: un invio fallito si riprova "
+        "al giro dopo). Notifica normale.", "radar/scanner_telegram.py: update → testo (format_scanner)", "bassa",
+        [V(scanner_telegram.testo(sc_out(sc_righe + sc_nov), "2026-12-07 06:07"), "con nuove posizioni e uscite", "07:07"),
+         V(scanner_telegram.testo(sc_out(sc_righe), "2026-12-07 06:07"), "settimana senza novità", "07:07")])
     add("riepiloghi", "Resoconto del lunedì",
         "Lunedì 08:41 ora italiana, attività pianificata fuori dal repository (python3 -m radar.resoconto --invia).",
         "Una volta a settimana (lo decide l'attività pianificata, nessun marcatore nel codice).",

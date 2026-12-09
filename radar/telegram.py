@@ -172,8 +172,11 @@ def details(*lines: str | None) -> str:
     return f"<blockquote expandable>{body}</blockquote>" if body else ""
 
 
-def foot() -> str:
-    return f'<a href="{DASH}">Apri la dashboard</a>'
+def foot(vista: str | None = None, nome: str | None = None) -> str:
+    """Link in fondo ai messaggi: «Apri la dashboard»; con `vista` porta alla sezione (#scanner) e la nomina («· Scanner»)."""
+    if not vista:
+        return f'<a href="{DASH}">Apri la dashboard</a>'
+    return f'<a href="{DASH}#{vista}">Apri la dashboard · {esc(nome or vista)}</a>'
 
 
 def msg(*parts: str | None) -> str:
