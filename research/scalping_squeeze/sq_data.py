@@ -101,8 +101,9 @@ def read_zip(path: str, ncol: int) -> pd.DataFrame:
         raw = z.read(z.namelist()[0])
     first = raw[:300].decode("utf-8", "ignore").split("\n")[0]
     header = 0 if any(ch.isalpha() for ch in first.split(",")[0]) else None
-    df = pd.read_csv(io.BytesIO(raw), header=header)
-    return df.iloc[:, :ncol]
+    df = pd.read_csv(io.BytesIO(raw), header=header).iloc[:, :ncol]
+    df.columns = range(df.shape[1])          # deviazione 1: nomi per posizione
+    return df
 
 
 def to_minutes(ts: np.ndarray) -> np.ndarray:

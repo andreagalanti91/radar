@@ -1,0 +1,160 @@
+scalping_squeeze · dati reali Binance UM · fine dati 2026-11-30 · permutazioni 2000
+
+== Tabella standard dal 01/01/2021 (10.000 $, 1x/rischio 1%, BTC+ETH, ritardo 1, costi base)
+V1 [oi] n  149 | fin      8288 | ret  -17.12% | DD -25.62% | WR  39.6% | PF  0.75 | R -0.118 | MAR  -0.12 | cap 0
+V2 [oi] n  149 | fin     11939 | ret   19.39% | DD -14.42% | WR  39.6% | PF  1.22 | R +0.135 | MAR   0.21 | cap 0
+V3 [nooi] n  228 | fin      7993 | ret  -20.07% | DD -29.59% | WR  40.4% | PF  0.80 | R -0.090 | MAR  -0.13 | cap 0
+V4 [nooi] n  228 | fin     11505 | ret   15.05% | DD -23.55% | WR  38.6% | PF  1.11 | R +0.077 | MAR   0.10 | cap 0
+V5 [oi] n 1050 | fin      2861 | ret  -71.39% | DD -77.09% | WR  40.6% | PF  0.77 | R -0.110 | MAR  -0.25 | cap 0
+V6 [oi] n 1050 | fin      9951 | ret   -0.49% | DD -33.12% | WR  38.1% | PF  1.00 | R +0.015 | MAR  -0.00 | cap 0
+B&H BTCUSDT dal 2021: fin 20311 ret 103.1% DD -76.7% MAR 0.17
+B&H ETHUSDT dal 2021: fin 22814 ret 128.1% DD -79.4% MAR 0.19
+W3.2 in uso dal 2021 (RESEARCH.md, non ricalcolata): 78.474 $, DD -21,1%
+
+== sviluppo · ritardi 0/1/5 base e 1 stress (BTC+ETH)
+V1 d0 n   98 | fin      8199 | ret  -18.01% | DD -19.00% | WR  31.6% | PF  0.66 | R -0.193 | MAR  -0.24 | cap 0
+V1 d1 n   98 | fin      7969 | ret  -20.31% | DD -21.29% | WR  32.7% | PF  0.62 | R -0.223 | MAR  -0.24 | cap 0
+V1 d5 n   98 | fin      7757 | ret  -22.43% | DD -23.15% | WR  32.7% | PF  0.58 | R -0.251 | MAR  -0.25 | cap 0
+V1 d1 stress n   98 | fin      7794 | ret  -22.06% | DD -22.86% | WR  32.7% | PF  0.59 | R -0.246 | MAR  -0.24 | cap 0
+V2 d0 n   98 | fin     11483 | ret   14.83% | DD -12.84% | WR  41.8% | PF  1.28 | R +0.157 | MAR   0.25 | cap 0
+V2 d1 n   98 | fin     11477 | ret   14.77% | DD -12.75% | WR  40.8% | PF  1.28 | R +0.156 | MAR   0.25 | cap 0
+V2 d5 n   98 | fin     11727 | ret   17.27% | DD -11.06% | WR  44.9% | PF  1.33 | R +0.178 | MAR   0.34 | cap 0
+V2 d1 stress n   98 | fin     11200 | ret   12.00% | DD -12.95% | WR  38.8% | PF  1.23 | R +0.131 | MAR   0.20 | cap 0
+V3 d0 n  157 | fin      9139 | ret   -8.61% | DD -22.47% | WR  35.7% | PF  0.90 | R -0.042 | MAR  -0.08 | cap 0
+V3 d1 n  157 | fin      8299 | ret  -17.01% | DD -29.19% | WR  36.3% | PF  0.80 | R -0.105 | MAR  -0.13 | cap 0
+V3 d5 n  157 | fin      7615 | ret  -23.85% | DD -34.91% | WR  33.8% | PF  0.72 | R -0.161 | MAR  -0.15 | cap 0
+V3 d1 stress n  157 | fin      7841 | ret  -21.59% | DD -32.84% | WR  35.0% | PF  0.75 | R -0.142 | MAR  -0.15 | cap 0
+V4 d0 n  157 | fin     11831 | ret   18.31% | DD -11.00% | WR  43.3% | PF  1.23 | R +0.121 | MAR   0.32 | cap 0
+V4 d1 n  157 | fin     11718 | ret   17.18% | DD -11.27% | WR  42.7% | PF  1.22 | R +0.115 | MAR   0.29 | cap 0
+V4 d5 n  157 | fin     12067 | ret   20.67% | DD -12.43% | WR  43.9% | PF  1.27 | R +0.134 | MAR   0.31 | cap 0
+V4 d1 stress n  157 | fin     11243 | ret   12.43% | DD -11.50% | WR  41.4% | PF  1.16 | R +0.088 | MAR   0.21 | cap 0
+V5 d0 n  726 | fin      3583 | ret  -64.17% | DD -68.55% | WR  39.5% | PF  0.76 | R -0.132 | MAR  -0.31 | cap 0
+V5 d1 n  726 | fin      3365 | ret  -66.35% | DD -70.22% | WR  39.4% | PF  0.74 | R -0.141 | MAR  -0.32 | cap 0
+V5 d5 n  726 | fin      2881 | ret  -71.19% | DD -73.04% | WR  37.7% | PF  0.70 | R -0.163 | MAR  -0.34 | cap 0
+V5 d1 stress n  726 | fin      2686 | ret  -73.14% | DD -75.69% | WR  38.2% | PF  0.69 | R -0.172 | MAR  -0.35 | cap 0
+V6 d0 n  726 | fin     10246 | ret    2.46% | DD -27.87% | WR  39.9% | PF  1.01 | R +0.016 | MAR   0.02 | cap 0
+V6 d1 n  726 | fin     10090 | ret    0.90% | DD -26.37% | WR  39.4% | PF  1.00 | R +0.014 | MAR   0.01 | cap 0
+V6 d5 n  726 | fin     12318 | ret   23.18% | DD -32.35% | WR  40.9% | PF  1.06 | R +0.042 | MAR   0.15 | cap 0
+V6 d1 stress n  726 | fin      8002 | ret  -19.98% | DD -29.92% | WR  38.3% | PF  0.94 | R -0.018 | MAR  -0.17 | cap 0
+
+== prova · ritardi 0/1/5 base e 1 stress (BTC+ETH)
+V1 d0 n   58 | fin     10346 | ret    3.46% | DD  -8.96% | WR  53.4% | PF  1.14 | R +0.066 | MAR   0.20 | cap 0
+V1 d1 n   58 | fin     10199 | ret    1.99% | DD  -8.54% | WR  51.7% | PF  1.08 | R +0.041 | MAR   0.12 | cap 0
+V1 d5 n   58 | fin      9847 | ret   -1.53% | DD  -9.86% | WR  50.0% | PF  0.94 | R -0.020 | MAR  -0.08 | cap 0
+V1 d1 stress n   58 | fin      9755 | ret   -2.45% | DD  -9.59% | WR  48.3% | PF  0.90 | R -0.036 | MAR  -0.13 | cap 0
+V2 d0 n   58 | fin     10037 | ret    0.37% | DD -14.62% | WR  36.2% | PF  1.01 | R +0.021 | MAR   0.01 | cap 0
+V2 d1 n   58 | fin     10139 | ret    1.39% | DD -14.42% | WR  36.2% | PF  1.04 | R +0.039 | MAR   0.05 | cap 0
+V2 d5 n   58 | fin     10185 | ret    1.85% | DD -14.21% | WR  34.5% | PF  1.06 | R +0.046 | MAR   0.07 | cap 0
+V2 d1 stress n   58 | fin      9899 | ret   -1.01% | DD -15.30% | WR  36.2% | PF  0.97 | R -0.003 | MAR  -0.03 | cap 0
+V3 d0 n   91 | fin     10420 | ret    4.20% | DD  -8.67% | WR  51.6% | PF  1.11 | R +0.054 | MAR   0.25 | cap 0
+V3 d1 n   91 | fin     10117 | ret    1.17% | DD -10.07% | WR  46.2% | PF  1.03 | R +0.021 | MAR   0.06 | cap 0
+V3 d5 n   91 | fin      9656 | ret   -3.44% | DD  -9.44% | WR  46.2% | PF  0.92 | R -0.030 | MAR  -0.19 | cap 0
+V3 d1 stress n   91 | fin      9446 | ret   -5.54% | DD -10.41% | WR  40.7% | PF  0.87 | R -0.054 | MAR  -0.28 | cap 0
+V4 d0 n   91 | fin      9476 | ret   -5.24% | DD -24.38% | WR  33.0% | PF  0.91 | R -0.043 | MAR  -0.11 | cap 0
+V4 d1 n   91 | fin      9574 | ret   -4.26% | DD -23.55% | WR  33.0% | PF  0.93 | R -0.032 | MAR  -0.10 | cap 0
+V4 d5 n   91 | fin     10394 | ret    3.94% | DD -22.18% | WR  34.1% | PF  1.07 | R +0.059 | MAR   0.09 | cap 0
+V4 d1 stress n   91 | fin      9318 | ret   -6.82% | DD -24.84% | WR  31.9% | PF  0.88 | R -0.062 | MAR  -0.15 | cap 0
+V5 d0 n  377 | fin      7601 | ret  -23.99% | DD -35.48% | WR  44.0% | PF  0.83 | R -0.064 | MAR  -0.38 | cap 0
+V5 d1 n  377 | fin      7321 | ret  -26.79% | DD -34.92% | WR  42.7% | PF  0.81 | R -0.074 | MAR  -0.43 | cap 0
+V5 d5 n  377 | fin      6853 | ret  -31.47% | DD -36.97% | WR  42.4% | PF  0.77 | R -0.092 | MAR  -0.48 | cap 0
+V5 d1 stress n  377 | fin      6255 | ret  -37.45% | DD -39.40% | WR  39.5% | PF  0.73 | R -0.116 | MAR  -0.55 | cap 0
+V6 d0 n  377 | fin      9551 | ret   -4.49% | DD -35.19% | WR  36.6% | PF  0.98 | R +0.007 | MAR  -0.07 | cap 0
+V6 d1 n  377 | fin      9939 | ret   -0.61% | DD -33.12% | WR  36.3% | PF  1.00 | R +0.018 | MAR  -0.01 | cap 0
+V6 d5 n  377 | fin     10362 | ret    3.62% | DD -30.80% | WR  36.3% | PF  1.02 | R +0.028 | MAR   0.06 | cap 0
+V6 d1 stress n  377 | fin      8780 | ret  -12.20% | DD -37.97% | WR  35.0% | PF  0.95 | R -0.015 | MAR  -0.17 | cap 0
+
+== 2021-23 · ritardi 0/1/5 base e 1 stress (BTC+ETH)
+V1 d0 n   74 | fin      8720 | ret  -12.80% | DD -14.38% | WR  28.4% | PF  0.70 | R -0.174 | MAR  -0.31 | cap 0
+V1 d1 n   74 | fin      8459 | ret  -15.41% | DD -16.92% | WR  29.7% | PF  0.64 | R -0.217 | MAR  -0.32 | cap 0
+V1 d5 n   74 | fin      8304 | ret  -16.96% | DD -18.33% | WR  29.7% | PF  0.61 | R -0.242 | MAR  -0.33 | cap 0
+V1 d1 stress n   74 | fin      8322 | ret  -16.78% | DD -18.07% | WR  29.7% | PF  0.61 | R -0.239 | MAR  -0.33 | cap 0
+V2 d0 n   74 | fin     11434 | ret   14.34% | DD -12.84% | WR  41.9% | PF  1.34 | R +0.200 | MAR   0.36 | cap 0
+V2 d1 n   74 | fin     11406 | ret   14.06% | DD -12.75% | WR  40.5% | PF  1.33 | R +0.197 | MAR   0.35 | cap 0
+V2 d5 n   74 | fin     11676 | ret   16.76% | DD -11.06% | WR  44.6% | PF  1.40 | R +0.228 | MAR   0.48 | cap 0
+V2 d1 stress n   74 | fin     11211 | ret   12.11% | DD -12.95% | WR  39.2% | PF  1.28 | R +0.173 | MAR   0.30 | cap 0
+V3 d0 n  118 | fin      8793 | ret  -12.07% | DD -19.45% | WR  33.9% | PF  0.81 | R -0.099 | MAR  -0.22 | cap 0
+V3 d1 n  118 | fin      8035 | ret  -19.65% | DD -23.20% | WR  34.7% | PF  0.69 | R -0.177 | MAR  -0.30 | cap 0
+V3 d5 n  118 | fin      7459 | ret  -25.41% | DD -27.65% | WR  31.4% | PF  0.60 | R -0.241 | MAR  -0.34 | cap 0
+V3 d1 stress n  118 | fin      7656 | ret  -23.44% | DD -25.59% | WR  33.1% | PF  0.63 | R -0.218 | MAR  -0.33 | cap 0
+V4 d0 n  118 | fin     11706 | ret   17.06% | DD -11.00% | WR  43.2% | PF  1.27 | R +0.150 | MAR   0.49 | cap 0
+V4 d1 n  118 | fin     11573 | ret   15.73% | DD -11.27% | WR  42.4% | PF  1.25 | R +0.140 | MAR   0.44 | cap 0
+V4 d5 n  118 | fin     11823 | ret   18.23% | DD -12.43% | WR  43.2% | PF  1.30 | R +0.158 | MAR   0.46 | cap 0
+V4 d1 stress n  118 | fin     11213 | ret   12.13% | DD -11.50% | WR  41.5% | PF  1.19 | R +0.113 | MAR   0.34 | cap 0
+V5 d0 n  468 | fin      5935 | ret  -40.65% | DD -49.64% | WR  38.9% | PF  0.82 | R -0.101 | MAR  -0.32 | cap 0
+V5 d1 n  468 | fin      5437 | ret  -45.63% | DD -51.01% | WR  38.7% | PF  0.79 | R -0.120 | MAR  -0.36 | cap 0
+V5 d5 n  468 | fin      5060 | ret  -49.40% | DD -54.22% | WR  37.6% | PF  0.77 | R -0.137 | MAR  -0.37 | cap 0
+V5 d1 stress n  468 | fin      4671 | ret  -53.29% | DD -55.13% | WR  37.4% | PF  0.75 | R -0.153 | MAR  -0.41 | cap 0
+V6 d0 n  468 | fin      9731 | ret   -2.69% | DD -26.47% | WR  40.0% | PF  0.99 | R +0.007 | MAR  -0.03 | cap 0
+V6 d1 n  468 | fin      9554 | ret   -4.46% | DD -24.64% | WR  39.5% | PF  0.98 | R +0.003 | MAR  -0.06 | cap 0
+V6 d5 n  468 | fin     10187 | ret    1.87% | DD -30.53% | WR  39.3% | PF  1.01 | R +0.017 | MAR   0.02 | cap 0
+V6 d1 stress n  468 | fin      8315 | ret  -16.85% | DD -27.75% | WR  38.9% | PF  0.92 | R -0.027 | MAR  -0.22 | cap 0
+
+== 2024-oggi · ritardi 0/1/5 base e 1 stress (BTC+ETH)
+V1 d0 n   75 | fin      9948 | ret   -0.52% | DD -12.90% | WR  50.7% | PF  0.98 | R +0.000 | MAR  -0.01 | cap 0
+V1 d1 n   75 | fin      9798 | ret   -2.02% | DD -12.32% | WR  49.3% | PF  0.94 | R -0.021 | MAR  -0.06 | cap 0
+V1 d5 n   75 | fin      9476 | ret   -5.24% | DD -13.19% | WR  49.3% | PF  0.84 | R -0.065 | MAR  -0.14 | cap 0
+V1 d1 stress n   75 | fin      9336 | ret   -6.64% | DD -13.57% | WR  46.7% | PF  0.81 | R -0.085 | MAR  -0.17 | cap 0
+V2 d0 n   75 | fin     10323 | ret    3.23% | DD -14.62% | WR  38.7% | PF  1.08 | R +0.055 | MAR   0.07 | cap 0
+V2 d1 n   75 | fin     10468 | ret    4.68% | DD -14.42% | WR  38.7% | PF  1.11 | R +0.074 | MAR   0.11 | cap 0
+V2 d5 n   75 | fin     10432 | ret    4.32% | DD -14.21% | WR  37.3% | PF  1.11 | R +0.069 | MAR   0.10 | cap 0
+V2 d1 stress n   75 | fin     10171 | ret    1.71% | DD -15.30% | WR  37.3% | PF  1.04 | R +0.035 | MAR   0.04 | cap 0
+V3 d0 n  110 | fin     10287 | ret    2.87% | DD  -9.40% | WR  50.9% | PF  1.06 | R +0.034 | MAR   0.10 | cap 0
+V3 d1 n  110 | fin      9948 | ret   -0.52% | DD -10.20% | WR  46.4% | PF  0.99 | R +0.003 | MAR  -0.02 | cap 0
+V3 d5 n  110 | fin      9500 | ret   -5.00% | DD -10.56% | WR  47.3% | PF  0.90 | R -0.038 | MAR  -0.17 | cap 0
+V3 d1 stress n  110 | fin      9247 | ret   -7.53% | DD -11.93% | WR  41.8% | PF  0.85 | R -0.063 | MAR  -0.22 | cap 0
+V4 d0 n  110 | fin      9837 | ret   -1.63% | DD -24.38% | WR  34.5% | PF  0.98 | R +0.000 | MAR  -0.02 | cap 0
+V4 d1 n  110 | fin      9941 | ret   -0.59% | DD -23.55% | WR  34.5% | PF  0.99 | R +0.009 | MAR  -0.01 | cap 0
+V4 d5 n  110 | fin     10809 | ret    8.09% | DD -22.18% | WR  35.5% | PF  1.12 | R +0.086 | MAR   0.12 | cap 0
+V4 d1 stress n  110 | fin      9624 | ret   -3.76% | DD -24.84% | WR  32.7% | PF  0.95 | R -0.020 | MAR  -0.05 | cap 0
+V5 d0 n  582 | fin      5308 | ret  -46.92% | DD -55.67% | WR  42.8% | PF  0.74 | R -0.101 | MAR  -0.35 | cap 0
+V5 d1 n  582 | fin      5262 | ret  -47.38% | DD -54.21% | WR  42.1% | PF  0.74 | R -0.102 | MAR  -0.36 | cap 0
+V5 d5 n  582 | fin      4698 | ret  -53.02% | DD -57.60% | WR  41.4% | PF  0.70 | R -0.122 | MAR  -0.40 | cap 0
+V5 d1 stress n  582 | fin      4241 | ret  -57.59% | DD -59.69% | WR  39.7% | PF  0.67 | R -0.139 | MAR  -0.43 | cap 0
+V6 d0 n  582 | fin      9965 | ret   -0.35% | DD -35.19% | WR  37.5% | PF  1.00 | R +0.016 | MAR  -0.00 | cap 0
+V6 d1 n  582 | fin     10415 | ret    4.15% | DD -33.12% | WR  36.9% | PF  1.01 | R +0.024 | MAR   0.04 | cap 0
+V6 d5 n  582 | fin     12526 | ret   25.26% | DD -30.80% | WR  38.7% | PF  1.06 | R +0.056 | MAR   0.26 | cap 0
+V6 d1 stress n  582 | fin      8522 | ret  -14.78% | DD -39.84% | WR  35.4% | PF  0.96 | R -0.011 | MAR  -0.13 | cap 0
+
+== Controlli V5/V6 dal 2020 (periodo senza OI), ritardo 1 base
+V5 sviluppo n  990 | fin      1467 | ret  -85.33% | DD -86.98% | WR  37.7% | PF  0.60 | R -0.186 | MAR  -0.37 | cap 0
+V5 prova n  377 | fin      7321 | ret  -26.79% | DD -34.92% | WR  42.7% | PF  0.81 | R -0.074 | MAR  -0.43 | cap 0
+V6 sviluppo n  990 | fin     13391 | ret   33.91% | DD -23.88% | WR  42.0% | PF  1.05 | R +0.042 | MAR   0.26 | cap 0
+V6 prova n  377 | fin      9939 | ret   -0.61% | DD -33.12% | WR  36.3% | PF  1.00 | R +0.018 | MAR  -0.01 | cap 0
+
+== Per asset, prova, ritardo 1 base
+V1 BTC n   27 | fin     10130 | ret    1.30% | DD  -3.84% | WR  51.9% | PF  1.12 | R +0.054 | MAR   0.18 | cap 0
+V1 ETH n   31 | fin     10072 | ret    0.72% | DD  -7.06% | WR  51.6% | PF  1.06 | R +0.029 | MAR   0.05 | cap 0
+V2 BTC n   27 | fin      9856 | ret   -1.44% | DD  -4.49% | WR  40.7% | PF  0.90 | R -0.046 | MAR  -0.17 | cap 0
+V2 ETH n   31 | fin     10307 | ret    3.07% | DD -10.53% | WR  32.3% | PF  1.17 | R +0.112 | MAR   0.15 | cap 0
+V3 BTC n   44 | fin      9944 | ret   -0.56% | DD  -6.79% | WR  43.2% | PF  0.97 | R -0.006 | MAR  -0.04 | cap 0
+V3 ETH n   47 | fin     10194 | ret    1.94% | DD  -5.98% | WR  48.9% | PF  1.10 | R +0.047 | MAR   0.17 | cap 0
+V4 BTC n   44 | fin      9966 | ret   -0.34% | DD -10.28% | WR  36.4% | PF  0.99 | R +0.004 | MAR  -0.02 | cap 0
+V4 ETH n   47 | fin      9639 | ret   -3.61% | DD -16.33% | WR  29.8% | PF  0.88 | R -0.066 | MAR  -0.12 | cap 0
+V5 BTC n  196 | fin      8724 | ret  -12.76% | DD -18.10% | WR  42.9% | PF  0.85 | R -0.063 | MAR  -0.38 | cap 0
+V5 ETH n  181 | fin      8478 | ret  -15.22% | DD -20.73% | WR  42.5% | PF  0.80 | R -0.086 | MAR  -0.40 | cap 0
+V6 BTC n  196 | fin      9692 | ret   -3.08% | DD -22.79% | WR  35.2% | PF  0.97 | R -0.005 | MAR  -0.07 | cap 0
+V6 ETH n  181 | fin     10527 | ret    5.27% | DD -18.03% | WR  37.6% | PF  1.05 | R +0.042 | MAR   0.15 | cap 0
+
+== Placebo (Holm m = 6 sulla prova)
+V1 prova: n 58 R +0.041 p_a 0.2449 holm 0.9655 p_b 0.1904
+V1 sviluppo: n 98 R -0.223 p_a 0.8981 holm nan p_b 0.7776
+V2 prova: n 58 R +0.039 p_a 0.1824 holm 0.9120 p_b 0.4733
+V2 sviluppo: n 98 R +0.156 p_a 0.0225 holm nan p_b 0.1274
+V3 prova: n 91 R +0.021 p_a 0.2414 holm 0.9655 p_b 0.1639
+V3 sviluppo: n 157 R -0.105 p_a 0.4523 holm nan p_b 0.1289
+V4 prova: n 91 R -0.032 p_a 0.3043 holm 0.9655 p_b 0.6122
+V4 sviluppo: n 157 R +0.115 p_a 0.0300 holm nan p_b 0.2459
+V5 prova: n 377 R -0.074 p_a 0.6002 holm 0.9655 p_b nan
+V5 sviluppo: n 726 R -0.141 p_a 0.8856 holm nan p_b nan
+V6 prova: n 377 R +0.018 p_a 0.0275 holm 0.1649 p_b nan
+V6 sviluppo: n 726 R +0.014 p_a 0.0170 holm nan p_b nan
+
+== Verdetti
+var V1 | C1 False | C2 True | C3 False | C4 False | C5 False | C6 False | meccanismo False | vicini_coerenti 5/9 | coerenza False | verdetto respinta | senza3_svil -0.28041500932493424 | senza3_prova -0.07004926356979035 | dd_senza_migliore_prova -0.08539564732191973 | anni_senza_migliore -0.20241888542453923 | trade_dd 2023-08-29 BTCUSDT R -1.12 | dd_da 2020-09-19 | dd_a 2026-03-04
+var V2 | C1 False | C2 True | C3 False | C4 False | C5 False | C6 True | meccanismo False | vicini_coerenti 6/9 | coerenza False | verdetto respinta | senza3_svil 0.01551202883901781 | senza3_prova -0.11838786253973443 | dd_senza_migliore_prova -0.14418725393123488 | anni_senza_migliore 0.10495816025523252 | trade_dd 2026-09-30 BTCUSDT R -1.11 | dd_da 2026-03-04 | dd_a 2026-11-23
+var V3 | C1 False | C2 True | C3 False | C4 False | C5 False | C6 False | meccanismo False | vicini_coerenti 5/8 | coerenza False | verdetto respinta | senza3_svil -0.3257557287378213 | senza3_prova -0.08271627746980126 | dd_senza_migliore_prova -0.10071289793486748 | anni_senza_migliore -0.20068211446240847 | trade_dd 2023-01-11 BTCUSDT R -1.15 | dd_da 2020-03-12 | dd_a 2026-03-09
+var V4 | C1 False | C2 True | C3 False | C4 False | C5 False | C6 True | meccanismo False | vicini_coerenti 5/8 | coerenza False | verdetto respinta | senza3_svil 0.036608046571712016 | senza3_prova -0.18235432343381397 | dd_senza_migliore_prova -0.23547865037429228 | anni_senza_migliore 0.012280091865363829 | trade_dd 2026-06-04 BTCUSDT R -1.11 | dd_da 2026-03-04 | dd_a 2026-11-23
+var V5 | C1 False | C2 True | C3 False | C4 False | C5 False | C6 False | meccanismo None | vicini_coerenti 7/7 | coerenza True | verdetto respinta | senza3_svil -0.7100971879720908 | senza3_prova -0.34474542469313296 | dd_senza_migliore_prova -0.3492034856358881 | anni_senza_migliore -0.7490582176856923 | trade_dd 2023-01-11 BTCUSDT R -1.15 | dd_da 2020-09-06 | dd_a 2025-11-09
+var V6 | C1 False | C2 True | C3 False | C4 False | C5 False | C6 False | meccanismo None | vicini_coerenti 3/7 | coerenza False | verdetto respinta | senza3_svil -0.12725703955895273 | senza3_prova -0.21117600688442228 | dd_senza_migliore_prova -0.33649596659670233 | anni_senza_migliore -0.11125779459810825 | trade_dd 2025-10-05 BTCUSDT R -1.15 | dd_da 2025-08-22 | dd_a 2026-08-07
+
+tempo totale 45 s
