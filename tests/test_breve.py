@@ -253,8 +253,8 @@ if __name__ == "__main__":
 
 
 class TestBreveNonUsaIlDiarioDiW32(unittest.TestCase):
-    """Il diario registra solo W3.2: la pagina Breve non deve proporre un /entrato precompilato (chiuderebbe i promemoria di
-    conferma di W3.2 e sporcherebbe il confronto reale/modello)."""
+    """La pagina Breve non propone un /entrato precompilato dal calcolatore: spiega la parola chiave «breve» del diario
+    (radar/journal.py), che tiene le operazioni brevi fuori dal confronto con W3.2 e dai promemoria di conferma."""
 
     def test_nessun_comando_entrato_precompilato(self):
         from pathlib import Path
@@ -264,4 +264,13 @@ class TestBreveNonUsaIlDiarioDiW32(unittest.TestCase):
         blocco = s[a:b]
         self.assertNotIn("const cmd = `/entrato", blocco)
         self.assertNotIn("brCopy", blocco)
-        self.assertIn("oggi registra solo W3.2", blocco)
+        self.assertIn("aggiungi <b>breve</b> ai comandi del bot", blocco)
+        self.assertIn("R.breve.registro", blocco)
+        self.assertNotIn("oggi registra solo W3.2", blocco)
+
+
+class TestNotaLivelliHyperliquid(unittest.TestCase):
+    def test_nota_eth_non_dice_piu_solo_btc(self):
+        s = Path(__file__).resolve().parent.parent.joinpath("radar", "dashboard_template.html").read_text()
+        self.assertNotIn("il registratore del tool legge solo BTC", s)
+        self.assertIn("Livelli di liquidazione Hyperliquid non disponibili per", s)

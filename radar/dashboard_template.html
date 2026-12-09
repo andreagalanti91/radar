@@ -3573,7 +3573,7 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
     const up = o.lv.filter(l => l.prezzo > o.px), dn = o.lv.filter(l => l.prezzo <= o.px);
     const r = l => row(e(l.nome), e(l.sub || ""), pxF(a, l.prezzo), `${pct(l.dp, 1)}${l.da_ != null ? " · " + sg(l.da_, 1) + " ATR" : ""}`);
     B.innerHTML = `<div class="k-list">${up.map(r).join("")}${row("Prezzo", o.live ? "dal vivo" : "del giro", pxF(a, o.px), "", "px")}${dn.map(r).join("")}</div>
-      ${a === "ETH" ? `<p class="k-note">Per ETH non ci sono livelli di liquidazione Hyperliquid (il registratore del tool legge solo BTC) né la mappa dei livelli.</p>` : ""}`;
+      ${o.lv.some(l => /Hyperliquid/.test(l.nome || "")) ? "" : `<p class="k-note">Livelli di liquidazione Hyperliquid non disponibili per ${e(a)} in questo giro: nessuna posizione con liquidazione entro ±15% dal prezzo, oppure dato non ancora raccolto.</p>`}`;
   }
   // ---- calcolatore: capitale, rischio %, ingresso, stop → quantità, nozionale, leva necessaria, perdita allo stop. Nessun suggerimento.
   const num = s => { s = String(s == null ? "" : s).trim().replace(/[\s$€]/g, ""); if (!s) return null;
@@ -3613,7 +3613,9 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
     const lst = T.length ? `<div class="k-list">${T.map(t => { const a = t.asset || (t.avg >= 20000 ? "BTC" : "ETH"), x = t.exit;
       return row(`${e(a)} ${e(t.side || "")}`, `${t.strategy === "w2" || t.strategy === "w3" ? "W3.2" : e(String(t.strategy || "").toUpperCase())} · ${x ? "chiusa" : "aperta"}`, pxF(a, t.avg), x && x.price ? "uscita " + pxF(a, x.price) : ""); }).join("")}</div>`
       : `<p class="k-note">Nessuna operazione nel diario.</p>`;
-    B.innerHTML = `${lst}<p class="k-note">Il diario del bot (/entrato, /uscito) oggi registra solo W3.2: non usarlo per le operazioni di breve termine, altrimenti entrano nel confronto «reale contro modello» di W3.2 e chiudono i promemoria di conferma. Un registro separato per il breve termine arriverà con un comando dedicato.</p>`;
+    const G = (R.breve && R.breve.registro && R.breve.registro.riepilogo) || null;
+    const rie = G && G.n ? `<p class="k-note"><b>Breve termine</b>: ${G.n} operazioni (${G.chiuse || 0} chiuse)${G.wr_pct != null ? " · WR " + nfIT(G.wr_pct, 0) + "%" : ""}${G.pnl_usd != null ? " · risultato " + usd(G.pnl_usd) : ""}${G.r_medio != null ? " · R medio " + sg(G.r_medio, 2) : ""}</p>` : "";
+    B.innerHTML = `${lst}${rie}<p class="k-note">Per le operazioni di breve termine aggiungi <b>breve</b> ai comandi del bot: <code>/entrato 50549 0,1 btc long breve stop 49500</code>, <code>/uscito 51200 btc breve</code>; <code>/registro breve</code> mostra i risultati in $, % e R. Senza <b>breve</b> l'operazione conta come W3.2 (confronto con il modello e promemoria di conferma).</p>`;
   }
   function drawRules() {
     const B = $("brRulesB"); if (!B || B.dataset.ok) return; B.dataset.ok = "1";
