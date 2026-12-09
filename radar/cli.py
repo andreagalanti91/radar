@@ -184,6 +184,20 @@ def w3_ko_line(st: dict | None, asset: str = "BTC") -> str:
     return f"W3.2 {asset} non calcolato" + (f": stop di {asset} non sorvegliato finché dura" if stop_scoperto(st, asset) else "")
 
 
+def stop_orario_line(cur: dict | None) -> str | None:
+    """Riga del problema «stop non sorvegliato» quando in QUESTO giro il controllo orario dello stop di W3.2 doveva girare
+    (posizione aperta o ingresso in arrivo) ma nessuna fonte di candele orarie ha risposto (radar/intraday.ESITI: Binance due
+    volte e la riserva Coinbase). None altrimenti. Solo testo nella salute: nessun messaggio nuovo, W3.2 non cambia."""
+    if not cur or cur.get("status") not in ("aperto", "segnale"):
+        return None
+    from .data import ASSETS
+    from .intraday import ESITI
+    a = weekly.asset_of(cur)
+    if (ESITI.get(ASSETS[a]["symbol"]) or {}).get("ok") is False:
+        return f"candele orarie di {a} non disponibili: stop di {a} non sorvegliato finché dura"
+    return None
+
+
 def eth_ko_line(st: dict | None) -> str:
     """Riga del problema «W3.2 ETH non calcolato» (w3_ko_line di ETH): la conseguenza sullo stop si scrive solo quando
     dall'ultimo stato salvato risulta uno stop da sorvegliare, cioè una posizione aperta o un ingresso in arrivo."""
@@ -336,6 +350,7 @@ def daily() -> None:
     # ---- W3 per primo: valutazione e alert prima di tutto il resto (fonti accessorie, v2, dashboard)
     st = _load_state()
     wcur = None
+    _soft("esiti delle candele orarie", lambda: __import__("radar.intraday", fromlist=["x"]).ESITI.clear())   # solo questo giro
     try:
         wcur = weekly.evaluate(f)
     except Exception as e:  # noqa: BLE001
@@ -350,6 +365,9 @@ def daily() -> None:
             print(f"[radar] W3 {wcur['status']} · eventi inviati: {[e['type'] for e in sent]}")
         except Exception as e:  # noqa: BLE001
             print(f"[radar] eventi settimanali non inviati: {e!r}")
+        so = _soft("controllo delle candele orarie BTC", stop_orario_line, wcur)
+        if so:
+            problems.append(so)
     # ---- W3.2 ETH (dal 22/11/2026, capitale separato RADAR_ETH_CAPITAL): dopo BTC e isolato, dati ETH mancanti non bloccano nulla
     eth = None
     eth_ko = eth_ko_line(st)   # prima del giro di ETH: dice se dall'ultimo stato salvato c'è uno stop di ETH da sorvegliare
@@ -359,6 +377,9 @@ def daily() -> None:
         print(f"[radar] {ETH_KO}: {e!r}")
     ecur = (eth or {}).get("cur")
     if eth:
+        so = _soft("controllo delle candele orarie ETH", stop_orario_line, ecur)
+        if so:
+            problems.append(so)
         stale.update(eth["stale"])
         dates.update(source_dates(eth["d"], "ETH"))
     else:

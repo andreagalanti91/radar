@@ -21,6 +21,7 @@ from __future__ import annotations
 import html
 import os
 import re
+import time
 
 import pandas as pd
 import requests
@@ -401,25 +402,83 @@ def format_test() -> str:
     return head("✅", None, "Radar · connessione riuscita")
 
 
+# Riprova dell'invio (send): solo quando è certo che il messaggio NON è stato consegnato. Un timeout di lettura o una
+# connessione caduta dopo l'invio della richiesta non si ripetono: Telegram potrebbe averlo già consegnato (duplicato).
+TENTATIVI = 3
+ATTESE = (2.0, 5.0)            # secondi prima del 2° e del 3° tentativo (429: retry_after di Telegram, se più lungo)
+RETRY_AFTER_MAX = 30.0         # tetto all'attesa chiesta da Telegram con il 429
+TEMPO_MAX = 45.0               # tempo totale massimo di un invio, attese comprese: il giro orario non si allunga oltre
+TIMEOUT = (10, 20)             # (connessione, lettura)
+_sleep, _clock = time.sleep, time.monotonic   # sostituibili nei test
+
+
+def _mai_partito(e: Exception) -> bool:
+    """Errore di rete avvenuto PRIMA che la richiesta arrivasse a Telegram (connessione non aperta, DNS, timeout di
+    connessione): ripetere non può dare un doppione. Tutto il resto (timeout di lettura, connessione chiusa a metà) no."""
+    if isinstance(e, requests.exceptions.ConnectTimeout):
+        return True
+    if isinstance(e, requests.ConnectionError) and not isinstance(e, requests.exceptions.Timeout):
+        try:
+            from urllib3.exceptions import ConnectTimeoutError, NewConnectionError
+        except Exception:  # noqa: BLE001
+            return False
+        reason = getattr(e.args[0] if e.args else None, "reason", None)   # MaxRetryError(reason=NewConnectionError…)
+        return isinstance(reason, (NewConnectionError, ConnectTimeoutError))
+    return False
+
+
+def _retry_after(r) -> float | None:
+    try:
+        v = float(((r.json() or {}).get("parameters") or {}).get("retry_after"))
+        return v if v >= 0 else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def send(text: str, disable_notification: bool = False):
     """Invia un messaggio. Restituisce il message_id di Telegram (o True) se l'invio è confermato, False altrimenti:
     chi chiama marca l'evento come inviato SOLO con un valore vero. Mai eccezioni (rete, timeout): False.
-    disable_notification=True: notifica silenziosa (avvisi informativi ⚪, radar/avvisi_mercato.py); predefinito come prima."""
+    disable_notification=True: notifica silenziosa (avvisi informativi ⚪, radar/avvisi_mercato.py); predefinito come prima.
+    Fino a TENTATIVI tentativi, solo se il messaggio di certo non è stato consegnato: connessione non aperta (_mai_partito),
+    HTTP 429 (attesa = parameters.retry_after, al massimo RETRY_AFTER_MAX s) o 5xx; attese ATTESE, in tutto al massimo
+    TEMPO_MAX s. Timeout di lettura, altri 4xx e risposte non ok: nessuna ripetizione, False."""
     token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
     if not token or not chat:
         print("[telegram] TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID non impostati, messaggio non inviato:\n" + text)
         return False
-    try:
-        payload = {"chat_id": chat, "text": text, "parse_mode": "HTML", "disable_web_page_preview": True}
-        if disable_notification:
-            payload["disable_notification"] = True
-        r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", json=payload, timeout=20)
-    except requests.RequestException as e:   # il messaggio d'errore non contiene l'URL con il token
-        print(f"[telegram] errore di rete: {type(e).__name__}")
-        return False
-    if not r.ok:
-        print(f"[telegram] errore {r.status_code}: {r.text[:300]}")
-        return False
+    payload = {"chat_id": chat, "text": text, "parse_mode": "HTML", "disable_web_page_preview": True}
+    if disable_notification:
+        payload["disable_notification"] = True
+    t0 = _clock()
+    for n in range(1, TENTATIVI + 1):
+        wait = None
+        try:
+            r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", json=payload, timeout=TIMEOUT)
+        except requests.RequestException as e:   # il messaggio d'errore non contiene l'URL con il token
+            if not _mai_partito(e):
+                print(f"[telegram] errore di rete: {type(e).__name__} (non ripetuto: il messaggio potrebbe essere già arrivato)")
+                return False
+            print(f"[telegram] errore di rete prima dell'invio: {type(e).__name__} (tentativo {n}/{TENTATIVI})")
+        else:
+            if r.ok:
+                break
+            if r.status_code == 429:
+                ra = _retry_after(r)
+                wait = min(ra, RETRY_AFTER_MAX) if ra is not None else None
+                print(f"[telegram] errore 429 (troppe richieste, retry_after={ra}) (tentativo {n}/{TENTATIVI})")
+            elif 500 <= r.status_code < 600:
+                print(f"[telegram] errore {r.status_code} del server (tentativo {n}/{TENTATIVI})")
+            else:
+                print(f"[telegram] errore {r.status_code}: {r.text[:300]}")
+                return False
+        if n == TENTATIVI:
+            print("[telegram] messaggio non inviato: tentativi esauriti")
+            return False
+        wait = max(wait if wait is not None else 0.0, ATTESE[min(n - 1, len(ATTESE) - 1)])
+        if _clock() - t0 + wait > TEMPO_MAX:
+            print(f"[telegram] messaggio non inviato: un'altra attesa di {wait:.0f} s supererebbe {TEMPO_MAX:.0f} s")
+            return False
+        _sleep(wait)
     try:
         body = r.json()
     except ValueError:
