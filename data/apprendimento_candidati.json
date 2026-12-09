@@ -1,0 +1,29 @@
+{
+ "nota": "Scritto a mano. Solo varianti già preregistrate che RESEARCH.md dichiara «resta ipotesi» o «da seguire dal vivo». Nessuna generazione automatica. Ogni candidato si misura solo sui dati dopo «registrato» (fuori campione puro). Una «proposta» non si applica mai: decide l'utente. Letto da radar/apprendimento.py.",
+ "candidati": [
+  {
+   "id": "eccesso_short",
+   "descrizione": "Short di W3.2: vendere metà all'apertura successiva al primo evento di eccesso a favore (A1,5: discesa ≥ 1,5 ATRw in 3 giorni | B3: chiusura ≥ 3 ATRw sotto la EMA21w)",
+   "fonte": "PREREG 6a775ca (research/w33_verifica); lezioni 139, 141 e 142: «resta ipotesi», verifica solo dal vivo",
+   "registrato": "2026-12-09",
+   "file": "eccesso_short.csv",
+   "metrica": "eccesso_short_dlog",
+   "soglia": {"positivi_num": 2, "positivi_den": 3, "testo": "Δlog > 0 in almeno 2/3 degli eventi chiusi (lezione 141: almeno 3 chiusi, Δlog > 0 in almeno 2 su 3); trade aperti ed eventi del campione d'origine esclusi"},
+   "eventi_minimi": 3,
+   "settimane_minime": 0,
+   "nota_settimane": "la lezione 141 fissa solo il numero di eventi chiusi, non una durata minima"
+  },
+  {
+   "id": "emergenti_v3",
+   "descrizione": "V3: short di W3.2 (parametri di BTC) solo sulle monete con rank 101–200 nella classifica d'inizio anno, budget di carta 10.000 $, 5 posizioni",
+   "fonte": "PREREG-AVANTI-V3 9abda83 (research/emergenti, studio PREREG 1110e53); lezione 131: «da tenere solo sulla carta»",
+   "registrato": "2026-11-30",
+   "file": "emergenti_carta.json",
+   "metrica": "emergenti_v3",
+   "soglia": {"wr_min": 50, "rendimento_min": 0, "dd_min": -25, "fase_btc_long": true, "testo": "Non prima di 20 operazioni chiuse; poi tutte: WR ≥ 50%, rendimento del budget positivo, DD giornaliero del budget ≥ −25%, almeno un semestre di fase BTC W3.2 long senza perdita oltre −10%; altrimenti il registro si chiude"},
+   "eventi_minimi": 20,
+   "settimane_minime": 26,
+   "nota_settimane": "26 settimane = il semestre di fase non ribassista richiesto dal PREREG in avanti"
+  }
+ ]
+}
