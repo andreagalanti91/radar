@@ -154,6 +154,10 @@ CMD = {"aiuto": "/aiuto", "exchange": "/exchange bybit", "entrato": "/entrato 89
        "uscito": "/uscito 95420 btc comm 7,1 trailing", "registro": "/registro", "err_vuoto": "/registro",
        "err_prezzo": "/entrato", "err_lato": "/entrato 89310 0,30", "err_aperto": "/uscito 95420", "err_ignoto": "/ciao",
        "nonentro": "/nonentro", "nonentro_ambiguo": "/nonentro",
+       "b_entrato": "/entrato 50549 0,1 btc long breve stop 49500 comm 2", "b_entrato_senza": "/entrato 2100 0,5 eth short breve",
+       "b_aggiungi": "/aggiungi 50400 0,05 breve comm 1", "b_ambiguo": "/uscito 2150 eth",
+       "b_parziale": "/uscito 51000 0,05 btc breve comm 1", "b_uscito": "/uscito 51200 btc breve comm 2 target",
+       "b_uscito_senza": "/uscito 2050 eth breve comm 1,5", "b_registro": "/registro breve", "b_vuoto": "/registro breve",
        "err_eccezione": None}
 
 
@@ -183,6 +187,17 @@ def journal_replies() -> dict[str, str]:
     r["nonentro"] = journal.handle("/nonentro", "2026-12-07 08:30:00", {"trades": []}, att)
     att2 = {"conferme": {"attese": dict(att["conferme"]["attese"], **{"ETH:uscita:2026-11-15": {"asset": "ETH", "kind": "uscita"}})}}
     r["nonentro_ambiguo"] = journal.handle("/nonentro", "2026-12-07 08:30:00", {"trades": []}, att2)
+    # breve termine (parola chiave «breve», 09/12/2026): stesso bot, registro separato da W3.2
+    b = {"exchange": "bybit", "trades": [], "ref": {}}
+    r["b_vuoto"] = journal.handle(CMD["b_vuoto"], "2026-12-09 09:00:00", b, {})
+    r["b_entrato"] = journal.handle(CMD["b_entrato"], "2026-12-09 09:10:00", b, {})
+    r["b_entrato_senza"] = journal.handle(CMD["b_entrato_senza"], "2026-12-09 09:20:00", b, {})
+    r["b_ambiguo"] = journal.handle(CMD["b_ambiguo"], "2026-12-09 10:00:00", b, {})
+    r["b_aggiungi"] = journal.handle(CMD["b_aggiungi"], "2026-12-09 10:30:00", b, {})
+    r["b_parziale"] = journal.handle(CMD["b_parziale"], "2026-12-09 11:00:00", b, {})
+    r["b_uscito"] = journal.handle(CMD["b_uscito"], "2026-12-09 12:00:00", b, {})
+    r["b_uscito_senza"] = journal.handle(CMD["b_uscito_senza"], "2026-12-09 12:30:00", b, {})
+    r["b_registro"] = journal.handle(CMD["b_registro"], "2026-12-09 13:00:00", b, {})
     return r
 
 
@@ -435,13 +450,30 @@ def catalog() -> list[dict]:
         "Una risposta per comando.", "radar/journal.py: handle (nonentro)", "bassa",
         [V(J["nonentro"], "asset dedotto dall'unica attesa", "08:07", cmd=CMD["nonentro"]),
          V(J["nonentro_ambiguo"], "due attese: chiede l'asset", "08:07", cmd=CMD["nonentro_ambiguo"])])
+    add("registro", "Breve termine · ingresso (/entrato … breve)", "Risposta a /entrato con la parola «breve» (stop facoltativo).",
+        "Una risposta per comando.", "radar/journal.py: _handle_breve (entrato)", "bassa",
+        [V(J["b_entrato"], "con stop: rischio in $ e in % del capitale", "10:07", cmd=CMD["b_entrato"]),
+         V(J["b_entrato_senza"], "senza stop né commissioni", "10:07", cmd=CMD["b_entrato_senza"])])
+    add("registro", "Breve termine · pezzo aggiunto (/aggiungi … breve)", "Risposta a /aggiungi con «breve».",
+        "Una risposta per comando.", "radar/journal.py: _handle_breve (aggiungi)", "bassa",
+        [V(J["b_aggiungi"], None, "11:07", cmd=CMD["b_aggiungi"])])
+    add("registro", "Breve termine · uscita (/uscito … breve)", "Risposta a /uscito con «breve»: chiude l'ultima breve aperta dell'asset.",
+        "Una risposta per comando.", "radar/journal.py: _handle_breve (uscito)", "bassa",
+        [V(J["b_parziale"], "uscita parziale", "12:07", cmd=CMD["b_parziale"]),
+         V(J["b_uscito"], "con stop: risultato in $, % e R", "13:07", cmd=CMD["b_uscito"]),
+         V(J["b_uscito_senza"], "senza stop: niente R", "13:07", cmd=CMD["b_uscito_senza"])])
+    add("registro", "Breve termine · diario (/registro breve)", "Risposta a /registro breve.", "Una risposta per comando.",
+        "radar/journal.py: summary_breve", "bassa",
+        [V(J["b_registro"], "con operazioni e riepilogo", "14:07", cmd=CMD["b_registro"]),
+         V(J["b_vuoto"], "nessuna operazione breve", "10:07", cmd=CMD["b_vuoto"])])
     add("registro", "Exchange impostato (/exchange)", "Risposta a /exchange bybit|okx.", "Una risposta per comando.",
         "radar/journal.py: handle (exchange)", "bassa", [V(J["exchange"], None, "07:07", cmd=CMD["exchange"])])
     add("registro", "Errori di comando", "Comando incompleto, ambiguo o sconosciuto.", "Una risposta per comando.",
         "radar/journal.py: handle / poll", "bassa",
         [V(J["err_prezzo"], "prezzo mancante", "07:07", cmd=CMD["err_prezzo"]), V(J["err_lato"], "nessun segnale attivo", "07:07", cmd=CMD["err_lato"]),
          V(J["err_aperto"], "nessun trade aperto", "07:07", cmd=CMD["err_aperto"]), V(J["err_ignoto"], "comando sconosciuto", "07:07", cmd=CMD["err_ignoto"]),
-         V(J["err_eccezione"], "comando che va in errore", "07:07", cmd=CMD["err_eccezione"])])
+         V(J["err_eccezione"], "comando che va in errore", "07:07", cmd=CMD["err_eccezione"]),
+         V(J["b_ambiguo"], "/uscito senza «breve» con solo una breve aperta", "11:07", cmd=CMD["b_ambiguo"])])
 
     # ---- Tecnici
     add("tecnici", "Problemi tecnici del giro (salute)",

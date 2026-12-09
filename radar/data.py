@@ -16,6 +16,7 @@ Fonti:
 from __future__ import annotations
 
 import io
+import math
 import os
 import time
 import zipfile
@@ -629,11 +630,38 @@ def is_critical(key: str) -> bool:
 
 # ---------------------------------------------------------------- funding Binance dal vivo (aggregatore CoinGecko)
 LIVE_FUNDING = DATA_DIR / "funding_live.csv"
+# ETH in un file a parte (09/12/2026, monitor Breve): funding_live.csv resta solo BTC, così live_funding_8h (funding provvisorio
+# di W3.2) e funding_ctx non cambiano. Stesso formato (time, asset, binance, bybit), stessa chiamata CoinGecko del BTC.
+LIVE_FUNDING_ETH = DATA_DIR / "funding_live_eth.csv"
+LIVE_MAX_ABS = 0.02     # |tasso| per 8 ore oltre il 2%: dato incoerente, la riga ETH non si scrive
 
 
-def record_live_funding(asset: str = "BTC", path=None) -> dict | None:
+def _live_rec(rows: list, asset: str) -> dict:
+    sym = ASSETS[asset]["symbol"]
+    want = {"Binance (Futures)": "binance", "Bybit (Futures)": "bybit"}
+    rec = {}
+    for x in rows or []:
+        ex = want.get(x.get("market"))
+        if ex and str(x.get("symbol", "")).upper().replace("-", "").replace("_", "") == sym and x.get("funding_rate") is not None:
+            rec[ex] = float(x["funding_rate"]) / 100          # CoinGecko riporta il tasso in percentuale
+    return rec
+
+
+def _live_append(path, now, asset: str, rec: dict) -> None:
+    line = pd.DataFrame([{"time": now, "asset": asset, **{k: rec.get(k) for k in ("binance", "bybit")}}])
+    old = pd.read_csv(path) if Path(path).exists() else None
+    out = pd.concat([old, line]) if old is not None else line
+    out.tail(20000).to_csv(path, index=False)
+
+
+def record_live_funding(asset: str = "BTC", path=None, eth_path=None) -> dict | None:
     """Registra il funding corrente di Binance e Bybit (perp USDT) dall'API pubblica gratuita di CoinGecko (/derivatives):
-    Binance blocca i server USA, l'aggregatore no. Un campione per giro (orario). Unità: frazione per 8 ore."""
+    Binance blocca i server USA, l'aggregatore no. Un campione per giro (orario). Unità: frazione per 8 ore.
+    Con asset BTC e i percorsi predefiniti la stessa risposta registra anche ETH in data/funding_live_eth.csv (nessuna chiamata
+    in più; radar/cli.py chiama solo record_live_funding("BTC")). `eth_path` esplicito: ETH lì anche con `path` esplicito.
+    Un errore su ETH non tocca la riga BTC."""
+    if eth_path is None and path is None and asset == "BTC":
+        eth_path = LIVE_FUNDING_ETH
     path = path or LIVE_FUNDING
     try:
         r = _get("https://api.coingecko.com/api/v3/derivatives", {"include_tickers": "unexpired"})
@@ -641,20 +669,23 @@ def record_live_funding(asset: str = "BTC", path=None) -> dict | None:
     except (requests.RequestException, ValueError) as e:
         print(f"[dati] funding dal vivo: CoinGecko non disponibile ({type(e).__name__})")
         return None
-    sym = ASSETS[asset]["symbol"]
-    want = {"Binance (Futures)": "binance", "Bybit (Futures)": "bybit"}
     now = pd.Timestamp.utcnow().tz_localize(None).floor("min")
-    rec = {}
-    for x in rows:
-        ex = want.get(x.get("market"))
-        if ex and str(x.get("symbol", "")).upper().replace("-", "").replace("_", "") == sym and x.get("funding_rate") is not None:
-            rec[ex] = float(x["funding_rate"]) / 100          # CoinGecko riporta il tasso in percentuale
+    if eth_path is not None and asset == "BTC":
+        try:
+            re_ = _live_rec(rows, "ETH")
+            bad = {k: v for k, v in re_.items() if not math.isfinite(v) or abs(v) > LIVE_MAX_ABS}
+            if bad:
+                print(f"[dati] funding dal vivo ETH: valori fuori scala {bad}, riga non scritta")
+            elif not re_:
+                print("[dati] funding dal vivo ETH: ETHUSDT assente nella risposta CoinGecko, riga non scritta")
+            else:
+                _live_append(eth_path, now, "ETH", re_)
+        except Exception as e:  # noqa: BLE001
+            print(f"[dati] funding dal vivo ETH non registrato ({type(e).__name__}): BTC non toccato")
+    rec = _live_rec(rows, asset)
     if not rec:
         return None
-    line = pd.DataFrame([{"time": now, "asset": asset, **{k: rec.get(k) for k in ("binance", "bybit")}}])
-    old = pd.read_csv(path) if Path(path).exists() else None
-    out = pd.concat([old, line]) if old is not None else line
-    out.tail(20000).to_csv(path, index=False)
+    _live_append(path, now, asset, rec)
     return {"time": str(now), **rec}
 
 

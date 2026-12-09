@@ -7,7 +7,14 @@ Comandi (W3.2 su BTC ed ETH):
   /uscito <prezzo> [quantità] [comm <$>] [motivo] · uscita (con una quantità minore di quella aperta: uscita parziale)
   /nonentro [btc|eth] · non segui il segnale (ingresso o uscita) che attende conferma: chiude i promemoria (radar/conferme.py)
   /exchange bybit|okx · /registro · /aiuto
-  Asset: scritto (btc/eth) o dedotto dal prezzo (≥ 20.000 $ = BTC, sotto = ETH). Strategia: sempre W3.2.
+  Asset: scritto (btc/eth) o dedotto dal prezzo (≥ 20.000 $ = BTC, sotto = ETH). Strategia: W3.2, salvo la parola «breve».
+Breve termine (09/12/2026): la parola chiave «breve», in qualsiasi posizione dopo il comando, in /entrato, /aggiungi, /uscito e
+/registro registra un'operazione di breve termine (strategy "breve") con lo stesso bot. Stop facoltativo solo con «breve»:
+/entrato 50549 0,1 btc long breve stop 49500 (rischio in $ e in R). Le operazioni brevi restano fuori da tutto ciò che
+riguarda W3.2: confronto col modello (compare, averages, real_vs_model, link), attese di conferma (conferme.confermata),
+riferimenti j["ref"]; /uscito … breve chiude l'ultima breve aperta dell'asset e non tocca un W3.2 aperto; /uscito senza
+«breve» resta su W3.2 e, se c'è solo una breve aperta, chiede di aggiungere la parola. /registro breve = ultime brevi con
+riepilogo; breve_registro(j) dà gli stessi dati alla pagina (report["breve"]["registro"]).
 Tolti il 05/12/2026 (stato/BOT-STATI.md, «Da togliere»): la seconda tranche di v2 e la scelta «v2» (strategia spenta dal
 12/11/2026; le operazioni v2 già nel registro restano leggibili), i comandi dei wallet osservati (in pausa dal 22/11/2026) e i
 post inoltrati del trader seguito con i comandi /trade e /trader (modulo tolto; i post già salvati restano in
@@ -40,6 +47,8 @@ HELP = ("📒 <b>Diario delle operazioni vere · W3.2 su BTC ed ETH</b>\n"
         "/uscito 59800 btc comm 13,5 · uscita (con una quantità minore di quella aperta: uscita parziale)\n"
         "/nonentro btc · non segui il segnale (o non eri in posizione all'uscita): niente altri promemoria\n"
         "/registro · ultime operazioni vere contro il modello · /exchange bybit|okx\n"
+        "Breve termine: aggiungi «breve» ai comandi, es. /entrato 50549 0,1 btc long breve stop 49500 · "
+        "/uscito 51200 btc breve · /registro breve. Stop facoltativo (rischio in $ e in R); resta fuori dal confronto con W3.2.\n"
         "Asset, lato e segnale si deducono se non li scrivi (BTC se il prezzo è ≥ $20.000, altrimenti ETH). "
         "Commissioni: il totale in $ dell'eseguito (funding incluso, se vuoi). Virgola o punto vanno bene.\n"
         "Confronto con il modello e slittamento: al giro dopo, e nella pagina Movimenti («Reale contro modello»).\n"
@@ -48,6 +57,9 @@ ASSETS = ("BTC", "ETH")
 ETH_MAX = 20000.0   # prezzo sotto il quale, senza asset scritto, l'operazione è su ETH
 FEE_WORDS = ("comm", "commissione", "commissioni", "fee", "fees")
 AMOUNT_WORDS = ("importo", "usd", "usdt", "dollari")
+BREVE = "breve"            # strategy delle operazioni di breve termine e parola chiave dei comandi
+BREVE_WORDS = ("breve",)
+STOP_WORDS = ("stop", "sl")   # solo con «breve» in /entrato e /aggiungi: senza, «stop» resta il motivo dell'uscita
 
 
 # ---------------------------------------------------------------- file
@@ -100,17 +112,25 @@ def parse(text: str) -> tuple[str, dict]:
         return "", {}
     cmd = parts[0][1:].split("@")[0].lower()
     args = {"nums": [], "strategy": None, "side": None, "asset": None, "fee": None, "amount": None, "words": []}
+    breve = any(p.lower().rstrip(":") in BREVE_WORDS for p in parts[1:])
+    stop_ok = breve and cmd in ("entrato", "aggiungi")   # senza «breve» tutto come prima (anche «stop» come motivo)
     key = None
     for p in parts[1:]:
         w = p.lower().rstrip(":")
-        if key:   # valore di "comm" / "importo"
+        if key:   # valore di "comm" / "importo" / "stop"
             v = num(w)
             if v is not None:
                 args[key] = v
                 key = None
                 continue
+            if key == "stop":   # «stop» senza prezzo: resta una parola (nota o motivo)
+                args["words"].append("stop")
             key = None
-        if w in FEE_WORDS:
+        if w in BREVE_WORDS:
+            continue
+        if stop_ok and w in STOP_WORDS:
+            key = "stop"
+        elif w in FEE_WORDS:
             key = "fee"
         elif w in AMOUNT_WORDS:
             key = "amount"
@@ -126,7 +146,12 @@ def parse(text: str) -> tuple[str, dict]:
             args["nums"].append(w)
         else:
             args["words"].append(p)
+    if key == "stop":
+        args["words"].append("stop")
     raw = args.pop("nums")
+    if breve:
+        args["breve"] = True
+        args["strategy"] = BREVE
     args["price"] = num(raw[0]) if raw else None
     args["qty"] = num(raw[1], price=False) if len(raw) > 1 else None
     if args["qty"] is None and args["amount"] and args["price"]:
@@ -160,7 +185,13 @@ def asset_of(t: dict) -> str:
 
 
 def label(t: dict) -> str:
+    if t.get("strategy") == BREVE:
+        return "Breve termine"
     return "W3.2" if t.get("strategy") in ("w2", "w3") else str(t.get("strategy", "")).upper()
+
+
+def is_breve(t: dict) -> bool:
+    return t.get("strategy") == BREVE
 
 
 def _avg(t: dict) -> float:
@@ -261,13 +292,15 @@ def compare(t: dict) -> dict:
 
 
 def averages(j: dict) -> dict:
-    """Slippage e ritardo medi sui trade reali (None se non ci sono dati)."""
+    """Slippage e ritardo medi sui trade reali (None se non ci sono dati). Le operazioni di breve termine non contano."""
+    trades = [t for t in j["trades"] if not is_breve(t)]
+
     def m(k):
-        v = [t["compare"][k] for t in j["trades"] if t.get("compare", {}).get(k) is not None]
+        v = [t["compare"][k] for t in trades if t.get("compare", {}).get(k) is not None]
         return round(sum(v) / len(v), 3) if v else None
-    slips = [t["compare"][k] for t in j["trades"] for k in ("slip_entry_pct", "slip_limit_pct", "slip_exit_pct")
+    slips = [t["compare"][k] for t in trades for k in ("slip_entry_pct", "slip_limit_pct", "slip_exit_pct")
              if t.get("compare", {}).get(k) is not None]
-    return {"n": len(j["trades"]), "closed": sum(1 for t in j["trades"] if t.get("exit")),
+    return {"n": len(trades), "closed": sum(1 for t in trades if t.get("exit")),
             "slip_pct": round(sum(slips) / len(slips), 3) if slips else None,
             "slip_entry_pct": m("slip_entry_pct"), "slip_exit_pct": m("slip_exit_pct"),
             "delay_entry_h": m("delay_entry_h"), "delay_exit_h": m("delay_exit_h")}
@@ -438,9 +471,11 @@ def handle(text: str, when: str, j: dict, state: dict) -> str:
             t["exchange"] = ex
         return _reply_text("✅", None, f"Exchange impostato: {esc(ex)}", "Vale per i trade aperti e per i prossimi.")
     if cmd == "registro":
-        return summary(j)
+        return summary_breve(j) if a.get("breve") else summary(j)
     if cmd in ("nonentro", "non_entro"):
         return _non_entro(a, when, j, state)
+    if a.get("breve") and cmd in ("entrato", "aggiungi", "uscito"):
+        return _handle_breve(cmd, a, when, j)
     if cmd == "entrato":
         if not a["price"]:
             return E("Manca il prezzo", "Esempio: /entrato 65150 0,45 btc comm 14,7")
@@ -471,8 +506,14 @@ def handle(text: str, when: str, j: dict, state: dict) -> str:
         if not a["price"]:
             return E("Manca il prezzo", f"Esempio: /{cmd} 59800" + (" [quantità] [comm 13,5] [motivo]" if cmd == "uscito" else " [quantità]"))
         asset = a["asset"] or _guess_asset(a)   # parse non dà mai «v2» (05/12/2026): ramo v2 tolto (INCOERENZE.md, voce 9)
-        op_all = _open(j, a["strategy"])
+        op_all = [t for t in _open(j, a["strategy"]) if not is_breve(t)]   # senza «breve»: solo W3.2
         op = [t for t in op_all if asset is None or t["strategy"] == "v2" or asset_of(t) == asset]
+        brv = [t for t in _open(j, BREVE) if asset_of(t) == asset] or ([] if op_all else _open(j, BREVE))
+        if not op and brv:   # c'è solo un'operazione breve: non si indovina, si chiede la parola chiave
+            b = brv[-1]
+            return E("Operazione di breve termine aperta: aggiungi «breve»",
+                     f"Aperta: Breve termine {asset_of(b)} {_S(b['side'])} · id {b['id']}",
+                     f"Esempio: /{cmd} {a['price']:.0f} {asset_of(b).lower()} breve")
         if not op_all:
             return E("Nessun trade reale aperto", "Registra prima l'ingresso con /entrato.")
         if not op:
@@ -513,6 +554,192 @@ def handle(text: str, when: str, j: dict, state: dict) -> str:
     return E("Comando non riconosciuto", "Scrivi /aiuto per l'elenco.")
 
 
+# ---------------------------------------------------------------- breve termine
+
+BREVE_NOTA = "Breve termine: fuori dal confronto con W3.2 e dai promemoria di conferma."
+
+
+def _cap_breve(asset: str) -> float | None:
+    """Capitale dell'asset (lo stesso del risultato W3.2 nel diario, weekly.asset_capital); None se non è noto."""
+    try:
+        c = float(capital_of(asset))
+    except Exception:  # noqa: BLE001
+        return None
+    return c if c > 0 else None
+
+
+def _r(x: float | None) -> str:
+    """«+1,25 R» / «−1,00 R»."""
+    return "–" if x is None else f"{x:+.2f} R".replace(".", ",").replace("-", "−")
+
+
+def calc_breve(t: dict) -> dict:
+    """Conti di un'operazione breve: medio, quantità, commissioni, uscita media, risultato in $ (commissioni tolte), in % sul
+    prezzo e sul nozionale, rischio allo stop in $ e in % del prezzo, R (risultato / rischio). Nessun confronto col modello."""
+    t.setdefault("exits", [])
+    sg = 1 if t["side"] == "long" else -1
+    t["avg"] = round(_avg(t), 2)
+    t["qty"] = qty_in(t)
+    t["fees"] = fees(t)
+    stop, q = t.get("stop"), t["qty"]
+    t["risk_pct"] = round(abs(t["avg"] - stop) / t["avg"] * 100, 3) if stop else None
+    t["risk_usd"] = round(q * abs(t["avg"] - stop), 2) if stop and q else None
+    xa = _exit_avg(t)
+    t["pnl_usd"] = t["result_pct"] = t["pnl_pct"] = t["r"] = None
+    if xa is not None:
+        t["exit_avg"] = round(xa, 2)
+        qo = qty_out(t) if all(x.get("qty") for x in t["exits"]) else q
+        if qo:
+            t["pnl_usd"] = round(sg * qo * (xa - t["avg"]) - t["fees"], 2)
+    if t.get("exit"):
+        t["result_pct"] = round((xa / t["avg"] - 1) * 100 * sg, 2)
+        if t["pnl_usd"] is not None and q:
+            t["pnl_pct"] = round(t["pnl_usd"] / (q * t["avg"]) * 100, 2)
+        if t["risk_usd"] and t["pnl_usd"] is not None:
+            t["r"] = round(t["pnl_usd"] / t["risk_usd"], 2)
+        elif t["risk_pct"]:   # senza quantità: R sul prezzo (commissioni non note in %)
+            t["r"] = round(t["result_pct"] / t["risk_pct"], 2)
+    return t
+
+
+def _risk_line(t: dict) -> str | None:
+    if not t.get("stop"):
+        return None
+    cap = _cap_breve(asset_of(t))
+    out = f"Stop: {_px(t['stop'])} ({_pct(-t['risk_pct'])} dal medio)"
+    if t.get("risk_usd") is not None:
+        out += f" · rischio {_usd(t['risk_usd'])}" + (f" ({_pct(t['risk_usd'] / cap * 100).lstrip('+')} del capitale "
+                                                      f"{asset_of(t)})" if cap else "")
+    return out
+
+
+def _handle_breve(cmd: str, a: dict, when: str, j: dict) -> str:
+    """/entrato, /aggiungi, /uscito con la parola «breve»: registro di breve termine, separato da W3.2."""
+    E = lambda title, *lines: _reply_text("❔", None, title, *lines)   # noqa: E731
+    if not a["price"]:
+        return E("Manca il prezzo", f"Esempio: /{cmd} 50549 0,1 btc long breve" if cmd == "entrato" else
+                 f"Esempio: /{cmd} 51200 btc breve")
+    asset = _guess_asset(a)
+    if cmd == "entrato":
+        if not a["side"]:
+            return E("Breve termine: specifica il lato", f"Esempio: /entrato {a['price']:.0f} {asset.lower()} long breve")
+        st = a.get("stop")
+        if st and ((a["side"] == "long" and st >= a["price"]) or (a["side"] == "short" and st <= a["price"])):
+            return E("Stop dal lato sbagliato", f"Con un {_S(a['side'])} lo stop va {'sotto' if a['side'] == 'long' else 'sopra'} "
+                     f"l'ingresso ({_px(a['price'])}). Operazione non registrata.")
+        n = sum(1 for t in j["trades"] if t["id"].startswith(when[:10])) + 1
+        t = {"id": f"{when[:10]}-{n}", "strategy": BREVE, "asset": asset, "side": a["side"], "exchange": j["exchange"],
+             "signal_date": None, "entries": [_fill(a, when, "ingresso")], "exits": [], "exit": None, "stop": st,
+             "result_pct": None, "signal": {}, "note": " ".join(a["words"]) or None}
+        j["trades"].append(calc_breve(t))
+        return _reply_text("✅", asset, f"Breve termine · Ingresso {_S(t['side'])} registrato a {_px(a['price'])}",
+                           f"Quantità: {_q(a['qty'])} {asset} = {_usd(a['qty'] * a['price'])}" if a["qty"] else None,
+                           _risk_line(t) or "Stop: non indicato (senza stop niente R)",
+                           _fee_line(a.get("fee"), t["exchange"]),
+                           BREVE_NOTA, f"{label(t)} · id {t['id']}")
+    op = [t for t in _open(j, BREVE) if asset_of(t) == asset]
+    if not op:
+        altri = _open(j, BREVE)
+        return E(f"Nessuna operazione di breve termine {asset} aperta",
+                 f"Aperte: {', '.join('Breve termine ' + asset_of(t) for t in altri)}" if altri else
+                 "Registra prima l'ingresso con /entrato … breve.",
+                 f"Scrivi l'asset, es. /{cmd} {a['price']:.0f} {asset_of(altri[-1]).lower()} breve" if altri else None)
+    t = op[-1]   # l'ultima aperta di quell'asset
+    if cmd == "aggiungi":
+        t["entries"].append(_fill(a, when, "aggiunta"))
+        if a.get("stop"):
+            t["stop"] = a["stop"]
+        calc_breve(t)
+        return _reply_text("✅", asset_of(t), f"Breve termine · Pezzo aggiunto all'ingresso {_S(t['side'])} a {_px(a['price'])}",
+                           f"Medio: {_px(t['avg'])}" + (f" · totale {_q(t['qty'])} {asset_of(t)}" if t.get("qty") else ""),
+                           _risk_line(t), f"{label(t)} · id {t['id']}")
+    fill = _fill(a, when, "uscita")
+    fill["reason"] = " ".join(a["words"]) or None
+    t["exits"].append(fill)
+    qi, left = t.get("qty"), None
+    if qi and a["qty"] and all(x.get("qty") for x in t["exits"]):
+        left = round(qi - qty_out(t), 8)
+    if left is not None and left > qi * 1e-4:
+        calc_breve(t)
+        return _reply_text("✅", asset_of(t), f"Breve termine · Uscita parziale {_art_da(t['side'])} a {_px(a['price'])}",
+                           f"Uscita: {_q(a['qty'])} {asset_of(t)} · restano aperti {_q(left)} {asset_of(t)}",
+                           f"Per chiudere: /uscito &lt;prezzo&gt; {_q(left)} {asset_of(t).lower()} breve",
+                           f"{label(t)} · id {t['id']}")
+    t["exit"] = {"price": round(_exit_avg(t), 2), "time": when, "reason": fill["reason"]}
+    calc_breve(t)
+    cap = _cap_breve(asset_of(t))
+    res = None
+    if t.get("pnl_usd") is not None:
+        res = (f"Risultato: {_sdusd(t['pnl_usd'])} ({_pct(t['pnl_pct'])} sull'importo"
+               + (f" · {_pct(t['pnl_usd'] / cap * 100)} sul capitale {asset_of(t)}" if cap else "") + ")"
+               + (f" · {_r(t['r'])}" if t.get("r") is not None else ""))
+    elif t.get("r") is not None:
+        res = f"Risultato: {_r(t['r'])} (sul prezzo: senza quantità niente $)"
+    else:
+        res = "Risultato in $: non calcolato (manca la quantità)"
+    return _reply_text("✅", asset_of(t), f"Breve termine · Uscita {_art_da(t['side'])} registrata a {_px(t['exit']['price'])}",
+                       f"Medio d'ingresso: {_px(t['avg'])} · {_pct(t['result_pct'])} sul prezzo",
+                       res, None if t.get("stop") else "Senza stop: niente R.",
+                       _fee_line(t.get("fees"), t.get("exchange") or j["exchange"]),
+                       f"{label(t)} · id {t['id']}")
+
+
+def breve_registro(j: dict, n: int = 20) -> dict:
+    """Operazioni di breve termine (le ultime n, dalla più recente) e riepilogo sulle chiuse: numero, vinte e WR, risultato
+    in $, R medio (sulle chiuse con stop). Per la pagina: report["breve"]["registro"]. Nessun dato inventato: un valore che
+    manca (quantità, stop) resta None."""
+    tr = [calc_breve(dict(t)) for t in (j or {}).get("trades") or [] if is_breve(t)]
+    ch = [t for t in tr if t.get("exit")]
+    esito = [(t["pnl_usd"] if t.get("pnl_usd") is not None else t.get("result_pct")) for t in ch]
+    esito = [x for x in esito if x is not None]
+    pnl = [t["pnl_usd"] for t in ch if t.get("pnl_usd") is not None]
+    rr = [t["r"] for t in ch if t.get("r") is not None]
+    rows = [{"id": t["id"], "asset": asset_of(t), "side": t["side"], "exchange": t.get("exchange"),
+             "entry": t["avg"], "entry_time": t["entries"][0]["time"], "qty": t.get("qty"), "stop": t.get("stop"),
+             "risk_usd": t.get("risk_usd"), "risk_pct": t.get("risk_pct"), "closed": bool(t.get("exit")),
+             "exit": t.get("exit_avg") if t.get("exit") else None, "exit_time": (t.get("exit") or {}).get("time"),
+             "partial_out": qty_out(t) if (not t.get("exit") and t.get("exits")) else None, "fees": t.get("fees"),
+             "pnl_usd": t.get("pnl_usd") if t.get("exit") else None, "result_pct": t.get("result_pct"),
+             "pnl_pct": t.get("pnl_pct"), "r": t.get("r"), "note": t.get("note"),
+             "reason": (t.get("exit") or {}).get("reason")} for t in tr[-n:][::-1]]
+    return {"rows": rows,
+            "riepilogo": {"n": len(tr), "chiuse": len(ch), "aperte": len(tr) - len(ch),
+                          "vinte": sum(1 for x in esito if x > 0), "n_esito": len(esito),
+                          "wr_pct": round(sum(1 for x in esito if x > 0) / len(esito) * 100, 1) if esito else None,
+                          "pnl_usd": round(sum(pnl), 2) if pnl else None, "n_pnl": len(pnl),
+                          "r_medio": round(sum(rr) / len(rr), 2) if rr else None, "n_r": len(rr)},
+            "help": "/entrato 50549 0,1 btc long breve stop 49500 · /uscito 51200 btc breve · /registro breve"}
+
+
+def summary_breve(j: dict, n: int = 5) -> str:
+    """/registro breve: ultime operazioni di breve termine e riepilogo (numero, WR, risultato, R medio)."""
+    b = breve_registro(j, n)
+    if not b["rows"]:
+        return _reply_text("📒", None, "Breve termine: nessuna operazione",
+                           "Registra con la parola «breve», es. /entrato 50549 0,1 btc long breve stop 49500.")
+    lines = ["📒 <b>Breve termine · diario delle operazioni</b>"]
+    for r in b["rows"]:
+        if r["closed"]:
+            st = (f"uscita {_px(r['exit'])} · {_pct(r['result_pct'])}" + (f" · {_sdusd(r['pnl_usd'])}" if r["pnl_usd"] is not None else "")
+                  + (f" · {_r(r['r'])}" if r["r"] is not None else ""))
+        else:
+            st = "aperta" + (f" · stop {_px(r['stop'])}" if r["stop"] else "")
+        lines.append(f"{r['id']} · {r['asset']} {_S(r['side'])} · medio {_px(r['entry'])} · {st}")
+    s = b["riepilogo"]
+    parts = [f"{_n(s['n'], 'operazione', 'operazioni')} ({_n(s['chiuse'], 'chiusa', 'chiuse')})"]
+    if s["wr_pct"] is not None:
+        wr = f"{s['wr_pct']:.0f}%"
+        parts.append(f"vinte {s['vinte']} su {s['n_esito']} (WR {wr})")
+    if s["pnl_usd"] is not None:
+        parts.append(f"risultato {_sdusd(s['pnl_usd'])}"
+                     + (f" (su {s['n_pnl']} con quantità)" if s["n_pnl"] < s["chiuse"] else ""))
+    if s["r_medio"] is not None:
+        parts.append(f"R medio {_r(s['r_medio'])} (su {_n(s['n_r'], 'chiusa', 'chiuse')} con stop)")
+    lines.append("Riepilogo: " + " · ".join(parts))
+    lines.append("Commissioni incluse nel risultato. Fuori dal confronto con W3.2.")
+    return "\n".join(lines)
+
+
 SKIPS_MAX = 50
 
 
@@ -542,10 +769,14 @@ def _non_entro(a: dict, when: str, j: dict, state: dict) -> str:
 
 
 def summary(j: dict, n: int = 5) -> str:
-    if not j["trades"]:
-        return _reply_text("📒", None, "Diario delle operazioni vere: vuoto", "Nessun trade reale. Scrivi /aiuto per i comandi.")
+    """/registro: operazioni W3.2 contro il modello. Le brevi hanno /registro breve (qui solo una riga che lo ricorda)."""
+    trades = [t for t in j["trades"] if not is_breve(t)]
+    nb = len(j["trades"]) - len(trades)
+    if not trades:
+        return _reply_text("📒", None, "Diario delle operazioni vere: vuoto", "Nessun trade reale. Scrivi /aiuto per i comandi.",
+                           f"Breve termine: {_n(nb, 'operazione', 'operazioni')} · /registro breve" if nb else None)
     lines = ["📒 <b>Diario delle operazioni vere</b>"]
-    for t in j["trades"][-n:][::-1]:
+    for t in trades[-n:][::-1]:
         c = t.get("compare", {})
         st = (f"uscita {_px(t['exit']['price'])} · {_pct(t['result_pct'])}" + (f" · {_sdusd(t['pnl_usd'])}" if t.get("pnl_usd") is not None else "")
               if t.get("exit") else "aperto")
@@ -560,6 +791,8 @@ def summary(j: dict, n: int = 5) -> str:
     if rv["effect_usd"] is not None:
         lines.append(f"Esecuzione reale contro modello (W3.2, {_n(rv['n_effect'], 'operazione', 'operazioni')}): "
                      f"{_sdusd(rv['effect_usd'])}")
+    if nb:
+        lines.append(f"Breve termine: {_n(nb, 'operazione', 'operazioni')} · /registro breve")
     return "\n".join(lines)
 
 
@@ -694,6 +927,8 @@ def link(report: dict) -> None:
     j["ref"] = ref
     v2 = {t["signal_date"]: t for t in (report.get("trades") or {}).get("futures", [])}
     for t in j["trades"]:
+        if is_breve(t):   # breve termine: nessun modello a cui agganciarsi
+            continue
         sd, s = t.get("signal_date"), dict(t.get("signal") or {})
         if t["strategy"] in ("w2", "w3"):
             h = hist.get(asset_of(t)) or []
