@@ -1,5 +1,5 @@
 # STATO — Margini di miglioramento di W3.2 dalle idee dei rapporti Muse (09/12/2026)
-**Stato:** IN CORSO
+**Stato:** COMPLETATO
 
 ## Prompt originale
 "Ok allora non procedere con 3.3 ma prendi questi .md con strategia di muse, e produci in miglioramento, analizza se abbiamo
@@ -22,5 +22,11 @@ Non riprovare: vol targeting, SL % fisso, F1 speculare, TP long, ETH 12,5% + tet
 ## Piano
 A radar-ricerca: fase 1 PREREG + codice (research/margini_w32) -> commit mio -> fase 2 esecuzione. B radar-review. C rapporto + Lezione.
 
+## Esito
+PREREG 990ea42, risultati 15d028d. 0/8 varianti passano: H1, H2a, H2b, H3a, H3b respinte; H4a, H4b, H5 inerti su BTC; H6 un solo
+evento chiuso. Revisione indipendente: confermato, nessun falso negativo. Lezione 142 in RESEARCH.md. W3.2 invariata.
+Aperti (solo se l'utente vuole): migliorie operative; diagnosi della soglia long di distribuzione su ETH; registro dal vivo
+dell'eccesso short.
+
 ## Prossima azione
-Attendere fase 1 dell'agente, committare PREREG.
+Nessuna.

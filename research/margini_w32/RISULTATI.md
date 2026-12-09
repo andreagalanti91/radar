@@ -106,6 +106,25 @@ script emersi leggendo i risultati (dichiarati, nessun verdetto cambia):
 5. **H4, ritardo primario.** La scelta preregistrata delle 8 ore ha reso H4a inerte su BTC; gli effetti a 12 e 24 ore e sul
    vicino 0,25 sono riportati sopra come informazione e non possono cambiare il verdetto.
 
+## Revisione indipendente (09/12/2026): verdetti confermati, motivazioni integrate
+Nessun falso negativo: gli 8 verdetti reggono. Diagnostica non preregistrata del revisore (script in scratchpad, non nel repo):
+- **H1** con stato a memoria (lettura più fedele di "ingresso > +0,2, mantenimento > −0,2"): h 0,2 208.898 $ MAR 1,09; h 0,1
+  320.538 $ MAR 1,27; h 0,3 197.995 $ MAR 0,98 (W3.2 284.575 $, 1,22). Non monotòno, dentro il rumore di tempistica. Tre dei
+  migliori long di BTC entrano con flusso debole (0,14–0,24): qualsiasi banda li ritarda.
+- **H2a**: tutto il guadagno di MAR viene da un solo trade, lo short del 16/03/2020 che esce una settimana prima (bloccandolo:
+  W3.2 1,601, H2a 1,602). Solo lato short: BTC 299.397 $ MAR 1,36, ETH invariato (1 trade per asset). Solo lato long: BTC nullo,
+  ETH MAR 0,54 DD −40,4%. C2 non lo vede perché sceglie l'episodio per Δlog di equity e non quello che muove il DD.
+  C1 2024+ e C5 condividono l'episodio di gennaio 2025: non sono due prove indipendenti.
+- **H3b**: batte W3.2 solo a ritardo 0 (3/15 celle); senza il long di maggio 2019 MAR 0,961 contro 1,140.
+- **H4a**: non spenta per errore (a 8 h il massimo è 0,488 ATRw, soglia 0,5); ogni miglioramento ad altre soglie/ritardi coincide
+  con il salto dello short del 15/03/2020, a 24 h salta tre long vincenti.
+- **H4b**, limite non dichiarato: `best` parte dall'apertura, quindi sotto le 24 h la variante può solo stringere lo stop;
+  l'allargamento non è testato. A 24 h costa su un trade (MAR 1,487 → 1,418).
+- **H6**, limite non dichiarato: l'evento negativo del test S (31/08/2011) nasce con EMA21 e ATR non formati: è un artefatto,
+  non un indizio contrario.
+- Nota su W3.2 (rischio, non variante): su ETH la soglia long di distribuzione sta su un picco stretto (×0,8–1,0 MAR 1,00–1,06;
+  ×0,75 0,70; ×1,5 0,52).
+
 ## Lezione proposta (142)
 **Lezione 142** (09/12/2026, research/margini_w32, PREREG 990ea42, 8 varianti + 1 studio di eventi, Holm m = 6): le altre
 correzioni proposte dalla revisione esterna non migliorano W3.2: 5 respinte, 3 inerti, 0 passano.
@@ -124,4 +143,4 @@ esecuzione (MAR +0,61 a 12 ore, −0,12 a 24 ore), cioè rumore.
 **Eccesso short fuori campione: resta ipotesi.** Su Bitstamp 2012–2017 senza flusso ci sono solo 3 short chiusi e 1 evento
 (+0,04 log); con la definizione larga 2 eventi, uno negativo. Un campione storico fuori origine non esiste: la verifica è
 solo dal vivo (lezione 141). Metodo: un criterio "migliora" va letto solo su varianti che cambiano almeno un trade; un placebo
-contro dati ruotati dice che il dato conta, non che la variante batte la regola in uso.
+contro dati ruotati dice che il dato conta, non che la variante batte la regola in uso. **Dalla revisione indipendente:** tutti i "miglioramenti" di DD di questo studio (soglia short dimezzata, salto dell'ingresso, ATR dell'ingresso) passano da uno o due trade (short del 15–16/03/2020, long di maggio 2019). Quando un guadagno di MAR viene dal DD, il controllo "senza il migliore" va fatto togliendo il trade che determina il DD, non quello con il maggior Δlog di equity. Su ETH la soglia long di distribuzione di W3.2 sta su un picco stretto: è un rischio da diagnosticare, non una variante da cercare.

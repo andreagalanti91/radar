@@ -1515,6 +1515,25 @@ tempo reale i prossimi short con evento (almeno 3 chiusi, Δlog > 0 in almeno 2/
 due asset a pari DD. **Tempistica:** spostare l'esecuzione di 4–24 ore cambia il capitale finale di W3.2 di ±15% (MAR
 1,11–1,49): ogni differenza fra varianti più piccola di questa va trattata come rumore. Lo slippage 0,5% costa il 13% dal 2018.
 
+**Lezione 142** (09/12/2026, revisione indipendente: verdetti confermati; research/margini_w32, PREREG 990ea42, 8 varianti + 1 studio di eventi, Holm m = 6): le altre
+correzioni proposte dalla revisione esterna non migliorano W3.2: 5 respinte, 3 inerti, 0 passano.
+**Isteresi ±0,2 sul flusso: respinta** (BTC dal 2018 284.575 → 171.829 $, MAR 1,22 → 1,01; 5 trade su 5 peggiori; placebo
+p 0,78): il margine del flusso non porta informazione e ritardare ingressi buoni costa (conferma 132).
+**Soglie di distribuzione dimezzate: respinta**, pur riproducendo il numero della revisione (299.557 $, MAR 1,38, DD −33,5%)
+e reggendo su ritardi e placebo: poggia su 6 trade, peggiora nel 2024+ (rientro del 01/2025, −15,6%), i vicini non sono
+coerenti (×0,4 sotto W3.2) e su ETH porta il DD da −27,5 a −40,4% (MAR 1,00 → 0,56). **Soglie in z-score: respinta** (BTC DD
+−45,4%, ETH MAR 0,50). Uscire prima per distribuzione obbliga a rientrare.
+**Trailing con ATR congelato: respinto** (all'ingresso: MAR 1,36 solo a ritardo 0 e solo grazie al long del 2019, sotto W3.2
+con ogni ritardo; al miglior prezzo: peggiora ovunque): l'ATR corrente a cricchetto resta.
+**Salto dell'ingresso oltre 0,5 ATRw, stop ancorato all'ingresso, rischio dimezzato dopo 2 stop: inerti** sullo storico BTC
+(nessun ingresso saltato a 8 ore, nessuno stop spostato, mai due stop consecutivi in perdita dal 2018): sono scelte di
+prudenza operativa che il backtest non può né confermare né smentire; il salto dell'ingresso cambia segno con l'ora di
+esecuzione (MAR +0,61 a 12 ore, −0,12 a 24 ore), cioè rumore.
+**Eccesso short fuori campione: resta ipotesi.** Su Bitstamp 2012–2017 senza flusso ci sono solo 3 short chiusi e 1 evento
+(+0,04 log); con la definizione larga 2 eventi, uno negativo. Un campione storico fuori origine non esiste: la verifica è
+solo dal vivo (lezione 141). Metodo: un criterio "migliora" va letto solo su varianti che cambiano almeno un trade; un placebo
+contro dati ruotati dice che il dato conta, non che la variante batte la regola in uso. **Dalla revisione indipendente:** tutti i "miglioramenti" di DD di questo studio (soglia short dimezzata, salto dell'ingresso, ATR dell'ingresso) passano da uno o due trade (short del 15–16/03/2020, long di maggio 2019). Quando un guadagno di MAR viene dal DD, il controllo "senza il migliore" va fatto togliendo il trade che determina il DD, non quello con il maggior Δlog di equity. Su ETH la soglia long di distribuzione di W3.2 sta su un picco stretto: è un rischio da diagnosticare, non una variante da cercare.
+
 ## Memoria dell'algoritmo principale · W2 + MACD (aggiornata 05/11/2026) — LEGGERE PER PRIMA
 Unica strategia del tool e dei segnali reali dal 05/11/2026 (decisione dell'utente: "il settimanale con grandi quantità di denaro
 e poco rischio funziona molto di più"). Tutto il resto (v2 giornaliera, intraday, materie prime) è spento o rimosso. Le sezioni
