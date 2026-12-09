@@ -1,0 +1,373 @@
+# margini_w32 · risultati (PREREG.md)
+
+## 0. Controllo d'identità
+- BTC dal 2018 · modifiche spente: identico
+- BTC dal 2018 · segnali ricalcolati con le soglie di W3.2: identico
+- BTC dal 2018 · banda sul flusso 0 con grandezza esplicita: identico
+- BTC dal 2018 · trailing 2,5 esplicito: identico
+- BTC dal 2018 · salto ingresso a soglia 1e9: identico
+- BTC dal 2018 · salto ingresso a soglia 1e9 (solo avverso): identico
+- BTC dal 2018 · elenco segnali da saltare vuoto: identico
+- BTC dal 2018 · taglio del rischio dopo 1e9 stop: identico
+- BTC dal 2018 · taglio del rischio con fattore 1: identico
+- BTC dal 2018 · elenco ingressi dimezzati vuoto: identico
+- BTC dal 2018 · vendite forzate: elenco vuoto: identico
+- BTC dal 2018 · eccesso short con quota 0: identico
+- BTC dal 2018 · candele orarie con ritardo 0: identico
+- BTC dal 2018 · slippage esplicito 0,1%: identico
+- BTC dal 2018 · blocco vuoto: identico
+- BTC dal 2021 · modifiche spente: identico
+- BTC dal 2021 · segnali ricalcolati con le soglie di W3.2: identico
+- BTC dal 2021 · banda sul flusso 0 con grandezza esplicita: identico
+- BTC dal 2021 · trailing 2,5 esplicito: identico
+- BTC dal 2021 · salto ingresso a soglia 1e9: identico
+- BTC dal 2021 · salto ingresso a soglia 1e9 (solo avverso): identico
+- BTC dal 2021 · elenco segnali da saltare vuoto: identico
+- BTC dal 2021 · taglio del rischio dopo 1e9 stop: identico
+- BTC dal 2021 · taglio del rischio con fattore 1: identico
+- BTC dal 2021 · elenco ingressi dimezzati vuoto: identico
+- BTC dal 2021 · vendite forzate: elenco vuoto: identico
+- BTC dal 2021 · eccesso short con quota 0: identico
+- BTC dal 2021 · candele orarie con ritardo 0: identico
+- BTC dal 2021 · slippage esplicito 0,1%: identico
+- BTC dal 2021 · blocco vuoto: identico
+- ETH da inizio dati · modifiche spente: identico
+- ETH da inizio dati · segnali ricalcolati con le soglie di W3.2: identico
+- ETH da inizio dati · banda sul flusso 0 con grandezza esplicita: identico
+- ETH da inizio dati · trailing 2,5 esplicito: identico
+- ETH da inizio dati · salto ingresso a soglia 1e9: identico
+- ETH da inizio dati · salto ingresso a soglia 1e9 (solo avverso): identico
+- ETH da inizio dati · elenco segnali da saltare vuoto: identico
+- ETH da inizio dati · taglio del rischio dopo 1e9 stop: identico
+- ETH da inizio dati · taglio del rischio con fattore 1: identico
+- ETH da inizio dati · elenco ingressi dimezzati vuoto: identico
+- ETH da inizio dati · vendite forzate: elenco vuoto: identico
+- ETH da inizio dati · eccesso short con quota 0: identico
+- ETH da inizio dati · candele orarie con ritardo 0: identico
+- ETH da inizio dati · slippage esplicito 0,1%: identico
+- ETH da inizio dati · blocco vuoto: identico
+- ETH dal 2021 · modifiche spente: identico
+- ETH dal 2021 · segnali ricalcolati con le soglie di W3.2: identico
+- ETH dal 2021 · banda sul flusso 0 con grandezza esplicita: identico
+- ETH dal 2021 · trailing 2,5 esplicito: identico
+- ETH dal 2021 · salto ingresso a soglia 1e9: identico
+- ETH dal 2021 · salto ingresso a soglia 1e9 (solo avverso): identico
+- ETH dal 2021 · elenco segnali da saltare vuoto: identico
+- ETH dal 2021 · taglio del rischio dopo 1e9 stop: identico
+- ETH dal 2021 · taglio del rischio con fattore 1: identico
+- ETH dal 2021 · elenco ingressi dimezzati vuoto: identico
+- ETH dal 2021 · vendite forzate: elenco vuoto: identico
+- ETH dal 2021 · eccesso short con quota 0: identico
+- ETH dal 2021 · candele orarie con ritardo 0: identico
+- ETH dal 2021 · slippage esplicito 0,1%: identico
+- ETH dal 2021 · blocco vuoto: identico
+- sintetico · rami ereditati uguali al motore di w33_verifica (8 configurazioni): ok
+- sintetico · H1 banda: ingressi e uscite per distribuzione solo oltre la banda, e risultato diverso da W3.2: ok
+- sintetico · H1 placebo: segno vero, grandezza ruotata; la rotazione conserva i valori: ok
+- sintetico · H2 soglie: uscite per distribuzione coerenti con le soglie (assolute dimezzate e z-score): ok
+- sintetico · H2 placebo: funding ruotato eseguito senza errori: ok
+- sintetico · H3 trailing 'entry': livello di stop giornaliero uguale al ricalcolo indipendente, diverso da W3.2: ok
+- sintetico · H3 trailing 'best': livello di stop giornaliero uguale al ricalcolo indipendente, diverso da W3.2: ok
+- sintetico · H3 moltiplicatore del trailing 2,0: risultato diverso da W3.2: ok
+- sintetico · H4a salto (abs): eseguiti solo gli ingressi entro la soglia, saltati quelli oltre: ok
+- sintetico · H4a salto (adverse): eseguiti solo gli ingressi entro la soglia, saltati quelli oltre: ok
+- sintetico · H4a placebo: i segnali indicati non vengono eseguiti: ok
+- sintetico · H4b ancoraggio: stop iniziale dal prezzo eseguito; esposizione invariata ('stop') o ricalcolata ('stop+expo'): ok
+- sintetico · H5 dopo 1 stop: rischio dimezzato e ripristinato come da regola: ok
+- sintetico · H5 dopo 2 stop: rischio dimezzato e ripristinato come da regola: ok
+- sintetico · H5 placebo: dimezzati solo gli ingressi indicati: ok
+- sintetico · H6: senza flusso W3.2 non entra mai, 'noflow' apre long e short, 'S' solo short; vendita forzata su short: ok
+Dati: BTC 2014-01-01 → 2026-12-07, ETH 2019-09-01 → 2026-12-07, Bitstamp (H6) 2011-08-18 → 2017-12-31 · ore mancanti BTC 31950, ETH 35
+
+## 1. W3.2 di riferimento e buy & hold (10.000 $, costi inclusi)
+- BTC W3.2 da 2018-01-01:   284.575 $ ·  +2745.7% · CAGR  45.47% · DD  -37.3% · MAR 1.220 · trade 23 · WR 78.3%
+- BTC buy & hold da 2018-01-01:    34.510 $ ·   +245.1% · CAGR  14.87% · DD  -81.2% · MAR 0.183 · trade 1 · WR None%
+- BTC W3.2 dal 2021-01-01:    99.396 $ ·   +894.0% · CAGR  47.27% · DD  -21.1% · MAR 2.237 · trade 14 · WR 92.9%
+- BTC buy & hold dal 2021-01-01:    16.365 $ ·    +63.6% · CAGR   8.66% · DD  -76.6% · MAR 0.113 · trade 1 · WR None%
+- ETH W3.2 da 2019-09-01:    58.902 $ ·   +489.0% · CAGR  27.63% · DD  -27.5% · MAR 1.004 · trade 16 · WR 62.5%
+- ETH buy & hold da 2019-09-01:    83.960 $ ·   +739.6% · CAGR  34.01% · DD  -79.3% · MAR 0.429 · trade 1 · WR None%
+- ETH W3.2 dal 2021-01-01:    42.704 $ ·   +327.0% · CAGR  27.72% · DD  -27.5% · MAR 1.007 · trade 15 · WR 60.0%
+- ETH buy & hold dal 2021-01-01:    19.555 $ ·    +95.6% · CAGR  11.97% · DD  -79.3% · MAR 0.151 · trade 1 · WR None%
+- BTC W3.2 finestra 2018–20:    25.142 $ ·   +151.4% · CAGR  35.97% · DD  -37.3% · MAR 0.965 · trade 8 · WR 50.0%
+- BTC W3.2 finestra 2021–23:    38.108 $ ·   +281.1% · CAGR  56.24% · DD  -19.3% · MAR 2.913 · trade 7 · WR 100.0%
+- BTC W3.2 finestra 2024+:    29.702 $ ·   +197.0% · CAGR  44.91% · DD  -21.1% · MAR 2.125 · trade 8 · WR 87.5%
+- BTC W3.2 per ritardo (slippage 0,1%): 0 h 284.575 $ MAR 1.22 | 4 h 325.842 $ MAR 1.43 | 8 h 304.252 $ MAR 1.26 | 12 h 259.880 $ MAR 1.11 | 24 h 264.969 $ MAR 1.49
+
+## 2. Riproduzione del numero dichiarato dalla revisione esterna (H2a: soglie dimezzate, BTC dal 2018)
+- soglie dimezzate:   299.557 $ ·  +2895.6% · CAGR  46.31% · DD  -33.5% · MAR 1.381 · trade 25 · WR 72.0% · dichiarato 299.641 $ / MAR 1,38 → riprodotto
+- soglie raddoppiate (informativo):   240.450 $ ·  +2304.5% · CAGR  42.75% · DD  -37.3% · MAR 1.147 · trade 22 · WR 77.3%; senza il trade migliore di W3.2:   240.450 $ ·  +2304.5% · CAGR  42.75% · DD  -37.3% · MAR 1.147 · trade 22 · WR 77.3% · dichiarato "senza-migliore 82.421 $" (definizione non nota)
+
+## 3.1 H1 · isteresi sul flusso h 0,2
+- BTC da 2018-01-01: W3.2   284.575 $ ·  +2745.7% · CAGR  45.47% · DD  -37.3% · MAR 1.220 · trade 23 · WR 78.3%
+                       H1   171.829 $ ·  +1618.3% · CAGR  37.48% · DD  -37.3% · MAR 1.006 · trade 23 · WR 73.9%
+- BTC da 2021-01-01: W3.2    99.396 $ ·   +894.0% · CAGR  47.27% · DD  -21.1% · MAR 2.237 · trade 14 · WR 92.9%
+                       H1    75.417 $ ·   +654.2% · CAGR  40.57% · DD  -21.1% · MAR 1.920 · trade 14 · WR 85.7%
+- ETH da 2019-09-01: W3.2    58.902 $ ·   +489.0% · CAGR  27.63% · DD  -27.5% · MAR 1.004 · trade 16 · WR 62.5%
+                       H1    51.773 $ ·   +417.7% · CAGR  25.38% · DD  -27.5% · MAR 0.922 · trade 16 · WR 62.5%
+- ETH da 2021-01-01: W3.2    42.704 $ ·   +327.0% · CAGR  27.72% · DD  -27.5% · MAR 1.007 · trade 15 · WR 60.0%
+                       H1    37.536 $ ·   +275.4% · CAGR  24.98% · DD  -27.5% · MAR 0.908 · trade 15 · WR 60.0%
+- C7 trade che cambiano: BTC 5, ETH 3
+  BTC sparito long segnale 2020-10-25: W3.2 2020-10-26→2020-11-23 dist 40.8% | H1 —
+  BTC sparito long segnale 2020-12-13: W3.2 2020-12-14→2021-01-04 dist 71.48% | H1 —
+  BTC cambiato long segnale 2021-01-31: W3.2 2021-02-01→2021-02-22 dist 52.14% | H1 2021-02-01→2021-03-01 dist 25.67%
+  BTC sparito short segnale 2022-01-02: W3.2 2022-01-03→2022-03-28 ema 1.04% | H1 —
+  BTC cambiato long segnale 2024-02-11: W3.2 2024-02-12→2024-03-11 dist 42.24% | H1 2024-02-12→2024-03-18 dist 41.08%
+  BTC sostituto long segnale 2020-11-01: W3.2 — | H1 2020-11-02→2020-11-23 dist 33.31%
+  BTC sostituto long segnale 2020-12-20: W3.2 — | H1 2020-12-21→2021-01-11 trail 44.14%
+  BTC sostituto short segnale 2022-01-09: W3.2 — | H1 2022-01-10→2022-03-28 ema -6.42%
+- C1 2018–20: W3.2 MAR 0.965 DD -37.3% 25.142 $ · H1 MAR 0.666 DD -37.3% 19.457 $ → peggiora
+- C1 2021–23: W3.2 MAR 2.913 DD -19.3% 38.108 $ · H1 MAR 2.272 DD -19.5% 29.978 $ → peggiora
+- C1 2024+: W3.2 MAR 2.125 DD -21.1% 29.702 $ · H1 MAR 2.106 DD -21.1% 29.459 $ → uguale
+- C2 senza trade migliore di W3.2 [2020-12-13 → 2021-01-04]: W3.2 MAR 0.991 DD -37.3% · H1 MAR 0.858 DD -37.3% → NO
+- C3 vicino h 0,1:   290.237 $ ·  +2802.4% · CAGR  45.79% · DD  -37.3% · MAR 1.229 · trade 23 · WR 78.3%
+- C3 vicino h 0,3:   126.040 $ ·  +1160.4% · CAGR  32.80% · DD  -45.4% · MAR 0.722 · trade 23 · WR 73.9%
+- C3: MAR W3.2 1.220, H1 1.006, mediana dei vicini 0.976
+- (informativo) solo ingresso h 0,2:   203.961 $ ·  +1939.6% · CAGR  40.15% · DD  -37.3% · MAR 1.077 · trade 23 · WR 73.9%
+- (informativo) solo uscita h 0,2:   239.741 $ ·  +2297.4% · CAGR  42.71% · DD  -37.3% · MAR 1.146 · trade 23 · WR 78.3%
+- C4 griglia ritardi 0/4/8/12/24 h × slippage 0,1/0,3/0,5%: H1 batte W3.2 in 0/15 celle
+  0h/0.1% 1.22→1.01 | 0h/0.3% 1.17→0.96 | 0h/0.5% 1.12→0.92 | 4h/0.1% 1.43→1.19 | 4h/0.3% 1.37→1.13 | 4h/0.5% 1.31→1.08 | 8h/0.1% 1.26→1.07 | 8h/0.3% 1.21→1.02 | 8h/0.5% 1.16→0.97 | 12h/0.1% 1.11→0.97 | 12h/0.3% 1.07→0.93 | 12h/0.5% 1.02→0.89 | 24h/0.1% 1.49→1.31 | 24h/0.3% 1.42→1.25 | 24h/0.5% 1.35→1.18
+- C5 ETH da inizio dati: MAR 1.004 → 0.922, DD -27.5% → -27.5% → NO
+- C8: DD non migliorato di almeno 1 punto, non applicabile
+- C6 placebo (1000): MAR mediano 1.123, 5°–95° 0.840–1.347, p grezzo 0.7812
+
+## 3.2 H2a · soglie di distribuzione dimezzate
+- BTC da 2018-01-01: W3.2   284.575 $ ·  +2745.7% · CAGR  45.47% · DD  -37.3% · MAR 1.220 · trade 23 · WR 78.3%
+                      H2a   299.557 $ ·  +2895.6% · CAGR  46.31% · DD  -33.5% · MAR 1.381 · trade 25 · WR 72.0%
+- BTC da 2021-01-01: W3.2    99.396 $ ·   +894.0% · CAGR  47.27% · DD  -21.1% · MAR 2.237 · trade 14 · WR 92.9%
+                      H2a   100.498 $ ·   +905.0% · CAGR  47.54% · DD  -21.6% · MAR 2.199 · trade 15 · WR 86.7%
+- ETH da 2019-09-01: W3.2    58.902 $ ·   +489.0% · CAGR  27.63% · DD  -27.5% · MAR 1.004 · trade 16 · WR 62.5%
+                      H2a    44.109 $ ·   +341.1% · CAGR  22.65% · DD  -40.4% · MAR 0.561 · trade 17 · WR 64.7%
+- ETH da 2021-01-01: W3.2    42.704 $ ·   +327.0% · CAGR  27.72% · DD  -27.5% · MAR 1.007 · trade 15 · WR 60.0%
+                      H2a    31.979 $ ·   +219.8% · CAGR  21.65% · DD  -40.4% · MAR 0.536 · trade 16 · WR 62.5%
+- C7 trade che cambiano: BTC 6, ETH 5
+  BTC cambiato short segnale 2020-03-15: W3.2 2020-03-16→2020-04-27 ema -17.9% | H2a 2020-03-16→2020-04-20 dist -13.63%
+  BTC cambiato long segnale 2020-05-03: W3.2 2020-05-04→2020-08-03 dist 16.01% | H2a 2020-05-04→2020-05-11 dist -1.55%
+  BTC cambiato long segnale 2021-08-01: W3.2 2021-08-02→2021-09-27 ema 4.28% | H2a 2021-08-02→2021-08-30 dist 11.9%
+  BTC cambiato long segnale 2021-10-03: W3.2 2021-10-04→2021-11-08 dist 20.88% | H2a 2021-10-04→2021-10-25 dist 17.49%
+  BTC cambiato long segnale 2023-10-22: W3.2 2023-10-23→2024-01-01 dist 40.46% | H2a 2023-10-23→2023-12-25 dist 42.81%
+  BTC cambiato long segnale 2024-09-22: W3.2 2024-09-23→2025-02-26 trail 30.77% | H2a 2024-09-23→2024-12-02 dist 47.72%
+  BTC sostituto long segnale 2020-05-24: W3.2 — | H2a 2020-05-25→2020-08-03 dist 16.6%
+  BTC sostituto long segnale 2025-01-05: W3.2 — | H2a 2025-01-06→2025-02-26 trail -15.59%
+- C1 2018–20: W3.2 MAR 0.965 DD -37.3% 25.142 $ · H2a MAR 1.127 DD -33.5% 26.175 $ → migliora
+- C1 2021–23: W3.2 MAR 2.913 DD -19.3% 38.108 $ · H2a MAR 3.067 DD -19.3% 40.328 $ → migliora
+- C1 2024+: W3.2 MAR 2.125 DD -21.1% 29.702 $ · H2a MAR 1.974 DD -21.6% 28.378 $ → peggiora
+- C2 senza trade migliore di W3.2 [2020-12-13 → 2021-01-04]: W3.2 MAR 0.991 DD -37.3% · H2a MAR 1.125 DD -33.5% → ok
+- C2 senza episodio più favorevole alla variante (Δlog +0.071) [2021-08-01 → 2021-09-27]: W3.2 MAR 1.202 DD -37.3% · H2a MAR 1.327 DD -33.5% → ok
+- C3 vicino ×0,4:   201.617 $ ·  +1916.2% · CAGR  39.97% · DD  -33.5% · MAR 1.192 · trade 27 · WR 70.4%
+- C3 vicino ×0,6:   316.920 $ ·  +3069.2% · CAGR  47.24% · DD  -33.5% · MAR 1.409 · trade 25 · WR 72.0%
+- C3: MAR W3.2 1.220, H2a 1.381, mediana dei vicini 1.300
+- (informativo) ×0,25:   142.335 $ ·  +1323.3% · CAGR  34.62% · DD  -33.5% · MAR 1.032 · trade 31 · WR 64.5%
+- (informativo) ×0,75:   301.229 $ ·  +2912.3% · CAGR  46.40% · DD  -36.6% · MAR 1.269 · trade 25 · WR 72.0%
+- (informativo) ×2:   240.450 $ ·  +2304.5% · CAGR  42.75% · DD  -37.3% · MAR 1.147 · trade 22 · WR 77.3%
+- C4 griglia ritardi 0/4/8/12/24 h × slippage 0,1/0,3/0,5%: H2a batte W3.2 in 15/15 celle
+  0h/0.1% 1.22→1.38 | 0h/0.3% 1.17→1.33 | 0h/0.5% 1.12→1.26 | 4h/0.1% 1.43→1.61 | 4h/0.3% 1.37→1.54 | 4h/0.5% 1.31→1.48 | 8h/0.1% 1.26→1.38 | 8h/0.3% 1.21→1.33 | 8h/0.5% 1.16→1.27 | 12h/0.1% 1.11→1.25 | 12h/0.3% 1.07→1.20 | 12h/0.5% 1.02→1.15 | 24h/0.1% 1.49→1.76 | 24h/0.3% 1.42→1.68 | 24h/0.5% 1.35→1.59
+- C5 ETH da inizio dati: MAR 1.004 → 0.561, DD -27.5% → -40.4% → NO
+- C8 W3.2 con rischio uniforme a pari DD -33.5%: R 21.1% → CAGR 41.74% (H2a: 46.31%) → ok
+- C6 placebo (1000): MAR mediano 0.815, 5°–95° 0.633–0.978, p grezzo 0.0010
+
+## 3.3 H2b · distribuzione su funding_z ±2
+- BTC da 2018-01-01: W3.2   284.575 $ ·  +2745.7% · CAGR  45.47% · DD  -37.3% · MAR 1.220 · trade 23 · WR 78.3%
+                      H2b   254.402 $ ·  +2444.0% · CAGR  43.66% · DD  -45.4% · MAR 0.962 · trade 24 · WR 70.8%
+- BTC da 2021-01-01: W3.2    99.396 $ ·   +894.0% · CAGR  47.27% · DD  -21.1% · MAR 2.237 · trade 14 · WR 92.9%
+                      H2b    97.653 $ ·   +876.5% · CAGR  46.83% · DD  -21.6% · MAR 2.166 · trade 16 · WR 81.2%
+- ETH da 2019-09-01: W3.2    58.902 $ ·   +489.0% · CAGR  27.63% · DD  -27.5% · MAR 1.004 · trade 16 · WR 62.5%
+                      H2b    37.600 $ ·   +276.0% · CAGR  19.99% · DD  -40.4% · MAR 0.495 · trade 18 · WR 55.6%
+- ETH da 2021-01-01: W3.2    42.704 $ ·   +327.0% · CAGR  27.72% · DD  -27.5% · MAR 1.007 · trade 15 · WR 60.0%
+                      H2b    24.336 $ ·   +143.4% · CAGR  16.17% · DD  -40.4% · MAR 0.400 · trade 17 · WR 52.9%
+- C7 trade che cambiano: BTC 7, ETH 7
+  BTC cambiato long segnale 2020-02-09: W3.2 2020-02-10→2020-02-17 dist -2.58% | H2b 2020-02-10→2020-03-02 ema -15.2%
+  BTC cambiato long segnale 2020-10-25: W3.2 2020-10-26→2020-11-23 dist 40.8% | H2b 2020-10-26→2021-01-04 dist 152.41%
+  BTC sparito long segnale 2020-12-13: W3.2 2020-12-14→2021-01-04 dist 71.48% | H2b —
+  BTC cambiato long segnale 2023-10-22: W3.2 2023-10-23→2024-01-01 dist 40.46% | H2b 2023-10-23→2023-12-25 dist 42.81%
+  BTC cambiato long segnale 2024-09-22: W3.2 2024-09-23→2025-02-26 trail 30.77% | H2b 2024-09-23→2024-12-02 dist 47.72%
+  BTC cambiato long segnale 2025-04-27: W3.2 2025-04-28→2025-10-10 trail 11.29% | H2b 2025-04-28→2025-07-28 dist 26.7%
+  BTC cambiato short segnale 2025-11-30: W3.2 2025-12-01→2026-04-27 ema 11.9% | H2b 2025-12-01→2026-03-16 dist 17.83%
+  BTC sostituto long segnale 2025-01-05: W3.2 — | H2b 2025-01-06→2025-02-26 trail -15.59%
+  BTC sostituto long segnale 2025-10-05: W3.2 — | H2b 2025-10-06→2025-10-10 trail -15.47%
+- C1 2018–20: W3.2 MAR 0.965 DD -37.3% 25.142 $ · H2b MAR 0.700 DD -45.4% 22.878 $ → peggiora
+- C1 2021–23: W3.2 MAR 2.913 DD -19.3% 38.108 $ · H2b MAR 2.952 DD -19.3% 38.668 $ → migliora
+- C1 2024+: W3.2 MAR 2.125 DD -21.1% 29.702 $ · H2b MAR 2.003 DD -21.6% 28.757 $ → peggiora
+- C2 senza trade migliore di W3.2 [2020-12-13 → 2021-01-04]: W3.2 MAR 0.991 DD -37.3% · H2b MAR 0.962 DD -45.4% → NO
+- C2 senza episodio più favorevole alla variante (Δlog +0.052) [2025-11-30 → 2026-04-27]: W3.2 MAR 1.171 DD -37.3% · H2b MAR 0.904 DD -45.4% → NO
+- C3 vicino z 1,5:   204.195 $ ·  +1941.9% · CAGR  40.17% · DD  -45.4% · MAR 0.885 · trade 26 · WR 69.2%
+- C3 vicino z 2,5:   173.819 $ ·  +1638.2% · CAGR  37.66% · DD  -45.4% · MAR 0.830 · trade 22 · WR 72.7%
+- C3: MAR W3.2 1.220, H2b 0.962, mediana dei vicini 0.857
+- C4 griglia ritardi 0/4/8/12/24 h × slippage 0,1/0,3/0,5%: H2b batte W3.2 in 0/15 celle
+  0h/0.1% 1.22→0.96 | 0h/0.3% 1.17→0.93 | 0h/0.5% 1.12→0.89 | 4h/0.1% 1.43→1.13 | 4h/0.3% 1.37→1.09 | 4h/0.5% 1.31→1.04 | 8h/0.1% 1.26→1.03 | 8h/0.3% 1.21→0.99 | 8h/0.5% 1.16→0.95 | 12h/0.1% 1.11→0.95 | 12h/0.3% 1.07→0.91 | 12h/0.5% 1.02→0.88 | 24h/0.1% 1.49→1.19 | 24h/0.3% 1.42→1.13 | 24h/0.5% 1.35→1.08
+- C5 ETH da inizio dati: MAR 1.004 → 0.495, DD -27.5% → -40.4% → NO
+- C8: DD non migliorato di almeno 1 punto, non applicabile
+- C6 placebo (1000): MAR mediano 0.785, 5°–95° 0.673–0.879, p grezzo 0.0030
+
+## 3.4 H3a · trailing con ATRw della miglior chiusura
+- BTC da 2018-01-01: W3.2   284.575 $ ·  +2745.7% · CAGR  45.47% · DD  -37.3% · MAR 1.220 · trade 23 · WR 78.3%
+                      H3a   260.193 $ ·  +2501.9% · CAGR  44.02% · DD  -37.3% · MAR 1.181 · trade 23 · WR 78.3%
+- BTC da 2021-01-01: W3.2    99.396 $ ·   +894.0% · CAGR  47.27% · DD  -21.1% · MAR 2.237 · trade 14 · WR 92.9%
+                      H3a    95.686 $ ·   +856.9% · CAGR  46.33% · DD  -21.9% · MAR 2.115 · trade 14 · WR 92.9%
+- ETH da 2019-09-01: W3.2    58.902 $ ·   +489.0% · CAGR  27.63% · DD  -27.5% · MAR 1.004 · trade 16 · WR 62.5%
+                      H3a    53.354 $ ·   +433.5% · CAGR  25.90% · DD  -29.2% · MAR 0.888 · trade 16 · WR 62.5%
+- ETH da 2021-01-01: W3.2    42.704 $ ·   +327.0% · CAGR  27.72% · DD  -27.5% · MAR 1.007 · trade 15 · WR 60.0%
+                      H3a    38.682 $ ·   +286.8% · CAGR  25.61% · DD  -29.2% · MAR 0.878 · trade 15 · WR 60.0%
+- C7 trade che cambiano: BTC 3, ETH 4
+  BTC cambiato short segnale 2018-10-14: W3.2 2018-10-15→2019-04-02 trail 16.65% | H3a 2018-10-15→2019-04-08 ema 10.79%
+  BTC cambiato long segnale 2023-01-22: W3.2 2023-01-23→2023-08-17 trail 13.26% | H3a 2023-01-23→2023-08-21 ema 14.09%
+  BTC cambiato short segnale 2026-05-24: W3.2 2026-05-25→2026-08-20 trail 5.73% | H3a 2026-05-25→2026-08-21 trail 1.05%
+- C1 2018–20: W3.2 MAR 0.965 DD -37.3% 25.142 $ · H3a MAR 0.903 DD -37.3% 23.879 $ → peggiora
+- C1 2021–23: W3.2 MAR 2.913 DD -19.3% 38.108 $ · H3a MAR 2.932 DD -19.3% 38.384 $ → uguale
+- C1 2024+: W3.2 MAR 2.125 DD -21.1% 29.702 $ · H3a MAR 1.949 DD -21.9% 28.387 $ → peggiora
+- C2 senza trade migliore di W3.2 [2020-12-13 → 2021-01-04]: W3.2 MAR 0.991 DD -37.3% · H3a MAR 0.955 DD -37.3% → NO
+- C2 senza episodio più favorevole alla variante (Δlog +0.007) [2023-01-22 → 2023-08-21]: W3.2 MAR 1.166 DD -37.3% · H3a MAR 1.125 DD -37.3% → NO
+- C3 vicino k 2,0:   168.726 $ ·  +1587.3% · CAGR  37.20% · DD  -38.1% · MAR 0.976 · trade 25 · WR 68.0%
+- C3 vicino k 3,0:   241.727 $ ·  +2317.3% · CAGR  42.84% · DD  -40.3% · MAR 1.064 · trade 23 · WR 73.9%
+- C3: MAR W3.2 1.220, H3a 1.181, mediana dei vicini 1.020
+- (informativo) W3.2 con k 2,0:   198.497 $ ·  +1885.0% · CAGR  39.72% · DD  -35.2% · MAR 1.130 · trade 25 · WR 68.0%
+- (informativo) W3.2 con k 3,0:   253.867 $ ·  +2438.7% · CAGR  43.62% · DD  -40.3% · MAR 1.083 · trade 23 · WR 78.3%
+- C4 griglia ritardi 0/4/8/12/24 h × slippage 0,1/0,3/0,5%: H3a batte W3.2 in 0/15 celle
+  0h/0.1% 1.22→1.18 | 0h/0.3% 1.17→1.13 | 0h/0.5% 1.12→1.08 | 4h/0.1% 1.43→1.38 | 4h/0.3% 1.37→1.32 | 4h/0.5% 1.31→1.26 | 8h/0.1% 1.26→1.23 | 8h/0.3% 1.21→1.18 | 8h/0.5% 1.16→1.13 | 12h/0.1% 1.11→1.10 | 12h/0.3% 1.07→1.05 | 12h/0.5% 1.02→1.01 | 24h/0.1% 1.49→1.48 | 24h/0.3% 1.42→1.41 | 24h/0.5% 1.35→1.34
+- C5 ETH da inizio dati: MAR 1.004 → 0.888, DD -27.5% → -29.2% → NO
+- C8: DD non migliorato di almeno 1 punto, non applicabile
+- C6 placebo: non costruibile
+
+## 3.5 H3b · trailing con ATRw dell'ingresso
+- BTC da 2018-01-01: W3.2   284.575 $ ·  +2745.7% · CAGR  45.47% · DD  -37.3% · MAR 1.220 · trade 23 · WR 78.3%
+                      H3b   254.488 $ ·  +2444.9% · CAGR  43.66% · DD  -32.2% · MAR 1.356 · trade 23 · WR 78.3%
+- BTC da 2021-01-01: W3.2    99.396 $ ·   +894.0% · CAGR  47.27% · DD  -21.1% · MAR 2.237 · trade 14 · WR 92.9%
+                      H3b    86.580 $ ·   +765.8% · CAGR  43.88% · DD  -21.6% · MAR 2.029 · trade 14 · WR 92.9%
+- ETH da 2019-09-01: W3.2    58.902 $ ·   +489.0% · CAGR  27.63% · DD  -27.5% · MAR 1.004 · trade 16 · WR 62.5%
+                      H3b    54.695 $ ·   +446.9% · CAGR  26.33% · DD  -28.4% · MAR 0.926 · trade 16 · WR 56.2%
+- ETH da 2021-01-01: W3.2    42.704 $ ·   +327.0% · CAGR  27.72% · DD  -27.5% · MAR 1.007 · trade 15 · WR 60.0%
+                      H3b    39.654 $ ·   +296.5% · CAGR  26.14% · DD  -28.4% · MAR 0.919 · trade 15 · WR 53.3%
+- C7 trade che cambiano: BTC 7, ETH 6
+  BTC cambiato short segnale 2018-10-14: W3.2 2018-10-15→2019-04-02 trail 16.65% | H3b 2018-10-15→2019-04-08 ema 10.79%
+  BTC cambiato long segnale 2019-05-12: W3.2 2019-05-13→2019-06-27 trail 51.12% | H3b 2019-05-13→2019-06-27 trail 63.36%
+  BTC cambiato long segnale 2023-01-22: W3.2 2023-01-23→2023-08-17 trail 13.26% | H3b 2023-01-23→2023-08-17 trail 11.01%
+  BTC cambiato long segnale 2024-02-11: W3.2 2024-02-12→2024-03-11 dist 42.24% | H3b 2024-02-12→2024-03-05 trail 22.65%
+  BTC cambiato long segnale 2024-09-22: W3.2 2024-09-23→2025-02-26 trail 30.77% | H3b 2024-09-23→2025-02-25 trail 35.61%
+  BTC cambiato long segnale 2025-04-27: W3.2 2025-04-28→2025-10-10 trail 11.29% | H3b 2025-04-28→2025-10-20 ema 15.33%
+  BTC cambiato short segnale 2026-05-24: W3.2 2026-05-25→2026-08-20 trail 5.73% | H3b 2026-05-25→2026-08-21 trail 1.41%
+- C1 2018–20: W3.2 MAR 0.965 DD -37.3% 25.142 $ · H3b MAR 1.155 DD -32.2% 25.812 $ → migliora
+- C1 2021–23: W3.2 MAR 2.913 DD -19.3% 38.108 $ · H3b MAR 2.859 DD -19.3% 37.350 $ → peggiora
+- C1 2024+: W3.2 MAR 2.125 DD -21.1% 29.702 $ · H3b MAR 1.812 DD -21.6% 26.397 $ → peggiora
+- C2 senza trade migliore di W3.2 [2020-12-13 → 2021-01-04]: W3.2 MAR 0.991 DD -37.3% · H3b MAR 1.095 DD -32.2% → ok
+- C2 senza episodio più favorevole alla variante (Δlog +0.078) [2019-05-12 → 2019-06-27]: W3.2 MAR 1.140 DD -34.1% · H3b MAR 0.961 DD -37.4% → NO
+- C3 vicino k 2,0:   165.339 $ ·  +1553.4% · CAGR  36.89% · DD  -39.0% · MAR 0.945 · trade 26 · WR 65.4%
+- C3 vicino k 3,0:   278.773 $ ·  +2687.7% · CAGR  45.14% · DD  -34.2% · MAR 1.321 · trade 23 · WR 73.9%
+- C3: MAR W3.2 1.220, H3b 1.356, mediana dei vicini 1.133
+- C4 griglia ritardi 0/4/8/12/24 h × slippage 0,1/0,3/0,5%: H3b batte W3.2 in 3/15 celle
+  0h/0.1% 1.22→1.36 | 0h/0.3% 1.17→1.29 | 0h/0.5% 1.12→1.24 | 4h/0.1% 1.43→1.28 | 4h/0.3% 1.37→1.22 | 4h/0.5% 1.31→1.17 | 8h/0.1% 1.26→1.18 | 8h/0.3% 1.21→1.13 | 8h/0.5% 1.16→1.08 | 12h/0.1% 1.11→1.07 | 12h/0.3% 1.07→1.02 | 12h/0.5% 1.02→0.98 | 24h/0.1% 1.49→1.35 | 24h/0.3% 1.42→1.29 | 24h/0.5% 1.35→1.23
+- C5 ETH da inizio dati: MAR 1.004 → 0.926, DD -27.5% → -28.4% → NO
+- C8 W3.2 con rischio uniforme a pari DD -32.2%: R 19.9% → CAGR 40.33% (H3b: 43.66%) → ok
+- C6 placebo: non costruibile
+
+## 3.6 H4a · salta l'ingresso oltre 0,5 ATRw dal segnale (ritardo 8 h) · confronto con W3.2 allo stesso ritardo di 8 h
+- BTC da 2018-01-01: W3.2   304.252 $ ·  +2942.5% · CAGR  46.56% · DD  -36.9% · MAR 1.261 · trade 23 · WR 78.3%
+                      H4a   304.252 $ ·  +2942.5% · CAGR  46.56% · DD  -36.9% · MAR 1.261 · trade 23 · WR 78.3%
+- BTC da 2021-01-01: W3.2   101.655 $ ·   +916.5% · CAGR  47.83% · DD  -21.3% · MAR 2.247 · trade 14 · WR 92.9%
+                      H4a   101.655 $ ·   +916.5% · CAGR  47.83% · DD  -21.3% · MAR 2.247 · trade 14 · WR 92.9%
+- ETH da 2019-09-01: W3.2    62.357 $ ·   +523.6% · CAGR  28.63% · DD  -29.3% · MAR 0.977 · trade 16 · WR 62.5%
+                      H4a    61.971 $ ·   +519.7% · CAGR  28.52% · DD  -27.5% · MAR 1.037 · trade 16 · WR 62.5%
+- ETH da 2021-01-01: W3.2    45.150 $ ·   +351.5% · CAGR  28.93% · DD  -29.3% · MAR 0.987 · trade 15 · WR 60.0%
+                      H4a    44.870 $ ·   +348.7% · CAGR  28.79% · DD  -27.5% · MAR 1.047 · trade 15 · WR 60.0%
+- C7 trade che cambiano: BTC 0, ETH 1
+- C1 2018–20: W3.2 MAR 1.065 DD -36.9% 27.047 $ · H4a MAR 1.065 DD -36.9% 27.047 $ → uguale
+- C1 2021–23: W3.2 MAR 2.726 DD -19.8% 36.504 $ · H4a MAR 2.726 DD -19.8% 36.504 $ → uguale
+- C1 2024+: W3.2 MAR 2.196 DD -21.3% 30.816 $ · H4a MAR 2.196 DD -21.3% 30.816 $ → uguale
+- C2 senza trade migliore di W3.2 [2020-12-13 → 2021-01-04]: W3.2 MAR 1.040 DD -36.9% · H4a MAR 1.040 DD -36.9% → ok
+- C3 vicino 0,25 ATRw:   292.589 $ ·  +2825.9% · CAGR  45.92% · DD  -27.2% · MAR 1.690 · trade 23 · WR 73.9%
+- C3 vicino 1,0 ATRw:   304.252 $ ·  +2942.5% · CAGR  46.56% · DD  -36.9% · MAR 1.261 · trade 23 · WR 78.3%
+- C3: MAR W3.2 1.261, H4a 1.261, mediana dei vicini 1.475
+- (informativo) 0,5 ATRw solo a sfavore:   304.252 $ ·  +2942.5% · CAGR  46.56% · DD  -36.9% · MAR 1.261 · trade 23 · WR 78.3%
+- C4 griglia ritardi 0/4/8/12/24 h × slippage 0,1/0,3/0,5%: H4a batte W3.2 in 6/15 celle
+  0h/0.1% 1.22→1.22 | 0h/0.3% 1.17→1.17 | 0h/0.5% 1.12→1.12 | 4h/0.1% 1.43→1.43 | 4h/0.3% 1.37→1.37 | 4h/0.5% 1.31→1.31 | 8h/0.1% 1.26→1.26 | 8h/0.3% 1.21→1.21 | 8h/0.5% 1.16→1.16 | 12h/0.1% 1.11→1.72 | 12h/0.3% 1.07→1.64 | 12h/0.5% 1.02→1.56 | 24h/0.1% 1.49→1.37 | 24h/0.3% 1.42→1.30 | 24h/0.5% 1.35→1.24
+- C5 ETH da inizio dati: MAR 0.977 → 1.037, DD -29.3% → -27.5% → ok
+- C8: DD non migliorato di almeno 1 punto, non applicabile
+- C6 placebo: non costruibile (variante identica a W3.2)
+
+## 3.7 H4b · stop iniziale dal prezzo eseguito (ritardo 8 h) · confronto con W3.2 allo stesso ritardo di 8 h
+- BTC da 2018-01-01: W3.2   304.252 $ ·  +2942.5% · CAGR  46.56% · DD  -36.9% · MAR 1.261 · trade 23 · WR 78.3%
+                      H4b   304.252 $ ·  +2942.5% · CAGR  46.56% · DD  -36.9% · MAR 1.261 · trade 23 · WR 78.3%
+- BTC da 2021-01-01: W3.2   101.655 $ ·   +916.5% · CAGR  47.83% · DD  -21.3% · MAR 2.247 · trade 14 · WR 92.9%
+                      H4b   101.655 $ ·   +916.5% · CAGR  47.83% · DD  -21.3% · MAR 2.247 · trade 14 · WR 92.9%
+- ETH da 2019-09-01: W3.2    62.357 $ ·   +523.6% · CAGR  28.63% · DD  -29.3% · MAR 0.977 · trade 16 · WR 62.5%
+                      H4b    62.357 $ ·   +523.6% · CAGR  28.63% · DD  -29.3% · MAR 0.977 · trade 16 · WR 62.5%
+- ETH da 2021-01-01: W3.2    45.150 $ ·   +351.5% · CAGR  28.93% · DD  -29.3% · MAR 0.987 · trade 15 · WR 60.0%
+                      H4b    45.150 $ ·   +351.5% · CAGR  28.93% · DD  -29.3% · MAR 0.987 · trade 15 · WR 60.0%
+- C7 trade che cambiano: BTC 0, ETH 0
+- C1 2018–20: W3.2 MAR 1.065 DD -36.9% 27.047 $ · H4b MAR 1.065 DD -36.9% 27.047 $ → uguale
+- C1 2021–23: W3.2 MAR 2.726 DD -19.8% 36.504 $ · H4b MAR 2.726 DD -19.8% 36.504 $ → uguale
+- C1 2024+: W3.2 MAR 2.196 DD -21.3% 30.816 $ · H4b MAR 2.196 DD -21.3% 30.816 $ → uguale
+- C2 senza trade migliore di W3.2 [2020-12-13 → 2021-01-04]: W3.2 MAR 1.040 DD -36.9% · H4b MAR 1.040 DD -36.9% → ok
+- C3: nessun parametro, non applicabile
+- (informativo) anche esposizione sul prezzo eseguito:   319.927 $ ·  +3099.3% · CAGR  47.39% · DD  -34.6% · MAR 1.368 · trade 23 · WR 78.3%
+- C4 griglia ritardi 0/4/8/12/24 h × slippage 0,1/0,3/0,5%: H4b batte W3.2 in 3/15 celle
+  0h/0.1% 1.22→1.22 | 0h/0.3% 1.17→1.17 | 0h/0.5% 1.12→1.12 | 4h/0.1% 1.43→1.43 | 4h/0.3% 1.37→1.37 | 4h/0.5% 1.31→1.31 | 8h/0.1% 1.26→1.26 | 8h/0.3% 1.21→1.21 | 8h/0.5% 1.16→1.16 | 12h/0.1% 1.11→1.11 | 12h/0.3% 1.07→1.07 | 12h/0.5% 1.02→1.02 | 24h/0.1% 1.49→1.42 | 24h/0.3% 1.42→1.35 | 24h/0.5% 1.35→1.28
+- C5 ETH da inizio dati: MAR 0.977 → 0.977, DD -29.3% → -29.3% → ok
+- C8: DD non migliorato di almeno 1 punto, non applicabile
+- C6 placebo: non costruibile (variante identica a W3.2)
+
+## 3.8 H5 · rischio dimezzato dopo 2 stop consecutivi
+- BTC da 2018-01-01: W3.2   284.575 $ ·  +2745.7% · CAGR  45.47% · DD  -37.3% · MAR 1.220 · trade 23 · WR 78.3%
+                       H5   284.575 $ ·  +2745.7% · CAGR  45.47% · DD  -37.3% · MAR 1.220 · trade 23 · WR 78.3%
+- BTC da 2021-01-01: W3.2    99.396 $ ·   +894.0% · CAGR  47.27% · DD  -21.1% · MAR 2.237 · trade 14 · WR 92.9%
+                       H5    99.396 $ ·   +894.0% · CAGR  47.27% · DD  -21.1% · MAR 2.237 · trade 14 · WR 92.9%
+- ETH da 2019-09-01: W3.2    58.902 $ ·   +489.0% · CAGR  27.63% · DD  -27.5% · MAR 1.004 · trade 16 · WR 62.5%
+                       H5    56.547 $ ·   +465.5% · CAGR  26.91% · DD  -27.4% · MAR 0.982 · trade 16 · WR 62.5%
+- ETH da 2021-01-01: W3.2    42.704 $ ·   +327.0% · CAGR  27.72% · DD  -27.5% · MAR 1.007 · trade 15 · WR 60.0%
+                       H5    40.997 $ ·   +310.0% · CAGR  26.85% · DD  -27.4% · MAR 0.980 · trade 15 · WR 60.0%
+- C7 trade che cambiano: BTC 0, ETH 1
+- C1 2018–20: W3.2 MAR 0.965 DD -37.3% 25.142 $ · H5 MAR 0.965 DD -37.3% 25.142 $ → uguale
+- C1 2021–23: W3.2 MAR 2.913 DD -19.3% 38.108 $ · H5 MAR 2.913 DD -19.3% 38.108 $ → uguale
+- C1 2024+: W3.2 MAR 2.125 DD -21.1% 29.702 $ · H5 MAR 2.125 DD -21.1% 29.702 $ → uguale
+- C2 senza trade migliore di W3.2 [2020-12-13 → 2021-01-04]: W3.2 MAR 0.991 DD -37.3% · H5 MAR 0.991 DD -37.3% → ok
+- C3 vicino dopo 1 stop:   268.712 $ ·  +2587.1% · CAGR  44.54% · DD  -37.3% · MAR 1.195 · trade 23 · WR 78.3%
+- C3 vicino dopo 3 stop:   284.575 $ ·  +2745.7% · CAGR  45.47% · DD  -37.3% · MAR 1.220 · trade 23 · WR 78.3%
+- C3: MAR W3.2 1.220, H5 1.220, mediana dei vicini 1.208
+- C4 griglia ritardi 0/4/8/12/24 h × slippage 0,1/0,3/0,5%: H5 batte W3.2 in 0/15 celle
+  0h/0.1% 1.22→1.22 | 0h/0.3% 1.17→1.17 | 0h/0.5% 1.12→1.12 | 4h/0.1% 1.43→1.43 | 4h/0.3% 1.37→1.37 | 4h/0.5% 1.31→1.31 | 8h/0.1% 1.26→1.26 | 8h/0.3% 1.21→1.21 | 8h/0.5% 1.16→1.16 | 12h/0.1% 1.11→1.11 | 12h/0.3% 1.07→1.07 | 12h/0.5% 1.02→1.02 | 24h/0.1% 1.49→1.49 | 24h/0.3% 1.42→1.42 | 24h/0.5% 1.35→1.35
+- C5 ETH da inizio dati: MAR 1.004 → 0.982, DD -27.5% → -27.4% → NO
+- C8: DD non migliorato di almeno 1 punto, non applicabile
+- C6 placebo: non costruibile (variante identica a W3.2)
+
+## 4. H6 · eccesso short (A1,5 | B3, 50% all'apertura successiva) su Bitstamp BTC/USD fino al 31/12/2017
+
+### P · W3.2 senza flusso (primario): 3 short chiusi (28 long), 1 con evento; posizione aperta a fine campione 1 (esclusa)
+  short 2014-09-08 → 2015-06-17 (trail): evento eseguito 2015-01-15 a 172.17; uscita 254.14; Δlog +0.0397
+- eventi chiusi 1 · episodi distinti (> 30 giorni) 1 · Δlog > 0 in 1/1 · media +0.0397 · mediana +0.0397
+- placebo vendita in un giorno casuale del trade (1000): media mediana -0.0105, p grezzo 0.0030
+- (informativo) solo A1,5: 1 eventi, positivi 1, media +0.0397
+- (informativo) solo B3: 1 eventi, positivi 1, media +0.0397
+- (informativo) curva intera 2011-08-18 → 2017: senza evento 2.687.308 $ · +26773.1% · CAGR 140.52% · DD  -42.5% · MAR 3.309 · trade 32 · WR 59.4%
+                                                con evento   2.796.112 $ · +27861.1% · CAGR 142.02% · DD  -40.1% · MAR 3.538 · trade 32 · WR 59.4%
+
+### S · ogni chiusura sotto EMA21w (test diverso, informativo): 11 short chiusi (0 long), 2 con evento; posizione aperta a fine campione 0 (esclusa)
+  short 2011-08-29 → 2011-11-25 (trail): evento eseguito 2011-08-31 a 8.01; uscita 5.49; Δlog -0.0907
+  short 2014-08-18 → 2015-06-17 (trail): evento eseguito 2015-01-15 a 172.17; uscita 254.14; Δlog +0.0369
+- eventi chiusi 2 · episodi distinti (> 30 giorni) 2 · Δlog > 0 in 1/2 · media -0.0269 · mediana -0.0269
+- placebo vendita in un giorno casuale del trade (1000): media mediana +0.0121, p grezzo 0.8172
+- (informativo) solo A1,5: 2 eventi, positivi 1, media -0.0269
+- (informativo) solo B3: 2 eventi, positivi 1, media -0.0269
+- (informativo) curva intera 2011-08-18 → 2017: senza evento    10.902 $ ·     +9.0% · CAGR   1.36% · DD  -47.6% · MAR 0.029 · trade 11 · WR 18.2%
+                                                con evento      10.331 $ ·     +3.3% · CAGR   0.51% · DD  -42.9% · MAR 0.012 · trade 11 · WR 18.2%
+
+### In campione (già noto dalla lezione 141, solo per la tabella comparativa)
+- BTC da 2018-01-01 W3.2 + eccesso short:   331.939 $ ·  +3219.4% · CAGR  48.00% · DD  -37.3% · MAR 1.288 · trade 23 · WR 78.3%
+- BTC da 2021-01-01 W3.2 + eccesso short:   113.152 $ ·  +1031.5% · CAGR  50.52% · DD  -21.1% · MAR 2.391 · trade 14 · WR 92.9%
+- ETH da 2019-09-01 W3.2 + eccesso short:    63.480 $ ·   +534.8% · CAGR  28.95% · DD  -27.5% · MAR 1.052 · trade 16 · WR 68.8%
+- ETH da 2021-01-01 W3.2 + eccesso short:    46.023 $ ·   +360.2% · CAGR  29.34% · DD  -27.5% · MAR 1.066 · trade 15 · WR 66.7%
+
+## 5. Correzione di Holm (m = 6) e verdetti
+- H1: p dell'ipotesi 0.7812 → Holm 1.0000
+- H2: p dell'ipotesi 0.0020 → Holm 0.0120
+- H3: p dell'ipotesi 1.0000 → Holm 1.0000
+- H4: p dell'ipotesi 1.0000 → Holm 1.0000
+- H5: p dell'ipotesi 1.0000 → Holm 1.0000
+- H6: p dell'ipotesi 0.0030 → Holm 0.0150
+- H1 isteresi sul flusso h 0,2: RESPINTA (non passa: C1, C2, C3, C4, C5, C6) · C1 NO · C2 NO · C3 NO · C4 NO · C5 NO · C6 NO · trade che cambiano BTC 5, ETH 3 · p grezzo 0.7812
+- H2a soglie di distribuzione dimezzate: RESPINTA (non passa: C1, C3, C5) · C1 NO · C2 sì · C3 NO · C4 sì · C5 NO · C6 sì · C8 sì · trade che cambiano BTC 6, ETH 5 · p grezzo 0.0010
+- H2b distribuzione su funding_z ±2: RESPINTA (non passa: C1, C2, C3, C4, C5) · C1 NO · C2 NO · C3 NO · C4 NO · C5 NO · C6 sì · trade che cambiano BTC 7, ETH 7 · p grezzo 0.0030
+- H3a trailing con ATRw della miglior chiusura: RESPINTA (non passa: C1, C2, C3, C4, C5) · C1 NO · C2 NO · C3 NO · C4 NO · C5 NO · trade che cambiano BTC 3, ETH 4
+- H3b trailing con ATRw dell'ingresso: RESPINTA (non passa: C1, C2, C3, C4, C5) · C1 NO · C2 NO · C3 NO · C4 NO · C5 NO · C8 sì · trade che cambiano BTC 7, ETH 6
+- H4a salta l'ingresso oltre 0,5 ATRw dal segnale (ritardo 8 h): INERTE (identica a W3.2 su BTC) · C1 NO · C2 NO · C3 sì · C4 NO · C5 sì · trade che cambiano BTC 0, ETH 1
+- H4b stop iniziale dal prezzo eseguito (ritardo 8 h): INERTE (identica a W3.2 su BTC) · C1 NO · C2 NO · C4 NO · C5 sì · trade che cambiano BTC 0, ETH 0
+- H5 rischio dimezzato dopo 2 stop consecutivi: INERTE (identica a W3.2 su BTC) · C1 NO · C2 NO · C3 NO · C4 NO · C5 NO · trade che cambiano BTC 0, ETH 1
+- H6 eccesso short (primario P): CAMPIONE INSUFFICIENTE (1 eventi chiusi, 1 episodi: < 6): resta ipotesi · eventi 1, episodi 1, positivi 1.0, media 0.03968985879905676, p grezzo 0.002997002997002997, Holm 0.0150
+- H6 test S (informativo, non decide): eventi 2, episodi 2, positivi 0.5, media -0.026919200228031515, p grezzo 0.8171828171828172
