@@ -1,5 +1,5 @@
 # STATO — Migliorie operative W3.2 + diagnosi ETH + registro eccesso short (09/12/2026)
-**Stato:** IN CORSO
+**Stato:** COMPLETATO
 
 ## Prompt originale
 Dopo lo studio margini W3.2 (Lezione 142) proposti: migliorie operative (quantità su prezzo eseguito, stop su exchange,
