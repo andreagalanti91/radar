@@ -14,4 +14,4 @@ A (radar-dati): piano con quantità nozionale sul prezzo eseguito + banda; stop-
 B (radar-ricerca): diagnosi robustezza soglia FUND_HOT su ETH (PREREG prima, nessuna variante da adottare).
 
 ## Prossima azione
-A in corso. B COMPLETATO: lezione 143 in RESEARCH.md, revisione integrata in RISULTATI.md.
+A: commit 3fe5de6, deploy 060c6cd, run 48303347294 in corso; poi verifica sito 400/1280 e testi prima/dopo all'utente. Promemoria d'uscita spenti (USCITE=False) in attesa di approvazione. B COMPLETATO (lezione 143).
