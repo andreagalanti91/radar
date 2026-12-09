@@ -1,6 +1,6 @@
 # STATO — Scalping squeeze (Grains, Chento, Reaper)
 
-**Stato:** IN CORSO
+**Stato:** COMPLETATO (studio); pubblicazione registro insieme a STATO-scanner-migliorie
 **Avvio:** 09/12/2026
 
 ## Prompt originale
@@ -14,10 +14,10 @@ Screenshot di tre analisi esterne (Grains: short squeeze, funding negativo, OI i
 - Nessun ordine reale, nessun avviso Telegram nuovo, W3.2 non si tocca.
 
 ## Fasi
-1. Registro previsioni esterne (Grains, Chento, Reaper) con criteri fissati il 09/12 — da fare.
+1. Registro previsioni esterne — committato 312c86a; da pubblicare con le migliorie scanner.
 2. research/scalping_squeeze: PREREG + codice — COMMITTATO f56d2cb (6 varianti, Holm m=6, prova 2025–11/2026).
-3. Backtest (fase 2) — in corso.
-4. Revisione indipendente, lezione 144 — da fare.
+3. Backtest (fase 2) — fatto: 6/6 respinte (54e938d).
+4. Revisione indipendente, lezione 144 — fatto.
 
 ## Criteri previsioni (fissati 09/12/2026, prezzo ~50.600 $ Bybit/Binance perp)
 - Grains: successo se entro 7 giorni (fino al 16/12 23:59 UTC) il prezzo tocca ≥ 51.700 $ e poi chiude un'ora sotto 50.000 $.
@@ -25,5 +25,4 @@ Screenshot di tre analisi esterne (Grains: short squeeze, funding negativo, OI i
 - Reaper: incrocio MA50<MA200 settimanali (chiusure dom.) entro il 31/01/2027; successo se nelle 26 settimane dopo l'incrocio nessuna chiusura settimanale scende sotto il minimo di chiusura settimanale registrato fino alla settimana dell'incrocio.
 
 ## Prossima azione
-Attendere RISULTATI fase 2 → revisione indipendente → lezione 144. Registro previsioni: agente radar-dati in corso.
-In attesa dell'utente: scheda di avvio 'strumento breve termine + auto-apprendimento' (procedi + 3 domande).
+Deploy del registro previsioni insieme alle migliorie scanner. Scheda 'strumento breve termine + auto-apprendimento' in attesa dell'utente.

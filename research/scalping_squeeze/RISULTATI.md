@@ -81,3 +81,22 @@ giorno non è una regola; un vantaggio che regge in sviluppo (V2 p 0,02) può sp
 `risultati.txt` (tutte le tabelle), `varianti.csv` (variante × periodo × ritardo × costo × conto × campione), `anni.csv`,
 `placebo.csv`, `vicini.csv`, `verdetti.csv`, `trade_V1..V6.csv` (ritardo 1, costi base), `dati/manifest.csv.gz` e
 `dati/qualita.txt`. Cartella < 1 MB; dati grezzi e serie 1m solo nella cache in scratchpad.
+
+## Revisione indipendente (09/12/2026)
+
+Esito: verdetti confermati (6/6 respinte), nessun look-ahead, V1 e V2 riprodotte alla cifra (12 celle e trade per trade),
+un trade ricalcolato a mano dagli zip grezzi. Le correzioni sotto prevalgono sul testo precedente.
+
+1. Verdetto: «Nessuna supera C1 (V2 è l'unica positiva a tutti i ritardi con costi base, ma perde nella prova con slippage
+   0,05%: −1,0%), nessuna ha PF ≥ 1,2 in prova».
+2. H2: il p placebo 0,02 non corretto in sviluppo diventa circa 0,11 con Holm anche nello sviluppo; placebo b 0,13; senza i 3
+   trade migliori +1,6%. V2 era fragile già in sviluppo.
+3. Controlli: V6 batte comunque i giorni a caso in entrambi i campioni (p grezzo 0,017 sviluppo, 0,027 prova; Holm 0,16): una
+   prosecuzione relativa che i costi annullano.
+4. Deviazioni: la deviazione 1 è stata committata insieme ai risultati (54e938d), non prima del rilancio come chiede il par. 12;
+   la costruzione dei dati con f56d2cb si fermava con un errore prima di produrre qualsiasi dato, quindi nessun risultato è stato
+   visto prima della correzione. La correzione è solo tecnica (prime 5 colonne per posizione corrette in entrambi i formati).
+5. V1 nella prova è positiva a ritardo 0 e 1 (+3,5/+2,0), negativa a 5 minuti e con slippage di stress.
+6. Fragilità nella prova: somma R V1 +2,36 (+9,38 dai 3 migliori), V2 +2,24 (+14,47); V2 2026 negativa in entrambi i semestri.
+
+Lezione registrata in RESEARCH.md: lezione 144.
