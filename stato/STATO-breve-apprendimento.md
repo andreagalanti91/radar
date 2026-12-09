@@ -24,7 +24,8 @@ migliora e pubblica".
 5. Verifica e pubblicazione.
 
 ## Prossima azione
-Verifica sito OK (sito = artifact, Breve 400/1280 chiaro/scuro BTC/ETH, calcolatore 0,1 BTC/−100 $, nessun errore JS).
-Da fare (prossimi passi, non ancora richiesti): 1) comando diario dedicato al breve termine (es. /breve) per il registro
-separato; 2) scheda "Cosa ha imparato" in dashboard (oggi report["apprendimento"] è solo dato); 3) livelli Hyperliquid e
-funding orario per ETH (oggi solo BTC); 4) salvare l'OI orario invece di chiederlo a ogni giro.
+Utente 09/12: "Ok procedi con tutto. Ma il bot manterrei quello che già abbiamo." In corso (3 agenti, file separati):
+1) diario: parola chiave `breve` sui comandi esistenti (/entrato, /uscito, /registro), separata da W3.2 e dalle conferme;
+2) liqsnap + funding_live anche per ETH, OI orario salvato (data/oi_1h.csv);
+3) scheda "Cosa ha imparato il radar" in dashboard.
+Poi: agganciare breve_registro al report e mostrarlo nella vista Breve; suite pulita, commit, deploy, verifica 400/1280.
