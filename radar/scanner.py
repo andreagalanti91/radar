@@ -50,6 +50,7 @@ import numpy as np
 import pandas as pd
 import requests
 
+from . import scanner_registro as SR
 from . import weekly as W
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -761,7 +762,8 @@ def stato_moneta(f: pd.DataFrame | None, dom: date) -> dict:
             out["d0"] = _r(W.STOP_K * float(wk["atr"]) / float(wk["close"]), 6)
     last = o["trades"][-1] if o["trades"] else None
     if out["evento"] is None and last and last["reason"] in ("trail", "stop") and pd.Timestamp(last["exit"]) > pd.Timestamp(dom) - pd.Timedelta(days=7):
-        out.update(evento="uscita", motivo=MOTIVO_BREVE.get(last["reason"], last["reason"]), da=last["side"], uscita=last["exit"])
+        out.update(evento="uscita", motivo=MOTIVO_BREVE.get(last["reason"], last["reason"]), da=last["side"], uscita=last["exit"],
+                   px_out=_px(_exit_px(f, last)))   # prezzo d'uscita del trade (solo informativo: registro sulla carta)
     if "usc_dist" not in out and last and last["reason"] == "dist":
         out["usc_dist"] = last["exit"]   # ultima operazione chiusa per distribuzione: campi_funding la tiene solo se provvisoria
     return out
@@ -1003,6 +1005,20 @@ REGOLE = 3
 
 def giro(f_btc: pd.DataFrame | None, data_dir: Path, now: datetime | None = None, net: Rete | None = None,
          cache: Path = CACHE_DIR, universo: list[dict] | None = None, seed_dir: Path | None = SEED_DIR) -> dict:
+    """Giro dello scanner (_giro) più i campi informativi del 09/12/2026 (radar/scanner_registro.py): rel_btc e protetto sulle
+    righe, esposizione, registro sulla carta (data/scanner_registro.json; riepilogo in out["registro_carta"], non salvato in
+    scanner.json). Il registro non tocca il risultato dello scanner e un suo errore non rompe il giro."""
+    now = now or datetime.now(timezone.utc)
+    out = _giro(f_btc, data_dir, now, net, cache, universo, seed_dir)
+    if out:
+        rg = SR.giro(out, data_dir, f_btc, now)
+        if rg:
+            out["registro_carta"] = rg
+    return out
+
+
+def _giro(f_btc: pd.DataFrame | None, data_dir: Path, now: datetime | None = None, net: Rete | None = None,
+          cache: Path = CACHE_DIR, universo: list[dict] | None = None, seed_dir: Path | None = SEED_DIR) -> dict:
     """Un giro orario: se c'è una settimana nuova completa (o l'ultimo risultato era provvisorio, entro 2 giorni dalla domenica)
     ricalcola e salva data/scanner.json; altrimenti restituisce il risultato salvato. Errori di rete: ultimo risultato + avviso.
     Un risultato della stessa settimana salvato con un'altra versione del calcolo (REGOLE) si ricalcola una volta.
@@ -1010,7 +1026,7 @@ def giro(f_btc: pd.DataFrame | None, data_dir: Path, now: datetime | None = None
     sonda di poche richieste guarda se l'archivio l'ha pubblicata; finché non c'è resta il risultato salvato.
     Se la lista della settimana ha ancora un simbolo da aggiornare (aggiorna_universo, meta "da_migrare") il risultato non porta
     la versione corrente: ogni giro riprova la lista (poche richieste) finché non riesce, poi ricalcola una volta.
-    f_btc non serve allo scanner (BTC è una riga come le altre): resta per simmetria con trx_giro."""
+    f_btc non serve allo scanner (BTC è una riga come le altre): serve solo a rel_btc (chiusure di BTC alle date d'ingresso)."""
     now = now or datetime.now(timezone.utc)
     data_dir = Path(data_dir)
     path = data_dir / "scanner.json"
@@ -1018,7 +1034,7 @@ def giro(f_btc: pd.DataFrame | None, data_dir: Path, now: datetime | None = None
     dom = ultima_domenica(now)
 
     def salvato():
-        if _arricchisci(prev):   # campi nuovi sulle righe salvate, senza ricalcolo né richieste
+        if _arricchisci(prev) | SR.arricchisci(prev, f_btc):   # campi nuovi sulle righe salvate, senza ricalcolo né richieste
             path.write_text(json.dumps(prev, ensure_ascii=False, separators=(",", ":"), default=str))
         return prev
     stessa = bool(prev) and prev.get("settimana") == str(dom)
@@ -1056,6 +1072,7 @@ def giro(f_btc: pd.DataFrame | None, data_dir: Path, now: datetime | None = None
         out["lista_in_sospeso"] = REGOLE
     else:
         out["regole"] = REGOLE
+    SR.arricchisci(out, f_btc)   # rel_btc, protetto, esposizione: solo informativi
     data_dir.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":"), default=str))
     d = out["dati"]
@@ -1113,7 +1130,11 @@ def ultimo(data_dir: Path) -> dict | None:
     """Ultimo risultato salvato (se il giro dello scanner si è rotto): con l'avviso di dati non aggiornati."""
     prev = _load(Path(data_dir) / "scanner.json")
     _arricchisci(prev)
+    SR.arricchisci(prev, None)
     if prev:
+        rg = SR.giro(None, data_dir)   # riepilogo del registro, senza registrare
+        if rg:
+            prev["registro_carta"] = rg
         prev["dati"] = dict(prev.get("dati") or {}, ritardo=True, nota="Scanner non calcolato in questo giro: ultimo risultato salvato.")
     return prev
 

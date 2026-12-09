@@ -824,6 +824,21 @@ a.qP.qOp{color:var(--label);text-decoration:none}.qOp .opCt2{display:none;white-
 .scRegR{width:100%;border:0;border-top:1px solid var(--line);background:none;font:inherit;text-align:left;cursor:pointer;grid-template-columns:52px minmax(0,1fr) auto!important}
 #scReg .scRegR>.ic{width:52px;height:52px;background:none}#scReg .ic .k-ring svg{width:100%;height:100%}#scAll svg{width:20px;height:20px;flex:none;color:var(--label2)}
 .scRegR .rv small{display:block}
+/* esposizione complessiva e registro sulla carta dello scanner (09/12/2026, solo informativi) */
+#scEsp>header,#scCarta>header{flex-wrap:wrap}
+.scEspS{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+@media (min-width:900px){.scEspS:not(.c2){grid-template-columns:repeat(4,minmax(0,1fr))}}
+.scImp{display:flex;flex-wrap:wrap;gap:8px}.scImp span{display:inline-flex;align-items:baseline;gap:8px;padding:8px 12px;border-radius:12px;background:var(--raise);font:500 .8125rem var(--font);color:var(--label2)}
+.scImp b{font:700 .9375rem var(--font);font-variant-numeric:tabular-nums}
+.scRowB .rv small.rb{font-weight:600}.scRowB .t small .pos,.scRowB .t small .neg{font-weight:600;white-space:nowrap}
+.scCv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;align-items:stretch}
+.scCv .ax{display:flex;flex-direction:column;justify-content:space-between;font:500 .75rem var(--font);color:var(--label2);font-variant-numeric:tabular-nums;text-align:right}
+.scCv svg{display:block;width:100%;height:130px;overflow:visible}.scCv svg line{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
+.scCv svg polyline{fill:none;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.scCv .c0{stroke:var(--tint)}.scCv .c1{stroke:var(--label3);stroke-dasharray:4 3}.scCv .c2{stroke:var(--violet)}
+.scCv .xs{grid-column:2;display:flex;justify-content:space-between;font:500 .75rem var(--font);color:var(--label2)}
+#scCarta table.grid{width:100%}#scCarta table.grid th,#scCarta table.grid td{padding-left:7px;padding-right:7px}
+.k-legend i.c0{background:var(--tint)}.k-legend i.c1{background:var(--label3)}.k-legend i.c2{background:var(--violet)}
 .scCoinH{display:flex;align-items:center;gap:8px;margin:-6px 0 -4px -10px}.scCoinH b{display:block;font:650 1.06rem/1.3 var(--font)}.scCoinH small{display:block;font-size:.8125rem;color:var(--label2)}
 .scWarns{display:grid;gap:6px}
 .pzWarn{display:inline-flex;gap:6px;align-items:center;font:600 .8125rem/1.35 var(--font);color:var(--orange)}.pzWarn svg{flex:0 0 15px;width:15px;height:15px}
@@ -862,9 +877,9 @@ dialog#sheet.scFull{width:min(1100px,calc(100% - 24px));height:calc(100dvh - 40p
 @media (max-width:639px){.scT th.w,.scT td.w{display:none}.scT td,.scT th{padding:4px 3px}
   .scT .scTag.nuovo,.scT .scTag.uscita{display:none}.scT .scTag{white-space:normal;text-align:center;line-height:1.15;letter-spacing:.02em}}
 @media (min-width:900px){
-  #scSec{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"top top" "lz lz" "warn warn" "sum evid" "pos ing" "pos reg" "pos .";align-items:start}
+  #scSec{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"top top" "lz lz" "warn warn" "esp esp" "sum evid" "pos ing" "pos reg" "pos carta" "pos .";align-items:start}
   #scSec>.scTop{grid-area:top}#lzScan{grid-area:lz}#scWarn{grid-area:warn}#scSum{grid-area:sum;align-self:stretch}#scEvid{grid-area:evid;align-self:stretch}
-  #scPos{grid-area:pos}#scIng{grid-area:ing}#scReg{grid-area:reg}
+  #scPos{grid-area:pos}#scIng{grid-area:ing}#scReg{grid-area:reg}#scEsp{grid-area:esp}#scCarta{grid-area:carta}
 }
 .pzSem .k-light,.pzKey .k-light{width:20px;height:20px;font-size:.75rem;vertical-align:-5px}.pzKey{line-height:2}.emcV{color:var(--orange);font-weight:600}
 /* ---------- Oggi: resti della variante V2 usati nei popup (short simili, pannello del Mercato power, Contesto senza semafori) */
@@ -1360,12 +1375,16 @@ sulle uscite) e la card del contesto con tre semafori; il resto (perché, condiz
 <div><dt><span class="btcY">BTC ✓</span></dt><dd>Nel verso di BTC: stessa direzione di W3.2 su BTC. Nello studio solo questi ingressi hanno fatto meglio.</dd></div>
 <div><dt><b>Sett.</b></dt><dd>Settimane in posizione: chiusure della domenica (UTC) dall'ingresso.</dd></div>
 <div><dt><b>Uscita</b></dt><dd>Quanto manca, in %, all'uscita automatica (trailing stop).</dd></div>
+<div><dt><b>vs BTC</b></dt><dd>Rendimento della moneta dall'ingresso meno quello di uno stesso trade su BTC (stesso verso, stesso giorno). Positivo = ha fatto meglio di BTC.</dd></div>
+<div><dt><b>Protetto</b></dt><dd>Risultato dall'ingresso se scatta lo stop mobile. Positivo = guadagno garantito; con il segno meno è la perdita massima («allo stop»).</dd></div>
 </dl></template>
+<section class="k-card" id="scEsp" aria-labelledby="scEspH"><header><h2 class="k-h" id="scEspH">Esposizione complessiva</h2><span class="k-pill">informativa</span></header><div id="scEspB" data-sk="p4 l"></div></section>
 <section class="k-card" id="scSum" aria-labelledby="scSumH"><header><h2 class="k-h" id="scSumH">Com'è messo il mercato crypto?</h2></header><div id="scSumB" data-sk="b72 b12 l l50 p3 s9"></div></section>
 <section class="k-card" id="scEvid" aria-labelledby="scEvidH"><header><h2 class="k-h" id="scEvidH">Le monete che segui</h2></header><div id="scEvidB" data-sk="r6"></div></section>
 <section class="k-card" id="scIng" aria-labelledby="scIngH"><header><h2 class="k-h" id="scIngH">Cosa è cambiato questa settimana?</h2>
 <button type="button" class="k-more" id="scIngM" aria-haspopup="dialog">Dettagli<svg aria-hidden="true"><use href="#i-chev"/></svg></button></header><div id="scIngB" data-sk="a b90 l l60 l"></div></section>
 <section class="k-card" id="scPos" aria-labelledby="scPosH"><header><h2 class="k-h" id="scPosH">Monete in posizione</h2></header><div id="scPosB" data-sk="l l60 b100 r20"></div></section>
+<section class="k-card" id="scCarta" aria-labelledby="scCartaH"><header><h2 class="k-h" id="scCartaH">Operazioni dello scanner · carta</h2><span class="k-pill warn">Solo carta · nessun ordine</span></header><div id="scCartaB" data-sk="p4 c120 r3"></div></section>
 <section class="k-card" id="scReg" aria-labelledby="scRegH"><header><h2 class="k-h" id="scRegH">Registri sulla carta</h2><span class="k-pill warn">Solo carta · nessun ordine</span></header><div id="scRegB" data-sk="r4"></div></section>
 </div>
 </div>
@@ -3055,7 +3074,9 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
       `<div><dt>Apertura</dt><dd>${aperta(r) ? `${dIt(r.ing)}<small>${usd$(r.px_in)} · ${g == null ? "–" : pl(g, "giorno", "giorni")} al ${dSh(al(r))} · ${r._uso ? pl(r.sett, "settimana", "settimane") : pl(r.sett, "chiusura settimanale", "chiusure settimanali")}</small>` : `lun. ${dIt(lun(r))}<small>prezzo d'ingresso nel prossimo aggiornamento settimanale</small>`}</dd></div>` +
       `<div><dt>Chiusura ${dSh(al(r))}</dt><dd>${usd$(r.ult)}<small>${aperta(r) ? `<span class="${cls(r.mv)}">${pct(r.mv, 1)}</span> dall'ingresso` : "ultimo prezzo"}${r.ris ? ` · da ${e(FN(r.ris))}, provvisoria` : ""}</small></dd></div>` +
       `<div><dt>Stop mobile</dt><dd>${r.trail ? usd$(r.trail) : "–"}<small>${r.du == null ? "da fissare all'ingresso" : `${dStop(r)} dal prezzo`}</small></dd></div>` +
-      `<div><dt>Rispetto a BTC</dt><dd>${btcV(r)}<small>${bv(r) === "stesso" || bv(r) === "opposto" ? (bS(r) ? "alla data del segnale" : "oggi") : ""}</small></dd></div></dl>`; };
+      `<div><dt>Rispetto a BTC</dt><dd>${btcV(r)}<small>${bv(r) === "stesso" || bv(r) === "opposto" ? (bS(r) ? "alla data del segnale" : "oggi") : ""}</small></dd></div>` +
+      (aperta(r) && r.t !== "BTC" ? `<div><dt>vs BTC</dt><dd class="${cls(r.rel_btc)}">${r.rel_btc == null ? "–" : pct(r.rel_btc, 1)}<small>${r.rel_btc == null ? "prezzo di BTC alla data d'ingresso non disponibile" : `rispetto a uno stesso trade ${r.lato} su BTC dal ${dSh(r.ing)}`}</small></dd></div>` : "") +
+      (prot(r) != null ? `<div><dt>Se scatta lo stop</dt><dd class="${cls(prot(r))}">${pct(prot(r), 1)}<small>${prot(r) >= 0 ? "guadagno garantito" : "perdita massima"} dall'ingresso</small></dd></div>` : "") + `</dl>`; };
 
   // ---- Monete in posizione: riga compatta; popup con la leva in testa
   const coin = t => { const r = byT[t]; if (!r) return;
@@ -3064,12 +3085,17 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
       (inP ? (warn(r) ? `<div class="scWarns">${warn(r)}</div>` : "") + (uPr(r) && note(uPr(r))) + leva(r) + kSec("Dove è", `<div class="kCh">${barra(r)}${kv(r)}</div>`) +
         kSec(`Perché è ${r.lato}`, perche(r)) + det("Dati tecnici", dettaglio(r)) : `<div class="kCh">${dettaglio(r)}</div>`) + `</div>`); };
   const flag = r => [r._div ? "diverso da W3.2" : "", storia(r) ? "non verificato" : "", emLong(r) ? "long emergente (29%)" : "", levLow(r) ? `leva max ${nfIT(r.lev_max, 1)}x` : ""].filter(Boolean);
+  // rel_btc = rendimento dall'ingresso meno quello di uno stesso trade su BTC; protetto = risultato dall'ingresso se scatta lo stop
+  // (radar/scanner_registro.py). BTC ed ETH "in uso": protetto ricalcolato su ingresso e stop di W3.2 mostrati
+  const prot = r => r._uso && r.trail && r.px_in ? (r.trail / r.px_in - 1) * sgn(r) * 100 : r.protetto;
+  const protL = r => { const p = prot(r); return p == null ? "" : p >= 0 ? `<span class="pos">protetto ${pct(p, 1)}</span>` : `<span class="neg">allo stop ${pct(p, 1)}</span>`; };
+  const relL = r => r.rel_btc == null ? "" : `<small class="rb ${cls(r.rel_btc)}">vs BTC ${pct(r.rel_btc, 1)}</small>`;
   const duBar = r => r.du == null ? "" : `<span class="scDu" aria-hidden="true"><i style="width:${Math.max(4, Math.min(100, r.du)).toFixed(0)}%"></i></span>`;
   const posRow = r => { const f = flag(r), nv = r.cl !== "valutabile" || emLong(r);
     return `<button type="button" class="scRowB${levLow(r) ? " lev" : ""}" data-t="${e(r.t)}" aria-haspopup="dialog">${kSide(r.lato)}` +
       `<span class="t"><b>${e(r.t)}${nv ? `<i class="pzDot" aria-hidden="true">!</i>` : ""}</b>` +
-      `<small>${f.length ? f.map(x => `<span class="w">${x}</span>`).join(" · ") : aperta(r) ? `dal ${dSh(r.ing)}${bv(r) === "opposto" ? " · contro BTC" : bv(r) === "stesso" ? " · con BTC" : ""}` : `apre lun. ${dSh(lun(r))}`}${aperta(r) ? " · " + alS(r) : ""}</small></span>` +
-      `<span class="rv"><b class="${cls(r.mv)}">${aperta(r) ? pct(r.mv, 1) : "nuovo"}</b><small>${r.du == null ? "" : duBar(r) + "stop " + dStop(r)}</small></span></button>`; };
+      `<small>${f.length ? f.map(x => `<span class="w">${x}</span>`).join(" · ") : aperta(r) ? `dal ${dSh(r.ing)}${bv(r) === "opposto" ? " · contro BTC" : bv(r) === "stesso" ? " · con BTC" : ""}` : `apre lun. ${dSh(lun(r))}`}${aperta(r) ? " · " + alS(r) : ""}${protL(r) ? " · " + protL(r) : ""}</small></span>` +
+      `<span class="rv"><b class="${cls(r.mv)}">${aperta(r) ? pct(r.mv, 1) : "nuovo"}</b>${relL(r)}<small>${r.du == null ? "" : duBar(r) + "stop " + dStop(r)}</small></span></button>`; };
   const PS = { o: "ris", f: "tutte", all: false };
   const FP = [["tutte", "Tutte"], ["long", "Long"], ["short", "Short"], ["nuovi", "Nuovi"], ["btc", "Con BTC"], ["pref", "★"]];
   const passP = (r, f) => f === "tutte" || (f === "nuovi" ? !aperta(r) : f === "btc" ? bv(r) === "stesso" : f === "pref" ? scPref.has(r.t) : r.lato === f);
@@ -3096,6 +3122,45 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
       `<div class="scStack" role="img" aria-label="Su ${n} monete: ${L.length} long, ${Sh.length} short, ${nf} flat, ${nd} con dati insufficienti">${seg(L.length, "l")}${seg(Sh.length, "s")}${seg(nf, "f")}${seg(nd, "n")}</div>` +
       `<div class="k-legend"><span><i class="l"></i>long</span><span><i class="s"></i>short</span><span><i class="f"></i>flat</span>${nd ? `<span><i class="n"></i>${nd} con dati insufficienti</span>` : ""}<span>su ${n} monete</span></div>` +
       `<div class="k-pills">${kPill(`Con BTC <b>${nB}/${P.length}</b>`, "tint")}${kPill(`Non verificati <b>${nV}</b>`, "warn")}</div>`; };
+
+  // ---- Esposizione complessiva (S.esposizione, radar/scanner_registro.esposizione): solo informativa
+  const drawEsp = () => { const E = S.esposizione, B = $("scEspB");
+    if (!E || !E.n) { B.innerHTML = note(E ? "Nessuna posizione aperta nello scanner questa settimana." : "Esposizione non disponibile in questo aggiornamento."); return; }
+    const I = E.impatto || {}, m = nfIT(I.mossa || 10, 0);
+    B.innerHTML = `<div class="scEspS">${kStat("Long · short", `${nfIT(E.long, 0)} · ${nfIT(E.short, 0)}`, E.nuove ? `di cui ${pl(E.nuove, "nuova", "nuove")} da lunedì` : pl(E.n, "posizione", "posizioni"))}` +
+      kStat("Nello stesso verso", E.quota_verso == null ? "–" : nfIT(E.quota_verso, 0) + "%", E.verso ? `prevale ${E.verso}` : "long e short alla pari") +
+      kStat("Media non realizzata", pct(E.media_aperte, 1), `su ${pl(E.n_aperte, "posizione aperta", "posizioni aperte")}`, cls(E.media_aperte)) +
+      kStat("Profitto protetto", `${nfIT(E.protette, 0)}<small> / ${nfIT(E.con_stop, 0)}</small>`, "stop già oltre l'ingresso") + `</div>` +
+      `<div class="scImp" role="group" aria-label="Impatto di un movimento del mercato"><span>Mercato +${m}%<b class="${cz(I.su)}">${pct(I.su, 1)}</b></span><span>Mercato −${m}%<b class="${cz(I.giu)}">${pct(I.giu, 1)}</b></span></div>` +
+      note(`Impatto sul paniere a pesi uguali (stesso importo per posizione). ${e(E.nota || "")} Solo informativa.`); };
+
+  // ---- Registro sulla carta dello scanner (S.registro_carta, data/scanner_registro.json): curva a pesi uguali e operazioni chiuse
+  const curva = C => { const K = [["carta", "c0"], ["btc", "c1"], ["w32", "c2"]], v = C.flatMap(p => K.map(([k]) => p[k])).filter(x => x != null);
+    const lo = Math.min(...v, 100), hi = Math.max(...v, 100), sp = hi - lo || 1, n = C.length - 1, Y = x => (100 - (x - lo) / sp * 100).toFixed(2);
+    const pl_ = k => C.map((p, i) => p[k] == null ? "" : `${(i / n * 100).toFixed(2)},${Y(p[k])}`).filter(Boolean).join(" ");
+    return `<div class="scCv"><div class="ax" aria-hidden="true"><span>${nfIT(hi, 0)}</span><span>${nfIT(lo, 0)}</span></div>` +
+      `<svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Curva sulla carta contro BTC e W3.2 su BTC, base 100"><line x1="0" x2="100" y1="${Y(100)}" y2="${Y(100)}"/>` +
+      K.map(([k, c]) => `<polyline class="${c}" points="${pl_(k)}"/>`).join("") + `</svg><div class="xs"><span>${dSh(C[0].s)}</span><span>${dSh(C[n].s)}</span></div></div>` +
+      `<div class="k-legend"><span><i class="c0"></i>carta a pesi uguali</span><span><i class="c1"></i>BTC buy &amp; hold</span><span><i class="c2"></i>W3.2 su BTC</span><span>base 100 al ${dSh(C[0].s)}</span></div>`; };
+  const drawCarta = () => { const G = S.registro_carta, B = $("scCartaB");
+    if (!G || !G.inizio) { B.innerHTML = note("Il registro parte con la prima settimana dello scanner elaborata: ingressi e uscite dalla domenica in avanti, sulla carta.") +
+      note("Solo informativo: nessun ordine, nessun capitale."); return; }
+    const C = G.curva || [], L = C[C.length - 1] || {}, A = G.aperte || {}, SA = (G.stat || {}).avanti || {}, SP = (G.stat || {}).pre || {};
+    const CH = (G.chiuse || []).filter(o => !o.pre), CP = (G.chiuse || []).filter(o => o.pre), raccolta = G.stato === "in raccolta";
+    const ix = x => x == null ? "–" : pct(x - 100, 1);
+    let h = `<div class="k-pills">${kPill(raccolta ? `in raccolta dal ${dSh(G.inizio)}` : `dal ${dIt(G.inizio)}`, "warn")}${kPill(pl(G.settimane, "settimana", "settimane"))}</div>` +
+      `<div class="scEspS c2">${kStat("Carta a pesi uguali", ix(L.carta), "operazioni nate dopo l'avvio", cz(L.carta - 100))}${kStat("BTC buy & hold", ix(L.btc), "stesso periodo", cz(L.btc - 100))}` +
+      kStat("W3.2 su BTC", ix(L.w32), "riga BTC dello scanner, 1x", cz(L.w32 - 100)) +
+      kStat("Chiuse · aperte", `${nfIT(SA.n || 0, 0)} · ${nfIT(A.n || 0, 0)}`, A.pre ? `più ${pl(A.pre, "aperta", "aperte")} prima del registro` : SA.n ? `media ${pct(SA.media, 1)}, BTC ${pct(SA.media_btc, 1)}` : "") + `</div>`;
+    h += C.length >= 2 ? curva(C) : note(`<b>In raccolta.</b> La curva compare dalla seconda settimana elaborata (dopo la chiusura di domenica).`);
+    const tab = rs => `<div class="scroll"><table class="grid scOpT"><tr><th>Moneta</th><th>Periodo</th><th>Risultato</th><th>BTC</th></tr>` + rs.map(o =>
+      `<tr><td><b>${e(o.t)}</b><small>${e(o.lato)}</small></td><td title="${p5(o.px_in)} → ${p5(o.px_out)}">${dSh(o.ing)} → ${dSh(o.usc)}<small class="mHide">${p5(o.px_in)} → ${p5(o.px_out)}</small></td>` +
+      `<td class="${cz(o.rend)}">${pct(o.rend, 1)}${o.stimato || o.px_in_stimato ? "<small>prezzo stimato</small>" : o.motivo ? `<small>${e(o.motivo)}</small>` : ""}</td><td class="${cz(o.btc_rend)}">${pct(o.btc_rend, 1)}</td></tr>`).join("") + `</table></div>`;
+    h += CH.length ? kSec(`Operazioni chiuse (${nfIT(SA.n, 0)})`, tab(CH) + note(`Media ${pct(SA.media, 1)} contro BTC ${pct(SA.media_btc, 1)} nello stesso intervallo${SA.wr == null ? "" : ` · in guadagno ${nfIT(SA.wr, 0)}%`}. «Prezzo stimato» = ultima chiusura nota, non il prezzo d'uscita del trade.`))
+      : note(`Nessuna operazione chiusa dal ${dIt(G.inizio)}: la tabella si riempie alle prime uscite.`);
+    if (A.pre || SP.n) h += det(`Aperte prima del registro (${nfIT((A.pre || 0) + (SP.n || 0), 0)})`, note(`Già in posizione all'avvio: registrate col prezzo d'ingresso originale e contate a parte, per non mescolare il passato con il periodo in avanti. ${pl(A.pre || 0, "ancora aperta", "ancora aperte")}${SP.n ? ` · ${pl(SP.n, "chiusa", "chiuse")}, media ${pct(SP.media, 1)} (BTC ${pct(SP.media_btc, 1)})` : ""}.`) + (CP.length ? tab(CP) : ""));
+    if ((A.manc || []).length) h += note(`Dati mancanti per ${e(A.manc.join(", "))}: restano aperte finché i dati tornano.`);
+    B.innerHTML = h + note(e(G.avviso || "Solo informativo: nessun ordine, nessun capitale.")); };
 
   // ---- Le monete che segui
   const rowB = (r, badge, sub, rv, reg) => `<div class="scLine">${star(r.t)}<button type="button" class="scRowB" ${reg ? `data-reg="${reg}"` : `data-t="${e(r.t)}"`} aria-haspopup="dialog">` +
@@ -3260,9 +3325,9 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
   drawReg(); drawEv();
   if (!S || !RW.length) {
     const na = note(`Scanner non disponibile in questo aggiornamento${S && S.dati && S.dati.nota ? ": " + e(S.dati.nota) : "."}`);
-    $("scSumB").innerHTML = na; $("scPosB").innerHTML = ""; $("scIngB").innerHTML = ""; $("scIngM").hidden = true; $("scSub").textContent = "informativa"; return;
+    $("scSumB").innerHTML = na; $("scPosB").innerHTML = ""; $("scEspB").innerHTML = ""; $("scCartaB").innerHTML = ""; $("scIngB").innerHTML = ""; $("scIngM").hidden = true; $("scSub").textContent = "informativa"; return;
   }
-  drawSum(); drawIng(); drawPos();
+  drawSum(); drawIng(); drawPos(); drawEsp(); drawCarta();
   $("scTit").textContent = `Scanner · ${nfIT(S.n || RW.length, 0)} monete della top 200`;
   $("scSub").textContent = `settimana chiusa il ${dIt(S.settimana)}`;
   $("scProv").innerHTML = (S.dati || {}).ritardo || S.provvisorio ? kPill(e((S.dati || {}).nota || "risultato provvisorio"), "neg") : "";

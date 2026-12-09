@@ -1,6 +1,6 @@
 # STATO — Migliorie scanner
 
-**Stato:** IN CORSO
+**Stato:** IN CORSO (deploy)
 **Avvio:** 09/12/2026
 
 ## Prompt originale
