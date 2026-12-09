@@ -3538,6 +3538,7 @@ if (lazyPending("movimenti")) movWait(true); else simulate();
 let NEWS = R.news || [], CAL = R.calendar || [], BANKS = R.banks || [];
 const ago = d => { const m = Math.round((Date.now() - new Date(d)) / 6e4); return m < 60 ? `${Math.max(m, 1)} min fa` : m < 1440 ? `${Math.round(m / 60)} h fa` : `${Math.round(m / 1440)} g fa`; };
 const esc = escS;
+const safeHref = u => /^https?:\/\//i.test(String(u || "").trim()) ? esc(String(u).trim()) : "#"; // link esterni (notizie): solo http(s), mai javascript:
 // <agenda> stessa regola di radar/news.py agenda() e next_close(): tests/test_news_rilevanza.py la esegue con node
 const bankDate = b => b.at ? new Date(b.at) : new Date(b.date + "T" + b.time + ":00" + (/^\d{4}-(0[4-9]|10)/.test(b.date) ? "+02:00" : "+01:00"));
 const nextClose = now => { const d = new Date(now), wd = (d.getUTCDay() + 6) % 7; return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 7 - wd); };
@@ -3561,7 +3562,7 @@ const THEME = [["macro", "Macro e banche centrali"], ["etf", "ETF e flussi"], ["
 const KEY_A = ["BTC", "ETH"];
 const nRow = n => { const a = (n.assets && n.assets.length ? n.assets : ["mercato"]).map(x => `<span class="atag${KEY_A.includes(x) ? " k" : ""}">${esc(x)}</span>`).join("");
   const also = n.also && n.also.length ? ` · +${n.also.length} ${n.also.length === 1 ? "fonte" : "fonti"}` : "";
-  return `<a href="${esc(n.link)}" target="_blank" rel="noopener"${n.why ? ` title="${esc(n.why.join(" · "))}"` : ""}><span class="m">${a}<span>${esc(n.source)} · ${ago(n.date)}${also}</span></span><b>${esc(n.title)}</b></a>`; };
+  return `<a href="${safeHref(n.link)}" target="_blank" rel="noopener"${n.why ? ` title="${esc(n.why.join(" · "))}"` : ""}><span class="m">${a}<span>${esc(n.source)} · ${ago(n.date)}${also}</span></span><b>${esc(n.title)}</b></a>`; };
 // fonti: quando sono state aggiornate e cosa succede se una non risponde (ultimo dato con l'avviso)
 function renderSources() {
   const F = [["notizie", NEWS], ["calendario", CAL], ["banche centrali", BANKS]].map(([k, L]) => ({ k, at: (L.find(x => x.fetched) || {}).fetched, stale: L.some(x => x.stale), empty: !L.length }));
@@ -3585,7 +3586,7 @@ function renderAgenda() {
   const row = (e, cls) => { const nums = [e.forecast && "previsto " + fcIT(e.forecast), e.previous && "prima " + fcIT(e.previous)].filter(Boolean).join(" · ");
     const sub = [e.kind === "banca" ? (e.country === "Fed" ? "USA" : e.country) : e.country, e.past ? "uscito" : nums].filter(Boolean).join(" · ");
     return `<div class="agRow ${cls || ""}"><span class="w">${hmR(e.at)}<small>${cls === "after" ? romeT(e.at, { day: "numeric", month: "short" }) : dayR(e.at)}</small></span>
-      <span class="t"><b>${esc(e.name)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}${e.note && !e.past ? `<p>Perché conta per noi: ${esc(e.note)}</p>` : ""}</span><span class="imp ${e.impact}">${e.impact}</span></div>`; };
+      <span class="t"><b>${esc(e.name)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}${e.note && !e.past ? `<p>Perché conta per noi: ${esc(e.note)}</p>` : ""}</span><span class="imp ${esc(e.impact)}">${esc(e.impact)}</span></div>`; };
   const head = `<div class="agHd">Eventi che contano per BTC da oggi alla <b>chiusura settimanale</b> (domenica 24:00 UTC, ${hmR(close)} di lunedì in Italia).</div>`;
   const body = hi.map((e, k) => row(e, e.past ? "past" : k === nextI ? "next" : "")).join("")
     || `<div class="agEmpty">${CAL.length || BANKS.length ? "Nessun dato ad alto impatto fino alla chiusura." : "Calendario non disponibile in questo momento."}</div>`;
@@ -3613,9 +3614,9 @@ function calRows(list, nextIdx) {
     const head = dl !== day ? `<div class="cday">${(day = dl)}</div>` : "";
     const past = d < Date.now(), nums = [e.forecast && `previsto ${fcIT(e.forecast)}`, e.previous && `precedente ${fcIT(e.previous)}`].filter(Boolean).join(" · ");
     return head + `<details class="cev${past ? " past" : ""}${k === nextIdx ? " next" : ""}"><summary>
-      <span class="tm">${d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" })}<small>${e.country}</small></span>
-      <span class="ti"><b>${esc(e.name || e.title)}</b><small>${[nums || (past ? "" : "senza previsione"), k === nextIdx ? "prossimo" : ""].filter(Boolean).join(" · ")}</small></span>
-      <span class="imp ${e.impact}">${e.impact}</span></summary>${e.note ? `<div class="note">${esc(e.note)}</div>` : ""}</details>`;
+      <span class="tm">${d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" })}<small>${esc(e.country)}</small></span>
+      <span class="ti"><b>${esc(e.name || e.title)}</b><small>${esc([nums || (past ? "" : "senza previsione"), k === nextIdx ? "prossimo" : ""].filter(Boolean).join(" · "))}</small></span>
+      <span class="imp ${esc(e.impact)}">${esc(e.impact)}</span></summary>${e.note ? `<div class="note">${esc(e.note)}</div>` : ""}</details>`;
   }).join("");
 }
 function renderCal() {
@@ -3625,7 +3626,7 @@ function renderCal() {
   // banche centrali: le prossime 2 riunioni in vista, le altre in un elenco richiuso
   const bkRow = b => { const d = bankDate(b), days = Math.round((romeDay0(+d) - romeDay0(now)) / 864e5); // giorni di calendario in Italia, come il semaforo
     return `<div class="bk${days <= 7 ? " soon" : ""}"><div class="d">${d.toLocaleDateString("it-IT", { day: "numeric", timeZone: "Europe/Rome" })}<small>${d.toLocaleDateString("it-IT", { month: "short", timeZone: "Europe/Rome" })}</small></div>
-      <div><b>${esc(b.title)}</b><span class="s">${b.time} · ${esc(b.note)}</span></div><span class="cd">${days <= 0 ? "oggi" : days === 1 ? "domani" : "tra " + days + " g"}</span></div>`; };
+      <div><b>${esc(b.title)}</b><span class="s">${esc(b.time)} · ${esc(b.note)}</span></div><span class="cd">${days <= 0 ? "oggi" : days === 1 ? "domani" : "tra " + days + " g"}</span></div>`; };
   const BK = BANKS.filter(b => bankDate(b) >= now - 3.6e6), bkMore = BK.slice(2);
   $("banks").innerHTML = BK.slice(0, 2).map(bkRow).join("") + (bkMore.length ? `<details class="calPast"><summary>Altre ${bkMore.length} riunioni</summary><div class="banks">${bkMore.map(bkRow).join("")}</div></details>` : "")
     || `<div class="card"><p style="margin:0">Riunioni non disponibili in questo momento.</p></div>`;
@@ -4174,7 +4175,7 @@ function renderToday() {
   // compatta: quanti dati importanti prima di domenica (pillola), il prossimo evento e la notizia più rilevante; il resto in Notizie
   $("todayN").innerHTML = `<div class="k-pills">${kPill(up.length ? `${up.length === 1 ? "1 dato importante" : up.length + " dati importanti"} prima di domenica` : nx ? "nessun dato importante prima di domenica" : "calendario", up.length ? "tint" : "")}</div><p class="k-sr">${ans}</p>` +
     `<div class="k-list">` + (nx ? `<div class="k-row kEv"><span class="ic kTm">${dayR(nx.at)}<br>${hmR(nx.at)}</span><div class="t"><b>${nm(nx)}</b><small>${up[0] ? "prima della chiusura di domenica" : "dopo la chiusura di domenica"} · impatto ${nx.impact}${nx.forecast ? " · previsto " + esc(fcIT(nx.forecast)) : ""}</small></div></div>` : "") +
-    (top ? `<a class="k-row kEv" href="${esc(top.link)}" target="_blank" rel="noopener"><span class="ic kTm o">${ago(top.date)}</span><div class="t"><b>${esc(top.title)}</b><small>${esc(tag(top))} · ${esc(top.source)}</small></div></a>` : "") + `</div>`;
+    (top ? `<a class="k-row kEv" href="${safeHref(top.link)}" target="_blank" rel="noopener"><span class="ic kTm o">${ago(top.date)}</span><div class="t"><b>${esc(top.title)}</b><small>${esc(tag(top))} · ${esc(top.source)}</small></div></a>` : "") + `</div>`;
 }
 renderNews();
 // pagina Notizie: nella pagina ci sono solo le notizie "per noi" (le usa Oggi) e il calendario; l'elenco completo (altre notizie, fonti)

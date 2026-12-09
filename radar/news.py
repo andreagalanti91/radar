@@ -104,9 +104,23 @@ def _text(el, *names):
 
 
 def _clean(s: str, n: int = 220) -> str:
-    s = html.unescape(re.sub(r"<[^>]+>", " ", s or ""))
+    """Testo semplice da titolo o sommario RSS. Prima l'unescape (ripetuto: titoli codificati due volte, "&amp;lt;b&amp;gt;"), poi via
+    i tag: un "&lt;script&gt;" non torna markup dopo la pulizia. Nessun "<" o ">" grezzo nel risultato (tests/test_sicurezza_html.py)."""
+    s = s or ""
+    for _ in range(5):
+        u = html.unescape(s)
+        if u == s:
+            break
+        s = u
+    s = re.sub(r"</?[A-Za-z!?][^<>]*>", " ", s).replace("<", "＜").replace(">", "＞")   # "<" e ">" rimasti (es. "BTC < 100k"): segni larghi, innocui
     s = re.sub(r"\s+", " ", s).strip()
     return s if len(s) <= n else s[: n - 1].rsplit(" ", 1)[0] + "…"
+
+
+def _safe_link(u: str | None) -> str:
+    """Solo link http(s): un "javascript:" o "data:" nel feed non arriva al tool (la notizia senza link viene scartata)."""
+    u = (u or "").strip()
+    return u if re.match(r"https?://", u, re.I) else ""
 
 
 def _date(s: str) -> datetime | None:
@@ -139,6 +153,7 @@ def _fetch(source: str, url: str) -> list[dict]:
             le = it.find(f"{atom}link")
             link = le.get("href") if le is not None else ""
         d = _date(_text(it, "pubDate", f"{atom}updated", f"{atom}published", "{http://purl.org/dc/elements/1.1/}date"))
+        link = _safe_link(link)
         title = _clean(_text(it, "title", f"{atom}title"), 160)
         if not title or not link or not d:
             continue
