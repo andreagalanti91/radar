@@ -403,6 +403,9 @@ def daily() -> None:
     from importlib import import_module as _im   # import isolato: un modulo rotto non ferma il giro
     from .data import DATA_DIR as _ddir
     provlog_out = _soft("registro provvisori/definitivi", lambda: _im(".provlog", __package__).update(f, d, wcur, _ddir))
+    # registro delle previsioni esterne (radar/previsioni.py, data/previsioni_esterne.csv): si chiude da solo con le candele orarie
+    # del giro (archivio spot_1h + ore degli avvisi di mercato) e le chiusure della domenica. Solo log e dati: nessun avviso, W3.2 non cambia
+    previsioni_out = _soft("previsioni esterne", lambda: _im(".previsioni", __package__).giro(d, f, now=_now()))
     # allarme strategia (radar/allarme.py): un solo messaggio a due livelli, «attenzione» (soglie di radar/guard.py: −15% dal
     # massimo, 2 stop di fila) e «fuori dal backtest» (limiti storici di radar/limiti.py); un avviso per evento, marcatori
     # st["guard"], st["guard_eth"] e st["limiti"] solo a invio riuscito
@@ -453,7 +456,8 @@ def daily() -> None:
         report["weekly"] = wcur          # BTC: chiave storica, invariata per compatibilità
     if ecur:
         report["weekly_eth"] = ecur      # ETH: stessa struttura (asset = "ETH")
-    for k, v in (("provlog", provlog_out), ("guard", guard_out), ("guard_eth", guard_eth), ("limiti", limiti_out)):
+    for k, v in (("provlog", provlog_out), ("guard", guard_out), ("guard_eth", guard_eth), ("limiti", limiti_out),
+                 ("previsioni_esterne", previsioni_out)):
         if v is not None:
             report[k] = v
     from importlib import import_module
