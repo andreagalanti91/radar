@@ -1,6 +1,6 @@
 # STATO — Migliorie scanner
 
-**Stato:** IN CORSO (deploy)
+**Stato:** IN CORSO (avviso Telegram)
 **Avvio:** 09/12/2026
 
 ## Prompt originale
@@ -16,5 +16,6 @@ concentrazione 41 short) e 7 idee. Poi: "Procedi in autonomia".
 - W3.2 e le regole dello scanner non cambiano: solo dati informativi.
 
 ## Prossima azione
-Agente radar-ui al lavoro su radar/scanner.py (+ nuovo modulo registro) e sezione Scanner in dashboard_template.html; poi
-suite pulita, commit, deploy, verifica 400/1280.
+Idee 1,2,3,5 pubblicate e verificate (commit 4cc1204, deploy bb52b4f, run 48371821184, sito = artifact, 400/1280 OK).
+Idea 7 richiesta esplicitamente dall'utente il 09/12: avviso Telegram settimanale dello scanner in lavorazione (agente radar-dati);
+poi mostrare all'utente il testo d'esempio, suite pulita, commit, deploy, verifica. In attesa: avviso alla chiusura delle previsioni G1/C2/R3 (chiesto all'utente).

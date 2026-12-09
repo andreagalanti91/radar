@@ -554,6 +554,11 @@ def daily() -> None:
     # inviati, tolto il 05/12/2026)
     save_state(report)
     st = _load_state()
+    # avviso Telegram settimanale dello scanner (radar/scanner_telegram.py, richiesta dell'utente del 09/12/2026): solo
+    # informativo, al risultato definitivo (provvisorio oltre 2 giorni), notte 23–07 in attesa, st["scanner_telegram"] a invio confermato
+    if report.get("scanner"):
+        _soft("avviso Telegram dello scanner", lambda: mod("scanner_telegram").update(st, report["scanner"], _now()))
+        _soft("stato dopo l'avviso dello scanner", _save_state, st)
     # riepilogo giornaliero "Oggi" (W3 + contesto + riga di salute), interruttore RADAR_DAILY_BRIEF
     _soft("riepilogo giornaliero", daily_brief, report, st, _now(), data_until, health=hl)
     # fine del giro pesante: lo legge il controllo del workflow (daily.yml) per saltare un secondo giro entro 25 minuti
