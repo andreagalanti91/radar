@@ -1,0 +1,19 @@
+# STATO — Rapporti esterni RadarBTC del 09/12/2026
+**Stato:** IN CORSO
+
+## Prompt originale
+"Rapporti creati da agente ai meta muse. Analizza, apprendi e fammi riassunto. Se c'è qualcosa di veramente utile bisogna
+approfondire nella nostra strategia" (allegato radarbtc-rapporti-2026-12-09.zip; estratto in scratchpad/meta_zip/).
+
+## Sintesi dei rapporti
+- Revisione W3.2 (commit 1122c1a) + candidata W3.3: TP long 50% a +2,5R, TP short 50% su eccesso, ETH R12,5 + tetto 25%.
+  Dichiarato BTC 2018: 284.654 -> 364.878 $, MAR 1,22 -> 1,63. Codice non disponibile (branch locale altrui).
+- Intraday S/R+volume: 6 varianti, nessuna promuovibile (coerente con Lezioni 138-140).
+- Revisione operativa: verificati da me -> repo pubblico con data/state.json e data/journal.json; json.dumps(report)
+  senza escape di "</" (dashboard.py:96, XSS); radar/intraday.py una sola fonte senza riserva; telegram.send senza retry.
+
+## In corso
+- radar-ricerca: research/w33_verifica, fase 1 (PREREG + codice). Poi commit PREREG, poi esecuzione.
+
+## Prossima azione
+Committare PREREG quando arriva; decisioni utente sulle correzioni operative.
