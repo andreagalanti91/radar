@@ -2631,7 +2631,7 @@ const kOggiDraw = () => window.kOggi.forEach(f => { try { f(REF); } catch (e) { 
       return st + protP(tag, X) + (px > 0 ? track(tag, X, px, U && U.trail) : "") + exitRows(X, px);
     }
     if (X.status === "segnale") { const p = X.plan, q = tag === "BTC" ? p.btc : p.qty;
-      return kStat("Prezzo d'ingresso stimato", usd(p.entry_est), `${p.market === "spot" ? (p.expo < 0.995 ? `spot con il ${Math.round(p.expo * 100)}% del capitale` : "spot 1x") : "perp " + p.expo.toFixed(2).replace(".", ",") + "x"} · ${k ? `${usd(p.notional * k)} (${q == null ? "–" : String(tag === "BTC" || k !== 1 ? (q * k).toFixed(4) : q).replace(".", ",")} ${tag})` : NOCAP}`, "", "xl") +
+      return kStat("Prezzo d'ingresso stimato", usd(p.entry_est), `${p.market === "spot" ? (p.expo < 0.995 ? `spot con il ${Math.round(p.expo * 100)}% del capitale` : "spot 1x") : "perp " + p.expo.toFixed(2).replace(".", ",") + "x"} · ${k ? `${usd(p.notional * k)} (≈ ${q == null ? "–" : String(tag === "BTC" || k !== 1 ? (q * k).toFixed(4) : q).replace(".", ",")} ${tag} al prezzo di domenica)` : NOCAP}`, "", "xl") +
         `<div class="k-list psExit">` + kRow(kLight("neutro", "Stop iniziale"), `Stop iniziale a ${usd(p.stop)}`, `rischio allo stop −${nfS(p.stop_pct)}%`, k ? `<span><b class="neg">−${usd(p.loss_usd * k)}</b><small>se scatta</small></span>` : null) +
         (tag === "BTC" ? kRow(kLight("neutro", "Stop mobile"), "Stop mobile", "si sposta solo a favore, controllato ogni ora", `<span><b>${usd(p.trail_dist)}</b><small>di distanza</small></span>`)
           : kRow(kLight("neutro", "Esposizione"), "Esposizione", "tetto di rischio 25% allo stop", `<span><b>${Math.round(p.expo * 100)}%</b><small>del capitale</small></span>`)) + `</div>`; }

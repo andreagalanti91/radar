@@ -68,6 +68,12 @@ def weekly_alerts(cur: dict, st: dict, send=None, h=None) -> list[dict]:
     k = state_key(a)
     lost = None if a == "BTC" else bool(st.get(f"{k}_since"))
     sent, st[k] = weekly.send_events(cur, st.get(k), send, lost=lost)
+    if sent:   # ingresso/uscita inviati: «in attesa di conferma» (radar/conferme.py); un errore qui non tocca gli avvisi
+        try:
+            from . import conferme
+            conferme.registra(st, sent, _now())
+        except Exception as e:  # noqa: BLE001
+            print(f"[radar] attesa di conferma {a} non registrata: {e!r}")
     if a != "BTC":
         st.setdefault(f"{k}_since", cur["date"])
     ik = f"{k}_intraday_keys"
@@ -384,6 +390,9 @@ def daily() -> None:
         dates.update(source_dates(eth["d"], "ETH"))
     else:
         problems.append(eth_ko)
+    # promemoria di conferma dell'esecuzione (radar/conferme.py, revisione O-C2): unico avviso nuovo, 8 e 24 ore dopo l'apertura
+    # di esecuzione senza /entrato, /uscito o /nonentro nel diario; notte silenziosa; contatore solo a invio confermato
+    _soft("promemoria di conferma", lambda: __import__("radar.conferme", fromlist=["x"]).update(st, now, journal.load(), {"BTC": wcur, "ETH": ecur}))
     # gli avvisi di W3.2 appena inviati si salvano subito: se il giro si ferma più avanti (errore, limite di tempo) non si ripetono
     _soft("stato dopo gli avvisi di W3.2", _save_state, st)
     # avvisi informativi di mercato (radar/avvisi_mercato.py, Lezione 138): ingresso W3.2 probabile la domenica sera, stop vicino,
@@ -499,6 +508,9 @@ def daily() -> None:
     report["funding_ctx"] = _soft("funding e flussi (contesto)", lambda: mod("funding_ctx").build(
         DATA_DIR, sides={"BTC": mod("onchain").side_of(wcur), "ETH": mod("onchain").side_of(ecur)},
         now=now))
+    # registro dell'eccesso short (Lezioni 139 e 141): solo annotazione in data/eccesso_short.csv, nessun avviso, W3.2 non cambia
+    report["eccesso_short"] = _soft("registro eccesso short", lambda: mod("eccesso_short").update(
+        {"BTC": f, "ETH": (eth or {}).get("f")}, now=now.tz_localize("UTC")))
     report["uscite_carta"] = _soft("uscite sulla carta", lambda: mod("uscite_carta").build(DATA_DIR, now=now, weekly={"BTC": wcur, "ETH": ecur}))
     report["macro"] = _soft("chiusura multi-asset", lambda: mod("macro").build(DATA_DIR, weekly=report.get("weekly")))
     # scheda "Ciclo on-chain" nella posizione di BTC (radar/onchain.py): MVRV di CoinMetrics una volta al giorno (data/mvrv.csv),
