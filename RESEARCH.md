@@ -1499,6 +1499,22 @@ non segnale, e la legenda del Grafico deve dirlo. Il rifiuto del 05/12/2026 sott
 caso, non una regola. Con le lezioni 68, 75–77, 106–107 e 138 l'idea "livello + conferma di prezzo" è chiusa anche su base
 oraria; riaprirla solo con un'informazione diversa dal prezzo (flusso, posizionamento).
 
+**Lezione 141** (09/12/2026, revisione indipendente: verdetto confermato, eccesso short corretto in "resta ipotesi"; research/w33_verifica, PREREG 6a775ca): la "W3.3" della revisione esterna si riproduce al
+centesimo (BTC dal 2018: W3.2 284.575 $, W3.3 364.828 $), ma solo l'eccesso short supera i criteri. **TP long del 50% a +2,5R:
+respinto.** Su ETH peggiora (MAR 1,00 → 0,98) e scatta 4 volte in 9 anni. Tutto il guadagno di DD su BTC (−37,3 → −30,4%)
+viene dal long del 2019: con un giorno di ritardo quel trade arriva solo a 2,46R e il vantaggio sparisce. Il livello 2,5R non è
+migliore di un livello casuale fra 1R e 4R (p 0,125), e i vicini salgono con il livello, cioè conviene vendere il meno
+possibile. Conferma le lezioni 73 e 139: sui long le uscite parziali tagliano la coda; un miglioramento di DD che viene da un
+solo episodio non è un miglioramento.
+**Eccesso short (A1,5 | B3, 50% all'apertura successiva): resta ipotesi.** 6 eventi su 6 positivi (+0,04 log medi),
+MAR BTC 1,22 → 1,29 ed ETH 1,00 → 1,05, DD invariato; ma gli episodi indipendenti sono 4, 2 eventi sono su trade aperti e
+nessun evento chiuso sta fuori dal campione della lezione 139. Un'ipotesi nata da N casi non si conferma ricontando gli stessi
+casi: la soglia va fissata su eventi chiusi e successivi al campione d'origine, trade aperti esclusi. Prossimo passo: seguire in
+tempo reale i prossimi short con evento (almeno 3 chiusi, Δlog > 0 in almeno 2/3) e, a parte, il campione Bitstamp 2014–2017.
+**ETH 12,5% con tetto congiunto 25%: respinto.** Il tetto non lega mai, e ridurre solo ETH rende meno di un taglio uguale sui
+due asset a pari DD. **Tempistica:** spostare l'esecuzione di 4–24 ore cambia il capitale finale di W3.2 di ±15% (MAR
+1,11–1,49): ogni differenza fra varianti più piccola di questa va trattata come rumore. Lo slippage 0,5% costa il 13% dal 2018.
+
 ## Memoria dell'algoritmo principale · W2 + MACD (aggiornata 05/11/2026) — LEGGERE PER PRIMA
 Unica strategia del tool e dei segnali reali dal 05/11/2026 (decisione dell'utente: "il settimanale con grandi quantità di denaro
 e poco rischio funziona molto di più"). Tutto il resto (v2 giornaliera, intraday, materie prime) è spento o rimosso. Le sezioni

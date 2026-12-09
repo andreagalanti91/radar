@@ -1,0 +1,184 @@
+# w33_verifica · risultati (PREREG.md)
+
+## 0. Controllo d'identità
+- BTC dal 2018 · modifiche spente: identico
+- BTC dal 2018 · R esplicito 0,25/0,25: identico
+- BTC dal 2018 · TP long a 1e9 R: identico
+- BTC dal 2018 · TP long 2,5R con quota 0: identico
+- BTC dal 2018 · eccesso short con quota 0: identico
+- BTC dal 2018 · eccesso short a soglie 1e9: identico
+- BTC dal 2018 · candele orarie con ritardo 0: identico
+- BTC dal 2018 · slippage esplicito 0,1%: identico
+- BTC dal 2018 · blocco vuoto: identico
+- BTC dal 2021 · modifiche spente: identico
+- BTC dal 2021 · R esplicito 0,25/0,25: identico
+- BTC dal 2021 · TP long a 1e9 R: identico
+- BTC dal 2021 · TP long 2,5R con quota 0: identico
+- BTC dal 2021 · eccesso short con quota 0: identico
+- BTC dal 2021 · eccesso short a soglie 1e9: identico
+- BTC dal 2021 · candele orarie con ritardo 0: identico
+- BTC dal 2021 · slippage esplicito 0,1%: identico
+- BTC dal 2021 · blocco vuoto: identico
+- ETH da inizio dati · modifiche spente: identico
+- ETH da inizio dati · R esplicito 0,25/0,25: identico
+- ETH da inizio dati · TP long a 1e9 R: identico
+- ETH da inizio dati · TP long 2,5R con quota 0: identico
+- ETH da inizio dati · eccesso short con quota 0: identico
+- ETH da inizio dati · eccesso short a soglie 1e9: identico
+- ETH da inizio dati · candele orarie con ritardo 0: identico
+- ETH da inizio dati · slippage esplicito 0,1%: identico
+- ETH da inizio dati · blocco vuoto: identico
+- ETH dal 2021 · modifiche spente: identico
+- ETH dal 2021 · R esplicito 0,25/0,25: identico
+- ETH dal 2021 · TP long a 1e9 R: identico
+- ETH dal 2021 · TP long 2,5R con quota 0: identico
+- ETH dal 2021 · eccesso short con quota 0: identico
+- ETH dal 2021 · eccesso short a soglie 1e9: identico
+- ETH dal 2021 · candele orarie con ritardo 0: identico
+- ETH dal 2021 · slippage esplicito 0,1%: identico
+- ETH dal 2021 · blocco vuoto: identico
+- BTC dal 2021 · portafoglio senza tetto: identico
+- BTC dal 2021 · portafoglio con tetto 1e9: identico
+- ETH dal 2021 · portafoglio senza tetto: identico
+- ETH dal 2021 · portafoglio con tetto 1e9: identico
+- prova sintetica dei rami attivi: 11/11 senza errori
+Dati: BTC 2014-01-01 → 2026-12-07, ETH 2019-09-01 → 2026-12-07
+
+## 1. (a) Riproduzione dei numeri dichiarati (BTC dal 01/01/2018, 10.000 $, costi inclusi)
+- taglio 2026-12-07 · V0:   284.575 $ ·  +2745.7% · DD  -37.3% · CAGR  45.47% · MAR 1.220 · trade 23 · WR 78.3% · prese 0 · dichiarato 284.654 $ / -37.3% / 1.22 → riprodotto
+- taglio 2026-12-07 · V1:   312.771 $ ·  +3027.7% · DD  -30.4% · CAGR  47.02% · MAR 1.545 · trade 23 · WR 78.3% · prese 4 · dichiarato 312.858 $ / -30.4% / 1.55 → riprodotto
+- taglio 2026-12-07 · V2:   331.939 $ ·  +3219.4% · DD  -37.3% · CAGR  48.00% · MAR 1.288 · trade 23 · WR 78.3% · prese 4 · dichiarato 331.985 $ / -37.3% / 1.29 → riprodotto
+- taglio 2026-12-07 · V3:   364.828 $ ·  +3548.3% · DD  -30.4% · CAGR  49.57% · MAR 1.629 · trade 23 · WR 78.3% · prese 8 · dichiarato 364.878 $ / -30.4% / 1.63 → riprodotto
+- taglio 2026-12-06 · V0:   287.936 $ ·  +2779.4% · DD  -37.3% · CAGR  45.68% · MAR 1.226 · trade 23 · WR 78.3% · prese 0 · dichiarato 284.654 $ / -37.3% / 1.22 → riprodotto
+- taglio 2026-12-06 · V1:   316.465 $ ·  +3064.6% · DD  -30.4% · CAGR  47.23% · MAR 1.552 · trade 23 · WR 78.3% · prese 4 · dichiarato 312.858 $ / -30.4% / 1.55 → riprodotto
+- taglio 2026-12-06 · V2:   333.878 $ ·  +3238.8% · DD  -37.3% · CAGR  48.11% · MAR 1.291 · trade 23 · WR 78.3% · prese 4 · dichiarato 331.985 $ / -37.3% / 1.29 → riprodotto
+- taglio 2026-12-06 · V3:   366.959 $ ·  +3569.6% · DD  -30.4% · CAGR  49.69% · MAR 1.633 · trade 23 · WR 78.3% · prese 8 · dichiarato 364.878 $ / -30.4% / 1.63 → riprodotto
+- vicino TP 1.0R 50%: MAR 1.202 · dichiarato 1.29 → NON riprodotto
+- vicino TP 2.0R 50%: MAR 1.444 · dichiarato 1.45 → riprodotto
+- vicino TP 3.0R 50%: MAR 1.514 · dichiarato 1.51 → riprodotto
+- stress slippage 0.3% + ritardo 1 giorno · V0:   247.215 $ ·  +2372.1% · DD  -36.3% · CAGR  43.20% · MAR 1.189 · trade 23 · WR 73.9% · prese 0 · dichiarato 202.082 $ / MAR 0.99 → NON riprodotto
+- stress slippage 0.3% + ritardo 1 giorno · V3:   302.864 $ ·  +2928.6% · DD  -36.3% · CAGR  46.49% · MAR 1.279 · trade 23 · WR 73.9% · prese 6 · dichiarato 254.376 $ / MAR 1.08 → NON riprodotto
+- ritardo 1 giorno da solo · V0:   265.395 $ ·  +2553.9% · DD  -35.7% · CAGR  44.34% · MAR 1.242 · trade 23 · WR 73.9% · prese 0 · dichiarato 216.895 $ → NON riprodotto
+
+## 2. Tabella principale
+### Dal 01/01/2021 (partenza da flat, 10.000 $ per asset)
+- BTC V0:    99.396 $ ·   +894.0% · DD  -21.1% · CAGR  47.27% · MAR 2.237 · trade 14 · WR 92.9% · prese 0
+- BTC V1:   112.945 $ ·  +1029.5% · DD  -21.1% · CAGR  50.47% · MAR 2.389 · trade 14 · WR 92.9% · prese 2
+- BTC V2:   113.152 $ ·  +1031.5% · DD  -21.1% · CAGR  50.52% · MAR 2.391 · trade 14 · WR 92.9% · prese 3
+- BTC V3:   128.577 $ ·  +1185.8% · DD  -21.1% · CAGR  53.80% · MAR 2.546 · trade 14 · WR 92.9% · prese 5
+- BTC buy & hold:    16.365 $ ·    +63.6% · DD  -76.6% · CAGR   8.66% · MAR 0.113 · trade 1 · WR None% · prese 0
+- ETH V0:    42.704 $ ·   +327.0% · DD  -27.5% · CAGR  27.72% · MAR 1.007 · trade 15 · WR 60.0% · prese 0
+- ETH V1:    41.036 $ ·   +310.4% · DD  -27.5% · CAGR  26.87% · MAR 0.976 · trade 15 · WR 60.0% · prese 2
+- ETH V2:    46.023 $ ·   +360.2% · DD  -27.5% · CAGR  29.34% · MAR 1.066 · trade 15 · WR 66.7% · prese 2
+- ETH V3:    44.226 $ ·   +342.3% · DD  -27.5% · CAGR  28.48% · MAR 1.035 · trade 15 · WR 66.7% · prese 4
+- ETH buy & hold:    19.555 $ ·    +95.6% · DD  -79.3% · CAGR  11.97% · MAR 0.151 · trade 1 · WR None% · prese 0
+- Portafoglio BTC+ETH V0:   142.100 $ ·   +610.5% · DD  -20.2% · CAGR  39.17% · MAR 1.940 · trade 29 · WR 75.9% · prese 0 · ingressi ridotti/saltati dal tetto 0
+- Portafoglio BTC+ETH V3:   172.803 $ ·   +764.0% · DD  -20.3% · CAGR  43.83% · MAR 2.161 · trade 29 · WR 79.3% · prese 9 · ingressi ridotti/saltati dal tetto 0
+- Portafoglio BTC+ETH V4:   152.658 $ ·   +663.3% · DD  -19.1% · CAGR  40.86% · MAR 2.139 · trade 29 · WR 79.3% · prese 9 · ingressi ridotti/saltati dal tetto 0
+- Portafoglio BTC+ETH V5:   123.172 $ ·   +515.9% · DD  -18.8% · CAGR  35.85% · MAR 1.907 · trade 29 · WR 75.9% · prese 0 · ingressi ridotti/saltati dal tetto 0
+- Portafoglio BTC+ETH V5b ETH R12,5 senza tetto:   123.172 $ ·   +515.9% · DD  -18.8% · CAGR  35.85% · MAR 1.907 · trade 29 · WR 75.9% · prese 0 · ingressi ridotti/saltati dal tetto 0
+### Dal 01/01/2018 (BTC) e da inizio dati (ETH), curva continua
+- BTC V0:   284.575 $ ·  +2745.7% · DD  -37.3% · CAGR  45.47% · MAR 1.220 · trade 23 · WR 78.3% · prese 0
+- BTC V1:   312.771 $ ·  +3027.7% · DD  -30.4% · CAGR  47.02% · MAR 1.545 · trade 23 · WR 78.3% · prese 4
+- BTC V2:   331.939 $ ·  +3219.4% · DD  -37.3% · CAGR  48.00% · MAR 1.288 · trade 23 · WR 78.3% · prese 4
+- BTC V3:   364.828 $ ·  +3548.3% · DD  -30.4% · CAGR  49.57% · MAR 1.629 · trade 23 · WR 78.3% · prese 8
+- BTC buy & hold:    34.510 $ ·   +245.1% · DD  -81.2% · CAGR  14.87% · MAR 0.183 · trade 1 · WR None% · prese 0
+- ETH V0:    58.902 $ ·   +489.0% · DD  -27.5% · CAGR  27.63% · MAR 1.004 · trade 16 · WR 62.5% · prese 0
+- ETH V1:    56.602 $ ·   +466.0% · DD  -27.5% · CAGR  26.93% · MAR 0.979 · trade 16 · WR 62.5% · prese 2
+- ETH V2:    63.480 $ ·   +534.8% · DD  -27.5% · CAGR  28.95% · MAR 1.052 · trade 16 · WR 68.8% · prese 2
+- ETH V3:    61.001 $ ·   +510.0% · DD  -27.5% · CAGR  28.24% · MAR 1.026 · trade 16 · WR 68.8% · prese 4
+- ETH buy & hold:    83.960 $ ·   +739.6% · DD  -79.3% · CAGR  34.01% · MAR 0.429 · trade 1 · WR None% · prese 0
+
+## 3. (b) TP parziale LONG 50% a +2,5R (V1 contro V0), criteri B1–B7
+- B1 2018–20: V0    25.142 $ ·   +151.4% · DD  -37.3% · CAGR  35.97% · MAR 0.965 · trade 8 · WR 50.0% · prese 0
+         V1    25.899 $ ·   +159.0% · DD  -30.4% · CAGR  37.32% · MAR 1.227 · trade 8 · WR 50.0% · prese 1 → migliora
+- B1 2021–23: V0    38.108 $ ·   +281.1% · DD  -19.3% · CAGR  56.24% · MAR 2.913 · trade 7 · WR 100.0% · prese 0
+         V1    36.254 $ ·   +262.5% · DD  -19.3% · CAGR  53.67% · MAR 2.779 · trade 7 · WR 100.0% · prese 0 → neutro
+- B1 2024+: V0    29.702 $ ·   +197.0% · DD  -21.1% · CAGR  44.91% · MAR 2.125 · trade 8 · WR 87.5% · prese 0
+         V1    33.312 $ ·   +233.1% · DD  -21.1% · CAGR  50.68% · MAR 2.398 · trade 8 · WR 87.5% · prese 1 → migliora
+- B2 senza trade migliore di W3.2 (long 2020-12-14, W3.2 +71.5%, Δlog TP -0.061): V0 MAR 0.991 DD -37.3% · V1 MAR 1.294 DD -30.4% → ok
+- B2 senza trade con il guadagno maggiore del TP (long 2024-09-23, W3.2 +30.8%, Δlog TP +0.114): V0 MAR 1.105 DD -37.3% · V1 MAR 1.343 DD -30.4% → ok
+- Δlog per trade long (V1 − V0): 2019-05-13 +0.028, 2020-12-14 -0.061, 2023-10-23 +0.014, 2024-09-23 +0.114
+- B3 vicino 2.0R quota 50%:   262.916 $ ·  +2529.2% · DD  -30.6% · CAGR  44.19% · MAR 1.444 · trade 23 · WR 78.3% · prese 7
+- B3 vicino 3.0R quota 50%:   294.985 $ ·  +2849.9% · DD  -30.4% · CAGR  46.06% · MAR 1.514 · trade 23 · WR 78.3% · prese 2
+- B3 vicino 2.5R quota 33%:   303.480 $ ·  +2934.8% · DD  -32.8% · CAGR  46.52% · MAR 1.419 · trade 23 · WR 78.3% · prese 4
+- B3 vicino 2.5R quota 67%:   321.731 $ ·  +3117.3% · DD  -30.4% · CAGR  47.48% · MAR 1.561 · trade 23 · WR 78.3% · prese 4
+- B3 vicino 1.0R quota 50% (informativo):   172.819 $ ·  +1628.2% · DD  -31.2% · CAGR  37.57% · MAR 1.202 · trade 23 · WR 78.3% · prese 10
+- B3 vicino 1.5R quota 50% (informativo):   222.735 $ ·  +2127.3% · DD  -30.9% · CAGR  41.54% · MAR 1.344 · trade 23 · WR 78.3% · prese 8
+- B3 vicino 3.5R quota 50% (informativo):   315.398 $ ·  +3054.0% · DD  -30.4% · CAGR  47.16% · MAR 1.550 · trade 23 · WR 78.3% · prese 2
+- B3 vicino 4.0R quota 50% (informativo):   326.549 $ ·  +3165.5% · DD  -30.4% · CAGR  47.73% · MAR 1.569 · trade 23 · WR 78.3% · prese 1
+- B3: MAR V0 1.220, V1 1.545, mediana dei 4 vicini 1.479
+- B4 W3.2 con rischio uniforme a pari DD -30.4%: R 18.4% → 176.384 $. CAGR 37.78% (V1: 312.771 $. CAGR 47.02%)
+- B4 W3.2 con rischio solo long (informativo) a pari DD -30.4%: R 12.4% → 95.941 $. CAGR 28.77% (V1: 312.771 $. CAGR 47.02%)
+- B5 placebo giorno casuale (1000): MAR mediano 1.310, p 0.024 (criterio ≤ 0,05)
+- B5 placebo R casuale U(1,4) (1000, informativo): MAR mediano 1.464, p 0.125
+- B6 slippage 0,3% + ritardo 1 giorno: V0   247.215 $ ·  +2372.1% · DD  -36.3% · CAGR  43.20% · MAR 1.189 · trade 23 · WR 73.9% · prese 0
+         V1   267.714 $ ·  +2577.1% · DD  -36.3% · CAGR  44.48% · MAR 1.224 · trade 23 · WR 73.9% · prese 2 → ok
+- B6 slippage 0,5%: V0   247.344 $ ·  +2373.4% · DD  -38.5% · CAGR  43.21% · MAR 1.122 · trade 23 · WR 78.3% · prese 0
+         V1   276.778 $ ·  +2667.8% · DD  -31.5% · CAGR  45.02% · MAR 1.429 · trade 23 · WR 78.3% · prese 4 → ok
+- B7 ETH da inizio dati: V0    58.902 $ ·   +489.0% · DD  -27.5% · CAGR  27.63% · MAR 1.004 · trade 16 · WR 62.5% · prese 0
+         V1    56.602 $ ·   +466.0% · DD  -27.5% · CAGR  26.93% · MAR 0.979 · trade 16 · WR 62.5% · prese 2 → NO
+
+## 4. (c) Eccesso short (V2 contro V0)
+- Short di W3.2 ed eventi (definizione proposta):
+  BTC short 2018-10-15 → 2019-04-02: evento eseguito 2018-11-25 a 3937.61; uscita W3.2 4550.57; Δlog +0.024
+  BTC short 2020-03-16 → 2020-04-27: evento eseguito — a —; uscita W3.2 7700.79; Δlog -0.000
+  BTC short 2022-01-03 → 2022-03-28: evento eseguito — a —; uscita W3.2 46874.59; Δlog -0.000
+  BTC short 2022-08-15 → 2023-01-16: evento eseguito 2022-11-10 a 15938.6; uscita W3.2 20893.86; Δlog +0.050
+  BTC short 2025-12-01 → 2026-04-27: evento eseguito 2026-02-06 a 62972.78; uscita W3.2 78736.21; Δlog +0.068
+  BTC short 2026-05-25 → 2026-08-20: evento eseguito — a —; uscita W3.2 73286.56; Δlog +0.000
+  BTC short 2026-11-16 → aperto: evento eseguito 2026-12-05 a 45545.5; uscita W3.2 —; Δlog +0.011
+  ETH short 2022-08-08 → 2022-09-12: evento eseguito — a —; uscita W3.2 1767.89; Δlog +0.000
+  ETH short 2022-09-19 → 2023-01-16: evento eseguito 2022-11-10 a 1103.83; uscita W3.2 1554.07; Δlog +0.058
+  ETH short 2025-02-03 → 2025-05-09: evento eseguito — a —; uscita W3.2 2462.01; Δlog -0.000
+  ETH short 2026-05-04 → 2026-08-19: evento eseguito — a —; uscita W3.2 2162.46; Δlog -0.000
+  ETH short 2026-11-09 → aperto: evento eseguito 2026-12-06 a 1331.11; uscita W3.2 —; Δlog +0.017
+- Eventi dichiarati BTC: 15/10/2018, 15/08/2022, 01/12/2025
+- unione A1,5|B3 (proposta): 6 eventi, Δlog medio +0.038, positivi 6/6
+- A1,5 (L139): 4 eventi, Δlog medio +0.047, positivi 4/4
+- A2,0 (L139): 1 eventi, Δlog medio +0.011, positivi 1/1
+- B3 (L139): 4 eventi, Δlog medio +0.030, positivi 4/4
+- B4 (L139): 1 eventi, Δlog medio +0.025, positivi 1/1
+- BTC V0   284.575 $ ·  +2745.7% · DD  -37.3% · CAGR  45.47% · MAR 1.220 · trade 23 · WR 78.3% · prese 0
+      V2   331.939 $ ·  +3219.4% · DD  -37.3% · CAGR  48.00% · MAR 1.288 · trade 23 · WR 78.3% · prese 4
+- ETH V0    58.902 $ ·   +489.0% · DD  -27.5% · CAGR  27.63% · MAR 1.004 · trade 16 · WR 62.5% · prese 0
+      V2    63.480 $ ·   +534.8% · DD  -27.5% · CAGR  28.95% · MAR 1.052 · trade 16 · WR 68.8% · prese 2
+
+## 5. (d) ETH rischio 12,5% + tetto congiunto 25% (portafoglio BTC+ETH, 10.000 $ per asset)
+- da 2020-01-01 · V0:   281.577 $ ·  +1307.9% · DD  -20.5% · CAGR  46.43% · MAR 2.269 · trade 35 · WR 74.3% · prese 0 · tetto attivo 0
+- da 2020-01-01 · V3:   331.920 $ ·  +1559.6% · DD  -20.5% · CAGR  49.94% · MAR 2.435 · trade 35 · WR 77.1% · prese 10 · tetto attivo 0
+- da 2020-01-01 · V4:   299.567 $ ·  +1397.8% · DD  -19.9% · CAGR  47.74% · MAR 2.402 · trade 35 · WR 77.1% · prese 10 · tetto attivo 0
+- da 2020-01-01 · V5:   250.960 $ ·  +1154.8% · DD  -19.7% · CAGR  44.02% · MAR 2.229 · trade 35 · WR 74.3% · prese 0 · tetto attivo 0
+- da 2020-01-01 · V5b ETH R12,5 senza tetto:   250.960 $ ·  +1154.8% · DD  -19.7% · CAGR  44.02% · MAR 2.229 · trade 35 · WR 74.3% · prese 0 · tetto attivo 0
+  finestra 2021–23: V0 MAR 2.517 DD -19.0% · V5 MAR 2.628 DD -16.8% · V3 MAR 3.056 DD -15.8% · V4 MAR 2.976 DD -14.9%
+  finestra 2024+: V0 MAR 1.889 DD -20.5% · V5 MAR 1.994 DD -19.7% · V3 MAR 2.254 DD -20.5% · V4 MAR 2.410 DD -19.9%
+- da 2020-01-01 · V5 contro W3.2 con rischio uniforme a pari DD: R 23.8% → CAGR 45.21% (V5 44.02%)
+- da 2020-01-01 · V4 contro W3.3-regole con rischio uniforme a pari DD: R 24.1% → CAGR 48.80% (V4 47.74%)
+- da 2021-01-01 · V0:   142.100 $ ·   +610.5% · DD  -20.2% · CAGR  39.17% · MAR 1.940 · trade 29 · WR 75.9% · prese 0 · tetto attivo 0
+- da 2021-01-01 · V3:   172.803 $ ·   +764.0% · DD  -20.3% · CAGR  43.83% · MAR 2.161 · trade 29 · WR 79.3% · prese 9 · tetto attivo 0
+- da 2021-01-01 · V4:   152.658 $ ·   +663.3% · DD  -19.1% · CAGR  40.86% · MAR 2.139 · trade 29 · WR 79.3% · prese 9 · tetto attivo 0
+- da 2021-01-01 · V5:   123.172 $ ·   +515.9% · DD  -18.8% · CAGR  35.85% · MAR 1.907 · trade 29 · WR 75.9% · prese 0 · tetto attivo 0
+- da 2021-01-01 · V5b ETH R12,5 senza tetto:   123.172 $ ·   +515.9% · DD  -18.8% · CAGR  35.85% · MAR 1.907 · trade 29 · WR 75.9% · prese 0 · tetto attivo 0
+- da 2021-01-01 · V5 contro W3.2 con rischio uniforme a pari DD: R 22.8% → CAGR 36.78% (V5 35.85%)
+- da 2021-01-01 · V4 contro W3.3-regole con rischio uniforme a pari DD: R 23.1% → CAGR 41.37% (V4 40.86%)
+
+## 6. (e) Ritardo di esecuzione e slippage (informazione operativa)
+- BTC da 2018-01-01 V0: 0h/0.1% 284.575$ MAR 1.22 | 0h/0.3% 265.318$ MAR 1.17 | 0h/0.5% 247.344$ MAR 1.12 | 4h/0.1% 325.842$ MAR 1.43 | 4h/0.3% 303.574$ MAR 1.37 | 4h/0.5% 282.802$ MAR 1.31 | 8h/0.1% 304.252$ MAR 1.26 | 8h/0.3% 283.338$ MAR 1.21 | 8h/0.5% 263.836$ MAR 1.16 | 12h/0.1% 259.880$ MAR 1.11 | 12h/0.3% 241.883$ MAR 1.07 | 12h/0.5% 225.108$ MAR 1.02 | 24h/0.1% 264.969$ MAR 1.49 | 24h/0.3% 246.664$ MAR 1.42 | 24h/0.5% 229.601$ MAR 1.35 | 1dh/0.1% 265.395$ MAR 1.24 | 1dh/0.3% 247.215$ MAR 1.19 | 1dh/0.5% 230.259$ MAR 1.14
+- BTC da 2018-01-01 V3: 0h/0.1% 364.828$ MAR 1.63 | 0h/0.3% 343.340$ MAR 1.57 | 0h/0.5% 323.084$ MAR 1.51 | 4h/0.1% 366.568$ MAR 1.75 | 4h/0.3% 339.993$ MAR 1.67 | 4h/0.5% 318.246$ MAR 1.60 | 8h/0.1% 378.528$ MAR 1.55 | 8h/0.3% 354.930$ MAR 1.49 | 8h/0.5% 332.768$ MAR 1.43 | 12h/0.1% 329.711$ MAR 1.36 | 12h/0.3% 309.730$ MAR 1.31 | 12h/0.5% 290.926$ MAR 1.25 | 24h/0.1% 323.757$ MAR 1.60 | 24h/0.3% 302.761$ MAR 1.52 | 24h/0.5% 283.096$ MAR 1.45 | 1dh/0.1% 323.672$ MAR 1.33 | 1dh/0.3% 302.864$ MAR 1.28 | 1dh/0.5% 283.366$ MAR 1.23
+- BTC da 2021-01-01 V0: 0h/0.1% 99.396$ MAR 2.24 | 0h/0.3% 95.142$ MAR 2.15 | 0h/0.5% 91.064$ MAR 2.07 | 4h/0.1% 101.116$ MAR 2.46 | 4h/0.3% 96.745$ MAR 2.36 | 4h/0.5% 92.557$ MAR 2.27 | 8h/0.1% 101.655$ MAR 2.25 | 8h/0.3% 97.259$ MAR 2.13 | 8h/0.5% 93.046$ MAR 2.02 | 12h/0.1% 96.423$ MAR 1.89 | 12h/0.3% 92.232$ MAR 1.79 | 12h/0.5% 88.216$ MAR 1.71 | 24h/0.1% 84.215$ MAR 1.76 | 24h/0.3% 80.548$ MAR 1.69 | 24h/0.5% 77.035$ MAR 1.60 | 1dh/0.1% 93.416$ MAR 2.22 | 1dh/0.3% 89.394$ MAR 2.14 | 1dh/0.5% 85.539$ MAR 2.06
+- BTC da 2021-01-01 V3: 0h/0.1% 128.577$ MAR 2.55 | 0h/0.3% 123.669$ MAR 2.46 | 0h/0.5% 118.940$ MAR 2.38 | 4h/0.1% 116.913$ MAR 2.65 | 4h/0.3% 110.861$ MAR 2.54 | 4h/0.5% 106.092$ MAR 2.44 | 8h/0.1% 128.759$ MAR 2.53 | 8h/0.3% 123.477$ MAR 2.40 | 8h/0.5% 118.404$ MAR 2.29 | 12h/0.1% 119.258$ MAR 2.10 | 12h/0.3% 114.612$ MAR 2.01 | 12h/0.5% 110.137$ MAR 1.92 | 24h/0.1% 103.592$ MAR 1.97 | 24h/0.3% 99.294$ MAR 1.89 | 24h/0.5% 95.167$ MAR 1.80 | 1dh/0.1% 115.341$ MAR 2.65 | 1dh/0.3% 110.615$ MAR 2.54 | 1dh/0.5% 106.074$ MAR 2.41
+- ETH da 2019-09-01 V0: 0h/0.1% 58.902$ MAR 1.00 | 0h/0.3% 56.376$ MAR 0.96 | 0h/0.5% 53.957$ MAR 0.92 | 4h/0.1% 54.023$ MAR 0.78 | 4h/0.3% 51.691$ MAR 0.75 | 4h/0.5% 49.457$ MAR 0.71 | 8h/0.1% 62.357$ MAR 0.98 | 8h/0.3% 59.669$ MAR 0.94 | 8h/0.5% 57.095$ MAR 0.90 | 12h/0.1% 61.743$ MAR 0.99 | 12h/0.3% 59.086$ MAR 0.95 | 12h/0.5% 56.542$ MAR 0.91 | 24h/0.1% 59.509$ MAR 0.99 | 24h/0.3% 56.967$ MAR 0.96 | 24h/0.5% 54.531$ MAR 0.92 | 1dh/0.1% 60.742$ MAR 1.02 | 1dh/0.3% 58.158$ MAR 0.98 | 1dh/0.5% 55.682$ MAR 0.95
+- ETH da 2019-09-01 V3: 0h/0.1% 61.001$ MAR 1.03 | 0h/0.3% 58.600$ MAR 0.98 | 0h/0.5% 56.291$ MAR 0.94 | 4h/0.1% 56.950$ MAR 0.81 | 4h/0.3% 54.690$ MAR 0.78 | 4h/0.5% 52.518$ MAR 0.75 | 8h/0.1% 60.895$ MAR 0.96 | 8h/0.3% 58.477$ MAR 0.92 | 8h/0.5% 56.152$ MAR 0.89 | 12h/0.1% 59.627$ MAR 0.97 | 12h/0.3% 57.263$ MAR 0.93 | 12h/0.5% 54.989$ MAR 0.89 | 24h/0.1% 58.004$ MAR 0.98 | 24h/0.3% 55.716$ MAR 0.94 | 24h/0.5% 53.515$ MAR 0.91 | 1dh/0.1% 59.977$ MAR 1.01 | 1dh/0.3% 57.622$ MAR 0.98 | 1dh/0.5% 55.358$ MAR 0.94
+
+## 7. Verdetti
+- (a) numeri dichiarati riprodotti (tolleranze sez. 6a): 6/10 riprodotti
+- (b) B1: passa
+- (b) B2: passa
+- (b) B3: passa
+- (b) B4: passa
+- (b) B5: passa
+- (b) B6: passa
+- (b) B7: NON passa
+- (b) TP long +2,5R regge (B1–B7 tutti): NO
+- (c) eccesso short (≥ 6 eventi, MAR BTC ed ETH, ≥ 2/3 positivi): 6 eventi: passa
+- (d) V5 MAR > V0 e CAGR > taglio uniforme a pari DD (da 2020 e da 2021): NON passa

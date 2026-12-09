@@ -47,6 +47,16 @@ HEAD = """<!doctype html>
 """
 
 
+_SCRIPT_ESC = {"<": "\\u003c", ">": "\\u003e", "&": "\\u0026", "\u2028": "\\u2028", "\u2029": "\\u2029"}
+
+
+def json_in_script(o) -> str:
+    """JSON da incollare dentro <script> nell'HTML: nessun "<", ">", "&", U+2028/U+2029 grezzo, quindi un testo esterno
+    (titolo RSS con "</script>" o "<!--") non può chiudere il blocco né eseguire codice. Letto da JS o json.loads dà lo stesso valore.
+    Unica via per i segnaposto /*__DATA__*/, /*__SUPABASE__*/ e /*__BUILD__*/ (tests/test_sicurezza_html.py)."""
+    return re.sub(r"[<>&\u2028\u2029]", lambda m: _SCRIPT_ESC[m.group()], json.dumps(o, default=str))
+
+
 def render(report: dict, out: Path | None = None, standalone: bool = True) -> Path:
     out = out or ROOT / "site" / "index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -74,7 +84,7 @@ def render(report: dict, out: Path | None = None, standalone: bool = True) -> Pa
     sg = pubblica_seguiti(out.parent)
     if sg:
         report["_seguiti"] = sg
-    sb = json.dumps(supabase_config()).replace("</", "<\\/")
+    sb = json_in_script(supabase_config())
     tpl, codice = parti_a_parte(tpl)   # codice di Scanner e Grafico (marcatori /*@parte:…*/ nel template)
     report["_js"] = {}
     for k, body in codice.items():
@@ -93,9 +103,10 @@ def render(report: dict, out: Path | None = None, standalone: bool = True) -> Pa
     # file secondari accanto a index.html (prima della pagina: chi apre la pagina nuova trova già i suoi file)
     for name, body in files.items():
         (out.parent / name).write_text(body, encoding="utf-8")
-    html = tpl.replace("/*__DATA__*/null", json.dumps(report, default=str)).replace("<!--__PAGES__-->", "\n".join(inline))
+    html = tpl.replace("<!--__PAGES__-->", "\n".join(inline))
     html = html.replace("/*__SUPABASE__*/null", sb)
-    html = html.replace("/*__BUILD__*/null", json.dumps(build_info()).replace("</", "<\\/"))
+    html = html.replace("/*__BUILD__*/null", json_in_script(build_info()))
+    html = html.replace("/*__DATA__*/null", json_in_script(report), 1)   # per ultimo: un testo esterno uguale a un segnaposto resta testo
     out.write_text((HEAD + html + "\n</body>\n</html>\n") if standalone else html)
     if standalone:
         for name in ("icon.svg", "favicon-32.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png"):

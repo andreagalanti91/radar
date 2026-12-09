@@ -1,5 +1,5 @@
 # STATO — Prima apertura più leggera + piccoli difetti (07/12/2026)
-**Stato:** IN CORSO
+**Stato:** COMPLETATO
 
 ## Prompt originale
 Proposta: "1) Alleggerire la prima apertura del sito (~5 s su 4G lento; margine peso ~250 byte). 2) Sistemare i piccoli difetti:
@@ -26,5 +26,12 @@ Poi suite su copia pulita, commit, deploy, verifica sul sito 400/1280.
 - Richiesta aggiuntiva utente: "loader anche degli oggetti" -> skeleton (skH, lzSkel/lzEnd). CLS Oggi 0,852 -> 0,008; Scanner 0,737 -> 0,008;
   load Oggi invariato. Corretta sovrapposizione 1 px etichette Grafico 4h a 400 px. Suite pulita 1278 OK.
 
+- Commit b9e6cb7 pubblicato (run 47866184053), verificato sul sito 400/1280 chiaro/scuro: OK.
+  Minori aperti: skeleton di Oggi restano nel DOM nascosti (display:none, aria-hidden); aria-busy sul Simulatore
+  mentre solo i Dettagli aspettano movimenti.json; Wallet seguiti senza skeleton.
+
+## Da fare per l'utente
+Ruotare la chiave service_role di Supabase e mettere la chiave anon nel secret RADAR_SUPABASE_ANON.
+
 ## Prossima azione
-Commit skeleton -> deploy -> verifica 400/1280 -> Stato COMPLETATO.
+Nessuna.

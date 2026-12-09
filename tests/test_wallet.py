@@ -165,7 +165,7 @@ class Config(unittest.TestCase):
     def test_iniettata_nella_pagina(self):
         with tempfile.TemporaryDirectory() as t, mock.patch.object(dashboard, "supabase_config", return_value={"url": "https://x.supabase.co", "anon": "sb_publishable_x</script>"}):
             html = dashboard.render(REPORT, Path(t) / "index.html").read_text()
-        self.assertIn('const CFG = {"url": "https://x.supabase.co", "anon": "sb_publishable_x<\\/script>"};', html)
+        self.assertIn('const CFG = {"url": "https://x.supabase.co", "anon": "sb_publishable_x\\u003c/script\\u003e"};', html)   # json_in_script (09/12/2026): "<" e ">" come \\u003c/\\u003e
         self.assertNotIn("/*__SUPABASE__*/", html)
 
 
