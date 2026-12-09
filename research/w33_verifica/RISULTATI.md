@@ -10,7 +10,7 @@ MAR = CAGR / |DD giornaliero|.
 |---|---|
 | (a) riproduzione | **I quattro numeri principali sono riprodotti** (scarto ≤ 0,03%): stesso motore di fatto. Non riprodotti: vicino 1R (MAR 1,20 contro 1,29), i due stress e il ritardo da solo: il nostro "ritardo 1 giorno" penalizza meno (W3.2 265.395 $ contro 216.895 $); la loro definizione non è nota. |
 | (b) TP long +2,5R | **NON regge**: B7 fallisce (ETH MAR 0,979 contro 1,004). Il vantaggio su BTC dipende da un solo trade (sotto). |
-| (c) eccesso short | **Passa il criterio preregistrato al minimo** (6 eventi, 6/6 positivi, MAR BTC 1,22 → 1,29, ETH 1,00 → 1,05), ma gli episodi indipendenti sono 4 e 2 eventi sono su trade ancora aperti. Candidata da presentare all'utente, non regola provata. |
+| (c) eccesso short | **Criterio formale soddisfatto, ma resta ipotesi** (correzione della revisione indipendente del 09/12): 6 eventi, 6/6 positivi, MAR BTC 1,22 → 1,29, ETH 1,00 → 1,05; però gli episodi indipendenti sono 4, 2 eventi sono su trade aperti (1–2 giorni di valutazione) e 0 eventi chiusi stanno fuori dal campione da cui è nata l'ipotesi (lezione 139). Da seguire in tempo reale, non da promuovere. |
 | (d) ETH 12,5% + tetto | **NON passa**: il tetto non lega mai (0 volte); MAR del portafoglio sotto W3.2 e sotto il taglio di rischio uniforme a pari DD. |
 | (e) ritardi/slippage | Informazione: il momento dell'esecuzione sposta i risultati più delle varianti (BTC dal 2018, W3.2: 260–326k $, MAR 1,11–1,49 fra 0 e 24 ore). |
 
@@ -119,6 +119,7 @@ ritardi di 8 ore o più.
    in R dei long con e senza ritardo, e V1 senza i long del 2019 e del 2024.
 3. **(c) conteggio.** Il PREREG conta il trade aperto, quindi i 6 eventi includono 2 eventi provvisori su short aperti e 2 eventi
    dello stesso giorno su BTC ed ETH. La soglia di 6 è raggiunta solo così.
+5. **(c) sovrapposizione con la lezione 139** (aggiunta dalla revisione indipendente): i 4 eventi chiusi (BTC 2018, BTC 11/2022, BTC 02/2026, ETH 11/2022) appartengono al campione su cui la lezione 139 ha formulato l'ipotesi; il PREREG non lo dichiarava. Eventi chiusi fuori campione: zero.
 4. **(a)** La definizione del loro "ritardo 1 giorno" non è nota: lo scarto sugli stress non si può attribuire a un errore di
    nessuna delle due parti.
 
@@ -130,8 +131,11 @@ viene dal long del 2019: con un giorno di ritardo quel trade arriva solo a 2,46R
 migliore di un livello casuale fra 1R e 4R (p 0,125), e i vicini salgono con il livello, cioè conviene vendere il meno
 possibile. Conferma le lezioni 73 e 139: sui long le uscite parziali tagliano la coda; un miglioramento di DD che viene da un
 solo episodio non è un miglioramento.
-**Eccesso short (A1,5 | B3, 50% all'apertura successiva): candidata, non regola.** 6 eventi su 6 positivi (+0,04 log medi),
-MAR BTC 1,22 → 1,29 ed ETH 1,00 → 1,05, DD invariato; ma gli episodi indipendenti sono 4 e 2 eventi sono su trade aperti.
+**Eccesso short (A1,5 | B3, 50% all'apertura successiva): resta ipotesi.** 6 eventi su 6 positivi (+0,04 log medi),
+MAR BTC 1,22 → 1,29 ed ETH 1,00 → 1,05, DD invariato; ma gli episodi indipendenti sono 4, 2 eventi sono su trade aperti e
+nessun evento chiuso sta fuori dal campione della lezione 139. Un'ipotesi nata da N casi non si conferma ricontando gli stessi
+casi: la soglia va fissata su eventi chiusi e successivi al campione d'origine, trade aperti esclusi. Prossimo passo: seguire in
+tempo reale i prossimi short con evento (almeno 3 chiusi, Δlog > 0 in almeno 2/3) e, a parte, il campione Bitstamp 2014–2017.
 **ETH 12,5% con tetto congiunto 25%: respinto.** Il tetto non lega mai, e ridurre solo ETH rende meno di un taglio uguale sui
 due asset a pari DD. **Tempistica:** spostare l'esecuzione di 4–24 ore cambia il capitale finale di W3.2 di ±15% (MAR
 1,11–1,49): ogni differenza fra varianti più piccola di questa va trattata come rumore. Lo slippage 0,5% costa il 13% dal 2018.

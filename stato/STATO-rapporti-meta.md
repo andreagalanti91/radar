@@ -19,5 +19,10 @@ approfondire nella nostra strategia" (allegato radarbtc-rapporti-2026-12-09.zip;
 - "Procedi": correzione XSS (radar-ui) e retry Telegram + riserva del controllo stop (radar-dati) avviate.
 - Riservatezza: "Lascia così per ora" (repo pubblico, state/journal invariati).
 
+## Verifica W3.3 (research/w33_verifica, PREREG 6a775ca, risultati f0c3600)
+- Numeri principali riprodotti (BTC 2018: W3.2 284.575, W3.3 364.828). TP long +2,5R respinto; ETH 12,5%+tetto respinto;
+  eccesso short: criterio formale ok ma 0 eventi chiusi fuori campione L139 -> resta ipotesi. Revisione indipendente: confermato,
+  correzione su (c) applicata. Lezione 141 in RESEARCH.md. W3.2 invariata.
+
 ## Prossima azione
 Committare PREREG quando arriva; decisioni utente sulle correzioni operative.
