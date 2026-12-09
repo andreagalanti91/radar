@@ -15,8 +15,8 @@ Screenshot di tre analisi esterne (Grains: short squeeze, funding negativo, OI i
 
 ## Fasi
 1. Registro previsioni esterne (Grains, Chento, Reaper) con criteri fissati il 09/12 — da fare.
-2. research/scalping_squeeze: PREREG + codice (agente radar-ricerca) — in corso.
-3. Backtest 2021–24 sviluppo, 2025–26 prova finale — da fare.
+2. research/scalping_squeeze: PREREG + codice — COMMITTATO f56d2cb (6 varianti, Holm m=6, prova 2025–11/2026).
+3. Backtest (fase 2) — in corso.
 4. Revisione indipendente, lezione 144 — da fare.
 
 ## Criteri previsioni (fissati 09/12/2026, prezzo ~50.600 $ Bybit/Binance perp)
@@ -25,4 +25,5 @@ Screenshot di tre analisi esterne (Grains: short squeeze, funding negativo, OI i
 - Reaper: incrocio MA50<MA200 settimanali (chiusure dom.) entro il 31/01/2027; successo se nelle 26 settimane dopo l'incrocio nessuna chiusura settimanale scende sotto il minimo di chiusura settimanale registrato fino alla settimana dell'incrocio.
 
 ## Prossima azione
-Attendere PREREG dell'agente, committarlo, dare il via alla fase 2; intanto registro previsioni.
+Attendere RISULTATI fase 2 → revisione indipendente → lezione 144. Registro previsioni: agente radar-dati in corso.
+In attesa dell'utente: scheda di avvio 'strumento breve termine + auto-apprendimento' (procedi + 3 domande).
