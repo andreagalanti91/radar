@@ -131,6 +131,19 @@ def lunedi(day) -> bool:
         return False
 
 
+BANDA_ATR = 0.5   # banda di ricalcolo all'ingresso di W3.2 (revisione O-C3): ±0,5 ATR settimanali dalla chiusura del segnale.
+                  # Solo testo dei messaggi (weekly._band): nessun effetto su segnali, esposizione e storico
+
+
+def ora_italia(t) -> str:
+    """Istante UTC -> «00:00 UTC = 01:00 in Italia» (ora solare o legale secondo la data, Europe/Rome). Revisione O-C3: chi legge
+    in Italia non deve convertire a mente l'apertura del lunedì (00:00 UTC = 01:00 d'inverno, 02:00 d'estate)."""
+    from zoneinfo import ZoneInfo
+    u = pd.Timestamp(t)
+    u = u.tz_localize("UTC") if u.tzinfo is None else u.tz_convert("UTC")
+    return f"{u:%H:%M} UTC = {u.tz_convert(ZoneInfo('Europe/Rome')):%H:%M} in Italia"
+
+
 def apertura(day=None, ora: bool = True) -> str:
     """Quando si esegue un ingresso o un'uscita decisi alla chiusura di domenica: «lunedì all'apertura», oppure, se il messaggio
     è già di lunedì (`day`), «oggi all'apertura (00:00 UTC)» (INCOERENZE.md, voce 2)."""

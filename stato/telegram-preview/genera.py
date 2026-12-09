@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT))
 
 import pandas as pd  # noqa: E402
 
-from radar import allarme, cli, coherence, journal, resoconto, telegram, vix, wallets, weekly  # noqa: E402
+from radar import allarme, cli, coherence, conferme, journal, resoconto, telegram, vix, wallets, weekly  # noqa: E402
 
 
 def _vietato(*a, **k):
@@ -153,6 +153,7 @@ CMD = {"aiuto": "/aiuto", "exchange": "/exchange bybit", "entrato": "/entrato 89
        "aggiungi": "/aggiungi 89380 0,0365 comm 1,6", "parziale": "/uscito 95480 0,15 btc comm 7,2",
        "uscito": "/uscito 95420 btc comm 7,1 trailing", "registro": "/registro", "err_vuoto": "/registro",
        "err_prezzo": "/entrato", "err_lato": "/entrato 89310 0,30", "err_aperto": "/uscito 95420", "err_ignoto": "/ciao",
+       "nonentro": "/nonentro", "nonentro_ambiguo": "/nonentro",
        "err_eccezione": None}
 
 
@@ -178,6 +179,10 @@ def journal_replies() -> dict[str, str]:
     r["err_ignoto"] = journal.handle("/ciao", "2026-12-07 06:12:00", e, {})
     r["err_eccezione"] = journal.errore_comando("ValueError")   # testo di journal.poll
     r["err_vuoto"] = journal.summary({"trades": []})
+    att = {"conferme": {"attese": {"BTC:ingresso:2026-12-06": {"asset": "BTC", "kind": "ingresso", "signal_date": "2026-12-06"}}}}
+    r["nonentro"] = journal.handle("/nonentro", "2026-12-07 08:30:00", {"trades": []}, att)
+    att2 = {"conferme": {"attese": dict(att["conferme"]["attese"], **{"ETH:uscita:2026-11-15": {"asset": "ETH", "kind": "uscita"}})}}
+    r["nonentro_ambiguo"] = journal.handle("/nonentro", "2026-12-07 08:30:00", {"trades": []}, att2)
     return r
 
 
@@ -311,6 +316,20 @@ def catalog() -> list[dict]:
         [V(E({"type": "w_exit", "trade": x_win, "w": eth("nessuno")}), "profitto (ETH short)", "01:07"),
          V(E({"type": "w_exit", "trade": x_loss, "w": btc("nessuno")}), "perdita (BTC long)", "01:07"),
          V(E({"type": "w_exit", "trade": x_pari, "w": btc("nessuno")}), "in pari", "01:07")])
+    pr_in = {"asset": "BTC", "kind": "ingresso", "signal_date": "2026-12-06", "side": "long", "t0": "2026-12-07T00:00:00",
+             "rif": "2026-12-06T00:00:00"}
+    pr_out = {"asset": "ETH", "kind": "uscita", "signal_date": "2026-11-15", "side": "short", "t0": "2026-12-07T00:00:00",
+              "rif": "2026-12-06T00:00:00", "motivo": "ema"}
+    add("w32", "Promemoria di conferma dell'esecuzione (ingresso / uscita)",
+        "Dopo un messaggio d'ingresso (nuovo segnale) o d'uscita (uscita decisa, uscita per stop o trailing): se nel diario non "
+        "arriva /entrato, /uscito o /nonentro, il primo 8 ore dopo l'apertura di esecuzione (lunedì 00:00 UTC; per gli stop "
+        "l'ora del messaggio), il secondo e ultimo dopo 24 ore. Notte 23–07 ora italiana: parte alle 07:00. "
+        "Attivo solo per l'ingresso: il promemoria d'uscita è pronto ma spento (conferme.USCITE = False) finché l'utente non lo approva.",
+        "Al massimo 2 per segnale (st.conferme, contatore solo a invio confermato); nessuno se la posizione del modello è già "
+        "chiusa o il segnale/l'uscita è ritirato.", "radar/conferme.py: update → format_promemoria", "media",
+        [V(conferme.format_promemoria(pr_in, 1), "ingresso, primo (8 ore)", "08:07"),
+         V(conferme.format_promemoria(pr_in, 2), "ingresso, ultimo (24 ore, dopo la notte)", "06:07"),
+         V(conferme.format_promemoria(pr_out, 1), "uscita (ETH short) · SPENTO, da approvare", "08:07")])
     add("w32", "Stop toccato (controllo orario)",
         "Ogni giro orario: il prezzo delle candele orarie tocca il livello più protettivo fra modello e ultimo comunicato.",
         "Una volta per livello (st.weekly_intraday_keys).", "radar/weekly.py: format_intraday (chiamato da cli.weekly_alerts)",
@@ -382,6 +401,10 @@ def catalog() -> list[dict]:
     add("registro", "Diario delle operazioni (/registro)", "Risposta al comando /registro.", "Una risposta per comando.",
         "radar/journal.py: summary", "bassa", [V(J["registro"], "con operazioni", "09:07", cmd=CMD["registro"]),
                                                 V(J["err_vuoto"], "registro vuoto", "09:07", cmd=CMD["err_vuoto"])])
+    add("registro", "Non seguo il segnale (/nonentro)", "Risposta a /nonentro [btc|eth]: chiude i promemoria di conferma.",
+        "Una risposta per comando.", "radar/journal.py: handle (nonentro)", "bassa",
+        [V(J["nonentro"], "asset dedotto dall'unica attesa", "08:07", cmd=CMD["nonentro"]),
+         V(J["nonentro_ambiguo"], "due attese: chiede l'asset", "08:07", cmd=CMD["nonentro_ambiguo"])])
     add("registro", "Exchange impostato (/exchange)", "Risposta a /exchange bybit|okx.", "Una risposta per comando.",
         "radar/journal.py: handle (exchange)", "bassa", [V(J["exchange"], None, "07:07", cmd=CMD["exchange"])])
     add("registro", "Errori di comando", "Comando incompleto, ambiguo o sconosciuto.", "Una risposta per comando.",

@@ -253,7 +253,9 @@ def _dash(t: dict) -> dict:
 
 
 def plan(side: int, close: float, atr: float, ema21: float, capital: float, asset: str = "BTC") -> dict:
-    """Piano in dollari per un ingresso: mercato, esposizione, quantità, stop iniziale, perdita allo stop."""
+    """Piano in dollari per un ingresso: mercato, esposizione, quantità, stop iniziale, perdita allo stop.
+    La quantità è al prezzo di domenica (indicativa: si ricalcola al prezzo eseguito, nozionale ÷ prezzo; testo in format_event,
+    banda di ricalcolo da trail_dist con tg.BANDA_ATR). Chiavi invariate: storico e report identici a W3.2."""
     ex = exposure(side, close, atr)
     stop = close - side * STOP_K * atr
     stop_pct = STOP_K * atr / close
@@ -608,7 +610,7 @@ def _exit_rules(side: str, trail_dist: float | None = None, ema21: float | None 
 
 def _mkt(market: str, expo: float) -> str:
     base = (f"spot, esposizione {tg.num(expo)}x, niente leva né funding" if market == "spot"
-            else f"futures perpetui, margine isolato, esposizione {tg.num(expo)}x del capitale")
+            else f"futures perpetui, margine isolato ≥ nozionale, leva 1x, esposizione {tg.num(expo)}x del capitale")
     return f"<b>Mercato</b>: {base}."
 
 
@@ -618,8 +620,45 @@ def _qty(x: dict) -> str:
     return "n.d." if q is None else tg.num(q, 4)
 
 
-def _amount(x: dict, a: str) -> str:
-    return f"Importo: {tg.usd(x['notional'])} = {_qty(x)} {a} su {tg.usd(x['capital'])}"
+def _amount(x: dict, a: str, dove: str | None = None) -> str:
+    """Revisione O-C3: il dato principale è il NOZIONALE in dollari; la quantità è indicativa, al prezzo `dove` (la tua
+    quantità = nozionale ÷ il prezzo a cui entri)."""
+    q = f" · ≈ {_qty(x)} {a} {dove}" if dove else ""
+    return f"Importo: <b>{tg.usd(x['notional'])}</b> su {tg.usd(x['capital'])}{q}"
+
+
+def _band(p: dict) -> tuple[float, float, float, float] | None:
+    """(min, max, ±$, ±%) della banda di ricalcolo all'ingresso: chiusura di domenica ± tg.BANDA_ATR ATR settimanali
+    (ATRw = trail_dist / TRAIL_K). Solo testo (revisione O-C3): oltre la banda si ricalcolano quantità e perdita allo stop,
+    l'ingresso non si salta (H4a della Lezione 142 è inerte, non promossa)."""
+    c, td = p.get("entry_est"), p.get("trail_dist")
+    if not c or td is None:
+        return None
+    b = float(td) / TRAIL_K * tg.BANDA_ATR
+    return c - b, c + b, b, b / c * 100
+
+
+def stop_order(market: str | None, level: float, verbo: str = "Piazza") -> str:
+    """Stop come ORDINE sull'exchange (revisione O-C1): «Piazza uno stop-market reduce-only a $X sull'exchange». In spot
+    (long W3.2) non esiste il reduce-only e una vendita non apre posizioni: stop-market di vendita sulla quantità comprata. L'avviso orario
+    «Stop toccato» resta come riserva."""
+    art = "uno" if verbo.lower() == "piazza" else "lo"
+    if market == "spot":
+        return f"{verbo} {art} stop-market di vendita a <b>{tg.usd(level)}</b> sull'exchange, per tutta la quantità comprata"
+    return f"{verbo} {art} stop-market reduce-only a <b>{tg.usd(level)}</b> sull'exchange"
+
+
+def _margine(market: str | None, notional: float | None) -> str | None:
+    """Short sui futures perpetui: margine isolato almeno pari al nozionale, leva 1x (nessuna liquidazione prima dello stop)."""
+    if market != "perp" or not notional:
+        return None
+    return f"Margine: isolato ≥ {tg.usd(notional)} (il nozionale), leva 1x"
+
+
+def _exec_time(signal_date: str) -> str:
+    """«lun 24/08 00:00 UTC = 02:00 in Italia»: apertura di esecuzione dopo la chiusura di domenica."""
+    t = pd.Timestamp(signal_date) + pd.Timedelta(days=1)
+    return f"{tg.gdm(t)} {tg.ora_italia(t)}"
 
 
 def exit_at(w: dict | None, x: float) -> tuple[float, float] | None:
@@ -679,15 +718,22 @@ def format_event(ev: dict) -> str:
 
     if t == "w_signal" and w["status"] == "segnale":
         p = w["plan"]
+        bd = _band(p)
         return M(
             H(ic, a, f"Nuovo {S}: entra lunedì all'apertura"),
-            f"Entrata: ~<b>{usd(p['entry_est'])}</b> a mercato, {gdm(pd.Timestamp(w['signal_date']) + pd.Timedelta(days=1))}",
-            _amount(p, a),
-            f"🛑 Uscita in perdita: {usd(p['stop'])} (circa −{usd(p['loss_usd'])})",
+            f"Entrata: a mercato {_exec_time(w['signal_date'])}",
+            _amount(p, a, f"al prezzo di domenica ({usd(p['entry_est'])})"),
+            f"Quantità: ricalcola al prezzo a cui entri: {usd(p['notional'])} ÷ prezzo",
+            (f"Se entri fuori da {usd(bd[0])}–{usd(bd[1])} (±{tg.num(tg.BANDA_ATR, 1)} ATR settimanale = ±{usd(bd[2])}, "
+             f"±{tg.num(bd[3], 1)}%) ricalcola quantità e perdita allo stop (quantità × distanza dallo stop): "
+             "il rischio allo stop cambia.") if bd else None,
+            f"🛑 Uscita in perdita: {stop_order(p.get('market'), p['stop'], 'piazza')} (circa −{usd(p['loss_usd'])})",
+            _margine(p.get("market"), p.get("notional")),
             "🎯 Profitto: l'uscita segue il prezzo",
-            "Lunedì ti confermo il prezzo eseguito.",
+            "Lunedì ti confermo il prezzo eseguito. Quando sei entrato scrivi /entrato &lt;prezzo&gt;; se non entri /nonentro.",
             tg.details(f"<b>Stop iniziale</b> {usd(p['stop'])} = {'−' if L else '+'}{tg.num(p['stop_pct'], 1)}% dal prezzo; "
-                       f"perdita stimata allo stop ~{usd(p['loss_usd'])} (costi inclusi).",
+                       f"perdita stimata allo stop ~{usd(p['loss_usd'])} (costi inclusi, al prezzo di domenica).",
+                       "L'avviso «Stop toccato» del controllo orario resta come riserva: l'ordine sull'exchange scatta da solo.",
                        f"<b>Perché</b>: chiusura settimanale del {dm(w['signal_date'])} a {usd(w['price'])}, tendenza "
                        f"{'rialzista' if L else 'ribassista'}, flusso dei futures {tg.sig(w['flow'])}.",
                        _mkt(p["market"], p["expo"]),
@@ -702,6 +748,7 @@ def format_event(ev: dict) -> str:
             f"Entrata {gdm(w['entry'])} a <b>{usd(w['entry_px'])}</b> · ora {usd(w['price'])}",
             f"Risultato: {tg.money_cap(w['capital'], w['pnl_pct'])}",
             f"{_exit_icon(w)} Uscita automatica: <b>{usd(w['trail'])}</b>",
+            f"Se entri: {stop_order(w.get('market'), w['trail'], 'piazza')}",
             f"Media a 21 settimane: {usd(w['ema21'])}",
             tg.details(f"Segnale del {dm(w['signal_date'])}: i giri precedenti non l'avevano comunicato. "
                        "Se entri ora, entri a un prezzo diverso.", _mkt(w["market"], w["expo"]), _exit_rules(side)),
@@ -713,9 +760,11 @@ def format_event(ev: dict) -> str:
             return M(
                 H(ic, a, f"{S} aperto a {usd(x['entry_px'])}"),
                 f"Entrata {gdm(x['entry'])} all'apertura (segnale del {dm(x['signal'])})",
-                _amount(w, a),
+                _amount(w, a, f"al prezzo del modello ({usd(x['entry_px'])}); la tua = {usd(w['notional'])} ÷ il tuo prezzo"),
                 f"Prezzo ora: {usd(w['price'])} · {tg.money_cap(w['capital'], w['pnl_pct'])}",
                 f"{_exit_icon(w)} Uscita automatica: <b>{usd(w['trail'])}</b>",
+                f"{stop_order(w.get('market') or x.get('market'), w['trail'])} (o spostalo lì se l'hai già piazzato).",
+                "Se non l'hai già fatto: /entrato &lt;prezzo&gt; [quantità], oppure /nonentro.",
                 tg.details(f"Stop iniziale {usd(w['stop0'])}. {_mkt(x['market'], x['expo'])}"),
                 foot)
         if x.get("reason") == "open" or x.get("exit_px") is None:
@@ -735,7 +784,7 @@ def format_event(ev: dict) -> str:
             f"Da oggi il radar segue anche {a}.",
             f"Entrata {gdm(w['entry'])} a <b>{usd(w['entry_px'])}</b> · ora {usd(w['price'])}",
             f"Risultato: {tg.money_cap(w['capital'], w['pnl_pct'])} · {pc(w['move_pct'])} sul prezzo",
-            _amount(w, a),
+            _amount(w, a, f"al prezzo d'ingresso del modello ({usd(w['entry_px'])})"),
             f"{_exit_icon(w)} Uscita automatica: <b>{usd(w['trail'])}</b>",
             f"Media a 21 settimane: {usd(w['ema21'])}",
             tg.details("Se decidi di seguirla ora, entri a un prezzo diverso.", _mkt(w["market"], w["expo"]), _exit_rules(side)),
@@ -745,6 +794,7 @@ def format_event(ev: dict) -> str:
         return M(
             H("🔔", a, f"Uscita automatica {'alzata' if L else 'abbassata'} a {usd(w['trail'])}"),
             f"Era {usd(ev['old'])} · si sposta solo a tuo favore",
+            f"{stop_order(w.get('market'), w['trail'], 'Sposta')}.",
             f"{S} da {usd(w['entry_px'])} · ora {usd(w['price'])} · {tg.money_cap(w['capital'], w['pnl_pct'])}",
             _if_hit(w),
             foot)
@@ -786,7 +836,9 @@ def format_event(ev: dict) -> str:
             f"Motivo: {tg.esc(_reason_txt(w['reason'], side))} ({gdm(w['exit_date'])})",
             f"Entrata {dm(w['entry'])} a {usd(w['entry_px'])} · ora {usd(w['price'])}",
             f"Risultato stimato: {tg.money_cap(w['capital'], est)}",
-            "Lunedì ti confermo prezzo eseguito e risultato.",
+            f"Quando: a mercato {_exec_time(w['exit_date'])}; poi cancella lo stop sull'exchange.",
+            "Lunedì ti confermo prezzo eseguito e risultato. Quando sei uscito scrivi /uscito &lt;prezzo&gt;; "
+            "se non eri in posizione /nonentro.",
             foot)
 
     if t == "w_exit":
@@ -862,6 +914,18 @@ def told_level(st: dict | None, cur: dict) -> float | None:
     return st.get("trail_notified") if st.get("trail_sig") and st.get("trail_sig") == cur.get("signal_date") else None
 
 
+def stop_check_line(a: str, fonte: str, h: pd.DataFrame, level: float, hit: bool, gia: bool = False) -> str:
+    """Riga di log del controllo orario riuscito (revisione O-A2/O-C1, solo log): «[intraday] BTC stop controllato: fonte
+    binance, ultima ora 11:00 UTC, livello 60.631, nessun tocco». Ultima ora = apertura dell'ultima candela (ora in corso)."""
+    try:
+        t = pd.Timestamp(h.index[-1])
+        ora = f"{t:%H:%M} UTC" if not isinstance(h.index, pd.RangeIndex) else "n.d."
+    except Exception:  # noqa: BLE001
+        ora = "n.d."
+    esito = ("toccato (già avvisato)" if gia else "toccato") if hit else "nessun tocco"
+    return f"[intraday] {a} stop controllato: fonte {fonte}, ultima ora {ora}, livello {_usd(level)[1:]}, {esito}"
+
+
 def check_intraday(cur: dict, already: list[str], h: pd.DataFrame | None = None,
                    told: float | None = None) -> tuple[list[dict], list[str]]:
     """Ogni ora: lo stop è stato toccato sulle candele orarie dopo l'ultima chiusura giornaliera? Livello controllato =
@@ -878,10 +942,13 @@ def check_intraday(cur: dict, already: list[str], h: pd.DataFrame | None = None,
         return [], already
     sg = _sg(cur["side"])
     a = asset_of(cur)
+    fonte = "fornite dal chiamante"
     if h is None:
         from .data import ASSETS
-        from .intraday import hourly_since
-        h = hourly_since(pd.Timestamp(cur["date"]) + pd.Timedelta(days=1), ASSETS[a]["symbol"])
+        from .intraday import ESITI, hourly_since
+        sym = ASSETS[a]["symbol"]
+        h = hourly_since(pd.Timestamp(cur["date"]) + pd.Timedelta(days=1), sym)
+        fonte = ((ESITI.get(sym) or {}).get("fonte") or "n.d.").lower()
     if h is None or h.empty:
         return [], already
     if cur["status"] == "segnale" and cur["plan"].get("trail_dist") is not None:
@@ -891,6 +958,7 @@ def check_intraday(cur: dict, already: list[str], h: pd.DataFrame | None = None,
     level = model if told is None else (max(model, told) if sg > 0 else min(model, told))
     hit = float(h["low"].min()) <= level if sg > 0 else float(h["high"].max()) >= level
     key = f"W:{cur['signal_date']}:{level:.0f}" if a == "BTC" else f"W:{a}:{cur['signal_date']}:{level:.0f}"
+    print(stop_check_line(a, fonte, h, level, hit, key in already))
     if not hit or key in already:
         return [], already
     if told is None:

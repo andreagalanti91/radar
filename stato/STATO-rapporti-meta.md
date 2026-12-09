@@ -1,5 +1,5 @@
 # STATO — Rapporti esterni RadarBTC del 09/12/2026
-**Stato:** IN CORSO
+**Stato:** COMPLETATO
 
 ## Prompt originale
 "Rapporti creati da agente ai meta muse. Analizza, apprendi e fammi riassunto. Se c'è qualcosa di veramente utile bisogna
@@ -24,5 +24,11 @@ approfondire nella nostra strategia" (allegato radarbtc-rapporti-2026-12-09.zip;
   eccesso short: criterio formale ok ma 0 eventi chiusi fuori campione L139 -> resta ipotesi. Revisione indipendente: confermato,
   correzione su (c) applicata. Lezione 141 in RESEARCH.md. W3.2 invariata.
 
-## Prossima azione
+## Correzioni operative pubblicate
+- d3b6c29 (Telegram con nuovi tentativi, controllo stop con riserva Coinbase) e a07ed8b (XSS) pubblicati: run 48253536520,
+  verificato sul sito 400/1280 chiaro/scuro: OK. Riserva: il log non stampa nulla quando il controllo orario dello stop va
+  a buon fine (evidenza solo indiretta). CSP non aggiunta (rischio di rompere prezzi live/Wallet).
+- Seguito: stato/STATO-margini-w32.md (idee di Muse su W3.2).
+
+## Prossima azione (storico)
 Committare PREREG quando arriva; decisioni utente sulle correzioni operative.

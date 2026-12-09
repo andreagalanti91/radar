@@ -1515,6 +1515,27 @@ tempo reale i prossimi short con evento (almeno 3 chiusi, Δlog > 0 in almeno 2/
 due asset a pari DD. **Tempistica:** spostare l'esecuzione di 4–24 ore cambia il capitale finale di W3.2 di ±15% (MAR
 1,11–1,49): ogni differenza fra varianti più piccola di questa va trattata come rumore. Lo slippage 0,5% costa il 13% dal 2018.
 
+**Lezione 142** (09/12/2026, revisione indipendente: verdetti confermati; research/margini_w32, PREREG 990ea42, 8 varianti + 1 studio di eventi, Holm m = 6): le altre
+correzioni proposte dalla revisione esterna non migliorano W3.2: 5 respinte, 3 inerti, 0 passano.
+**Isteresi ±0,2 sul flusso: respinta** (BTC dal 2018 284.575 → 171.829 $, MAR 1,22 → 1,01; 5 trade su 5 peggiori; placebo
+p 0,78): il margine del flusso non porta informazione e ritardare ingressi buoni costa (conferma 132).
+**Soglie di distribuzione dimezzate: respinta**, pur riproducendo il numero della revisione (299.557 $, MAR 1,38, DD −33,5%)
+e reggendo su ritardi e placebo: poggia su 6 trade, peggiora nel 2024+ (rientro del 01/2025, −15,6%), i vicini non sono
+coerenti (×0,4 sotto W3.2) e su ETH porta il DD da −27,5 a −40,4% (MAR 1,00 → 0,56). **Soglie in z-score: respinta** (BTC DD
+−45,4%, ETH MAR 0,50). Uscire prima per distribuzione obbliga a rientrare.
+**Trailing con ATR congelato: respinto** (all'ingresso: MAR 1,36 solo a ritardo 0 e solo grazie al long del 2019, sotto W3.2
+con ogni ritardo; al miglior prezzo: peggiora ovunque): l'ATR corrente a cricchetto resta.
+**Salto dell'ingresso oltre 0,5 ATRw, stop ancorato all'ingresso, rischio dimezzato dopo 2 stop: inerti** sullo storico BTC
+(nessun ingresso saltato a 8 ore, nessuno stop spostato, mai due stop consecutivi in perdita dal 2018): sono scelte di
+prudenza operativa che il backtest non può né confermare né smentire; il salto dell'ingresso cambia segno con l'ora di
+esecuzione (MAR +0,61 a 12 ore, −0,12 a 24 ore), cioè rumore.
+**Eccesso short fuori campione: resta ipotesi.** Su Bitstamp 2012–2017 senza flusso ci sono solo 3 short chiusi e 1 evento
+(+0,04 log); con la definizione larga 2 eventi, uno negativo. Un campione storico fuori origine non esiste: la verifica è
+solo dal vivo (lezione 141). Metodo: un criterio "migliora" va letto solo su varianti che cambiano almeno un trade; un placebo
+contro dati ruotati dice che il dato conta, non che la variante batte la regola in uso. **Dalla revisione indipendente:** tutti i "miglioramenti" di DD di questo studio (soglia short dimezzata, salto dell'ingresso, ATR dell'ingresso) passano da uno o due trade (short del 15–16/03/2020, long di maggio 2019). Quando un guadagno di MAR viene dal DD, il controllo "senza il migliore" va fatto togliendo il trade che determina il DD, non quello con il maggior Δlog di equity. Su ETH la soglia long di distribuzione di W3.2 sta su un picco stretto: è un rischio da diagnosticare, non una variante da cercare.
+
+**Lezione 143** (09/12/2026, revisione indipendente: verdetto confermato, frase corretta; research/eth_soglia_distribuzione, PREREG 3e2f926, diagnosi senza varianti): il picco della soglia long di distribuzione su ETH non si conferma con la misura preregistrata, ma il margine è stretto. Indice di fragilità "robusta": 9/9 a ritardo 0, 7/9 (il minimo della classe) a 8–24 h. A ritardo 0 il MAR resta 0,95–1,06 fra ×0,80 e ×1,25 (trade identici a W3.2 solo fra ×0,90 e ×1,15); a 8–24 h regge solo fra −10% e +25% (a ×0,80 MAR −14/−24%). Fuori ci sono due scogli, ciascuno di un solo trade: a ×0,75 MAR 0,70 e DD −36% (long dell'11/2024, c = fund7/soglia 0,85), a ×1,30 MAR 0,59 e DD −40% (long del 09/2021, c 1,27). Per la regola del PREREG l'origine è "diffusa" (6 trade da 4 decisioni di soglia), ma il MAR fuori dal tratto dipende da 2–3 trade. ETH non vive più vicino alla soglia di BTC (circa 9% delle domeniche rilevanti in (0,75; 1,5] per entrambi); ha 5 uscite per distribuzione in 7 anni e una sola decide il DD. Uno spostamento del 25–30% della soglia, o del livello del funding, toglie al MAR il 30–40%. Non è un motivo per cambiare la soglia; i numeri di ETH vanno letti come "MAR circa 1,0 su un tratto stretto, 0,6–0,7 appena fuori". Metodo: un indice su finestra fissa (±20%) può dire "robusta" anche se la curva cade appena fuori; riportare sempre il tratto contiguo per ogni ritardo e il trade che fa ciascun gradino.
+
 ## Memoria dell'algoritmo principale · W2 + MACD (aggiornata 05/11/2026) — LEGGERE PER PRIMA
 Unica strategia del tool e dei segnali reali dal 05/11/2026 (decisione dell'utente: "il settimanale con grandi quantità di denaro
 e poco rischio funziona molto di più"). Tutto il resto (v2 giornaliera, intraday, materie prime) è spento o rimosso. Le sezioni

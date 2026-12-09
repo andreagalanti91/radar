@@ -167,11 +167,13 @@ class TestNumeri(unittest.TestCase):
         m = all_messages()
         v = {k: "\n".join(visible(t)) for k, t in m.items()}
         # segnale: entrata, importo, uscita in perdita (con la perdita stimata)
-        self.assertIn("Entrata: ~<b>$77.000</b> a mercato, lun 24/08", v["segnale"])
-        self.assertIn("Importo: $50.000 = 0,6500 BTC su $50.000", v["segnale"])
-        self.assertIn("🛑 Uscita in perdita: $70.000 (circa −$4.700)", v["segnale"])
+        # revisione O-C1/O-C3 (09/12/2026): orario UTC e italiano, nozionale come dato principale, stop come ordine
+        self.assertIn("Entrata: a mercato lun 24/08 00:00 UTC = 02:00 in Italia", v["segnale"])
+        self.assertIn("Importo: <b>$50.000</b> su $50.000 · ≈ 0,6500 BTC al prezzo di domenica ($77.000)", v["segnale"])
+        self.assertIn("🛑 Uscita in perdita: piazza uno stop-market di vendita a <b>$70.000</b> sull'exchange, per tutta la "
+                      "quantità comprata (circa −$4.700)", v["segnale"])
         # ingresso: prezzo reale, importo, risultato, uscita automatica
-        self.assertIn("Importo: $50.000 = 0,6426 BTC su $50.000", v["ingresso"])
+        self.assertIn("Importo: <b>$50.000</b> su $50.000 · ≈ 0,6426 BTC al prezzo del modello ($77.812)", v["ingresso"])
         self.assertIn("Prezzo ora: $77.000 · <b>−1,00%</b> (−$500)", v["ingresso"])
         self.assertIn("🛑 Uscita automatica: <b>$70.000</b>", v["ingresso"])
         # uscita automatica spostata: esito in $ se scatta (scelta 6), stesso dato della dashboard

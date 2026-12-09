@@ -1,0 +1,76 @@
+- BTC dal 2018 · modifiche spente: identico
+- BTC dal 2018 · segnali ricalcolati con le soglie di W3.2: identico
+- BTC dal 2018 · banda sul flusso 0 con grandezza esplicita: identico
+- BTC dal 2018 · trailing 2,5 esplicito: identico
+- BTC dal 2018 · salto ingresso a soglia 1e9: identico
+- BTC dal 2018 · salto ingresso a soglia 1e9 (solo avverso): identico
+- BTC dal 2018 · elenco segnali da saltare vuoto: identico
+- BTC dal 2018 · taglio del rischio dopo 1e9 stop: identico
+- BTC dal 2018 · taglio del rischio con fattore 1: identico
+- BTC dal 2018 · elenco ingressi dimezzati vuoto: identico
+- BTC dal 2018 · vendite forzate: elenco vuoto: identico
+- BTC dal 2018 · eccesso short con quota 0: identico
+- BTC dal 2018 · candele orarie con ritardo 0: identico
+- BTC dal 2018 · slippage esplicito 0,1%: identico
+- BTC dal 2018 · blocco vuoto: identico
+- BTC dal 2021 · modifiche spente: identico
+- BTC dal 2021 · segnali ricalcolati con le soglie di W3.2: identico
+- BTC dal 2021 · banda sul flusso 0 con grandezza esplicita: identico
+- BTC dal 2021 · trailing 2,5 esplicito: identico
+- BTC dal 2021 · salto ingresso a soglia 1e9: identico
+- BTC dal 2021 · salto ingresso a soglia 1e9 (solo avverso): identico
+- BTC dal 2021 · elenco segnali da saltare vuoto: identico
+- BTC dal 2021 · taglio del rischio dopo 1e9 stop: identico
+- BTC dal 2021 · taglio del rischio con fattore 1: identico
+- BTC dal 2021 · elenco ingressi dimezzati vuoto: identico
+- BTC dal 2021 · vendite forzate: elenco vuoto: identico
+- BTC dal 2021 · eccesso short con quota 0: identico
+- BTC dal 2021 · candele orarie con ritardo 0: identico
+- BTC dal 2021 · slippage esplicito 0,1%: identico
+- BTC dal 2021 · blocco vuoto: identico
+- ETH da inizio dati · modifiche spente: identico
+- ETH da inizio dati · segnali ricalcolati con le soglie di W3.2: identico
+- ETH da inizio dati · banda sul flusso 0 con grandezza esplicita: identico
+- ETH da inizio dati · trailing 2,5 esplicito: identico
+- ETH da inizio dati · salto ingresso a soglia 1e9: identico
+- ETH da inizio dati · salto ingresso a soglia 1e9 (solo avverso): identico
+- ETH da inizio dati · elenco segnali da saltare vuoto: identico
+- ETH da inizio dati · taglio del rischio dopo 1e9 stop: identico
+- ETH da inizio dati · taglio del rischio con fattore 1: identico
+- ETH da inizio dati · elenco ingressi dimezzati vuoto: identico
+- ETH da inizio dati · vendite forzate: elenco vuoto: identico
+- ETH da inizio dati · eccesso short con quota 0: identico
+- ETH da inizio dati · candele orarie con ritardo 0: identico
+- ETH da inizio dati · slippage esplicito 0,1%: identico
+- ETH da inizio dati · blocco vuoto: identico
+- ETH dal 2021 · modifiche spente: identico
+- ETH dal 2021 · segnali ricalcolati con le soglie di W3.2: identico
+- ETH dal 2021 · banda sul flusso 0 con grandezza esplicita: identico
+- ETH dal 2021 · trailing 2,5 esplicito: identico
+- ETH dal 2021 · salto ingresso a soglia 1e9: identico
+- ETH dal 2021 · salto ingresso a soglia 1e9 (solo avverso): identico
+- ETH dal 2021 · elenco segnali da saltare vuoto: identico
+- ETH dal 2021 · taglio del rischio dopo 1e9 stop: identico
+- ETH dal 2021 · taglio del rischio con fattore 1: identico
+- ETH dal 2021 · elenco ingressi dimezzati vuoto: identico
+- ETH dal 2021 · vendite forzate: elenco vuoto: identico
+- ETH dal 2021 · eccesso short con quota 0: identico
+- ETH dal 2021 · candele orarie con ritardo 0: identico
+- ETH dal 2021 · slippage esplicito 0,1%: identico
+- ETH dal 2021 · blocco vuoto: identico
+- sintetico · rami ereditati uguali al motore di w33_verifica (8 configurazioni): ok
+- sintetico · H1 banda: ingressi e uscite per distribuzione solo oltre la banda, e risultato diverso da W3.2: ok
+- sintetico · H1 placebo: segno vero, grandezza ruotata; la rotazione conserva i valori: ok
+- sintetico · H2 soglie: uscite per distribuzione coerenti con le soglie (assolute dimezzate e z-score): ok
+- sintetico · H2 placebo: funding ruotato eseguito senza errori: ok
+- sintetico · H3 trailing 'entry': livello di stop giornaliero uguale al ricalcolo indipendente, diverso da W3.2: ok
+- sintetico · H3 trailing 'best': livello di stop giornaliero uguale al ricalcolo indipendente, diverso da W3.2: ok
+- sintetico · H3 moltiplicatore del trailing 2,0: risultato diverso da W3.2: ok
+- sintetico · H4a salto (abs): eseguiti solo gli ingressi entro la soglia, saltati quelli oltre: ok
+- sintetico · H4a salto (adverse): eseguiti solo gli ingressi entro la soglia, saltati quelli oltre: ok
+- sintetico · H4a placebo: i segnali indicati non vengono eseguiti: ok
+- sintetico · H4b ancoraggio: stop iniziale dal prezzo eseguito; esposizione invariata ('stop') o ricalcolata ('stop+expo'): ok
+- sintetico · H5 dopo 1 stop: rischio dimezzato e ripristinato come da regola: ok
+- sintetico · H5 dopo 2 stop: rischio dimezzato e ripristinato come da regola: ok
+- sintetico · H5 placebo: dimezzati solo gli ingressi indicati: ok
+- sintetico · H6: senza flusso W3.2 non entra mai, 'noflow' apre long e short, 'S' solo short; vendita forzata su short: ok

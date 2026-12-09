@@ -5,6 +5,7 @@ Comandi (W3.2 su BTC ed ETH):
   /entrato <prezzo> [quantità] [btc|eth] [long|short] [comm <$>] [importo <$>] · ingresso eseguito
   /aggiungi <prezzo> [quantità] [comm <$>] · un altro pezzo dello stesso ingresso (ordine riempito in più volte)
   /uscito <prezzo> [quantità] [comm <$>] [motivo] · uscita (con una quantità minore di quella aperta: uscita parziale)
+  /nonentro [btc|eth] · non segui il segnale (ingresso o uscita) che attende conferma: chiude i promemoria (radar/conferme.py)
   /exchange bybit|okx · /registro · /aiuto
   Asset: scritto (btc/eth) o dedotto dal prezzo (≥ 20.000 $ = BTC, sotto = ETH). Strategia: sempre W3.2.
 Tolti il 05/12/2026 (stato/BOT-STATI.md, «Da togliere»): la seconda tranche di v2 e la scelta «v2» (strategia spenta dal
@@ -37,6 +38,7 @@ HELP = ("📒 <b>Diario delle operazioni vere · W3.2 su BTC ed ETH</b>\n"
         "/entrato 2150 importo 29000 eth · in alternativa alla quantità, l'importo in $\n"
         "/aggiungi 65300 0,05 comm 1,6 · altro pezzo dello stesso ingresso\n"
         "/uscito 59800 btc comm 13,5 · uscita (con una quantità minore di quella aperta: uscita parziale)\n"
+        "/nonentro btc · non segui il segnale (o non eri in posizione all'uscita): niente altri promemoria\n"
         "/registro · ultime operazioni vere contro il modello · /exchange bybit|okx\n"
         "Asset, lato e segnale si deducono se non li scrivi (BTC se il prezzo è ≥ $20.000, altrimenti ETH). "
         "Commissioni: il totale in $ dell'eseguito (funding incluso, se vuoi). Virgola o punto vanno bene.\n"
@@ -437,6 +439,8 @@ def handle(text: str, when: str, j: dict, state: dict) -> str:
         return _reply_text("✅", None, f"Exchange impostato: {esc(ex)}", "Vale per i trade aperti e per i prossimi.")
     if cmd == "registro":
         return summary(j)
+    if cmd in ("nonentro", "non_entro"):
+        return _non_entro(a, when, j, state)
     if cmd == "entrato":
         if not a["price"]:
             return E("Manca il prezzo", "Esempio: /entrato 65150 0,45 btc comm 14,7")
@@ -507,6 +511,34 @@ def handle(text: str, when: str, j: dict, state: dict) -> str:
                            f"Medio d'ingresso: {_px(t['avg'])} · {_pct(t['result_pct'])} sul prezzo",
                            res, _cmp_text(t), f"{label(t)} · id {t['id']}")
     return E("Comando non riconosciuto", "Scrivi /aiuto per l'elenco.")
+
+
+SKIPS_MAX = 50
+
+
+def _non_entro(a: dict, when: str, j: dict, state: dict) -> str:
+    """/nonentro [btc|eth]: l'utente non segue il segnale W3.2 in attesa di conferma (ingresso, o uscita senza posizione).
+    Si registra in j["skips"] (radar/conferme.py lo legge e chiude l'attesa: nessun altro promemoria). Nessun effetto sul
+    modello. Asset: scritto, oppure l'unico con un'attesa di conferma, oppure l'unico con un segnale o un'uscita in corso."""
+    attese = list(((state.get("conferme") or {}).get("attese") or {}).values())
+    asset = a.get("asset")
+    if not asset:
+        cand = sorted({x.get("asset") or "BTC" for x in attese})
+        if not cand:
+            cand = sorted({x for x in ASSETS if (state.get(_wkey(x)) or {}).get("status") in ("segnale", "uscita")})
+        if len(cand) != 1:
+            return _reply_text("❔", None, "Specifica l'asset", "Scrivi /nonentro btc oppure /nonentro eth.")
+        asset = cand[0]
+    mine = [x for x in attese if (x.get("asset") or "BTC") == asset]
+    kind = mine[0].get("kind") if mine else None
+    sd = mine[0].get("signal_date") if mine else None
+    j.setdefault("skips", []).append({"asset": asset, "time": when, "kind": kind, "signal_date": sd})
+    j["skips"] = j["skips"][-SKIPS_MAX:]
+    what = ("l'ingresso" if kind == "ingresso" else "l'uscita" if kind == "uscita" else "il segnale in corso")
+    return _reply_text("✅", asset, "Registrato: non segui questo segnale",
+                       f"Riguarda {what} W3.2" + (f" del segnale del {sd[8:10]}/{sd[5:7]}" if sd else "") + ".",
+                       "Nessun altro promemoria. Il modello W3.2 continua e i suoi avvisi restano.",
+                       "Se poi entri o esci, registra comunque con /entrato o /uscito.")
 
 
 def summary(j: dict, n: int = 5) -> str:

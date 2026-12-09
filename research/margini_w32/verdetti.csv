@@ -1,0 +1,11 @@
+ipotesi,variante,criterio,esito,n_cambiati,p_grezzo,p_holm,mar_w32,mar_var
+H2,riproduzione,"numero dichiarato (±3% capitale, ±0,05 MAR)",riprodotto,,,,,
+H1,H1,C1 NO · C2 NO · C3 NO · C4 NO · C5 NO · C6 NO,"RESPINTA (non passa: C1, C2, C3, C4, C5, C6)",5.0,0.7812187812187812,1.0,1.22,1.006
+H2,H2a,C1 NO · C2 sì · C3 NO · C4 sì · C5 NO · C6 sì · C8 sì,"RESPINTA (non passa: C1, C3, C5)",6.0,0.000999000999000999,0.011988011988011988,1.22,1.381
+H2,H2b,C1 NO · C2 NO · C3 NO · C4 NO · C5 NO · C6 sì,"RESPINTA (non passa: C1, C2, C3, C4, C5)",7.0,0.002997002997002997,0.011988011988011988,1.22,0.962
+H3,H3a,C1 NO · C2 NO · C3 NO · C4 NO · C5 NO,"RESPINTA (non passa: C1, C2, C3, C4, C5)",3.0,,1.0,1.22,1.181
+H3,H3b,C1 NO · C2 NO · C3 NO · C4 NO · C5 NO · C8 sì,"RESPINTA (non passa: C1, C2, C3, C4, C5)",7.0,,1.0,1.22,1.356
+H4,H4a,C1 NO · C2 NO · C3 sì · C4 NO · C5 sì,INERTE (identica a W3.2 su BTC),0.0,,1.0,1.261,1.261
+H4,H4b,C1 NO · C2 NO · C4 NO · C5 sì,INERTE (identica a W3.2 su BTC),0.0,,1.0,1.261,1.261
+H5,H5,C1 NO · C2 NO · C3 NO · C4 NO · C5 NO,INERTE (identica a W3.2 su BTC),0.0,,1.0,1.22,1.22
+H6,H6 P,"≥ 6 eventi chiusi e ≥ 6 episodi, Δlog > 0 in ≥ 2/3, media > 0, p ≤ 0,05 (Holm)","CAMPIONE INSUFFICIENTE (1 eventi chiusi, 1 episodi: < 6): resta ipotesi",1.0,0.002997002997002997,0.014985014985014984,,
