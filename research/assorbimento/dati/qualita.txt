@@ -1,0 +1,34 @@
+fonte https://data.binance.vision/data (spot e futures/um), fine dati 2026-11-30, cache /tmp/claude-0/-home-user-radar/b7a8e2e4-b649-54a9-beae-979c8acc3deb/scratchpad/cache_binance
+BTCUSDT perp: file attesi 83, presenti 83, mancanti 0 [], senza checksum 0, 155 MB
+BTCUSDT perp: file con tempi in microsecondi 0
+BTCUSDT perp: 3637440 minuti, 2020-01-01 00:00:00 -> 2026-11-30 23:59:00, minuti mancanti 0
+BTCUSDT perp: giorni con < 95% dei minuti: 0 []
+BTCUSDT perp: buchi più lunghi (minuti, inizio): []
+BTCUSDT perp: taker_buy_quote > quote_volume 0, quote_volume < 0 0, volume zero 369, OHLC incoerenti 0, NaN 0
+BTCUSDT perp: |delta| medio per minuto 2,555,300 $
+BTCUSDT perp: OHLC identico a build/BTCUSDT_1m.npz (studi 144-145): sì
+BTCUSDT spot: file attesi 83, presenti 83, mancanti 0 [], senza checksum 0, 180 MB
+BTCUSDT spot: file con tempi in microsecondi 23
+BTCUSDT spot: 3635115 minuti, 2020-01-01 00:00:00 -> 2026-11-30 23:59:00, minuti mancanti 2325
+BTCUSDT spot: giorni con < 95% dei minuti: 12 ['2020-02-19', '2020-03-04', '2020-04-25', '2020-06-28', '2020-12-21', '2021-02-11', '2021-03-06', '2021-04-20', '2021-04-25', '2021-08-13', '2021-09-29', '2023-03-24']
+BTCUSDT spot: buchi più lunghi (minuti, inizio): [(354, '2020-02-19 11:36:00'), (284, '2021-04-25 04:01:00'), (270, '2021-08-13 02:00:00'), (230, '2020-12-21 14:10:00'), (210, '2020-06-28 02:00:00'), (150, '2021-04-20 02:00:00'), (150, '2020-04-25 02:00:00'), (128, '2020-03-04 09:22:00')]
+BTCUSDT spot: taker_buy_quote > quote_volume 0, quote_volume < 0 0, volume zero 211, OHLC incoerenti 0, NaN 0
+BTCUSDT spot: |delta| medio per minuto 390,625 $
+BTCUSDT funding: presente (7578 settlement)
+ETHUSDT perp: file attesi 83, presenti 83, mancanti 0 [], senza checksum 0, 155 MB
+ETHUSDT perp: file con tempi in microsecondi 0
+ETHUSDT perp: 3637440 minuti, 2020-01-01 00:00:00 -> 2026-11-30 23:59:00, minuti mancanti 0
+ETHUSDT perp: giorni con < 95% dei minuti: 0 []
+ETHUSDT perp: buchi più lunghi (minuti, inizio): []
+ETHUSDT perp: taker_buy_quote > quote_volume 0, quote_volume < 0 0, volume zero 302, OHLC incoerenti 0, NaN 0
+ETHUSDT perp: |delta| medio per minuto 1,449,745 $
+ETHUSDT perp: OHLC identico a build/ETHUSDT_1m.npz (studi 144-145): sì
+ETHUSDT spot: file attesi 83, presenti 83, mancanti 0 [], senza checksum 0, 169 MB
+ETHUSDT spot: file con tempi in microsecondi 23
+ETHUSDT spot: 3635114 minuti, 2020-01-01 00:00:00 -> 2026-11-30 23:59:00, minuti mancanti 2326
+ETHUSDT spot: giorni con < 95% dei minuti: 12 ['2020-02-19', '2020-03-04', '2020-04-25', '2020-06-28', '2020-12-21', '2021-02-11', '2021-03-06', '2021-04-20', '2021-04-25', '2021-08-13', '2021-09-29', '2023-03-24']
+ETHUSDT spot: buchi più lunghi (minuti, inizio): [(354, '2020-02-19 11:36:00'), (284, '2021-04-25 04:01:00'), (270, '2021-08-13 02:00:00'), (231, '2020-12-21 14:09:00'), (210, '2020-06-28 02:00:00'), (150, '2021-04-20 02:00:00'), (150, '2020-04-25 02:00:00'), (128, '2020-03-04 09:22:00')]
+ETHUSDT spot: taker_buy_quote > quote_volume 0, quote_volume < 0 0, volume zero 210, OHLC incoerenti 0, NaN 0
+ETHUSDT spot: |delta| medio per minuto 223,587 $
+ETHUSDT funding: presente (7578 settlement)
+tempo 138 s
