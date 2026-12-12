@@ -340,5 +340,10 @@ def split(report: dict, liq_on: bool = False) -> tuple[dict, dict[str, str]]:
         txt = dump(body)
         files[LAZY_FILES[k]] = txt
         r["_lazy"][k] = f"{LAZY_FILES[k]}?v={hashlib.sha1(txt.encode()).hexdigest()[:10]}"
+    alc = r.pop("alc", None)
+    if alc is not None:   # liquidazioni stimate ALC della vista Breve (radar/alc.py, ~80 KB): alc.json, scaricato con la libreria dei grafici
+        txt = dump({"alc": alc})
+        files["alc.json"] = txt
+        r["_lazy"]["alc"] = f"alc.json?v={hashlib.sha1(txt.encode()).hexdigest()[:10]}"
     files["resto.json"] = dump(resto)
     return r, files

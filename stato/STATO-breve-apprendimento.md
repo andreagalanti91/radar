@@ -1,6 +1,6 @@
 # STATO — Strumento di breve termine + auto-apprendimento
 
-**Stato:** IN CORSO
+**Stato:** COMPLETATO (resta un ricontrollo: livelli Hyperliquid ETH)
 **Avvio:** 09/12/2026
 
 ## Prompt originale
@@ -24,8 +24,10 @@ migliora e pubblica".
 5. Verifica e pubblicazione.
 
 ## Prossima azione
-Utente 09/12: "Ok procedi con tutto. Ma il bot manterrei quello che già abbiamo." In corso (3 agenti, file separati):
-1) diario: parola chiave `breve` sui comandi esistenti (/entrato, /uscito, /registro), separata da W3.2 e dalle conferme;
-2) liqsnap + funding_live anche per ETH, OI orario salvato (data/oi_1h.csv);
-3) scheda "Cosa ha imparato il radar" in dashboard.
-Poi: agganciare breve_registro al report e mostrarlo nella vista Breve; suite pulita, commit, deploy, verifica 400/1280.
+Pubblicato e verificato (09/12): diario con «breve» (09eedbb), dati ETH (liqsnap/funding/OI), scheda «Cosa ha imparato il radar»,
+note della vista Breve (b3c1dac), controllo giornaliero dei wallet seguiti (8bfd381, primo giro: W1 da osservare per leva 1,28,
+W2/W3 validi). Run 48416656604, sito = artifact.
+Da ricontrollare dopo le 23:25 UTC: data/liqsnap/hl_eth_state.json sul ramo pubblicato (la catena liqsnap.yml in corso era
+partita da b111efa, senza il codice ETH) e che la vista Breve di ETH mostri i livelli o la nota.
+Studi: lezione 144 (squeeze, 6/6 respinte) e 145 (failed breakout di Pigeon, regola respinta; short senza filtro resta ipotesi
+solo per regola, rivalutazione su carta 30/11/2027).

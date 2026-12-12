@@ -1,0 +1,54 @@
+Conteggio degli eventi sui dati reali (nessuna uscita simulata, nessun rendimento). Definizione primaria.
+Episodio = primo evento di un grappolo (almeno W = 60 minuti dall'evento precedente).
+Esiti dell'ordine calcolati sugli episodi, senza la regola «una posizione per asset» (stima per eccesso).
+
+== Punti della griglia (15 min) per asset e lato, tutto il periodo
+BTCUSDT long: delta oltre 3 sigma 2799 | + sweep 24 h 2100 | assorbiti 270 | non assorbiti 1830 | misura non definita 0
+BTCUSDT short: delta oltre 3 sigma 2392 | + sweep 24 h 2044 | assorbiti 213 | non assorbiti 1831 | misura non definita 0
+ETHUSDT long: delta oltre 3 sigma 3238 | + sweep 24 h 2234 | assorbiti 289 | non assorbiti 1945 | misura non definita 0
+ETHUSDT short: delta oltre 3 sigma 1971 | + sweep 24 h 1616 | assorbiti 197 | non assorbiti 1419 | misura non definita 0
+
+== Episodi ed ordini eseguiti per anno, BTC + ETH (ritardo 1 minuto)
+variante | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | sviluppo (02/2020-2024) | prova (2025-11/2026)
+V1 episodi | 51 | 64 | 24 | 33 | 54 | 58 | 41 | 226 | 99
+V1 ordini eseguiti | 16 | 26 | 13 | 10 | 16 | 29 | 20 | 81 | 49
+V1 esiti: annullato 108, ingresso 130, scaduto 87
+V2 episodi | 51 | 64 | 24 | 33 | 54 | 58 | 41 | 226 | 99
+V2 ordini eseguiti | 48 | 59 | 22 | 33 | 53 | 54 | 38 | 215 | 92
+V2 esiti: annullato 4, ingresso 307, stretto 14
+V3 episodi | 51 | 64 | 24 | 33 | 54 | 58 | 41 | 226 | 99
+V3 ordini eseguiti | 8 | 15 | 12 | 6 | 9 | 18 | 17 | 50 | 35
+V3 esiti: annullato 25, ingresso 85, scaduto 39, spot_no 176
+V4 episodi | 38 | 8 | 38 | 39 | 34 | 33 | 41 | 157 | 74
+V4 ordini eseguiti | 7 | 2 | 11 | 12 | 16 | 6 | 18 | 48 | 24
+V4 esiti: annullato 113, ingresso 72, scaduto 46
+V5 episodi | 192 | 207 | 217 | 185 | 215 | 188 | 209 | 1016 | 397
+V5 ordini eseguiti | 19 | 20 | 25 | 17 | 22 | 17 | 23 | 103 | 40
+V5 esiti: annullato 992, ingresso 143, scaduto 278
+V6 episodi | 192 | 207 | 217 | 185 | 215 | 188 | 209 | 1016 | 397
+V6 ordini eseguiti | 121 | 132 | 130 | 151 | 135 | 94 | 125 | 669 | 219
+V6 esiti: annullato 168, ingresso 888, stretto 357
+K3 episodi | 51 | 64 | 24 | 33 | 54 | 58 | 41 | 226 | 99
+K3 ordini eseguiti | 7 | 9 | 1 | 4 | 8 | 11 | 3 | 29 | 14
+K3 esiti: annullato 93, ingresso 43, scaduto 40, spot_no 149
+K4 episodi | 202 | 118 | 193 | 236 | 206 | 155 | 158 | 955 | 313
+K4 ordini eseguiti | 22 | 9 | 21 | 14 | 26 | 11 | 22 | 92 | 33
+K4 esiti: annullato 943, ingresso 125, scaduto 200
+
+== Episodi per asset (long assorbiti / short assorbiti), sviluppo e prova
+BTCUSDT long: sviluppo 109, prova 48
+BTCUSDT short: sviluppo 78, prova 42
+ETHUSDT long: sviluppo 117, prova 51
+ETHUSDT short: sviluppo 79, prova 32
+
+== Vicini del segnale: episodi long assorbiti BTC + ETH (sviluppo / prova)
+k2.5: 331 / 130
+k3.5: 161 / 63
+sweep12h: 276 / 112
+sweep48h: 167 / 88
+W30: 335 / 122
+W120: 158 / 69
+frac0.25: 77 / 41
+frac0.75: 530 / 182
+misura_clv: 327 / 106
+griglia5: 340 / 131

@@ -1,0 +1,1311 @@
+// This Pine Script® code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// ─────────────────────────────────────────────────────────────────────────────────────────────
+//  ALC Ultimate — Adaptive Liquidation Clusters  (v2.9 — light)
+//  Independent rebuild of the "ALC Ultimate" layout seen on stream (the original is a private
+//  script, so none of its code is used here). Behaviour reverse-engineered from screenshots:
+//   • 10x / 25x / 50x / 100x levels, max 20 active per tier, 10x off
+//   • every level is a zone of 0.3 ATR ("Zones: ATRx0.3"); pivots of length 5 ("Piv: 5")
+//   • swept levels turn grey and stop at the sweep bar; a dot marks the sweep
+//   • Sweep Log results: PENDING → BOUNCE or CASCADE
+//   • Bounce Rate = BOUNCE / (BOUNCE + CASCADE) over the LAST 50 sweep events
+//     (in all three screenshots resolved + pending = 50)
+//   • a cluster = ≥3 overlapping zones on the same side; "3L / 11.8W" = 3 levels, weight 11.8
+//
+//  Engine
+//   1. Anchors: bars with a volume (or open-interest) spike and confirmed swing pivots are
+//      treated as places where leveraged positions were opened. Anchor weight = relative
+//      volume (or relative OI growth) of that bar.
+//   2. Liquidation price per tier (linear USDT perp, isolated margin, Bybit/Binance form):
+//         long  liq = entry × (1 − 1/L) / (1 − MMR)   short liq = entry × (1 + 1/L) / (1 + MMR)
+//   3. A level is swept when price trades through it: it turns grey, a dot is printed in the
+//      tier colour and a sweep event is logged (Count = levels swept on that bar).
+//   4. An event becomes BOUNCE as soon as price reclaims the swept level by X ATR; if that has
+//      not happened after N bars it becomes BOUNCE if price is back on the reclaim side of the
+//      level, otherwise CASCADE (the liquidations kept cascading).
+//
+//  These are ESTIMATES. TradingView scripts cannot read exchange liquidation feeds or order
+//  books; "PROXY" means the volume model is used, "OI" means EXCHANGE:SYMBOL_OI was found.
+// ─────────────────────────────────────────────────────────────────────────────────────────────
+//@version=6
+indicator("ALC Ultimate — Adaptive Liquidation Clusters", shorttitle = "ALC Ultimate", overlay = true,
+     max_lines_count = 500, max_boxes_count = 500, max_labels_count = 500, max_polylines_count = 10, calc_bars_count = 2000)
+
+// ═════════════════════════════════════════ INPUTS ═════════════════════════════════════════
+const string G_PRE = "Preset"
+const string G_LEV = "Leverage tiers"
+const string G_ANC = "Anchor engine"
+const string G_CLU = "Zones & clusters"
+const string G_SWP = "Sweeps & bounce statistics"
+const string G_HTF = "Higher-timeframe levels"
+const string G_CVD = "CVD bias"
+const string G_VIS = "Visuals"
+const string G_DSH = "Dashboard"
+const string G_ALR = "Alerts"
+const string G_BIA = "Bias & projection"
+
+presetIn      = input.string("Custom", "Preset", options = ["Custom", "Scalp", "Intraday", "Swing"], group = G_PRE,
+     tooltip = "Custom uses the values below. Scalp / Intraday / Swing override the settings marked with (P).", display = display.none)
+
+on10          = input.bool(false, "10x",  inline = "t10",  group = G_LEV)
+col10         = input.color(#26a69a, "",  inline = "t10",  group = G_LEV)
+mult10        = input.float(1.0, "weight", minval = 0.0, step = 0.1, inline = "t10", group = G_LEV, display = display.none)
+on25          = input.bool(true,  "25x",  inline = "t25",  group = G_LEV)
+col25         = input.color(#3d8bfd, "",  inline = "t25",  group = G_LEV)
+mult25        = input.float(1.0, "weight", minval = 0.0, step = 0.1, inline = "t25", group = G_LEV, display = display.none)
+on50          = input.bool(true,  "50x",  inline = "t50",  group = G_LEV)
+col50         = input.color(#f5a623, "",  inline = "t50",  group = G_LEV)
+mult50        = input.float(1.0, "weight", minval = 0.0, step = 0.1, inline = "t50", group = G_LEV, display = display.none)
+on100         = input.bool(true,  "100x", inline = "t100", group = G_LEV)
+col100        = input.color(#ef5350, "",  inline = "t100", group = G_LEV)
+mult100       = input.float(1.0, "weight", minval = 0.0, step = 0.1, inline = "t100", group = G_LEV, display = display.none)
+mmrPct        = input.float(0.5, "Maintenance margin %", minval = 0.0, maxval = 5.0, step = 0.05, group = G_LEV,
+     tooltip = "Maintenance margin rate used in the liquidation formula. 0.5% is the usual first tier on Bybit/Binance BTC perps.", display = display.none)
+
+dataMode      = input.string("Auto", "Data source", options = ["Auto", "Open Interest", "Volume Proxy"], group = G_ANC,
+     tooltip = "Auto/Open Interest: uses EXCHANGE:SYMBOL_OI when TradingView has it (crypto perps), otherwise falls back to the volume proxy.", display = display.none)
+oiCustom      = input.string("", "Custom OI symbol (optional)", group = G_ANC,
+     tooltip = "Leave empty to use EXCHANGE:SYMBOL_OI automatically. Otherwise type the open-interest ticker exactly as TradingView's symbol search shows it.", display = display.none)
+anchorMode    = input.string("Spikes + Pivots", "Anchors", options = ["Spikes + Pivots", "Spikes", "Pivots"], group = G_ANC, display = display.none)
+entrySrcIn    = input.string("HLC3", "Entry price of spike bars", options = ["HLC3", "Close", "OHLC4"], group = G_ANC, display = display.none)
+volLen        = input.int(50, "Volume / OI average length", minval = 5, group = G_ANC, display = display.none)
+spikeMultIn   = input.float(1.5, "Spike threshold ×avg (P)", minval = 0.5, step = 0.1, group = G_ANC, display = display.none)
+pivIn         = input.int(5, "Pivot length — Piv (P)", minval = 2, maxval = 50, group = G_ANC, display = display.none)
+pivBoost      = input.float(1.5, "Pivot weight boost", minval = 0.1, step = 0.1, group = G_ANC, display = display.none)
+weightCap     = input.float(6.0, "Max weight per anchor", minval = 1.0, step = 0.5, group = G_ANC, display = display.none)
+mergeAtr      = input.float(0.0, "Merge same-tier levels closer than (ATR), 0 = off", minval = 0.0, step = 0.05, group = G_ANC, display = display.none)
+maxPerTier    = input.int(20, "Max active levels per tier", minval = 5, maxval = 100, group = G_ANC, display = display.none)
+dropRule      = input.string("Oldest", "When a tier is full, drop", options = ["Oldest", "Weakest"], group = G_ANC, display = display.none)
+maxAgeIn      = input.int(1500, "Level max age in bars, 0 = never (P)", minval = 0, group = G_ANC, display = display.none)
+halfLife      = input.int(0, "Weight half-life in bars, 0 = off", minval = 0, group = G_ANC, display = display.none)
+
+zoneAtrIn     = input.float(0.30, "Zone width (ATR) (P)", minval = 0.05, step = 0.05, group = G_CLU,
+     tooltip = "Thickness of every level zone. Zones of the same side that overlap form a cluster.", display = display.none)
+minClusterN   = input.int(3, "Cluster: min levels", minval = 1, group = G_CLU, display = display.none)
+minClusterW   = input.float(0.0, "Cluster: min weight", minval = 0.0, step = 0.5, group = G_CLU, display = display.none)
+outlineTop    = input.int(0, "Outline the N heaviest clusters, 0 = off", minval = 0, maxval = 10, group = G_CLU, display = display.none)
+imbRangeAtr   = input.float(15.0, "Imbalance range (ATR)", minval = 1.0, step = 1.0, group = G_CLU, display = display.none)
+atrLen        = input.int(14, "ATR length", minval = 1, group = G_CLU, display = display.none)
+regimeLen     = input.int(300, "Regime lookback", minval = 50, group = G_CLU, display = display.none)
+
+sweepBy       = input.string("Wick", "Level swept on", options = ["Wick", "Close", "Zone edge"], group = G_SWP, display = display.none)
+bounceAtrIn   = input.float(0.50, "BOUNCE: reclaim by (ATR) (P)", minval = 0.05, step = 0.05, group = G_SWP, display = display.none)
+horizonIn     = input.int(5, "Resolve after (bars) (P)", minval = 1, group = G_SWP,
+     tooltip = "If no BOUNCE after this many bars: BOUNCE if price is back on the reclaim side of the level, else CASCADE.", display = display.none)
+cascadeAtr    = input.float(0.0, "Early CASCADE beyond (ATR), 0 = off", minval = 0.0, step = 0.25, group = G_SWP, display = display.none)
+mergeBars     = input.int(0, "Merge sweeps closer than (bars)", minval = 0, group = G_SWP, display = display.none)
+minEventW     = input.float(0.0, "Min swept weight to log an event", minval = 0.0, step = 0.5, group = G_SWP, display = display.none)
+statsEvents   = input.int(50, "Bounce Rate sample (last N events)", minval = 10, maxval = 200, group = G_SWP, display = display.none)
+
+htfOn         = input.bool(false, "HTF levels", inline = "htf", group = G_HTF)
+htfTf         = input.timeframe("240", "", inline = "htf", group = G_HTF, display = display.none)
+htfMinRv      = input.float(1.2, "HTF min relative volume", minval = 0.0, step = 0.1, group = G_HTF, display = display.none)
+htfMult       = input.float(2.0, "HTF weight multiplier", minval = 0.1, step = 0.1, group = G_HTF, display = display.none)
+
+cvdMode       = input.string("Bar approximation", "Delta source", options = ["Bar approximation", "Intrabar"], group = G_CVD,
+     tooltip = "Intrabar is more precise but downloads lower-timeframe data and is slower.", display = display.none)
+ltfIn         = input.string("Auto", "Intrabar timeframe", options = ["Auto", "1", "3", "5", "15", "60"], group = G_CVD, display = display.none)
+cvdLen        = input.int(50, "CVD lookback (bars)", minval = 5, group = G_CVD, display = display.none)
+cvdThr        = input.float(5.0, "Neutral band ±% of volume", minval = 0.0, step = 0.5, group = G_CVD, display = display.none)
+
+levelStyle    = input.string("Zones", "Level style", options = ["Zones", "Lines"], group = G_VIS, display = display.none)
+showSwept     = input.bool(true, "Swept levels (grey)", inline = "v1", group = G_VIS)
+showDots      = input.bool(true, "Sweep dots", inline = "v1", group = G_VIS)
+showResult    = input.bool(false, "Bounce/Cascade marks", inline = "v1", group = G_VIS)
+maxWidth      = input.int(4, "Max line width (Lines style)", minval = 1, maxval = 8, group = G_VIS, display = display.none)
+extendBars    = input.int(0, "Extend levels right (bars)", minval = 0, maxval = 200, group = G_VIS, display = display.none)
+drawDistPct   = input.float(12.0, "Draw only within ±% of price", minval = 0.5, step = 0.5, group = G_VIS, display = display.none)
+maxSweptDraw  = input.int(80, "Swept levels kept on chart", minval = 0, maxval = 80, group = G_VIS, display = display.none)
+
+showPanel     = input.bool(true, "Dashboard", inline = "d1", group = G_DSH)
+panelPosIn    = input.string("Top Right", "", options = ["Top Right", "Top Center", "Top Left", "Middle Right", "Bottom Left", "Bottom Right"], inline = "d1", group = G_DSH, display = display.none)
+showLog       = input.bool(true, "Sweep Log", inline = "d2", group = G_DSH)
+logPosIn      = input.string("Bottom Right", "", options = ["Bottom Right", "Bottom Center", "Bottom Left", "Middle Right", "Top Right"], inline = "d2", group = G_DSH, display = display.none)
+logRows       = input.int(6, "Log rows (max)", minval = 1, maxval = 15, group = G_DSH, display = display.none)
+logBars       = input.int(50, "Log: only events of the last N bars", minval = 5, group = G_DSH, display = display.none)
+txtSizeIn     = input.string("Tiny", "Text size", options = ["Tiny", "Small", "Normal"], group = G_DSH, display = display.none)
+
+showBias      = input.bool(true, "Bias, projection and hit rate", group = G_BIA,
+     tooltip = "Score from −100 to +100: liquidity magnet (where the liquidation clusters sit), CVD order flow and the last sweep outcome. Past the threshold it draws an arrow to the target cluster plus an invalidation line, and it keeps a record of how many projections reached the target.")
+learnMode     = input.string("Auto-learn", "Bias engine", options = ["Auto-learn", "Fixed weights"], group = G_BIA,
+     tooltip = "Auto-learn: every bar the indicator checks what price did over the next N bars and adjusts the weights of magnet, CVD and sweep outcome (online logistic regression trained on this chart). Fixed weights: uses the three weights below as they are.", display = display.none)
+learnH        = input.int(12, "Auto-learn: horizon (bars)", minval = 2, maxval = 200, group = G_BIA, display = display.none)
+learnRate     = input.float(0.05, "Auto-learn: learning rate", minval = 0.001, maxval = 1.0, step = 0.01, group = G_BIA, display = display.none)
+learnMinMv    = input.float(0.25, "Auto-learn: ignore moves smaller than (ATR)", minval = 0.0, step = 0.05, group = G_BIA, display = display.none)
+wMagnet       = input.float(0.50, "Weight: liquidity magnet", minval = 0.0, step = 0.05, group = G_BIA, display = display.none)
+wFlow         = input.float(0.25, "Weight: CVD order flow", minval = 0.0, step = 0.05, group = G_BIA, display = display.none)
+wSweep        = input.float(0.25, "Weight: last sweep outcome", minval = 0.0, step = 0.05, group = G_BIA, display = display.none)
+biasThr       = input.int(20, "Signal threshold (score)", minval = 5, maxval = 90, group = G_BIA, display = display.none)
+sweepDecay    = input.int(20, "Sweep outcome fades over (bars)", minval = 1, group = G_BIA, display = display.none)
+minInvAtr     = input.float(0.5, "Min invalidation distance (ATR)", minval = 0.1, step = 0.1, group = G_BIA, display = display.none)
+projBars      = input.int(30, "Projection drawn over (bars)", minval = 5, maxval = 300, group = G_BIA, display = display.none)
+projMaxBars   = input.int(100, "Projection expires after (bars)", minval = 5, group = G_BIA, display = display.none)
+showSignals   = input.bool(true, "Signal and outcome marks", group = G_BIA)
+pastProj      = input.int(10, "Past projections drawn (0 = off)", minval = 0, maxval = 30, group = G_BIA, display = display.none)
+showArrows    = input.bool(false, "Scenario arrows + invalidation line", group = G_BIA)
+
+const string G_PTH = "Predictive path"
+showPath      = input.bool(true, "Predictive path (dashed)", inline = "pth", group = G_PTH,
+     tooltip = "Scenario drawn into the future: first the sweep of the nearby opposite liquidity (when order flow pushes that way), then the heaviest liquidity cluster on the magnet side. Recomputed on every bar. It is a scenario, not a certainty.")
+pathColor     = input.color(#29b6f6, "", inline = "pth", group = G_PTH)
+pathSpeed     = input.float(0.35, "Path speed (ATR per bar)", minval = 0.05, step = 0.05, group = G_PTH, display = display.none)
+sweepMaxAtr   = input.float(4.0, "Sweep first if opposite cluster within (ATR)", minval = 0.0, step = 0.5, group = G_PTH, display = display.none)
+showCone      = input.bool(true, "Uncertainty cone", group = G_PTH)
+coneK         = input.float(0.5, "Cone width (ATR × √bars)", minval = 0.05, step = 0.05, group = G_PTH, display = display.none)
+pathEvery     = input.int(12, "Score the path every (bars)", minval = 1, maxval = 100, group = G_PTH, display = display.none,
+     tooltip = "Every N bars the current scenario is saved and later checked: did price reach the target within 1.5× the estimated time? The same check runs on the opposite scenario (same distance, other direction) as a baseline.")
+
+nearAlertAtr  = input.float(1.0, "Alert when nearest cluster is within (ATR)", minval = 0.1, step = 0.1, group = G_ALR, display = display.none)
+useAlertFn    = input.bool(true, "Send detailed alert() messages", group = G_ALR,
+     tooltip = "Create one alert with condition 'Any alert() function call' to receive every event with prices and weights.")
+
+// ═════════════════════════════════════ PRESET RESOLUTION ═════════════════════════════════════
+string PRESET     = presetIn
+float  spikeMult  = PRESET == "Scalp" ? 1.3  : PRESET == "Intraday" ? 1.5  : PRESET == "Swing" ? 2.0  : spikeMultIn
+int    piv        = PRESET == "Scalp" ? 3    : PRESET == "Intraday" ? 5    : PRESET == "Swing" ? 10   : pivIn
+int    maxAge     = PRESET == "Scalp" ? 600  : PRESET == "Intraday" ? 1500 : PRESET == "Swing" ? 4000 : maxAgeIn
+float  zoneAtr    = PRESET == "Scalp" ? 0.25 : PRESET == "Intraday" ? 0.30 : PRESET == "Swing" ? 0.50 : zoneAtrIn
+float  bounceAtr  = PRESET == "Scalp" ? 0.40 : PRESET == "Intraday" ? 0.50 : PRESET == "Swing" ? 0.75 : bounceAtrIn
+int    horizon    = PRESET == "Scalp" ? 4    : PRESET == "Intraday" ? 5    : PRESET == "Swing" ? 8    : horizonIn
+float  mmr        = mmrPct / 100.0
+
+// ═════════════════════════════════════════ TYPES ═════════════════════════════════════════
+type Level
+    float price
+    float weight
+    int   tier      // 0 = 10x, 1 = 25x, 2 = 50x, 3 = 100x
+    int   side      // 1 = long liquidation (sits below price), -1 = short liquidation (sits above)
+    int   born      // bar where the zone starts
+    int   chk       // bar where it was created (sweeps are checked after this bar)
+    int   hits      // how many anchors were merged into it
+    bool  htf
+
+type Swept
+    float price
+    float weight
+    int   tier
+    int   side
+    int   born
+    int   died
+
+type Proj
+    int   dir       // 1 long, -1 short
+    float entry
+    float target
+    float invalid
+    int   born
+    int   result    // 0 open, 1 target hit, 2 invalidated, 3 expired
+    int   closed    // bar where it ended
+    float exitPx    // price where it ended (target, invalidation or close at expiry)
+
+type PathRec
+    int   dir
+    float target
+    float mirror     // same distance, opposite direction (baseline)
+    float sweep      // na when the scenario goes straight to the target
+    int   born
+    int   deadline
+    bool  swept
+    bool  tgtHit
+    bool  mirHit
+    bool  inOrder    // sweep happened before the target
+
+type SweepEvent
+    int   side      // 1 = longs liquidated (price swept down), -1 = shorts liquidated (price swept up)
+    int   count
+    float weight
+    float pw        // Σ price × weight of swept levels
+    float ref       // weighted price of swept levels
+    float atr
+    int   born
+    int   last
+    int   result    // 0 pending, 1 bounce, 2 cascade
+
+// ═════════════════════════════════════════ HELPERS ═════════════════════════════════════════
+tierOn(int t) =>
+    t == 0 ? on10 : t == 1 ? on25 : t == 2 ? on50 : on100
+
+tierLev(int t) =>
+    t == 0 ? 10.0 : t == 1 ? 25.0 : t == 2 ? 50.0 : 100.0
+
+tierMult(int t) =>
+    t == 0 ? mult10 : t == 1 ? mult25 : t == 2 ? mult50 : mult100
+
+tierCol(int t) =>
+    t == 0 ? col10 : t == 1 ? col25 : t == 2 ? col50 : col100
+
+tierName(int t) =>
+    t == 0 ? "10x" : t == 1 ? "25x" : t == 2 ? "50x" : "100x"
+
+posFrom(string s) =>
+    switch s
+        "Top Right"     => position.top_right
+        "Top Center"    => position.top_center
+        "Top Left"      => position.top_left
+        "Middle Right"  => position.middle_right
+        "Bottom Left"   => position.bottom_left
+        "Bottom Center" => position.bottom_center
+        => position.bottom_right
+
+// ═════════════════════════════════════════ SERIES ═════════════════════════════════════════
+bool autoLearn = learnMode == "Auto-learn"
+float atrVal  = ta.atr(atrLen)
+float atrRank = ta.percentrank(atrVal, regimeLen)
+string regime = atrRank >= 95 ? "EXTREME" : atrRank >= 80 ? "HIGH" : atrRank <= 20 ? "LOW" : "NORMAL"
+float zoneHalf = zoneAtr * atrVal / 2.0
+
+bool inWindow = not na(atrVal)
+
+// --- Volume proxy
+float volAvg = ta.sma(nz(volume), volLen)
+float relVol = volAvg > 0 ? nz(volume) / volAvg : 1.0
+
+// --- Open interest (EXCHANGE:SYMBOL_OI). Returns na when TradingView has no OI series.
+string oiSym  = dataMode == "Volume Proxy" ? syminfo.tickerid : oiCustom != "" ? oiCustom : syminfo.prefix + ":" + syminfo.ticker + "_OI"
+float  oiReq  = request.security(oiSym, timeframe.period, close, ignore_invalid_symbol = true)
+float  oiRaw  = dataMode == "Volume Proxy" ? na : oiReq
+float  dOI    = oiRaw - oiRaw[1]
+float  dOIavg = ta.sma(math.abs(nz(dOI)), volLen)
+float  oiRel  = dOIavg > 0 ? math.max(nz(dOI), 0.0) / dOIavg : 0.0
+bool   useOI  = not na(oiRaw) and not na(oiRaw[1])
+float  drv    = useOI ? oiRel : relVol          // driver used for anchors and weights
+
+// --- Candle location value: −1 (close at low) … +1 (close at high). Skews long/short share.
+float clv       = high > low ? ((close - low) - (high - close)) / (high - low) : 0.0
+float longShare = 0.5 + 0.3 * clv               // 0.2 … 0.8 of the weight goes to long liquidations
+
+float entrySrc = entrySrcIn == "Close" ? close : entrySrcIn == "OHLC4" ? ohlc4 : hlc3
+
+// --- Pivots (confirmed `piv` bars later)
+float ph      = ta.pivothigh(high, piv, piv)
+float pl      = ta.pivotlow(low, piv, piv)
+float hiAfter = ta.highest(high, piv)
+float loAfter = ta.lowest(low, piv)
+float drvPiv  = drv[piv]
+
+int chartSec = timeframe.in_seconds(timeframe.period)
+
+// --- Higher timeframe anchors (non-repainting: previous confirmed HTF bar)
+htfData() =>
+    float va = ta.sma(nz(volume), volLen)
+    float rv = va > 0 ? nz(volume) / va : 1.0
+    float cl = high > low ? ((close - low) - (high - close)) / (high - low) : 0.0
+    [hlc3[1], rv[1], cl[1]]
+
+// A HTF lower than (or equal to) the chart is ignored, so the requests below stay valid on any chart.
+string htfTfEff = htfOn and timeframe.in_seconds(htfTf) > chartSec ? htfTf : timeframe.period
+[htfP, htfRv, htfClv] = request.security(syminfo.tickerid, htfTfEff, htfData(), lookahead = barmerge.lookahead_on)
+bool htfValid = htfOn and htfTfEff != timeframe.period
+bool htfNew   = timeframe.change(htfTfEff)
+var int htfCurStart  = na
+var int htfPrevStart = na
+if htfNew
+    htfPrevStart := htfCurStart
+    htfCurStart  := bar_index
+
+// --- CVD (volume delta)
+string ltfAuto  = chartSec <= 60 ? timeframe.period : chartSec <= 3600 ? "1" : chartSec <= 14400 ? "5" : chartSec <= 86400 ? "15" : "60"
+string ltfPick  = ltfIn == "Auto" ? ltfAuto : ltfIn
+string ltf      = cvdMode != "Intrabar" or timeframe.in_seconds(ltfPick) > chartSec ? timeframe.period : ltfPick
+
+[ltfO, ltfC, ltfV] = request.security_lower_tf(syminfo.tickerid, ltf, [open, close, volume])
+
+float ibDelta = 0.0
+int   nIb     = array.size(ltfC)
+if cvdMode == "Intrabar" and nIb > 0
+    for i = 0 to nIb - 1
+        float o_ = array.get(ltfO, i)
+        float c_ = array.get(ltfC, i)
+        float v_ = nz(array.get(ltfV, i))
+        ibDelta += c_ > o_ ? v_ : c_ < o_ ? -v_ : 0.0
+float approxDelta = high > low ? nz(volume) * ((close - low) - (high - close)) / (high - low) : 0.0
+float barDelta    = cvdMode == "Intrabar" and nIb > 0 ? ibDelta : approxDelta
+float volSum      = math.sum(nz(volume), cvdLen)
+float cvdRatio    = volSum > 0 ? math.sum(barDelta, cvdLen) / volSum : 0.0
+string cvdBias    = cvdRatio > cvdThr / 100.0 ? "LONG" : cvdRatio < -cvdThr / 100.0 ? "SHORT" : "NEUTRAL"
+
+// ═════════════════════════════════════════ STATE ═════════════════════════════════════════
+var array<Level>      levels  = array.new<Level>()
+var array<Swept>      swept   = array.new<Swept>()
+var array<SweepEvent> events  = array.new<SweepEvent>()
+var SweepEvent        lastLongEv  = na
+var SweepEvent        lastShortEv = na
+var array<Proj>       projs   = array.new<Proj>()
+var array<PathRec>    paths   = array.new<PathRec>()      // last 150 scenarios (for the hit rate)
+var array<PathRec>    pathsOpen = array.new<PathRec>()    // scenarios whose window is still running
+var int               lastResSign = 0      // +1 last resolved sweep was bullish, -1 bearish
+var int               lastResBar  = na
+
+var array<int>   tierCnt = array.new<int>(4, 0)     // active levels per tier, kept up to date incrementally
+var array<float> bnd     = array.new<float>(2, na)  // [0] highest long-liq level, [1] lowest short-liq level
+                                                    // (may be stale on the safe side, never too tight)
+
+extendBounds(float p, int s) =>
+    if s == 1
+        float b = array.get(bnd, 0)
+        array.set(bnd, 0, na(b) ? p : math.max(b, p))
+    else
+        float b = array.get(bnd, 1)
+        array.set(bnd, 1, na(b) ? p : math.min(b, p))
+    true
+
+// Adds one level (or merges it into a nearby level of the same tier/side when merging is enabled)
+// and enforces the per-tier cap.
+pushLevel(float p, float w, int t, int s, bool isHtf, int bornBar) =>
+    int bi = -1
+    float tol = mergeAtr * atrVal
+    if tol > 0
+        float bd = tol
+        int n = array.size(levels)
+        if n > 0
+            for i = 0 to n - 1
+                Level L = array.get(levels, i)
+                if L.tier == t and L.side == s
+                    float d = math.abs(L.price - p)
+                    if d <= bd
+                        bd := d
+                        bi := i
+    if bi >= 0
+        Level M  = array.get(levels, bi)
+        float nw = M.weight + w
+        M.price  := (M.price * M.weight + p * w) / nw
+        M.weight := nw
+        M.hits   := M.hits + 1
+        M.htf    := M.htf or isHtf
+        M.born   := math.min(M.born, bornBar)
+        extendBounds(M.price, s)
+    else
+        array.push(levels, Level.new(p, w, t, s, bornBar, bar_index, 1, isHtf))
+        extendBounds(p, s)
+        array.set(tierCnt, t, array.get(tierCnt, t) + 1)
+        if array.get(tierCnt, t) > maxPerTier
+            int ri = -1
+            int n2 = array.size(levels)
+            if dropRule == "Oldest"
+                for i = 0 to n2 - 1
+                    Level O = array.get(levels, i)
+                    if O.tier == t
+                        ri := i
+                        break
+            else
+                float ww = 1e20
+                for i = 0 to n2 - 1
+                    Level Q = array.get(levels, i)
+                    if Q.tier == t and Q.weight < ww
+                        ww := Q.weight
+                        ri := i
+            if ri >= 0
+                array.remove(levels, ri)
+                array.set(tierCnt, t, array.get(tierCnt, t) - 1)
+    true
+
+// Adds one anchor: projects every enabled tier on both sides.
+// lowAfter / highAfter (pivots only): skip levels that price already traded through.
+addAnchor(float entry, float w, float lShare, bool isHtf, int bornBar, float lowAfter, float highAfter) =>
+    float wc = math.min(w, weightCap)
+    for t = 0 to 3
+        if tierOn(t) and tierMult(t) > 0
+            float lev = tierLev(t)
+            float m   = tierMult(t) * (isHtf ? htfMult : 1.0)
+            float pL  = entry * (1.0 - 1.0 / lev) / (1.0 - mmr)
+            float pS  = entry * (1.0 + 1.0 / lev) / (1.0 + mmr)
+            if na(lowAfter) or pL < lowAfter
+                pushLevel(pL, wc * m * lShare, t, 1, isHtf, bornBar)
+            if na(highAfter) or pS > highAfter
+                pushLevel(pS, wc * m * (1.0 - lShare), t, -1, isHtf, bornBar)
+    true
+
+// ═════════════════════════════════════ 1) SWEEP DETECTION ═════════════════════════════════════
+var array<float> swP = array.new<float>(8, na)   // heaviest swept level per tier/side on this bar (for dots)
+var array<float> swW = array.new<float>(8, 0.0)
+array.fill(swP, na)
+array.fill(swW, 0.0)
+int   sLongN  = 0
+float sLongW  = 0.0
+float sLongPW = 0.0
+int   sShortN  = 0
+float sShortW  = 0.0
+float sShortPW = 0.0
+float edge     = sweepBy == "Zone edge" ? zoneHalf : 0.0
+
+float hiLong  = array.get(bnd, 0)
+float loShort = array.get(bnd, 1)
+bool  canHit  = (not na(hiLong) and low <= hiLong + edge) or (not na(loShort) and high >= loShort - edge)
+bool  doPrune = maxAge > 0 and bar_index % 25 == 0
+
+if inWindow and array.size(levels) > 0 and (canHit or doPrune)
+    float nHi = na
+    float nLo = na
+    for i = array.size(levels) - 1 to 0
+        Level L = array.get(levels, i)
+        bool gone = false
+        if bar_index > L.chk
+            bool hit = L.side == 1 ? (sweepBy == "Close" ? close <= L.price : low <= L.price + edge) : (sweepBy == "Close" ? close >= L.price : high >= L.price - edge)
+            if hit
+                int k = L.tier * 2 + (L.side == 1 ? 0 : 1)
+                if L.weight > array.get(swW, k)
+                    array.set(swW, k, L.weight)
+                    array.set(swP, k, L.price)
+                if L.side == 1
+                    sLongN  += 1
+                    sLongW  += L.weight
+                    sLongPW += L.price * L.weight
+                else
+                    sShortN  += 1
+                    sShortW  += L.weight
+                    sShortPW += L.price * L.weight
+                if maxSweptDraw > 0
+                    array.push(swept, Swept.new(L.price, L.weight, L.tier, L.side, L.born, bar_index))
+                    if array.size(swept) > maxSweptDraw
+                        array.shift(swept)
+                gone := true
+            else if maxAge > 0 and bar_index - L.born > maxAge
+                gone := true
+        if gone
+            array.remove(levels, i)
+            array.set(tierCnt, L.tier, array.get(tierCnt, L.tier) - 1)
+        else if L.side == 1
+            nHi := na(nHi) ? L.price : math.max(nHi, L.price)
+        else
+            nLo := na(nLo) ? L.price : math.min(nLo, L.price)
+    array.set(bnd, 0, nHi)
+    array.set(bnd, 1, nLo)
+
+// ═════════════════════════════════════ 2) SWEEP EVENTS ═════════════════════════════════════
+bool longEvNow  = inWindow and sLongN > 0 and sLongW >= minEventW and sLongW > 0
+bool shortEvNow = inWindow and sShortN > 0 and sShortW >= minEventW and sShortW > 0
+
+if longEvNow
+    bool merged = false
+    if not na(lastLongEv)
+        if lastLongEv.result == 0 and bar_index - lastLongEv.last <= mergeBars
+            lastLongEv.count  := lastLongEv.count + sLongN
+            lastLongEv.weight := lastLongEv.weight + sLongW
+            lastLongEv.pw     := lastLongEv.pw + sLongPW
+            lastLongEv.ref    := lastLongEv.pw / lastLongEv.weight
+            lastLongEv.last   := bar_index
+            merged := true
+    if not merged
+        SweepEvent ev = SweepEvent.new(1, sLongN, sLongW, sLongPW, sLongPW / sLongW, atrVal, bar_index, bar_index, 0)
+        array.push(events, ev)
+        lastLongEv := ev
+
+if shortEvNow
+    bool merged = false
+    if not na(lastShortEv)
+        if lastShortEv.result == 0 and bar_index - lastShortEv.last <= mergeBars
+            lastShortEv.count  := lastShortEv.count + sShortN
+            lastShortEv.weight := lastShortEv.weight + sShortW
+            lastShortEv.pw     := lastShortEv.pw + sShortPW
+            lastShortEv.ref    := lastShortEv.pw / lastShortEv.weight
+            lastShortEv.last   := bar_index
+            merged := true
+    if not merged
+        SweepEvent ev = SweepEvent.new(-1, sShortN, sShortW, sShortPW, sShortPW / sShortW, atrVal, bar_index, bar_index, 0)
+        array.push(events, ev)
+        lastShortEv := ev
+
+// Rolling sample: only the last `statsEvents` events exist (Bounce Rate is computed on them).
+while array.size(events) > statsEvents
+    array.shift(events)
+
+// Resolve pending events
+bool  bounceUpNow  = false   // longs were swept, price bounced up    (bullish)
+bool  bounceDnNow  = false   // shorts were swept, price bounced down (bearish)
+bool  cascadeDnNow = false   // longs were swept, liquidations kept cascading down
+bool  cascadeUpNow = false   // shorts were swept, liquidations kept cascading up
+float resRef       = na
+
+int resSum = 0
+int ne = array.size(events)
+if ne > 0
+    for j = ne - 1 to 0
+        SweepEvent e = array.get(events, j)
+        if bar_index - e.born > horizon + 4 * mergeBars + 50
+            break
+        if e.result == 0
+            // rec > 0: price is back on the reclaim side of the swept level (above it after a long sweep)
+            float rec = e.side == 1 ? close - e.ref : e.ref - close
+            if rec >= bounceAtr * e.atr
+                e.result := 1
+            else if cascadeAtr > 0 and -rec >= cascadeAtr * e.atr
+                e.result := 2
+            else if bar_index - e.last >= horizon
+                e.result := rec > 0 ? 1 : 2
+            if e.result == 1
+                resRef := e.ref
+                resSum += e.side == 1 ? 1 : -1      // bounce after a long sweep = bullish
+                if e.side == 1
+                    bounceUpNow := true
+                else
+                    bounceDnNow := true
+            else if e.result == 2
+                resRef := e.ref
+                resSum += e.side == 1 ? -1 : 1      // cascade after a long sweep = bearish
+                if e.side == 1
+                    cascadeDnNow := true
+                else
+                    cascadeUpNow := true
+if resSum != 0
+    lastResSign := resSum > 0 ? 1 : -1
+    lastResBar  := bar_index
+
+// ═════════════════════════════════════ 3) NEW ANCHORS ═════════════════════════════════════
+bool useSpikes = anchorMode != "Pivots"
+bool usePivots = anchorMode != "Spikes"
+
+if inWindow
+    if useSpikes and drv >= spikeMult
+        addAnchor(entrySrc, drv, longShare, false, bar_index, na, na)
+    if usePivots and not na(ph)
+        addAnchor(ph, math.max(nz(drvPiv), 0.5) * pivBoost, 0.5, false, bar_index - piv, loAfter, hiAfter)
+    if usePivots and not na(pl)
+        addAnchor(pl, math.max(nz(drvPiv), 0.5) * pivBoost, 0.5, false, bar_index - piv, loAfter, hiAfter)
+    if htfValid and htfNew and not na(htfP) and nz(htfRv) >= htfMinRv
+        int hb = na(htfPrevStart) ? bar_index : htfPrevStart
+        addAnchor(htfP, nz(htfRv, 1.0), 0.5 + 0.3 * nz(htfClv), true, hb, na, na)
+
+// ═════════════════════════════════════ 4) RENDER (last bar) ═════════════════════════════════════
+var array<line> drawnLines = array.new<line>()
+var array<box>  drawnBoxes = array.new<box>()
+var table panel  = na
+var table logTbl = na
+
+float nearAboveP     = na
+float nearBelowP     = na
+bool  nearClusterNow = false
+string TXT = txtSizeIn == "Tiny" ? size.tiny : txtSizeIn == "Normal" ? size.normal : size.small
+string HTX = txtSizeIn == "Tiny" ? size.small : txtSizeIn == "Normal" ? size.large : size.normal
+
+effW(Level L) =>
+    halfLife > 0 ? L.weight * math.pow(0.5, float(bar_index - L.born) / halfLife) : L.weight
+
+fmtPct(float x) =>
+    str.tostring(x, "#.#") + "%"
+
+fmtW(float x) =>
+    (x >= 0 ? "+" : "") + str.tostring(x, "#.##")
+
+// Nearest significant cluster above and below the close (same rule as the dashboard).
+nearestTargets() =>
+    float up  = na
+    float dn  = na
+    float hUp = na
+    float hDn = na
+    float hUw = 0.0
+    float hDw = 0.0
+    int n = array.size(levels)
+    if n > 0 and not na(atrVal)
+        float cWid = zoneAtr * atrVal
+        array<float> pr = array.new<float>(n)
+        array<float> wt = array.new<float>(n)
+        array<int>   sd = array.new<int>(n)
+        for i = 0 to n - 1
+            Level L = array.get(levels, i)
+            array.set(pr, i, L.price)
+            array.set(wt, i, effW(L))
+            array.set(sd, i, L.side)
+        array<int>   idx = array.sort_indices(pr, order.ascending)
+        array<float> cp  = array.new<float>()
+        array<float> cw  = array.new<float>()
+        array<int>   cn  = array.new<int>()
+        for s = 0 to 1
+            int   sv  = s == 0 ? 1 : -1
+            float gL  = na
+            float gW  = 0.0
+            float gPW = 0.0
+            int   gN  = 0
+            for ii = 0 to n - 1
+                int k = array.get(idx, ii)
+                if array.get(sd, k) == sv
+                    float p = array.get(pr, k)
+                    float w = array.get(wt, k)
+                    if not na(gL) and p - gL > cWid and gW > 0
+                        array.push(cp, gPW / gW)
+                        array.push(cw, gW)
+                        array.push(cn, gN)
+                        gW  := 0.0
+                        gPW := 0.0
+                        gN  := 0
+                    gL  := p
+                    gW  += w
+                    gPW += p * w
+                    gN  += 1
+            if gN > 0 and gW > 0
+                array.push(cp, gPW / gW)
+                array.push(cw, gW)
+                array.push(cn, gN)
+        int nc = array.size(cp)
+        if nc > 0
+            int maxN = 0
+            for c = 0 to nc - 1
+                maxN := math.max(maxN, array.get(cn, c))
+            int needN = math.min(minClusterN, maxN)
+            for c = 0 to nc - 1
+                if array.get(cn, c) >= needN and array.get(cw, c) >= minClusterW
+                    float q  = array.get(cp, c)
+                    float qw = array.get(cw, c)
+                    if q > close and (na(up) or q < up)
+                        up := q
+                    if q < close and (na(dn) or q > dn)
+                        dn := q
+                    if q > close and q - close <= imbRangeAtr * atrVal and qw > hUw
+                        hUw := qw
+                        hUp := q
+                    if q < close and close - q <= imbRangeAtr * atrVal and qw > hDw
+                        hDw := qw
+                        hDn := q
+    [up, dn, hUp, hDn]
+
+// Invalidation: the opposite cluster if it is nearer than the target, otherwise the target distance (risk:reward ≥ 1).
+invalidationFor(int dir, float tgt, float opp) =>
+    float dT = math.abs(tgt - close)
+    float dO = na(opp) ? dT : math.min(math.abs(close - opp), dT)
+    dO := math.max(dO, minInvAtr * atrVal)
+    close - dir * dO
+
+// Predictive path scenario: [direction, main target, sweep price (na = none), bars of leg 1, bars of leg 2].
+// Main target = heaviest significant cluster on the magnet side; sweep first when the nearest opposite cluster
+// is within `sweepMaxAtr` and order flow (CVD or the learned model) pushes against the magnet.
+pathScenario(float mA, float mB, string cvdB, float pu) =>
+    int   pDir = 0
+    float prim = na
+    float swPx = na
+    int   n1   = 0
+    int   n2   = 0
+    if mA + mB > 0 and not na(atrVal)
+        [u, d, hu, hd] = nearestTargets()
+        pDir := mA >= mB ? 1 : -1
+        prim := pDir == 1 ? (na(hu) ? u : hu) : (na(hd) ? d : hd)
+        float opp     = pDir == 1 ? d : u
+        bool  flowOpp = (pDir == 1 and cvdB == "SHORT") or (pDir == -1 and cvdB == "LONG") or (autoLearn and not na(pu) and ((pDir == 1 and pu < 0.45) or (pDir == -1 and pu > 0.55)))
+        if not na(prim)
+            float spd = math.max(pathSpeed * atrVal, syminfo.mintick)
+            float y0  = close
+            if not na(opp) and math.abs(close - opp) <= sweepMaxAtr * atrVal and flowOpp
+                swPx := opp - pDir * zoneHalf
+                n1   := math.max(2, math.min(200, int(math.round(math.abs(swPx - close) / spd))))
+                y0   := swPx
+            n2 := math.max(2, math.min(480 - n1, int(math.round(math.abs(prim - y0) / spd))))
+    [pDir, prim, swPx, n1, n2]
+
+// ═════════════════════════════════════ 5) BIAS & PROJECTION ═════════════════════════════════════
+// Magnet: liquidity above vs below, each level weighted by its weight and by how close it is (in ATR).
+float magA = 0.0
+float magB = 0.0
+if showBias and inWindow and array.size(levels) > 0
+    float rngB = imbRangeAtr * atrVal
+    for L in levels
+        float d = math.abs(L.price - close)
+        if d > 0 and d <= rngB
+            float wd = (halfLife > 0 ? effW(L) : L.weight) / (1.0 + d / atrVal)
+            if L.price > close
+                magA += wd
+            else
+                magB += wd
+float magnet  = magA + magB > 0 ? (magA - magB) / (magA + magB) : 0.0
+float flow    = math.max(-1.0, math.min(1.0, cvdRatio / 0.15))
+float sweepC  = na(lastResBar) ? 0.0 : lastResSign * math.exp(-float(bar_index - lastResBar) / sweepDecay)
+float wSumB   = wMagnet + wFlow + wSweep
+float scoreFixed = wSumB > 0 ? 100.0 * (wMagnet * magnet + wFlow * flow + wSweep * sweepC) / wSumB : 0.0
+
+// ---- Auto-learn: online logistic regression trained on this chart, one update per bar.
+// Label = did price rise or fall over the last `learnH` bars; features = magnet, flow, sweep outcome of that time.
+// Predictions are scored BEFORE their outcome is known (pUp[learnH]), so the accuracy shown is out-of-sample.
+var float lwM    = 2.0 * wMagnet          // starts from the fixed weights, then adapts
+var float lwF    = 2.0 * wFlow
+var float lwS    = 2.0 * wSweep
+var float lrnB     = 0.0
+var int   nLearn = 0
+var int   accN   = 0
+var int   accOK  = 0
+float pUp = na
+if autoLearn and showBias and inWindow and bar_index >= learnH
+    float mv = close - close[learnH]
+    float xm = magnet[learnH]
+    float xf = flow[learnH]
+    float xs = sweepC[learnH]
+    if not na(mv) and not na(xm) and not na(xf) and not na(xs) and math.abs(mv) >= learnMinMv * atrVal
+        float y  = mv > 0 ? 1.0 : 0.0
+        float pp = 1.0 / (1.0 + math.exp(-(lrnB + lwM * xm + lwF * xf + lwS * xs)))
+        float g  = y - pp
+        lwM := lwM + learnRate * (g * xm - 0.001 * lwM)
+        lwF := lwF + learnRate * (g * xf - 0.001 * lwF)
+        lwS := lwS + learnRate * (g * xs - 0.001 * lwS)
+        lrnB  := lrnB + learnRate * g
+        nLearn += 1
+        float pThen = pUp[learnH]
+        if not na(pThen) and math.abs(2.0 * pThen - 1.0) * 100.0 >= biasThr
+            accN += 1
+            if (pThen > 0.5) == (y > 0.5)
+                accOK += 1
+pUp := 1.0 / (1.0 + math.exp(-(lrnB + lwM * magnet + lwF * flow + lwS * sweepC)))
+float score   = autoLearn ? 100.0 * (2.0 * pUp - 1.0) : scoreFixed
+int   biasDir = score >= biasThr ? 1 : score <= -biasThr ? -1 : 0
+var int prevDir = 0
+bool turnLong  = showBias and inWindow and biasDir == 1 and prevDir != 1
+bool turnShort = showBias and inWindow and biasDir == -1 and prevDir != -1
+prevDir := biasDir
+
+// Resolve open projections (target first = hit; invalidation first or both on one bar = fail).
+bool projHitNow  = false
+bool projFailNow = false
+int  npj = array.size(projs)
+if npj > 0
+    for j = npj - 1 to 0
+        Proj q = array.get(projs, j)
+        if bar_index - q.born > projMaxBars + 5
+            break
+        if q.result == 0 and bar_index > q.born
+            bool hitT = q.dir == 1 ? high >= q.target : low <= q.target
+            bool hitI = q.dir == 1 ? low <= q.invalid : high >= q.invalid
+            if hitI
+                q.result := 2
+                q.closed := bar_index
+                q.exitPx := q.invalid
+                projFailNow := true
+            else if hitT
+                q.result := 1
+                q.closed := bar_index
+                q.exitPx := q.target
+                projHitNow := true
+            else if bar_index - q.born >= projMaxBars
+                q.result := 3
+                q.closed := bar_index
+                q.exitPx := close
+
+// Open a projection when the bias turns LONG or SHORT and there is a target cluster on that side.
+bool  projOpenLong  = false
+bool  projOpenShort = false
+float newTgt = na
+float newInv = na
+if turnLong or turnShort
+    [tUp, tDn, tHu, tHd] = nearestTargets()
+    int   dirN = turnLong ? 1 : -1
+    float tgtN = dirN == 1 ? tUp : tDn
+    if not na(tgtN)
+        newTgt := tgtN
+        newInv := invalidationFor(dirN, tgtN, dirN == 1 ? tDn : tUp)
+        array.push(projs, Proj.new(dirN, close, newTgt, newInv, bar_index, 0, na, na))
+        projOpenLong  := dirN == 1
+        projOpenShort := dirN == -1
+while array.size(projs) > statsEvents
+    array.shift(projs)
+
+// Score earlier path scenarios against what price did (target and baseline judged over the same window).
+int npa = array.size(pathsOpen)
+if npa > 0
+    for j = npa - 1 to 0
+        PathRec rec = array.get(pathsOpen, j)
+        if bar_index > rec.deadline
+            array.remove(pathsOpen, j)
+        else if bar_index > rec.born
+            if not na(rec.sweep) and not rec.swept
+                if (rec.dir == 1 and low <= rec.sweep) or (rec.dir == -1 and high >= rec.sweep)
+                    rec.swept := true
+            if not rec.tgtHit and ((rec.dir == 1 and high >= rec.target) or (rec.dir == -1 and low <= rec.target))
+                rec.tgtHit  := true
+                rec.inOrder := rec.swept
+            if not rec.mirHit and ((rec.dir == 1 and low <= rec.mirror) or (rec.dir == -1 and high >= rec.mirror))
+                rec.mirHit := true
+// Save the current scenario every `pathEvery` bars.
+if showBias and showPath and inWindow and bar_index % pathEvery == 0
+    [eDir, ePrim, eSw, eN1, eN2] = pathScenario(magA, magB, cvdBias, pUp)
+    if eDir != 0 and not na(ePrim)
+        float eDist = math.abs(ePrim - close)
+        PathRec nr = PathRec.new(eDir, ePrim, close - eDir * eDist, eSw, bar_index, bar_index + math.max(4, int(math.round(1.5 * (eN1 + eN2)))), false, false, false, false)
+        array.push(paths, nr)
+        array.push(pathsOpen, nr)
+while array.size(paths) > 150
+    array.shift(paths)
+
+var array<line>  projDraw = array.new<line>()
+var array<label> projLbls = array.new<label>()
+var polyline     pathPl   = na
+var polyline     coneUp   = na
+var polyline     coneLo   = na
+
+if barstate.islast
+    // ---- clear previous drawings
+    while array.size(drawnLines) > 0
+        line.delete(array.pop(drawnLines))
+    while array.size(drawnBoxes) > 0
+        box.delete(array.pop(drawnBoxes))
+
+    // ---- projection: both scenarios (cluster above / below) with their probability; the bias side is drawn strong
+    float curTgt = na
+    float curInv = na
+    float scUp   = na
+    float scDn   = na
+    float scHu   = na
+    float scHd   = na
+    string pathTxt = "—"
+    if showBias
+        [cUp, cDn, cHu, cHd] = nearestTargets()
+        scUp := cUp
+        scDn := cDn
+        scHu := cHu
+        scHd := cHd
+        if biasDir != 0
+            curTgt := biasDir == 1 ? cUp : cDn
+            if not na(curTgt)
+                curInv := invalidationFor(biasDir, curTgt, biasDir == 1 ? cDn : cUp)
+    while array.size(projDraw) > 0
+        line.delete(array.pop(projDraw))
+    while array.size(projLbls) > 0
+        label.delete(array.pop(projLbls))
+    if showBias
+        float pU = autoLearn ? pUp : (score + 100.0) / 200.0
+        int   xe = bar_index + projBars
+        for sd = 0 to 1
+            float tg = sd == 0 ? scUp : scDn
+            if showArrows and not na(tg)
+                bool   fav  = (sd == 0 and biasDir == 1) or (sd == 1 and biasDir == -1)
+                color  base = sd == 0 ? #22c55e : #ef5350
+                int    tr   = fav ? 0 : biasDir == 0 ? 30 : 65
+                float  pr   = sd == 0 ? pU : 1.0 - pU
+                string tx   = (fav ? "TARGET " : sd == 0 ? "▲ " : "▼ ") + str.tostring(tg, format.mintick) + " · " + str.tostring(100.0 * pr, "#") + "%"
+                array.push(projDraw, line.new(bar_index, close, xe, tg, color = color.new(base, tr), style = line.style_arrow_right, width = fav ? 3 : 1))
+                array.push(projLbls, label.new(xe, tg, tx, style = label.style_label_left, color = color.new(base, fav ? 15 : 70), textcolor = color.white, size = size.small))
+        if showArrows and not na(curInv)
+            array.push(projDraw, line.new(bar_index, curInv, xe, curInv, color = #9598a1, style = line.style_dotted, width = 1))
+            array.push(projLbls, label.new(xe, curInv, "INVALIDATION " + str.tostring(curInv, format.mintick), style = label.style_label_left, color = color.new(#5d606b, 20), textcolor = color.white, size = size.small))
+        // track record: the last projections, from entry to where they ended (green = target, red = invalidated)
+        int npd = array.size(projs)
+        if pastProj > 0 and npd > 0
+            int shown = 0
+            for j = npd - 1 to 0
+                if shown >= pastProj
+                    break
+                Proj q = array.get(projs, j)
+                int   xEnd = q.result == 0 ? bar_index : q.closed
+                float yEnd = q.result == 0 ? close : q.exitPx
+                color qc   = q.result == 1 ? #26a69a : q.result == 2 ? #ef5350 : #787b86
+                if not na(xEnd) and not na(yEnd) and xEnd > q.born
+                    array.push(projDraw, line.new(q.born, q.entry, xEnd, yEnd, color = color.new(qc, 10), style = line.style_arrow_right, width = 1))
+                    string mk = q.result == 1 ? "✓" : q.result == 2 ? "✗" : q.result == 3 ? "exp" : "…"
+                    array.push(projLbls, label.new(xEnd, yEnd, mk, style = label.style_none, textcolor = qc, size = size.small))
+                shown += 1
+
+        // ---- predictive path: optional sweep of the nearby opposite liquidity, then the heaviest cluster on the magnet side
+        if not na(pathPl)
+            polyline.delete(pathPl)
+        if not na(coneUp)
+            polyline.delete(coneUp)
+        if not na(coneLo)
+            polyline.delete(coneLo)
+        if showPath and not na(atrVal) and magA + magB > 0
+            [pDir, prim, swSc, n1s, n2s] = pathScenario(magA, magB, cvdBias, pUp)
+            bool swFirst = not na(swSc)
+            if pDir != 0 and not na(prim)
+                array<chart.point> pts = array.new<chart.point>()
+                array<chart.point> cuP = array.new<chart.point>()
+                array<chart.point> clP = array.new<chart.point>()
+                array.push(pts, chart.point.from_index(bar_index, close))
+                array.push(cuP, chart.point.from_index(bar_index, close))
+                array.push(clP, chart.point.from_index(bar_index, close))
+                float yA   = close
+                int   t0   = 0
+                float swPx = na
+                if swFirst
+                    swPx := swSc
+                    int n1 = n1s
+                    for k = 1 to n1
+                        float yy = yA + (swPx - yA) * (0.5 - 0.5 * math.cos(math.pi * k / n1))
+                        float cb = coneK * atrVal * math.sqrt(t0 + k)
+                        array.push(pts, chart.point.from_index(bar_index + t0 + k, yy))
+                        array.push(cuP, chart.point.from_index(bar_index + t0 + k, yy + cb))
+                        array.push(clP, chart.point.from_index(bar_index + t0 + k, yy - cb))
+                    t0 += n1
+                    yA := swPx
+                    array.push(projLbls, label.new(bar_index + t0, swPx, "SWEEP " + str.tostring(swPx, format.mintick) + (pDir == 1 ? " · liq long" : " · liq short"), style = pDir == 1 ? label.style_label_up : label.style_label_down, color = color.new(pathColor, 25), textcolor = color.white, size = size.small))
+                int n2 = n2s
+                for k = 1 to n2
+                    float yy = yA + (prim - yA) * (0.5 - 0.5 * math.cos(math.pi * k / n2))
+                    float cb = coneK * atrVal * math.sqrt(t0 + k)
+                    array.push(pts, chart.point.from_index(bar_index + t0 + k, yy))
+                    array.push(cuP, chart.point.from_index(bar_index + t0 + k, yy + cb))
+                    array.push(clP, chart.point.from_index(bar_index + t0 + k, yy - cb))
+                int tEnd = t0 + n2
+                pathPl := polyline.new(pts, line_color = pathColor, line_style = line.style_dashed, line_width = 2)
+                if showCone
+                    coneUp := polyline.new(cuP, line_color = color.new(pathColor, 65), line_style = line.style_dotted, line_width = 1)
+                    coneLo := polyline.new(clP, line_color = color.new(pathColor, 65), line_style = line.style_dotted, line_width = 1)
+                array.push(projLbls, label.new(bar_index + tEnd, prim, "TARGET " + str.tostring(prim, format.mintick) + (pDir == 1 ? " · liq short" : " · liq long"), style = label.style_label_left, color = color.new(pathColor, 15), textcolor = color.white, size = size.small))
+                float hrs = tEnd * timeframe.in_seconds() / 3600.0
+                string dur = hrs < 48 ? "~" + str.tostring(hrs, "#") + "h" : "~" + str.tostring(hrs / 24.0, "#.#") + "d"
+                pathTxt := (swFirst ? (pDir == 1 ? "▼ " : "▲ ") + str.tostring(swPx, format.mintick) + " → " : "") + (pDir == 1 ? "▲ " : "▼ ") + str.tostring(prim, format.mintick) + " · " + dur
+
+    float lo = close * (1.0 - drawDistPct / 100.0)
+    float hi = close * (1.0 + drawDistPct / 100.0)
+    int   x2 = bar_index + extendBars
+    bool  asZones = levelStyle == "Zones"
+
+    // ---- statistics of the active book
+    array<int> tierCount = array.new<int>(4, 0)
+    int   nLong  = 0
+    int   nShort = 0
+    float maxW   = 0.0
+    float wAbove = 0.0
+    float wBelow = 0.0
+    float imbR   = imbRangeAtr * atrVal
+    array<float> lp = array.new<float>()
+    array<float> lw = array.new<float>()
+    array<int>   lt = array.new<int>()
+    array<int>   ls = array.new<int>()
+    array<int>   lb = array.new<int>()
+    for L in levels
+        float w = effW(L)
+        array.set(tierCount, L.tier, array.get(tierCount, L.tier) + 1)
+        if L.side == 1
+            nLong += 1
+        else
+            nShort += 1
+        if L.price >= lo and L.price <= hi
+            maxW := math.max(maxW, w)
+        if L.price > close and L.price - close <= imbR
+            wAbove += w
+        if L.price < close and close - L.price <= imbR
+            wBelow += w
+        array.push(lp, L.price)
+        array.push(lw, w)
+        array.push(lt, L.tier)
+        array.push(ls, L.side)
+        array.push(lb, L.born)
+
+    // ---- swept levels: grey, ending on the sweep bar
+    if showSwept
+        for S in swept
+            if S.price >= lo and S.price <= hi
+                if asZones
+                    float sh = zoneHalf * (0.35 + 0.65 * math.min(1.0, S.weight / math.max(maxW, 1e-9)))
+                    array.push(drawnBoxes, box.new(S.born, S.price + sh, S.died, S.price - sh, border_color = color.new(#787b86, 100), border_width = 0, bgcolor = color.new(#787b86, 78)))
+                else
+                    array.push(drawnLines, line.new(S.born, S.price, S.died, S.price, color = color.new(#787b86, 70), style = line.style_solid, width = 1))
+
+    // ---- active levels: tier colour, opacity (and line width) by weight
+    if maxW > 0
+        for L in levels
+            if L.price >= lo and L.price <= hi
+                float nrm = effW(L) / maxW
+                color lc  = tierCol(L.tier)
+                if asZones
+                    int   tr = int(math.round(82 - 62 * nrm))
+                    float zh = zoneHalf * (0.35 + 0.65 * nrm)
+                    array.push(drawnBoxes, box.new(L.born, L.price + zh, x2, L.price - zh, border_color = color.new(lc, L.htf ? 30 : 100), border_width = L.htf ? 1 : 0, border_style = line.style_dashed, bgcolor = color.new(lc, tr)))
+                else
+                    int wd = 1 + int(math.round(nrm * (maxWidth - 1)))
+                    int tr = int(math.round(85 - 65 * nrm))
+                    array.push(drawnLines, line.new(L.born, L.price, x2, L.price, color = color.new(lc, tr), style = L.htf ? line.style_dashed : line.style_solid, width = wd))
+
+    // ---- clusters: zones of the same side that overlap (gap between neighbours ≤ zone width)
+    float cWid = zoneAtr * atrVal
+    array<float> cP = array.new<float>()
+    array<float> cW = array.new<float>()
+    array<int>   cN = array.new<int>()
+    array<int>   cB = array.new<int>()
+    array<int>   cT = array.new<int>()
+    array<float> cLo = array.new<float>()
+    array<float> cHi = array.new<float>()
+    if array.size(lp) > 0
+        array<int> idx = array.sort_indices(lp, order.ascending)
+        for s = 0 to 1
+            int   sideV = s == 0 ? 1 : -1
+            float gLast = na
+            float gFirst = na
+            float gW    = 0.0
+            float gPW   = 0.0
+            float gMaxW = 0.0
+            int   gN    = 0
+            int   gB    = bar_index
+            int   gT    = 0
+            for ii = 0 to array.size(idx) - 1
+                int i = array.get(idx, ii)
+                if array.get(ls, i) == sideV
+                    float p = array.get(lp, i)
+                    float w = array.get(lw, i)
+                    if not na(gLast) and p - gLast > cWid and gW > 0
+                        array.push(cP, gPW / gW)
+                        array.push(cW, gW)
+                        array.push(cN, gN)
+                        array.push(cB, gB)
+                        array.push(cT, gT)
+                        array.push(cLo, gFirst)
+                        array.push(cHi, gLast)
+                        gFirst := na
+                        gW     := 0.0
+                        gPW    := 0.0
+                        gMaxW  := 0.0
+                        gN     := 0
+                        gB     := bar_index
+                        gT     := 0
+                    if na(gFirst)
+                        gFirst := p
+                    gLast := p
+                    gW  += w
+                    gPW += p * w
+                    gN  += 1
+                    gB  := math.min(gB, array.get(lb, i))
+                    if w > gMaxW
+                        gMaxW := w
+                        gT    := array.get(lt, i)
+            if gN > 0 and gW > 0
+                array.push(cP, gPW / gW)
+                array.push(cW, gW)
+                array.push(cN, gN)
+                array.push(cB, gB)
+                array.push(cT, gT)
+                array.push(cLo, gFirst)
+                array.push(cHi, gLast)
+
+    // ---- nearest significant cluster (≥ minClusterN levels and ≥ minClusterW weight).
+    //      If no cluster reaches minClusterN levels, the densest clusters available are used.
+    float nearD = na
+    int   nearN = 0
+    float nearW = 0.0
+    float nearP = na
+    int nc = array.size(cP)
+    if nc > 0
+        int maxN = 0
+        for c = 0 to nc - 1
+            maxN := math.max(maxN, array.get(cN, c))
+        int needN = math.min(minClusterN, maxN)
+        for c = 0 to nc - 1
+            float cp = array.get(cP, c)
+            bool sig = array.get(cN, c) >= needN and array.get(cW, c) >= minClusterW
+            if sig
+                float d = math.abs(cp - close) / atrVal
+                if na(nearD) or d < nearD
+                    nearD := d
+                    nearN := array.get(cN, c)
+                    nearW := array.get(cW, c)
+                    nearP := cp
+                if cp > close and (na(nearAboveP) or cp < nearAboveP)
+                    nearAboveP := cp
+                if cp < close and (na(nearBelowP) or cp > nearBelowP)
+                    nearBelowP := cp
+    nearClusterNow := not na(nearD) and nearD <= nearAlertAtr
+
+    // ---- optional outline of the heaviest significant clusters
+    if outlineTop > 0 and nc > 0
+        array<int> order_ = array.sort_indices(cW, order.descending)
+        int drawn = 0
+        for z = 0 to nc - 1
+            if drawn >= outlineTop
+                break
+            int   c  = array.get(order_, z)
+            float cp = array.get(cP, c)
+            if cp >= lo and cp <= hi and array.get(cN, c) >= minClusterN
+                color zc  = tierCol(array.get(cT, c))
+                string zt = str.tostring(array.get(cN, c)) + "L / " + str.tostring(array.get(cW, c), "#.#") + "W"
+                array.push(drawnBoxes, box.new(array.get(cB, c), array.get(cHi, c) + zoneHalf, x2, array.get(cLo, c) - zoneHalf, border_color = color.new(zc, 20), border_width = 1, bgcolor = color.new(zc, 100), text = zt, text_size = size.tiny, text_color = color.new(zc, 10), text_halign = text.align_right, text_valign = text.align_center))
+                drawn += 1
+
+    // ═══════════════ DASHBOARD ═══════════════
+    if showPanel
+        if na(panel)
+            panel := table.new(posFrom(panelPosIn), 2, 27, bgcolor = color.new(#151a30, 8), frame_color = color.new(#2a3150, 0), frame_width = 1, border_width = 0)
+        color HDR = #1848cc
+        color LBL = #7d84a0
+        color VAL = #e0e3eb
+        color GRN = #22c55e
+        color RED = #ef5350
+        color ORG = #f5a623
+        color BG  = color.new(#151a30, 8)
+        color SEP = color.new(#7d84a0, 70)
+        string SEPT = "──────────"
+        table.cell(panel, 0, 0, "ALC Ultimate", text_color = color.white, bgcolor = HDR, text_size = HTX, text_halign = text.align_left)
+        table.cell(panel, 1, 0, str.upper(PRESET), text_color = color.new(color.white, 45), bgcolor = HDR, text_size = size.tiny, text_halign = text.align_right)
+        for t = 0 to 3
+            color tc = tierOn(t) ? tierCol(t) : color.new(tierCol(t), 50)
+            table.cell(panel, 0, 1 + t, "● " + tierName(t), text_color = tc, bgcolor = BG, text_size = TXT, text_halign = text.align_left)
+            table.cell(panel, 1, 1 + t, str.tostring(array.get(tierCount, t)), text_color = VAL, bgcolor = BG, text_size = TXT, text_halign = text.align_right)
+        table.cell(panel, 0, 5, SEPT, text_color = SEP, bgcolor = BG, text_size = size.tiny)
+        table.cell(panel, 1, 5, SEPT, text_color = SEP, bgcolor = BG, text_size = size.tiny)
+        table.cell(panel, 0, 6, "Active", text_color = VAL, bgcolor = BG, text_size = TXT, text_halign = text.align_left)
+        table.cell(panel, 1, 6, str.tostring(array.size(levels)), text_color = VAL, bgcolor = BG, text_size = TXT, text_halign = text.align_right)
+        table.cell(panel, 0, 7, "Long / Short", text_color = LBL, bgcolor = BG, text_size = TXT, text_halign = text.align_left)
+        table.cell(panel, 1, 7, str.tostring(nLong) + " / " + str.tostring(nShort), text_color = VAL, bgcolor = BG, text_size = TXT, text_halign = text.align_right)
+        table.cell(panel, 0, 8, "HTF Levels", text_color = LBL, bgcolor = BG, text_size = TXT, text_halign = text.align_left)
+        table.cell(panel, 1, 8, htfValid ? "ON · " + htfTf : "OFF", text_color = htfValid ? GRN : color.new(LBL, 30), bgcolor = BG, text_size = TXT, text_halign = text.align_right)
+        table.cell(panel, 0, 9, SEPT, text_color = SEP, bgcolor = BG, text_size = size.tiny)
+        table.cell(panel, 1, 9, SEPT, text_color = SEP, bgcolor = BG, text_size = size.tiny)
+        // Nearest cluster colour by distance: orange = within alert distance, white = near, green = far
+        string ncTxt = na(nearD) ? "—" : str.tostring(nearD, "#.#") + " ATR"
+        color  ncCol = na(nearD) ? LBL : nearD <= nearAlertAtr ? ORG : nearD <= 5.0 ? VAL : GRN
+        table.cell(panel, 0, 10, "Nearest Cluster", text_color = LBL, bgcolor = BG, text_size = TXT, text_halign = text.align_left)
+        table.cell(panel, 1, 10, ncTxt, text_color = ncCol, bgcolor = BG, text_size = TXT, text_halign = text.align_right)
+        table.cell(panel, 0, 11, "Cluster Density", text_color = LBL, bgcolor = BG, text_size = TXT, text_halign = text.align_left)
+        table.cell(panel, 1, 11, na(nearD) ? "—" : str.tostring(nearN) + "L / " + str.tostring(nearW, "#.#") + "W", text_color = VAL, bgcolor = BG, text_size = TXT, text_halign = text.align_right)
+        // Liquidation imbalance: more liquidity above = magnet up = bullish
+        float  r      = wAbove / math.max(wBelow, 1e-9)
+        bool   noBook = wAbove + wBelow <= 0
+        string imbTxt = noBook ? "—" : r >= 2.0 ? "▲▲ BULLISH" : r >= 1.25 ? "▲ BULLISH" : r <= 0.5 ? "▼▼ BEARISH" : r <= 0.8 ? "▼ BEARISH" : "◆ NEUTRAL"
+        color  imbCol = noBook ? LBL : r >= 1.25 ? GRN : r <= 0.8 ? RED : VAL
+        table.cell(panel, 0, 12, "Liq Imbalance", text_color = LBL, bgcolor = BG, text_size = TXT, text_halign = text.align_left)
+        table.cell(panel, 1, 12, imbTxt, text_color = imbCol, bgcolor = BG, text_size = TXT, text_halign = text.align_right)
+        table.cell(panel, 0, 13, "CVD Bias", text_color = LBL, bgcolor = BG, text_size = TXT, text_halign = text.align_left)
+        table.cell(panel, 1, 13, cvdBias, text_color = cvdBias == "LONG" ? GRN : cvdBias == "SHORT" ? RED : VAL, bgcolor = BG, text_size = TXT, text_halign = text.align_right)
+        table.cell(panel, 0, 14, SEPT, text_color = SEP, bgcolor = BG, text_size = size.tiny)
+        table.cell(panel, 1, 14, SEPT, text_color = SEP, bgcolor = BG, text_size = size.tiny)
+        // Bounce Rate over the rolling sample of the last `statsEvents` events
+        int nB = 0
+        int nC = 0
+        for e in events
+            if e.result == 1
+                nB += 1
+            else if e.result == 2
+                nC += 1
+        int resolved = nB + nC
+        string brTxt = resolved > 0 ? fmtPct(100.0 * nB / resolved) + " (" + str.tostring(resolved) + " events)" : "— (0 events)"
+        table.cell(panel, 0, 15, "Bounce Rate", text_color = LBL, bgcolor = BG, text_size = TXT, text_halign = text.align_left)
+        table.cell(panel, 1, 15, brTxt, text_color = LBL, bgcolor = BG, text_size = TXT, text_halign = text.align_right)
+        string dataTxt = (useOI ? "OI" : dataMode == "Open Interest" ? "PROXY (no OI)" : "PROXY") + " | " + regime
+        color  dataCol = useOI ? #26a69a : ORG
+        table.cell(panel, 0, 16, "Data / Regime", text_color = LBL, bgcolor = BG, text_size = TXT, text_halign = text.align_left)
+        table.cell(panel, 1, 16, dataTxt, text_color = dataCol, bgcolor = BG, text_size = TXT, text_halign = text.align_right)
+        table.cell(panel, 0, 17, "Zones: ATRx" + str.tostring(zoneAtr, "#.##"), text_color = color.new(LBL, 40), bgcolor = BG, text_size = TXT, text_halign = text.align_left)
+        table.cell(panel, 1, 17, "Piv: " + str.tostring(piv), text_color = color.new(LBL, 40), bgcolor = BG, text_size = TXT, text_halign = text.align_right)
+        if showBias
+            table.cell(panel, 0, 18, SEPT, text_color = SEP, bgcolor = BG, text_size = size.tiny)
+            table.cell(panel, 1, 18, SEPT, text_color = SEP, bgcolor = BG, text_size = size.tiny)
+            string sc   = (score > 0 ? "+" : "") + str.tostring(score, "#")
+            bool   strong = math.abs(score) >= 2 * biasThr
+            string bTxt = biasDir == 1 ? (strong ? "▲▲ LONG " : "▲ LONG ") + sc : biasDir == -1 ? (strong ? "▼▼ SHORT " : "▼ SHORT ") + sc : "◆ NEUTRAL " + sc
+            color  bCol = biasDir == 1 ? GRN : biasDir == -1 ? RED : VAL
+            table.cell(panel, 0, 19, "Bias", text_color = VAL, bgcolor = BG, text_size = TXT, text_halign = text.align_left)
+            table.cell(panel, 1, 19, bTxt, text_color = bCol, bgcolor = BG, text_size = TXT, text_halign = text.align_right)
+            string tAlt = (na(scUp) ? "" : "▲ " + str.tostring(scUp, format.mintick)) + (na(scUp) or na(scDn) ? "" : " · ") + (na(scDn) ? "" : "▼ " + str.tostring(scDn, format.mintick))
+            string tTxt = na(curTgt) ? (tAlt == "" ? "—" : tAlt) : str.tostring(curTgt, format.mintick) + " (" + str.tostring(math.abs(curTgt - close) / atrVal, "#.#") + " ATR)"
+            string iTxt = na(curInv) ? "—" : str.tostring(curInv, format.mintick) + " · R:R 1:" + str.tostring(math.abs(curTgt - close) / math.max(math.abs(close - curInv), 1e-9), "#.#")
+            table.cell(panel, 0, 20, "Target", text_color = LBL, bgcolor = BG, text_size = TXT, text_halign = text.align_left)
+            table.cell(panel, 1, 20, tTxt, text_color = VAL, bgcolor = BG, text_size = TXT, text_halign = text.align_right)
+            table.cell(panel, 0, 21, "Invalidation", text_color = LBL, bgcolor = BG, text_size = TXT, text_halign = text.align_left)
+            table.cell(panel, 1, 21, iTxt, text_color = VAL, bgcolor = BG, text_size = TXT, text_halign = text.align_right)
+            int pH = 0
+            int pF = 0
+            int pX = 0
+            for q in projs
+                if q.result == 1
+                    pH += 1
+                else if q.result == 2
+                    pF += 1
+                else if q.result == 3
+                    pX += 1
+            string hTxt = pH + pF > 0 ? fmtPct(100.0 * pH / (pH + pF)) + " (" + str.tostring(pH) + "/" + str.tostring(pH + pF) + ")" + (pX > 0 ? " · " + str.tostring(pX) + " exp" : "") : "— (0)"
+            table.cell(panel, 0, 22, "Bias Hit Rate", text_color = LBL, bgcolor = BG, text_size = TXT, text_halign = text.align_left)
+            table.cell(panel, 1, 22, hTxt, text_color = LBL, bgcolor = BG, text_size = TXT, text_halign = text.align_right)
+            if autoLearn
+                string mTxt = "P↑ " + str.tostring(100.0 * pUp, "#") + "% · acc " + (accN > 0 ? fmtPct(100.0 * accOK / accN) + " (" + str.tostring(accN) + ")" : "—")
+                string wTxt = "M " + fmtW(lwM) + " · F " + fmtW(lwF) + " · S " + fmtW(lwS)
+                table.cell(panel, 0, 23, "Auto-learn", text_color = VAL, bgcolor = BG, text_size = TXT, text_halign = text.align_left)
+                table.cell(panel, 1, 23, mTxt, text_color = VAL, bgcolor = BG, text_size = TXT, text_halign = text.align_right)
+                table.cell(panel, 0, 24, "Learned weights", text_color = LBL, bgcolor = BG, text_size = TXT, text_halign = text.align_left)
+                table.cell(panel, 1, 24, wTxt, text_color = LBL, bgcolor = BG, text_size = TXT, text_halign = text.align_right)
+            if showPath
+                table.cell(panel, 0, 25, "Path", text_color = VAL, bgcolor = BG, text_size = TXT, text_halign = text.align_left)
+                table.cell(panel, 1, 25, pathTxt, text_color = pathColor, bgcolor = BG, text_size = TXT, text_halign = text.align_right)
+                int pthN  = 0
+                int pthH  = 0
+                int pthM  = 0
+                int pthSw = 0
+                int pthIo = 0
+                for rec in paths
+                    if bar_index > rec.deadline
+                        pthN += 1
+                        pthH += rec.tgtHit ? 1 : 0
+                        pthM += rec.mirHit ? 1 : 0
+                        if not na(rec.sweep)
+                            pthSw += 1
+                            pthIo += rec.inOrder ? 1 : 0
+                string phTxt = pthN > 0 ? fmtPct(100.0 * pthH / pthN) + " vs " + fmtPct(100.0 * pthM / pthN) + " opp. (" + str.tostring(pthN) + ")" : "— (scoring…)"
+                table.cell(panel, 0, 26, "Path hit rate", text_color = LBL, bgcolor = BG, text_size = TXT, text_halign = text.align_left)
+                table.cell(panel, 1, 26, phTxt, text_color = pthN > 0 and pthH > pthM ? GRN : LBL, bgcolor = BG, text_size = TXT, text_halign = text.align_right)
+
+    // ═══════════════ SWEEP LOG (newest first, recent events only) ═══════════════
+    if showLog
+        if not na(logTbl)
+            table.delete(logTbl)
+        logTbl := table.new(posFrom(logPosIn), 3, logRows + 1, bgcolor = color.new(#151a30, 8), frame_color = color.new(#2a3150, 0), frame_width = 1, border_width = 0)
+        color HDR = #1848cc
+        color BG  = color.new(#151a30, 8)
+        table.cell(logTbl, 0, 0, "Sweep Log", text_color = color.white, bgcolor = HDR, text_size = size.tiny, text_halign = text.align_left)
+        table.cell(logTbl, 1, 0, "Count", text_color = color.white, bgcolor = HDR, text_size = size.tiny, text_halign = text.align_center)
+        table.cell(logTbl, 2, 0, "Result", text_color = color.white, bgcolor = HDR, text_size = size.tiny, text_halign = text.align_right)
+        int nev = array.size(events)
+        int row = 1
+        if nev > 0
+            for k = nev - 1 to 0
+                if row > logRows
+                    break
+                SweepEvent e = array.get(events, k)
+                if bar_index - e.born > logBars
+                    break
+                string sd = e.side == 1 ? "▼ LONG" : "▲ SHORT"
+                color  sc = e.side == 1 ? #ef5350 : #22c55e
+                string rs = e.result == 0 ? "PENDING" : e.result == 1 ? "BOUNCE" : "CASCADE"
+                color  rc = e.result == 0 ? #9598a1 : e.result == 1 ? #26a69a : #ff9800
+                table.cell(logTbl, 0, row, sd, text_color = sc, bgcolor = BG, text_size = size.tiny, text_halign = text.align_left)
+                table.cell(logTbl, 1, row, str.tostring(e.count), text_color = #e0e3eb, bgcolor = BG, text_size = size.tiny, text_halign = text.align_center)
+                table.cell(logTbl, 2, row, rs, text_color = rc, bgcolor = BG, text_size = size.tiny, text_halign = text.align_right)
+                row += 1
+        if row == 1
+            table.cell(logTbl, 0, 1, "—", text_color = #5d606b, bgcolor = BG, text_size = size.tiny, text_halign = text.align_left)
+
+// ═════════════════════════════════════ PLOTS ═════════════════════════════════════
+// Sweep dots: heaviest swept level of each tier on the bar, in the tier colour.
+plotshape(showDots ? array.get(swP, 1) : na, "10x short liq swept",  shape.circle, location.absolute, col10,  size = size.tiny, display = display.pane)
+plotshape(showDots ? array.get(swP, 0) : na, "10x long liq swept",   shape.circle, location.absolute, col10,  size = size.tiny, display = display.pane)
+plotshape(showDots ? array.get(swP, 3) : na, "25x short liq swept",  shape.circle, location.absolute, col25,  size = size.tiny, display = display.pane)
+plotshape(showDots ? array.get(swP, 2) : na, "25x long liq swept",   shape.circle, location.absolute, col25,  size = size.tiny, display = display.pane)
+plotshape(showDots ? array.get(swP, 5) : na, "50x short liq swept",  shape.circle, location.absolute, col50,  size = size.tiny, display = display.pane)
+plotshape(showDots ? array.get(swP, 4) : na, "50x long liq swept",   shape.circle, location.absolute, col50,  size = size.tiny, display = display.pane)
+plotshape(showDots ? array.get(swP, 7) : na, "100x short liq swept", shape.circle, location.absolute, col100, size = size.small, display = display.pane)
+plotshape(showDots ? array.get(swP, 6) : na, "100x long liq swept",  shape.circle, location.absolute, col100, size = size.small, display = display.pane)
+
+plotshape(showResult and bounceUpNow,  "Bounce after long sweep",   shape.triangleup,   location.belowbar, color.new(#26a69a, 0), size = size.tiny, text = "B", textcolor = #26a69a, display = display.pane)
+plotshape(showResult and bounceDnNow,  "Bounce after short sweep",  shape.triangledown, location.abovebar, color.new(#ef5350, 0), size = size.tiny, text = "B", textcolor = #ef5350, display = display.pane)
+plotshape(showResult and cascadeDnNow, "Cascade after long sweep",  shape.xcross,       location.belowbar, color.new(#787b86, 0), size = size.tiny, display = display.pane)
+plotshape(showResult and cascadeUpNow, "Cascade after short sweep", shape.xcross,       location.abovebar, color.new(#787b86, 0), size = size.tiny, display = display.pane)
+
+// Bias signals (a new projection opened) and their outcome
+plotshape(showBias and showSignals and projOpenLong,  "Bias LONG: new projection",  shape.triangleup,   location.belowbar, color.new(#22c55e, 0), size = size.small, display = display.pane)
+plotshape(showBias and showSignals and projOpenShort, "Bias SHORT: new projection", shape.triangledown, location.abovebar, color.new(#ef5350, 0), size = size.small, display = display.pane)
+plotshape(showBias and showSignals and projHitNow,    "Projection: target hit",     shape.diamond,      location.abovebar, color.new(#26a69a, 0), size = size.tiny, display = display.pane)
+plotshape(showBias and showSignals and projFailNow,   "Projection: invalidated",    shape.xcross,       location.belowbar, color.new(#9598a1, 0), size = size.tiny, display = display.pane)
+plot(showBias ? score : na, "Bias score", display = display.data_window)
+plot(showBias and autoLearn ? 100 * pUp : na, "Auto-learn P(up) %", display = display.data_window)
+
+// Nearest significant clusters on the price scale
+plot(nearAboveP, "Nearest short-liq cluster", color = color.new(#787b86, 0), display = display.data_window)
+plot(nearBelowP, "Nearest long-liq cluster",  color = color.new(#787b86, 0), display = display.price_scale)
+
+// Data window helpers
+plot(cvdRatio * 100, "CVD ratio %", display = display.data_window)
+plot(drv, "Anchor driver (rel. vol / rel. ΔOI)", display = display.data_window)
+
+// ═════════════════════════════════════ ALERTS ═════════════════════════════════════
+alertcondition(longEvNow,      "ALC · Long liquidations swept",  "ALC Ultimate: long liquidation levels swept on {{ticker}} ({{interval}}) — close {{close}}")
+alertcondition(shortEvNow,     "ALC · Short liquidations swept", "ALC Ultimate: short liquidation levels swept on {{ticker}} ({{interval}}) — close {{close}}")
+alertcondition(bounceUpNow,    "ALC · Bounce after long sweep (bullish)",  "ALC Ultimate: BOUNCE after long-liquidation sweep on {{ticker}} — close {{close}}")
+alertcondition(bounceDnNow,    "ALC · Bounce after short sweep (bearish)", "ALC Ultimate: BOUNCE after short-liquidation sweep on {{ticker}} — close {{close}}")
+alertcondition(cascadeDnNow or cascadeUpNow, "ALC · Cascade after sweep", "ALC Ultimate: CASCADE after sweep on {{ticker}} — close {{close}}")
+alertcondition(nearClusterNow, "ALC · Price near liquidation cluster", "ALC Ultimate: price is near a liquidation cluster on {{ticker}} — close {{close}}")
+
+alertcondition(projOpenLong,  "ALC · Bias LONG (new projection)",  "ALC Ultimate: bias LONG on {{ticker}} ({{interval}}) — close {{close}}")
+alertcondition(projOpenShort, "ALC · Bias SHORT (new projection)", "ALC Ultimate: bias SHORT on {{ticker}} ({{interval}}) — close {{close}}")
+alertcondition(projHitNow,    "ALC · Projection target hit",       "ALC Ultimate: projection target hit on {{ticker}} — close {{close}}")
+alertcondition(projFailNow,   "ALC · Projection invalidated",      "ALC Ultimate: projection invalidated on {{ticker}} — close {{close}}")
+
+if useAlertFn and barstate.isconfirmed
+    if projOpenLong or projOpenShort
+        alert("ALC Ultimate · " + syminfo.ticker + " · BIAS " + (projOpenLong ? "LONG" : "SHORT") + " (score " + str.tostring(score, "#") + ") — target " + str.tostring(newTgt, format.mintick) + ", invalidation " + str.tostring(newInv, format.mintick), alert.freq_once_per_bar_close)
+    if longEvNow
+        alert("ALC Ultimate · " + syminfo.ticker + " · LONG liquidations swept: " + str.tostring(sLongN) + " levels, weight " + str.tostring(sLongW, "#.#") + " @ " + str.tostring(sLongPW / sLongW, format.mintick), alert.freq_once_per_bar_close)
+    if shortEvNow
+        alert("ALC Ultimate · " + syminfo.ticker + " · SHORT liquidations swept: " + str.tostring(sShortN) + " levels, weight " + str.tostring(sShortW, "#.#") + " @ " + str.tostring(sShortPW / sShortW, format.mintick), alert.freq_once_per_bar_close)
+    if bounceUpNow
+        alert("ALC Ultimate · " + syminfo.ticker + " · BOUNCE after long sweep (bullish) — level " + str.tostring(resRef, format.mintick), alert.freq_once_per_bar_close)
+    if bounceDnNow
+        alert("ALC Ultimate · " + syminfo.ticker + " · BOUNCE after short sweep (bearish) — level " + str.tostring(resRef, format.mintick), alert.freq_once_per_bar_close)
+    if cascadeDnNow or cascadeUpNow
+        alert("ALC Ultimate · " + syminfo.ticker + " · CASCADE after sweep (continuation) — level " + str.tostring(resRef, format.mintick), alert.freq_once_per_bar_close)
