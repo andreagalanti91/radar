@@ -1,6 +1,6 @@
 # STATO — ALC Ultimate nel radar (vista Breve) + verifica
 
-**Stato:** IN CORSO (studio chiuso: lezione 147; resta la ripubblicazione con la correzione dei test Opzioni)
+**Stato:** COMPLETATO (12/12/2026)
 **Avvio:** 12/12/2026
 
 ## Prompt originale
@@ -23,4 +23,11 @@ su questa nav breve un grafico come in "grafico" per vedere indicatore. Analizza
 6. Suite pulita, deploy, verifica 400/1280; % di previsione all'utente.
 
 ## Prossima azione
-Attendere i due agenti; committare il PREREG prima dei calcoli.
+Nessuna. Pubblicato e verificato: vista Breve compatta + grafico ALC (57834b5), nota «precisione verificata circa 48%» e test
+Opzioni su registro congelato (0c8457d); run 48967471961, sito = artifact (27/27 file), 400/1280 OK. Lezioni 146 (assorbimento)
+e 147 (ALC, precisione ~48%).
+Difetti minori aperti: etichetta cluster sovrapposta a TARGET nel grafico ALC; prezzo HL diverso di ~100 $ fra Livelli chiave
+(liq_hl del giro) e legenda ALC (fotografia precedente); prima etichetta dell'asse ETH tagliata a 400 px; legenda HL senza
+separatore; «Target» ambiguo (bias vs percorso).
+Errore di processo (12/12): una pubblicazione è partita con 8 test Opzioni rossi sul ramo di pubblicazione (fragilità
+preesistente, registro vivo); da allora il comando di deploy si ferma se la suite non è verde.
