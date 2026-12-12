@@ -836,6 +836,9 @@ body:has(#v-breve:not([hidden])) .hero{display:none}   /* Breve ha il suo prezzo
 .brCalc .row input{width:8.2em}
 .brCalc .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.brCalc .tiles>div{background:var(--card2);box-shadow:none;padding:10px 12px}
 .brCalc .tiles b{font-size:1.06rem;overflow-wrap:anywhere}
+.brRegT{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.brRegT>div{background:var(--card2);box-shadow:none;padding:10px 12px}.brRegT b{font-size:1.06rem}
+.brRegT .pos,.brRegL .pos{color:var(--green)}.brRegT .neg,.brRegL .neg{color:var(--red)}.brRegP{flex:none;font-variant-numeric:tabular-nums}
+.brRegL .k-row>div:not(.rv)>b small{display:inline;font:500 .78rem var(--font);color:var(--label2);margin-left:4px}.brRegL .k-row>div:not(.rv)>small{font-variant-numeric:tabular-nums}
 .brMini{font:600 .75rem var(--font);color:var(--tint);background:var(--raise);border:1px solid var(--line2);border-radius:999px;padding:4px 9px;cursor:pointer;white-space:nowrap}
 .brRules{margin:0 4px;font-size:.8125rem;color:var(--label2);line-height:1.5}.brRules summary{cursor:pointer;font-weight:600;color:var(--label);min-height:44px;display:flex;align-items:center}
 .brRules dl{margin:0;display:grid;gap:6px}.brRules dt{font-weight:600;color:var(--label)}.brRules dd{margin:0}
@@ -1518,7 +1521,7 @@ Solo stati e livelli: nessun setup ha superato i test (lezione 144), niente fras
 </section>
 <div class="brGrid">
 <details class="k-det brDet" id="brCalc"><summary><span>Calcolatore di rischio</span><span class="k-pill">solo calcolo</span></summary><div class="k-detB" id="brCalcB" data-sk="r4"></div></details>
-<details class="k-det brDet" id="brReg"><summary><span>Registro e diario<small id="brRegS"></small></span></summary><div class="k-detB" id="brRegB"></div></details>
+<details class="k-det brDet" id="brReg"><summary><span>Registro e diario<small id="brRegS"></small></span><span class="k-pill brRegP" id="brRegP" hidden></span></summary><div class="k-detB" id="brRegB"></div></details>
 </div>
 <details class="brRules" id="brRules"><summary>Come sono calcolati stati e livelli</summary><div id="brRulesB"></div></details>
 </div>
@@ -3710,17 +3713,130 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
       <p class="k-note">Stop ${side === "long" ? "sotto" : "sopra"} l'ingresso (${side}) a ${nfIT(d / en * 100, 2)}%${atrS}. Commissioni, funding e slittamento esclusi. È un aiuto al calcolo, non un suggerimento d'ingresso.</p>`;
     regDraw({ en, qty, side });
   }
-  // ---- registro: il diario (data/journal.json via report) e i comandi Telegram già esistenti /entrato e /uscito
+  // ---- registro di breve termine (12/12/2026): diario riletto ogni minuto dal ramo pubblicato (data/journal.json, sola lettura),
+  // operazioni brevi aperte col prezzo dal vivo, ultime 10 chiuse e riepilogo. Solo strategy "breve": W3.2 resta nella pagina Posizioni.
+  // @regjs: porting di journal.breve_registro (radar/journal.py, calc_breve e aiutanti), stesso risultato (tests/test_breve_diario_live.py)
+  const breveRegistro = (() => {
+    const pr = (x, n) => {   // round(x, n) di Python: decimale esatto del double, metà al pari
+      if (x == null || !isFinite(x) || Math.abs(x) >= 1e21) return x;
+      const s = Math.abs(x).toFixed(100), i = s.indexOf(".") + n + 1, h = s.slice(0, n ? i : i - 1).replace(".", ""), tl = s.slice(i);
+      const up = tl[0] > "5" || (tl[0] === "5" && (/[1-9]/.test(tl.slice(1)) || +h[h.length - 1] % 2 === 1));
+      const d = (BigInt(h) + (up ? 1n : 0n)).toString().padStart(n + 1, "0"), v = +(n ? d.slice(0, -n) + "." + d.slice(-n) : d);
+      return x < 0 ? -v : v; };
+    const sum = a => a.reduce((s, x) => s + x, 0), all = a => a.every(x => !!x);
+    const assetOf = t => t.asset || "BTC";
+    const avgOf = t => { const E = t.entries, w = all(E.map(x => x.qty)) ? E.map(x => x.qty) : E.map(() => 1);
+      return sum(E.map((x, i) => x.price * w[i])) / sum(w); };
+    const qtyIn = t => { const q = t.entries.map(x => x.qty); return q.length && all(q) ? pr(sum(q), 8) : null; };
+    const qtyOut = t => pr(sum((t.exits || []).map(x => x.qty || 0)), 8);
+    const fees = t => pr(sum(t.entries.concat(t.exits || []).map(x => x.fee || 0)), 2);
+    const exitAvg = t => { const xs = t.exits || []; if (!xs.length) return null;
+      return all(xs.map(x => x.qty)) ? sum(xs.map(x => x.price * x.qty)) / sum(xs.map(x => x.qty)) : xs[xs.length - 1].price; };
+    function calc(t0) {
+      const t = { ...t0, exits: t0.exits || [] }, sg = t.side === "long" ? 1 : -1;
+      t.avg = pr(avgOf(t), 2); t.qty = qtyIn(t); t.fees = fees(t);
+      const stop = t.stop, q = t.qty;
+      t.risk_pct = stop ? pr(Math.abs(t.avg - stop) / t.avg * 100, 3) : null;
+      t.risk_usd = stop && q ? pr(q * Math.abs(t.avg - stop), 2) : null;
+      const xa = exitAvg(t); t.pnl_usd = t.result_pct = t.pnl_pct = t.r = null;
+      if (xa != null) { t.exit_avg = pr(xa, 2); const qo = all(t.exits.map(x => x.qty)) ? qtyOut(t) : q;
+        if (qo) t.pnl_usd = pr(sg * qo * (xa - t.avg) - t.fees, 2); }
+      if (t.exit && xa != null) {
+        t.result_pct = pr((xa / t.avg - 1) * 100 * sg, 2);
+        if (t.pnl_usd != null && q) t.pnl_pct = pr(t.pnl_usd / (q * t.avg) * 100, 2);
+        if (t.risk_usd && t.pnl_usd != null) t.r = pr(t.pnl_usd / t.risk_usd, 2);
+        else if (t.risk_pct) t.r = pr(t.result_pct / t.risk_pct, 2);
+      }
+      return t;
+    }
+    return (j, n = 20) => {
+      const tr = ((j || {}).trades || []).filter(t => t && t.strategy === "breve" && Array.isArray(t.entries) && t.entries.length).map(calc);
+      const ch = tr.filter(t => t.exit), esito = ch.map(t => t.pnl_usd != null ? t.pnl_usd : t.result_pct).filter(x => x != null);
+      const pnl = ch.filter(t => t.pnl_usd != null).map(t => t.pnl_usd), rr = ch.filter(t => t.r != null).map(t => t.r), win = esito.filter(x => x > 0).length;
+      const rows = tr.slice(-n).reverse().map(t => ({ id: t.id, asset: assetOf(t), side: t.side, exchange: t.exchange == null ? null : t.exchange,
+        entry: t.avg, entry_time: t.entries[0].time, qty: t.qty, stop: t.stop == null ? null : t.stop, risk_usd: t.risk_usd, risk_pct: t.risk_pct,
+        closed: !!t.exit, exit: t.exit ? t.exit_avg : null, exit_time: (t.exit || {}).time == null ? null : t.exit.time,
+        partial_out: !t.exit && t.exits.length ? qtyOut(t) : null, fees: t.fees, pnl_usd: t.exit ? t.pnl_usd : null, result_pct: t.result_pct,
+        pnl_pct: t.pnl_pct, r: t.r, note: t.note == null ? null : t.note, reason: (t.exit || {}).reason == null ? null : t.exit.reason }));
+      return { rows, riepilogo: { n: tr.length, chiuse: ch.length, aperte: tr.length - ch.length, vinte: win, n_esito: esito.length,
+        wr_pct: esito.length ? pr(win / esito.length * 100, 1) : null, pnl_usd: pnl.length ? pr(sum(pnl), 2) : null, n_pnl: pnl.length,
+        r_medio: rr.length ? pr(sum(rr) / rr.length, 2) : null, n_r: rr.length } };
+    };
+  })();
+  // @fine-regjs
+  const JURL = "https://raw.githubusercontent.com/andreagalanti91/radar/claude/vibrant-brahmagupta-fvv2gh/data/journal.json";
+  const JR = { j: null, at: 0, try: 0, busy: false };   // ultimo diario letto (resta solo in memoria) e ora della lettura
+  let jTimer = null, regAuto = "", regO = [];
+  async function jPull() {   // se la richiesta fallisce restano i dati del report (o l'ultima lettura riuscita), senza errori
+    if (JR.busy || !on || document.hidden) return; JR.busy = true; JR.try = Date.now();
+    try { const r = await fetch(JURL + "?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw new Error("HTTP " + r.status);
+      const j = await r.json(); if (!j || !Array.isArray(j.trades)) throw new Error("formato"); JR.j = j; JR.at = Date.now(); if (on) regDraw();
+    } catch (_) { /* resta il diario del report */ } finally { JR.busy = false; }
+  }
+  const durT = ms => { if (!(ms >= 0)) return "–"; const m = Math.floor(ms / 6e4), h = Math.floor(m / 60), g = Math.floor(h / 24);
+    return g ? `${g} g ${h % 24} h` : h ? `${h} h ${m % 60} min` : `${m} min`; };
+  const sUsd = x => x == null || !isFinite(x) ? "–" : (Math.round(x) > 0 ? "+" : "") + usd(x);
+  const cls = x => x > 0 ? "pos" : x < 0 ? "neg" : "";
+  function pxNow(a) {   // prezzo dal websocket della pagina, poi l'ultima candela 15m, poi il giro
+    const RF = a === "BTC" ? REF : REFE, L = LV[a] || {}, S = A()[a];
+    if (RF && RF.live && RF.px > 0) return { px: RF.px, live: true };
+    if (L.m15 && !L.err) return { px: L.m15[L.m15.length - 1].c, live: true };
+    return S && S.prezzo > 0 ? { px: S.prezzo, live: false } : { px: null, live: false };
+  }
+  const atrOf = a => { const L = LV[a] || {}; if (L.h1 && !L.err) { const v = atrJ(a4h(L.h1.filter(x => x.t + H1 <= Date.now()))); if (v > 0) return v; }
+    const S = A()[a]; return S && S.atr4h > 0 ? S.atr4h : null; };
+  // operazione aperta al prezzo di adesso: P/L non realizzato (commissioni escluse) in $, in % sul prezzo, in R sulla distanza dello stop
+  function liveOf(r) {
+    const P = pxNow(r.asset), sg = r.side === "short" ? -1 : 1, px = P.px, ok = px > 0 && r.entry > 0;
+    const q = r.qty != null ? Math.max(r.qty - (r.partial_out || 0), 0) : null, atr = atrOf(r.asset);
+    return { P, q, usd: ok && q ? sg * q * (px - r.entry) : null, pc: ok ? sg * (px / r.entry - 1) * 100 : null,
+      R: ok && r.stop && r.stop !== r.entry ? sg * (px - r.entry) / Math.abs(r.entry - r.stop) : null,
+      dS: ok && r.stop ? sg * (px - r.stop) / px * 100 : null, dA: ok && r.stop && atr ? sg * (px - r.stop) / atr : null };
+  }
+  // aggiornato a ogni prezzo (onRef, al massimo ogni 5 s) e a ogni ricalcolo: solo le righe aperte e il P/L nel titolo
+  function regLive() {
+    const O = $("brRegO"), P = $("brRegP"); if (!O || !P) return;
+    if (!regO.length) { O.innerHTML = ""; P.hidden = true; return; }
+    const L = regO.map(r => ({ r, v: liveOf(r) })), now = Date.now();
+    O.innerHTML = `<div class="k-list brRegL">${L.map(({ r, v }) => {
+      const a = e(r.asset), qs = r.qty != null ? ` · ${nfIT(v.q, 6).replace(/,?0+$/, "")} ${a}` : "";
+      const stopS = !r.stop ? "senza stop: niente R" : v.dS == null ? `stop ${pxF(r.asset, r.stop)}`
+        : v.dS <= 0 ? `stop ${pxF(r.asset, r.stop)} superato` : `stop ${pxF(r.asset, r.stop)} a&nbsp;${nfIT(v.dS, 2)}%${v.dA != null ? " · " + nfIT(v.dA, 1) + "&nbsp;ATR&nbsp;4h" : ""}`;
+      return row(`${a} ${e(r.side || "")} <small class="brRegD">da ${durT(now - tUTC(r.entry_time))}</small>`,
+        `medio ${pxF(r.asset, r.entry)}${qs}${r.partial_out ? " (in parte già chiusa)" : ""}<br>${stopS}`,
+        v.usd != null ? `<span class="${cls(v.usd)}">${sUsd(v.usd)}</span>` : `<span class="${cls(v.pc)}">${pct(v.pc, 2)}</span>`,
+        [v.usd != null ? pct(v.pc, 2) : "", v.R != null ? sg(v.R, 2) + " R" : ""].filter(Boolean).join(" · ") || "senza quantità niente $", "brOpen");
+    }).join("")}</div><p class="k-note">P/L non realizzato al prezzo ${L.every(x => x.v.P.live) ? "dal vivo" : "del giro (dal vivo non arrivato)"}, commissioni escluse; % sul prezzo, R sulla distanza dallo stop.</p>`;
+    const T = L.filter(x => x.v.usd != null), tot = T.reduce((s, x) => s + x.v.usd, 0), one = L.length === 1 ? L[0].v : null;
+    const txt = T.length ? sUsd(tot) : one && one.pc != null ? pct(one.pc, 2) : "";
+    P.hidden = !txt; P.textContent = txt; P.className = "k-pill brRegP " + (T.length ? cls(tot) : one ? cls(one.pc) : "");
+    P.title = "P/L aperto delle operazioni brevi";
+  }
+  // ---- registro: il diario (data/journal.json dal ramo pubblicato, altrimenti R.breve.registro del giro) e i comandi Telegram /entrato e /uscito
   function regDraw(c) {
-    const B = $("brRegB"); if (!B) return;
-    const T = ((R.journal && R.journal.trades) || []).slice(-5).reverse();
-    const lst = T.length ? `<div class="k-list">${T.map(t => { const a = t.asset || (t.avg >= 20000 ? "BTC" : "ETH"), x = t.exit;
-      return row(`${e(a)} ${e(t.side || "")}`, `${t.strategy === "w2" || t.strategy === "w3" ? "W3.2" : e(String(t.strategy || "").toUpperCase())} · ${x ? "chiusa" : "aperta"}`, pxF(a, t.avg), x && x.price ? "uscita " + pxF(a, x.price) : ""); }).join("")}</div>`
-      : `<p class="k-note">Nessuna operazione nel diario.</p>`;
-    const G = (R.breve && R.breve.registro && R.breve.registro.riepilogo) || null;
-    $("brRegS").textContent = G && G.n ? `${G.n} ${G.n === 1 ? "operazione breve" : "operazioni brevi"} (${G.chiuse || 0} chiuse)${G.wr_pct != null ? " · WR " + nfIT(G.wr_pct, 0) + "%" : ""}${G.pnl_usd != null ? " · risultato " + usd(G.pnl_usd) : ""}${G.r_medio != null ? " · R medio " + sg(G.r_medio, 2) : ""}`
+    const B = $("brRegB"), D = $("brReg"); if (!B) return;
+    const J = JR.j || null, G = J ? breveRegistro(J, 1e6) : (R.breve && R.breve.registro) || (R.journal ? breveRegistro(R.journal, 1e6) : null);
+    const rows = (G && G.rows) || [], S = (G && G.riepilogo) || {}, chiuse = rows.filter(r => r.closed).slice(0, 10);
+    regO = rows.filter(r => !r.closed);
+    const w32 = ((J || R.journal || {}).trades || []).filter(t => t && (t.strategy === "w2" || t.strategy === "w3") && !t.exit).length;
+    const src = JR.at ? `aggiornato alle ${at(JR.at)}` : R.breve && R.breve.ts ? `dal giro delle ${at(tUTC(R.breve.ts))}` : "dal report";
+    $("brRegS").textContent = regO.length ? `${regO.length === 1 ? "1 aperta" : regO.length + " aperte"} · ${src}`
+      : S.n ? `${S.n} ${S.n === 1 ? "operazione breve" : "operazioni brevi"} (${S.chiuse || 0} chiuse)${S.wr_pct != null ? " · WR " + nfIT(S.wr_pct, 0) + "%" : ""}${S.pnl_usd != null ? " · risultato " + usd(S.pnl_usd) : ""}${S.r_medio != null ? " · R medio " + sg(S.r_medio, 2) : ""}`
       : "nessuna operazione breve";
-    B.innerHTML = `${lst}<p class="k-note">Ultime operazioni del diario (tutte le strategie). Per le operazioni di breve termine aggiungi <b>breve</b> ai comandi del bot: <code>/entrato 50549 0,1 btc long breve stop 49500</code>, <code>/uscito 51200 btc breve</code>; <code>/registro breve</code> mostra i risultati in $, % e R. Senza <b>breve</b> l'operazione conta come W3.2 (confronto con il modello e promemoria di conferma).</p>`;
+    const k = regO.map(r => r.id).join(","); if (k && k !== regAuto && D) D.open = true; regAuto = k;   // si apre da sola una volta per ogni nuova aperta
+    const tile = (t, v, s, c_ = "") => `<div><span>${t}</span><b class="${c_}">${v}</b>${s ? `<small>${s}</small>` : ""}</div>`;
+    const cRow = r => { const a = e(r.asset), v = r.pnl_usd != null ? r.pnl_usd : r.result_pct;
+      return row(`${a} ${e(r.side || "")}`, `${r.exit_time ? dmQ(tUTC(r.exit_time)) + " · " : ""}${pxF(r.asset, r.entry)} → ${pxF(r.asset, r.exit)}${r.reason ? " · " + e(r.reason) : ""}`,
+        `<span class="${cls(v)}">${r.pnl_usd != null ? sUsd(r.pnl_usd) : pct(r.result_pct, 2)}</span>`,
+        [r.pnl_usd != null ? pct(r.result_pct, 2) : "", r.r != null ? sg(r.r, 2) + " R" : ""].filter(Boolean).join(" · ")); };
+    B.innerHTML = `<div id="brRegO"></div>` +
+      (chiuse.length ? `<div class="brKH"><h3>Ultime chiuse</h3><span>${chiuse.length < (S.chiuse || 0) ? chiuse.length + " di " + S.chiuse : ""}</span></div><div class="k-list">${chiuse.map(cRow).join("")}</div>
+        <div class="tiles brRegT">${tile("Chiuse", nfIT(S.chiuse || 0, 0), S.vinte != null && S.n_esito ? `${S.vinte} in guadagno` : "")}${tile("WR", S.wr_pct != null ? nfIT(S.wr_pct, 0) + "%" : "–", S.n_esito ? `su ${S.n_esito}` : "")}
+        ${tile("Risultato", S.pnl_usd != null ? sUsd(S.pnl_usd) : "–", "commissioni incluse", cls(S.pnl_usd))}${tile("R medio", S.r_medio != null ? sg(S.r_medio, 2) : "–", S.n_r ? `su ${S.n_r} con stop` : "senza stop", cls(S.r_medio))}</div>`
+        : regO.length ? "" : `<p class="k-note">Nessuna operazione breve registrata.</p>`) +
+      (w32 ? `<p class="k-note">W3.2: ${w32 === 1 ? "1 aperta" : w32 + " aperte"}, nella pagina Posizioni (qui non conta).</p>` : "") +
+      `<p class="k-note">Diario ${src}, riletto ogni minuto (il bot lo scrive 1–2 minuti dopo il comando). Per le operazioni di breve termine aggiungi <b>breve</b> ai comandi del bot: <code>/entrato 50549 0,1 btc long breve stop 49500</code>, <code>/uscito 51200 btc breve</code>; <code>/registro breve</code> mostra i risultati in $, % e R. Senza <b>breve</b> l'operazione conta come W3.2 (confronto con il modello e promemoria di conferma).</p>`;
+    regLive();
   }
   function drawRules() {
     const B = $("brRulesB"); if (!B || B.dataset.ok) return; B.dataset.ok = "1";
@@ -3750,10 +3866,10 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
   const pick = a => { cur = a; st.a = a; save(); SG.querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", String(b.dataset.a === a))); calcFill(); draw(); tick(false); };
   SG.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { if (b.dataset.a !== cur) pick(b.dataset.a); }));
   window.brShow = () => { on = true; SG.querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", String(b.dataset.a === cur))); drawCalc(); calcFill(); draw(); tick(false);
-    if (!timer) timer = setInterval(() => tick(false), 6e4); alcGo(); };
-  window.brHide = () => { on = false; if (timer) { clearInterval(timer); timer = null; } };
-  document.addEventListener("visibilitychange", () => { if (on && !document.hidden) tick(false); });
-  onRef(() => { if (on) { const o = view(cur); drawStato(cur, o); drawLiv(cur, o); } });   // prezzo dal websocket: al massimo ogni 5 s
+    if (!timer) timer = setInterval(() => tick(false), 6e4); jPull(); if (!jTimer) jTimer = setInterval(jPull, 6e4); alcGo(); };
+  window.brHide = () => { on = false; if (timer) { clearInterval(timer); timer = null; } if (jTimer) { clearInterval(jTimer); jTimer = null; } };
+  document.addEventListener("visibilitychange", () => { if (on && !document.hidden) { tick(false); if (Date.now() - JR.try > 6e4) jPull(); } });
+  onRef(() => { if (on) { const o = view(cur); drawStato(cur, o); drawLiv(cur, o); regLive(); } });   // prezzo dal websocket: al massimo ogni 5 s
 })();
 /*@fine:breve*/
 /*@parte:alc*/

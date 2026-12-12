@@ -80,11 +80,34 @@ jobs:
               print(f"stato ripristinato dalla cache: last_run {c} (repository: {r or 'assente'})")
               diario = Path(".state-cache/journal.json")
               try:   # il diario dello stesso giro, solo se è un JSON leggibile
-                  json.loads(diario.read_text())
-                  shutil.copyfile(diario, Path("data/journal.json"))
-                  print("diario ripristinato dalla cache insieme allo stato")
+                  dc = json.loads(diario.read_text())
+                  # e solo se non è più indietro di quello del repository: il ciclo di liqsnap.yml registra i comandi Telegram
+                  # anche fra un giro e l'altro (radar/journal.py, «tg_last_update» = ultimo comando registrato)
+                  try:
+                      dr = int(json.loads(Path("data/journal.json").read_text()).get("tg_last_update", -1))
+                  except Exception:  # noqa: BLE001
+                      dr = -1
+                  if int(dc.get("tg_last_update", -1)) < dr:
+                      print("diario della cache più vecchio di quello del repository (comandi registrati dopo): resta quello del repository")
+                  else:
+                      shutil.copyfile(diario, Path("data/journal.json"))
+                      print("diario ripristinato dalla cache insieme allo stato")
               except Exception as e:  # noqa: BLE001
                   print(f"diario della cache non usato ({type(e).__name__}): resta quello del repository")
+              # offset di Telegram (data/tg_state.json): stessa regola, mai più basso di quello del repository
+              try:
+                  tc = json.loads(Path(".state-cache/tg_state.json").read_text())
+                  try:
+                      tr = int(json.loads(Path("data/tg_state.json").read_text()).get("tg_offset") or 0)
+                  except Exception:  # noqa: BLE001
+                      tr = -1
+                  if int(tc.get("tg_offset") or 0) < tr:
+                      print("offset Telegram della cache più basso di quello del repository: resta quello del repository")
+                  else:
+                      shutil.copyfile(".state-cache/tg_state.json", "data/tg_state.json")
+                      print("offset Telegram ripristinato dalla cache insieme allo stato")
+              except Exception as e:  # noqa: BLE001
+                  print(f"offset Telegram della cache non usato ({type(e).__name__})")
           else:
               print(f"stato del repository in uso (last_run {r or 'assente'}; cache: {c or 'assente'})")
           PY
@@ -274,7 +297,7 @@ jobs:
       - name: Stato in cache (push fallito)
         # !cancelled(): questi passi valgono anche con il passo Python fallito (senza una funzione di stato varrebbe success())
         if: steps.push.outcome == 'failure' && !cancelled()
-        run: mkdir -p .state-cache && cp data/state.json data/journal.json .state-cache/ || cp data/state.json .state-cache/
+        run: mkdir -p .state-cache && { cp data/state.json data/journal.json .state-cache/ || cp data/state.json .state-cache/; } && { [ ! -f data/tg_state.json ] || cp data/tg_state.json .state-cache/; }
       - name: Salva lo stato in cache
         if: steps.push.outcome == 'failure' && !cancelled()
         uses: actions/cache/save@v4

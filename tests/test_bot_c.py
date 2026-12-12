@@ -40,6 +40,7 @@ class _Diario(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         for p in (mock.patch.object(journal, "JOURNAL_FILE", self.tmp / "journal.json"),
                   mock.patch.object(journal, "STATE_FILE", self.tmp / "state.json"),
+                  mock.patch.object(journal, "TG_STATE_FILE", self.tmp / "tg_state.json"),
                   mock.patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "finto", "TELEGRAM_CHAT_ID": CHAT})):
             p.start()
             self.addCleanup(p.stop)
@@ -60,7 +61,10 @@ class _Diario(unittest.TestCase):
         return n, [kw for m, kw in calls if m == "sendMessage"]
 
     def stato(self):
-        return json.loads((self.tmp / "state.json").read_text())
+        """state.json con sopra lo stato di getUpdates, che dal 12/12/2026 sta in tg_state.json (journal.load_tg_state)."""
+        st = json.loads((self.tmp / "state.json").read_text())
+        tg = self.tmp / "tg_state.json"
+        return {**st, **json.loads(tg.read_text())} if tg.exists() else st
 
 
 # ---------------------------------------------------------------- C4: xinbox tolto

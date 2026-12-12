@@ -43,16 +43,47 @@ jobs:
         # suo push; se un comando resta bloccato (git, gh) il passo risulta FALLITO e non annullato, così partono il riavvio
         # della catena e l'avviso; oltre il limite del job tutto veniva annullato in silenzio (ricontrollo del 05/12/2026, R3 · M5)
         timeout-minutes: 340
+        # Diario Telegram in tempo reale (radar/journal.py, 12/12/2026): nelle attese fra un evento orario e l'altro, ogni ~90 s,
+        # `python -m radar.journal poll` legge i comandi, risponde, salva data/journal.json e data/tg_state.json e li spinge (un
+        # tentativo, poi al passaggio dopo). Un passaggio parte solo se mancano più di 160 s all'evento e dura al massimo 150 s:
+        # l'avvio del :02 e la fotografia del :20 non slittano. Con la catena viva il giro completo non legge Telegram.
         env:
           LOOP_MIN: ${{ vars.RADAR_LIQSNAP_LOOP_MIN || '320' }}
           GH_TOKEN: ${{ github.token }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           git config user.name "radar-bot"
           git config user.email "radar-bot@users.noreply.github.com"
           # al massimo 320 minuti anche se la variabile è più alta: fotografia + push + riavvio entro il timeout di 350
           [ "$LOOP_MIN" -le 320 ] 2>/dev/null || LOOP_MIN=320
           end=$(( $(date +%s) + LOOP_MIN * 60 ))
+          # ora dell'ultimo passaggio del diario non bloccato (python -m radar.journal poll la aggiorna, controllo la legge)
+          export RADAR_DIARIO_OK="${RUNNER_TEMP:-/tmp}/diario_ok"
+          date +%s > "$RADAR_DIARIO_OK"
+          # diario non ancora spinto (push falliti) → ultimi tentativi con lo schema solito; se restano falliti i messaggi letti
+          # per ultimi non sono confermati a Telegram e il prossimo lettore li rilegge (radar/journal.py)
+          spingi_finale() {
+            timeout -k 10 60 python -m radar.journal commit || echo "diario: commit non riuscito"
+            if [ "$(git rev-list --count "origin/${GITHUB_REF_NAME}..HEAD" 2>/dev/null || echo 0)" != "0" ]; then
+              for i in 1 2 3 4 5; do
+                if python -m radar.liqsnap sync && git push -q; then break; fi
+                echo "push finale non riuscito (tentativo $i/5)"; sleep $((i * 5))
+              done
+            fi
+          }
+          # attesa fino all'istante $1 (secondi epoch) con un passaggio del diario ogni ~90 s; mai oltre $1
+          attendi() {
+            while [ $(( $1 - $(date +%s) )) -gt 160 ]; do
+              t0=$(date +%s)
+              timeout -k 10 150 python -m radar.journal poll || echo "diario: passaggio bloccato o non riuscito (codice $?, si riprova fra 90 s)"
+              s=$(( t0 + 90 - $(date +%s) )); [ "$s" -le 0 ] || sleep "$s"
+            done
+            now=$(date +%s); [ "$1" -le "$now" ] || sleep $(( $1 - now ))
+          }
           while :; do
+            # il diario si salva in un commit PRIMA di ogni sync (che può fare reset --hard): nessun comando registrato si perde
+            timeout -k 10 60 python -m radar.journal commit || echo "diario: commit non riuscito"
             # allineamento senza rebase "theirs": i .csv.gz a membri accodati si uniscono, nessun dato perso (radar.liqsnap.sync_repo)
             python -m radar.liqsnap sync || echo "allineamento non riuscito: si continua"
             # una fotografia per ora: se il giro completo del radar l'ha già salvata, il comando esce subito
@@ -65,15 +96,23 @@ jobs:
                 echo "push non riuscito (tentativo $i/5)"; sleep $((i * 10))
               done
             fi
+            # lettore del diario bloccato da oltre ~60 minuti con la catena viva: passo fallito → riavvio e avviso già esistenti
+            if ! python -m radar.journal controllo; then
+              echo "diario: nessuna lettura riuscita di Telegram da oltre 60 minuti con la catena viva: passo fallito"
+              spingi_finale
+              exit 1
+            fi
             # avvio orario di daily.yml al minuto :02 dell'ora successiva, poi fotografia al minuto :20
             now=$(date +%s); disp=$(( (now / 3600 + 1) * 3600 + 2 * 60 ))
             [ "$disp" -lt "$end" ] || break
-            sleep $(( disp - now ))
+            attendi "$disp"
             gh workflow run daily.yml --ref "${GITHUB_REF_NAME}" -f gate=true || echo "avvio di daily.yml non riuscito (restano i cron)"
             now=$(date +%s); next=$(( now / 3600 * 3600 + 20 * 60 ))
             [ "$next" -lt "$end" ] || break
-            [ "$next" -le "$now" ] || sleep $(( next - now ))
+            attendi "$next"
           done
+          # fine del ciclo: ultimi tentativi di spingere il diario
+          spingi_finale
       - name: Riavvio della catena
         # non dopo un annullamento manuale (per fermare la catena vedi il commento in cima: gh workflow disable)
         if: success() || failure()

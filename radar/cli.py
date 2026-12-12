@@ -49,6 +49,9 @@ CHIAVI_MORTE = ("intra", "commod", "intraday_keys")
 def _save_state(st: dict) -> None:
     for k in CHIAVI_MORTE:
         st.pop(k, None)
+    if journal.TG_STATE_FILE.exists():   # offset e risposte in sospeso di Telegram stanno in data/tg_state.json (12/12/2026)
+        for k in journal.TG_KEYS:
+            st.pop(k, None)
     write_atomic(STATE_FILE, json.dumps(st, indent=2, default=str))   # mai un file a metà (giro interrotto durante la scrittura)
 
 
@@ -332,9 +335,22 @@ def _soft(label: str, fn, *a, **k):
         return None
 
 
+def diario_giro() -> int | None:
+    """Comandi Telegram del diario nel giro completo. Un solo lettore alla volta (radar/journal.py, «Diario in tempo reale»):
+    con la catena oraria di liqsnap.yml viva li legge il suo ciclo ogni ~90 s e qui si usa data/journal.json com'è (già
+    aggiornato dal ramo); con la catena ferma li legge questo giro, come prima. Stato della catena non noto: nessuna lettura.
+    Restituisce i comandi eseguiti, None se il giro non legge."""
+    viva = journal.catena_viva()
+    if viva is not False:
+        print("[radar] registro reale: comandi Telegram letti dal ciclo di liqsnap.yml, qui il diario com'è" if viva else
+              "[radar] registro reale: stato della catena non noto, comandi Telegram non letti in questo giro")
+        return None
+    return journal.poll()
+
+
 def daily() -> None:
-    try:   # registro dei trade reali: comandi Telegram arrivati dall'ultimo giro (risposta entro un'ora)
-        n = journal.poll()
+    try:   # registro dei trade reali: comandi Telegram (ciclo di liqsnap.yml se la catena è viva, altrimenti questo giro)
+        n = diario_giro()
         if n:
             print(f"[radar] registro reale: {n} comandi Telegram eseguiti")
     except Exception as e:  # noqa: BLE001

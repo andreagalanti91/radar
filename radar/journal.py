@@ -20,15 +20,34 @@ Tolti il 05/12/2026 (stato/BOT-STATI.md, «Da togliere»): la seconda tranche di
 post inoltrati del trader seguito con i comandi /trade e /trader (modulo tolto; i post già salvati restano in
 data/xinbox/posts.json, non più letti da nessuno). Foto, inoltri e testo libero si ignorano senza risposta.
 Si accettano solo i messaggi della chat TELEGRAM_CHAT_ID (gli altri si ignorano senza risposta). Offset di getUpdates in
-data/state.json (chiave "tg_offset"). Una risposta che Telegram non conferma resta in data/state.json (chiave "tg_pending") e riparte al giro
-dopo (al massimo 3 tentativi, entro 24 ore): il comando è già registrato e non si riesegue. Il confronto col segnale (prezzo, slippage %, ritardo in ore) si completa con
-link(report) dopo il calcolo del segnale: i giri di ricerca usano lo slippage reale misurato (RESEARCH.md).
+data/tg_state.json (chiave "tg_offset"). Una risposta che Telegram non conferma resta in data/tg_state.json (chiave "tg_pending") e
+riparte al giro dopo (al massimo 3 tentativi, entro 24 ore): il comando è già registrato e non si riesegue. Il confronto col segnale
+(prezzo, slippage %, ritardo in ore) si completa con link(report) dopo il calcolo del segnale: i giri di ricerca usano lo slippage
+reale misurato (RESEARCH.md).
+
+Diario in tempo reale (12/12/2026). Un solo lettore di Telegram alla volta, con lo stesso criterio del «un solo scrittore» di
+radar/liqsnap.py (chain_alive): con la catena oraria viva legge solo il ciclo di .github/workflows/liqsnap.yml (python -m
+radar.journal poll, ogni ~90 s nelle attese fra :02 e :20), e il giro completo usa journal.json com'è; con la catena ferma legge il
+giro completo (cli.diario_giro), come prima. Due getUpdates in parallelo leggerebbero due volte gli stessi messaggi.
+- Stato di getUpdates in data/tg_state.json (tg_offset, tg_pending), migrato da solo dalle chiavi di data/state.json la prima volta
+  (load_tg_state): il ciclo non scrive mai data/state.json (del giro completo), che lo legge soltanto per i segnali attivi.
+- journal.json porta "tg_last_update" (update_id dell'ultimo comando registrato): un messaggio già nel diario non si registra due
+  volte, anche se l'offset si perde o lo stesso aggiornamento torna da Telegram; serve anche all'unione dei due rami (merge_sync).
+- Il ciclo fa commit del diario subito dopo ogni lettura, prima di ogni sync (sync_repo fa reset --hard), e non legge comandi nuovi
+  finché il commit precedente del diario non è sul ramo remoto: Telegram conferma un messaggio solo alla lettura successiva con
+  offset più alto, quindi un diario mai spinto (push fallito, job finito) lascia i messaggi su Telegram e il lettore dopo li rilegge
+  dall'offset del ramo: niente perso, al massimo una seconda risposta.
+- Quando getUpdates porta comandi, il ciclo allinea il ramo PRIMA di eseguirli (state.json fresco per /entrato e /nonentro).
+- Lettore bloccato (push o getUpdates non riusciti): `poll` esce con codice 3; se con la catena viva non c'è un passaggio riuscito
+  da più di 60 minuti, `python -m radar.journal controllo` fa fallire il passo (riavvio della catena e avviso già esistenti).
 """
 from __future__ import annotations
 
 import json
 import os
 import re
+import time
+from pathlib import Path
 
 import pandas as pd
 import requests
@@ -36,7 +55,11 @@ import requests
 from .data import DATA_DIR, write_atomic
 
 JOURNAL_FILE = DATA_DIR / "journal.json"
-STATE_FILE = DATA_DIR / "state.json"
+STATE_FILE = DATA_DIR / "state.json"            # del giro completo: qui solo letto (segnali attivi, attese di conferma)
+TG_STATE_FILE = DATA_DIR / "tg_state.json"      # stato di getUpdates: tg_offset, tg_pending
+CHAIN_DIR = DATA_DIR / "liqsnap"                # stati della catena oraria (liqsnap.chain_alive)
+TG_KEYS = ("tg_offset", "tg_pending")
+LAST_KEY = "tg_last_update"                     # in journal.json: update_id dell'ultimo comando registrato
 EXCHANGE = "bybit/okx"
 W_V2 = (0.4, 0.6)   # pesi delle due tranche di v2 se la quantità non è indicata
 
@@ -52,7 +75,7 @@ HELP = ("📒 <b>Diario delle operazioni vere · W3.2 su BTC ed ETH</b>\n"
         "Asset, lato e segnale si deducono se non li scrivi (BTC se il prezzo è ≥ $20.000, altrimenti ETH). "
         "Commissioni: il totale in $ dell'eseguito (funding incluso, se vuoi). Virgola o punto vanno bene.\n"
         "Confronto con il modello e slittamento: al giro dopo, e nella pagina Movimenti («Reale contro modello»).\n"
-        "Il bot legge i messaggi a ogni giro orario: la risposta arriva entro un'ora.")
+        "Il bot legge i messaggi circa ogni 2 minuti (fino a ~10 a cavallo dei giri orari); se la catena è ferma, entro un'ora.")
 ASSETS = ("BTC", "ETH")
 ETH_MAX = 20000.0   # prezzo sotto il quale, senza asset scritto, l'operazione è su ETH
 FEE_WORDS = ("comm", "commissione", "commissioni", "fee", "fees")
@@ -826,9 +849,11 @@ def _reply(chat: str, text: str, to) -> bool:
         return False
 
 
-def _retry_pending(chat: str, old: list[dict], now: pd.Timestamp) -> list[dict]:
+def _retry_pending(chat: str, old: list[dict], now: pd.Timestamp, gap_s: float = 0) -> list[dict]:
     """Rimanda le risposte in sospeso; restituisce quelle ancora da consegnare. Una voce si scarta dopo PENDING_HOURS ore
-    (senza inviarla) o dopo PENDING_TRIES tentativi falliti; le voci senza data (forma precedente) valgono da questo giro."""
+    (senza inviarla) o dopo PENDING_TRIES tentativi falliti; le voci senza data (forma precedente) valgono da questo giro.
+    gap_s > 0 (ciclo di liqsnap.yml, una lettura ogni ~90 s): una voce si ritenta solo gap_s secondi dopo l'ultimo tentativo,
+    così i 3 tentativi coprono ~30 minuti e non 3 minuti."""
     keep = []
     for p in old:
         try:
@@ -838,34 +863,111 @@ def _retry_pending(chat: str, old: list[dict], now: pd.Timestamp) -> list[dict]:
         if (now - since).total_seconds() > PENDING_HOURS * 3600:
             print(f"[journal] risposta in sospeso dal {since} scartata: più vecchia di {PENDING_HOURS} ore")
             continue
+        if gap_s:
+            try:
+                last = pd.Timestamp(p.get("last") or p.get("since") or now)
+            except Exception:  # noqa: BLE001
+                last = since
+            if (now - last).total_seconds() < gap_s:
+                keep.append(p)
+                continue
         if _reply(chat, p.get("text", ""), p.get("to")):
             continue
         tries = int(p.get("tries") or 0) + 1
         if tries >= PENDING_TRIES:
             print(f"[journal] risposta in sospeso scartata dopo {tries} tentativi falliti")
             continue
-        keep.append({"text": p.get("text", ""), "to": p.get("to"), "since": since.isoformat(timespec="seconds"), "tries": tries})
+        keep.append({"text": p.get("text", ""), "to": p.get("to"), "since": since.isoformat(timespec="seconds"), "tries": tries,
+                     "last": now.isoformat(timespec="seconds")})
     return keep
 
 
-def poll() -> int:
+def _last_id(j: dict | None) -> int:
+    """update_id dell'ultimo comando registrato nel diario (−1 se nessuno)."""
+    try:
+        return int((j or {}).get(LAST_KEY, -1))
+    except (TypeError, ValueError):
+        return -1
+
+
+def _tg_norm(d: dict) -> dict:
+    try:
+        off = int(d.get("tg_offset") or 0)
+    except (TypeError, ValueError):
+        off = 0
+    return {"tg_offset": off, "tg_pending": list(d.get("tg_pending") or [])}
+
+
+def load_tg_state() -> dict:
+    """Stato di getUpdates da data/tg_state.json. Se il file manca (prima volta) si migra dalle chiavi tg_offset e tg_pending
+    di data/state.json, che si legge soltanto: la scrittura del file nuovo la fa poll(). Un file illeggibile vale come assente
+    (si riparte dalle chiavi di state.json; LAST_KEY del diario impedisce le doppie registrazioni)."""
+    d = _read(TG_STATE_FILE, None)
+    if isinstance(d, dict):
+        return _tg_norm(d)
+    if TG_STATE_FILE.exists():
+        print("[journal] data/tg_state.json illeggibile: si riparte dalle chiavi di data/state.json")
+    st = _read(STATE_FILE, {})
+    return _tg_norm({k: st[k] for k in TG_KEYS if k in st} if isinstance(st, dict) else {})
+
+
+def save_tg_state(d: dict) -> None:
+    write_atomic(TG_STATE_FILE, json.dumps(_tg_norm(d), indent=2, default=str))
+
+
+def _comandi(ups: list[dict], chat: str, last: int) -> bool:
+    """True se fra gli aggiornamenti c'è almeno un comando nuovo della chat del diario."""
+    return any(not (isinstance(u.get("update_id"), int) and u["update_id"] <= last)
+               and str(((u.get("message") or {}).get("chat") or {}).get("id")) == str(chat)
+               and str((u.get("message") or {}).get("text") or "").startswith("/") for u in ups)
+
+
+def poll(pending_gap_s: float = 0, esito: dict | None = None, prima_dei_comandi=None) -> int:
     """Legge i messaggi nuovi del bot, esegue i comandi della chat TELEGRAM_CHAT_ID e risponde. Restituisce il numero di
-    comandi eseguiti. Senza token/chat non fa nulla. Le risposte che Telegram non conferma si salvano in state["tg_pending"]
+    comandi eseguiti. Senza token/chat non fa nulla. Le risposte che Telegram non conferma si salvano in tg_state["tg_pending"]
     (testo, messaggio a cui rispondere, data di creazione, tentativi) e ripartono al giro dopo, prima dei comandi nuovi: il
-    comando è già nel registro e non si riesegue."""
+    comando è già nel registro e non si riesegue. Scrive solo data/journal.json (se c'è un comando) e data/tg_state.json (se
+    offset o risposte in sospeso cambiano, o alla migrazione): data/state.json si legge e basta. Nessun messaggio nuovo = nessun
+    file scritto. Un aggiornamento con update_id ≤ journal["tg_last_update"] è già nel diario e si salta.
+    esito (dict, facoltativo): esito["ok"] = True se getUpdates ha risposto, False se no, None senza token/chat.
+    prima_dei_comandi (ciclo di liqsnap.yml): chiamata solo se getUpdates porta comandi, PRIMA di eseguirli; il ciclo la usa per
+    allineare il ramo (state.json e diario freschi). Poi stato e diario si rileggono; se fallisce si procede con quelli che ci sono."""
+    esito = esito if esito is not None else {}
+    esito["ok"] = None
     token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
     if not token or not chat:
         return 0
-    state = _read(STATE_FILE, {})
+    state = _read(STATE_FILE, {})   # sola lettura: segnali attivi e attese di conferma per handle()
+    if not isinstance(state, dict):
+        state = {}
+    tg0 = load_tg_state()
     now = pd.Timestamp.now("UTC").tz_localize(None)
-    old = list(state.get("tg_pending") or [])
-    pending = _retry_pending(chat, old, now)
-    res = _api("getUpdates", offset=state.get("tg_offset", 0), timeout=2, allowed_updates=["message"])
+    j = load()
+    last = _last_id(j)
+    offset = max(tg0["tg_offset"], last + 1)
+    pending = _retry_pending(chat, tg0["tg_pending"], now, pending_gap_s)
+    res = _api("getUpdates", offset=offset, timeout=2, allowed_updates=["message"])
     ups = res.get("result", []) if res.get("ok") else []
+    esito["ok"] = bool(res.get("ok"))
     if not res.get("ok"):
         print(f"[journal] getUpdates non riuscito: {res.get('description')}")
-    j, done = load(), 0
+    tg_ref = tg0
+    if prima_dei_comandi is not None and _comandi(ups, chat, last):
+        try:
+            prima_dei_comandi()
+        except Exception as e:  # noqa: BLE001
+            print(f"[journal] allineamento prima dei comandi non riuscito ({str(e)[:120]}): si usano stato e diario locali")
+        st2 = _read(STATE_FILE, None)
+        state = st2 if isinstance(st2, dict) else state
+        j = load()   # il diario allineato (collegamento al modello del giro completo); i comandi già registrati si saltano
+        last = _last_id(j)
+        tg_ref = load_tg_state()
+    done = 0
     for u in ups:
+        uid = u.get("update_id")
+        if isinstance(uid, int) and uid <= last:
+            print(f"[journal] aggiornamento {uid} già registrato nel diario: saltato (nessuna doppia registrazione)")
+            continue
         m = u.get("message") or {}
         if str((m.get("chat") or {}).get("id")) != str(chat):
             continue   # altre chat: ignorate, nessuna risposta
@@ -876,20 +978,225 @@ def poll() -> int:
             reply = handle(m["text"], when, j, state)
         except Exception as e:  # noqa: BLE001  un comando malformato non deve bloccare l'offset
             reply = errore_comando(type(e).__name__)
+        if isinstance(uid, int):
+            j[LAST_KEY] = max(_last_id(j), uid)
         if not _reply(chat, reply, m.get("message_id")):
             print("[journal] risposta non confermata da Telegram: riparte al prossimo giro")
             pending.append({"text": reply, "to": m.get("message_id"), "since": now.isoformat(timespec="seconds"), "tries": 1})
         done += 1
     if done:
         save(j)
-    if not ups and not old:
-        return 0
-    state = _read(STATE_FILE, {})   # rilettura: lo stato potrebbe essere cambiato
-    if ups:
-        state["tg_offset"] = max(u["update_id"] for u in ups) + 1
-    state["tg_pending"] = pending[-PENDING_MAX:]
-    write_atomic(STATE_FILE, json.dumps(state, indent=2, default=str))
+    ids = [u["update_id"] for u in ups if isinstance(u.get("update_id"), int)]
+    tg = {"tg_offset": max([offset, tg_ref["tg_offset"]] + [i + 1 for i in ids]), "tg_pending": pending[-PENDING_MAX:]}
+    if tg != tg_ref or not TG_STATE_FILE.exists():
+        save_tg_state(tg)
     return done
+
+
+# ---------------------------------------------------------------- un solo lettore e ciclo di liqsnap.yml
+
+def catena_viva() -> bool | None:
+    """True se la catena oraria di liqsnap.yml è viva (stesso criterio di liqsnap.chain_alive: chain_at da meno di 2 ore);
+    None se non si riesce a dirlo. Con la catena viva legge Telegram solo il ciclo di liqsnap.yml, altrimenti il giro completo.
+    Nel dubbio nessuno dei due legge (un ritardo è meglio di un messaggio letto due volte)."""
+    try:
+        from .liqsnap import chain_alive
+        return bool(chain_alive(CHAIN_DIR))
+    except Exception as e:  # noqa: BLE001
+        print(f"[journal] stato della catena oraria non leggibile ({e!r}): nessuna lettura di Telegram in questo giro")
+        return None
+
+
+def _jsonb(b: bytes | None):
+    if b is None:
+        return None
+    return json.loads(b.decode())
+
+
+TRADE_FATTI = ("entries", "exits", "exit", "strategy", "asset", "side", "stop", "exchange", "note")
+
+
+def _innesta(cmd: dict, lnk: dict) -> dict:
+    """Diario con i comandi di `cmd` e il collegamento al modello di `lnk` (link(report) del giro completo): ref da lnk; ogni
+    operazione che i comandi non hanno toccato (stessi ingressi, uscite, lato…) prende la versione di lnk, con segnale e confronto
+    aggiornati; quelle cambiate da un comando restano di cmd (il confronto si ricalcola al giro dopo)."""
+    out = json.loads(json.dumps(cmd))
+    if "ref" in lnk:
+        out["ref"] = lnk["ref"]
+    lk = {t.get("id"): t for t in lnk.get("trades") or []}
+    for i, t in enumerate(out.get("trades") or []):
+        o = lk.get(t.get("id"))
+        if o is not None and all(o.get(k) == t.get(k) for k in TRADE_FATTI):
+            out["trades"][i] = o
+    return out
+
+
+def merge_journal(base: dict | None, mine: dict, theirs: dict) -> tuple[dict, str]:
+    """Unione a tre vie di data/journal.json cambiato da entrambe le parti (liqsnap.sync_repo). Di norma una parte ha registrato
+    comandi (tg_last_update più alto: il lettore di Telegram) e l'altra ha solo ricalcolato il collegamento al modello (link):
+    si tengono i comandi e si innesta il collegamento. Comandi nuovi da entrambe le parti (due lettori: non deve succedere) =
+    versione con l'ultimo comando, con avviso nel log."""
+    lb, lm, lt = _last_id(base), _last_id(mine), _last_id(theirs)
+    if lm > lb and lt <= lb:
+        return _innesta(mine, theirs), "unita (comandi nostri + collegamento al modello remoto)"
+    if lt > lb and lm <= lb:
+        return _innesta(theirs, mine), "unita (comandi remoti + collegamento al modello nostro)"
+    if lm <= lb and lt <= lb:
+        return mine, "nostra (nessun comando nuovo da nessuna parte)"
+    return (mine if lm >= lt else theirs), ("ATTENZIONE: comandi nuovi da entrambe le parti (due lettori di Telegram), tenuta "
+                                            "la versione con l'ultimo comando")
+
+
+def merge_sync(path: str, base: bytes | None, mine: bytes, theirs: bytes) -> tuple[bytes, str]:
+    """Per liqsnap.merge_file: data/journal.json (merge_journal) e data/tg_state.json (offset più alto: chi ha letto di più)."""
+    b, m, t = _jsonb(base), _jsonb(mine), _jsonb(theirs)
+    if path.endswith("tg_state.json"):
+        nm, nt = _tg_norm(m), _tg_norm(t)
+        if nt["tg_offset"] > nm["tg_offset"]:
+            return theirs, "remota (offset di Telegram più alto)"
+        return mine, "nostra (offset di Telegram più alto o uguale)"
+    out, note = merge_journal(b if isinstance(b, dict) else None, m, t)
+    if out is m:
+        return mine, note
+    if out is t:
+        return theirs, note
+    return json.dumps(out, indent=1, default=str).encode(), note
+
+
+PENDING_GAP_S = 600   # ciclo di liqsnap.yml: una risposta in sospeso si ritenta ogni 10 minuti (3 tentativi ≈ 30 minuti)
+
+
+def _rel(repo, path: Path) -> str:
+    from .liqsnap import _git
+    root = Path(_git(repo, "rev-parse", "--show-toplevel")).resolve()
+    return str(Path(path).resolve().relative_to(root))
+
+
+def _diario_files(repo) -> list[str]:
+    return [_rel(repo, p) for p in (JOURNAL_FILE, TG_STATE_FILE)]
+
+
+def diario_commit(repo=".") -> bool:
+    """Commit di data/journal.json e data/tg_state.json se cambiati (solo quei due file). True se ha fatto il commit."""
+    from .liqsnap import _git
+    files = _diario_files(repo)
+    if not _git(repo, "status", "--porcelain", "--", *files):
+        return False
+    root = Path(_git(repo, "rev-parse", "--show-toplevel"))
+    _git(repo, "add", "--", *[f for f in files if (root / f).exists()])
+    staged = [f for f in _git(repo, "diff", "--cached", "--name-only", "--", *files).splitlines() if f]
+    if not staged:
+        return False
+    when = pd.Timestamp.now("UTC").strftime("%Y-%m-%dT%H:%M")
+    _git(repo, "commit", "-q", "-m", f"data: diario {when}", "--", *staged)   # solo i file del diario, nient'altro
+    return True
+
+
+def _branch(repo, branch: str | None) -> str:
+    from .liqsnap import _git
+    return branch or os.environ.get("GITHUB_REF_NAME") or _git(repo, "rev-parse", "--abbrev-ref", "HEAD")
+
+
+def non_spinti(repo=".", branch: str | None = None, remote: str = "origin") -> int:
+    """Commit locali che toccano il diario e non sono ancora sul ramo remoto (0 se il riferimento remoto non c'è)."""
+    from .liqsnap import _git
+    out = _git(repo, "rev-list", "--count", f"{remote}/{_branch(repo, branch)}..HEAD", "--", *_diario_files(repo), check=False)
+    try:
+        return int(out or 0)
+    except ValueError:
+        return 0
+
+
+def spingi(repo=".", branch: str | None = None, remote: str = "origin") -> bool:
+    """Un tentativo di allineamento (liqsnap.sync_repo) e push. Il ciclo riprova al passaggio dopo (~90 s): più tentativi qui
+    farebbero slittare l'avvio del :02 e la fotografia del :20."""
+    from .liqsnap import _git, sync_repo
+    br = _branch(repo, branch)
+    try:
+        sync_repo(repo, remote, br)
+        _git(repo, "push", "-q", remote, f"HEAD:{br}")
+        return True
+    except Exception as e:  # noqa: BLE001
+        print(f"[diario] push non riuscito ({str(e)[:160]}): si riprova al prossimo passaggio")
+        return False
+
+
+OK, BLOCCATO, NON_LETTORE = 0, 3, 4   # esiti di ciclo(): lettura riuscita / lettore bloccato / non tocca al ciclo leggere
+OK_FILE_ENV = "RADAR_DIARIO_OK"       # file del runner con l'ora (epoch) dell'ultimo passaggio non bloccato (liqsnap.yml)
+LETTORE_MAX_S = 3600                  # oltre ~60 minuti senza un passaggio riuscito con la catena viva il passo fallisce
+
+
+def _segna_ok(ok_file, now: float | None = None) -> None:
+    f = ok_file or os.environ.get(OK_FILE_ENV)
+    if f:
+        Path(f).write_text(str(int(time.time() if now is None else now)))
+
+
+def _allinea(repo, branch) -> None:
+    from .liqsnap import sync_repo
+    sync_repo(repo, "origin", _branch(repo, branch))
+
+
+def ciclo(repo=".", branch: str | None = None, ok_file=None) -> int:
+    """Un passaggio del ciclo di liqsnap.yml (python -m radar.journal poll), ogni ~90 s nelle attese:
+    1. commit del diario rimasto fuori da un commit (passaggio interrotto), così nessun sync lo tocca;
+    2. diario non ancora sul ramo remoto: un tentativo di push; se non riesce non si leggono comandi nuovi (i messaggi restano
+       su Telegram, non confermati: vedi il docstring del modulo) → BLOCCATO;
+    3. catena non viva (o non nota): legge il giro completo (un solo lettore), qui niente → NON_LETTORE;
+    4. lettura di Telegram (poll); solo se arrivano comandi, allineamento del ramo PRIMA di eseguirli (state.json fresco per
+       /entrato e /nonentro); se diario o offset cambiano, commit «data: diario …» dei due file e un tentativo di push.
+    Esito: OK (lettura riuscita e diario sul ramo remoto), BLOCCATO (push non riuscito, getUpdates non riuscito), NON_LETTORE.
+    Con OK o NON_LETTORE si scrive l'ora nel file ok_file (o $RADAR_DIARIO_OK): lo legge controllo()."""
+    if diario_commit(repo):
+        print("[diario] modifiche del diario rimaste fuori da un commit: salvate")
+    if non_spinti(repo, branch):
+        if not spingi(repo, branch) or non_spinti(repo, branch):
+            print("[diario] BLOCCATO: diario non ancora sul ramo remoto, nessun comando nuovo letto finché il push non riesce")
+            return BLOCCATO
+        print("[diario] diario rimasto indietro spinto sul ramo remoto")
+    viva = catena_viva()
+    if not viva:
+        print("[diario] catena oraria non viva: i comandi li legge il giro completo (un solo lettore)" if viva is False else
+              "[diario] nessuna lettura (stato della catena non noto)")
+        _segna_ok(ok_file)
+        return NON_LETTORE
+    esito: dict = {}
+    n = poll(pending_gap_s=PENDING_GAP_S, esito=esito, prima_dei_comandi=lambda: _allinea(repo, branch))
+    if esito.get("ok") is None:
+        print("[diario] segreti Telegram assenti: nessuna lettura")
+        _segna_ok(ok_file)
+        return NON_LETTORE
+    if diario_commit(repo):
+        ok = spingi(repo, branch)
+        print(f"[diario] {n} comandi eseguiti · diario salvato" + (" e spinto" if ok else " (push al prossimo passaggio)"))
+        if not ok:
+            return BLOCCATO
+    if not esito["ok"]:
+        print("[diario] BLOCCATO: getUpdates non riuscito")
+        return BLOCCATO
+    _segna_ok(ok_file)
+    return OK
+
+
+def controllo(ok_file=None, now: float | None = None, max_s: float = LETTORE_MAX_S) -> bool:
+    """Fine di ogni ora del ciclo di liqsnap.yml (python -m radar.journal controllo): False se la catena è viva, i segreti ci sono
+    e l'ultimo passaggio non bloccato del diario è di più di max_s secondi fa. Allora il passo esce con errore e partono il
+    riavvio della catena e l'«Avviso workflow fallito» già esistenti. File assente o illeggibile: nessun allarme (non si sa)."""
+    if not os.environ.get("TELEGRAM_BOT_TOKEN") or not os.environ.get("TELEGRAM_CHAT_ID"):
+        return True
+    if catena_viva() is not True:
+        return True
+    f = ok_file or os.environ.get(OK_FILE_ENV)
+    try:
+        t = float(Path(f).read_text().strip())
+    except Exception:  # noqa: BLE001
+        print("[diario] ora dell'ultima lettura non disponibile: controllo saltato")
+        return True
+    age = (time.time() if now is None else now) - t
+    if age > max_s:
+        print(f"[diario] nessuna lettura riuscita di Telegram da {age / 60:.0f} minuti con la catena viva: lettore bloccato")
+        return False
+    return True
 
 
 # ---------------------------------------------------------------- confronto col segnale
@@ -959,3 +1266,25 @@ def link(report: dict) -> None:
         t["signal"] = s
         compare(t)
     save(j)
+
+
+if __name__ == "__main__":
+    import sys
+    if sys.argv[1:2] in (["poll"], ["ciclo"]):   # passaggio del ciclo di liqsnap.yml: 0 = ok, 3 = bloccato, 1 = errore
+        try:
+            code = ciclo()
+        except Exception as e:  # noqa: BLE001
+            print(f"[diario] passaggio non riuscito: {e!r}")
+            raise SystemExit(1)
+        raise SystemExit(BLOCCATO if code == BLOCCATO else 0)
+    if sys.argv[1:2] == ["controllo"]:
+        raise SystemExit(0 if controllo() else 1)
+    if sys.argv[1:2] == ["commit"]:   # liqsnap.yml: diario in un commit prima di ogni sync (sync_repo può fare reset --hard)
+        try:
+            print("[diario] commit del diario" if diario_commit() else "[diario] niente da salvare")
+        except Exception as e:  # noqa: BLE001
+            print(f"[diario] commit non riuscito: {e!r}")
+            raise SystemExit(1)
+        raise SystemExit(0)
+    print("uso: python -m radar.journal poll | commit | controllo")
+    raise SystemExit(2)
