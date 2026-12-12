@@ -341,8 +341,9 @@ def split(report: dict, liq_on: bool = False) -> tuple[dict, dict[str, str]]:
         files[LAZY_FILES[k]] = txt
         r["_lazy"][k] = f"{LAZY_FILES[k]}?v={hashlib.sha1(txt.encode()).hexdigest()[:10]}"
     alc = r.pop("alc", None)
+    pb = r.pop("previsioni_breve", None)   # registro delle previsioni di breve (radar/previsioni_breve.py): serve solo al grafico ALC
     if alc is not None:   # liquidazioni stimate ALC della vista Breve (radar/alc.py, ~80 KB): alc.json, scaricato con la libreria dei grafici
-        txt = dump({"alc": alc})
+        txt = dump({"alc": alc, **({"previsioni_breve": pb} if pb is not None else {})})
         files["alc.json"] = txt
         r["_lazy"]["alc"] = f"alc.json?v={hashlib.sha1(txt.encode()).hexdigest()[:10]}"
     files["resto.json"] = dump(resto)

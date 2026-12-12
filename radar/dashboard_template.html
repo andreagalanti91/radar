@@ -862,7 +862,12 @@ body:has(#v-breve:not([hidden])) .hero{display:none}   /* Breve ha il suo prezzo
 .alcWrap>.sk{position:absolute;inset:0;z-index:3}.alcWrap>.sk .skC{height:100%!important}
 .alcLeg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:.75rem;line-height:1.35;color:var(--label2);min-width:0}.alcLeg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.alcLeg span.hl{white-space:normal;display:block;min-width:0}.alcLeg span.hl i{margin-right:5px;vertical-align:middle}
 .alcLeg i{display:inline-block;width:12px;height:8px;border-radius:2px;background:var(--c)}.alcLeg i.o{background:none;border:1.5px solid var(--c)}.alcLeg i.d{width:7px;height:7px;border-radius:50%}
-.alcLeg i.l{height:0;border-top:2px dashed var(--c);border-radius:0;background:none}.alcLeg i.h{height:0;border-top:2px dotted var(--c);border-radius:0;background:none}
+.alcLeg i.l{height:0;border-top:2px dashed var(--c);border-radius:0;background:none}.alcLeg i.t{width:0;height:0;border-radius:0;background:none;border:solid transparent;border-width:0 5px 8px;border-bottom-color:var(--c)}.alcLeg i.t+i.t{margin-left:-2px}
+/* registro delle previsioni dal vivo (radar/previsioni_breve.py → R.previsioni_breve in alc.json): riga sotto il grafico e tabellina nel pannello completo */
+.alcLive{margin:8px 0 0;font-size:.8125rem;line-height:1.4;color:var(--label2);overflow-wrap:anywhere}.alcLive b{color:var(--label);font-weight:650;font-variant-numeric:tabular-nums}
+.alcPrevT{display:grid;gap:6px;margin-top:10px;min-width:0}.alcPrevT:empty{display:none}
+table.grid.alcPT{font-size:.78rem;border-spacing:0 3px}table.grid.alcPT th{padding:4px 6px;white-space:normal;vertical-align:bottom;line-height:1.25}table.grid.alcPT td{padding:7px 6px;line-height:1.25}
+table.grid.alcPT td small{display:block;color:var(--label3);font-size:.68rem;margin-top:1px}table.grid.alcPT td:first-child{white-space:normal;color:var(--label2)}.alcPN{margin:0;font-size:.72rem;line-height:1.4;color:var(--label3)}.alcLeg i.h{height:0;border-top:2px dotted var(--c);border-radius:0;background:none}
 .alcPan .list{box-shadow:none}.alcPan .row{min-height:32px;padding:5px 12px;gap:8px}.alcPan .row+.row::before{left:12px;right:12px}
 .alcPan .row .k,.alcPan .row .v{font-size:.8125rem}.alcPan .row .k{color:var(--label2)}.alcPan .row .v{color:var(--label);font-weight:600}
 .alcPan .row.hd{background:var(--card2)}.alcPan .row.hd .k{color:var(--label);font-weight:650}.alcPan .row.hd .v{color:var(--label3);font-weight:500;font-size:.75rem}
@@ -1514,9 +1519,9 @@ Solo stati e livelli: nessun setup ha superato i test (lezione 144), niente fras
 <section class="k-card alc" id="alcCard" aria-labelledby="alcH"><header><div class="alcHd"><h2 class="k-h" id="alcH">Liquidazioni stimate (ALC)</h2><small id="alcSub"></small></div>
 <div class="seg" id="alcTf" role="radiogroup" aria-label="Candele del grafico ALC"><button type="button" role="radio" data-v="15m" aria-checked="true">15m</button><button type="button" role="radio" data-v="1h" aria-checked="false">1h</button></div></header>
 <div class="alcGrid"><div class="alcBox"><div class="alcWrap" id="alcWrap"><canvas class="alcCv" id="alcBk" aria-hidden="true"></canvas><div class="alcChart" id="alcChart" role="img" aria-label="Candele con fasce di liquidazione stimate, cluster, sweep e percorso"></div><canvas class="alcCv fr" id="alcFr" aria-hidden="true"></canvas><div class="gxMsg" id="alcMsg" hidden></div></div>
-<div class="alcLeg" id="alcLeg"></div></div>
+<p class="alcLive" id="alcLive" hidden></p><div class="alcLeg" id="alcLeg"></div></div>
 <div class="alcSide"><p class="scInfo brOne" id="alcNote"><svg aria-hidden="true"><use href="#i-warn"/></svg><span>Stime, non liquidazioni reali · precisione verificata circa 48% · non è un segnale. <button type="button" class="brLinkB" id="alcNoteM">Perché</button></span></p><div class="alcKey" id="alcKey" data-sk="r4"></div>
-<details class="brMore" id="alcFull"><summary>Pannello completo ALC e Sweep Log</summary><div class="alcPan" id="alcPan"></div><p class="alcFoot" id="alcFoot"></p></details></div></div>
+<details class="brMore" id="alcFull"><summary>Pannello completo ALC e Sweep Log</summary><div class="alcPan" id="alcPan"></div><div class="alcPrevT" id="alcPrevT"></div><p class="alcFoot" id="alcFoot"></p></details></div></div>
 <details class="brRules" id="alcRules"><summary>Come funziona e cosa cambia dall'originale</summary><div id="alcRulesB"></div></details>
 </section>
 <div class="brGrid">
@@ -3937,7 +3942,7 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
     const hl = H.length ? `<span class="hl"><i class="h" style="--c:${hc}"></i>liquidazioni reali Hyperliquid: ${H.slice().sort((a, b) => b.prezzo - a.prezzo).map(l => `${pxA(l.prezzo)} ${usdM2(l.usd)}`).join(" · ")}</span>` : "";
     $("alcLeg").innerHTML = `<span><i style="--c:${TC[1]}"></i>25x</span><span><i style="--c:${TC[2]}"></i>50x</span><span><i style="--c:${TC[3]}"></i>100x</span>
       <span>long sotto, short sopra</span><span><i style="--c:${rgba(GR, .5)}"></i>liquidata</span><span><i class="o" style="--c:${TC[1]}"></i>cluster</span>
-      <span><i class="d" style="--c:${TC[3]}"></i>sweep</span><span><i class="l" style="--c:${PC}"></i>percorso e cono</span>${hl}`;
+      <span><i class="d" style="--c:${TC[3]}"></i>sweep</span><span><i class="l" style="--c:${PC}"></i>percorso e cono</span>${pbG().risolte.length ? `<span><i class="t" style="--c:${css("--green")}"></i><i class="t" style="--c:${css("--red")}"></i><i class="t" style="--c:${css("--label3")}"></i>previsione a 3 ore giusta, sbagliata, piatta</span><span><i class="l" style="--c:${rgba(PC, .45)}"></i>percorsi passati</span>` : ""}${hl}`;
   }
   function alcFoot(X) {
     const f = X.fonti || {}, oi = f.oi, d = f.delta, ph = X.pannello.path_hit || {};
@@ -3946,6 +3951,31 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
     const hl = X.hl ? ` · Hyperliquid: ${nfIT(X.hl.posizioni)} posizioni reali` : "";
     $("alcFoot").innerHTML = `Calcolo su ${nfIT(X.n_calc)} candele ${escS(X.fonte || "")} chiuse, ultima ${at(X.t * 1000 + 9e5)} · ${oiT} · ${dT} · MMR ${nfIT(X.mmr * 100, 1)}% (${R.alc.migliorie && R.alc.migliorie.mmr_exchange ? "primo scaglione " + escS(X.exchange) + ", approssimazione" : "Bybit, come l'originale"})${hl}.
       Percorso su tutto lo storico calcolato: target raggiunto ${ph.n_tutti ? nfIT(100 * ph.hit_tutti / ph.n_tutti, 1) + "%" : "–"} contro ${ph.n_tutti ? nfIT(100 * ph.opp_tutti / ph.n_tutti, 1) + "%" : "–"} dello scenario opposto (${nfIT(ph.n_tutti || 0)} scenari sovrapposti).`;
+  }
+  // ---- previsioni dal vivo (R.previsioni_breve, radar/previsioni_breve.py): riga sotto il grafico, tabellina nel pannello completo,
+  // segni degli esiti sul grafico (alcPrev). Solo fonte "alc" sul grafico; la tabellina mostra ogni fonte registrata.
+  const pbG = () => { const G = R.previsioni_breve && R.previsioni_breve.grafico; return (G && G[cur]) || { risolte: [], aperte: [] }; };
+  const pbS = (a, ti, oz, f = "alc") => { const S = R.previsioni_breve && R.previsioni_breve.riepilogo, z = S && S[f] && S[f][a] && S[f][a][ti]; return (z && z[oz]) || null; };
+  const pc0 = x => nfIT(x, 0) + "%";
+  function alcLive() {
+    const E = $("alcLive"), P = R.previsioni_breve; if (!P || !P.riepilogo) { E.hidden = true; return; }
+    const d = pbS(cur, "direzione", "3h"), t = pbS(cur, "percorso", "stima"), w = d ? d["7g"] : { n: 0, ok: 0 }, min = P.minimo_lettura || 20;
+    const tT = t && t["7g"].n >= min ? ` · target toccati <b>${pc0(t["7g"].pct)}</b>` : "";
+    E.innerHTML = w.n >= min ? `Previsioni ALC dal vivo: giuste <b>${w.ok} su ${w.n} (${pc0(w.pct)})</b> negli ultimi 7 giorni${tT}`
+      : `Previsioni ALC dal vivo: <b>in raccolta</b> · ${w.n} verificate negli ultimi 7 giorni, ne servono ${min}`;
+    E.hidden = false;
+  }
+  const PBF = { alc: "ALC", nuova: "Previsione nuova" }, PBT = { direzione: "Direzione", percorso: "Target toccato", cono: "Dentro il cono" };
+  function alcPrevTab() {
+    const E = $("alcPrevT"), S = R.previsioni_breve && R.previsioni_breve.riepilogo; if (!S) { E.innerHTML = ""; return; }
+    const per = [["7g", "7 giorni"], ["30g", "30 giorni"], ["tot", "Totale"]];
+    const cell = z => !z || !z.n ? "–" : `${pc0(z.pct)}<small>${z.ok} su ${z.n}</small><small>${nfIT(z.ic[0], 0)}–${pc0(z.ic[1])}</small>`;
+    let pia = 0, ap = 0;
+    const tab = Object.keys(S).filter(f => S[f][cur]).map(f => { const A = S[f][cur], rig = [];
+      ["direzione", "percorso", "cono"].forEach(ti => Object.keys(A[ti] || {}).sort().forEach(oz => { rig.push([ti, oz]); ap += A[ti][oz].aperte; if (ti === "direzione") pia += A[ti][oz].tot.piatte; }));
+      return !rig.length ? "" : `<div class="scroll"><table class="grid alcPT"><tr><th>${escS(PBF[f] || f)} dal vivo</th>${per.map(([, l]) => `<th>${l}</th>`).join("")}</tr>`
+        + rig.map(([ti, oz]) => `<tr><td>${PBT[ti] || escS(ti)}${oz !== "stima" ? " " + escS(oz) : ""}</td>${per.map(([k]) => `<td>${cell(A[ti][oz][k])}</td>`).join("")}</tr>`).join("") + `</table></div>`; }).join("");
+    E.innerHTML = tab ? tab + `<p class="alcPN">Una previsione ogni 3 ore, verificata solo con candele chiuse dopo la scadenza. Direzione: giusta se dopo 3 ore il prezzo è andato nel verso del Bias (piatte sotto 0,25 ATR escluse: ${nfIT(pia)}). Target: toccato prima dell'invalidazione entro 1,5 volte il tempo stimato. Cono: chiusura dentro il cono a 3 ore. Sotto la percentuale: riuscite su verificate e intervallo al 95%; in attesa di esito: ${nfIT(ap)}.</p>` : "";
   }
   function alcRules() {
     const B = $("alcRulesB"); if (B.dataset.ok) return; B.dataset.ok = "1";
@@ -4049,7 +4079,31 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
     // pallini degli sweep (Pine: il livello più pesante di ogni leva e lato toccato nella candela)
     X.pallini.forEach(d => { const xx = x(AL.bar === 900 ? d[0] : Math.floor(d[0] / 3600) * 3600), yy = y(d[1]); if (xx == null || yy == null || xx < -4 || xx > W + 4) return;
       fr.beginPath(); fr.arc(xx, yy, MB ? 3 : 3.5, 0, 2 * Math.PI); fr.fillStyle = TC[d[2]]; fr.fill(); fr.lineWidth = 1; fr.strokeStyle = css("--card"); fr.stroke(); });
+    alcPrev(bk, fr, x, y, W, Ht, MB);
     cv.forEach(g => g.restore());
+  }
+  // previsioni passate della finestra visibile: percorso tenue (dietro le candele; solo gli ultimi 8, 4 su telefono) e, alla scadenza delle 3 ore, un triangolo nel verso
+  // previsto sul prezzo di chiusura (verde giusta, rosso sbagliata, grigio piatta) con un tratto sottile dal prezzo di partenza
+  const ease = v => .5 - .5 * Math.cos(Math.PI * v);
+  const pathAt = (c, d, tg, sw, n1, n2, t) => { if (sw != null && n1 > 0) { if (t <= n1) return c + (sw - c) * ease(t / n1); c = sw; t -= n1; } return t >= n2 ? tg : c + (tg - c) * ease(t / n2); };
+  function alcPrev(bk, fr, x, y, W, Ht, MB) {
+    const L = pbG().risolte.filter(r => r.f === "alc"); if (!L.length) return;
+    const h1 = AL.bar === 3600, tMin = AL.C[0].time, xb = T => x(h1 ? Math.floor((T - 900) / 3600) * 3600 : T - 900);
+    const xs = T => { if (!h1) return x(T - 900); const l = (T - 1800 - AL.t0) / 3600, i = Math.floor(l), a = x(AL.t0 + i * 3600), b = x(AL.t0 + (i + 1) * 3600);   // 1h: fra due candele
+      return a == null || b == null ? null : a + (b - a) * (l - i); };
+    bk.save(); bk.strokeStyle = rgba(PC, .45); bk.lineWidth = 1.25; bk.setLineDash([3, 3]);
+    L.filter(r => r.tipo === "percorso").slice(-(MB ? 4 : 8)).forEach(r => { if (r.t0 - 900 < tMin) return; const fine = Math.min(r.n1 + r.n2, Math.round(((r.t_esito || r.scad) - r.t0) / 900));
+      bk.beginPath(); let on = false;
+      for (let k = 0; k <= fine; k++) { const xx = xs(r.t0 + k * 900), yy = y(pathAt(r.prezzo, r.dir, r.target, r.sweep, r.n1, r.n2, k)); if (xx == null || yy == null) continue; on ? bk.lineTo(xx, yy) : bk.moveTo(xx, yy); on = true; }
+      bk.stroke(); });
+    bk.restore();
+    const col = { giusta: css("--green"), sbagliata: css("--red"), piatta: css("--label3") }, s = MB ? 5 : 5.5, card = css("--card");
+    L.forEach(r => { if (r.tipo !== "direzione" || r.p_esito == null || r.t0 - 900 < tMin) return;
+      const xx = xb(r.scad), yy = y(r.p_esito), x0 = xs(r.t0), y0 = y(r.prezzo), c = col[r.esito] || col.piatta, d = r.dir;
+      if (xx == null || yy == null || xx < -8 || xx > W + 8) return;
+      if (x0 != null && y0 != null) { fr.strokeStyle = c; fr.globalAlpha = .55; fr.lineWidth = 1; fr.setLineDash([2, 2]); fr.beginPath(); fr.moveTo(x0, y0); fr.lineTo(xx, y0); fr.lineTo(xx, yy); fr.stroke(); fr.setLineDash([]); fr.globalAlpha = 1; }
+      fr.beginPath(); fr.moveTo(xx, yy - d * s); fr.lineTo(xx + s, yy + d * s * .8); fr.lineTo(xx - s, yy + d * s * .8); fr.closePath();
+      fr.fillStyle = c; fr.fill(); fr.lineWidth = 1.25; fr.strokeStyle = card; fr.stroke(); });
   }
   function alcShow(force) {
     if (lazyPending("alc")) return;
@@ -4058,10 +4112,10 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
     const X = alcX();
     $("alcSub").textContent = X && X.ok ? `${cur} · ${escS(X.exchange)} perp · giro delle ${at(Date.parse(R.alc.ts))}` : cur;
     if (!X || !X.ok) { $("alcKey").innerHTML = `<p class="k-note">Stime non disponibili per ${cur} in questo giro${X && X.note && X.note.length ? ": " + escS(X.note.join(" · ")) : "."}</p>`;
-      $("alcPan").innerHTML = $("alcLeg").innerHTML = ""; $("alcFoot").textContent = ""; $("alcFull").hidden = true; if (AL.ch) { AL.cs.setData([]); AL.ps.setData([]); AL.cu.setData([]); AL.cl.setData([]); alcPaint(); }
+      $("alcPan").innerHTML = $("alcLeg").innerHTML = $("alcPrevT").innerHTML = ""; $("alcFoot").textContent = ""; $("alcLive").hidden = true; $("alcFull").hidden = true; if (AL.ch) { AL.cs.setData([]); AL.ps.setData([]); AL.cu.setData([]); AL.cl.setData([]); alcPaint(); }
       $("alcWrap").parentNode.hidden = $("alcTf").hidden = true; return; }   // senza dati: niente riquadro vuoto, resta la riga del pannello
     $("alcWrap").parentNode.hidden = $("alcTf").hidden = $("alcFull").hidden = false;
-    alcKey(X); alcPanel(X); alcLegend(X); alcFoot(X); alcChart(X);
+    alcKey(X); alcPanel(X); alcLegend(X); alcFoot(X); alcLive(); alcPrevTab(); alcChart(X);
   }
   $("alcTf").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b || b.dataset.v === AL.tf) return; AL.tf = st.tf = b.dataset.v; save();
     $("alcTf").querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", String(x.dataset.v === AL.tf))); alcShow(true); });
