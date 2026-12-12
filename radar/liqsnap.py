@@ -680,8 +680,10 @@ def main() -> int:
 # `git pull --rebase -X theirs` su file binari (i .csv.gz a membri accodati) teneva una sola versione intera e perdeva in silenzio
 # i membri accodati dall'altro scrittore. Qui ogni file cambiato da entrambe le parti si unisce in modo esplicito:
 # file in sola aggiunta (.csv.gz, .csv) = versione remota + byte aggiunti da noi; altri file (stati JSON) = la nostra versione,
-# con una riga di log. Si usa in liqsnap.yml e daily.yml: python -m radar.liqsnap sync, poi git push.
+# con una riga di log; diario Telegram (data/journal.json, data/tg_state.json) = unione per comandi e offset (journal.merge_sync).
+# Si usa in liqsnap.yml e daily.yml: python -m radar.liqsnap sync, poi git push.
 APPEND_SUFFIXES = (".csv.gz", ".csv")
+DIARIO_SUFFIXES = ("data/journal.json", "data/tg_state.json")   # unione con journal.merge_sync (diario in tempo reale)
 
 
 def _strip_header_gz(data: bytes) -> bytes:
@@ -696,6 +698,14 @@ def merge_file(path: str, base: bytes | None, mine: bytes | None, theirs: bytes 
         return mine, "nostra"
     if mine == base:
         return theirs, "remota"
+    if path.endswith(DIARIO_SUFFIXES) and mine is not None and theirs is not None:
+        # diario Telegram (radar/journal.py): un lato registra i comandi, l'altro ricalcola il collegamento al modello; tenere una
+        # sola versione intera perdeva un comando già confermato a Telegram (journal.merge_sync)
+        try:
+            from .journal import merge_sync
+            return merge_sync(path, base, mine, theirs)
+        except Exception as e:  # noqa: BLE001
+            print(f"[sync] {path}: unione del diario non riuscita ({e!r}), regola generale")
     if path.endswith(APPEND_SUFFIXES) and mine is not None and theirs is not None:
         b = base or b""
         if mine.startswith(b) and theirs.startswith(b):

@@ -432,8 +432,9 @@ def catalog() -> list[dict]:
         note="La riga «Mercati: …» (radar/macro.py: telegram_lines) non è un messaggio a sé: sta nei dettagli del riepilogo «Oggi».")
 
     # ---- Registro trade
-    add("registro", "Guida dei comandi (/aiuto, /start, /diario)", "Risposta a un comando dell'utente, al giro orario dopo.",
-        "Una risposta per comando; se non consegnata riparte (max 3 tentativi in 24 h, state.tg_pending).",
+    add("registro", "Guida dei comandi (/aiuto, /start, /diario)", "Risposta a un comando dell'utente: circa ogni 2 minuti (fino a ~10 a cavallo dei giri orari) dal ciclo di liqsnap.yml; "
+        "se la catena è ferma, al giro orario dopo (entro un'ora).",
+        "Una risposta per comando; se non consegnata riparte (max 3 tentativi in 24 h, data/tg_state.json: tg_pending).",
         "radar/journal.py: handle → HELP", "bassa", [V(J["aiuto"], None, "07:07", cmd=CMD["aiuto"])])
     add("registro", "Ingresso registrato (/entrato)", "Risposta al comando /entrato.", "Una risposta per comando.",
         "radar/journal.py: handle (entrato)", "bassa", [V(J["entrato"], None, "07:07", cmd=CMD["entrato"])])

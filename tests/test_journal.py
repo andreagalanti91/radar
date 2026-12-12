@@ -93,6 +93,7 @@ class TestPoll(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         self.p = [mock.patch.object(journal, "JOURNAL_FILE", self.tmp / "journal.json"),
                   mock.patch.object(journal, "STATE_FILE", self.tmp / "state.json"),
+                  mock.patch.object(journal, "TG_STATE_FILE", self.tmp / "tg_state.json"),
                   mock.patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "finto", "TELEGRAM_CHAT_ID": CHAT})]
         for x in self.p:
             x.start()
@@ -120,8 +121,9 @@ class TestPoll(unittest.TestCase):
         sent = [kw for m, kw in calls if m == "sendMessage"]
         self.assertEqual(len(sent), 2)
         self.assertTrue(all(kw["chat_id"] == CHAT for kw in sent))
+        self.assertEqual(json.loads((self.tmp / "tg_state.json").read_text())["tg_offset"], 14)   # offset nel file proprio
         st = json.loads((self.tmp / "state.json").read_text())
-        self.assertEqual(st["tg_offset"], 14)
+        self.assertEqual(st["tg_offset"], 10)        # state.json solo letto (migrazione: la chiave vecchia resta com'era)
         self.assertEqual(st["v2"]["side"], "long")   # il resto dello stato resta intatto
         j = json.loads((self.tmp / "journal.json").read_text())
         self.assertEqual(len(j["trades"]), 1)
