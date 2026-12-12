@@ -146,3 +146,27 @@ stimati, bias con Auto-learn, percorso predittivo) non prevede nulla su BTC/ETH 
 - `onesta.txt`
 
 I risultati intermedi sono in cache, fuori dal repo (SQ_CACHE/alc_runs).
+
+## Revisione indipendente (12/12/2026)
+
+Esito: «nessun vantaggio» confermato, nessun problema bloccante; precisione, lift, Holm e conteggi riprodotti in modo
+indipendente; EngineX identico all'originale salvo le aggiunte marcate [X]. Le correzioni sotto prevalgono sul testo precedente.
+
+1. **Verdetto.** «più netto del 46,9% dell'autore» va letto «più solido del 46,9% dell'autore (circa 15.000 previsioni
+   indipendenti per cella invece di ~109)»: la direzione del bias è sbagliata più spesso che giusta per mean reversion a 1–3 ore,
+   non per un errore di segno.
+2. **Perché sotto il 50%.** A 12 candele il prezzo ritraccia: il momentum ingenuo (segno delle ultime 12 candele) indovina il
+   46,0% su BTC 5m in sviluppo e il 48,3% in prova (15m 46,1/48,1%; ETH 5m 46,4/48,5%). Il bias concorda con la mossa appena
+   fatta nel 53–59% dei casi (l'Auto-learn aggiorna l'intercetta su quella mossa e il CVD è momentum): quando concorda la
+   precisione è 44,3% (n 8.165), quando è discorde 52,7% (n 7.232). Un campione di 8 previsioni controllato a mano sui dati grezzi
+   è corretto. Per anno (BTC 5m) la precisione segue la mean reversion (2022 48,0%, 2023 46,7%, 2024 49,7%, 2025 48,7%, 2026
+   47,8%). Il «sotto 50%» regge anche con il bootstrap a blocchi settimanali (p bilaterale 0,001–0,002).
+3. **Lift.** Il limite superiore dell'IC (1,01) esclude la soglia di 1,5 anche con soli 21 giorni; non esclude un lift modesto
+   (1,1–1,3). Allineando le zone sul mid di Hyperliquid (scarto mediano 0,011% dalla chiusura Binance) il lift resta 0,892.
+4. **Ablazioni.** In A1–A3 anche il percorso cambia un poco (lo «sweep prima» usa P↑); il percorso non è misurato per queste
+   varianti, quindi i verdetti non cambiano.
+5. **Frase per l'utente.** Quando l'ALC indica una direzione per l'ora successiva (5m) o le 3 ore successive (15m), ci prende
+   circa il 48% delle volte: meno di una moneta. Invertirlo darebbe circa il 52%, sotto la soglia del 53%, e non è verificato come
+   strategia.
+
+Lezione registrata in RESEARCH.md: lezione 147.
