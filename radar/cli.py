@@ -491,6 +491,9 @@ def daily() -> None:
     # ALC Ultimate (radar/alc.py): liquidazioni STIMATE da volume, OI e flusso (indicatore dell'utente, research/alc/originale),
     # solo grafico informativo nella vista Breve: nessun segnale, nessun avviso
     report["alc"] = _soft("liquidazioni stimate ALC", lambda: mod("alc").giro(now))
+    # registro delle previsioni di breve (radar/previsioni_breve.py): ogni previsione con il suo esito alla scadenza, per sapere
+    # dal vivo se funzionano. Solo dati e grafico: nessun avviso, W3.2 non cambia
+    report["previsioni_breve"] = _soft("registro delle previsioni di breve", lambda: mod("previsioni_breve").giro(report, DATA_DIR, now))
     # card "Fra 30 giorni": cono di probabilità dalla volatilità, non dalla direzione; solo lettura, nessun effetto su W3.2 (radar/cone.py)
     report["cone"] = _soft("cono a 30 giorni", lambda: mod("cone").build(f, report, DATA_DIR))
     # mappa unica dei livelli (supporti, resistenze, medie, Fibonacci, liquidazioni, zone) con probabilità di tocco dal cono:
@@ -572,7 +575,7 @@ def daily() -> None:
     # auto-apprendimento controllato (radar/apprendimento.py): registro unico in avanti, revisione settimanale dei candidati
     # preregistrati, deriva dai limiti del backtest. Solo dati: nessun avviso, nessuna proposta applicata, W3.2 non cambia
     report["apprendimento"] = _soft("apprendimento", lambda: mod("apprendimento").giro(report, DATA_DIR, now))
-    for k in ("levels", "liqmap", "orderbook", "preview", "cone", "livelli", "livelli_famiglie", "opzioni", "trx_carta", "scanner", "scommesse", "emergenti_carta", "apprendimento", "alc", "mercato", "opex", "onchain", "dollaro"):
+    for k in ("levels", "liqmap", "orderbook", "preview", "cone", "livelli", "livelli_famiglie", "opzioni", "trx_carta", "scanner", "scommesse", "emergenti_carta", "apprendimento", "alc", "previsioni_breve", "mercato", "opex", "onchain", "dollaro"):
         if report.get(k) is None:
             report.pop(k, None)
     # v2: solo stato e storico per la dashboard (messaggi Telegram di v2 eliminati il 25/11/2026; il calcolo degli eventi, mai

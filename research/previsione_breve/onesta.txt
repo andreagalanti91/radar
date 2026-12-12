@@ -1,0 +1,143 @@
+Test di onestà (PREREG par. 6): passeggiata aleatoria oraria sulla griglia 2020-01 -> 2026-11, semi 1 e 2;
+controllo positivo (seme 3, kappa 0,15: il rendimento dell'ora dopo ha media -0,15 x quello appena chiuso).
+seme 1 kappa 0.0: 60/60 controlli ok · 14 s
+  ok  A H=1 sviluppo M1 precisione 0.5003 entro 50% ± 2 punti
+  ok  A H=1 sviluppo M1 non passa il criterio assoluto
+  ok  A H=1 sviluppo M2 precisione 0.4997 entro 50% ± 2 punti
+  ok  A H=1 sviluppo M2 non passa il criterio assoluto
+  ok  A H=1 sviluppo M3 precisione 0.5018 entro 50% ± 2 punti
+  ok  A H=1 sviluppo M3 non passa il criterio assoluto
+  ok  A H=1 sviluppo C precisione 0.5020 entro 50% ± 2 punti
+  ok  A H=1 sviluppo C non passa il criterio assoluto
+  ok  A H=1 sviluppo MOM precisione 0.4980 entro 50% ± 2 punti
+  ok  A H=1 sviluppo brier_M1 BSS -0.0003 <= +0,005
+  ok  A H=1 sviluppo brier_M1 fasce entro la tolleranza (0 fuori)
+  ok  A H=1 sviluppo brier_M2 BSS -0.0008 <= +0,005
+  ok  A H=1 prova M1 precisione 0.4986 entro 50% ± 2 punti
+  ok  A H=1 prova M1 non passa il criterio assoluto
+  ok  A H=1 prova M2 precisione 0.4945 entro 50% ± 2 punti
+  ok  A H=1 prova M2 non passa il criterio assoluto
+  ok  A H=1 prova M3 precisione 0.5143 entro 50% ± 2 punti
+  ok  A H=1 prova M3 non passa il criterio assoluto
+  ok  A H=1 prova C precisione 0.5064 entro 50% ± 2 punti
+  ok  A H=1 prova C non passa il criterio assoluto
+  ok  A H=1 prova MOM precisione 0.4936 entro 50% ± 2 punti
+  ok  A H=1 prova brier_M1 BSS -0.0000 <= +0,005
+  ok  A H=1 prova brier_M1 fasce entro la tolleranza (0 fuori)
+  ok  A H=1 prova brier_M2 BSS -0.0013 <= +0,005
+  ok  A H=4 sviluppo M1 precisione 0.4908 entro 50% ± 2 punti
+  ok  A H=4 sviluppo M1 non passa il criterio assoluto
+  ok  A H=4 sviluppo M2 precisione 0.4989 entro 50% ± 2 punti
+  ok  A H=4 sviluppo M2 non passa il criterio assoluto
+  ok  A H=4 sviluppo M3 precisione 0.4817 entro 50% ± 2 punti
+  ok  A H=4 sviluppo M3 non passa il criterio assoluto
+  ok  A H=4 sviluppo C precisione 0.4949 entro 50% ± 2 punti
+  ok  A H=4 sviluppo C non passa il criterio assoluto
+  ok  A H=4 sviluppo MOM precisione 0.5051 entro 50% ± 2 punti
+  ok  A H=4 sviluppo brier_M1 BSS -0.0008 <= +0,005
+  ok  A H=4 sviluppo brier_M1 fasce entro la tolleranza (0 fuori)
+  ok  A H=4 sviluppo brier_M2 BSS -0.0020 <= +0,005
+  ok  A H=4 prova M1 precisione 0.4997 entro 50% ± 2 punti
+  ok  A H=4 prova M1 non passa il criterio assoluto
+  ok  A H=4 prova M2 precisione 0.5052 entro 50% ± 2 punti
+  ok  A H=4 prova M2 non passa il criterio assoluto
+  ok  A H=4 prova M3 precisione 0.5103 entro 50% ± 2 punti
+  ok  A H=4 prova M3 non passa il criterio assoluto
+  ok  A H=4 prova C precisione 0.5004 entro 50% ± 2 punti
+  ok  A H=4 prova C non passa il criterio assoluto
+  ok  A H=4 prova MOM precisione 0.4996 entro 50% ± 2 punti
+  ok  A H=4 prova brier_M1 BSS +0.0001 <= +0,005
+  ok  A H=4 prova brier_M1 fasce entro la tolleranza (0 fuori)
+  ok  A H=4 prova brier_M2 BSS -0.0024 <= +0,005
+  ok  B H=1 sviluppo B1 dentro 0.800 sotto10 0.101 sopra90 0.099 regimi -
+  ok  B H=1 sviluppo B2 dentro 0.804 sotto10 0.098 sopra90 0.098 regimi [0.806, 0.8, 0.805]
+  ok  B H=1 prova B1 dentro 0.795 sotto10 0.102 sopra90 0.103 regimi -
+  ok  B H=1 prova B2 dentro 0.802 sotto10 0.098 sopra90 0.100 regimi [0.785, 0.8, 0.82]
+  ok  B H=4 sviluppo B1 dentro 0.797 sotto10 0.100 sopra90 0.103 regimi -
+  ok  B H=4 sviluppo B2 dentro 0.802 sotto10 0.098 sopra90 0.100 regimi [0.802, 0.793, 0.809]
+  ok  B H=4 prova B1 dentro 0.791 sotto10 0.102 sopra90 0.107 regimi -
+  ok  B H=4 prova B2 dentro 0.803 sotto10 0.096 sopra90 0.101 regimi [0.781, 0.802, 0.823]
+  ok  B H=24 sviluppo B1 dentro 0.792 sotto10 0.103 sopra90 0.106 regimi -
+  ok  B H=24 sviluppo B2 dentro 0.798 sotto10 0.100 sopra90 0.101 regimi [0.797, 0.787, 0.812]
+  ok  B H=24 prova B1 dentro 0.795 sotto10 0.092 sopra90 0.113 regimi -
+  ok  B H=24 prova B2 dentro 0.798 sotto10 0.094 sopra90 0.108 regimi [0.749, 0.82, 0.818]
+  inf A H=1 sviluppo brier_M2 fasce fuori tolleranza: 1 (informativo)
+  inf A H=1 prova brier_M2 fasce fuori tolleranza: 0 (informativo)
+  inf A H=4 sviluppo brier_M2 fasce fuori tolleranza: 0 (informativo)
+  inf A H=4 prova brier_M2 fasce fuori tolleranza: 0 (informativo)
+seme 2 kappa 0.0: 60/60 controlli ok · 11 s
+  ok  A H=1 sviluppo M1 precisione 0.4991 entro 50% ± 2 punti
+  ok  A H=1 sviluppo M1 non passa il criterio assoluto
+  ok  A H=1 sviluppo M2 precisione 0.5010 entro 50% ± 2 punti
+  ok  A H=1 sviluppo M2 non passa il criterio assoluto
+  ok  A H=1 sviluppo M3 precisione 0.5010 entro 50% ± 2 punti
+  ok  A H=1 sviluppo M3 non passa il criterio assoluto
+  ok  A H=1 sviluppo C precisione 0.4996 entro 50% ± 2 punti
+  ok  A H=1 sviluppo C non passa il criterio assoluto
+  ok  A H=1 sviluppo MOM precisione 0.5004 entro 50% ± 2 punti
+  ok  A H=1 sviluppo brier_M1 BSS -0.0004 <= +0,005
+  ok  A H=1 sviluppo brier_M1 fasce entro la tolleranza (0 fuori)
+  ok  A H=1 sviluppo brier_M2 BSS -0.0008 <= +0,005
+  ok  A H=1 prova M1 precisione 0.5072 entro 50% ± 2 punti
+  ok  A H=1 prova M1 non passa il criterio assoluto
+  ok  A H=1 prova M2 precisione 0.5010 entro 50% ± 2 punti
+  ok  A H=1 prova M2 non passa il criterio assoluto
+  ok  A H=1 prova M3 precisione 0.5053 entro 50% ± 2 punti
+  ok  A H=1 prova M3 non passa il criterio assoluto
+  ok  A H=1 prova C precisione 0.5023 entro 50% ± 2 punti
+  ok  A H=1 prova C non passa il criterio assoluto
+  ok  A H=1 prova MOM precisione 0.4977 entro 50% ± 2 punti
+  ok  A H=1 prova brier_M1 BSS +0.0000 <= +0,005
+  ok  A H=1 prova brier_M1 fasce entro la tolleranza (0 fuori)
+  ok  A H=1 prova brier_M2 BSS -0.0009 <= +0,005
+  ok  A H=4 sviluppo M1 precisione 0.4955 entro 50% ± 2 punti
+  ok  A H=4 sviluppo M1 non passa il criterio assoluto
+  ok  A H=4 sviluppo M2 precisione 0.5016 entro 50% ± 2 punti
+  ok  A H=4 sviluppo M2 non passa il criterio assoluto
+  ok  A H=4 sviluppo M3 precisione 0.4972 entro 50% ± 2 punti
+  ok  A H=4 sviluppo M3 non passa il criterio assoluto
+  ok  A H=4 sviluppo C precisione 0.5053 entro 50% ± 2 punti
+  ok  A H=4 sviluppo C non passa il criterio assoluto
+  ok  A H=4 sviluppo MOM precisione 0.4947 entro 50% ± 2 punti
+  ok  A H=4 sviluppo brier_M1 BSS -0.0008 <= +0,005
+  ok  A H=4 sviluppo brier_M1 fasce entro la tolleranza (0 fuori)
+  ok  A H=4 sviluppo brier_M2 BSS -0.0019 <= +0,005
+  ok  A H=4 prova M1 precisione 0.5090 entro 50% ± 2 punti
+  ok  A H=4 prova M1 non passa il criterio assoluto
+  ok  A H=4 prova M2 precisione 0.5045 entro 50% ± 2 punti
+  ok  A H=4 prova M2 non passa il criterio assoluto
+  ok  A H=4 prova M3 precisione 0.5184 entro 50% ± 2 punti
+  ok  A H=4 prova M3 non passa il criterio assoluto
+  ok  A H=4 prova C precisione 0.5005 entro 50% ± 2 punti
+  ok  A H=4 prova C non passa il criterio assoluto
+  ok  A H=4 prova MOM precisione 0.4995 entro 50% ± 2 punti
+  ok  A H=4 prova brier_M1 BSS +0.0001 <= +0,005
+  ok  A H=4 prova brier_M1 fasce entro la tolleranza (0 fuori)
+  ok  A H=4 prova brier_M2 BSS -0.0012 <= +0,005
+  ok  B H=1 sviluppo B1 dentro 0.807 sotto10 0.096 sopra90 0.097 regimi -
+  ok  B H=1 sviluppo B2 dentro 0.799 sotto10 0.100 sopra90 0.101 regimi [0.791, 0.804, 0.804]
+  ok  B H=1 prova B1 dentro 0.795 sotto10 0.103 sopra90 0.102 regimi -
+  ok  B H=1 prova B2 dentro 0.796 sotto10 0.102 sopra90 0.102 regimi [0.786, 0.801, 0.801]
+  ok  B H=4 sviluppo B1 dentro 0.812 sotto10 0.094 sopra90 0.095 regimi -
+  ok  B H=4 sviluppo B2 dentro 0.800 sotto10 0.098 sopra90 0.102 regimi [0.787, 0.816, 0.798]
+  ok  B H=4 prova B1 dentro 0.793 sotto10 0.104 sopra90 0.103 regimi -
+  ok  B H=4 prova B2 dentro 0.793 sotto10 0.105 sopra90 0.102 regimi [0.785, 0.793, 0.801]
+  ok  B H=24 sviluppo B1 dentro 0.808 sotto10 0.095 sopra90 0.096 regimi -
+  ok  B H=24 sviluppo B2 dentro 0.804 sotto10 0.096 sopra90 0.100 regimi [0.806, 0.815, 0.792]
+  ok  B H=24 prova B1 dentro 0.791 sotto10 0.104 sopra90 0.105 regimi -
+  ok  B H=24 prova B2 dentro 0.795 sotto10 0.101 sopra90 0.104 regimi [0.784, 0.776, 0.824]
+  inf A H=1 sviluppo brier_M2 fasce fuori tolleranza: 0 (informativo)
+  inf A H=1 prova brier_M2 fasce fuori tolleranza: 0 (informativo)
+  inf A H=4 sviluppo brier_M2 fasce fuori tolleranza: 0 (informativo)
+  inf A H=4 prova brier_M2 fasce fuori tolleranza: 0 (informativo)
+seme 3 kappa 0.15: 9/9 controlli ok · 11 s
+  ok  POS H=1 sviluppo M1 precisione 0.5576 >= 53%
+  ok  POS H=1 sviluppo M1 calibrato (BSS +0.0107)
+  ok  POS H=1 sviluppo MOM precisione 0.4391 <= 48%
+  ok  POS H=1 sviluppo M1 passa il criterio assoluto (p grezzo 0.0005, placebo 0.005, senza le 3 settimane migliori 0.5558)
+  ok  POS H=1 prova M1 precisione 0.5672 >= 53%
+  ok  POS H=1 prova M1 calibrato (BSS +0.0130)
+  ok  POS H=1 prova MOM precisione 0.4318 <= 48%
+  ok  POS H=1 prova M1 passa il criterio assoluto (p grezzo 0.0005, placebo 0.005, senza le 3 settimane migliori 0.5640)
+  ok  POS H=1 coefficiente r1z sempre < 0 (max -0.207)
+ESITO: PASSA

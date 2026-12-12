@@ -1,0 +1,195 @@
+{
+ "versione": 1,
+ "studio": "research/previsione_breve",
+ "dati_fino_a": "2026-11-30T23:59Z",
+ "creato": "2026-12-12T18:11Z",
+ "ingressi": [
+  "r1z",
+  "r4z",
+  "r24z",
+  "pos24",
+  "dtk4",
+  "doi4",
+  "fund"
+ ],
+ "definizioni": {
+  "decisione": "alla chiusura di ogni ora UTC, solo candele chiuse",
+  "sigma1h": "dev. standard (ddof=1) dei rendimenti log orari delle ore che iniziano nei 30 giorni UTC prima del giorno UTC d'inizio dell'ultima ora chiusa; almeno 600 rendimenti",
+  "r1z": "ln(C_t/C_t-1h)/sigma1h",
+  "r4z": "ln(C_t/C_t-4h)/(sigma1h*2)",
+  "r24z": "ln(C_t/C_t-24h)/(sigma1h*sqrt(24))",
+  "pos24": "(C_t - min24)/(max24 - min24) sui massimi/minimi delle ultime 24 ore (0,5 se max = min)",
+  "dtk4": "(2*sum taker_buy_quote - sum quote_volume)/sum quote_volume, ultime 4 ore, perp Binance",
+  "doi4": "ln(OI_t/OI_t-4h), OI perp Binance in moneta alla fine dell'ora",
+  "fund": "ultimo funding Binance pagato, in punti base (frazione * 1e4)",
+  "rho": "sqrt(media dei rendimenti log orari al quadrato delle ultime 24 ore)/sigma1h",
+  "probabilita": "1/(1+exp(-(intercetta + somma coef_j * clip((x_j - media_j)/scala_j, -clip, clip)))); ingresso mancante = termine 0",
+  "cono": "prezzo * exp(q * sigma1h * sqrt(H)); regime = numero di soglie_regime <= rho (0 basso, 1 medio, 2 alto)"
+ },
+ "direzione": {
+  "BTC": {
+   "1h": null,
+   "4h": null
+  },
+  "ETH": {
+   "1h": null,
+   "4h": null
+  }
+ },
+ "cono": {
+  "BTC": {
+   "1h": {
+    "metodo": "B2",
+    "soglie_regime": [
+     0.686665555183039,
+     0.9829895015451626
+    ],
+    "quantili": [
+     [
+      -0.6671145299539544,
+      0.005306639045695689,
+      0.6752363608197851
+     ],
+     [
+      -0.9408187992158423,
+      0.006506020457026771,
+      0.9178600067012049
+     ],
+     [
+      -1.3089011649982472,
+      0.021582943975229703,
+      1.354698112782145
+     ]
+    ],
+    "unita": "sigma1h*sqrt(H)"
+   },
+   "4h": {
+    "metodo": "B2",
+    "soglie_regime": [
+     0.6866558708549666,
+     0.9830248459068005
+    ],
+    "quantili": [
+     [
+      -0.7549314856126679,
+      0.011973406741897773,
+      0.7645826571625445
+     ],
+     [
+      -0.9760992816788708,
+      0.006523214526717154,
+      0.9696726874202081
+     ],
+     [
+      -1.2951682434212333,
+      0.027463556757581376,
+      1.3649527011105225
+     ]
+    ],
+    "unita": "sigma1h*sqrt(H)"
+   },
+   "24h": {
+    "metodo": "B2",
+    "soglie_regime": [
+     0.6865358496210984,
+     0.9830086324113714
+    ],
+    "quantili": [
+     [
+      -0.962292716980182,
+      0.010349652866007053,
+      1.0135532531570257
+     ],
+     [
+      -1.0767346657450183,
+      0.032311248901591566,
+      1.1566129352508432
+     ],
+     [
+      -1.3206145965012617,
+      0.05883389154065448,
+      1.3347072168952934
+     ]
+    ],
+    "unita": "sigma1h*sqrt(H)"
+   }
+  },
+  "ETH": {
+   "1h": {
+    "metodo": "B2",
+    "soglie_regime": [
+     0.6950767274994811,
+     0.9976335623093842
+    ],
+    "quantili": [
+     [
+      -0.6977712559668134,
+      0.007543317787411163,
+      0.691013331040969
+     ],
+     [
+      -0.9365462713790667,
+      0.009475550618723887,
+      0.9430901338965673
+     ],
+     [
+      -1.3406961899218284,
+      0.015170525329329904,
+      1.3484285423333346
+     ]
+    ],
+    "unita": "sigma1h*sqrt(H)"
+   },
+   "4h": {
+    "metodo": "B2",
+    "soglie_regime": [
+     0.6950629447125629,
+     0.997658431661222
+    ],
+    "quantili": [
+     [
+      -0.7880676011747249,
+      0.005161069203063999,
+      0.7930851850477385
+     ],
+     [
+      -0.9917657886314104,
+      0.01865520031926312,
+      1.0011255508492392
+     ],
+     [
+      -1.3183142224738327,
+      0.040392244532370176,
+      1.3501088103739416
+     ]
+    ],
+    "unita": "sigma1h*sqrt(H)"
+   },
+   "24h": {
+    "metodo": "B2",
+    "soglie_regime": [
+     0.694972796013534,
+     0.9977314229937196
+    ],
+    "quantili": [
+     [
+      -1.0254248114583258,
+      0.025052411456232295,
+      1.017288785005188
+     ],
+     [
+      -1.0842637242266773,
+      0.02421529694889843,
+      1.168495677258412
+     ],
+     [
+      -1.3378841394286964,
+      0.05616587019198406,
+      1.4470037657712338
+     ]
+    ],
+    "unita": "sigma1h*sqrt(H)"
+   }
+  }
+ }
+}
