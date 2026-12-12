@@ -1,6 +1,6 @@
 # STATO — Registro e diario in tempo reale (vista Breve)
 
-**Stato:** IN CORSO
+**Stato:** COMPLETATO (12/12/2026, in prova dall'utente nel weekend)
 **Avvio:** 12/12/2026
 
 ## Prompt originale
@@ -18,4 +18,7 @@
 W3.2, promemoria di conferma e comandi esistenti invariati; nessun avviso nuovo.
 
 ## Prossima azione
-Attendere i due agenti.
+Pubblicato e verificato: b3e29c9 (run 48975313949, sito = artifact, 400/1280 OK, P/L dal vivo e apertura automatica provati).
+Catena liqsnap.yml riavviata dall'utente alle 12:47 UTC (run 48976026607, codice nuovo); data/tg_state.json creato (1484a7d).
+Note: il CDN di raw.githubusercontent ignora ?t= (max-age 300): dal comando alla pagina 2–6 minuti. Controllo programmato alle
+13:08 UTC sul primo funzionamento reale. Se l'utente segnala risposte mancanti: log del passo del ciclo, righe [diario].

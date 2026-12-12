@@ -131,7 +131,7 @@ jobs:
           lookup-only: true
       - name: Avviso workflow fallito
         id: avviso_liqsnap
-        if: failure() && steps.dup_liqsnap.outputs.cache-hit != 'true'
+        if: failure() && steps.dup_liqsnap.outputs.cache-hit != 'true' && vars.RADAR_AVVISI_TECNICI == '1'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
