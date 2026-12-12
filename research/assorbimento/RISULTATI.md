@@ -148,3 +148,32 @@ W3.2 e il buy & hold. Limite: stima da delta e prezzo a 1 minuto del solo Binanc
 relativa (lezione 98) produce eventi (13% degli sweep), ma un conteggio fatto sul primo evento di ogni grappolo non è una
 stima per eccesso dei trade; il placebo a ingressi casuali va estratto a pari volatilità. Conferma le lezioni 78, 82, 137,
 144 e 145.
+
+## Revisione indipendente (12/12/2026)
+
+Esito: verdetto 6/6 respinte confermato. V1 e V6 riprodotti identici da `git archive 15b7a1e`; con i dati BTC troncati al
+15/06/2023 nessun evento precedente cambia (142, 963, 78: nessun look-ahead); colonne 7 e 10 lette per posizione corrette;
+spot in microsecondi dal 2025 allineato al perp (correlazione dei rendimenti 1m 0,95–0,995 a ritardo 0, circa 0 a ±1 minuto,
+in ogni anno). Costi, funding, sizing e Holm corretti. Le correzioni sotto prevalgono sul testo precedente.
+
+1. **Limite.** Il verdetto vale per questa approssimazione meccanica: mancano gli ordini passivi del book, l'aggregato di tutti
+   gli exchange (persino in Binance il delta spot e perp a 1 minuto correlano solo 0,47–0,65), il POI e il livello di rottura
+   scelti a mano e il target "level-to-level"; l'esempio del post (11/12) è dopo la fine dei dati e non è stato verificato. Non
+   confuta la lettura discrezionale di Grains.
+2. **V1 contro il placebo.** In sviluppo fa peggio degli ingressi casuali a pari volatilità (mediana −0,02R), ma non in modo
+   significativo (p a coda inferiore ≈ 0,08); in prova è uguale (−0,12 contro −0,11R).
+3. **V6.** R −0,30 e −0,27 su 1.614 trade. Gran parte è costo e struttura: costi 0,11–0,14R per trade (stop mediano 0,8–1,0%),
+   e gli ingressi casuali a pari volatilità con lo stesso stop perdono già −0,14R e −0,24R. Rispetto a questi V6 perde 0,16R in
+   più in sviluppo ma solo 0,04R in prova (lordo −0,19R e −0,13R): la "prosecuzione" si vede nello sviluppo, non nella prova.
+   Per la distanza minima di 0,5 ATR, V6 compra solo con il prezzo già almeno 0,4 ATR sopra il minimo della finestra; 728 trade
+   su 1.614 nascono da un evento successivo del grappolo. Lo short speculare (calcolato in revisione, non preregistrato) fa
+   +0,04R in sviluppo (PF 1,03) e −0,11R in prova (PF 0,86): non è un vantaggio, e non si apre un PREREG (servirebbero ~1.000
+   trade per rilevare +0,10R).
+4. **Conteggio del par. 13.** V1 ha 130 trade dal primo evento del grappolo (pari al conteggio) e 8 da eventi successivi; V6 886
+   e 728. Le stime di potenza erano prudenti; la previsione "V1 al massimo resta ipotesi" era sbagliata (51 trade in prova),
+   senza effetto sul verdetto.
+5. **Filo comune con le lezioni 144–145.** "Il prezzo prosegue" è una narrazione, non un fatto: 144 ride a pareggio netto, 145
+   resta ipotesi solo uno short di inversione, 146 la prosecuzione solo in sviluppo. Supportato: l'inversione long dopo un minimo
+   nell'intraday BTC/ETH perde (145 long, 146 V1/V5/V6).
+
+Lezione registrata in RESEARCH.md: lezione 146.

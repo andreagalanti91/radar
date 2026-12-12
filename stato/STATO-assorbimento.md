@@ -1,6 +1,6 @@
 # STATO — Studio assorbimento (Grains, 11/12/2026)
 
-**Stato:** IN CORSO
+**Stato:** COMPLETATO (lezione 146)
 **Avvio:** 11/12/2026
 
 ## Prompt originale
