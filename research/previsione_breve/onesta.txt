@@ -1,6 +1,6 @@
 Test di onestà (PREREG par. 6): passeggiata aleatoria oraria sulla griglia 2020-01 -> 2026-11, semi 1 e 2;
 controllo positivo (seme 3, kappa 0,15: il rendimento dell'ora dopo ha media -0,15 x quello appena chiuso).
-seme 1 kappa 0.0: 60/60 controlli ok · 9 s
+seme 1 kappa 0.0: 60/60 controlli ok · 14 s
   ok  A H=1 sviluppo M1 precisione 0.5003 entro 50% ± 2 punti
   ok  A H=1 sviluppo M1 non passa il criterio assoluto
   ok  A H=1 sviluppo M2 precisione 0.4997 entro 50% ± 2 punti
@@ -130,7 +130,7 @@ seme 2 kappa 0.0: 60/60 controlli ok · 11 s
   inf A H=1 prova brier_M2 fasce fuori tolleranza: 0 (informativo)
   inf A H=4 sviluppo brier_M2 fasce fuori tolleranza: 0 (informativo)
   inf A H=4 prova brier_M2 fasce fuori tolleranza: 0 (informativo)
-seme 3 kappa 0.15: 9/9 controlli ok · 9 s
+seme 3 kappa 0.15: 9/9 controlli ok · 11 s
   ok  POS H=1 sviluppo M1 precisione 0.5576 >= 53%
   ok  POS H=1 sviluppo M1 calibrato (BSS +0.0107)
   ok  POS H=1 sviluppo MOM precisione 0.4391 <= 48%
