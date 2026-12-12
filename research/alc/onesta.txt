@@ -1,0 +1,9 @@
+Test di onestà su passeggiata aleatoria (PREREG par. 7), 5m sintetiche, 200000 candele, riscaldamento 10000
+P = precisione (deve essere 0,5), R = aspettativa lorda in R, PA = target − opposto, B = BR − base
+seme 1 V0: P +0.5071 (n 7840, p 0.210) ok · R -0.0098 (n 9877, p 0.734) ok · PA -0.0018 (n 28777, p 0.642) ok · B +0.0000 (n 25709, p 0.999) ok · 22 s
+seme 1 D1: P +0.5084 (n 7758, p 0.143) ok · R -0.0081 (n 10575, p 0.717) ok · PA +0.0035 (n 29831, p 0.411) ok · B -0.0017 (n 31679, p 0.529) ok · 24 s
+seme 1 D2: P +0.5061 (n 7355, p 0.305) ok · R +0.0268 (n 8030, p 0.090) ok · PA -0.0015 (n 28779, p 0.672) ok · B +0.0000 (n 25709, p 0.999) ok · 21 s
+seme 2 V0: P +0.5052 (n 7810, p 0.359) ok · R -0.0115 (n 10509, p 0.756) ok · PA +0.0029 (n 30117, p 0.420) ok · B +0.0020 (n 27731, p 0.581) ok · 21 s
+seme 2 D1: P +0.5035 (n 7656, p 0.545) ok · R +0.0154 (n 11460, p 0.188) ok · PA +0.0014 (n 30867, p 0.726) ok · B +0.0011 (n 36029, p 0.653) ok · 24 s
+seme 2 D2: P +0.5074 (n 7040, p 0.220) ok · R -0.0099 (n 8802, p 0.775) ok · PA +0.0025 (n 30117, p 0.462) ok · B +0.0020 (n 27731, p 0.581) ok · 22 s
+ESITO: PASSA
