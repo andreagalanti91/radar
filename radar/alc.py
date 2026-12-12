@@ -61,8 +61,7 @@ OKX = "https://www.okx.com/api/v5"
 OKX_PAUSA = 0.45              # rubik: 5 richieste ogni 2 secondi
 HL_STATE = {"BTC": "hl_state.json", "ETH": "hl_eth_state.json"}
 HL_MAX = 4                    # cluster reali Hyperliquid per lato
-NOTA = ("Stime da volume, open interest e flusso, non liquidazioni reali. Finora la direzione indovinata è come il caso "
-        "(46,9% su 1.303 previsioni nel test dell'autore); la verifica sui nostri dati è in corso. Non è un segnale.")
+NOTA = ("Stime da volume, open interest e flusso, non liquidazioni reali. Verifica sui nostri dati (lezione 147, BTC ed ETH 5m e 15m dal 2021): la direzione indicata è giusta circa il 48% delle volte, meno di una moneta, perché a 1–3 ore il prezzo tende a ritracciare; il percorso vale quanto lo scenario opposto e le fasce non catturano le liquidazioni reali di Hyperliquid meglio del caso. Resta contesto visivo. Non è un segnale.")
 _sleep = time.sleep           # sostituibile nei test
 
 

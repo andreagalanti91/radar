@@ -271,8 +271,9 @@ class TestPaginaALC(unittest.TestCase):
     def test_nota_e_frecce(self):
         import re
         T = self.T
-        self.assertIn("Stime, non liquidazioni reali · precisione finora come il caso · non è un segnale.", T)
-        self.assertIn("46,9% su 1.303 previsioni", T)
+        self.assertIn("Stime, non liquidazioni reali · precisione verificata circa 48% · non è un segnale.", T)
+        self.assertIn("circa il 48% delle volte", T)
+        self.assertNotIn("verifica sui nostri dati è in corso", T)
         parte = re.search(r"/\*@parte:alc\*/(.*?)/\*@fine:alc\*/", T, re.S).group(1)
         a, b = parte.index("function alcPanel("), parte.index("function alcKey(")
         fuori = parte[:a] + parte[b:]

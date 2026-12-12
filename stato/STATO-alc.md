@@ -1,6 +1,6 @@
 # STATO — ALC Ultimate nel radar (vista Breve) + verifica
 
-**Stato:** IN CORSO
+**Stato:** IN CORSO (studio chiuso: lezione 147; resta la ripubblicazione con la correzione dei test Opzioni)
 **Avvio:** 12/12/2026
 
 ## Prompt originale

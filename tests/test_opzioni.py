@@ -15,6 +15,9 @@ from radar import opzioni as O
 UTC = timezone.utc
 ROOT = Path(__file__).resolve().parents[1]
 CATENA = ROOT / "data" / "opzioni" / "catena_2026-11-24.csv.gz"
+# copia congelata del registro sulla carta: quello vivo (data/opzioni_carta.json) cambia nel tempo (put 11/12 scaduta) e
+# rompeva questi test sul ramo pubblicato (12/12/2026)
+REG_CONGELATO = ROOT / "tests" / "dati_opzioni" / "opzioni_carta.json"
 CAT = O.carica_catena(str(CATENA))
 ORA = datetime(2026, 11, 24, 17, 40, tzinfo=UTC)
 W3 = {"status": "aperto", "side": "short", "signal_date": "2026-11-22", "entry": "2026-11-24", "entry_px": 61271.0, "price": 60144.0, "capital": 45000.0}
@@ -101,7 +104,7 @@ class TestGiro(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp())
         (self.d / "opzioni").mkdir()
-        (self.d / "opzioni_carta.json").write_text((ROOT / "data" / "opzioni_carta.json").read_text())
+        (self.d / "opzioni_carta.json").write_text((REG_CONGELATO).read_text())
 
     def test_errore_di_rete_degrada_e_non_tocca_registro_ne_w32(self):
         prima = (self.d / "opzioni_carta.json").read_bytes()
@@ -231,7 +234,7 @@ class TestQuotaECapitale(unittest.TestCase):
     def test_capitale_vero_di_w32(self):
         from radar import weekly
         self.assertEqual(weekly.asset_capital("BTC", 30000.0, 1.0), 30000.0)
-        reg = json.loads((ROOT / "data" / "opzioni_carta.json").read_text())
+        reg = json.loads((REG_CONGELATO).read_text())
         self.assertEqual(len(reg), 1)
         r = reg[0]
         self.assertEqual((r["chiave"], r["id"], r["capitale"], r["quota"], r["contratti"], r["spesa"]),
@@ -268,7 +271,7 @@ class TestPagina(unittest.TestCase):
 
     def test_render(self):
         from radar.dashboard import render
-        reg = json.loads((ROOT / "data" / "opzioni_carta.json").read_text())
+        reg = json.loads((REG_CONGELATO).read_text())
         op = O.build(W3_OGGI, CAT, reg, ORA, storico=O.carica_storico())
         html = render({"date": "2026-11-24", "price": 60144.0, "opzioni": op}, Path(tempfile.mkdtemp()) / "index.html", standalone=False).read_text()
         self.assertIn('"azione": "tieni"', html)
@@ -371,7 +374,7 @@ class TestControllo0412(unittest.TestCase):
         self.assertIsNone(O.indice_okx("2026-12-11T08:00:00+00:00", lambda p: []))
         d = Path(tempfile.mkdtemp())
         (d / "opzioni").mkdir()
-        (d / "opzioni_carta.json").write_text((ROOT / "data" / "opzioni_carta.json").read_text())
+        (d / "opzioni_carta.json").write_text((REG_CONGELATO).read_text())
         base = _get_da(CAT)
         O.giro(W3_OGGI, d, datetime(2026, 12, 12, 9, 0, tzinfo=UTC), get=lambda p: get(p) if "index-candles" in p else base(p), quota=0.05)
         r = json.loads((d / "opzioni_carta.json").read_text())[0]
@@ -393,6 +396,6 @@ class TestControllo0412(unittest.TestCase):
         self.assertTrue({ID, ID.replace("_UM", "")} <= ids)
         d2 = Path(tempfile.mkdtemp())
         (d2 / "opzioni").mkdir()
-        (d2 / "opzioni_carta.json").write_text((ROOT / "data" / "opzioni_carta.json").read_text())
+        (d2 / "opzioni_carta.json").write_text((REG_CONGELATO).read_text())
         O.giro(W3_OGGI | {"price": 50000.0}, d2, datetime(2026, 12, 6, 0, 5, tzinfo=UTC), get=_get_da([c | {"termine": 50000.0} for c in CAT]), quota=0.05)
         self.assertIn(ID, {c["id"] for c in O.carica_catena(str(d2 / "opzioni" / "catena_2026-12-06.csv.gz"))})
