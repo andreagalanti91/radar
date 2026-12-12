@@ -315,7 +315,7 @@ jobs:
           lookup-only: true
       - name: Avviso push fallito
         id: avviso_push
-        if: steps.push.outcome == 'failure' && !cancelled() && steps.dup_push.outputs.cache-hit != 'true'
+        if: steps.push.outcome == 'failure' && !cancelled() && steps.dup_push.outputs.cache-hit != 'true' && vars.RADAR_AVVISI_TECNICI == '1'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -354,7 +354,7 @@ jobs:
           lookup-only: true
       - name: Avviso test falliti
         id: avviso_test
-        if: steps.gate.outputs.skip != 'true' && steps.tests.outcome == 'failure' && steps.dup_test.outputs.cache-hit != 'true'
+        if: steps.gate.outputs.skip != 'true' && steps.tests.outcome == 'failure' && steps.dup_test.outputs.cache-hit != 'true' && vars.RADAR_AVVISI_TECNICI == '1'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -411,7 +411,7 @@ jobs:
           lookup-only: true
       - name: Avviso workflow fallito
         id: avviso_giro
-        if: failure() && steps.dup_giro.outputs.cache-hit != 'true'
+        if: failure() && steps.dup_giro.outputs.cache-hit != 'true' && vars.RADAR_AVVISI_TECNICI == '1'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
