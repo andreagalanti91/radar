@@ -3,21 +3,46 @@
  "start": "2026-10-31",
  "capital0": 10000.0,
  "risk": 0.03,
- "capital": 10116.97,
+ "capital": 10114.8,
  "stats": {
   "n": 1,
   "wr": 100.0,
-  "ret": 1.2,
-  "dd": 0.0
+  "ret": 1.1,
+  "dd": -0.0
  },
  "open": {
-  "status": "ingresso",
-  "side": "long",
-  "signal_date": "2026-12-11",
+  "date": "2026-12-11",
   "setup": "capit",
+  "side": "long",
+  "entry_time": "2026-12-12 04:00:00",
+  "entry": 47467.89,
+  "avg": 47515.36,
+  "stop": 43853.79,
+  "tp": 50028.46,
+  "fills": 1,
+  "exit": "open",
+  "exit_date": "2026-12-12",
+  "N": 0.534,
+  "pnl_pct": -0.02,
+  "pnl_usd": -2.17,
+  "risk": 0.03,
+  "pnl_unit": -0.0004012645263482405,
   "atr": 3614.1,
-  "trigger": 47646.74,
-  "deadline": "2026-12-15 00:00:00"
+  "levels": [
+   47467.89,
+   45660.84
+  ],
+  "exit_px": null,
+  "fill_time": null,
+  "exit_time": "2026-12-12 04:00:00",
+  "status": "aperto",
+  "filled": [
+   true,
+   false
+  ],
+  "limit_expiry": "2026-12-19 04:00:00",
+  "time_exit": "2026-12-26 04:00:00",
+  "size_usd": 5400.47
  },
  "trades": [
   {
@@ -209,37 +234,62 @@
   ],
   [
    "2026-12-12",
-   10116.97
+   10114.8
   ]
  ],
  "reference": {
   "start": "2022-03-01",
   "n": 106,
   "wr": 79.2,
-  "ret": 87.6,
+  "ret": 87.5,
   "dd": -11.4
  },
- "updated": "2026-12-12 04:00:00",
+ "updated": "2026-12-12 08:00:00",
  "h2": {
   "version": "H2 v1",
   "start": "2026-10-31",
   "capital0": 10000.0,
   "risk": 0.03,
-  "capital": 10116.97,
+  "capital": 10114.8,
   "stats": {
    "n": 1,
    "wr": 100.0,
-   "ret": 1.2,
-   "dd": 0.0
+   "ret": 1.1,
+   "dd": -0.0
   },
   "open": {
-   "status": "ingresso",
-   "side": "long",
-   "signal_date": "2026-12-11",
+   "date": "2026-12-11",
    "setup": "capit",
+   "side": "long",
+   "entry_time": "2026-12-12 04:00:00",
+   "entry": 47467.89,
+   "avg": 47515.36,
+   "stop": 43853.79,
+   "tp": 50028.46,
+   "fills": 1,
+   "exit": "open",
+   "exit_date": "2026-12-12",
+   "N": 0.534,
+   "pnl_pct": -0.02,
+   "pnl_usd": -2.17,
+   "risk": 0.03,
+   "pnl_unit": -0.0004012645263482405,
    "atr": 3614.1,
-   "trigger": 47646.74,
-   "deadline": "2026-12-15 00:00:00"
+   "levels": [
+    47467.89,
+    45660.84
+   ],
+   "exit_px": null,
+   "fill_time": null,
+   "exit_time": "2026-12-12 04:00:00",
+   "status": "aperto",
+   "filled": [
+    true,
+    false
+   ],
+   "limit_expiry": "2026-12-19 04:00:00",
+   "time_exit": "2026-12-26 04:00:00",
+   "size_usd": 5400.47
   },
   "trades": [
    {
@@ -431,14 +481,14 @@
    ],
    [
     "2026-12-12",
-    10116.97
+    10114.8
    ]
   ],
   "reference": {
    "start": "2022-03-01",
    "n": 106,
    "wr": 79.2,
-   "ret": 87.6,
+   "ret": 87.5,
    "dd": -11.4
   }
  },
@@ -453,25 +503,49 @@
    "m_long_sotto_sma40w": 0.6,
    "cap": 5.0
   },
-  "capital": 10270.92,
+  "capital": 10269.77,
   "stats": {
    "n": 1,
    "wr": 100.0,
    "ret": 2.7,
-   "dd": 0.0
+   "dd": -0.0
   },
   "open": {
-   "status": "ingresso",
-   "side": "long",
-   "signal_date": "2026-12-11",
+   "date": "2026-12-11",
    "setup": "capit",
-   "atr": 3614.1,
-   "trigger": 47646.74,
-   "deadline": "2026-12-15 00:00:00",
+   "side": "long",
+   "entry_time": "2026-12-12 04:00:00",
+   "entry": 47467.89,
+   "avg": 47515.36,
+   "stop": 43853.79,
+   "tp": 50028.46,
+   "fills": 1,
+   "exit": "open",
+   "exit_date": "2026-12-12",
+   "N": 0.28,
+   "pnl_pct": -0.01,
+   "pnl_usd": -1.15,
    "risk": 0.0157,
    "dt": -0.0577,
    "below_sma40w": true,
-   "perp": false
+   "perp": false,
+   "pnl_unit": -0.0004012645263482405,
+   "atr": 3614.1,
+   "levels": [
+    47467.89,
+    45660.84
+   ],
+   "exit_px": null,
+   "fill_time": null,
+   "exit_time": "2026-12-12 04:00:00",
+   "status": "aperto",
+   "filled": [
+    true,
+    false
+   ],
+   "limit_expiry": "2026-12-19 04:00:00",
+   "time_exit": "2026-12-26 04:00:00",
+   "size_usd": 2872.91
   },
   "trades": [
    {
@@ -666,14 +740,14 @@
    ],
    [
     "2026-12-12",
-    10270.92
+    10269.77
    ]
   ],
   "reference": {
    "start": "2022-03-01",
    "n": 106,
    "wr": 79.2,
-   "ret": 234.3,
+   "ret": 234.2,
    "dd": -13.5,
    "trades": [
     {
