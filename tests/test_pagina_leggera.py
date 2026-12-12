@@ -187,7 +187,7 @@ class CodiceAParte(unittest.TestCase):
         return (self.d / name).read_text(encoding="utf-8")
 
     def test_file_con_impronta(self):
-        self.assertEqual(set(self.R["_js"]), {"scanner", "grafico", "breve"})   # Breve termine dal 09/12/2026
+        self.assertEqual(set(self.R["_js"]), {"scanner", "grafico", "breve", "alc"})   # Breve termine dal 09/12/2026; grafico ALC dal 12/12/2026
         self.assertEqual(set(self.R["_pg"]), {"wallet", "profilo"})
         for k, src in list(self.R["_js"].items()) + list(self.R["_pg"].items()):
             body = (self.d / f"{k}.js").read_bytes()
@@ -220,7 +220,7 @@ class CodiceAParte(unittest.TestCase):
     def test_parti_marcate_nel_template(self):
         from radar.dashboard import parti_a_parte
         out, files = parti_a_parte(T)
-        self.assertEqual(set(files), {"scanner", "grafico", "breve"})
+        self.assertEqual(set(files), {"scanner", "grafico", "breve", "alc"})
         self.assertEqual(T.count("/*@parte:"), T.count("/*@fine:"))
         self.assertNotIn("/*@parte:", out)
         tpl = "<style>\n.a{}\n/*@parte:x*/.b{color:red}/*@fine:x*/\n</style>\n<script>\n/*@parte:x*/function f(){}/*@fine:x*/\n</script>"

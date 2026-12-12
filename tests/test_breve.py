@@ -233,14 +233,31 @@ class TestPagina(unittest.TestCase):
     def test_nota_e_niente_segnali(self):
         T = self.T
         self.assertIn('<div class="view" id="v-breve" hidden>', T)
-        self.assertIn("stati e livelli, nessun setup ha superato i test (", T)
-        self.assertIn("lezione 144</a>). Non è un segnale.", T)
+        # nota «Monitor … lezione 144» in una riga (12/12/2026): sul telefono resta «Monitor, non un segnale (lezione 144)»
+        nota = re.search(r'<p class="scInfo brOne" id="brNote">(.*?)</p>', T, re.S).group(1)
+        self.assertIn("<b>Monitor</b>, non un segnale", nota)
+        self.assertIn("nessun setup ha superato i test", nota)
+        self.assertIn("lezione 144</a>)", nota)
         parte = re.search(r"/\*@parte:breve\*/(.*?)/\*@fine:breve\*/", T, re.S).group(1)
         for w in ("entra ora", "Entra ora", "compra ora", "vendi ora", "▲", "▼", "↑", "↓"):
             self.assertNotIn(w, parte)
         self.assertIn("non un suggerimento d'ingresso", parte)
         self.assertIn('localStorage.setItem(KEY', parte)
         self.assertIn("try { localStorage", parte)
+
+    def test_pochi_dati_in_vista(self):
+        """Vista essenziale (12/12/2026): prezzo, tre pillole di trend, flussi in una riga, 2 livelli chiave sopra e 2 sotto;
+        dettaglio, tutti i livelli, calcolatore e registro in richiudibili chiusi (nessun «open» nel markup)."""
+        T = self.T
+        v = T[T.index('<div class="view" id="v-breve" hidden>'):T.index('<!-- ============ GRAFICO')]
+        for d in ("brStatoD", "brLivD", "alcFull", "alcRules", "brCalc", "brReg", "brRules"):
+            self.assertRegex(v, rf'<details class="[^"]*" id="{d}">')
+        self.assertNotRegex(v, r"<details[^>]* open")
+        parte = re.search(r"/\*@parte:breve\*/(.*?)/\*@fine:breve\*/", T, re.S).group(1)
+        self.assertIn("slice(0, 2)", parte[parte.index("function keyLv("):])
+        self.assertIn('l.tipo === "liq_hl" ? 0 : l.tipo === "trailing" ? 1 : l.tipo === "alc" ? 2 : l.tipo === "giorno" ? 3', parte)
+        self.assertIn("st.calcOpen = D.open; save();", parte)            # calcolatore: stato in localStorage (save ha il try/catch)
+        self.assertIn('q.stato === true ? `<span class="k-pill warn"', parte)   # squeeze: etichetta solo se vero
 
     def test_voce_solo_con_i_dati(self):
         self.assertIn('[BREVE_ON && !!R.breve, "breve", "brv", "Breve", "grafico"]', self.T)
