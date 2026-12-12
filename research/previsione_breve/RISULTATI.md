@@ -163,3 +163,27 @@ M1 congelato in prova con dtk4 e doi4 a 0:
   entrambi i campioni: 79–81% dentro, code dell'8–12%, anche congelato. Va in pagina senza direzione.
 - Conferma le lezioni 78, 82, 115, 144–147. Metodo: una precisione sopra soglia in prova non basta se non batte la base
   ingenua sulle stesse ore; misurare sempre il lordo in R accanto alla precisione.
+
+## Revisione indipendente (12/12/2026)
+
+Esito: direzione respinta confermata (Holm, criteri, conto corretti); cono B2 con via libera alla pagina a due condizioni.
+Nessun look-ahead (troncamento BTC al 01/06/2025: 38.689 decisioni precedenti identiche); `modello.json` si riapplica in modo
+esatto (errore massimo 4,4e-16). Le correzioni sotto prevalgono sul testo precedente.
+
+1. **Semi-ampiezze per regime.** A 4 h: ±0,76 / ±0,97 / ±1,33 σ; a 24 h: ±0,99 / ±1,12 / ±1,33 σ: a 24 h il regime differenzia
+   poco. Mediana fra +0,01 e +0,06 σ (tendenza rialzista storica).
+2. **Calibrazione condizionata.** Per anno 77–83% dentro. Nelle ore estreme no: con il regime nel 5% più alto il cono contiene il
+   65–72% (code del 14–18%), dopo una mossa |r1z| ≥ 3 il 57–72%, con il regime nel 5% più basso l'84–91%. Il terzile alto è
+   aperto. B2 migliora la perdita pinball di B1 dello 0,9–1,6% a 1–4 h e dello 0,1–0,4% a 24 h.
+3. **Deriva a 24 h in prova.** La coda bassa (11,7–11,9%) sta a circa 1,5 errori standard dal 10%: picco nel secondo semestre
+   2025 e nel primo del 2026 (12,8–14,4%), rientro nel secondo semestre 2026 (10,3–10,6%). Da sorvegliare, non da correggere.
+4. **Conto di M3 a 1 h.** BTC lordo −0,01 / netto −0,17 R, ETH −0,02 / −0,13 R dal 2021, capitale finale circa 0. Il netto va da
+   −0,06 a −0,17 R dal 2021, fino a −0,20 R in prova.
+5. **Modello esportato.** Il json è stimato con tutti gli esiti al 30/11/2026; la versione validata in prova è quella congelata
+   al 31/12/2024.
+6. **Confronto con il cono ALC.** A 3 h il cono a mano dell'ALC è circa il 40% più stretto e contiene il 61–63% degli esiti.
+7. **In pagina.** «Circa 80% dentro» e, quando il regime è oltre il 95° percentile storico o |r1z| ≥ 3, l'avviso «ora agitata:
+   il cono è meno affidabile (circa 2 volte su 3 dentro)». Il registro misura la copertura per regime; revisione se a 90 giorni
+   esce da 74–86% o una coda supera il 14%. Nessuna modifica ai quantili senza un nuovo PREREG.
+
+Lezione registrata in RESEARCH.md: lezione 148.
