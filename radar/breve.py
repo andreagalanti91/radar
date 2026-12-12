@@ -27,6 +27,8 @@ Regole dichiarate (le stesse nella pagina, che le ricalcola dal vivo ogni minuto
   e data/liqsnap/hl_eth_state.json per ETH, stesse fasce e stessa regola dei cluster di radar/liqsnap). I livelli del tool (mappa unica
   report["livelli"], trailing di W3.2) li aggiunge la pagina, che ha il report intero.
 - DISTANZE: in % dal prezzo e in ATR 4h (media semplice del true range delle ultime 14 candele 4h chiuse).
+- CONO CALIBRATO B2 (lezione 148, radar/cono_breve.py): quantili 10/50/90 a 1, 4 e 24 ore per regime di volatilità, dalle
+  stesse candele orarie; in report["breve"]["cono"] = {metodo, soglie dell'ora agitata, asset: {BTC: cono o None, ETH: …}}.
 
 Fonti: candele orarie di radar/avvisi_mercato.hourly_giro (riusate se già scaricate nel giro), candele 15m da
 data-api.binance.vision con riserva Coinbase Exchange, file di data/. Ogni pezzo è isolato: un errore lascia None e una nota.
@@ -118,26 +120,39 @@ def a4h(h: pd.DataFrame | None) -> pd.DataFrame:
     return out[out["n"] == 4].drop(columns="n")
 
 
-def spinta(h: pd.DataFrame | None, ore: int = SPINTA_ORE) -> dict | None:
-    """Spinta delle ultime `ore` ore chiuse in σ (definizione dello studio). None se mancano dati o σ non è valida."""
-    if h is None or len(h) < ore + 2:
-        return None
-    t = h.index[-1]
-    full = h["close"].astype(float).reindex(pd.date_range(h.index[0], t, freq="h"))
-    p0 = full.get(t - pd.Timedelta(hours=ore))
-    if p0 is None or not np.isfinite(p0) or p0 <= 0:
-        return None
-    lr = np.log(full).diff()
+def griglia_oraria(h: pd.DataFrame) -> pd.Series:
+    """Chiusure orarie sulla griglia oraria completa dalla prima all'ultima ora (ore mancanti = NaN, mai riempite)."""
+    return h["close"].astype(float).reindex(pd.date_range(h.index[0], h.index[-1], freq="h"))
+
+
+def sigma_1h(lr: pd.Series, t: pd.Timestamp) -> tuple[float, int] | None:
+    """σ1h dello studio (lezione 144, anche il cono della lezione 148): deviazione standard (ddof=1) dei rendimenti log orari
+    `lr` (griglia completa, rendimenti solo fra ore consecutive) delle ore che iniziano nei SIG_GIORNI giorni UTC prima del
+    giorno UTC dell'ora `t`; almeno SIG_MIN rendimenti validi. (σ, n) o None."""
     D = t.normalize()
     w = lr[(lr.index >= D - pd.Timedelta(days=SIG_GIORNI)) & (lr.index < D)].dropna()
     if len(w) < SIG_MIN:
         return None
     s1 = float(w.std(ddof=1))
-    if not s1 > 0:
+    return (s1, int(len(w))) if s1 > 0 else None
+
+
+def spinta(h: pd.DataFrame | None, ore: int = SPINTA_ORE) -> dict | None:
+    """Spinta delle ultime `ore` ore chiuse in σ (definizione dello studio). None se mancano dati o σ non è valida."""
+    if h is None or len(h) < ore + 2:
         return None
+    t = h.index[-1]
+    full = griglia_oraria(h)
+    p0 = full.get(t - pd.Timedelta(hours=ore))
+    if p0 is None or not np.isfinite(p0) or p0 <= 0:
+        return None
+    sg = sigma_1h(np.log(full).diff(), t)
+    if sg is None:
+        return None
+    s1, n = sg
     r = math.log(float(full[t]) / float(p0))
     return {"sigma": _f(r / (s1 * math.sqrt(ore)), 2), "ret_pct": _f((math.exp(r) - 1) * 100, 2),
-            "sigma1h_pct": _f(s1 * 100, 3), "ore": ore, "n_sigma": int(len(w)), "t": str(t + pd.Timedelta(hours=1))}
+            "sigma1h_pct": _f(s1 * 100, 3), "ore": ore, "n_sigma": n, "t": str(t + pd.Timedelta(hours=1))}
 
 
 def atr(c4: pd.DataFrame | None, n: int = ATR_N) -> float | None:
@@ -418,7 +433,15 @@ def asset_giro(asset: str, now: pd.Timestamp, get, data_dir: Path, cz, live, hl_
             liv.append({"nome": nome, "tipo": "liq_hl", "lato": lato, "prezzo": c["price"], "usd": c["usd"], "n": c["n"]})
     if not hl:
         note.append("livelli Hyperliquid non disponibili")
-    return {
+    try:   # cono calibrato B2 (lezione 148, radar/cono_breve.py): giro() lo sposta in report["breve"]["cono"]
+        from . import cono_breve
+        cono = cono_breve.calcola(h, asset)
+    except Exception as e:  # noqa: BLE001
+        print(f"[breve] {asset} cono B2 non calcolato: {e!r}")
+        cono = None
+    if cono is None:
+        note.append("cono calibrato non disponibile")
+    return {"_cono": cono,
         "ok": prezzo is not None, "prezzo": _f(prezzo, 2), "prezzo_t": prezzo_t, "fonte": fonte_m or fonte_h,
         "trend": {"15m": trend(chiuse15), "1h": trend(h), "4h": trend(c4)},
         "spinta": sp, "funding": fu, "oi": oi, "squeeze": squeeze(sp, oi, fu), "atr4h": atr4,
@@ -448,6 +471,14 @@ def giro(d=None, f=None, now=None, data_dir: Path | None = None, get=None, hourl
         except Exception as e:  # noqa: BLE001
             print(f"[breve] {a} non calcolato: {e!r}")
             out["asset"][a] = {"ok": False, "note": [f"errore: {type(e).__name__}"]}
+    try:   # cono calibrato B2 per asset (None se σ1h o ρ mancano): la pagina lo disegna nel grafico della vista Breve
+        from . import cono_breve
+        out["cono"] = cono_breve.blocco({a: out["asset"][a].pop("_cono", None) for a in ASSETS})
+    except Exception as e:  # noqa: BLE001
+        print(f"[breve] cono B2 non scritto: {e!r}")
+        for a in ASSETS:
+            out["asset"][a].pop("_cono", None)
+        out["cono"] = None
     try:   # registro delle operazioni brevi del diario Telegram (radar/journal.py, parola «breve»): solo lettura
         from . import journal
         out["registro"] = journal.breve_registro(journal._read(data_dir / "journal.json", {}))
