@@ -10,7 +10,15 @@
   "ret": 1.2,
   "dd": 0.0
  },
- "open": null,
+ "open": {
+  "status": "ingresso",
+  "side": "long",
+  "signal_date": "2026-12-11",
+  "setup": "capit",
+  "atr": 3614.1,
+  "trigger": 47646.74,
+  "deadline": "2026-12-15 00:00:00"
+ },
  "trades": [
   {
    "date": "2026-12-04",
@@ -224,7 +232,15 @@
    "ret": 1.2,
    "dd": 0.0
   },
-  "open": null,
+  "open": {
+   "status": "ingresso",
+   "side": "long",
+   "signal_date": "2026-12-11",
+   "setup": "capit",
+   "atr": 3614.1,
+   "trigger": 47646.74,
+   "deadline": "2026-12-15 00:00:00"
+  },
   "trades": [
    {
     "date": "2026-12-04",
@@ -444,7 +460,19 @@
    "ret": 2.7,
    "dd": 0.0
   },
-  "open": null,
+  "open": {
+   "status": "ingresso",
+   "side": "long",
+   "signal_date": "2026-12-11",
+   "setup": "capit",
+   "atr": 3614.1,
+   "trigger": 47646.74,
+   "deadline": "2026-12-15 00:00:00",
+   "risk": 0.0157,
+   "dt": -0.0577,
+   "below_sma40w": true,
+   "perp": false
+  },
   "trades": [
    {
     "date": "2026-12-04",
@@ -1618,6 +1646,13 @@
     "below_sma40w": true,
     "perp": false,
     "bar": "2026-12-04 20:00:00"
+   },
+   "2026-12-11 long": {
+    "risk": 0.01572,
+    "dt": -0.0577,
+    "below_sma40w": true,
+    "perp": false,
+    "bar": "2026-12-12 00:00:00"
    }
   }
  }
