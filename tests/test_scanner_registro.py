@@ -241,10 +241,10 @@ class Pagina(unittest.TestCase):
 
     def test_blocchi(self):
         v = self.T[self.T.index('<div class="view" id="v-scanner"'):self.T.index("<!-- ============ GRAFICO")]
-        for x in ('id="scEsp"', 'id="scEspB"', 'id="scCarta"', 'id="scCartaB"'):
+        for x in ('id="scEsp"', 'id="scEspB"', 'id="scSeg"', 'id="scSegB"', 'id="scRic"'):   # registro dei segnali al posto della carta (14/12)
             self.assertIn(x, v)
         js = self.T[self.T.index("/*@parte:scanner*/"):self.T.index("/*@fine:scanner*/")]
-        for x in ("rel_btc", "protetto", "registro_carta", "esposizione", "in raccolta", "Solo informativ"):
+        for x in ("rel_btc", "protetto", "segnali", "esposizione", "In raccolta", "Solo informativ"):
             self.assertIn(x, js)
 
 

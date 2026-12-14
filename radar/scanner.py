@@ -38,7 +38,10 @@ Dal 14/12/2026 (richiesta dell'utente: «capire in maniera chiara quando ci sono
 subito px_in, trail (stop iniziale di W3.2), d_in, d_stop_in e lev_max, dall'apertura del lunedì 00:00 UTC (una richiesta per
 moneta nuova, prezzi_ingressi) passata a radar.weekly.simulate con le stesse candele (ingresso_noto); se l'apertura non c'è
 ancora, dalla chiusura della domenica (px_fonte «chiusura domenica», si riprova ai giri orari fino a PROVV_FINO_GIORNI giorni).
-Regole e REGOLE invariati. out["importo"] = IMPORTO_POSIZIONE ($ per posizione a leva 1x, pagina Scanner e Telegram).
+Regole e REGOLE invariati. Dal 14/12/2026 (richiesta dell'utente: «Toglierei tutti i capitali, andrei solo a %») nessun importo per
+posizione: pagina e Telegram mostrano prezzi delle monete, distanza dello stop in %, leva massima e risultati in %; un "importo"
+rimasto in un risultato salvato si toglie al primo giro (completa_salvato). Registro di tutti i segnali dal vivo, rendimenti del
+paniere a pesi uguali e storico ricostruito: radar/scanner_segnali.py (data/scanner_segnali.json, out["segnali"]).
 """
 from __future__ import annotations
 
@@ -57,6 +60,7 @@ import pandas as pd
 import requests
 
 from . import scanner_registro as SR
+from . import scanner_segnali as SG
 from . import weekly as W
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -875,7 +879,6 @@ def _arricchisci(out: dict | None) -> bool:
 # Un ingresso deciso alla chiusura della domenica si esegue all'apertura del lunedì 00:00 UTC, che esiste da subito (mercato 24/7).
 # Le regole non cambiano: prezzo d'ingresso e stop iniziale escono da radar.weekly.simulate (stato_moneta) sulle stesse candele
 # più la sola apertura del lunedì; la settimana dopo il ricalcolo dà gli stessi numeri dall'archivio.
-IMPORTO_POSIZIONE = 500.0   # $ per posizione, leva 1x: l'unico posto dove cambiarlo (pagina Scanner e Telegram lo leggono da out["importo"])
 FONTE_APERTURA, FONTE_CHIUSURA = "apertura lunedì", "chiusura domenica"
 APERTURA_TOLL = RISERVA_TOLL   # apertura del lunedì oltre il 2% dalla chiusura della domenica = altra scala o moneta omonima: scartata
 
@@ -982,11 +985,11 @@ def completa_salvato(prev: dict | None, now: datetime, net: Rete | None = None, 
                      seed_dir: Path | None = SEED_DIR, universo: list[dict] | None = None) -> bool:
     """Giro orario su un risultato già salvato della settimana: ingressi del lunedì ancora senza apertura vera (risultato salvato
     prima di questo calcolo, o apertura non ancora disponibile) entro PROVV_FINO_GIORNI giorni dalla domenica. Dati dalla cache
-    su disco (nessun download), una richiesta per moneta. Aggiunge anche out["importo"]. True se qualcosa è cambiato."""
+    su disco (nessun download), una richiesta per moneta. Toglie out["importo"] dei risultati salvati prima del 14/12/2026 (solo %).
+    True se qualcosa è cambiato."""
     if not prev or not prev.get("settimana"):
         return False
-    cambiato = prev.get("importo") != IMPORTO_POSIZIONE
-    prev["importo"] = IMPORTO_POSIZIONE
+    cambiato = prev.pop("importo", None) is not None
     dom = date.fromisoformat(prev["settimana"])
     oggi = pd.Timestamp(now).date()
     if dom != ultima_domenica(now) or oggi > dom + timedelta(days=PROVV_FINO_GIORNI):
@@ -1132,7 +1135,7 @@ def calcola_scanner(universo: list[dict], net: Rete, now: datetime, cache: Path 
     return {"settimana": str(dom), "calcolato": pd.Timestamp(now).isoformat(timespec="minutes"), "n": len(rows), "conteggi": cnt,
             "nuovi": [r["t"] for r in rows if r.get("evento") == "ingresso"],
             "uscite": [r["t"] for r in rows if r.get("evento") == "uscita"], "btc": btc, "btc_cancello": g_dom, "provvisorio": provv,
-            "finestra_giorni": WINDOW_DAYS, "righe": rows, "avviso": AVVISO, "importo": IMPORTO_POSIZIONE,
+            "finestra_giorni": WINDOW_DAYS, "righe": rows, "avviso": AVVISO,
             "dati": {"ritardo": False, "nota": nota, "attesa": attesa, "perp_in_ritardo": in_ritardo, "riserva": ris_n,
                      "fermi": fermi, "funding": funding, "ingressi": ingressi,
                      "errori": errori, "richieste": net.n, "mb": round(net.byte / 1e6, 2),
@@ -1167,6 +1170,9 @@ def giro(f_btc: pd.DataFrame | None, data_dir: Path, now: datetime | None = None
         rg = SR.giro(out, data_dir, f_btc, now)
         if rg:
             out["registro_carta"] = rg
+        sg = SG.giro(out, data_dir, now, cache, seed_dir, universo)   # registro di tutti i segnali, solo %
+        if sg:
+            out["segnali"] = sg
     return out
 
 
@@ -1289,6 +1295,9 @@ def ultimo(data_dir: Path) -> dict | None:
         rg = SR.giro(None, data_dir)   # riepilogo del registro, senza registrare
         if rg:
             prev["registro_carta"] = rg
+        sg = SG.giro(None, data_dir, calcola=False)   # registro dei segnali: solo lettura
+        if sg:
+            prev["segnali"] = sg
         prev["dati"] = dict(prev.get("dati") or {}, ritardo=True, nota="Scanner non calcolato in questo giro: ultimo risultato salvato.")
     return prev
 

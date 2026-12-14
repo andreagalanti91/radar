@@ -310,49 +310,8 @@ class TestRiepilogo(unittest.TestCase):
         self.assertEqual(set(out["riepilogo"]), {"cono_b2"})
 
 
-class TestPagina(unittest.TestCase):
-    T = (ROOT / "radar" / "dashboard_template.html").read_text()
-    PARTE = re.search(r"/\*@parte:grafico_breve\*/(.*?)/\*@fine:grafico_breve\*/", T, re.S).group(1)
-
-    def has(self, x, testo=None):
-        self.assertTrue(x in (self.PARTE if testo is None else testo), x)
-
-    def test_cono_nel_grafico(self):
-        self.has("const coX = () => { const C = R.breve && R.breve.cono;")
-        self.has("AL.co = coGeo();")
-        self.has("coPaint(bk, x, y);")                                      # dietro le candele
-        self.has('o["1h"].log')
-        self.has('o["4h"].log.map(v => v / 2)')
-        self.has("AL.C.find(b => b.time === t0 - AL.bar)")                   # ancora sulla candela che chiude a t0
-        self.has("Math.min(r.priceRange.minValue, e[1]), maxValue: Math.max(r.priceRange.maxValue, e[3])")   # scala: anche il cono a 4 ore
-        self.has("fut = Math.min(nB, ")                                      # spazio a destra per il cono
-
-    def test_legenda_e_ora_agitata(self):
-        self.has("Cono calibrato, circa 80% dentro")
-        self.has("Cono calibrato non disponibile in questo giro")
-        self.has("Ora agitata: il cono è meno affidabile (circa 2 volte su 3 dentro).")
-        self.has('$("gbAg").hidden = !(ag && ag.agitata)')
-        self.has('<p class="gbAg" id="gbAg" hidden></p><div class="gbLeg" id="gbLeg"></div><p class="gbLive" id="gbLive" hidden></p>', self.T)
-        self.assertIn("color:var(--orange)", self.T[self.T.index(".gbAg{"):self.T.index(".gbAg{") + 200])
-        self.assertNotIn("stima a mano", self.T)                             # cono a mano dell'ALC tolto il 14/12/2026
-
-    def test_riga_dal_vivo(self):
-        self.has("Cono calibrato: dentro <b>${kz.dentro} su ${kz.n} (${pc0(kz.pct)})</b>")
-        self.has("Cono calibrato: <b>in raccolta</b>")
-        self.has("kz && kz.n >= kmin")
-
-    def test_tabella_per_regime(self):
-        f = self.PARTE[self.PARTE.index("function coTab("):]
-        for x in ('[["7g", "7 giorni"], ["30g", "30 giorni"], ["90g", "90 giorni"]]', "R.previsioni_breve.cono_b2", "pct_sopra", "pct_sotto"):
-            self.has(x, f)
-        self.has('[["tutti", "Tutte"], ["basso", "Bassa"], ["medio", "Media"], ["alto", "Alta"], ["agitata", "Ore agitate"]]')
-        self.has('$("gbCoT").innerHTML = coTab();')
-        self.has('id="gbCoT"', self.T[self.T.index('id="gbFull"'):self.T.index('id="gbRules"')])
-
-    def test_nessuna_direzione_nuova(self):
-        f = self.PARTE[self.PARTE.index("// ---- cono calibrato B2"):self.PARTE.index("const gbRe = ")]
-        for w in ("rialzo", "ribasso", "long", "short", "▲", "▼"):
-            self.assertNotIn(w, f.lower() if w.isalpha() else f)
+# La resa nel grafico della vista Breve (parte «grafico_breve» del template) è stata tolta il 14/12/2026 con la vista:
+# il modulo e il registro restano nel repo come storico, non più chiamati dal giro orario.
 
 
 if __name__ == "__main__":

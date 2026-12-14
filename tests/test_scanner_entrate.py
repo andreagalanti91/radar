@@ -4,7 +4,8 @@ Problema: per un ingresso deciso alla chiusura della domenica la scheda diceva �
 settimanale» e «stop da fissare all'ingresso», anche se l'apertura del lunedì 00:00 UTC esiste da subito. Coperti: px_in e stop
 riempiti alla prima apertura disponibile con le funzioni di radar.weekly (stesso risultato del ricalcolo della settimana dopo),
 righe già aperte invariate, una richiesta per moneta nuova, ripiego sulla chiusura della domenica, dati mancanti, long e short,
-quantità e perdita allo stop per l'importo per posizione, testo Telegram del lunedì. Niente rete: serie sintetiche."""
+solo percentuali (nessun importo in $ dal 14/12/2026: «andrei solo a %»), testo Telegram del lunedì. Niente rete: serie sintetiche."""
+import re
 import json
 import tempfile
 import unittest
@@ -248,7 +249,7 @@ class TestGiroOrario(Base):
             self.assertIsNotNone(u["trail"])
             self.assertEqual(u["protetto"], SR.protetto(u))                  # perdita allo stop in % (registro)
             self.assertLess(u["protetto"], 0)
-            self.assertEqual(out["importo"], SC.IMPORTO_POSIZIONE)
+            self.assertNotIn("importo", out)                                    # solo %: nessun importo per posizione
             self.assertEqual(out["regole"], SC.REGOLE)
             b = next(x for x in out["righe"] if x["t"] == "BTC")
             self.assertEqual({k: b[k] for k in aperta}, aperta)                 # riga già aperta invariata
@@ -266,58 +267,61 @@ class TestGiroOrario(Base):
             self.assertNotIn("px_in", tardi["righe"][0])
 
 
-class TestImportoETelegram(unittest.TestCase):
+# importi in $ legati al capitale: «500 $», «X unità», «−336 $» (i prezzi delle monete sono «$0,976», col simbolo davanti)
+CAPITALE = re.compile(r"\d[\d.,]*\s?\$|\bunità\b|importo per posizione|a leva 1x:")
+
+
+class TestSoloPercentuali(unittest.TestCase):
     R = {"t": "ATOM", "lato": "short", "evento": "ingresso", "sig": "2026-12-13", "ult": 0.976, "px_ap": 0.977, "px_in": 0.976023,
          "px_fonte": "apertura lunedì", "trail": 1.631334, "d_in": 0.67141, "d_stop_in": 67.1, "lev_max": 1.0}
 
-    def test_una_costante(self):
-        self.assertEqual(SC.IMPORTO_POSIZIONE, 500.0)
-        self.assertEqual(ST._importo({}), SC.IMPORTO_POSIZIONE)              # Telegram: out["importo"], altrimenti la costante
-        self.assertEqual(ST._importo({"importo": 250}), 250.0)
+    def test_nessun_importo(self):
+        self.assertFalse(hasattr(SC, "IMPORTO_POSIZIONE"))
+        for f in ("quantita", "dollari", "_importo"):
+            self.assertFalse(hasattr(ST, f), f)
         tpl = (Path(SC.__file__).parent / "dashboard_template.html").read_text()
-        self.assertIn("S.importo", tpl)
-        self.assertNotIn("IMP = 500", tpl)
-
-    def test_quantita_e_perdita_a_500(self):
-        self.assertEqual(ST.quantita(500, 0.976023), "512,3")                 # 500 / 0,976023 = 512,28
-        self.assertEqual(ST.quantita(500, 0.0393107), "12.719")
-        self.assertEqual(ST.quantita(500, 98000), "0,005")
-        self.assertEqual(ST.dollari(500 * 0.67141), "336 $")                  # perdita allo stop: 500 × distanza
-        self.assertEqual(ST.dollari(500 * 0.0743), "37,15 $")
+        sc = tpl[tpl.index("/*@parte:scanner*/"):tpl.index("/*@fine:scanner*/")]
+        for x in ("S.importo", "IMP", "unità", "Quantità", "a leva 1x`"):
+            self.assertFalse(x in sc, x)
+        # un risultato salvato con l'importo lo perde al primo giro
+        prev = {"settimana": "2026-12-06", "importo": 500.0, "righe": []}
+        self.assertTrue(SC.completa_salvato(prev, datetime(2026, 12, 14, 9, tzinfo=UTC), universo=[]))
+        self.assertNotIn("importo", prev)
 
     def test_riga_short_con_apertura_vera(self):
-        t = ST.riga_nuova(dict(self.R), 500)
+        t = ST.riga_nuova(dict(self.R))
         self.assertNotIn("~", t)
-        self.assertIn("ATOM</b> SHORT · $0,976 · stop $1,63 (67,1%) · leva max 1x", t)
-        self.assertIn("500 $ = 512,3 unità · stop −336 $", t)
+        self.assertIn("ATOM</b> SHORT · $0,976 · stop $1,63 (67,1%) · leva max 1x", t)   # perdita allo stop = 67,1% del prezzo
+        self.assertIsNone(CAPITALE.search(t))
+        self.assertNotIn("liquidato", t)
+        t = ST.riga_nuova(dict(self.R, lev_max=0.8, d_stop_in=120.0))        # leva massima sotto 1x: avviso di liquidazione
+        self.assertIn("a 1x lo short viene liquidato (+100%) prima dello stop", t)
 
     def test_riga_long_e_stime(self):
         r = dict(self.R, t="SOL", lato="long", px_in=150.15, px_ap=150.0, trail=120.0, d_in=0.2008, d_stop_in=20.1, lev_max=4.0)
-        t = ST.riga_nuova(r, 500)
+        t = ST.riga_nuova(r)
         self.assertIn("SOL</b> LONG · $150 · stop $120 (20,1%)", t)
-        self.assertIn("500 $ = 3,330 unità · stop −100 $", t)
-        stima = ST.riga_nuova(dict(r, px_fonte="chiusura domenica"), 500)    # apertura non ancora disponibile: «~»
+        stima = ST.riga_nuova(dict(r, px_fonte="chiusura domenica"))         # apertura non ancora disponibile: «~»
         self.assertIn("LONG · ~$150 · stop ~$120 (20,1%)", stima)
-        self.assertIn("500 $ = ~3,330 unità · stop ~−100 $", stima)
         vecchia = {"t": "SOL", "lato": "long", "evento": "ingresso", "ult": 150.0, "d0": 0.2, "d_stop_in": 20.0, "lev_max": 4.0}
-        v = ST.riga_nuova(vecchia, 500)                                       # riga di prima: stima dalla chiusura
-        self.assertIn("~$150 · stop ~$120 (20,0%)", v)
-        self.assertIn("500 $ = ~3,333 unità", v)
-        nd = ST.riga_nuova({"t": "X", "lato": "short", "evento": "ingresso"}, 500)
+        self.assertIn("~$150 · stop ~$120 (20,0%)", ST.riga_nuova(vecchia))  # riga di prima: stima dalla chiusura
+        nd = ST.riga_nuova({"t": "X", "lato": "short", "evento": "ingresso"})
         self.assertIn("ingresso n.d. · stop n.d.", nd)
-        self.assertNotIn("unità", nd)
+        for x in (t, stima, nd):
+            self.assertIsNone(CAPITALE.search(x))
 
     def test_messaggio_del_lunedi(self):
-        out = {"settimana": "2026-12-13", "importo": 500.0, "provvisorio": False, "nuovi": ["ATOM"], "uscite": [],
-               "righe": [dict(self.R)], "esposizione": {"n": 1, "long": 0, "short": 1, "nuove": 1}}
+        out = {"settimana": "2026-12-13", "importo": 500.0, "provvisorio": False, "nuovi": ["ATOM"], "uscite": ["DOT"],
+               "righe": [dict(self.R), {"t": "DOT", "lato": "flat", "evento": "uscita", "da": "short", "px_in": 0.862137, "ult": 0.556,
+                                        "motivo": "distribuzione"}],
+               "esposizione": {"n": 1, "long": 0, "short": 1, "nuove": 1, "media_aperte": 3.2, "n_aperte": 1}}
         t = ST.testo(out, pd.Timestamp("2026-12-14 07:05"))
         self.assertIn("ingresso oggi all'apertura (00:00 UTC)", t)
-        self.assertIn("500 $ = 512,3 unità · stop −336 $", t)
-        self.assertIn("SHORT · $0,976 · stop $1,63", t)
+        self.assertIn("SHORT · $0,976 · stop $1,63 (67,1%)", t)
+        self.assertIn("+35,5% (stimato)", t)                                  # risultato dell'uscita in %
         self.assertNotIn("~", t.split("<blockquote")[0])
-        self.assertIn("500 $ a leva 1x", t)
-        out2 = dict(out, importo=250.0)                                       # cambia la costante: cambia il testo
-        self.assertIn("250 $ = 256,1 unità · stop −168 $", ST.testo(out2, pd.Timestamp("2026-12-14 07:05")))
+        self.assertIn("perdita allo stop in % del prezzo d'ingresso", t)
+        self.assertIsNone(CAPITALE.search(t), CAPITALE.search(t))             # nessun $ di capitale (anche con un vecchio "importo")
 
 
 if __name__ == "__main__":

@@ -429,7 +429,7 @@ class TestUniversoEPagina(unittest.TestCase):
         for w in ("Com'è messo il mercato crypto?", "Le monete che segui", "Cosa è cambiato questa settimana?", "Registri sulla carta"):
             self.assertIn(w, v)
         for w in ("Ingressi della settimana", "Scommesse sulla carta", '"Tutte le monete"', "TRX sulla carta · cancello di BTC", "Cerca fra tutte le monete",
-                  '"in uso, con capitale"', '"osservazione sulla carta"', "$12.386 contro $10.381", "−39% contro −56%", "Come leggere lo Scanner"):
+                  '"in uso, con capitale"', '"osservazione sulla carta"', "+23,9% contro +3,8%", "−39% contro −56%", "Come leggere lo Scanner"):
             self.assertIn(w, js)
         for k, l in (("tutte", "Tutte"), ("long", "Long"), ("short", "Short"), ("nuovi", "Nuovi"), ("btc", "Nel verso di BTC"), ("pref", "Preferite")):
             self.assertIn(f'["{k}", "{l}"]', js)                                              # filtri a pillole

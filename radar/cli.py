@@ -485,15 +485,6 @@ def daily() -> None:
     _soft("modulo su carta", paper.update, f)
     # mappa delle liquidazioni vicine e balene Hyperliquid (radar/liqmap.py)
     report["liqmap"] = _soft("mappa delle liquidazioni", lambda: mod("liqmap").update(report.get("levels"), DATA_DIR))
-    # monitor di breve termine (radar/breve.py): stati 15m/1h/4h, spinta in σ, funding, OI, livelli. Solo monitor: nessun
-    # setup ha superato i test (lezione 144), nessun segnale d'ingresso, nessun avviso
-    report["breve"] = _soft("monitor di breve termine", lambda: mod("breve").giro(d, f, now))
-    # candele perp 15m/1h e liquidazioni reali Hyperliquid per il grafico della vista Breve (radar/grafico_breve.py). L'indicatore
-    # ALC (radar/alc.py) non si calcola più dal 14/12/2026: verificato senza vantaggio (lezione 147)
-    report["grafico_breve"] = _soft("candele del grafico breve", lambda: mod("grafico_breve").giro(now))
-    # registro delle previsioni di breve (radar/previsioni_breve.py): ogni previsione con il suo esito alla scadenza, per sapere
-    # dal vivo se funzionano. Solo dati e grafico: nessun avviso, W3.2 non cambia
-    report["previsioni_breve"] = _soft("registro delle previsioni di breve", lambda: mod("previsioni_breve").giro(report, DATA_DIR, now))
     # card "Fra 30 giorni": cono di probabilità dalla volatilità, non dalla direzione; solo lettura, nessun effetto su W3.2 (radar/cone.py)
     report["cone"] = _soft("cono a 30 giorni", lambda: mod("cone").build(f, report, DATA_DIR))
     # mappa unica dei livelli (supporti, resistenze, medie, Fibonacci, liquidazioni, zone) con probabilità di tocco dal cono:
@@ -505,6 +496,9 @@ def daily() -> None:
     # l'affidabilità storica (nessuna batte i livelli casuali). Solo informativo: nessun avviso, W3.2 non cambia. Orario riusato
     # dagli avvisi di mercato dello stesso giro (avvisi_mercato.hourly_giro); orario assente = L5/L6 senza livelli, col motivo
     report["livelli_famiglie"] = _soft("famiglie di livelli (Grafico)", lambda: mod("livelli_famiglie").build(f, now=_now()))
+    # Dwell Levels (radar/dwell_levels.py, definizione di research/dwell_levels PREREG par. 4): candele 15m perp chiuse prima della
+    # mezzanotte UTC, livelli fissi per il giorno, linee del Grafico con interruttore. Solo mappa (lezione 140): nessun avviso, W3.2 non cambia
+    report["dwell_levels"] = _soft("Dwell Levels (Grafico)", lambda: mod("dwell_levels").giro(now))
     report["derivati"] = cz_summary
     # pre-analisi della prossima decisione W3 (chiusura della domenica) con i dati di oggi: solo lettura (radar/preview.py)
     report["preview"] = _soft("pre-analisi W3", lambda: mod("preview").build(f, report)) if wcur else None
@@ -575,7 +569,7 @@ def daily() -> None:
     # auto-apprendimento controllato (radar/apprendimento.py): registro unico in avanti, revisione settimanale dei candidati
     # preregistrati, deriva dai limiti del backtest. Solo dati: nessun avviso, nessuna proposta applicata, W3.2 non cambia
     report["apprendimento"] = _soft("apprendimento", lambda: mod("apprendimento").giro(report, DATA_DIR, now))
-    for k in ("levels", "liqmap", "orderbook", "preview", "cone", "livelli", "livelli_famiglie", "opzioni", "trx_carta", "scanner", "scommesse", "emergenti_carta", "apprendimento", "grafico_breve", "previsioni_breve", "mercato", "opex", "onchain", "dollaro"):
+    for k in ("levels", "liqmap", "orderbook", "preview", "cone", "livelli", "livelli_famiglie", "opzioni", "trx_carta", "scanner", "scommesse", "emergenti_carta", "apprendimento", "mercato", "opex", "onchain", "dollaro"):
         if report.get(k) is None:
             report.pop(k, None)
     # v2: solo stato e storico per la dashboard (messaggi Telegram di v2 eliminati il 25/11/2026; il calcolo degli eventi, mai
