@@ -6,8 +6,9 @@
 // Numeri solo dalla frase del server (o tenute/caso/test): mai le rotture che proseguono (movimento già avvenuto, non previsione).
 // Aggancio al Grafico del template: window.GXF = { draw, leg, hov } chiamati da renderChart; window.gxRe() ridisegna.
 // DWELL LEVELS (14/12/2026, report.dwell_levels di radar/dwell_levels.py): livelli dove il prezzo è rimasto più a lungo negli ultimi
-// 10 giorni (picchi di tempo e volume al prezzo, candele 15m). Interruttore on/off sopra il grafico (role="switch", visibile anche sul
-// telefono), spento all'avvio, scelta in localStorage radarDwell (try/catch); linee orizzontali continue con il prezzo come etichetta.
+// 10 giorni (picchi di tempo e volume al prezzo, candele 15m). Interruttore on/off NELLA RIGA DEI FILTRI del grafico (#gxSw, come gli
+// altri livelli, aria-pressed; richiesta del 14/12/2026), spento all'avvio, scelta in localStorage radarDwell (try/catch); TUTTI i livelli
+// della definizione, linee orizzontali continue con "DW" + prezzo come etichetta (posto garantito come S/R: grafico.html, place()).
 // Mappa, non segnale: la nota della lezione 140 sta sotto il grafico quando sono accesi e nel pannello della legenda.
 (function () {
   const CSS = `:root{--f2:#a87b00;--f3:#3d5bff;--f4:#5f8a12;--f5:#9a5630;--f6:#b8329a;--fdw:#d6336c}
@@ -28,17 +29,10 @@
 .gxFamX{font-size:.72rem;line-height:1.4}.gxFamX b{color:var(--label);font-weight:600}
 @media (prefers-reduced-motion:reduce){.gxFamL em,.gxFamL em::after{transition:none}}
 .gxLabs span.fm{background:var(--card);color:var(--label);box-shadow:inset 0 0 0 1px var(--c)}
-.gxDw{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 8px;min-width:0}
-.gxDw button{display:inline-flex;align-items:center;gap:10px;min-height:44px;max-width:100%;font:inherit;color:var(--label);background:transparent;border:1px solid var(--line2);border-radius:999px;padding:4px 8px 4px 12px;cursor:pointer;text-align:left}
-.gxDw button[aria-checked="true"]{background:var(--tint-bg);border-color:transparent}
-.gxDw button:disabled{cursor:default;opacity:.62}
-.gxDw button>span{display:grid;min-width:0}.gxDw b{font:650 .8125rem/1.25 var(--font)}.gxDw small{font:500 .7rem/1.3 var(--font);color:var(--label2);overflow-wrap:anywhere}
-.gxDw i.dw,.gxLeg i.dw{flex:none;width:16px;height:2px;border-radius:1px;background:var(--c)}
-.gxDw em{flex:none;position:relative;width:34px;height:20px;border-radius:999px;background:var(--line2);transition:background .15s}
-.gxDw em::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
-.gxDw button[aria-checked="true"] em{background:var(--tint)}.gxDw button[aria-checked="true"] em::after{transform:translateX(14px)}
 .gxDwN{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--raise);font-size:.74rem;line-height:1.45;color:var(--label2);overflow-wrap:anywhere}.gxDwN b{color:var(--label);font-weight:600}
-@media (prefers-reduced-motion:reduce){.gxDw em,.gxDw em::after{transition:none}}
+.gxSw button i.dw,.gxLeg i.dw{flex:none;width:14px;height:2px;border-radius:1px;background:var(--c)}
+.gxSw button.gxDwB small{font:600 .68rem var(--font);color:var(--label2)}
+.gxSw button.gxDwB:disabled{cursor:default;opacity:.55}
 .gxHov{position:absolute;right:64px;z-index:4;transform:translateY(-50%);max-width:calc(100% - 80px);padding:2px 7px;border-radius:6px;font-size:.68rem;font-weight:600;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;color:var(--label);background:var(--card);border:1px solid var(--c);box-shadow:var(--lift);font-variant-numeric:tabular-nums}`;
   const NOTA = "Livelli informativi: nessuna famiglia ha mostrato un vantaggio sui livelli casuali dal 2018 (studio dwell time)";
   const COL = { L2: "--f2", L3: "--f3", L4: "--f4", L5: "--f5", L6: "--f6" };
@@ -99,21 +93,22 @@
     ${FAM.fonte ? `<p class="gxFamX">Fonte dell'affidabilità: ${esc(FAM.fonte)}.</p>` : ""}`;
   const leg = $("gxLeg"); if (!leg) return;
   leg.parentNode.insertBefore(box, leg.nextSibling);
-  // Dwell Levels: interruttore sopra il grafico (sotto gli interruttori dei livelli), nota sotto il grafico quando sono accesi
-  const dw = document.createElement("div"); dw.className = "gxDw"; dw.id = "gxDw";
+  // Dwell Levels: un filtro nella riga dei livelli sopra il grafico (#gxSw), nota sotto il grafico quando sono accesi
+  const dw = document.createElement("button"); dw.type = "button"; dw.className = "gxDwB"; dw.id = "gxDwSw"; dw.style.setProperty("--c", "var(--fdw)");
+  dw.setAttribute("aria-describedby", "gxDwN");
   const dwSub = () => !DW ? "non disponibili in questo aggiornamento" : !dwUsa() ? DW.notaDati
-    : `${DW.livelli.length} ${DW.livelli.length === 1 ? "livello" : "livelli"} · ultimi 10 giorni${dwOn ? "" : " · spenti"}`;
+    : `${DW.livelli.length} ${DW.livelli.length === 1 ? "livello" : "livelli"} · ultimi 10 giorni`;
   const dwNote = document.createElement("p"); dwNote.className = "gxDwN"; dwNote.id = "gxDwN";
   const dwDraw = () => {
-    dw.innerHTML = `<button type="button" role="switch" id="gxDwSw" aria-checked="${dwOn && dwUsa()}"${dwUsa() ? "" : " disabled"} style="--c:var(--fdw)" aria-describedby="gxDwN">` +
-      `<i class="dw" aria-hidden="true"></i><span><b>Dwell Levels</b><small>${esc(dwSub())}</small></span><em aria-hidden="true"></em></button>`;
+    dw.setAttribute("aria-pressed", String(dwOn && dwUsa())); dw.disabled = !dwUsa(); dw.title = "Dwell Levels: " + dwSub();
+    dw.innerHTML = `<i class="dw" aria-hidden="true"></i>Dwell Levels${dwUsa() ? ` <small>${DW.livelli.length}</small>` : ""}`;
     dwNote.hidden = !(dwOn && dwUsa());
-    dwNote.innerHTML = `<b>Dwell Levels</b>: ${esc(NOTA_DW)}${DW && DW.calcolato ? ` Livelli del giorno, calcolati ${esc(DW.calcolato)}${DW.fonte ? " da candele 15m " + esc(DW.fonte) : ""}.` : ""}${DW && DW.notaDati && dwUsa() ? " " + esc(DW.notaDati) : ""}`;
+    dwNote.innerHTML = `<b>Dwell Levels</b> (${esc(dwSub())}): ${esc(NOTA_DW)}${DW && DW.calcolato ? ` Livelli del giorno, calcolati ${esc(DW.calcolato)}${DW.fonte ? " da candele 15m " + esc(DW.fonte) : ""}.` : ""}${DW && DW.notaDati && dwUsa() ? " " + esc(DW.notaDati) : ""}`;
   };
   dwDraw();
-  const sw = $("gxSw"); if (sw) sw.parentNode.insertBefore(dw, sw.nextSibling);
+  const sw = $("gxSw"); if (sw) sw.appendChild(dw);
   const wrap = document.querySelector("#gxCard .gxWrap"); if (wrap) wrap.parentNode.insertBefore(dwNote, wrap.nextSibling);
-  dw.addEventListener("click", e => { const b = e.target.closest("#gxDwSw"); if (!b || b.disabled) return; dwOn = !dwOn;
+  dw.addEventListener("click", e => { e.stopPropagation(); if (dw.disabled) return; dwOn = !dwOn;
     try { localStorage.setItem(KDW, dwOn ? "1" : "0"); } catch (_) {}
     dwDraw(); hovEl.hidden = true; if (window.gxRe) gxRe(); });
   // telefono: il selettore entra nel pannello "Legenda" insieme alla legenda

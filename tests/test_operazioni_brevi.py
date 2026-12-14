@@ -64,6 +64,10 @@ class Struttura(unittest.TestCase):
         self.assertNotIn("grafico_breve", files)
 
 
+# Dwell Levels nel registro del test (le etichette sul grafico: tests/test_grafico_famiglie.py, EtichetteDwell)
+DW_F = (1.02, 1.005, 0.99, 0.986, 0.982, 0.97)
+
+
 class NelBrowser(unittest.TestCase):
     """Pagina vera senza rete esterna: menu senza Breve, #breve → Posizioni con il registro, interruttore Dwell Levels che funziona."""
     @classmethod
@@ -81,7 +85,7 @@ class NelBrowser(unittest.TestCase):
         rep = {"date": "2026-12-06", "price": px, "livelli": liv, "journal": {"trades": [], "avg": {}},
                "dwell_levels": {"asset": "BTC", "calcolato_al": "2026-12-06 08:00 UTC", "fonte": "Binance spot", "nota_dati": None,
                                 "livelli": [{"prezzo": round(px * f), "fonte": "TPO e VP", "ore": 12, "lato": "sopra" if f > 1 else "sotto"}
-                                            for f in (1.02, 1.005, 0.99, 0.97)]}}
+                                            for f in DW_F]}}
         render(copy.deepcopy(rep), d / "index.html")
 
         class Q(http.server.SimpleHTTPRequestHandler):
@@ -136,18 +140,23 @@ class NelBrowser(unittest.TestCase):
         try:
             pg.goto(self.url + "#grafico")
             sw = pg.wait_for_selector("#gxDwSw", timeout=20000)
-            self.assertEqual(sw.get_attribute("aria-checked"), "false")      # spento all'avvio
+            self.assertEqual(pg.evaluate("document.getElementById('gxDwSw').parentElement.id"), "gxSw")   # insieme agli altri filtri
+            n_sw = pg.evaluate("document.querySelectorAll('#gxSw button[data-k][aria-pressed=\"true\"]').length")
+            self.assertEqual(sw.get_attribute("aria-pressed"), "false")      # spento all'avvio
             self.assertTrue(pg.is_hidden("#gxDwN"))
             sw.click()
-            pg.wait_for_function("document.getElementById('gxDwSw').getAttribute('aria-checked') === 'true'", timeout=5000)
+            pg.wait_for_function("document.getElementById('gxDwSw').getAttribute('aria-pressed') === 'true'", timeout=5000)
             self.assertTrue(pg.is_visible("#gxDwN"))
             self.assertIn("lezione 140", pg.inner_text("#gxDwN"))
+            # gli altri filtri non cambiano quando si accende Dwell Levels
+            self.assertEqual(pg.evaluate("document.querySelectorAll('#gxSw button[data-k][aria-pressed=\"true\"]').length"), n_sw)
             self.assertEqual(pg.evaluate("localStorage.getItem('radarDwell')"), "1")
+            self.assertIn(f"{len(DW_F)} livelli", pg.get_attribute("#gxDwSw", "title"))
             pg.reload()
             pg.wait_for_selector("#gxDwSw", timeout=20000)
-            self.assertEqual(pg.get_attribute("#gxDwSw", "aria-checked"), "true")   # ricordato
+            self.assertEqual(pg.get_attribute("#gxDwSw", "aria-pressed"), "true")   # ricordato
             pg.click("#gxDwSw")
-            self.assertEqual(pg.get_attribute("#gxDwSw", "aria-checked"), "false")
+            self.assertEqual(pg.get_attribute("#gxDwSw", "aria-pressed"), "false")
             self.assertEqual(pg.evaluate("localStorage.getItem('radarDwell')"), "0")
             self.assertEqual(errs, [])
         finally:

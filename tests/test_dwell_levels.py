@@ -212,11 +212,12 @@ class Giro(unittest.TestCase):
 
 class Interruttore(unittest.TestCase):
     def test_interruttore_on_off_ricordato(self):
-        self.assertIn('role="switch" id="gxDwSw" aria-checked="${dwOn && dwUsa()}"', GF)
+        self.assertIn('dw.id = "gxDwSw"', GF)
+        self.assertIn('dw.setAttribute("aria-pressed", String(dwOn && dwUsa()))', GF)   # filtro come gli altri della riga #gxSw
         self.assertIn('KDW = "radarDwell"', GF)
         self.assertIn('let dwOn = false; try { dwOn = localStorage.getItem(KDW) === "1"; } catch (_) {}', GF)
         self.assertIn('try { localStorage.setItem(KDW, dwOn ? "1" : "0"); } catch (_) {}', GF)
-        self.assertIn("sw.parentNode.insertBefore(dw, sw.nextSibling)", GF)   # sopra il grafico, anche sul telefono (niente mHide)
+        self.assertIn('const sw = $("gxSw"); if (sw) sw.appendChild(dw);', GF)   # nella riga dei filtri, anche sul telefono
         self.assertIn("lineStyle: o.sty != null ? o.sty : 3", GF)              # linee orizzontali continue (sty: 0)
         self.assertIn('tag: "DW"', GF)                                         # etichetta: DW + prezzo
 

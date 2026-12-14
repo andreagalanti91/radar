@@ -9,7 +9,8 @@ di dl_levels.py (nessun import da research/ a runtime); tests/test_dwell_levels.
   dell'intervallo (in log) che cade nella fascia. Profilo = 0,5·TPO normalizzato + 0,5·VP normalizzato (solo TPO se VP = 0).
 - Picco: massimo su ±5 fasce (0,5%), non piatto, strettamente sopra il 70° percentile del profilo della finestra.
 - Scelta: per altezza decrescente, distanza minima 1% (10 fasce) dai livelli già tenuti; nessun tetto nella definizione.
-- Nel Grafico si mostrano al massimo PER_LATO livelli per lato, i più vicini alla chiusura dell'ultima candela della finestra.
+- Nel Grafico si mostrano TUTTI i livelli della definizione (PER_LATO = None, richiesta dell'utente del 14/12/2026: «crea tutti i
+  livelli dwell»); per_lato = n limita ai n più vicini per lato.
 Fonti (nessuna nuova): candele perp Binance fapi (quote volume, come lo studio); riserva candele swap OKX (volCcyQuote in USDT),
 la stessa riserva del tool (radar/alc.py), dichiarata nel report ("fonte" e "nota_dati"). I runner negli USA non raggiungono fapi:
 lì i livelli vengono dalla riserva OKX. Lezione 140: i livelli di tempo e volume al prezzo hanno tenuto quanto livelli casuali.
@@ -26,7 +27,7 @@ import pandas as pd
 ASSET = "BTC"
 BARRA_MS = 15 * 60_000
 BARRE_GIORNO = 96
-PER_LATO = 6                         # livelli mostrati per lato (la definizione non ha tetto)
+PER_LATO = None                      # nessun tetto: tutti i livelli della definizione (14/12/2026)
 TIMEOUT = 20
 NOTA = ("Livelli dove il prezzo è rimasto più a lungo (10 giorni). Mappa, non segnale: nei test (lezione 140) i livelli di tempo e "
         "volume al prezzo hanno tenuto quanto livelli casuali. Studio della strategia \"da livello a livello\" in corso.")
@@ -140,7 +141,7 @@ def finestra(t_ms, T_ms: int, cfg: LevelCfg = LevelCfg()) -> np.ndarray | None:
 # ------------------------------------------------------------------ fine della copia
 
 
-def calcola(c: pd.DataFrame, now, cfg: LevelCfg = LevelCfg(), per_lato: int = PER_LATO) -> dict:
+def calcola(c: pd.DataFrame, now, cfg: LevelCfg = LevelCfg(), per_lato: int | None = PER_LATO) -> dict:
     """Livelli del giorno UTC di `now` da candele 15m perp (indice = apertura UTC naive; colonne high, low, close, quote_volume).
     T = mezzanotte UTC: entrano solo le candele con apertura in [T − 10 giorni, T), quindi chiuse prima di T (nessun dato
     futuro, livelli fissi per tutto il giorno). Copertura sotto il 90%: ValueError."""

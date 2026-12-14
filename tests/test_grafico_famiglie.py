@@ -359,10 +359,70 @@ class EtichetteReali(unittest.TestCase):
                     self.assertEqual(r["o"], [])
 
     def test_larghezza_misurata_non_stimata(self):
-        J2 = block("  const place = (tags, lo, hi) =>", "  const relabel = () =>")
+        J2 = block("  const place = (tags, lo, hi, maxX = Infinity) =>", "  const relabel = () =>")
         self.assertIn("w = t.w || tw(t.s)", J2)
-        self.assertIn("place(twM(tags), tLo, tHi)", T)
+        self.assertIn("place(twM(tags), tLo, tHi, ", T)
         self.assertIn("getBoundingClientRect().width", block("  const twM = tags =>", "  let rq = 0; const reL"))
+
+
+class EtichetteDwell(EtichetteReali):
+    """14/12/2026: con i Dwell Levels accesi l'etichetta di 44.808 (fra «S 45.821» e «S 42.000») non trovava posto e il livello restava
+    senza prezzo (4 etichette su 5). Stesso report reale del 07/12 con i 5 livelli del 14/12 alle stesse distanze dal prezzo: ogni livello
+    ha la sua etichetta «DW …» e nessuna etichetta si sovrappone."""
+    DIST = (6.73, -0.08, -1.77, -5.81, -7.58)          # % dal prezzo, livelli calcolati il 14/12/2026
+
+    @classmethod
+    def setUpClass(cls):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            raise unittest.SkipTest("playwright non installato")
+        from radar.dashboard import render
+        cls.tmp = tempfile.TemporaryDirectory()
+        rep = json.loads(cls.REALE.read_text())
+        rep.pop("_nota", None)
+        px = float(rep["livelli"]["prezzo"])
+        rep["dwell_levels"] = {"asset": "BTC", "calcolato_al": "2026-12-07 08:00 UTC", "fonte": "Binance perp", "nota_dati": None,
+                               "livelli": [{"prezzo": round(px * (1 + d / 100), 1), "lato": "sopra" if d > 0 else "sotto"} for d in cls.DIST]}
+        render(rep, Path(cls.tmp.name) / "index.html")
+
+        class Q(http.server.SimpleHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+        cls.srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Q, directory=cls.tmp.name))
+        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+        try:
+            cls.p = sync_playwright().start()
+            cls.b = cls.p.chromium.launch()
+        except Exception as e:  # noqa: BLE001
+            cls.srv.shutdown()
+            cls.srv.server_close()
+            raise unittest.SkipTest(f"chromium non disponibile: {e}")
+
+    def misura(self, w, tf="1d"):
+        orig = self.b.new_page
+        def np_(**kw):
+            pg = orig(**kw)
+            pg.add_init_script("localStorage.setItem('radarDwell', '1');")
+            return pg
+        self.b.new_page = np_
+        try:
+            return super().misura(w, tf)
+        finally:
+            self.b.new_page = orig
+
+    test_riquadro_fuori_scala_non_tocca_le_etichette = None      # già coperti da EtichetteReali
+    test_larghezza_misurata_non_stimata = None
+    SOVRAPPOSTE = EtichetteReali.SOVRAPPOSTE.replace("return { n: S.length,", "const ax = document.querySelector('#gxChart').getBoundingClientRect().right - 56; "
+                                                     "return { dw: S.filter(s => /^DW /.test(s.t)).length, fuori: S.filter(s => s.r.right > ax).map(s => s.t), n: S.length,")
+
+    def test_nessuna_etichetta_sovrapposta(self):
+        for w in (400, 1280):
+            with self.subTest(w=w):
+                r = self.misura(w)
+                self.assertEqual(r["dw"], len(self.DIST), r)
+                self.assertEqual(r["o"], [], r)
+                self.assertEqual(r["fuori"], [], r)                      # nessuna etichetta sotto l'asse dei prezzi
 
 
 if __name__ == "__main__":

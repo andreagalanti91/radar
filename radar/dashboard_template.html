@@ -4297,15 +4297,20 @@ function renderChart() { // avviata da route() quando grafico.json è arrivato (
   };
   // etichette dei livelli a sinistra nel grafico (#gxLabs), non sull'asse; linee nei volumi o sopra: riquadro ▼/▲
   const VOLT = .84, GAPL = 15;
-  // per priorità, entro 20 px (S/R, trailing, famiglie: se no colonna accanto) o 6 px (altri: solo linea)
+  // per priorità, entro 20 px (S/R, trailing, Dwell Levels: se no fino a 4 colonne accanto; famiglie: 2 colonne) o 6 px (altri: solo linea)
+  // Dwell Levels come S/R (14/12/2026): con 5 livelli l'etichetta di 44.808 non trovava posto accanto a S 45.821 e S 42.000
   const tw = o => String(o).length * 5.2 + 9;   // stima, solo se la misura (twM, sotto) non c'è
-  const place = (tags, lo, hi) => { const got = [], hit = (y, x, w) => got.filter(g => Math.abs(g.ty - y) < GAPL && g.x < x + w && x < g.x + g.w);
-    tags.forEach(t => { const imp = /^(resistenza|supporto|trailing)$/.test(t.o.tipo), maxd = imp ? 20 : 6, w = t.w || tw(t.s) + (t.o.tag ? 12 : 0);
+  // maxX: larghezza dell'area delle candele; una colonna che uscirebbe sotto l'asse dei prezzi non si usa (14/12/2026: «DW 42.909» a 400 px).
+  // Dwell Levels: se non c'è posto né vicino né in colonna, l'etichetta si sposta fino a 60 px in verticale (il passaggio del mirino dà il prezzo)
+  const place = (tags, lo, hi, maxX = Infinity) => { const got = [], hit = (y, x, w) => got.filter(g => Math.abs(g.ty - y) < GAPL && g.x < x + w && x < g.x + g.w);
+    tags.forEach(t => { const imp = /^(resistenza|supporto|trailing|dwell)$/.test(t.o.tipo), maxd = imp ? 20 : 6, w = t.w || tw(t.s) + (t.o.tag ? 12 : 0);
       for (let k = 0; k <= maxd; k++) for (const y of k ? [t.y - k, t.y + k] : [t.y])
         if (y >= lo && y <= hi && !hit(y, 4, w).length) { got.push({ ...t, ty: y, x: 4, w }); return; }
       if (!imp && !t.o.tag) return;
-      const y = Math.min(hi, Math.max(lo, t.y)); let x = 4;
-      for (let i = 0; i < (imp ? 4 : 2); i++) { const h = hit(y, x, w); if (!h.length) { got.push({ ...t, ty: y, x, w }); return; } x = Math.max(...h.map(g => g.x + g.w)) + 4; } });
+      const col = y => { let x = 4; for (let i = 0; i < (imp ? 4 : 2) && x + w <= maxX; i++) { const h = hit(y, x, w); if (!h.length) return x; x = Math.max(...h.map(g => g.x + g.w)) + 4; } return null; };
+      const y0 = Math.min(hi, Math.max(lo, t.y)), x0 = col(y0); if (x0 != null) { got.push({ ...t, ty: y0, x: x0, w }); return; }
+      if (t.o.tipo !== "dwell") return;
+      for (let k = maxd + 1; k <= 60; k++) for (const y of [t.y - k, t.y + k]) { if (y < lo || y > hi) continue; const x = col(y); if (x != null) { got.push({ ...t, ty: y, x, w }); return; } } });
     return got; };
   const relabel = () => {
     if (!cs) return; const h = $("gxChart").clientHeight - 26, yMax = h * VOLT - 3, over = [], under = [], tags = [];
@@ -4321,7 +4326,7 @@ function renderChart() { // avviata da route() quando grafico.json è arrivato (
     const LB = $("gxLabs"); LB.innerHTML = off(over, false) + off(under, true);
     const oh = (LB.querySelector(".off") || { getBoundingClientRect: () => ({ height: 16 }) }).getBoundingClientRect().height;
     const tLo = over.length ? 4 + Math.ceil(oh) + 8 : 8, tHi = yMax - (under.length ? 11 : 5);
-    LB.insertAdjacentHTML("afterbegin", place(twM(tags), tLo, tHi).map(t => `<span${t.o.tag ? ' class="fm"' : ""} style="top:${t.ty.toFixed(1)}px;left:${t.x.toFixed(0)}px;--c:var(${LVX.col(t.o)})">${t.s}</span>`).join(""));
+    LB.insertAdjacentHTML("afterbegin", place(twM(tags), tLo, tHi, ch ? ch.timeScale().width() - 4 : Infinity).map(t => `<span${t.o.tag ? ' class="fm"' : ""} style="top:${t.ty.toFixed(1)}px;left:${t.x.toFixed(0)}px;--c:var(${LVX.col(t.o)})">${t.s}</span>`).join(""));
     // zone come fasce (HTML sopra il grafico, sotto l'asse dei prezzi)
     const box = $("gxBands"), w = ch ? ch.timeScale().width() : 0;
     box.innerHTML = !st.sw.zon ? "" : LVX.zones().map(z => { const a = cs.priceToCoordinate(z.a), b = cs.priceToCoordinate(z.da); if (a == null || b == null) return "";
@@ -4470,7 +4475,7 @@ function renderChart() { // avviata da route() quando grafico.json è arrivato (
   };
   // telefono: legenda nel pannello (pulsante "Legenda")
   $("gxLegBtn").onclick = () => sheetNodes("Legenda del grafico", [$("gxLeg")]);
-  $("gxSw").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const k = b.dataset.k; st.sw[k] = !st.sw[k]; b.setAttribute("aria-pressed", !!st.sw[k]); save();
+  $("gxSw").addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return; const k = b.dataset.k; st.sw[k] = !st.sw[k]; b.setAttribute("aria-pressed", !!st.sw[k]); save();
     if (cs) { drawLevels(); legend(); } });
   $("gxTf").addEventListener("click", e => { const b = e.target.closest("button"); if (b && cs) go(b.dataset.v); });
   $("gxLast").onclick = () => { if (ch) { ch.timeScale().scrollToRealTime(); } };
