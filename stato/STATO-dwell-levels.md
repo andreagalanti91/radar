@@ -1,6 +1,6 @@
 # STATO — Dwell Levels (Chento): studio, registro, Grafico; eliminazione di Breve
 
-**Stato:** IN CORSO
+**Stato:** COMPLETATO
 **Avvio:** 14/12/2026
 
 ## Prompt originale

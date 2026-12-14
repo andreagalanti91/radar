@@ -1,6 +1,6 @@
 # STATO — Scanner: entrate chiare + Breve senza ALC
 
-**Stato:** IN CORSO
+**Stato:** COMPLETATO
 **Avvio:** 14/12/2026
 
 ## Prompt originale
