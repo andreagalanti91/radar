@@ -1,4 +1,9 @@
-"""ALC Ultimate — Adaptive Liquidation Clusters nel radar (vista Breve): report["alc"], file a parte alc.json.
+"""ALC Ultimate — Adaptive Liquidation Clusters: motore per lo studio (research/alc). NON più nel giro né nella pagina.
+
+TOLTO DAL TOOL il 14/12/2026: verificato senza vantaggio (lezione 147: direzione ~48%, percorso come lo scenario opposto,
+fasce con lift 0,89; dal vivo dal 12/12 direzione 4 su 14, target 4 su 21). Il giro non chiama più giro(); le candele del
+grafico della vista Breve arrivano da radar/grafico_breve.py, che riusa solo candele_binance / candele_okx e hl_reali di qui.
+Fino al 14/12/2026 era report["alc"], file a parte alc.json.
 
 STIME, NON LIQUIDAZIONI REALI. Il motore individua dove probabilmente si sono aperte posizioni a leva (volume o open interest
 anomali, massimi e minimi swing), calcola dove verrebbero liquidate (25x, 50x, 100x), raggruppa i prezzi in cluster, segna gli
@@ -613,16 +618,21 @@ def _scaduto(deadline) -> bool:
     return deadline is not None and time.monotonic() > deadline
 
 
-def candele_binance(asset: str, end_ms: int, get, n: int = N_CALC, deadline=None) -> list[tuple]:
-    """Candele perp 15m CHIUSE (apertura + 15 min ≤ end_ms) da Binance fapi: [(t, o, h, l, c, v, taker_buy)], in ordine."""
-    rows, end = {}, end_ms - TF_MS
+IV_MS = {"15m": TF_MS, "1h": 3600_000}   # intervalli scaricabili (anche radar/grafico_breve.py, candele del grafico della vista Breve)
+OKX_BAR = {"15m": "15m", "1h": "1H"}
+
+
+def candele_binance(asset: str, end_ms: int, get, n: int = N_CALC, deadline=None, iv: str = "15m") -> list[tuple]:
+    """Candele perp CHIUSE (apertura + intervallo ≤ end_ms, 15m di default) da Binance fapi: [(t, o, h, l, c, v, taker_buy)], in ordine."""
+    tf = IV_MS[iv]
+    rows, end = {}, end_ms - tf
     for _ in range(4):
-        js = _json(get, FAPI + "/fapi/v1/klines", {"symbol": SYMBOL[asset], "interval": "15m", "limit": 1500, "endTime": end})
+        js = _json(get, FAPI + "/fapi/v1/klines", {"symbol": SYMBOL[asset], "interval": iv, "limit": min(1500, n + 1), "endTime": end})
         if not isinstance(js, list) or not js:
             break
         for k in js:
             t = int(k[0])
-            if t + TF_MS <= end_ms:
+            if t + tf <= end_ms:
                 rows[t] = (t, float(k[1]), float(k[2]), float(k[3]), float(k[4]), float(k[5]), float(k[9]))
         if len(rows) >= n or _scaduto(deadline):
             break
@@ -630,17 +640,18 @@ def candele_binance(asset: str, end_ms: int, get, n: int = N_CALC, deadline=None
     return sorted(rows.values())[-n:]
 
 
-def candele_okx(asset: str, end_ms: int, get, n: int = N_CALC, deadline=None) -> list[tuple]:
-    """Candele swap 15m CONFERMATE da OKX (history-candles, 300 per pagina): [(t, o, h, l, c, volCcy, None)]."""
-    rows, after = {}, end_ms - TF_MS + 1
+def candele_okx(asset: str, end_ms: int, get, n: int = N_CALC, deadline=None, iv: str = "15m") -> list[tuple]:
+    """Candele swap CONFERMATE (15m di default) da OKX (history-candles, 300 per pagina): [(t, o, h, l, c, volCcy, None)]."""
+    tf = IV_MS[iv]
+    rows, after = {}, end_ms - tf + 1
     for _ in range(12):
-        js = _json(get, OKX + "/market/history-candles", {"instId": OKX_INST[asset], "bar": "15m", "limit": 300, "after": after})
+        js = _json(get, OKX + "/market/history-candles", {"instId": OKX_INST[asset], "bar": OKX_BAR[iv], "limit": 300, "after": after})
         d = js.get("data") or []
         if not d:
             break
         for k in d:
             t = int(k[0])
-            if t + TF_MS <= end_ms and str(k[8]) == "1":
+            if t + tf <= end_ms and str(k[8]) == "1":
                 rows[t] = (t, float(k[1]), float(k[2]), float(k[3]), float(k[4]), float(k[6]), None)
         if len(rows) >= n or _scaduto(deadline):
             break

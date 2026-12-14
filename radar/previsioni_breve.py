@@ -1,9 +1,14 @@
 """Registro delle previsioni di breve termine dal vivo (data/previsioni_breve.json) con l'esito di ciascuna alla scadenza.
 
 Solo registro: nessun avviso Telegram, nessun effetto su W3.2. Serve a sapere se le previsioni di breve «funzionano e sono giuste»
-sui dati veri, non sul backtest (lezione 147: il bias dell'ALC indovina circa il 48%). report["previsioni_breve"] = giro(...).
+sui dati veri, non sul backtest. report["previsioni_breve"] = giro(...).
 
-FONTI. Ogni previsione ha un campo `fonte`: oggi "alc" (radar/alc.py, report["alc"]); una fonte nuova si aggiunge con una funzione
+DAL 14/12/2026 una sola fonte attiva, "cono_b2" (cono calibrato, lezione 148). La fonte "alc" è tolta da FONTI: l'indicatore ALC è
+uscito dal tool (lezione 147, direzione ~48%; dal vivo dal 12/12 direzione 4 su 14, target 4 su 21, cono a mano 5 su 24). Le sue
+previsioni già registrate restano nel file (le aperte ricevono ancora l'esito, poi escono con la tenuta normale) ma non entrano più
+nel riepilogo né nella pagina; da_alc e le regole qui sotto restano per lo storico e per i test della logica degli esiti.
+
+FONTI. Ogni previsione ha un campo `fonte`: "cono_b2" (attiva) o "alc" (dismessa); una fonte nuova si aggiunge con una funzione
 in FONTI che legge il report e restituisce le previsioni nello stesso formato (nessun cambio di struttura del file né del
 riepilogo). Tipi di previsione e campi propri (oltre a fonte, asset, tipo, oriz, t0, prezzo, atr, scad):
   "direzione"  dir (+1 / −1), soglia (mossa minima in prezzo), p_up e score (facoltativi). Esito alla chiusura della candela che
@@ -16,7 +21,7 @@ riepilogo). Tipi di previsione e campi propri (oltre a fonte, asset, tipo, oriz,
                altrimenti «fuori»; con `lati` (fonte "cono_b2") «sopra» se chiusura > hi e «sotto» se chiusura < lo.
   Quando i dati per decidere non ci sono più (buco nelle candele o finestra delle candele passata): «non verificabile», escluso.
 
-REGOLE DELLA FONTE "alc" (PREREG di research/alc, misure P e PA, adattate al giro orario):
+REGOLE DELLA FONTE "alc" (DISMESSA il 14/12/2026; PREREG di research/alc, misure P e PA, adattate al giro orario):
 - una «finestra» ogni 3 ore per asset: si registra al primo giro con t0 ≥ finestra precedente + 3 ore, qualunque cosa dica l'ALC
   (campionamento fisso come «indici multipli di 12» del PREREG: nessuna scelta dei momenti in base al segnale). Un giro ripetuto
   nella stessa finestra non registra niente (nessun doppione);
@@ -29,7 +34,8 @@ REGOLE DELLA FONTE "alc" (PREREG di research/alc, misure P e PA, adattate al gir
 - cono: il cono disegnato dall'ALC (0,5 ATR × √candele attorno al percorso) a 3 ore: centro = percorso a 12 candele.
 
 NESSUN LOOK-AHEAD: per decidere si usano solo candele 15m chiuse (apertura + 15 min ≤ now) aperte da t0 in poi. Le candele sono
-quelle che l'ALC ha già scaricato nel giro (report["alc"]["asset"][A]["candele"], 5 giorni): nessuna fonte nuova.
+quelle del grafico della vista Breve già scaricate nel giro (report["grafico_breve"]["asset"][A]["candele"], perp, 5 giorni,
+radar/grafico_breve.py; fino al 14/12/2026 report["alc"], ancora letto se grafico_breve manca).
 
 FILE: solo aggiunte; a ogni giro si scrivono gli esiti nuovi. Oltre GIORNI_TENUTA giorni (o oltre TETTO previsioni) le più vecchie
 escono dal file e i loro conteggi passano in "archivio" (il «totale» del riepilogo resta intero). Scrittura atomica.
@@ -38,7 +44,7 @@ REGOLE DELLA FONTE "cono_b2" (cono calibrato della lezione 148, radar/cono_breve
 - per asset e orizzonte H = 1, 4, 24 ore una previsione ogni H ore (finestra propria per orizzonte, chiave fonte|asset|H): campioni
   che non si sovrappongono, quindi conteggi e intervalli onesti; si registra il cono dell'ultima ora chiusa (t0 = sua chiusura,
   al massimo un'ora prima del giro), qualunque cosa dica;
-- lo, centro, hi = prezzo · exp(scarto log del quantile 10/50/90). Prezzo = chiusura della candela 15m dell'ALC che finisce a t0,
+- lo, centro, hi = prezzo · exp(scarto log del quantile 10/50/90). Prezzo = chiusura della candela 15m perp che finisce a t0,
   cioè la stessa serie che decide l'esito (perp; il cono di breve è calcolato sulle candele spot e la base fra i due mercati
   sposterebbe la copertura); se manca, la chiusura spot del cono;
 - campi propri: regime (0 basso, 1 medio, 2 alto), agitata (ρ oltre il 95° percentile storico o |r1z| ≥ 3), lati = 1;
@@ -48,7 +54,7 @@ REGOLE DELLA FONTE "cono_b2" (cono calibrato della lezione 148, radar/cono_breve
 - tenuta corta (GIORNI_TENUTA_FONTE): le previsioni uscite dal file passano nei conteggi per giorno UTC dell'esito ("giorni",
   GIORNI_CONTEGGI giorni) e nell'archivio, così il file resta piccolo anche con 62 previsioni al giorno.
 
-Uso da radar/cli.py, dopo report["alc"] = ...:
+Uso da radar/cli.py, dopo report["breve"] e report["grafico_breve"]:
   report["previsioni_breve"] = _soft("registro delle previsioni di breve", lambda: mod("previsioni_breve").giro(report, DATA_DIR, now))
 """
 from __future__ import annotations
@@ -62,16 +68,15 @@ from pathlib import Path
 FILE = "previsioni_breve.json"
 VERSIONE = 1
 BARRA = 900                    # candele 15m (secondi)
-FINESTRA_ALC = 3 * 3600        # una previsione ALC ogni 3 ore per asset
+FINESTRA_ALC = 3 * 3600        # una previsione ALC ogni 3 ore per asset (fonte dismessa il 14/12/2026)
 ORIZZONTE_DIR = 12             # candele 15m = 3 ore (PREREG: H = 12)
 FILTRO_ATR = 0.25              # mossa minima per giusta/sbagliata (PREREG, learn_min_mv)
 SCAD_PERCORSO = 1.5            # target entro 1,5 × il tempo stimato (Engine.paths, PREREG PA)
 SWEEP_EXTRA_ATR = 0.5          # invalidazione del percorso con sweep: mezzo ATR oltre lo sweep
-MAX_RITARDO = 1800             # ultima candela dell'ALC più vecchia di 30 minuti: niente registrazione (previsione vecchia)
+MAX_RITARDO = 1800             # (fonte alc) ultima candela più vecchia di 30 minuti: niente registrazione (previsione vecchia)
 ATTESA_MAX = 5 * 86400         # previsione ancora senza esito 5 giorni dopo la scadenza: non verificabile
 GIORNI_TENUTA = 60
 TETTO = 6000
-N_GRAFICO = 80                 # finestre risolte per asset nel riepilogo per il grafico
 Z95 = 1.959963984540054
 ESITI_OK = {"direzione": ("giusta",), "percorso": ("toccato",), "cono": ("dentro",)}
 ESITI_KO = {"direzione": ("sbagliata",), "percorso": ("invalidato", "scaduto"), "cono": ("fuori", "sopra", "sotto")}
@@ -195,7 +200,8 @@ def _gruppo(r: dict) -> str:
 
 
 def da_alc(report: dict, now_s: int) -> list[dict]:
-    """Finestre candidate della fonte "alc": [{"asset", "t0", "finestra", "previsioni": [...]}], una per asset calcolato."""
+    """Finestre candidate della fonte "alc" (DISMESSA il 14/12/2026, fuori da FONTI): [{"asset", "t0", "finestra", "previsioni": [...]}],
+    una per asset calcolato. Resta per lo storico del file e per i test della logica degli esiti."""
     alc = (report or {}).get("alc") or {}
     out = []
     for a, X in (alc.get("asset") or {}).items():
@@ -248,7 +254,7 @@ def da_cono_b2(report: dict, now_s: int) -> list[dict]:
         if t0 > now_s + 60 or now_s - t0 > 3600:          # solo il cono dell'ultima ora chiusa
             continue
         k = perp.get(a, {}).get(t0 - BARRA)
-        prezzo, ancora = (k[3], "alc") if k and k[3] > 0 else (p_spot, "breve")
+        prezzo, ancora = (k[3], "perp") if k and k[3] > 0 else (p_spot, "breve")   # "alc" nelle previsioni fino al 14/12/2026
         nd = _nd(a)
         for H in ORIZZONTI_B2:
             o = (X.get("oriz") or {}).get(f"{H}h") or {}
@@ -262,14 +268,18 @@ def da_cono_b2(report: dict, now_s: int) -> list[dict]:
     return out
 
 
-# fonte → funzione(report, now_s) che restituisce le finestre candidate (vedi da_alc). Una fonte nuova si aggiunge qui.
-FONTI = {"alc": da_alc, "cono_b2": da_cono_b2}
+# fonte ATTIVA → funzione(report, now_s) che restituisce le finestre candidate (vedi da_alc). Una fonte nuova si aggiunge qui.
+# "alc" tolta il 14/12/2026 (lezione 147): nessuna registrazione nuova, storico nel file ma fuori dal riepilogo.
+FONTI = {"cono_b2": da_cono_b2}
 
 
 def candele_giro(report: dict) -> dict:
-    """{asset: {apertura (s): (o, h, l, c)}} dalle candele 15m chiuse già scaricate nel giro (ALC)."""
+    """{asset: {apertura (s): (o, h, l, c)}} dalle candele 15m perp chiuse già scaricate nel giro: report["grafico_breve"]
+    (radar/grafico_breve.py); se manca, report["alc"] (giri fino al 14/12/2026)."""
     out = {}
-    for a, X in (((report or {}).get("alc") or {}).get("asset") or {}).items():
+    rep = report or {}
+    blocco = rep.get("grafico_breve") or rep.get("alc") or {}
+    for a, X in (blocco.get("asset") or {}).items():
         if not isinstance(X, dict) or not X.get("ok"):
             continue
         m = {}
@@ -456,8 +466,9 @@ def _stat(acc: dict) -> dict:
             "piatte": acc.get("piatte", 0), "nv": acc.get("nv", 0)}
 
 
-def riepilogo(reg: dict, now_s: int) -> dict:
-    """{fonte: {asset: {tipo: {oriz: {"7g", "30g", "tot": {n, ok, pct, ic, piatte, nv}, "aperte"}}}}}: periodi sulla scadenza."""
+def riepilogo(reg: dict, now_s: int, fonti=None) -> dict:
+    """{fonte: {asset: {tipo: {oriz: {"7g", "30g", "tot": {n, ok, pct, ic, piatte, nv}, "aperte"}}}}}: periodi sulla scadenza.
+    fonti: solo queste (il giro passa le fonti attive di FONTI); None = tutte quelle del file."""
     acc = {}
     nuovo = lambda: {"7g": {}, "30g": {}, "90g": {}, "tot": {}, "aperte": 0}  # noqa: E731
     for r in reg["previsioni"]:
@@ -481,6 +492,8 @@ def riepilogo(reg: dict, now_s: int) -> dict:
     out = {}
     for k, g in sorted(acc.items()):
         f, a, ti, oz = k.split("|")
+        if fonti is not None and f not in fonti:
+            continue
         out.setdefault(f, {}).setdefault(a, {}).setdefault(ti, {})[oz] = {
             "7g": _stat(g["7g"]), "30g": _stat(g["30g"]), "90g": _stat(g["90g"]), "tot": _stat(g["tot"]), "aperte": g["aperte"]}
     return out
@@ -555,45 +568,11 @@ def riepilogo_cono(reg: dict, now_s: int, fonte: str = "cono_b2") -> dict:
     return {"asset": out, "revisione": revisione_cono(celle), "minimo_lettura": 20}
 
 
-# campi per il grafico (solo ciò che si disegna: direzione e percorso; il cono passato non si disegna, resta nelle percentuali)
-CAMPI_GRAFICO = {"direzione": ("tipo", "oriz", "t0", "prezzo", "scad", "dir", "esito", "p_esito"),
-                 "percorso": ("tipo", "t0", "prezzo", "scad", "dir", "esito", "t_esito", "target", "sweep", "n1", "n2")}
-
-
-def _compatto(r: dict) -> dict:
-    o = {"f": r["fonte"]}
-    for k in CAMPI_GRAFICO.get(r["tipo"], ("tipo", "oriz", "t0", "prezzo", "scad", "esito")):
-        if r.get(k) is not None:
-            o[k] = r[k]
-    return o
-
-
-def grafico(reg: dict, n: int = N_GRAFICO) -> dict:
-    """Per asset: previsioni delle ultime n finestre (fonte, t0) con almeno un esito e tutte le aperte, compatte."""
-    out = {}
-    for a in sorted({r["asset"] for r in reg["previsioni"]}):
-        R = [r for r in reg["previsioni"] if r["asset"] == a]
-        fin = sorted({(r["fonte"], r["t0"]) for r in R if r.get("esito") and r["esito"] != NV and r["tipo"] in CAMPI_GRAFICO},
-                     key=lambda x: x[1])[-n:]   # solo i tipi disegnati: le 62 previsioni al giorno del cono B2 non tolgono posto all'ALC
-        fs = set(fin)
-        out[a] = {"risolte": [_compatto(r) for r in sorted(R, key=lambda r: r["t0"]) if (r["fonte"], r["t0"]) in fs and r.get("esito")
-                              and r["esito"] != NV and r["tipo"] in CAMPI_GRAFICO],
-                  "aperte": [_compatto(r) for r in sorted(R, key=lambda r: r["t0"]) if not r.get("esito")]}
-    return out
-
-
 REGOLE = {
-    "direzione": "Una previsione ogni 3 ore per asset (finestra fissa, qualunque cosa dica l'ALC), solo con Bias non neutrale. "
-                 "Giusta se dopo 3 ore (12 candele da 15 minuti) il prezzo si è mosso nel verso del Bias; piatta, ed esclusa, se "
-                 "si è mosso meno di 0,25 ATR (regola della ricerca ALC).",
-    "percorso": "Target toccato prima dell'invalidazione entro 1,5 volte il tempo stimato. Invalidazione: lo scenario opposto "
-                "alla stessa distanza, o mezzo ATR oltre lo sweep previsto se più lontano; se nella stessa candela tocca entrambi "
-                "conta come invalidato.",
-    "cono": "Chiusura dopo 3 ore dentro il cono disegnato dall'ALC (0,5 ATR × √candele attorno al percorso).",
     "cono_b2": "Cono calibrato (lezione 148): una previsione ogni ora a 1 ora, ogni 4 ore a 4 ore e ogni giorno a 24 ore, per asset. "
                "Dentro se la chiusura alla scadenza sta fra il 10° e il 90° percentile del cono, altrimenti sopra o sotto. Atteso "
                "circa 80% dentro; nelle ore agitate circa 2 volte su 3.",
-    "dati": "Solo candele da 15 minuti chiuse dopo la previsione, le stesse che l'ALC scarica a ogni giro.",
+    "dati": "Solo candele perp da 15 minuti chiuse dopo la previsione, le stesse del grafico della vista Breve.",
 }
 
 
@@ -623,5 +602,7 @@ def giro(report: dict, data_dir: Path | None = None, now=None) -> dict:
     cambiato |= pulisci(reg, now_s) > 0
     if cambiato:
         salva(reg, data_dir)
-    return {"versione": VERSIONE, "ts": _iso(now_s), "nuove": nuove, "riepilogo": riepilogo(reg, now_s), "grafico": grafico(reg),
+    # riepilogo solo delle fonti attive (lo storico ALC resta nel file, non si mostra); niente più «grafico»: i segni delle
+    # previsioni ALC sul grafico sono stati tolti con l'indicatore (14/12/2026)
+    return {"versione": VERSIONE, "ts": _iso(now_s), "nuove": nuove, "riepilogo": riepilogo(reg, now_s, tuple(FONTI)),
             "cono_b2": riepilogo_cono(reg, now_s), "regole": REGOLE, "minimo_lettura": 20, "note": note}

@@ -33,6 +33,12 @@ Dal controllo C3 del 04/12/2026 (stato/controllo/C3.md):
   riga ff (fonte dei 7 giorni di fund7), ff_dal (primo giorno provvisorio), ff_manc (giorni dopo l'archivio senza funding), ffg
   (giorni validi su 7, solo se meno di 7; con 0 cond.fund7 = None), usc_provv + usc_dist (uscita per distribuzione decisa su
   funding provvisorio: può cambiare quando arriva l'archivio). radar.weekly conta zero i giorni senza funding: qui lo si dichiara.
+
+Dal 14/12/2026 (richiesta dell'utente: «capire in maniera chiara quando ci sono entrate»): le righe con evento «ingresso» hanno
+subito px_in, trail (stop iniziale di W3.2), d_in, d_stop_in e lev_max, dall'apertura del lunedì 00:00 UTC (una richiesta per
+moneta nuova, prezzi_ingressi) passata a radar.weekly.simulate con le stesse candele (ingresso_noto); se l'apertura non c'è
+ancora, dalla chiusura della domenica (px_fonte «chiusura domenica», si riprova ai giri orari fino a PROVV_FINO_GIORNI giorni).
+Regole e REGOLE invariati. out["importo"] = IMPORTO_POSIZIONE ($ per posizione a leva 1x, pagina Scanner e Telegram).
 """
 from __future__ import annotations
 
@@ -865,6 +871,150 @@ def _arricchisci(out: dict | None) -> bool:
     return n > 0
 
 
+# ------------------------------------------------------------------ ingressi del lunedì: prezzo e stop appena noti (14/12/2026)
+# Un ingresso deciso alla chiusura della domenica si esegue all'apertura del lunedì 00:00 UTC, che esiste da subito (mercato 24/7).
+# Le regole non cambiano: prezzo d'ingresso e stop iniziale escono da radar.weekly.simulate (stato_moneta) sulle stesse candele
+# più la sola apertura del lunedì; la settimana dopo il ricalcolo dà gli stessi numeri dall'archivio.
+IMPORTO_POSIZIONE = 500.0   # $ per posizione, leva 1x: l'unico posto dove cambiarlo (pagina Scanner e Telegram lo leggono da out["importo"])
+FONTE_APERTURA, FONTE_CHIUSURA = "apertura lunedì", "chiusura domenica"
+APERTURA_TOLL = RISERVA_TOLL   # apertura del lunedì oltre il 2% dalla chiusura della domenica = altra scala o moneta omonima: scartata
+
+
+def _apertura_righe(net: Rete, c: dict, lun: date) -> tuple[str, list]:
+    """Una sola richiesta: candela di 1 ora che apre alle 00:00 UTC di `lun`, dalla fonte dei prezzi della moneta (spot Binance;
+    altrimenti OKX spot o perp; altrimenti Bitget perp). Ritorna (fonte, [(ms, open)])."""
+    ms = _ms(lun)
+    if c.get("spot"):
+        b = net.json(SPOT_API, {"symbol": c["spot"], "interval": "1h", "startTime": ms, "limit": 1}) or []
+        return "binance", [(int(x[0]), float(x[1])) for x in b]
+    inst = c.get("spot_okx") or (c.get("perp") if c.get("fonte") == "okx" else c.get("okx"))
+    if inst:
+        j = net.json(OKX_CANDLES, {"instId": inst, "bar": "1H", "after": ms + 3_600_000, "limit": 1}) or {}
+        if str(j.get("code", "0")) != "0":
+            raise RuntimeError(f"OKX {j.get('code')}: {str(j.get('msg'))[:60]}")
+        return "okx", [(int(x[0]), float(x[1])) for x in j.get("data") or []]
+    if c.get("bitget"):
+        j = net.json(BITGET_CANDLES, {"symbol": c["bitget"], "productType": "usdt-futures", "granularity": "1H",
+                                      "startTime": ms, "endTime": ms + 3_600_000, "limit": 1}) or {}
+        if str(j.get("code", "00000")) != "00000":
+            raise RuntimeError(f"Bitget {j.get('code')}: {str(j.get('msg'))[:60]}")
+        return "bitget", [(int(x[0]), float(x[1])) for x in j.get("data") or []]
+    return "", []
+
+
+def prezzo_apertura(net: Rete, c: dict, lun: date, rif: float | None) -> tuple[float | None, str | None]:
+    """Apertura del lunedì 00:00 UTC della moneta `c` (al più una richiesta). (prezzo, None) oppure (None, motivo). Controllo:
+    entro APERTURA_TOLL dalla chiusura della domenica `rif` (stessa scala dei prezzi della riga)."""
+    try:
+        fonte, rows = _apertura_righe(net, c, lun)
+    except ReteNonDisponibile:
+        return None, "rete non disponibile"
+    except Exception as e:  # noqa: BLE001   una fonte rotta non ferma il giro: resta la chiusura della domenica
+        return None, f"apertura non disponibile ({type(e).__name__})"
+    if not fonte:
+        return None, "nessuna fonte dell'apertura"
+    px = next((o for t, o in rows if t == _ms(lun)), None)
+    if px is None or not np.isfinite(px) or px <= 0:
+        return None, f"apertura del {lun:%d/%m} non ancora disponibile ({fonte})"
+    if rif and rif > 0 and abs(px / rif - 1) > APERTURA_TOLL:
+        return None, f"apertura {fonte} scartata: {abs(px / rif - 1) * 100:.1f}% dalla chiusura della domenica"
+    return float(px), None
+
+
+def ingresso_noto(f: pd.DataFrame | None, dom: date, px: float) -> dict | None:
+    """Prezzo d'ingresso e stop iniziale di un ingresso deciso alla domenica `dom`, eseguito all'apertura `px` del lunedì: le stesse
+    candele più il lunedì con la sola apertura (high = low = close = apertura), poi stato_moneta, cioè radar.weekly.simulate:
+    px_in = apertura con lo slittamento dello 0,1% (come le righe aperte), trail = stop di W3.2 valido dal lunedì (stop iniziale
+    2,5 ATRw dalla chiusura della domenica, a cricchetto con il trailing 2,5 ATRw dall'apertura), d_in prima di arrotondare.
+    None se lo stato non è un ingresso del lunedì (dati mancanti o diversi)."""
+    if f is None or not len(f) or px is None or not np.isfinite(px) or px <= 0:
+        return None
+    f = f[f.index <= pd.Timestamp(dom)]
+    lun = pd.Timestamp(dom) + pd.Timedelta(days=1)
+    if not len(f) or f.index[-1] != pd.Timestamp(dom):
+        return None
+    riga = pd.DataFrame({k: [np.nan] for k in f.columns}, index=pd.DatetimeIndex([lun], name=f.index.name))
+    riga[["open", "high", "low", "close"]] = float(px)
+    st = stato_moneta(pd.concat([f, riga]), lun.date())
+    if st.get("lato") not in ("long", "short") or st.get("ing") != str(lun.date()):
+        return None
+    return {k: st[k] for k in ("lato", "px_in", "trail", "d_in") if st.get(k) is not None}
+
+
+def completa_ingresso(r: dict, f: pd.DataFrame | None, dom: date, px: float | None, fonte: str) -> bool:
+    """Riempie px_in, trail, d_in (e con campi_posizione d_stop_in, lev_max) di una riga con evento «ingresso», con la fonte del
+    prezzo (px_fonte) e l'apertura usata (px_ap). La riga deve avere lo stesso lato calcolato da ingresso_noto."""
+    if r.get("evento") != "ingresso" or r.get("lato") not in ("long", "short") or px is None:
+        return False
+    x = ingresso_noto(f, dom, px)
+    if not x or x.pop("lato") != r["lato"] or "px_in" not in x or "trail" not in x:
+        return False
+    r.update(x, px_ap=_px(px), px_fonte=fonte)
+    campi_posizione(r)
+    return True
+
+
+def prezzi_ingressi(rows: list[dict], dati: dict, net: Rete | None, dom: date) -> dict:
+    """Per le righe con evento «ingresso» senza l'apertura vera: al più una richiesta per moneta (prezzo_apertura); se l'apertura
+    non c'è, la chiusura della domenica dalle candele già scaricate (fonte «chiusura domenica», si riprova ai giri dopo).
+    `dati` = {ticker: (moneta dell'universo, giornaliero di feats)}. Ritorna il conteggio per fonte e le note."""
+    lun = dom + timedelta(days=1)
+    cnt, note = {}, {}
+    for r in rows:
+        if r.get("evento") != "ingresso" or r.get("px_fonte") == FONTE_APERTURA or r["t"] not in dati:
+            continue
+        c, f = dati[r["t"]]
+        if f is None or not len(f) or pd.Timestamp(dom) not in f.index:
+            continue
+        chiusa = float(f.loc[pd.Timestamp(dom), "close"])
+        px, nota = prezzo_apertura(net, c, lun, chiusa) if net is not None else (None, "senza rete")
+        ok = completa_ingresso(r, f, dom, px, FONTE_APERTURA) if px is not None else False
+        if not ok and r.get("px_fonte") != FONTE_CHIUSURA:
+            ok = completa_ingresso(r, f, dom, chiusa, FONTE_CHIUSURA)
+            if nota:
+                note[r["t"]] = nota
+        if ok:
+            cnt[r["px_fonte"]] = cnt.get(r["px_fonte"], 0) + 1
+    return {"fonti": cnt, "note": note}
+
+
+def completa_salvato(prev: dict | None, now: datetime, net: Rete | None = None, cache: Path = CACHE_DIR,
+                     seed_dir: Path | None = SEED_DIR, universo: list[dict] | None = None) -> bool:
+    """Giro orario su un risultato già salvato della settimana: ingressi del lunedì ancora senza apertura vera (risultato salvato
+    prima di questo calcolo, o apertura non ancora disponibile) entro PROVV_FINO_GIORNI giorni dalla domenica. Dati dalla cache
+    su disco (nessun download), una richiesta per moneta. Aggiunge anche out["importo"]. True se qualcosa è cambiato."""
+    if not prev or not prev.get("settimana"):
+        return False
+    cambiato = prev.get("importo") != IMPORTO_POSIZIONE
+    prev["importo"] = IMPORTO_POSIZIONE
+    dom = date.fromisoformat(prev["settimana"])
+    oggi = pd.Timestamp(now).date()
+    if dom != ultima_domenica(now) or oggi > dom + timedelta(days=PROVV_FINO_GIORNI):
+        return cambiato
+    da_fare = [r for r in prev.get("righe") or [] if r.get("evento") == "ingresso" and r.get("lato") in ("long", "short")
+               and r.get("px_fonte") != FONTE_APERTURA]
+    if not da_fare:
+        return cambiato
+    try:
+        mon = {c["ticker"]: c for c in (universo if universo is not None else universo_precedente(cache)["monete"])}
+    except Exception:  # noqa: BLE001
+        return cambiato
+    dati = {}
+    for r in da_fare:
+        c = mon.get(r["t"])
+        if not c or not c.get("perp"):
+            continue
+        s = cache_moneta(c, cache, oggi - timedelta(days=WINDOW_DAYS), seed_dir)
+        dati[r["t"]] = (c, feats(s["spot"], s["perp"], s["funding"]))
+    prima = [(r.get("px_fonte"), r.get("px_in")) for r in da_fare]
+    ris = prezzi_ingressi(da_fare, dati, net or Rete(), dom)
+    if [(r.get("px_fonte"), r.get("px_in")) for r in da_fare] != prima:
+        SR.arricchisci(prev, None)
+        prev.setdefault("dati", {})["ingressi"] = ris
+        cambiato = True
+    return cambiato
+
+
 def _verso_btc(lato: str | None, btc: str | None) -> str | None:
     if lato in (None, "flat") or btc is None:
         return None
@@ -910,7 +1060,9 @@ def calcola_scanner(universo: list[dict], net: Rete, now: datetime, cache: Path 
     t_dl = time.time() - t0
     rows, errori, perp_ok, f_btc = [], [], 0, None
     attesa, ris_n, fermi = [], {}, []
+    dati_t = {}
     for c, s, f in res:
+        dati_t[c["ticker"]] = (c, f)
         st = stato_moneta(f, dom) if c.get("perp") else {"lato": None, "nd": c.get("nd") or "nessuna fonte dati"}
         if c["ticker"] == "BTC":
             f_btc = f
@@ -941,6 +1093,7 @@ def calcola_scanner(universo: list[dict], net: Rete, now: datetime, cache: Path 
                      **({"err": s["errore"]} if s["errore"] else {})})
     if len(errori) > len(rows) / 2:   # rete in gran parte giù: meglio l'ultimo risultato completo che uno fatto di cache vecchie
         raise ReteNonDisponibile(f"dati non aggiornati per {len(errori)} monete su {len(rows)}")
+    ingressi = prezzi_ingressi(rows, dati_t, net, dom)   # ingressi del lunedì: apertura vera (una richiesta per moneta nuova)
     btc = next((r["lato"] for r in rows if r["t"] == "BTC"), None)
     # cancello di Q4 (W3.2 su BTC in posizione alla domenica o vi entra quel giorno): concordanza della settimana e, per ogni
     # posizione, al segnale (registro delle scommesse)
@@ -979,9 +1132,9 @@ def calcola_scanner(universo: list[dict], net: Rete, now: datetime, cache: Path 
     return {"settimana": str(dom), "calcolato": pd.Timestamp(now).isoformat(timespec="minutes"), "n": len(rows), "conteggi": cnt,
             "nuovi": [r["t"] for r in rows if r.get("evento") == "ingresso"],
             "uscite": [r["t"] for r in rows if r.get("evento") == "uscita"], "btc": btc, "btc_cancello": g_dom, "provvisorio": provv,
-            "finestra_giorni": WINDOW_DAYS, "righe": rows, "avviso": AVVISO,
+            "finestra_giorni": WINDOW_DAYS, "righe": rows, "avviso": AVVISO, "importo": IMPORTO_POSIZIONE,
             "dati": {"ritardo": False, "nota": nota, "attesa": attesa, "perp_in_ritardo": in_ritardo, "riserva": ris_n,
-                     "fermi": fermi, "funding": funding,
+                     "fermi": fermi, "funding": funding, "ingressi": ingressi,
                      "errori": errori, "richieste": net.n, "mb": round(net.byte / 1e6, 2),
                      "secondi_download": round(t_dl, 1), "secondi": round(time.time() - t0, 1)}}
 
@@ -1034,7 +1187,8 @@ def _giro(f_btc: pd.DataFrame | None, data_dir: Path, now: datetime | None = Non
     dom = ultima_domenica(now)
 
     def salvato():
-        if _arricchisci(prev) | SR.arricchisci(prev, f_btc):   # campi nuovi sulle righe salvate, senza ricalcolo né richieste
+        # campi nuovi sulle righe salvate, senza ricalcolo; ingressi del lunedì ancora senza apertura: una richiesta per moneta
+        if _arricchisci(prev) | completa_salvato(prev, now, net, cache, seed_dir, universo) | SR.arricchisci(prev, f_btc):
             path.write_text(json.dumps(prev, ensure_ascii=False, separators=(",", ":"), default=str))
         return prev
     stessa = bool(prev) and prev.get("settimana") == str(dom)

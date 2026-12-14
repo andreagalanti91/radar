@@ -11,8 +11,9 @@ radar/avvisi_mercato.py e radar/conferme.py): il risultato pronto di notte (lune
 Dedupe: st["scanner_telegram"]["settimane"][<domenica>] scritto SOLO se Telegram conferma l'invio; un invio fallito si ripropone al
 giro dopo, un giro ripetuto non manda un secondo messaggio.
 
-Contenuto: titolo (📋 riepilogo) con la data della settimana; nuove posizioni (moneta, lato, prezzo d'ingresso stimato con la chiusura
-della domenica, marcato «~», stop stimato e sua distanza, leva massima compatibile); uscite (moneta, lato, risultato %, «stimato» con
+Contenuto: titolo (📋 riepilogo) con la data della settimana; nuove posizioni (moneta, lato, prezzo d'ingresso = apertura del lunedì
+quando già nota, altrimenti stimato con la chiusura della domenica e marcato «~», stop e sua distanza, leva massima compatibile, e
+dal 14/12/2026 «500 $ = X unità · stop −Y $» con l'importo per posizione di radar.scanner.IMPORTO_POSIZIONE); uscite (moneta, lato, risultato %, «stimato» con
 il prezzo della domenica); aperte (conteggio long/short, media non realizzata, protette, impatto ±10% con beta 1); le 3 aperte migliori
 e peggiori; link alla sezione Scanner; riga finale «Solo informativo». Settimana senza nuove né uscite: riepilogo breve, una riga per
 sezione. Elenchi lunghi troncati con «e altre N»; il testo resta sotto il limite di Telegram (LIMITE caratteri).
@@ -102,20 +103,44 @@ def _rend_aperta(r: dict) -> float | None:
     return None
 
 
-def riga_nuova(r: dict) -> str:
-    """«🟢 ALGO LONG · ~$0,1236 · stop ~$0,0692 (44,0%) · leva max 2x»: prezzo d'ingresso stimato con la chiusura della domenica
-    (l'ingresso è all'apertura del lunedì), stop iniziale stimato a d_stop_in dall'ingresso."""
+def _migliaia(x: float, d: int) -> str:
+    return f"{x:,.{d}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def quantita(importo: float, px: float) -> str:
+    """Unità comprate con `importo` $ a leva 1x: «512,3», «1.234», «103.412.000»; sotto 10 unità 3 decimali."""
+    q = importo / px
+    return _migliaia(q, 0 if q >= 1000 else 1 if q >= 10 else 3)
+
+
+def dollari(x: float) -> str:
+    """Dollari come «335 $» (sopra 100 $ senza centesimi) o «12,40 $»."""
+    return _migliaia(abs(x), 0 if abs(x) >= 100 else 2) + " $"
+
+
+def riga_nuova(r: dict, importo: float | None = None) -> str:
+    """«🟢 ALGO LONG · $0,1236 · stop $0,0692 (44,0%) · leva max 2x» e, con `importo`, «500 $ = 4.044 unità · stop −220 $».
+    Ingresso del lunedì: prezzo e stop esatti (senza «~») quando px_fonte = «apertura lunedì» (apertura vera, radar/scanner.py
+    prezzi_ingressi); «~» se stimati con la chiusura della domenica (px_fonte «chiusura domenica», o riga senza px_in: ult e
+    d_stop_in dello stop stimato). Perdita allo stop = importo × distanza dello stop dall'ingresso (leva 1x)."""
     lato = r["lato"]
-    vero = r.get("evento") != "ingresso" and _ok(r.get("px_in")) and r["px_in"] > 0   # prezzo d'ingresso già noto
-    px_in, stima = (r["px_in"], "") if vero else (r.get("ult"), "~")
+    nuovo = r.get("evento") == "ingresso"
+    noto = _ok(r.get("px_in")) and r["px_in"] > 0 and (not nuovo or bool(r.get("px_fonte")))   # prezzo d'ingresso calcolato
+    vero = noto and (not nuovo or r.get("px_fonte") == "apertura lunedì")
+    px_in, stima = (r["px_in"], "" if vero else "~") if noto else (r.get("ult"), "~")
     ok_px = _ok(px_in) and px_in > 0
     d = r.get("d_stop_in")
     if _ok(d) and ok_px:
-        st = f"stop {stima}{prezzo(px_in * (1 - _sg(lato) * d / 100))} ({tg.num(abs(d), 1)}%)"
+        lv = r["trail"] if noto and _ok(r.get("trail")) else px_in * (1 - _sg(lato) * d / 100)
+        st = f"stop {stima}{prezzo(lv)} ({tg.num(abs(d), 1)}%)"
     else:
         st = "stop n.d."
     ing = f"{stima}{prezzo(px_in)}" if ok_px else "ingresso n.d."
-    return f"{tg.ICON.get(lato, '⚪')} <b>{tg.esc(r['t'])}</b> {tg.side_up(lato)} · {ing} · {st} · {_leva(r.get('lev_max'))}"
+    out = f"{tg.ICON.get(lato, '⚪')} <b>{tg.esc(r['t'])}</b> {tg.side_up(lato)} · {ing} · {st} · {_leva(r.get('lev_max'))}"
+    if importo and ok_px:
+        perdita = f"stop {stima}{'−' if d >= 0 else '+'}{dollari(importo * d / 100)}" if _ok(d) else "stop n.d."
+        out += f"\n    {tg.num(importo, 0)} $ = {stima}{quantita(importo, px_in)} unità · {perdita}"
+    return out
 
 
 def esito_uscita(r: dict, chiuse: list[dict] | None = None) -> tuple[float | None, bool]:
@@ -160,6 +185,15 @@ def _esposizione(out: dict) -> dict:
     return esposizione(out)
 
 
+def _importo(out: dict) -> float:
+    """Importo per posizione (out["importo"], costante radar.scanner.IMPORTO_POSIZIONE)."""
+    x = out.get("importo")
+    if _ok(x) and x > 0:
+        return float(x)
+    from .scanner import IMPORTO_POSIZIONE
+    return IMPORTO_POSIZIONE
+
+
 def _top(pos: list[dict], n: int = TOP) -> tuple[list, list]:
     rr = [(r["t"], v) for r in pos if (v := _rend_aperta(r)) is not None]
     best = sorted(rr, key=lambda x: -x[1])[:n]
@@ -185,6 +219,7 @@ def format_scanner(out: dict, now=None, n_max: int = MAX_RIGHE, provvisorio: boo
     pos = [r for r in righe if r.get("lato") in ("long", "short")]
     chiuse = (out.get("registro_carta") or {}).get("chiuse") or []
     e = _esposizione(out)
+    importo = _importo(out)
     best, worst = _top(pos)
     novita = bool(nuove or uscite)
     sett = tg.data_breve(dom, rif)
@@ -211,7 +246,7 @@ def format_scanner(out: dict, now=None, n_max: int = MAX_RIGHE, provvisorio: boo
             quando = ("oggi all'apertura (00:00 UTC)" if now is not None and str(now.date()) == lun
                       else f"{tg.gdm(lun)} all'apertura")   # regola del lunedì di telegram.py
             L.append(f"<b>Nuove posizioni</b> · ingresso {quando}")
-            L += _elenco([riga_nuova(r) for r in nuove], n_max)
+            L += _elenco([riga_nuova(r, importo) for r in nuove], n_max)
         else:
             L.append("<b>Nuove posizioni</b>: nessuna")
         if uscite:
@@ -238,8 +273,10 @@ def format_scanner(out: dict, now=None, n_max: int = MAX_RIGHE, provvisorio: boo
                                             f"peggiore {_tops(worst[:1])}" if worst else None) if x))
     det = []
     if nuove:
-        det.append("«~» = stimato con la chiusura della domenica: l'ingresso è all'apertura del lunedì (00:00 UTC). Distanza dello "
-                   "stop dall'ingresso; leva massima compatibile con lo stop: 1/(distanza + 5%), tetto 10x.")
+        det.append("Ingresso all'apertura del lunedì (00:00 UTC = 01:00 in Italia): prezzo con lo 0,1% di slittamento, stop "
+                   "iniziale di W3.2. «~» = stimato con la chiusura della domenica (apertura non ancora disponibile). "
+                   f"{tg.num(importo, 0)} $ a leva 1x: unità = {tg.num(importo, 0)} $ / prezzo d'ingresso, perdita allo stop = "
+                   f"{tg.num(importo, 0)} $ × distanza dello stop. Leva massima compatibile con lo stop: 1/(distanza + 5%), tetto 10x.")
     if any(esito_uscita(r, chiuse)[1] for r in uscite):
         det.append("Uscite decise la domenica: eseguite all'apertura del lunedì, risultato stimato con la chiusura della domenica.")
     det.append("Media e protette (stop oltre l'ingresso) sulle aperte prima di questa settimana. "
