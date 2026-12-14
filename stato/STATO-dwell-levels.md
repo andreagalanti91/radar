@@ -1,0 +1,22 @@
+# STATO — Dwell Levels (Chento): studio, registro, Grafico; eliminazione di Breve
+
+**Stato:** IN CORSO
+**Avvio:** 14/12/2026
+
+## Prompt originale
+Screenshot di Chento (BTCUSDT perp 15m, linee verde acqua 50.626,8 · 49.568,2 · 47.859,7 · 47.858,2 · 47.840,8 · 46.361,8 ·
+44.274,8 · 44.260,7; short in perdita −1,31% dal box 47,8k). "Riesci a capire che indicatore è? Il trader parlava dwell.
+Ricostruisci in base alle linee la strategia che sta adottando" → mia analisi (linee = picchi di tempo/volume al prezzo a ~10
+giorni, più livelli di liquidazione reali; strategia «da livello a livello»: ritorno al livello e rifiuto, stop oltre il livello
+successivo, target i livelli successivi, ~2R). "Si avvia. Vorrei poi eliminare "breve". Su "Grafico" inserire questa strategia,
+denominata "Dwell Levels" con un selettore on off, così vedo i livelli tracciati orizzontali linee."
+
+## Lavori
+1. research/dwell_levels/: PREREG + backtest della regola «da livello a livello» su livelli TPO/VP (BTC/ETH dal 2020) contro
+   livelli casuali (lezioni 140, 145 come attesa). — agente radar-ricerca
+2. Registro delle indicazioni di Chento (previsioni esterne): C3 short dal 47.860 del 14/12, stop 49.568, target 46.362 / 44.275.
+3. Grafico: famiglia "Dwell Levels" con selettore on/off (linee orizzontali), nota lezione 140. Vista Breve eliminata; il
+   «Registro e diario» delle operazioni brevi spostato in Posizioni; moduli breve non più usati tolti dal giro orario.
+
+## Prossima azione
+Attendere gli agenti; PREREG da committare prima del via.

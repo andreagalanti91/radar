@@ -52,7 +52,7 @@ class Regole(unittest.TestCase):
     def test_scanner_bento(self):   # SCANNER pulito (03/12/2026): bento da 900 px, fuori dal blocco ≥ 1100 px
         self.assertNotIn("#scSec>#scIng", STYLE)
         # esposizione e registro dello scanner (09/12/2026); entrate e uscite della settimana in testa (14/12/2026)
-        self.assertIn('grid-template-areas:"top top" "lz lz" "warn warn" "ent ent" "esp esp" "sum evid" "pos ing" "pos reg" "pos carta" "pos ."', STYLE)
+        self.assertIn('grid-template-areas:"top top" "lz lz" "warn warn" "how how" "ent ent" "seg seg" "esp esp" "sum evid" "pos ing" "pos reg" "pos ric" "pos ."', STYLE)
 
     def test_oggi_bento(self):
         self.assertIn('grid-template-areas:"pos pre" "mp pre" "cone today"', STYLE)

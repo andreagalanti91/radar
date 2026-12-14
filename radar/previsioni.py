@@ -9,7 +9,7 @@ Dati, nessuna fonte nuova:
 - chiusure settimanali per R3: chiusura giornaliera della domenica UTC dello spot giornaliero (f["close"], stesso dato di W3.2).
 
 Regole di valutazione:
-- idempotente: un esito registrato non cambia più, salvo parziale -> riuscita (solo C2);
+- idempotente: un esito registrato non cambia più, salvo parziale -> riuscita (C2, C3);
 - ordine rigoroso: il "dopo" è una candela strettamente successiva a quella del tocco (stessa candela = nessuna sequenza);
 - niente look-ahead: si usano solo candele chiuse prima di `now`;
 - dati mancanti = nessuna decisione: si valuta solo il tratto continuo di candele a partire dall'inizio della previsione (un buco
@@ -37,11 +37,23 @@ MAX_ETA_H = 2.0          # ultima ora chiusa più vecchia di così: solo una not
 G1_TOCCO, G1_CHIUSURA = 51_700.0, 50_000.0
 C2_INVALIDA, C2_ZONA, C2_CHIUSURA, C2_OBIETTIVO = 56_950.0, (52_400.0, 54_500.0), 47_860.0, 40_700.0
 R3_MA_BREVE, R3_MA_LUNGA, R3_SETTIMANE = 50, 200, 26
+# soglie fissate il 14/12/2026 (non cambiarle): short già aperto a 47.860 (BTCUSDT perp), tocchi inclusivi (>= stop, <= target)
+C3_ENTRATA, C3_STOP, C3_T1, C3_T2 = 47_860.0, 49_568.2, 46_361.8, 44_274.8
 
 
 def _p(x: float) -> str:
     """51700.5 -> "51.701" (migliaia col punto, come il resto del tool)."""
     return f"{x:,.0f}".replace(",", ".")
+
+
+def _p1(x: float) -> str:
+    """49568.2 -> "49.568,2" (livelli con un decimale)."""
+    return f"{x:,.1f}".replace(",", "_").replace(".", ",").replace("_", ".")
+
+
+def _short(prezzo: float) -> str:
+    """Risultato % di uno short da C3_ENTRATA chiuso a `prezzo`: "+3,13%"."""
+    return f"{(C3_ENTRATA - prezzo) / C3_ENTRATA * 100:+.2f}%".replace(".", ",")
 
 
 def _ts(x) -> pd.Timestamp:
@@ -193,6 +205,52 @@ def valuta_c2_parziale(h: pd.DataFrame, r: dict) -> tuple:
     return None, None, None, _attesa(c, buco, f"parziale, in attesa di un minimo < {_p(C2_OBIETTIVO)}")
 
 
+def valuta_c3(h: pd.DataFrame, r: dict) -> tuple:
+    """C3 short da 47.860: fallita se un massimo >= stop prima del target 1 (stessa candela target/stop = fallita); parziale al
+    primo minimo <= T1; riuscita se il minimo <= T2 arriva prima dello stop (anche nella candela della parziale: scendendo il
+    prezzo passa per T1 prima di T2, salvo che la stessa candela tocchi lo stop); scaduta a fine finestra senza target."""
+    c, completo, buco = tratto(h, r["inizio"], _fine(r["scadenza"]))
+    for t, x in c.iterrows():
+        if x["high"] >= C3_STOP:                 # prima del target 1, o nella stessa candela del target: regola prudente
+            return ("fallita", _h(t), f"massimo {_p(x['high'])} >= stop {_p1(C3_STOP)} alle {_h(t)} UTC prima del target 1"
+                    f"; short da {_p(C3_ENTRATA)}: {_short(C3_STOP)}", None)
+        if x["low"] <= C3_T1:
+            parz = f"minimo {_p(x['low'])} <= target 1 {_p1(C3_T1)} alle {_h(t)} UTC; short da {_p(C3_ENTRATA)}: {_short(C3_T1)}"
+            if x["low"] <= C3_T2:
+                return ("riuscita", _h(t), f"{parz}; target 2 {_p1(C3_T2)} nella stessa candela; short: {_short(C3_T2)}",
+                        None)
+            r2 = {**r, "data_esito": _h(t), "nota_esito": parz}
+            nuovo, d2, nota2, det2 = valuta_c3_parziale(h, r2)
+            if nuovo == "riuscita":
+                return nuovo, d2, nota2, None
+            return "parziale", _h(t), parz, det2
+    if completo:
+        u = float(c["close"].iloc[-1])
+        return ("scaduta", _h(_ts(r["scadenza"])), f"scadenza senza target né stop; ultima chiusura {_p(u)}; short da "
+                f"{_p(C3_ENTRATA)}: {_short(u)}", None)
+    return None, None, None, _attesa(c, buco, f"nessun tocco di stop {_p1(C3_STOP)} né target 1 {_p1(C3_T1)}")
+
+
+def valuta_c3_parziale(h: pd.DataFrame, r: dict) -> tuple:
+    """C3 già parziale: riuscita se in una candela successiva un minimo <= T2 arriva prima di un massimo >= stop (stessa
+    candela = stop, regola prudente); stop toccato o scadenza = parziale definitiva."""
+    da = _ts(r["data_esito"]) + ORA
+    fine = _fine(r["scadenza"])
+    if da >= fine:
+        return None, None, None, "parziale definitiva (nessuna ora dopo la parziale)"
+    c, completo, buco = tratto(h, da, fine)
+    for t, x in c.iterrows():
+        if x["high"] >= C3_STOP:
+            return None, None, None, (f"parziale definitiva: stop {_p1(C3_STOP)} toccato alle {_h(t)} UTC (massimo "
+                                      f"{_p(x['high'])}) prima del target 2")
+        if x["low"] <= C3_T2:
+            return ("riuscita", _h(t), f"{r.get('nota_esito') or 'parziale'}; poi minimo {_p(x['low'])} <= target 2 "
+                    f"{_p1(C3_T2)} alle {_h(t)} UTC; short: {_short(C3_T2)}", None)
+    if completo:
+        return None, None, None, f"parziale definitiva: scadenza senza target 2 {_p1(C3_T2)}"
+    return None, None, None, _attesa(c, buco, f"parziale, in attesa del target 2 {_p1(C3_T2)} prima dello stop")
+
+
 def valuta_r3(w: pd.Series, r: dict, now=None) -> tuple:
     """MA semplici 50/200 sulle chiusure della domenica; incrocio = prima domenica dopo la data della previsione con
     MA50 < MA200 e la precedente MA50 ≥ MA200, entro la scadenza."""
@@ -245,7 +303,8 @@ def valuta_r3(w: pd.Series, r: dict, now=None) -> tuple:
                                        if x)
 
 
-ORARIE = {"G1": valuta_g1, "C2": valuta_c2}
+ORARIE = {"G1": valuta_g1, "C2": valuta_c2, "C3": valuta_c3}
+PARZIALI = {"C2": valuta_c2_parziale, "C3": valuta_c3_parziale}      # parziale che può ancora diventare riuscita
 SETTIMANALI = {"R3": valuta_r3}
 
 
@@ -270,7 +329,7 @@ def scrivi(path, righe: list[dict]) -> None:
 
 
 def valuta(righe: list[dict], h: pd.DataFrame | None, w: pd.Series | None, now=None) -> tuple[list[dict], list[dict]]:
-    """Valuta le righe aperte (e C2 parziale). h = candele orarie pulite o None (nessuna decisione oraria); w = chiusure della
+    """Valuta le righe aperte (e le parziali di PARZIALI). h = candele orarie pulite o None (nessuna decisione oraria); w = chiusure della
     domenica o None. Restituisce (righe aggiornate, esiti per il report). Le righe chiuse non si toccano."""
     nuove, esiti = [], []
     for r in righe:
@@ -281,13 +340,13 @@ def valuta(righe: list[dict], h: pd.DataFrame | None, w: pd.Series | None, now=N
             res = (None, None, None, f"stato sconosciuto «{stato}»: riga non valutata")
         elif stato in FINALI:
             res = (None, None, None, "esito registrato")
-        elif stato == "parziale" and pid != "C2":
+        elif stato == "parziale" and pid not in PARZIALI:
             res = (None, None, None, "parziale definitiva")
         elif pid in ORARIE:
             if h is None:
                 res = (None, None, None, "candele orarie non utilizzabili: nessuna decisione")
             elif stato == "parziale":
-                res = valuta_c2_parziale(h, r)
+                res = PARZIALI[pid](h, r)
             else:
                 res = ORARIE[pid](h, r)
         elif pid in SETTIMANALI:
@@ -321,7 +380,7 @@ def giro(d: dict | None, f: pd.DataFrame | None, now=None, data_dir=None, giro_o
         print(f"[previsioni] registro {FILE} assente: niente da valutare")
         return None
     righe = leggi(path)
-    if not any(r["stato"] == "aperta" or (r["stato"] == "parziale" and r["id"] == "C2") for r in righe):
+    if not any(r["stato"] == "aperta" or (r["stato"] == "parziale" and r["id"] in PARZIALI) for r in righe):
         print("[previsioni] nessuna previsione aperta")
         return valuta(righe, None, None)[1]
     archivio = (d or {}).get("spot_1h")

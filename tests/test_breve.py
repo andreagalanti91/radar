@@ -1,8 +1,7 @@
 """Monitor di breve termine (radar/breve.py): trend, spinta in σ, stato squeeze, livelli e distanze, dati mancanti. Dati sintetici,
-niente rete (get finto). Più la pagina #breve del template: nota obbligatoria, niente frasi d'ingresso, voce di menu solo con i dati."""
+niente rete (get finto). Modulo storico: dal 14/12/2026 il giro orario non lo chiama più (vista Breve tolta)."""
 import json
 import math
-import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -227,67 +226,9 @@ class TestGiro(unittest.TestCase):
         json.dumps(out, allow_nan=False)
 
 
-class TestPagina(unittest.TestCase):
-    T = (ROOT / "radar" / "dashboard_template.html").read_text()
-
-    def test_nota_e_niente_segnali(self):
-        T = self.T
-        self.assertIn('<div class="view" id="v-breve" hidden>', T)
-        # nota «Monitor … lezione 144» in una riga (12/12/2026): sul telefono resta «Monitor, non un segnale (lezione 144)»
-        nota = re.search(r'<p class="scInfo brOne" id="brNote">(.*?)</p>', T, re.S).group(1)
-        self.assertIn("<b>Monitor</b>, non un segnale", nota)
-        self.assertIn("nessun setup ha superato i test", nota)
-        self.assertIn("lezione 144</a>)", nota)
-        parte = re.search(r"/\*@parte:breve\*/(.*?)/\*@fine:breve\*/", T, re.S).group(1)
-        for w in ("entra ora", "Entra ora", "compra ora", "vendi ora", "▲", "▼", "↑", "↓"):
-            self.assertNotIn(w, parte)
-        self.assertIn("non un suggerimento d'ingresso", parte)
-        self.assertIn('localStorage.setItem(KEY', parte)
-        self.assertIn("try { localStorage", parte)
-
-    def test_pochi_dati_in_vista(self):
-        """Vista essenziale (12/12/2026): prezzo, tre pillole di trend, flussi in una riga, 2 livelli chiave sopra e 2 sotto;
-        dettaglio, tutti i livelli, calcolatore e registro in richiudibili chiusi (nessun «open» nel markup)."""
-        T = self.T
-        v = T[T.index('<div class="view" id="v-breve" hidden>'):T.index('<!-- ============ GRAFICO')]
-        for d in ("brStatoD", "brLivD", "gbFull", "gbRules", "brCalc", "brReg", "brRules"):
-            self.assertRegex(v, rf'<details class="[^"]*" id="{d}">')
-        self.assertNotRegex(v, r"<details[^>]* open")
-        parte = re.search(r"/\*@parte:breve\*/(.*?)/\*@fine:breve\*/", T, re.S).group(1)
-        self.assertIn("slice(0, 2)", parte[parte.index("function keyLv("):])
-        self.assertIn('l.tipo === "liq_hl" ? 0 : l.tipo === "trailing" ? 1 : l.tipo === "cono" ? 2 : l.tipo === "giorno" ? 3', parte)   # 14/12/2026: cono al posto dell'ALC
-        self.assertIn("st.calcOpen = D.open; save();", parte)            # calcolatore: stato in localStorage (save ha il try/catch)
-        self.assertIn('q.stato === true ? `<span class="k-pill warn"', parte)   # squeeze: etichetta solo se vero
-
-    def test_voce_solo_con_i_dati(self):
-        self.assertIn('[BREVE_ON && !!R.breve, "breve", "brv", "Breve", "grafico"]', self.T)
-        self.assertIn('<symbol id="i-brv"', self.T)
-        self.assertNotIn('href="#breve"', self.T.split("<script>\nconst R =")[0])   # voce aggiunta dal JS, non nel markup
+# La pagina #breve è stata tolta il 14/12/2026 (richiesta dell'utente): il modulo resta nel repo come storico, non più chiamato dal
+# giro orario. I test della pagina sono in tests/test_operazioni_brevi.py (registro e calcolatore spostati in Posizioni).
 
 
 if __name__ == "__main__":
     unittest.main()
-
-
-class TestBreveNonUsaIlDiarioDiW32(unittest.TestCase):
-    """La pagina Breve non propone un /entrato precompilato dal calcolatore: spiega la parola chiave «breve» del diario
-    (radar/journal.py), che tiene le operazioni brevi fuori dal confronto con W3.2 e dai promemoria di conferma."""
-
-    def test_nessun_comando_entrato_precompilato(self):
-        from pathlib import Path
-        s = Path(__file__).resolve().parent.parent.joinpath("radar", "dashboard_template.html").read_text()
-        a = s.index("function regDraw(")
-        b = s.index("function drawRules(")
-        blocco = s[a:b]
-        self.assertNotIn("const cmd = `/entrato", blocco)
-        self.assertNotIn("brCopy", blocco)
-        self.assertIn("aggiungi <b>breve</b> ai comandi del bot", blocco)
-        self.assertIn("R.breve.registro", blocco)
-        self.assertNotIn("oggi registra solo W3.2", blocco)
-
-
-class TestNotaLivelliHyperliquid(unittest.TestCase):
-    def test_nota_eth_non_dice_piu_solo_btc(self):
-        s = Path(__file__).resolve().parent.parent.joinpath("radar", "dashboard_template.html").read_text()
-        self.assertNotIn("il registratore del tool legge solo BTC", s)
-        self.assertIn("Livelli di liquidazione Hyperliquid non disponibili per", s)

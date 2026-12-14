@@ -302,6 +302,8 @@ def split(report: dict, liq_on: bool = False) -> tuple[dict, dict[str, str]]:
         lazy["grafico"]["livelli"] = {"serie": r["livelli"].pop("serie")}
     if "livelli_famiglie" in r:   # famiglie di livelli informativi (radar/livelli_famiglie.py): servono solo al Grafico
         lazy["grafico"]["livelli_famiglie"] = r.pop("livelli_famiglie")
+    if "dwell_levels" in r:   # Dwell Levels (radar/dwell_levels.py): linee orizzontali del Grafico, interruttore in grafico_famiglie.js
+        lazy["grafico"]["dwell_levels"] = r.pop("dwell_levels")
     gf = PAGES / "grafico_famiglie.js"   # il loro selettore: codice a parte, scaricato da renderChart (R._gxf)
     if gf.exists():
         files[gf.name] = gf.read_text(encoding="utf-8")
@@ -341,11 +343,11 @@ def split(report: dict, liq_on: bool = False) -> tuple[dict, dict[str, str]]:
         files[LAZY_FILES[k]] = txt
         r["_lazy"][k] = f"{LAZY_FILES[k]}?v={hashlib.sha1(txt.encode()).hexdigest()[:10]}"
     r.pop("alc", None)   # indicatore ALC tolto il 14/12/2026 (lezione 147): un report vecchio che lo contiene non lo porta in pagina
-    gb = r.pop("grafico_breve", None)
-    pb = r.pop("previsioni_breve", None)   # registro delle previsioni di breve (radar/previsioni_breve.py): serve solo al grafico di Breve
-    if gb is not None:   # candele del grafico della vista Breve (radar/grafico_breve.py): grafico_breve.json, scaricato con la libreria dei grafici
-        txt = dump({"grafico_breve": gb, **({"previsioni_breve": pb} if pb is not None else {})})
-        files["grafico_breve.json"] = txt
-        r["_lazy"]["grafico_breve"] = f"grafico_breve.json?v={hashlib.sha1(txt.encode()).hexdigest()[:10]}"
+    # vista Breve tolta il 14/12/2026: monitor, grafico e registro delle previsioni di breve non vanno più in pagina né in
+    # grafico_breve.json (un report vecchio che li contiene li porta solo in resto.json). Il registro delle operazioni brevi sta in
+    # Posizioni e legge il diario (report["journal"], data/journal.json), non report["breve"]
+    for k in ("breve", "grafico_breve", "previsioni_breve"):
+        if k in r:
+            resto[k] = r.pop(k)
     files["resto.json"] = dump(resto)
     return r, files

@@ -1,7 +1,8 @@
-"""Registro e diario della vista Breve in tempo reale (12/12/2026): la pagina rilegge data/journal.json dal ramo pubblicato ogni
-minuto, ricalcola nel browser il riepilogo delle operazioni brevi con la stessa logica di journal.breve_registro (porting in JS,
-blocco «@regjs» della parte «breve» del template), mostra le brevi aperte col prezzo dal vivo e apre la scheda da sola se ce n'è
-una. Qui: struttura del template ed equivalenza JS/Python del riepilogo su un diario d'esempio (node; senza node il test si salta)."""
+"""Registro e diario delle operazioni brevi in tempo reale (12/12/2026; dal 14/12/2026 nella vista Posizioni, parte «brevi» del
+template, perché la vista Breve è stata tolta): la pagina rilegge data/journal.json dal ramo pubblicato ogni minuto, ricalcola nel
+browser il riepilogo delle operazioni brevi con la stessa logica di journal.breve_registro (porting in JS, blocco «@regjs»), mostra le
+brevi aperte col prezzo dal vivo e apre la scheda da sola se ce n'è una. Qui: struttura del template ed equivalenza JS/Python del
+riepilogo su un diario d'esempio (node; senza node il test si salta)."""
 from __future__ import annotations
 
 import copy
@@ -18,7 +19,7 @@ from radar import journal
 
 ROOT = Path(__file__).resolve().parents[1]
 T = (ROOT / "radar" / "dashboard_template.html").read_text()
-PARTE = re.search(r"/\*@parte:breve\*/(.*?)/\*@fine:breve\*/", T, re.S).group(1)
+PARTE = re.search(r"/\*@parte:brevi\*/(.*?)/\*@fine:brevi\*/", T, re.S).group(1)
 NODE = shutil.which("node")
 JURL = "https://raw.githubusercontent.com/andreagalanti91/radar/claude/vibrant-brahmagupta-fvv2gh/data/journal.json"
 
@@ -67,21 +68,21 @@ class TestStruttura(unittest.TestCase):
         self.assertIn("if (jTimer) { clearInterval(jTimer); jTimer = null; }", PARTE)
 
     def test_nessuna_scrittura(self):
-        blocco = PARTE[PARTE.index("// @regjs"):PARTE.index("function drawRules(")]
+        blocco = PARTE[PARTE.index("// @regjs"):PARTE.index("// ---- calcolatore")]
         for w in ("method:", "POST", "localStorage", "brCopy", "clipboard", "const cmd = `/entrato"):
             self.assertNotIn(w, blocco)
 
     def test_aperte_dal_vivo_e_apertura_automatica(self):
-        self.assertIn("regLive(); } });", PARTE)                                    # a ogni prezzo del websocket (onRef)
+        self.assertIn("onRef(() => { if (on) regLive(); });", PARTE)              # a ogni prezzo del websocket (onRef)
         self.assertIn("if (k && k !== regAuto && D) D.open = true;", PARTE)
         self.assertIn('<span class="k-pill brRegP" id="brRegP" hidden></span>', T)
         self.assertNotRegex(T[T.index('id="brReg"') - 40:T.index('id="brRegB"')], r"<details[^>]* open")
-        self.assertIn("ATR&nbsp;4h", PARTE[PARTE.index("function regLive("):])
+        self.assertIn("stop ${pxF(r.asset, r.stop)} superato", PARTE[PARTE.index("function regLive("):])
 
     def test_solo_brevi_w32_solo_contate(self):
         self.assertIn('t.strategy === "breve"', PARTE[PARTE.index("// @regjs"):PARTE.index("// @fine-regjs")])
-        reg = PARTE[PARTE.index("function regDraw("):PARTE.index("function drawRules(")]
-        self.assertIn("W3.2: ${w32 === 1", reg)
+        reg = PARTE[PARTE.index("function regDraw("):PARTE.index("// ---- calcolatore")]
+        self.assertIn("conta come W3.2 (le schede qui sopra)", reg)
         self.assertNotIn("tutte le strategie", reg)
 
 

@@ -100,8 +100,8 @@ class NelBrowser(unittest.TestCase):
             pg = self.apri("pieno", w)
             t = pg.inner_text("#scEmc")
             self.assertIn("in raccolta dal 30/11", t)
-            self.assertIn("$10.343", t)                   # valore del budget di carta
-            self.assertIn("+3,4% su $10.000", t)
+            self.assertIn("Risultato sulla carta\n+3,4%", t)   # solo % (14/12/2026): nessun valore in $ del budget
+            self.assertNotIn("$", t)
             self.assertIn("−4,8%", t)                     # DD
             self.assertIn("2 · 50%", t)                   # chiuse · WR
             self.assertIn("2 / 5", t)                     # aperte su massimo 5
@@ -109,9 +109,7 @@ class NelBrowser(unittest.TestCase):
             self.assertIn("2/20", self.riga)              # anello n/20 nella card
             self.assertIn("non basta per giudicare", self.riga)
             self.assertIn("2/5 aperte", self.riga)
-            self.assertIn("+$238", t)                     # pnl_usd (decimali solo sotto 100 $, come nel resto del sito)
-            self.assertNotIn("+$238,40", t)
-            self.assertIn("+11,9% sulla quota", t)        # pnl in %
+            self.assertIn("+11,9%\nsulla quota", t)      # pnl in %, niente pnl_usd
             self.assertIn("Chiuse (2)", t)
             pg.evaluate("document.querySelectorAll('#scEmc details').forEach(d => d.open = true)")
             t = pg.inner_text("#scEmc")
@@ -139,7 +137,7 @@ class NelBrowser(unittest.TestCase):
         self.fine(pg)
         pg = self.apri("partito")                      # partito, ancora nessun segnale: tessere e nota
         t = pg.inner_text("#scEmc")
-        self.assertIn("$10.000", t)
+        self.assertIn("Risultato sulla carta\n0,0%", t)
         self.assertIn("DD\n0%", t)
         self.assertIn("0 / 5", t)
         self.assertIn("Nessun segnale short sulle emergenti finora", t)

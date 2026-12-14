@@ -57,7 +57,7 @@ def _con_allarmi() -> dict:
 
 class Markup(unittest.TestCase):
     def test_scheda_nella_vista_scanner_dopo_i_registri(self):
-        v = T[T.index('<div class="view" id="v-scanner"'):T.index('<div class="view" id="v-breve"')]
+        v = T[T.index('<div class="view" id="v-scanner"'):T.index('<!-- ============ GRAFICO')]
         self.assertIn('id="scApp"', v)
         self.assertLess(v.index('id="scReg"'), v.index('id="scApp"'))          # dopo «Registri sulla carta», che riassume
         self.assertIn(">Cosa ha imparato il radar</h2>", v)
