@@ -1,0 +1,26 @@
+Conteggio eventi Dwell Levels (dati reali, nessun esito), dati {'BTC': '105018756_389aa53c8a6f287b', 'ETH': '105985267_136dec963c88c8ae'}
+
+livelli primari: 9 s (BTC + ETH, dalla cache se già calcolati)
+BTC: giorni con livelli 2517, livelli/giorno mediana 3 (10°–90° 2–6), distanza fra livelli adiacenti mediana 2.12% (10°–90° 1.11–5.65%)
+BTC: minuti presenti 3637440 su 3637440; barre 15m valide 242496 su 242496
+BTC: alla decisione (rifiuti con stop e target) distanza dello stop dalla chiusura mediana 2.48% (10°–90° 1.45–6.39%), RR(L1) mediano 0.64, costo di un giro (0,14% del nozionale) circa 0.056 R
+BTC per anno: rifiuti short / long / ambigui | con stop e target | RR(L1) >= 1,5 (short/long) | RR(L2) >= 1,5
+  2020: 522 / 830 / 10 | 705 | 126 (46/80) | 186
+  2021: 861 / 776 / 18 | 884 | 150 (69/81) | 316
+  2022: 674 / 630 / 12 | 556 | 92 (35/57) | 197
+  2023: 490 / 605 / 2 | 335 | 62 (47/15) | 79
+  2024: 444 / 582 / 2 | 450 | 75 (38/37) | 132
+  2025: 426 / 461 / 0 | 257 | 31 (9/22) | 66
+  2026: 448 / 469 / 2 | 328 | 52 (29/23) | 97
+ETH: giorni con livelli 2517, livelli/giorno mediana 4 (10°–90° 2–7), distanza fra livelli adiacenti mediana 2.22% (10°–90° 1.21–6.18%)
+ETH: minuti presenti 3637440 su 3637440; barre 15m valide 242496 su 242496
+ETH: alla decisione (rifiuti con stop e target) distanza dello stop dalla chiusura mediana 2.77% (10°–90° 1.54–6.64%), RR(L1) mediano 0.64, costo di un giro (0,14% del nozionale) circa 0.050 R
+ETH per anno: rifiuti short / long / ambigui | con stop e target | RR(L1) >= 1,5 (short/long) | RR(L2) >= 1,5
+  2020: 694 / 874 / 8 | 857 | 169 (100/69) | 278
+  2021: 740 / 908 / 8 | 937 | 147 (68/79) | 316
+  2022: 768 / 764 / 10 | 794 | 140 (74/66) | 243
+  2023: 595 / 591 / 2 | 451 | 80 (69/11) | 86
+  2024: 560 / 763 / 4 | 670 | 107 (64/43) | 233
+  2025: 635 / 732 / 10 | 724 | 135 (49/86) | 251
+  2026: 530 / 556 / 2 | 463 | 55 (14/41) | 141
+tempo totale 13 s
