@@ -8,7 +8,7 @@ costi base).
 ## Verdetto: tutte le 6 varianti respinte, come atteso a priori
 - Nessuna variante ha un rendimento positivo in prova, nemmeno a un solo ritardo. Il PF in prova va da 0,45 a 0,84.
 - Il lordo in R è circa 0 in sviluppo (da −0,01 a +0,10) e negativo in prova (da −0,01 a −0,32). Il problema non sono i costi
-  (circa 0,05R a giro): il movimento «da livello a livello» non c'è.
+  (0,07–0,08R a giro con il filtro, circa 0,05R senza): il movimento «da livello a livello» non c'è.
 - La precisione (WR) non indica un vantaggio: 30–36% con target a ≥ 1,5R e 59–61% senza filtro (V6), ma entrambe con R lordo ≈ 0.
 - Placebo: nessun p di Holm < 0,05 in nessuna delle 4 famiglie (minimo 0,24).
 - Vicini: 0 su 14 (13 per V6) con rendimento > 0 e PF ≥ 1,1 in entrambi i campioni. Nessun vicino, nemmeno fra quelli di sola
@@ -16,6 +16,15 @@ costi base).
 - **Il filtro RR ≥ 1,5 non aggiunge**: R netto di V1 contro V6 −0,02 contro −0,06 in sviluppo, −0,25 contro −0,06 in prova.
 - **Le uscite a scalini non aggiungono**: V4 contro V1 R +0,03 contro −0,02 in sviluppo, −0,40 contro −0,25 in prova.
 - **La versione dell'esempio di Chento (V5) è la peggiore fra quelle con filtro**: −41% in sviluppo, −39% in prova.
+- La lettura fedele dell'esempio di Chento (T1 poi T2, circa 2R sul secondo) è V5, non V1 (etichettata nel PREREG come «la
+  regola come descritta»). Anche V5 è respinta. Non è testato l'ingresso di Chento con ordine al livello, senza conferma della
+  chiusura: è la variante proposta per un giro futuro (V7, non eseguita; attesa a priori «respinta»).
+- Due dei cinque livelli dell'esempio (49.568 = stop e 46.362 = T1) non sono stati riconosciuti come picchi a 10 giorni: parte
+  della geometria di Chento può venire da livelli più vecchi.
+- Revisione indipendente: V1, V5 e V6 riprodotte esattamente con livelli ricalcolati da zero; nessun look-ahead;
+  `radar/dwell_levels.py` dà gli stessi livelli di `dl_levels.py` in 300 giorni su 300 (1.168 livelli, scarto ≤ 0,05 $). La
+  riserva OKX del Grafico usa un volume diverso, quindi lì i livelli possono differire; il Grafico mostra al massimo 6 livelli per
+  lato.
 
 ## Tabella (10.000 $, rischio 1%, BTC + ETH in un conto, costi e funding inclusi)
 | | Campione | Rit. 0 | **Rit. 1** | Rit. 5 | Stress 1 | Trade | WR | PF | R lordo | R netto | DD |
@@ -72,7 +81,9 @@ V4 e negativo in prova per tutte le varianti; ETH è negativo ovunque.
 | V6 | −0,06 / −0,07, 0,29 → 0,52 | −0,06 / −0,07, 0,43 → 1 | −0,06 / −0,05, 0,61 → 1 | −0,06 / −0,06, 0,54 → 1 |
 
 In sviluppo i livelli veri fanno circa 0,1R meglio di quelli spostati (p grezzi 0,04–0,12, nessuno sotto Holm). In prova fanno
-peggio, sia dei livelli spostati sia degli ingressi casuali: il segno si inverte, come nella lezione 140.
+peggio (−0,09R per V1). Né il vantaggio in sviluppo (circa 1,4 errori standard) né lo svantaggio in prova (circa 0,8) sono
+distinguibili da zero: il cambio di segno è compatibile con il rumore e con un effetto nullo. Il placebo (a) sposta i livelli
+nelle zone a basso volume fra i picchi, quindi confronta picchi e valli, non picchi e livelli casuali.
 
 ## Vicini (V1, rendimento e PF sviluppo / prova)
 | Vicino | Sviluppo | Prova |
