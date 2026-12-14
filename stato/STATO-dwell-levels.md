@@ -20,3 +20,6 @@ denominata "Dwell Levels" con un selettore on off, così vedo i livelli tracciat
 
 ## Prossima azione
 Attendere gli agenti; PREREG da committare prima del via.
+
+## Chiusura (14/12/2026)
+Pubblicato con run 49253631640 (commit a499280b sul ramo di deploy); suite 1679 OK; sito verificato a 400/1280 px chiaro/scuro: Breve rimossa dal menu, scanner solo %, registro segnali, operazioni brevi in Posizioni, selettore Dwell Levels nel Grafico. Lezione 149 in RESEARCH.md. Nota minore aperta: a grafico 1 etichetta Dwell su 5 nascosta per sovrapposizione.
