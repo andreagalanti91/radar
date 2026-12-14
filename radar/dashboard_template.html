@@ -795,12 +795,12 @@ a.qP.qOp{color:var(--label);text-decoration:none}.qOp .opCt2{display:none;white-
 .scInfo a{color:var(--label);font-weight:600}
 .brGrid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0;align-items:start}
 @media (min-width:1100px){.brGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* in vista solo l'essenziale (prezzo, trend, 2+2 livelli, grafico ALC con 4 numeri); il resto in richiudibili .brMore (dentro le schede) e .brDet */
+/* in vista solo l'essenziale (prezzo, trend, 2+2 livelli, grafico); il resto in richiudibili .brMore (dentro le schede) e .brDet */
 .brOne{padding:7px 12px;font-size:.75rem;line-height:1.4;align-items:center}.brOne svg{flex-basis:15px;width:15px;height:15px;margin-top:0}
 .brLinkB{font:inherit;font-weight:600;color:var(--label);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;position:relative}
 .brLinkB::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}
 #v-breve .brStato{gap:var(--s2)}
-@media (max-width:560px){#v-breve .brStato,#v-breve .alc{padding:16px}.alc .brOne{padding:5px 10px;font-size:.72rem;line-height:1.35}}
+@media (max-width:560px){#v-breve .brStato{padding:16px}}
 @media (max-width:560px){#brSub,.brWide,.brPx small{display:none}}
 body:has(#v-breve:not([hidden])) .hero{display:none}   /* Breve ha il suo prezzo per asset (BTC o ETH): niente doppione del prezzo BTC in testa */
 .brMain{display:grid;gap:var(--s3);min-width:0}.brHead{display:grid;gap:var(--s3);min-width:0;align-content:start}
@@ -842,43 +842,24 @@ body:has(#v-breve:not([hidden])) .hero{display:none}   /* Breve ha il suo prezzo
 .brMini{font:600 .75rem var(--font);color:var(--tint);background:var(--raise);border:1px solid var(--line2);border-radius:999px;padding:4px 9px;cursor:pointer;white-space:nowrap}
 .brRules{margin:0 4px;font-size:.8125rem;color:var(--label2);line-height:1.5}.brRules summary{cursor:pointer;font-weight:600;color:var(--label);min-height:44px;display:flex;align-items:center}
 .brRules dl{margin:0;display:grid;gap:6px}.brRules dt{font-weight:600;color:var(--label)}.brRules dd{margin:0}
-/* Liquidazioni stimate ALC (#alcCard, radar/alc.py → alc.json): grafico lightweight-charts + due canvas (fasce dietro le candele,
-   pallini davanti), pannello compatto con le righe dell'originale. Colori delle leve come il Pine (25x blu, 50x arancio, 100x rosso). */
-.alc{gap:var(--s3)}.alc>header{flex-wrap:nowrap}.alcHd{display:grid;gap:1px;min-width:0}.alcHd small{font:500 .75rem var(--font);color:var(--label2)}
-.alc>header .seg{flex:none}.alc>header .seg>button{min-width:48px}
-.alc .scInfo{margin:0}
-.alcGrid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s3);min-width:0;align-items:start}
-.alcSide{display:grid;gap:var(--s3);min-width:0;align-content:start}
-.alcKey{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
-.alcKey>div{background:var(--card2);border:1px solid var(--line);border-radius:var(--r-tile);padding:9px 11px;display:grid;gap:2px;min-width:0}
-.alcKey span{font:500 .72rem var(--font);color:var(--label3)}.alcKey b{font:650 .98rem/1.25 var(--font);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.alcKey small{font-size:.72rem;line-height:1.3;color:var(--label2);overflow-wrap:anywhere}
-.alcKey .up{color:var(--green)}.alcKey .dn{color:var(--red)}.alcKey .pa{color:#0b8fb0}:root[data-theme="dark"] .alcKey .pa{color:#29b6f6}
-.alcKey>.sk{grid-column:1/-1}
-@media (min-width:1000px){.alcKey{grid-template-columns:minmax(0,1fr)}}
-@media (min-width:1000px){.alcGrid{grid-template-columns:minmax(0,1fr) 300px}}
-.alcWrap{position:relative;min-width:0}.alcChart{position:relative;z-index:1;height:430px}
-@media (max-width:560px){.alcChart{height:330px}}
-.alcCv{position:absolute;left:0;top:0;pointer-events:none;z-index:0}.alcCv.fr{z-index:2}
-.alcWrap>.sk{position:absolute;inset:0;z-index:3}.alcWrap>.sk .skC{height:100%!important}
-.alcLeg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:.75rem;line-height:1.35;color:var(--label2);min-width:0}.alcLeg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.alcLeg span.hl{white-space:normal;display:block;min-width:0}.alcLeg span.hl i{margin-right:5px;vertical-align:middle}
-.alcLeg i{display:inline-block;width:12px;height:8px;border-radius:2px;background:var(--c)}.alcLeg i.o{background:none;border:1.5px solid var(--c)}.alcLeg i.d{width:7px;height:7px;border-radius:50%}
-.alcLeg i.l{height:0;border-top:2px dashed var(--c);border-radius:0;background:none}.alcLeg i.t{width:0;height:0;border-radius:0;background:none;border:solid transparent;border-width:0 5px 8px;border-bottom-color:var(--c)}.alcLeg i.t+i.t{margin-left:-2px}
-/* registro delle previsioni dal vivo (radar/previsioni_breve.py → R.previsioni_breve in alc.json): riga sotto il grafico e tabellina nel pannello completo */
-.alcAg{margin:8px 0 0;font-size:.8125rem;line-height:1.4;font-weight:600;color:var(--orange);overflow-wrap:anywhere}
-.alcLive{margin:8px 0 0;font-size:.8125rem;line-height:1.4;color:var(--label2);overflow-wrap:anywhere}.alcLive b{color:var(--label);font-weight:650;font-variant-numeric:tabular-nums}
-.alcPrevT{display:grid;gap:6px;margin-top:10px;min-width:0}.alcPrevT:empty{display:none}
-table.grid.alcPT{font-size:.78rem;border-spacing:0 3px}table.grid.alcPT th{padding:4px 6px;white-space:normal;vertical-align:bottom;line-height:1.25}table.grid.alcPT td{padding:7px 6px;line-height:1.25}
-table.grid.alcPT td small{display:block;color:var(--label3);font-size:.68rem;margin-top:1px}table.grid.alcPT td:first-child{white-space:normal;color:var(--label2)}table.grid.alcCo td{white-space:normal;padding:7px 5px}table.grid.alcCo td small:first-of-type{white-space:nowrap}table.grid.alcCo th{padding:4px 5px}.alcPN{margin:0;font-size:.72rem;line-height:1.4;color:var(--label3)}.alcLeg i.h{height:0;border-top:2px dotted var(--c);border-radius:0;background:none}
-.alcPan .list{box-shadow:none}.alcPan .row{min-height:32px;padding:5px 12px;gap:8px}.alcPan .row+.row::before{left:12px;right:12px}
-.alcPan .row .k,.alcPan .row .v{font-size:.8125rem}.alcPan .row .k{color:var(--label2)}.alcPan .row .v{color:var(--label);font-weight:600}
-.alcPan .row.hd{background:var(--card2)}.alcPan .row.hd .k{color:var(--label);font-weight:650}.alcPan .row.hd .v{color:var(--label3);font-weight:500;font-size:.75rem}
-.alcPan .row.sm .k,.alcPan .row.sm .v{color:var(--label3);font-weight:500;font-size:.75rem}
-.alcTiers{display:flex;gap:4px 10px;flex-wrap:wrap;justify-content:space-between;flex:1;font-size:.8125rem;font-variant-numeric:tabular-nums}.alcTiers b{font-weight:600;color:var(--label)}.alcTiers b::before{content:"● ";color:var(--c)}.alcTiers b.off{opacity:.45}
-.alcPan .up{color:var(--green)!important}.alcPan .dn{color:var(--red)!important}.alcPan .or{color:var(--orange)!important}.alcPan .pa{color:#0b8fb0!important}
-:root[data-theme="dark"] .alcPan .pa{color:#29b6f6!important}
-.alcLog{display:grid;grid-template-columns:auto auto 1fr;gap:2px 10px;padding:8px 12px 10px;font-size:.75rem;font-variant-numeric:tabular-nums;color:var(--label2)}
-.alcLog b{font-weight:600}.alcLog .r{text-align:right}.alcLog .lg{grid-column:1/-1;font-weight:650;color:var(--label);font-size:.78rem}
-.alcFoot{margin:0;font-size:.75rem;line-height:1.45;color:var(--label2)}
+/* Grafico della vista Breve (#gbCard, radar/grafico_breve.py → grafico_breve.json): candele lightweight-charts e due canvas (cono
+   calibrato dietro le candele, liquidazioni reali Hyperliquid davanti). L'indicatore ALC è stato tolto il 14/12/2026 (lezione 147). */
+.gb{gap:var(--s3)}.gb>header{flex-wrap:nowrap}.gbHd{display:grid;gap:1px;min-width:0}.gbHd small{font:500 .75rem var(--font);color:var(--label2)}
+.gb>header .seg{flex:none}.gb>header .seg>button{min-width:48px}
+.gbWrap{position:relative;min-width:0}.gbChart{position:relative;z-index:1;height:400px}
+@media (max-width:560px){.gbChart{height:320px}#v-breve .gb{padding:16px}}
+.gbCv{position:absolute;left:0;top:0;pointer-events:none;z-index:0}.gbCv.fr{z-index:2}
+.gbWrap>.sk{position:absolute;inset:0;z-index:3}.gbWrap>.sk .skC{height:100%!important}
+.gbLeg{display:grid;gap:4px;font-size:.75rem;line-height:1.4;color:var(--label2);min-width:0}.gbLeg span{display:block;min-width:0;overflow-wrap:anywhere}.gbLeg b{font-weight:600;color:var(--label);font-variant-numeric:tabular-nums;white-space:nowrap}
+.gbLeg i{display:inline-block;width:12px;height:8px;margin-right:6px;vertical-align:middle;border-radius:2px;background:var(--c)}.gbLeg i.h{height:0;border-top:2px dotted var(--c);border-radius:0;background:none}
+.gbAg{margin:0;font-size:.8125rem;line-height:1.4;font-weight:600;color:var(--orange);overflow-wrap:anywhere}
+.gbLive{margin:0;font-size:.8125rem;line-height:1.4;color:var(--label2);overflow-wrap:anywhere}.gbLive b{color:var(--label);font-weight:650;font-variant-numeric:tabular-nums}
+.gbCoT{display:grid;gap:6px;min-width:0}.gbCoT:empty{display:none}
+table.grid.gbCo{font-size:.78rem;border-spacing:0 3px}table.grid.gbCo th{padding:4px 5px;white-space:normal;vertical-align:bottom;line-height:1.25}table.grid.gbCo td{padding:7px 5px;line-height:1.25;white-space:normal}
+table.grid.gbCo td small{display:block;color:var(--label3);font-size:.68rem;margin-top:1px}table.grid.gbCo td small:first-of-type{white-space:nowrap}table.grid.gbCo td:first-child{color:var(--label2)}
+.gbPN{margin:0;font-size:.72rem;line-height:1.4;color:var(--label3)}
+.gbFoot{margin:6px 0 0;font-size:.75rem;line-height:1.45;color:var(--label2)}
+#gbRulesB{margin:0}
 .scLeg{display:grid;gap:8px;margin:0}
 .scLeg div{display:flex;gap:8px;align-items:baseline;font-size:.8125rem;line-height:1.4;color:var(--label2);min-width:0}.scLeg dt{flex:0 0 auto;margin:0}.scLeg dd{margin:0;min-width:0}
 .scTag{display:inline-flex;align-items:center;justify-content:center;font:700 .68rem/1 var(--font);letter-spacing:.04em;padding:5px 9px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);white-space:nowrap;text-transform:uppercase;vertical-align:1px}
@@ -913,6 +894,20 @@ table.grid.alcPT td small{display:block;color:var(--label3);font-size:.68rem;mar
 .scRegR{width:100%;border:0;border-top:1px solid var(--line);background:none;font:inherit;text-align:left;cursor:pointer;grid-template-columns:52px minmax(0,1fr) auto!important}
 #scReg .scRegR>.ic{width:52px;height:52px;background:none}#scReg .ic .k-ring svg{width:100%;height:100%}#scAll svg{width:20px;height:20px;flex:none;color:var(--label2)}
 .scRegR .rv small{display:block}
+/* entrate e uscite della settimana (14/12/2026) */
+#scEnt>header{flex-wrap:wrap}
+.scEntL{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media (min-width:900px){.scEntL{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}}
+.scEnt{display:grid;gap:10px;min-width:0;padding:10px 12px 12px;border:1px solid var(--line);border-left:4px solid var(--green);border-radius:16px;background:var(--card)}
+.scEnt.short{border-left-color:var(--red)}
+.scEnt>.scRowB{border-top:0;min-height:44px;padding:2px 0}
+.scEnt>.scRowB .rv b{font-size:.9375rem}
+.scEntKv{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px 14px;margin:0}
+.scEntKv div{min-width:0}.scEntKv dt{font:500 .75rem var(--font);color:var(--label2)}
+.scEntKv dd{margin:2px 0 0;font:600 .9375rem/1.3 var(--font);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.scEntKv dd small{display:block;font:500 .75rem/1.3 var(--font);color:var(--label2)}
+.scEnt .pzWarn{margin:0}.scEntF{margin:0;font:500 .8125rem/1.35 var(--font);color:var(--label2)}.scEntF b{color:var(--label);font-weight:600;white-space:nowrap}
+.scEntU .scRowB .rv small{justify-content:flex-end}
 /* esposizione complessiva e registro sulla carta dello scanner (09/12/2026, solo informativi) */
 #scEsp>header,#scCarta>header{flex-wrap:wrap}
 .scEspS{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
@@ -989,9 +984,9 @@ dialog#sheet.scFull{width:min(1100px,calc(100% - 24px));height:calc(100dvh - 40p
 @media (max-width:639px){.scT th.w,.scT td.w{display:none}.scT td,.scT th{padding:4px 3px}
   .scT .scTag.nuovo,.scT .scTag.uscita{display:none}.scT .scTag{white-space:normal;text-align:center;line-height:1.15;letter-spacing:.02em}}
 @media (min-width:900px){
-  #scSec{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"top top" "lz lz" "warn warn" "esp esp" "sum evid" "pos ing" "pos reg" "pos carta" "pos ." "app app";align-items:start}
+  #scSec{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"top top" "lz lz" "warn warn" "ent ent" "esp esp" "sum evid" "pos ing" "pos reg" "pos carta" "pos ." "app app";align-items:start}
   #scSec>.scTop{grid-area:top}#lzScan{grid-area:lz}#scWarn{grid-area:warn}#scSum{grid-area:sum;align-self:stretch}#scEvid{grid-area:evid;align-self:stretch}
-  #scPos{grid-area:pos}#scIng{grid-area:ing}#scReg{grid-area:reg}#scEsp{grid-area:esp}#scCarta{grid-area:carta}#scApp{grid-area:app}
+  #scEnt{grid-area:ent}#scPos{grid-area:pos}#scIng{grid-area:ing}#scReg{grid-area:reg}#scEsp{grid-area:esp}#scCarta{grid-area:carta}#scApp{grid-area:app}
 }
 .pzSem .k-light,.pzKey .k-light{width:20px;height:20px;font-size:.75rem;vertical-align:-5px}.pzKey{line-height:2}.emcV{color:var(--orange);font-weight:600}
 /* ---------- Oggi: resti della variante V2 usati nei popup (short simili, pannello del Mercato power, Contesto senza semafori) */
@@ -1491,6 +1486,9 @@ sulle uscite) e la card del contesto con tre semafori; il resto (perché, condiz
 <div><dt><b>vs BTC</b></dt><dd>Rendimento della moneta dall'ingresso meno quello di uno stesso trade su BTC (stesso verso, stesso giorno). Positivo = ha fatto meglio di BTC.</dd></div>
 <div><dt><b>Protetto</b></dt><dd>Risultato dall'ingresso se scatta lo stop mobile. Positivo = guadagno garantito; con il segno meno è la perdita massima («allo stop»).</dd></div>
 </dl></template>
+<!-- Entrate e uscite di questa settimana (14/12/2026): ingressi all'apertura del lunedì con prezzo e stop appena noti (radar/scanner.py
+prezzi_ingressi), quantità e perdita allo stop per l'importo per posizione di scanner.json (radar/scanner.py IMPORTO_POSIZIONE), leva 1x -->
+<section class="k-card" id="scEnt" aria-labelledby="scEntH"><header><h2 class="k-h" id="scEntH">Entrate e uscite di questa settimana</h2><span class="k-pill" id="scEntP"></span></header><div id="scEntB" data-sk="l r6 r6"></div></section>
 <section class="k-card" id="scEsp" aria-labelledby="scEspH"><header><h2 class="k-h" id="scEspH">Esposizione complessiva</h2><span class="k-pill">informativa</span></header><div id="scEspB" data-sk="p4 l"></div></section>
 <section class="k-card" id="scSum" aria-labelledby="scSumH"><header><h2 class="k-h" id="scSumH">Com'è messo il mercato crypto?</h2></header><div id="scSumB" data-sk="b72 b12 l l50 p3 s9"></div></section>
 <section class="k-card" id="scEvid" aria-labelledby="scEvidH"><header><h2 class="k-h" id="scEvidH">Le monete che segui</h2></header><div id="scEvidB" data-sk="r6"></div></section>
@@ -1517,13 +1515,11 @@ Solo stati e livelli: nessun setup ha superato i test (lezione 144), niente fras
 <div class="brMain"><div class="brHead" id="brStatoB" data-sk="n p3 l60"></div>
 <div class="brLivBox" id="brLiv"><div class="brKH"><h3 id="brLivH">Livelli chiave</h3><span id="brAtr" hidden></span></div><div id="brLivB" data-sk="r5"></div></div></div>
 <div class="brDets"><details class="brMore" id="brStatoD"><summary>Trend e flussi</summary><div id="brStatoX"></div></details><details class="brMore" id="brLivD"><summary>Tutti i livelli <span class="cap" id="brLivN"></span></summary><div id="brLivX"></div></details></div></section>
-<section class="k-card alc" id="alcCard" aria-labelledby="alcH"><header><div class="alcHd"><h2 class="k-h" id="alcH">Liquidazioni stimate (ALC)</h2><small id="alcSub"></small></div>
-<div class="seg" id="alcTf" role="radiogroup" aria-label="Candele del grafico ALC"><button type="button" role="radio" data-v="15m" aria-checked="true">15m</button><button type="button" role="radio" data-v="1h" aria-checked="false">1h</button></div></header>
-<div class="alcGrid"><div class="alcBox"><div class="alcWrap" id="alcWrap"><canvas class="alcCv" id="alcBk" aria-hidden="true"></canvas><div class="alcChart" id="alcChart" role="img" aria-label="Candele con fasce di liquidazione stimate, cluster, sweep e percorso"></div><canvas class="alcCv fr" id="alcFr" aria-hidden="true"></canvas><div class="gxMsg" id="alcMsg" hidden></div></div>
-<p class="alcAg" id="alcAg" hidden></p><p class="alcLive" id="alcLive" hidden></p><div class="alcLeg" id="alcLeg"></div></div>
-<div class="alcSide"><p class="scInfo brOne" id="alcNote"><svg aria-hidden="true"><use href="#i-warn"/></svg><span>Stime, non liquidazioni reali · precisione verificata circa 48% · non è un segnale. <button type="button" class="brLinkB" id="alcNoteM">Perché</button></span></p><div class="alcKey" id="alcKey" data-sk="r4"></div>
-<details class="brMore" id="alcFull"><summary>Pannello completo ALC e Sweep Log</summary><div class="alcPan" id="alcPan"></div><div class="alcPrevT" id="alcPrevT"></div><p class="alcFoot" id="alcFoot"></p></details></div></div>
-<details class="brRules" id="alcRules"><summary>Come funziona e cosa cambia dall'originale</summary><div id="alcRulesB"></div></details>
+<section class="k-card gb" id="gbCard" aria-labelledby="gbH"><header><div class="gbHd"><h2 class="k-h" id="gbH">Grafico</h2><small id="gbSub"></small></div>
+<div class="seg" id="gbTf" role="radiogroup" aria-label="Candele del grafico"><button type="button" role="radio" data-v="15m" aria-checked="true">15m</button><button type="button" role="radio" data-v="1h" aria-checked="false">1h</button></div></header>
+<div class="gbWrap" id="gbWrap"><canvas class="gbCv" id="gbBk" aria-hidden="true"></canvas><div class="gbChart" id="gbChart" role="img" aria-label="Candele con liquidazioni reali Hyperliquid e cono calibrato a 4 ore"></div><canvas class="gbCv fr" id="gbFr" aria-hidden="true"></canvas><div class="gxMsg" id="gbMsg" hidden></div></div>
+<p class="gbAg" id="gbAg" hidden></p><div class="gbLeg" id="gbLeg"></div><p class="gbLive" id="gbLive" hidden></p>
+<div class="brDets"><details class="brMore" id="gbFull"><summary>Cono calibrato dal vivo</summary><div class="gbCoT" id="gbCoT"></div><p class="gbFoot" id="gbFoot"></p></details><details class="brMore" id="gbRules"><summary>Come funziona</summary><div class="brRules" id="gbRulesB"></div></details></div>
 </section>
 <div class="brGrid">
 <details class="k-det brDet" id="brCalc"><summary><span>Calcolatore di rischio</span><span class="k-pill">solo calcolo</span></summary><div class="k-detB" id="brCalcB" data-sk="r4"></div></details>
@@ -1715,7 +1711,7 @@ const lzMerge = (a, b) => { Object.keys(b).forEach(k => { const x = b[k], y = a[
 const JSP = {};
 window.lazyScript = src => JSP[src] || (JSP[src] = new Promise((ok, ko) => { const s = document.createElement("script"); s.src = src;
   s.onload = () => ok(true); s.onerror = () => { s.remove(); delete JSP[src]; ko(new Error("script non arrivato")); }; document.head.appendChild(s); }));
-const LC_SRC = "https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js", LZLC = { grafico: 1, movimenti: 1, alc: 1 };
+const LC_SRC = "https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js", LZLC = { grafico: 1, movimenti: 1, grafico_breve: 1 };
 window.needLC = () => window.LightweightCharts ? Promise.resolve(true) : needLC.p || (needLC.p = Promise.race([lazyScript(LC_SRC).then(() => true, () => false),
   new Promise(ok => setTimeout(() => ok(false), 15000))]).then(ok => { needLC.done = true; return ok; }));
 window.lazyPending = k => !!((R._lazy && R._lazy[k]) || (R._js && R._js[k]) || (LZLC[k] && !window.LightweightCharts && !needLC.done));
@@ -3213,11 +3209,55 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
       bands: [{ a: r.px_in, b: r.ult, cls: r.mv >= 0 ? "pos" : "neg" }], ticks: [{ v: r.trail, cls: "neg" }, { v: r.px_in }],
       labels: [{ v: r.trail, html: `stop <b>${p5(r.trail)}</b>`, pos: "up" }, { v: r.px_in, html: `<b>${p5(r.px_in)}</b><small>ingresso</small>` }] }) +
       `<div class="k-legend"><span>${dSh(al(r))}: <b>${p5(r.ult)}</b></span>${(r.lato === "long" ? r.trail > r.px_in : r.trail < r.px_in) ? `<span class="pos">stop oltre l'ingresso: guadagno protetto</span>` : ""}</div>`; };
+  // ---- Entrate e uscite di questa settimana (14/12/2026). Ingresso deciso alla chiusura della domenica, eseguito all'apertura del lunedì
+  // 00:00 UTC: px_in e stop iniziale (trail) appena noti, px_fonte = «apertura lunedì» o «chiusura domenica» (radar/scanner.py
+  // prezzi_ingressi). Quantità e perdita allo stop per S.importo $ (radar/scanner.py IMPORTO_POSIZIONE, l'unico posto dove cambiarlo), leva 1x.
+  const IMP = S && S.importo > 0 ? S.importo : null;
+  const noto = r => r.px_in != null && !!r.px_fonte && r.trail != null;
+  const dIn = r => r.d_in != null ? r.d_in : r.d_stop_in != null ? r.d_stop_in / 100 : null; // distanza dello stop dall'ingresso (frazione)
+  const qta = r => IMP && r.px_in > 0 ? IMP / r.px_in : null;
+  const persa = r => IMP && dIn(r) != null ? IMP * dIn(r) : null;
+  const q$ = x => x == null ? "–" : nfIT(x, x >= 1000 ? 0 : x >= 10 ? 1 : 3);
+  const d$ = x => x == null ? "–" : (x < 0 ? "−" : x > 0 ? "+" : "") + nfIT(Math.abs(x), Math.abs(x) >= 100 ? 0 : 2) + " $";
+  const oraIt = d => d ? new Date(d + "T00:00:00Z").toLocaleTimeString("it-IT", { timeZone: "Europe/Rome", hour: "2-digit", minute: "2-digit" }) : "";
+  const LATO = sd => sd === "long" ? "LONG" : "SHORT", lv$ = x => nfIT(x, Number.isInteger(x) ? 0 : 1) + "x";
+  const entCard = r => { const L = r.lato === "long", d = dIn(r), lv = r.lev_max;
+    const kvE = (t, v, sm, c) => `<div><dt>${t}</dt><dd${c ? ` class="${c}"` : ""}>${v}${sm ? `<small>${sm}</small>` : ""}</dd></div>`;
+    const wl = lv != null && lv < 1 ? W(`Leva massima ${lv$(lv)}: a leva 1x ${L ? "lo stop è troppo lontano" : "lo short viene liquidato (+100%) prima dello stop"}`) : "";
+    return `<article class="scEnt ${r.lato}"><button type="button" class="scRowB" data-t="${e(r.t)}" aria-haspopup="dialog">${kSide(r.lato, LATO(r.lato))}` +
+      `<span class="t"><b>${e(r.t)}</b><small>${e(r.n || "")}</small></span><span class="rv"><b>lun. ${dSh(lun(r))}</b><small>${oraIt(lun(r))} in Italia</small></span></button>` +
+      `<dl class="scEntKv">` +
+      kvE("Ingresso", noto(r) ? usd$(r.px_in) : `~${usd$(r.ult)}`, noto(r) ? e(r.px_fonte) : "stima: chiusura domenica") +
+      kvE("Stop iniziale", noto(r) ? usd$(r.trail) : "–", d == null ? "n.d." : `${L ? "−" : "+"}${nfIT(Math.abs(d) * 100, 1)}% dall'ingresso`) +
+      kvE("Quantità", IMP && noto(r) ? `${q$(qta(r))} unità` : "–", IMP ? `${nfIT(IMP, 0)} $ a leva 1x` : "importo n.d.") +
+      kvE("Perdita allo stop", IMP && persa(r) != null ? d$(-persa(r)) : "–", IMP ? `su ${nfIT(IMP, 0)} $` : "", IMP && persa(r) > 0 ? "neg" : "") +
+      `</dl><p class="scEntF">Leva massima <b>${lv == null ? "–" : lv$(lv)}</b> compatibile con lo stop · ${r.bg || r.ok ? `<b>${oper(r)}</b>` : "non operabile su Bitget né OKX"}</p>` + wl + `</article>`; };
+  const esitoU = r => { const sg = r.da === "long" ? 1 : -1;
+    if (r.px_out != null && r.px_in > 0) return { v: (r.px_out / r.px_in - 1) * sg * 100, st: false };
+    if (r.ult != null && r.px_in > 0) return { v: (r.ult / r.px_in - 1) * sg * 100, st: true };
+    return { v: r.mv == null ? null : r.mv, st: true }; };
+  const uscRow = (r, lunS) => { const x = esitoU(r);
+    return `<button type="button" class="scRowB" data-t="${e(r.t)}" aria-haspopup="dialog">${kSide(r.da, LATO(r.da))}` +
+      `<span class="t"><b>${e(r.t)}</b><small>${e(r.motivo || "uscita")}${r.usc_provv ? " (provvisoria)" : ""} · ${r.uscita ? dSh(r.uscita) : `lun. ${dSh(lunS)}`}</small></span>` +
+      `<span class="rv"><b class="${cls(x.v)}">${x.v == null ? "–" : pct(x.v, 1)}</b><small>${x.v == null || !IMP ? "" : `<span class="${cls(x.v)}">${d$(IMP * x.v / 100)}</span>`}${x.st ? " · stima" : ""}</small></span></button>`; };
+  const drawEnt = () => { const B = $("scEntB"), lunS = dom ? new Date(Date.parse(dom + "T00:00:00Z") + 864e5).toISOString().slice(0, 10) : null;
+    $("scEntP").textContent = IMP ? `importo per posizione: ${nfIT(IMP, 0)} $ (leva 1x)` : "importo per posizione n.d.";
+    const ing = RW.filter(r => r.evento === "ingresso" && (r.lato === "long" || r.lato === "short")).sort((a, b) => (a.lato === "long" ? 0 : 1) - (b.lato === "long" ? 0 : 1) || (a.rk || 999) - (b.rk || 999));
+    const usc = RW.filter(r => r.evento === "uscita").sort((a, b) => (a.da === "long" ? 0 : 1) - (b.da === "long" ? 0 : 1) || (a.rk || 999) - (b.rk || 999));
+    const nL = ing.filter(r => r.lato === "long").length, nS = ing.length - nL;
+    B.innerHTML = note(`Le entrate si decidono alla chiusura della domenica e si eseguono all'apertura del lunedì (${oraIt(lunS) || "01:00"} in Italia).`) +
+      kSec(`Entrate${ing.length ? ` · ${[nL ? `${nL} long` : "", nS ? `${nS} short` : ""].filter(Boolean).join(" · ")}` : ""}`,
+        ing.length ? `<div class="scEntL">${ing.map(entCard).join("")}</div>` : note("<b>Nessuna entrata questa settimana.</b>")) +
+      kSec(`Uscite${usc.length ? ` · ${usc.length}` : ""}`, usc.length ? `<div class="k-list scList scEntU">${usc.map(r => uscRow(r, lunS)).join("")}</div>` : note("Nessuna uscita questa settimana.")) +
+      note(`Prezzo d'ingresso: apertura del lunedì 00:00 UTC con lo 0,1% di slittamento del modello; stop iniziale di W3.2 (2,5 volte la volatilità settimanale), poi si sposta solo a favore. ` +
+        (IMP ? `Quantità = ${nfIT(IMP, 0)} $ / prezzo d'ingresso; perdita allo stop = ${nfIT(IMP, 0)} $ × distanza dello stop (leva 1x, senza commissioni né funding). ` : "") +
+        `Uscite decise la domenica: eseguite all'apertura del lunedì, risultato stimato con la chiusura della domenica.`); };
   const kv = r => { const g = giorni(r.ing, al(r));
     return `<dl class="pzKv">` +
-      `<div><dt>Apertura</dt><dd>${aperta(r) ? `${dIt(r.ing)}<small>${usd$(r.px_in)} · ${g == null ? "–" : pl(g, "giorno", "giorni")} al ${dSh(al(r))} · ${r._uso ? pl(r.sett, "settimana", "settimane") : pl(r.sett, "chiusura settimanale", "chiusure settimanali")}</small>` : `lun. ${dIt(lun(r))}<small>prezzo d'ingresso nel prossimo aggiornamento settimanale</small>`}</dd></div>` +
+      `<div><dt>Apertura</dt><dd>${aperta(r) ? `${dIt(r.ing)}<small>${usd$(r.px_in)} · ${g == null ? "–" : pl(g, "giorno", "giorni")} al ${dSh(al(r))} · ${r._uso ? pl(r.sett, "settimana", "settimane") : pl(r.sett, "chiusura settimanale", "chiusure settimanali")}</small>` : noto(r) ? `${usd$(r.px_in)}<small>lun. ${dIt(lun(r))}, ${oraIt(lun(r))} in Italia · ${e(r.px_fonte)}</small>` : `lun. ${dIt(lun(r))}<small>${oraIt(lun(r))} in Italia · prezzo d'ingresso all'apertura, appena disponibile</small>`}</dd></div>` +
       `<div><dt>Chiusura ${dSh(al(r))}</dt><dd>${usd$(r.ult)}<small>${aperta(r) ? `<span class="${cls(r.mv)}">${pct(r.mv, 1)}</span> dall'ingresso` : "ultimo prezzo"}${r.ris ? ` · da ${e(FN(r.ris))}, provvisoria` : ""}</small></dd></div>` +
-      `<div><dt>Stop mobile</dt><dd>${r.trail ? usd$(r.trail) : "–"}<small>${r.du == null ? "da fissare all'ingresso" : `${dStop(r)} dal prezzo`}</small></dd></div>` +
+      `<div><dt>${aperta(r) ? "Stop mobile" : "Stop iniziale"}</dt><dd>${r.trail ? usd$(r.trail) : "–"}<small>${r.du != null ? `${dStop(r)} dal prezzo` : r.trail && dIn(r) != null ? `${(r.lato === "long" ? "−" : "+") + nfIT(Math.abs(dIn(r)) * 100, 1)}% dall'ingresso` : "all'apertura del lunedì, appena disponibile"}</small></dd></div>` +
+      (!aperta(r) && IMP && noto(r) ? `<div><dt>Con ${nfIT(IMP, 0)} $ a leva 1x</dt><dd>${q$(qta(r))} unità<small>${persa(r) == null ? "perdita allo stop n.d." : `allo stop <span class="neg">${d$(-persa(r))}</span>`}</small></dd></div>` : "") +
       `<div><dt>Rispetto a BTC</dt><dd>${btcV(r)}<small>${bv(r) === "stesso" || bv(r) === "opposto" ? (bS(r) ? "alla data del segnale" : "oggi") : ""}</small></dd></div>` +
       (aperta(r) && r.t !== "BTC" ? `<div><dt>vs BTC</dt><dd class="${cls(r.rel_btc)}">${r.rel_btc == null ? "–" : pct(r.rel_btc, 1)}<small>${r.rel_btc == null ? "prezzo di BTC alla data d'ingresso non disponibile" : `rispetto a uno stesso trade ${r.lato} su BTC dal ${dSh(r.ing)}`}</small></dd></div>` : "") +
       (prot(r) != null ? `<div><dt>Se scatta lo stop</dt><dd class="${cls(prot(r))}">${pct(prot(r), 1)}<small>${prot(r) >= 0 ? "guadagno garantito" : "perdita massima"} dall'ingresso</small></dd></div>` : "") + `</dl>`; };
@@ -3524,9 +3564,9 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
   try { drawApp(); } catch (err) { console.error("[apprendimento]", err); const b = $("scAppB"); if (b) b.innerHTML = note("Dati dell'apprendimento non leggibili in questo aggiornamento.") + note(APP_NOTA); }
   if (!S || !RW.length) {
     const na = note(`Scanner non disponibile in questo aggiornamento${S && S.dati && S.dati.nota ? ": " + e(S.dati.nota) : "."}`);
-    $("scSumB").innerHTML = na; $("scPosB").innerHTML = ""; $("scEspB").innerHTML = ""; $("scCartaB").innerHTML = ""; $("scIngB").innerHTML = ""; $("scIngM").hidden = true; $("scSub").textContent = "informativa"; return;
+    $("scSumB").innerHTML = na; $("scEntB").innerHTML = na; $("scEntP").textContent = ""; $("scPosB").innerHTML = ""; $("scEspB").innerHTML = ""; $("scCartaB").innerHTML = ""; $("scIngB").innerHTML = ""; $("scIngM").hidden = true; $("scSub").textContent = "informativa"; return;
   }
-  drawSum(); drawIng(); drawPos(); drawEsp(); drawCarta();
+  drawEnt(); drawSum(); drawIng(); drawPos(); drawEsp(); drawCarta();
   $("scTit").textContent = `Scanner · ${nfIT(S.n || RW.length, 0)} monete della top 200`;
   $("scSub").textContent = `settimana chiusa il ${dIt(S.settimana)}`;
   $("scProv").innerHTML = (S.dati || {}).ritardo || S.provvisorio ? kPill(e((S.dati || {}).nota || "risultato provvisorio"), "neg") : "";
@@ -3606,25 +3646,23 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
     ((S && S.livelli) || []).filter(l => l.tipo === "liq_hl").forEach(l => lv.push({ ...l, sub: `posizioni reali · ${usdM(l.usd)}${l.n ? " · " + l.n + (l.n === 1 ? " posizione" : " posizioni") : ""}`,
       k: "Liq. " + (l.lato === "sopra" ? "short" : "long") + " Hyperliquid", ks: "reali · " + usdM(l.usd) }));
     toolLv(a, o.px).forEach(l => lv.push(l));
-    alcLv(a).forEach(l => lv.push(l));
+    coneLv(a).forEach(l => lv.push(l));
     o.lv = lv.filter(l => l.prezzo > 0).map(l => ({ ...l, dp: (l.prezzo / o.px - 1) * 100, da_: o.atr ? (l.prezzo - o.px) / o.atr : null })).sort((x, y) => y.prezzo - x.prezzo);
     return o;
   }
-  // livelli stimati dell'ALC (alc.json, arriva dopo la pagina): target del percorso, cluster più vicino (chiave) e quello dall'altro lato
-  function alcLv(a) {
-    const X = R.alc && R.alc.asset && R.alc.asset[a]; if (!X || !X.ok || !X.pannello) return [];
-    const p = X.pannello, P = X.percorso, n = p.nearest, out = [], ore = h => h < 48 ? "~" + nfIT(h, 0) + " ore" : "~" + nfIT(h / 24, 1) + " giorni";
-    const cl = pr => (X.cluster || []).find(k => Math.abs(k.p - pr) < 1e-9) || null, lato = k => k ? (k.side === 1 ? " di long" : " di short") : "";
-    if (P && P.target > 0) out.push({ nome: "Target ALC", tipo: "alc", prezzo: P.target, sub: `stima · percorso stimato, ${ore(P.ore)}`, ks: "stima · " + ore(P.ore) });
-    if (n && n.prezzo > 0) { const k = cl(n.prezzo); out.push({ nome: "Cluster ALC più vicino", tipo: "alc", prezzo: n.prezzo, sub: `stima · liquidazioni${lato(k)} · ${n.L} livelli, peso ${nfIT(n.W, 1)}`,
-      k: "Cluster ALC", ks: `stima · liquidazioni${lato(k)}` }); }
-    const nb = p.nearest_below; if (nb > 0 && (!n || Math.abs(nb - n.prezzo) > 1e-9)) { const k = cl(nb); out.push({ nome: "Cluster ALC sotto", tipo: "alc_c", prezzo: nb, sub: `stima · liquidazioni${lato(k)}${k ? " · " + k.n + " livelli, peso " + nfIT(k.w, 1) : ""}` }); }
-    return out;
+  // bordi del cono calibrato a 4 ore (R.breve.cono, lezione 148): 10° e 90° percentile della chiusura fra 4 ore, dalla chiusura
+  // dell'ultima ora del giro. Non sono supporti né resistenze: dicono quanto può muoversi il prezzo, non dove andrà. Solo finché valgono.
+  function coneLv(a) {
+    const C = R.breve && R.breve.cono, X = C && C.asset && C.asset[a], o = X && X.oriz && X.oriz["4h"];
+    if (!o || !(o.p10 > 0) || !(o.p90 > 0) || !(X.t0_s > 0) || X.t0_s * 1e3 + 4 * H1 < Date.now()) return [];
+    const fino = at(X.t0_s * 1e3 + 4 * H1), sub = l => `cono calibrato · chiusura fra 4 ore ${l} circa 1 volta su 10 · fino alle ${fino}`;
+    return [{ nome: "Cono 4h, bordo alto", tipo: "cono", prezzo: o.p90, sub: sub("sopra"), k: "Cono 4h alto", ks: "cono calibrato · fino alle " + fino },
+      { nome: "Cono 4h, bordo basso", tipo: "cono", prezzo: o.p10, sub: sub("sotto"), k: "Cono 4h basso", ks: "cono calibrato · fino alle " + fino }];
   }
-  // livelli chiave: i 2 più vicini sopra e i 2 sotto fra liquidazioni reali Hyperliquid, trailing W3.2, ALC (target e cluster più vicino),
-  // massimo e minimo di ieri; due livelli più vicini di 0,25 ATR 4h contano come uno e resta quello con la priorità più alta (in quest'ordine).
-  // Se un lato ha meno di 2 di questi, si completa con gli altri livelli (settimana, tool).
-  const PRI = l => l.tipo === "liq_hl" ? 0 : l.tipo === "trailing" ? 1 : l.tipo === "alc" ? 2 : l.tipo === "giorno" ? 3 : 9;
+  // livelli chiave: i 2 più vicini sopra e i 2 sotto fra, in ordine di priorità, liquidazioni reali Hyperliquid, stop/trailing W3.2,
+  // bordi del cono calibrato a 4 ore (facoltativi: solo se fra i più vicini), massimo e minimo di ieri; due livelli più vicini di 0,25 ATR 4h
+  // contano come uno e resta quello con la priorità più alta. Se un lato ha meno di 2 di questi, si completa con gli altri livelli (settimana, tool).
+  const PRI = l => l.tipo === "liq_hl" ? 0 : l.tipo === "trailing" ? 1 : l.tipo === "cono" ? 2 : l.tipo === "giorno" ? 3 : 9;
   function keyLv(o) {
     const near = o.atr ? o.atr * .25 : o.px * .0015, d = l => Math.abs(l.prezzo - o.px);
     const side = up => { const L = o.lv.filter(l => (l.prezzo > o.px) === up).sort((x, y) => d(x) - d(y)), out = [];
@@ -3685,7 +3723,7 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
     const up = o.lv.filter(l => l.prezzo > o.px), dn = o.lv.filter(l => l.prezzo <= o.px);
     X.innerHTML = `<div class="k-list">${up.map(r).join("")}${pxR}${dn.map(r).join("")}</div>
       ${o.lv.some(l => /Hyperliquid/.test(l.nome || "")) ? "" : `<p class="k-note">Livelli di liquidazione Hyperliquid non disponibili per ${e(a)} in questo giro: nessuna posizione con liquidazione entro ±15% dal prezzo, oppure dato non ancora raccolto.</p>`}
-      ${R.alc && R.alc.asset && R.alc.asset[a] && R.alc.asset[a].ok ? `<p class="k-note">Livelli ALC: stime da volume, open interest e flusso, non liquidazioni reali.</p>` : ""}`;
+      ${o.lv.some(l => l.tipo === "cono") ? `<p class="k-note">Bordi del cono: dicono quanto può muoversi il prezzo in 4 ore, non dove andrà.</p>` : ""}`;
   }
   // ---- calcolatore: capitale, rischio %, ingresso, stop → quantità, nozionale, leva necessaria, perdita allo stop. Nessun suggerimento.
   const num = s => { s = String(s == null ? "" : s).trim().replace(/[\s$€]/g, ""); if (!s) return null;
@@ -3848,221 +3886,132 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
     const B = $("brRulesB"); if (!B || B.dataset.ok) return; B.dataset.ok = "1";
     const G = (R.breve && R.breve.regole) || {};
     const L = [["Trend", G.trend], ["Spinta", G.spinta], ["Squeeze in corso", G.squeeze], ["ATR", G.atr],
-      ["Livelli", "Massimo e minimo del giorno UTC precedente e della settimana precedente (lunedì–domenica); cluster di liquidazione Hyperliquid più vicini (posizioni reali, solo BTC); livello del tool più vicino per lato (mappa unica dei livelli) e trailing di W3.2. «sopra le EMA»: chiusura sopra la EMA 20 e la EMA 50."],
+      ["Livelli", "Massimo e minimo del giorno UTC precedente e della settimana precedente (lunedì–domenica); cluster di liquidazione Hyperliquid più vicini (posizioni reali); livello del tool più vicino per lato (mappa unica dei livelli) e trailing di W3.2; bordi del cono calibrato a 4 ore (10° e 90° percentile). Livelli chiave: i 2 più vicini per lato, con priorità a liquidazioni reali, poi trailing W3.2, poi bordi del cono, poi massimo e minimo di ieri. «sopra le EMA»: chiusura sopra la EMA 20 e la EMA 50."],
       ["Fonti", "Candele pubbliche Binance ricalcolate dalla pagina ogni minuto; funding Binance a 8 ore, open interest OKX in moneta e liquidazioni Hyperliquid dal giro orario del Radar."]].filter(x => x[1]);
     B.innerHTML = `<dl>${L.map(([t, d]) => `<div><dt>${e(t)}</dt><dd>${e(d)}</dd></div>`).join("")}</dl>`;
   }
-  // ---- grafico ALC (#alcCard): codice nella parte «alc» (alc.js), dati in alc.json e libreria dei grafici, scaricati alla prima apertura
-  // della vista (lazyData("alc")); il selettore BTC | ETH di questa vista vale anche per il grafico. Skeleton finché non arrivano.
-  let alcP = null;
-  function alcGo() {
-    if (window.ALC) { ALC.show(cur); return; }
-    if (alcP) return;
-    const w = $("alcWrap"); if (!w.querySelector(".sk")) w.insertAdjacentHTML("beforeend", skH("c430/330")); $("alcKey").innerHTML = skH("r4");
-    alcP = lazyData("alc").then(() => { if (window.ALC) { ALC.show(cur, true); if (on) drawLiv(cur, view(cur)); } else throw new Error("alc.js"); }).catch(() => { alcP = null;
-      const s = w.querySelector(".sk"); if (s) s.remove(); $("alcKey").innerHTML = ""; const m = $("alcMsg"); m.hidden = false; m.classList.add("err");
-      m.innerHTML = `<span><b>I dati delle liquidazioni stimate non sono arrivati.</b> Connessione lenta o assente.</span><button type="button">Riprova</button>`;
-      m.querySelector("button").onclick = () => { m.hidden = true; alcGo(); }; });
+  // ---- grafico (#gbCard): codice nella parte «grafico_breve» (grafico_breve.js), candele in grafico_breve.json e libreria dei grafici,
+  // scaricati alla prima apertura della vista (lazyData("grafico_breve")); il selettore BTC | ETH vale anche per il grafico. Skeleton finché non arrivano.
+  let gbP = null;
+  function gbGo() {
+    if (window.GB) { GB.show(cur); return; }
+    if (gbP) return;
+    const w = $("gbWrap"); if (!w.querySelector(".sk")) w.insertAdjacentHTML("beforeend", skH("c400/320"));
+    gbP = lazyData("grafico_breve").then(() => { if (window.GB) GB.show(cur, true); else throw new Error("grafico_breve.js"); }).catch(() => { gbP = null;
+      const s = w.querySelector(".sk"); if (s) s.remove(); const m = $("gbMsg"); m.hidden = false; m.classList.add("err");
+      m.innerHTML = `<span><b>Le candele del grafico non sono arrivate.</b> Connessione lenta o assente.</span><button type="button">Riprova</button>`;
+      m.querySelector("button").onclick = () => { m.hidden = true; gbGo(); }; });
   }
-  $("alcNoteM").onclick = () => { const d = $("alcRules"); d.open = true; d.scrollIntoView({ block: "nearest", behavior: "smooth" }); };   // testo lungo della nota ALC
-  function draw() { const o = view(cur); drawStato(cur, o); drawLiv(cur, o); drawCalc(); calc(); drawRules(); if (window.ALC) ALC.show(cur); }
+  function draw() { const o = view(cur); drawStato(cur, o); drawLiv(cur, o); drawCalc(); calc(); drawRules(); if (window.GB) GB.show(cur); }
   async function tick(force) { if (!on || document.hidden) return; await pull(cur, force); if (on) draw(); }
   // selettore BTC | ETH (scelta in localStorage)
   const SG = $("brAsset");
   const pick = a => { cur = a; st.a = a; save(); SG.querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", String(b.dataset.a === a))); calcFill(); draw(); tick(false); };
   SG.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { if (b.dataset.a !== cur) pick(b.dataset.a); }));
   window.brShow = () => { on = true; SG.querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", String(b.dataset.a === cur))); drawCalc(); calcFill(); draw(); tick(false);
-    if (!timer) timer = setInterval(() => tick(false), 6e4); jPull(); if (!jTimer) jTimer = setInterval(jPull, 6e4); alcGo(); };
+    if (!timer) timer = setInterval(() => tick(false), 6e4); jPull(); if (!jTimer) jTimer = setInterval(jPull, 6e4); gbGo(); };
   window.brHide = () => { on = false; if (timer) { clearInterval(timer); timer = null; } if (jTimer) { clearInterval(jTimer); jTimer = null; } };
   document.addEventListener("visibilitychange", () => { if (on && !document.hidden) { tick(false); if (Date.now() - JR.try > 6e4) jPull(); } });
   onRef(() => { if (on) { const o = view(cur); drawStato(cur, o); drawLiv(cur, o); regLive(); } });   // prezzo dal websocket: al massimo ogni 5 s
 })();
 /*@fine:breve*/
-/*@parte:alc*/
-// ---- Liquidazioni stimate ALC (#alcCard nella vista Breve; radar/alc.py → alc.json). Avviata dalla parte «breve» (alcGo) quando alc.js,
-// alc.json e la libreria dei grafici sono arrivati: window.ALC.show(asset). Testi e simboli del pannello come l'indicatore originale
-// (▲▲ BULLISH, ▼ SHORT, P↑ …): sono le righe del Pine, non frasi d'ingresso; la nota in testa dice che non è un segnale. In vista solo
-// grafico e 4 numeri senza frecce (alcKey); pannello completo, Sweep Log e fonti nel richiudibile #alcFull (le frecce restano solo lì).
+/*@parte:grafico_breve*/
+// ---- Grafico della vista Breve (#gbCard; radar/grafico_breve.py → grafico_breve.json): candele perp 15m o 1h, liquidazioni REALI
+// Hyperliquid (linee viola) e cono calibrato B2 a 4 ore (lezione 148). Avviato dalla parte «breve» (gbGo) quando grafico_breve.js,
+// grafico_breve.json e la libreria dei grafici sono arrivati: window.GB.show(asset). Nessuna stima di direzione: l'indicatore ALC
+// (fasce stimate, cluster, sweep, bias, percorso) è stato tolto il 14/12/2026 (lezione 147).
 (function () {
-  const KEY = "radarAlc"; let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (_) { st = {}; }
+  const KEY = "radarGb"; let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (_) { st = {}; }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (_) {} };
   const at = t => isFinite(t) ? new Date(t).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) : "–";
   let cur = "BTC";
-  const AL = { tf: st.tf === "1h" ? "1h" : "15m", a: null, tfD: null, ch: null, cs: null, ps: null, cu: null, cl: null, pl: [], C: [], bar: 900, rq: 0 };
-  const TC = ["#26a69a", "#3d8bfd", "#f5a623", "#ef5350"], TN = ["10x", "25x", "50x", "100x"], PC = "#29b6f6", GR = "#787b86";
+  const AL = { tf: st.tf === "1h" ? "1h" : "15m", a: null, tfD: null, ch: null, cs: null, C: [], bar: 900, rq: 0, co: null };
   const rgba = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
-  const alcX = () => { const A = R.alc && R.alc.asset; return A ? A[cur] : null; };
+  const gbX = () => { const A = R.grafico_breve && R.grafico_breve.asset; return A ? A[cur] : null; };
   const pxA = x => x == null || !isFinite(x) ? "–" : nfIT(x, cur === "ETH" ? 2 : 0);
   const usdM2 = x => !(x > 0) ? "–" : x >= 1e9 ? "$" + nfIT(x / 1e9, 1) + " mld" : x >= 1e6 ? "$" + nfIT(x / 1e6, 0) + " mln" : "$" + nfIT(x / 1e3, 0) + "k";
-  const alcMsg = (h, err) => { const m = $("alcMsg"); m.hidden = !h; m.classList.toggle("err", !!err); m.innerHTML = h || ""; };
-  const alcUnskel = () => { const s = $("alcWrap").querySelector(".sk"); if (s) s.remove(); };
-  // ---- pannello compatto: le righe dell'originale (testi del Pine), colori di stato dai token
-  const rw = (k, v, c = "", cls = "") => `<div class="row${cls ? " " + cls : ""}"><span class="k">${k}</span><span class="v${c ? " " + c : ""}">${v}</span></div>`;
-  function alcPanel(X) {
-    const p = X.pannello, b = X.bias || {}, P = X.percorso, n = p.nearest, res = p.bounce + p.cascade, au = p.auto_learn || {}, ph = p.path_hit || {}, bh = p.bias_hit || {};
-    const ncC = !n ? "" : n.atr <= 1 ? "or" : n.atr <= 5 ? "" : "up";
-    const imbC = p.imbalance === "—" ? "" : /BULL/.test(p.imbalance) ? "up" : /BEAR/.test(p.imbalance) ? "dn" : "";
-    const sc = (b.score > 0 ? "+" : b.score < 0 ? "−" : "") + nfIT(Math.abs(b.score || 0), 0);
-    const bT = b.dir === 1 ? (b.forte ? "▲▲ LONG " : "▲ LONG ") + sc : b.dir === -1 ? (b.forte ? "▼▼ SHORT " : "▼ SHORT ") + sc : "◆ NEUTRAL " + sc;
-    const alt = [b.su != null ? "▲ " + pxA(b.su) : "", b.giu != null ? "▼ " + pxA(b.giu) : ""].filter(Boolean).join(" · ");
-    const tT = b.target != null ? `${pxA(b.target)} (${nfIT(Math.abs(b.target - X.close) / X.atr, 1)} ATR)` : alt || "—";
-    const iT = b.inv != null ? `${pxA(b.inv)} · R:R 1:${nfIT(b.rr, 1)}` : "—";
-    const pT = !P ? "—" : (P.sweep != null ? (P.dir === 1 ? "▼ " : "▲ ") + pxA(P.sweep) + " → " : "") + (P.dir === 1 ? "▲ " : "▼ ") + pxA(P.target) + " · ~" + (P.ore < 48 ? nfIT(P.ore, 0) + "h" : nfIT(P.ore / 24, 1) + "d");
-    const pc = x => nfIT(x, 1) + "%";
-    const phT = ph.n ? `${pc(100 * ph.hit / ph.n)} vs ${pc(100 * ph.opp / ph.n)} opp. (${ph.n})` : "— (scoring…)";
-    const bhT = bh.hit + bh.fail ? `${pc(100 * bh.hit / (bh.hit + bh.fail))} (${bh.hit}/${bh.hit + bh.fail})${bh.exp ? " · " + bh.exp + " exp" : ""}` : "— (0)";
-    const ev = (X.sweep || []).filter(e => e.t >= X.t - 50 * 900).slice(-5).reverse();
-    $("alcPan").innerHTML = `<div class="list">${rw("ALC Ultimate", cur + " · 15m", "", "hd")}
-      <div class="row"><span class="alcTiers" aria-label="Fasce attive per leva">${TN.map((t, i) => `<b style="--c:${TC[i]}"${p.tiers_on && !p.tiers_on[i] ? ' class="off"' : ""}>${t} ${p.tiers[i]}</b>`).join("")}</span></div>
-      ${rw("Active", p.active)}${rw("Long / Short", p.long + " / " + p.short)}
-      ${rw("Nearest Cluster", n ? nfIT(n.atr, 1) + " ATR" : "—", ncC)}${rw("Cluster Density", n ? n.L + "L / " + nfIT(n.W, 1) + "W" : "—")}
-      ${rw("Liq Imbalance", escS(p.imbalance), imbC)}${rw("CVD Bias", p.cvd, p.cvd === "LONG" ? "up" : p.cvd === "SHORT" ? "dn" : "")}
-      ${rw("Bounce Rate", res ? `${pc(100 * p.bounce / res)} (${res} events)` : "— (0 events)")}
-      ${rw("Data / Regime", p.data + " | " + p.regime, p.data === "OI" ? "" : "or")}${rw("Zones: ATRx" + nfIT(p.zone_atr, 1), "Piv: " + p.piv, "", "sm")}
-      ${rw("Bias", bT, b.dir === 1 ? "up" : b.dir === -1 ? "dn" : "")}${rw("Target", tT)}${rw("Invalidation", iT)}${rw("Bias Hit Rate", bhT)}
-      ${rw("Auto-learn", `P↑ ${nfIT(100 * (au.p_up || 0), 0)}% · acc ${au.acc_n ? pc(100 * au.acc_ok / au.acc_n) + " (" + au.acc_n + ")" : "—"}`)}
-      ${rw("Path", pT, "pa")}${rw("Path hit rate", phT, ph.n && ph.hit > ph.opp ? "up" : "")}
-      <div class="alcLog"><span class="lg">Sweep Log</span>${ev.length ? ev.map(e => `<b class="${e.lato === 1 ? "dn" : "up"}">${e.lato === 1 ? "▼ LONG" : "▲ SHORT"}</b><span>${e.n}</span><span class="r">${e.esito} · ${at(e.t * 1000)}</span>`).join("") : "<span>—</span>"}</div></div>`;
-  }
-  // ---- 4 numeri sotto il grafico: bias con P rialzo, percorso, path hit rate contro l'opposto, liquidità vicina (parole, niente frecce)
-  const IMB = { BULLISH: "rialzista", BEARISH: "ribassista" };
-  function alcKey(X) {
-    const p = X.pannello, b = X.bias || {}, P = X.percorso, n = p.nearest, ph = p.path_hit || {}, au = p.auto_learn || {}, pc = x => nfIT(x, 1) + "%";
-    const sc = (b.score > 0 ? "+" : b.score < 0 ? "−" : "") + nfIT(Math.abs(b.score || 0), 0), pu = b.p_up != null ? b.p_up : au.p_up;
-    const im = (String(p.imbalance || "").match(/BULLISH|BEARISH/) || [])[0];
-    const t = (k, v, sm, c = "") => `<div><span>${k}</span><b${c ? ` class="${c}"` : ""}>${v}</b><small>${sm}</small></div>`;
-    $("alcKey").innerHTML = t("Bias", (b.dir === 1 ? "Rialzo" : b.dir === -1 ? "Ribasso" : "Neutrale") + (b.dir && b.forte ? " forte" : "") + " " + sc,
-        `P rialzo ${pu != null ? nfIT(100 * pu, 0) + "%" : "–"}`, b.dir === 1 ? "up" : b.dir === -1 ? "dn" : "")
-      + t("Percorso stimato", P ? pxA(P.target) : "Nessuno",
-        P ? (P.dir === 1 ? "in salita" : "in discesa") + " · ~" + (P.ore < 48 ? nfIT(P.ore, 0) + " ore" : nfIT(P.ore / 24, 1) + " giorni") + (P.sweep != null ? " · prima a " + pxA(P.sweep) : "") : "nessun cluster entro 15 ATR", P ? "pa" : "")
-      + t("Path hit rate", ph.n ? `${pc(100 * ph.hit / ph.n)} vs ${pc(100 * ph.opp / ph.n)}` : "–", ph.n ? `target contro opposto · ${nfIT(ph.n)} scenari` : "in raccolta")
-      + t("Liquidità vicina", n ? nfIT(n.atr, 1) + " ATR" : "–", `${n ? "cluster " + pxA(n.prezzo) + " · " : ""}imbalance ${im ? IMB[im] : "neutra"}`);
-  }
-  function alcLegend(X) {
-    const H = (X.hl && X.hl.livelli) || [], hc = css("--violet");
-    const hl = H.length ? `<span class="hl"><i class="h" style="--c:${hc}"></i>liquidazioni reali Hyperliquid: ${H.slice().sort((a, b) => b.prezzo - a.prezzo).map(l => `${pxA(l.prezzo)} ${usdM2(l.usd)}`).join(" · ")}</span>` : "";
-    $("alcLeg").innerHTML = `<span><i style="--c:${TC[1]}"></i>25x</span><span><i style="--c:${TC[2]}"></i>50x</span><span><i style="--c:${TC[3]}"></i>100x</span>
-      <span>long sotto, short sopra</span><span><i style="--c:${rgba(GR, .5)}"></i>liquidata</span><span><i class="o" style="--c:${TC[1]}"></i>cluster</span>
-      <span><i class="d" style="--c:${TC[3]}"></i>sweep</span>${coLeg()}<span><i class="l" style="--c:${PC}"></i>percorso</span><span><i class="h" style="--c:${PC}"></i>cono ALC (stima a mano, ~62%)</span>${pbG().risolte.length ? `<span><i class="t" style="--c:${css("--green")}"></i><i class="t" style="--c:${css("--red")}"></i><i class="t" style="--c:${css("--label3")}"></i>previsione a 3 ore giusta, sbagliata, piatta</span><span><i class="l" style="--c:${rgba(PC, .45)}"></i>percorsi passati</span>` : ""}${hl}`;
-  }
-  function coLeg() {
-    const Cn = coX(), G = AL.co, e = G && G.P[G.P.length - 1], tc = css("--tint");
-    if (!Cn) return `<span class="hl">cono calibrato non disponibile in questo giro (servono le ultime 24 ore complete)</span>`;
-    return `<span class="hl"><i style="--c:${rgba(tc, .4)}"></i>Cono calibrato: circa 80% dentro${e ? ` · <span>fra 4 ore ${pxA(e[1])}–${pxA(e[3])}</span>` : ""}</span>`;
-  }
-  function alcFoot(X) {
-    const f = X.fonti || {}, oi = f.oi, d = f.delta, ph = X.pannello.path_hit || {};
-    const oiT = !oi ? "open interest non usato (PROXY: solo volume)" : `open interest ${oi.fonte} (${nfIT(oi["15m"] || 0)} candele a 15 minuti${oi["1h_interpolato"] ? ", " + nfIT(oi["1h_interpolato"]) + " orario interpolato" : ""})`;
-    const dT = !d ? "flusso stimato dalla candela" : d.perp ? "flusso taker reale (Binance perp)" : d.spot ? `flusso taker Binance spot (${nfIT(d.spot)} candele)` : "flusso stimato dalla candela";
-    const hl = X.hl ? ` · Hyperliquid: ${nfIT(X.hl.posizioni)} posizioni reali` : "";
-    $("alcFoot").innerHTML = `Calcolo su ${nfIT(X.n_calc)} candele ${escS(X.fonte || "")} chiuse, ultima ${at(X.t * 1000 + 9e5)} · ${oiT} · ${dT} · MMR ${nfIT(X.mmr * 100, 1)}% (${R.alc.migliorie && R.alc.migliorie.mmr_exchange ? "primo scaglione " + escS(X.exchange) + ", approssimazione" : "Bybit, come l'originale"})${hl}.
-      Percorso su tutto lo storico calcolato: target raggiunto ${ph.n_tutti ? nfIT(100 * ph.hit_tutti / ph.n_tutti, 1) + "%" : "–"} contro ${ph.n_tutti ? nfIT(100 * ph.opp_tutti / ph.n_tutti, 1) + "%" : "–"} dello scenario opposto (${nfIT(ph.n_tutti || 0)} scenari sovrapposti).`;
-  }
-  // ---- previsioni dal vivo (R.previsioni_breve, radar/previsioni_breve.py): riga sotto il grafico, tabellina nel pannello completo,
-  // segni degli esiti sul grafico (alcPrev). Solo fonte "alc" sul grafico; la tabellina mostra ogni fonte registrata.
-  const pbG = () => { const G = R.previsioni_breve && R.previsioni_breve.grafico; return (G && G[cur]) || { risolte: [], aperte: [] }; };
-  const pbS = (a, ti, oz, f = "alc") => { const S = R.previsioni_breve && R.previsioni_breve.riepilogo, z = S && S[f] && S[f][a] && S[f][a][ti]; return (z && z[oz]) || null; };
   const pc0 = x => nfIT(x, 0) + "%";
-  function alcLive() {
-    const E = $("alcLive"), P = R.previsioni_breve; if (!P || !P.riepilogo) { E.hidden = true; return; }
-    const d = pbS(cur, "direzione", "3h"), t = pbS(cur, "percorso", "stima"), w = d ? d["7g"] : { n: 0, ok: 0 }, min = P.minimo_lettura || 20;
-    const tT = t && t["7g"].n >= min ? ` · target toccati <b>${pc0(t["7g"].pct)}</b>` : "";
-    const K = P.cono_b2, kz = K && K.asset && K.asset[cur] && K.asset[cur].tutti ? K.asset[cur].tutti["7g"] : null, kmin = (K && K.minimo_lettura) || min;
-    const cT = !K ? "" : kz && kz.n >= kmin ? ` · Cono calibrato: dentro <b>${kz.dentro} su ${kz.n} (${pc0(kz.pct)})</b>` : ` · Cono calibrato: <b>in raccolta</b> (${kz ? kz.n : 0} su ${kmin})`;
-    E.innerHTML = (w.n >= min ? `Previsioni ALC dal vivo: giuste <b>${w.ok} su ${w.n} (${pc0(w.pct)})</b> negli ultimi 7 giorni${tT}`
-      : `Previsioni ALC dal vivo: <b>in raccolta</b> · ${w.n} verificate negli ultimi 7 giorni, ne servono ${min}`) + cT;
+  const gbMsg = (h, err) => { const m = $("gbMsg"); m.hidden = !h; m.classList.toggle("err", !!err); m.innerHTML = h || ""; };
+  const gbUnskel = () => { const s = $("gbWrap").querySelector(".sk"); if (s) s.remove(); };
+  // ---- legenda: cono (con la fascia a 4 ore) e liquidazioni reali Hyperliquid, dalla più alta
+  function gbLegend(X) {
+    const H = (X.hl && X.hl.livelli) || [], hc = css("--violet"), tc = css("--tint"), G = AL.co, e = G && G.P[G.P.length - 1];
+    const co = !coX() ? `<span>Cono calibrato non disponibile in questo giro (servono le ultime 24 ore complete)</span>`
+      : `<span><i style="--c:${rgba(tc, .4)}"></i>Cono calibrato, circa 80% dentro${e ? ` · fra 4 ore <b>${pxA(e[1])}–${pxA(e[3])}</b>` : ""}</span>`;
+    const hl = H.length ? `<span><i class="h" style="--c:${hc}"></i>Liquidazioni reali Hyperliquid: ${H.slice().sort((a, b) => b.prezzo - a.prezzo).map(l => `<b>${pxA(l.prezzo)}</b> ${usdM2(l.usd)}`).join(" · ")}</span>`
+      : `<span>Liquidazioni reali Hyperliquid non disponibili in questo giro</span>`;
+    $("gbLeg").innerHTML = co + hl;
+  }
+  // ---- cono calibrato dal vivo (R.previsioni_breve.cono_b2, radar/previsioni_breve.riepilogo_cono): riga sotto il grafico e tabella per regime
+  function gbLive() {
+    const E = $("gbLive"), K = R.previsioni_breve && R.previsioni_breve.cono_b2; if (!K) { E.hidden = true; return; }
+    const kz = K.asset && K.asset[cur] && K.asset[cur].tutti ? K.asset[cur].tutti["7g"] : null, kmin = K.minimo_lettura || 20;
+    E.innerHTML = kz && kz.n >= kmin ? `Cono calibrato: dentro <b>${kz.dentro} su ${kz.n} (${pc0(kz.pct)})</b> dal vivo negli ultimi 7 giorni (atteso circa 80%)`
+      : `Cono calibrato: <b>in raccolta</b> dal vivo (${kz ? kz.n : 0} esiti su ${kmin})`;
     E.hidden = false;
   }
-  const PBF = { alc: "ALC", nuova: "Previsione nuova" }, PBT = { direzione: "Direzione", percorso: "Target toccato", cono: "Dentro il cono" };
-  function alcPrevTab() {
-    const E = $("alcPrevT"), S = R.previsioni_breve && R.previsioni_breve.riepilogo; if (!S) { E.innerHTML = ""; return; }
-    const per = [["7g", "7 giorni"], ["30g", "30 giorni"], ["tot", "Totale"]];
-    const cell = z => !z || !z.n ? "–" : `${pc0(z.pct)}<small>${z.ok} su ${z.n}</small><small>${nfIT(z.ic[0], 0)}–${pc0(z.ic[1])}</small>`;
-    let pia = 0, ap = 0;
-    const tab = Object.keys(S).filter(f => S[f][cur] && f !== "cono_b2").map(f => { const A = S[f][cur], rig = [];
-      ["direzione", "percorso", "cono"].forEach(ti => Object.keys(A[ti] || {}).sort().forEach(oz => { rig.push([ti, oz]); ap += A[ti][oz].aperte; if (ti === "direzione") pia += A[ti][oz].tot.piatte; }));
-      return !rig.length ? "" : `<div class="scroll"><table class="grid alcPT"><tr><th>${escS(PBF[f] || f)} dal vivo</th>${per.map(([, l]) => `<th>${l}</th>`).join("")}</tr>`
-        + rig.map(([ti, oz]) => `<tr><td>${PBT[ti] || escS(ti)}${oz !== "stima" ? " " + escS(oz) : ""}</td>${per.map(([k]) => `<td>${cell(A[ti][oz][k])}</td>`).join("")}</tr>`).join("") + `</table></div>`; }).join("");
-    E.innerHTML = coTab() + (tab ? tab + `<p class="alcPN">Una previsione ogni 3 ore, verificata solo con candele chiuse dopo la scadenza. Direzione: giusta se dopo 3 ore il prezzo è andato nel verso del Bias (piatte sotto 0,25 ATR escluse: ${nfIT(pia)}). Target: toccato prima dell'invalidazione entro 1,5 volte il tempo stimato. Cono: chiusura dentro il cono a 3 ore. Sotto la percentuale: riuscite su verificate e intervallo al 95%; in attesa di esito: ${nfIT(ap)}.</p>` : "");
-  }
-  // cono calibrato dal vivo per regime (R.previsioni_breve.cono_b2, radar/previsioni_breve.riepilogo_cono): 1, 4 e 24 ore insieme
   const CO_R = [["tutti", "Tutte"], ["basso", "Bassa"], ["medio", "Media"], ["alto", "Alta"], ["agitata", "Ore agitate"]];
   function coTab() {
-    const K = R.previsioni_breve && R.previsioni_breve.cono_b2, A = K && K.asset && K.asset[cur]; if (!A) return "";
+    const K = R.previsioni_breve && R.previsioni_breve.cono_b2, A = K && K.asset && K.asset[cur]; if (!A) return `<p class="gbPN">Registro del cono non disponibile in questo giro.</p>`;
     const per = [["7g", "7 giorni"], ["30g", "30 giorni"], ["90g", "90 giorni"]];
     const cell = z => !z || !z.n ? "–" : `${pc0(z.pct)}<small>${z.dentro} su ${z.n}</small><small>sopra ${pc0(z.pct_sopra)} · sotto ${pc0(z.pct_sotto)}</small>`;
-    return `<div class="scroll"><table class="grid alcPT alcCo"><tr><th>Cono calibrato per volatilità</th>${per.map(([, l]) => `<th>${l}</th>`).join("")}</tr>`
+    return `<div class="scroll"><table class="grid gbCo"><tr><th>Volatilità</th>${per.map(([, l]) => `<th>${l}</th>`).join("")}</tr>`
       + CO_R.map(([k, l]) => `<tr><td>${l}</td>${per.map(([p]) => `<td>${cell(A[k] && A[k][p])}</td>`).join("")}</tr>`).join("") + `</table></div>`
-      + `<p class="alcPN">Cono calibrato: dentro se la chiusura alla scadenza sta fra il 10° e il 90° percentile; scadenze a 1, 4 e 24 ore contate insieme (una previsione ogni ora, ogni 4 ore e una al giorno). Atteso circa 80% dentro, 10% sopra e 10% sotto; nelle ore agitate circa 2 volte su 3. In attesa di esito: ${nfIT(A.aperte || 0)}.</p>`;
+      + `<p class="gbPN">Dentro se la chiusura alla scadenza sta fra il 10° e il 90° percentile; scadenze a 1, 4 e 24 ore contate insieme (una previsione ogni ora, ogni 4 ore e una al giorno). Atteso circa 80% dentro, 10% sopra e 10% sotto; nelle ore agitate circa 2 volte su 3. In attesa di esito: ${nfIT(A.aperte || 0)}.</p>`;
   }
-  function alcRules() {
-    const B = $("alcRulesB"); if (B.dataset.ok) return; B.dataset.ok = "1";
-    const L = [["Cosa disegna", "Dove probabilmente si sono aperte posizioni a leva (volume o open interest anomali, massimi e minimi swing di 5 candele) e dove verrebbero liquidate a 25x, 50x e 100x: fasce larghe 0,3 ATR, long sotto il prezzo e short sopra, più intense quando pesano di più. Una fascia toccata diventa grigia e si ferma alla candela dello sweep."],
-      ["Cluster e sweep", "Cluster: almeno 3 fasce dello stesso lato sovrapposte. Sweep: il prezzo tocca una fascia; dopo 5 candele è BOUNCE se ha recuperato almeno 0,5 ATR, altrimenti CASCADE. Bounce Rate sugli ultimi 50 sweep."],
-      ["Bias e percorso", "Bias: regressione che impara sul grafico da magnete (liquidità sopra contro sotto), flusso e ultimo sweep. Percorso: verso il lato con più liquidità vicina, eventuale sweep della liquidità opposta, poi il cluster più pesante entro 15 ATR; cono = 0,5 ATR × √candele. Path hit rate: quante volte il target è arrivato contro lo scenario opposto."],
-      ["Righe del pannello", "Active: fasce attive. Nearest Cluster: distanza del cluster più vicino in ATR. Cluster Density: livelli e peso di quel cluster. Liq Imbalance: peso sopra contro sotto entro 15 ATR. CVD Bias: flusso delle ultime 50 candele. Data: OI se c'è l'open interest reale, PROXY se solo volume. Regime: volatilità rispetto alle ultime 300 candele."],
-      ["Cosa cambia dall'originale", "Regole e impostazioni sono quelle dell'indicatore (v2.9). Cambiano i dati: candele perp Binance o OKX al posto di Bybit (bloccato dagli Stati Uniti, dove gira il radar); open interest reale per candela; flusso dal volume taker reale invece che stimato dalla candela; MMR del primo scaglione dell'exchange (0,4–0,5%, approssimazione) nella stessa formula isolata; liquidazioni reali di Hyperliquid sovrapposte per confronto. Si ricalcola a ogni giro orario sulle ultime 2.000 candele da 15 minuti."],
-      ["Cono calibrato", "La fascia tenue con la mediana tratteggiata: dove starà il prezzo fra 1 e 4 ore circa 8 volte su 10, dalla volatilità delle ultime ore e degli ultimi 30 giorni (studio della lezione 148, verificato su BTC ed ETH dal 2021). Dice quanto, non dove: nessuna direzione. Nelle ore agitate (volatilità delle ultime 24 ore fra il 5% più alto della storia o ultima ora oltre 3σ) contiene circa 2 volte su 3. Il cono a mano dell'ALC è più stretto e contiene circa il 62%."],
-      ["Come leggerlo", "Contesto, non un segnale: nel test dell'autore la direzione indovinata è come il caso. Decide W3.2."],
-      ["Quanto è affidabile", "Stime da volume, open interest e flusso, non liquidazioni reali. Verifica sui nostri dati (lezione 147, BTC ed ETH 5m e 15m dal 2021): la direzione indicata è giusta circa il 48% delle volte, meno di una moneta, perché a 1–3 ore il prezzo tende a ritracciare; il percorso vale quanto lo scenario opposto e le fasce non catturano le liquidazioni reali di Hyperliquid meglio del caso. Resta contesto visivo. Non è un segnale."]];
+  function gbFoot(X) {
+    const hl = X.hl ? ` · Hyperliquid: ${nfIT(X.hl.posizioni)} posizioni reali` : "";
+    $("gbFoot").innerHTML = `Candele ${escS(X.fonte || "")} chiuse, ultima ${at((X.t + 900) * 1000)}, aggiornate a ogni giro orario${hl}.`;
+  }
+  function gbRules() {
+    const B = $("gbRulesB"); if (B.dataset.ok) return; B.dataset.ok = "1";
+    const L = [["Candele", "Perp Binance (riserva OKX), da 15 minuti o da 1 ora, solo chiuse: si aggiornano a ogni giro orario. Il prezzo in testa alla pagina invece è dal vivo."],
+      ["Liquidazioni reali", "Linee viola puntinate: prezzi dove verrebbero liquidate posizioni vere aperte su Hyperliquid (dati on-chain), raggruppate in cluster, fino a 4 per lato entro ±15% dal prezzo. Se il cluster più vicino è fuori dal grafico, la sua etichetta resta sul bordo alto o basso."],
+      ["Cono calibrato", "La fascia tenue con la mediana tratteggiata: dove starà il prezzo fra 1 e 4 ore circa 8 volte su 10, dalla volatilità delle ultime ore e degli ultimi 30 giorni (studio della lezione 148, verificato su BTC ed ETH dal 2021). Dice quanto, non dove: nessuna direzione. Nelle ore agitate (volatilità delle ultime 24 ore fra il 5% più alto della storia o ultima ora oltre 3σ) contiene circa 2 volte su 3."],
+      ["Come leggerlo", "Contesto, non un segnale. Decide W3.2."],
+      ["Indicatore ALC", "L'indicatore ALC è stato tolto il 14/12/2026: verificato senza vantaggio (lezione 147, direzione ~48%)."]];
     B.innerHTML = `<dl>${L.map(([t, d]) => `<div><dt>${escS(t)}</dt><dd>${escS(d)}</dd></div>`).join("")}</dl>`;
   }
   // ---- grafico
-  const lin = (pts, t) => { if (!pts.length) return null; if (t <= pts[0][0]) return pts[0]; for (let i = 1; i < pts.length; i++) if (t <= pts[i][0]) {
-      const a = pts[i - 1], b = pts[i], f = (t - a[0]) / ((b[0] - a[0]) || 1); return [t, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; } return pts[pts.length - 1]; };
   const hm = t => new Date(t * 1000).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" });
-  function alcInit() {
+  function gbInit() {
     if (AL.ch || !window.LightweightCharts) return !!AL.ch;
     const g = css("--label3");
-    AL.ch = LightweightCharts.createChart($("alcChart"), chartOpts({ rightPriceScale: { borderVisible: false, scaleMargins: { top: .08, bottom: .08 } },
+    AL.ch = LightweightCharts.createChart($("gbChart"), chartOpts({ rightPriceScale: { borderVisible: false, scaleMargins: { top: .08, bottom: .08 } },
       crosshair: { mode: 0, vertLine: { color: g, labelBackgroundColor: css("--label2") }, horzLine: { color: g, labelBackgroundColor: css("--label2") } },
       timeScale: { borderVisible: false, rightOffset: 4, timeVisible: true, secondsVisible: false,
         tickMarkFormatter: (t, ty) => ty < 3 ? new Date(t * 1000).toLocaleDateString("it-IT", { day: "numeric", month: "short", timeZone: "Europe/Rome" }) : hm(t) },
       localization: { locale: "it-IT", priceFormatter: v => pxA(v), timeFormatter: t => new Date(t * 1000).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" }) } }));
-    const up = css("--green"), dn = css("--red"), cone = { color: rgba(PC, .4), lineWidth: 1, lineStyle: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: () => null };
+    const up = css("--green"), dn = css("--red");
     AL.cs = AL.ch.addCandlestickSeries({ upColor: up, downColor: dn, borderVisible: false, wickUpColor: up, wickDownColor: dn, priceLineVisible: false, lastValueVisible: true,
-      autoscaleInfoProvider: o => { const r = o(), X = alcX(), P = X && X.percorso, b = X && X.bias; if (!r || !r.priceRange) return r;
-        const G = AL.co, e = G && G.P[G.P.length - 1], v = [P && P.target, b && b.inv, e && e[1], e && e[3]].filter(x => x != null); if (!v.length) return r;
-        return { ...r, priceRange: { minValue: Math.min(r.priceRange.minValue, ...v), maxValue: Math.max(r.priceRange.maxValue, ...v) } }; } });
-    AL.cu = AL.ch.addLineSeries(cone); AL.cl = AL.ch.addLineSeries(cone);
-    AL.ps = AL.ch.addLineSeries({ color: PC, lineWidth: 2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
-    AL.ch.timeScale().subscribeVisibleLogicalRangeChange(alcRe); AL.ch.timeScale().subscribeSizeChange(alcRe);
-    ["pointerup", "wheel", "touchend", "dblclick"].forEach(t => $("alcChart").addEventListener(t, () => setTimeout(alcRe, 30), { passive: true }));
+      autoscaleInfoProvider: o => { const r = o(), G = AL.co, e = G && G.P[G.P.length - 1]; if (!r || !r.priceRange || !e) return r;   // scala: anche il cono a 4 ore
+        return { ...r, priceRange: { minValue: Math.min(r.priceRange.minValue, e[1]), maxValue: Math.max(r.priceRange.maxValue, e[3]) } }; } });
+    AL.ch.timeScale().subscribeVisibleLogicalRangeChange(gbRe); AL.ch.timeScale().subscribeSizeChange(gbRe);
+    ["pointerup", "wheel", "touchend", "dblclick"].forEach(t => $("gbChart").addEventListener(t, () => setTimeout(gbRe, 30), { passive: true }));
     return true;
   }
-  function alcChart(X) {
-    if (!alcInit()) { alcMsg(`<span>Grafico non disponibile: la libreria dei grafici non è arrivata. Il pannello resta valido.</span>`); return; }
-    alcMsg("");
-    const h1 = AL.tf === "1h", MB = isMobile();
-    let C = X.candele.map(k => ({ time: k[0], open: k[1], high: k[2], low: k[3], close: k[4] }));
-    if (h1) { const o = []; C.forEach(b => { const k = Math.floor(b.time / 3600) * 3600, z = o[o.length - 1];
-      if (!z || z.time !== k) o.push({ ...b, time: k }); else { z.high = Math.max(z.high, b.high); z.low = Math.min(z.low, b.low); z.close = b.close; } }); C = o; }
+  // candele 1h: quelle orarie del giro; se mancano, aggregate dalle 15m (ultima ora anche parziale)
+  function candele(X, h1) {
+    const m = k => ({ time: k[0], open: k[1], high: k[2], low: k[3], close: k[4] });
+    if (!h1) return (X.candele || []).map(m);
+    if (X.candele_1h && X.candele_1h.length) return X.candele_1h.map(m);
+    const o = []; (X.candele || []).map(m).forEach(b => { const k = Math.floor(b.time / 3600) * 3600, z = o[o.length - 1];
+      if (!z || z.time !== k) o.push({ ...b, time: k }); else { z.high = Math.max(z.high, b.high); z.low = Math.min(z.low, b.low); z.close = b.close; } });
+    return o;
+  }
+  function gbChart(X) {
+    if (!gbInit()) { gbMsg(`<span>Grafico non disponibile: la libreria dei grafici non è arrivata.</span>`); return; }
+    gbMsg("");
+    const h1 = AL.tf === "1h", MB = isMobile(), C = candele(X, h1);
+    if (!C.length) { AL.C = []; AL.cs.setData([]); gbMsg(`<span>Candele non disponibili per ${cur} in questo giro.</span>`); return; }
     AL.C = C; AL.bar = h1 ? 3600 : 900; AL.t0 = C[0].time; AL.co = coGeo();
-    const pf = { type: "price", precision: cur === "ETH" ? 2 : 0, minMove: cur === "ETH" ? .01 : 1 };
-    [AL.cs, AL.ps, AL.cu, AL.cl].forEach(s => s.applyOptions({ priceFormat: pf }));
+    AL.cs.applyOptions({ priceFormat: { type: "price", precision: cur === "ETH" ? 2 : 0, minMove: cur === "ETH" ? .01 : 1 } });
     AL.cs.setData(C);
-    // percorso e cono sulle candele future (15m: una per candela; 1h: il punto a fine di ogni ora)
-    const P = X.percorso, last = C[C.length - 1].time, path = [], cu = [], cl = [], mk = [];
-    let nF = 0;
-    if (P && P.punti && P.punti.length) {
-      const tot = P.n1 + P.n2, off = h1 ? (X.t - last) / 900 : 0, step = h1 ? 4 : 1; nF = Math.ceil((tot + off) / step);
-      for (let k = 0; k <= nF; k++) { const t = Math.max(0, Math.min(tot, k * step - off)), q = lin(P.punti, t), tm = last + k * AL.bar;
-        path.push({ time: tm, value: q[1] }); if (k) { cu.push({ time: tm, value: q[1] + q[2] }); cl.push({ time: tm, value: q[1] - q[2] }); } }
-      const tAt = t => last + Math.ceil((t + off) / step) * AL.bar;
-      if (P.sweep != null) mk.push({ time: tAt(P.n1), position: P.dir === 1 ? "belowBar" : "aboveBar", color: PC, shape: "circle", text: "SWEEP " + pxA(P.sweep) });
-      mk.push({ time: tAt(tot), position: P.dir === 1 ? "aboveBar" : "belowBar", color: PC, shape: P.dir === 1 ? "arrowUp" : "arrowDown" });   // testo TARGET sulla linea di prezzo
-    }
-    AL.ps.setData(path); AL.cu.setData(cu); AL.cl.setData(cl); AL.ps.setMarkers(mk.sort((a, b) => a.time - b.time));
-    AL.pl.forEach(l => AL.cs.removePriceLine(l)); AL.pl = [];
-    const pl = o => AL.pl.push(AL.cs.createPriceLine(Object.assign({ lineWidth: 1, axisLabelVisible: true }, o)));
-    if (P) pl({ price: P.target, color: PC, lineStyle: 2, title: "TARGET" });
-    if (X.bias && X.bias.inv != null) pl({ price: X.bias.inv, color: "#9598a1", lineStyle: 1, title: MB ? "INV." : "INVALIDATION" });
-    if (X.pannello.nearest_below != null) pl({ price: X.pannello.nearest_below, color: GR, lineVisible: false, title: "" });   // etichetta grigia: cluster più vicino sotto
-    const nB = AL.co ? Math.max(0, Math.round((AL.co.P[AL.co.P.length - 1][0] - last) / AL.bar)) : 0;   // spazio a destra anche per il cono calibrato a 4 ore
-    const n = MB ? (h1 ? 56 : 96) : (h1 ? 110 : 200), fut = Math.min(Math.max(nF, nB), Math.round(n * (MB ? .35 : .45)));
+    const last = C[C.length - 1].time, nB = AL.co ? Math.max(0, Math.round((AL.co.P[AL.co.P.length - 1][0] - last) / AL.bar)) : 0;   // spazio a destra per il cono a 4 ore
+    const n = MB ? (h1 ? 56 : 96) : (h1 ? 110 : 200), fut = Math.min(nB, Math.round(n * (MB ? .35 : .45)));
     AL.ch.timeScale().setVisibleLogicalRange({ from: C.length - n, to: C.length - 1 + fut + 2 });
     AL.cs.priceScale().applyOptions({ autoScale: true });
-    alcRe();
+    gbRe();
   }
   // ---- cono calibrato B2 (lezione 148, radar/cono_breve.py → R.breve.cono): fascia 10–90 e mediana dalla chiusura dell'ultima ora
   // (t0) fino a 4 ore. Ancorato alla chiusura della candela del grafico che finisce a t0 (stessa serie che decide l'esito nel registro).
@@ -4086,87 +4035,51 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
     [1, 3].forEach(j => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[j]) : g.moveTo(p[0], p[j])); g.stroke(); });   // bordi 10 e 90, senza il lato verticale
     g.setLineDash([5, 3]); g.strokeStyle = rgba(c, .9); g.lineWidth = 1.5; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[2]) : g.moveTo(p[0], p[2])); g.stroke(); g.restore();
   }
-  const alcRe = () => { if (!AL.rq) AL.rq = requestAnimationFrame(() => { AL.rq = 0; alcPaint(); }); };
-  function alcPaint() {
-    const X = alcX(); if (!AL.ch || !X || !X.ok || !AL.C.length) return;
-    const wrap = $("alcWrap"), W = AL.ch.timeScale().width(), Ht = $("alcChart").clientHeight - AL.ch.timeScale().height(), dpr = window.devicePixelRatio || 1, MB = isMobile();
-    const cv = ["alcBk", "alcFr"].map(id => { const c = $(id), w = wrap.clientWidth, h = $("alcChart").clientHeight;
+  const gbRe = () => { if (!AL.rq) AL.rq = requestAnimationFrame(() => { AL.rq = 0; gbPaint(); }); };
+  function gbPaint() {
+    const X = gbX(); if (!AL.ch || !X || !X.ok || !AL.C.length) return;
+    const wrap = $("gbWrap"), W = AL.ch.timeScale().width(), Ht = $("gbChart").clientHeight - AL.ch.timeScale().height(), dpr = window.devicePixelRatio || 1, MB = isMobile();
+    const cv = ["gbBk", "gbFr"].map(id => { const c = $(id), w = wrap.clientWidth, h = $("gbChart").clientHeight;
       if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = w + "px"; c.style.height = h + "px"; }
       const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); g.save(); g.beginPath(); g.rect(0, 0, W, Ht); g.clip(); return g; });
     const [bk, fr] = cv, ts = AL.ch.timeScale();
     const x = t => ts.logicalToCoordinate((t - AL.t0) / AL.bar), y = p => AL.cs.priceToCoordinate(p);
-    const xN = x(AL.C[AL.C.length - 1].time) + 4, zh = X.zona || 0, c0 = X.close;
-    const inR = p => p >= c0 * .88 && p <= c0 * 1.12;   // Pine drawDistPct = 12
-    const maxW = Math.max(1e-9, ...X.fasce.filter(f => inR(f[0])).map(f => f[3]));
-    const box = (x1, x2, p, h, fill) => { const a = y(p + h), b = y(p - h); if (a == null || b == null || x2 < 0 || x1 > W) return; bk.fillStyle = fill; bk.fillRect(Math.max(x1, -2), a, Math.min(x2, W) - Math.max(x1, -2), Math.max(1, b - a)); };
-    // fasce liquidate (grigie, fino alla candela dello sweep)
-    X.liquidate.forEach(s => { if (!inR(s[0])) return; box(x(s[4]), x(s[5]), s[0], zh * (.35 + .65 * Math.min(1, s[3] / maxW)), rgba(GR, .22)); });
-    // fasce attive: colore della leva, intensità e spessore per peso (Pine: trasparenza 82 − 62 × peso relativo)
-    let F = X.fasce.filter(f => inR(f[0]));
-    if (MB && F.length > 36) F = F.slice().sort((a, b) => b[3] - a[3]).slice(0, 36);   // telefono: le 36 più pesanti
-    F.forEach(f => { const nr = f[3] / maxW; box(x(f[4]), xN, f[0], zh * (.35 + .65 * nr), rgba(TC[f[1]], (18 + 62 * nr) / 100)); });
     coPaint(bk, x, y);
-    // cluster: contorno della leva del livello più pesante, testo "nL / W" a destra (solo se c'è spazio)
-    const P = X.percorso, lab = P && P.sweep != null && y(P.sweep) != null ? [y(P.sweep)] : [], fnt = `600 ${MB ? 10 : 11}px ${css("--font")}`;
-    X.cluster.slice().sort((a, b) => b.w - a.w).forEach((k, i) => { const a = y(k.hi + zh), b = y(k.lo - zh), x1 = Math.max(0, x(k.da)); if (a == null || b == null || b < 0 || a > Ht) return;
-      bk.strokeStyle = rgba(TC[k.tier], .8); bk.lineWidth = 1; bk.strokeRect(x1 + .5, a + .5, Math.max(2, xN - x1), Math.max(2, b - a));
-      const ym = (a + b) / 2; if ((MB && i > 3) || lab.some(v => Math.abs(v - ym) < 15)) return; lab.push(ym);   // niente testi sovrapposti (né all'etichetta SWEEP)
-      fr.font = fnt; fr.textAlign = "right"; fr.textBaseline = "middle"; const tx = `${k.n}L / ${nfIT(k.w, 1)}W`, tw = fr.measureText(tx).width;
-      fr.globalAlpha = .82; fr.fillStyle = css("--card"); fr.fillRect(xN - tw - 10, ym - 7, tw + 6, 14); fr.globalAlpha = 1;
-      fr.fillStyle = rgba(TC[k.tier], 1); fr.fillText(tx, xN - 6, ym); });
-    // liquidazioni REALI Hyperliquid: linea puntinata viola su tutta la larghezza, importo a sinistra
-    const hc = css("--violet"); ((X.hl && X.hl.livelli) || []).forEach(l => { const yy = y(l.prezzo); if (yy == null || yy < 0 || yy > Ht) return;
-      fr.strokeStyle = hc; fr.lineWidth = 1.5; fr.setLineDash([2, 3]); fr.beginPath(); fr.moveTo(0, yy); fr.lineTo(W, yy); fr.stroke(); fr.setLineDash([]);
-      fr.font = fnt; fr.textAlign = "left"; fr.textBaseline = "bottom"; const tx = `HL reali ${l.lato} ${usdM2(l.usd)}`, tw = fr.measureText(tx).width;
-      fr.fillStyle = hc; fr.fillRect(4, yy - 15, tw + 8, 14); fr.fillStyle = "#fff"; fr.fillText(tx, 8, yy - 3); });
-    // pallini degli sweep (Pine: il livello più pesante di ogni leva e lato toccato nella candela)
-    X.pallini.forEach(d => { const xx = x(AL.bar === 900 ? d[0] : Math.floor(d[0] / 3600) * 3600), yy = y(d[1]); if (xx == null || yy == null || xx < -4 || xx > W + 4) return;
-      fr.beginPath(); fr.arc(xx, yy, MB ? 3 : 3.5, 0, 2 * Math.PI); fr.fillStyle = TC[d[2]]; fr.fill(); fr.lineWidth = 1; fr.strokeStyle = css("--card"); fr.stroke(); });
-    alcPrev(bk, fr, x, y, W, Ht, MB);
+    // liquidazioni REALI Hyperliquid: linea puntinata viola su tutta la larghezza, etichetta a sinistra (niente etichette sovrapposte:
+    // a meno di 16 px resta quella del cluster più grande). Il cluster più vicino per lato fuori dal grafico: etichetta sul bordo.
+    const hc = css("--violet"), fnt = `600 ${MB ? 10 : 11}px ${css("--font")}`, px = AL.C[AL.C.length - 1].close, lab = [];
+    const tag = (tx, yy) => { fr.font = fnt; fr.textAlign = "left"; fr.textBaseline = "bottom"; const tw = fr.measureText(tx).width;
+      fr.fillStyle = hc; fr.fillRect(4, yy - 15, tw + 8, 14); fr.fillStyle = "#fff"; fr.fillText(tx, 8, yy - 3); };
+    const H = ((X.hl && X.hl.livelli) || []).map(l => ({ ...l, y: y(l.prezzo) }));
+    H.forEach(l => { if (l.y == null || l.y < 0 || l.y > Ht) return;
+      fr.strokeStyle = hc; fr.lineWidth = 1.5; fr.setLineDash([2, 3]); fr.beginPath(); fr.moveTo(0, l.y); fr.lineTo(W, l.y); fr.stroke(); fr.setLineDash([]); });
+    H.filter(l => l.y != null && l.y >= 0 && l.y <= Ht).sort((a, b) => b.usd - a.usd).forEach(l => { if (lab.some(v => Math.abs(v - l.y) < 16)) return; lab.push(l.y);
+      tag(`HL reali ${l.lato} ${usdM2(l.usd)}`, l.y); });
+    [["short", 1], ["long", -1]].forEach(([lato, s]) => { const fuori = H.filter(l => l.lato === lato && (l.y == null || (s > 0 ? l.y < 0 : l.y > Ht)));
+      if (!fuori.length || H.some(l => l.lato === lato && l.y != null && l.y >= 0 && l.y <= Ht)) return;
+      const l = fuori.sort((a, b) => Math.abs(a.prezzo - px) - Math.abs(b.prezzo - px))[0], yy = s > 0 ? 19 : Ht - 4;
+      tag(`HL reali ${lato} ${pxA(l.prezzo)} ${usdM2(l.usd)} · fuori grafico`, yy); });
     cv.forEach(g => g.restore());
   }
-  // previsioni passate della finestra visibile: percorso tenue (dietro le candele; solo gli ultimi 8, 4 su telefono) e, alla scadenza delle 3 ore, un triangolo nel verso
-  // previsto sul prezzo di chiusura (verde giusta, rosso sbagliata, grigio piatta) con un tratto sottile dal prezzo di partenza
-  const ease = v => .5 - .5 * Math.cos(Math.PI * v);
-  const pathAt = (c, d, tg, sw, n1, n2, t) => { if (sw != null && n1 > 0) { if (t <= n1) return c + (sw - c) * ease(t / n1); c = sw; t -= n1; } return t >= n2 ? tg : c + (tg - c) * ease(t / n2); };
-  function alcPrev(bk, fr, x, y, W, Ht, MB) {
-    const L = pbG().risolte.filter(r => r.f === "alc"); if (!L.length) return;
-    const h1 = AL.bar === 3600, tMin = AL.C[0].time, xb = T => x(h1 ? Math.floor((T - 900) / 3600) * 3600 : T - 900);
-    const xs = T => { if (!h1) return x(T - 900); const l = (T - 1800 - AL.t0) / 3600, i = Math.floor(l), a = x(AL.t0 + i * 3600), b = x(AL.t0 + (i + 1) * 3600);   // 1h: fra due candele
-      return a == null || b == null ? null : a + (b - a) * (l - i); };
-    bk.save(); bk.strokeStyle = rgba(PC, .45); bk.lineWidth = 1.25; bk.setLineDash([3, 3]);
-    L.filter(r => r.tipo === "percorso").slice(-(MB ? 4 : 8)).forEach(r => { if (r.t0 - 900 < tMin) return; const fine = Math.min(r.n1 + r.n2, Math.round(((r.t_esito || r.scad) - r.t0) / 900));
-      bk.beginPath(); let on = false;
-      for (let k = 0; k <= fine; k++) { const xx = xs(r.t0 + k * 900), yy = y(pathAt(r.prezzo, r.dir, r.target, r.sweep, r.n1, r.n2, k)); if (xx == null || yy == null) continue; on ? bk.lineTo(xx, yy) : bk.moveTo(xx, yy); on = true; }
-      bk.stroke(); });
-    bk.restore();
-    const col = { giusta: css("--green"), sbagliata: css("--red"), piatta: css("--label3") }, s = MB ? 5 : 5.5, card = css("--card");
-    L.forEach(r => { if (r.tipo !== "direzione" || r.p_esito == null || r.t0 - 900 < tMin) return;
-      const xx = xb(r.scad), yy = y(r.p_esito), x0 = xs(r.t0), y0 = y(r.prezzo), c = col[r.esito] || col.piatta, d = r.dir;
-      if (xx == null || yy == null || xx < -8 || xx > W + 8) return;
-      if (x0 != null && y0 != null) { fr.strokeStyle = c; fr.globalAlpha = .55; fr.lineWidth = 1; fr.setLineDash([2, 2]); fr.beginPath(); fr.moveTo(x0, y0); fr.lineTo(xx, y0); fr.lineTo(xx, yy); fr.stroke(); fr.setLineDash([]); fr.globalAlpha = 1; }
-      fr.beginPath(); fr.moveTo(xx, yy - d * s); fr.lineTo(xx + s, yy + d * s * .8); fr.lineTo(xx - s, yy + d * s * .8); fr.closePath();
-      fr.fillStyle = c; fr.fill(); fr.lineWidth = 1.25; fr.strokeStyle = card; fr.stroke(); });
-  }
-  function alcShow(force) {
-    if (lazyPending("alc")) return;
+  function gbShow(force) {
+    if (lazyPending("grafico_breve")) return;
     if (!force && AL.a === cur && AL.tfD === AL.tf) return;
-    AL.a = cur; AL.tfD = AL.tf; alcUnskel(); alcRules();
-    const X = alcX();
-    $("alcSub").textContent = X && X.ok ? `${cur} · ${escS(X.exchange)} perp · giro delle ${at(Date.parse(R.alc.ts))}` : cur;
-    if (!X || !X.ok) { $("alcKey").innerHTML = `<p class="k-note">Stime non disponibili per ${cur} in questo giro${X && X.note && X.note.length ? ": " + escS(X.note.join(" · ")) : "."}</p>`;
-      $("alcPan").innerHTML = $("alcLeg").innerHTML = $("alcPrevT").innerHTML = ""; $("alcFoot").textContent = ""; $("alcLive").hidden = $("alcAg").hidden = true; $("alcFull").hidden = true; if (AL.ch) { AL.cs.setData([]); AL.ps.setData([]); AL.cu.setData([]); AL.cl.setData([]); alcPaint(); }
-      $("alcWrap").parentNode.hidden = $("alcTf").hidden = true; return; }   // senza dati: niente riquadro vuoto, resta la riga del pannello
-    $("alcWrap").parentNode.hidden = $("alcTf").hidden = $("alcFull").hidden = false;
-    AL.co = null; alcKey(X); alcPanel(X); alcFoot(X); alcLive(); alcPrevTab(); alcChart(X); alcLegend(X);   // legenda dopo il grafico: numeri del cono riancorati
-    const ag = coX(); $("alcAg").hidden = !(ag && ag.agitata); $("alcAg").textContent = "ora agitata: il cono è meno affidabile (circa 2 volte su 3 dentro)";
+    AL.a = cur; AL.tfD = AL.tf; gbUnskel(); gbRules();
+    const X = gbX();
+    $("gbSub").textContent = X && X.ok ? `${cur} · ${escS(X.exchange)} perp · giro delle ${at(Date.parse(R.grafico_breve.ts))}` : cur;
+    $("gbCoT").innerHTML = coTab(); gbLive();
+    if (!X || !X.ok) { $("gbLeg").innerHTML = ""; $("gbFoot").textContent = ""; $("gbAg").hidden = true; if (AL.ch) { AL.C = []; AL.cs.setData([]); gbPaint(); }
+      $("gbTf").hidden = true; gbMsg(`<span>Candele non disponibili per ${cur} in questo giro${X && X.note && X.note.length ? ": " + escS(X.note.join(" · ")) : "."}</span>`); return; }
+    $("gbTf").hidden = false;
+    AL.co = null; gbFoot(X); gbChart(X); gbLegend(X);   // legenda dopo il grafico: numeri del cono riancorati
+    const ag = coX(); $("gbAg").hidden = !(ag && ag.agitata); $("gbAg").textContent = "Ora agitata: il cono è meno affidabile (circa 2 volte su 3 dentro).";
   }
-  $("alcTf").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b || b.dataset.v === AL.tf) return; AL.tf = st.tf = b.dataset.v; save();
-    $("alcTf").querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", String(x.dataset.v === AL.tf))); alcShow(true); });
-  $("alcTf").querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", String(x.dataset.v === AL.tf)));
-  window.ALC = { show: (a, force) => { cur = a === "ETH" ? "ETH" : "BTC"; alcShow(force); } };
+  $("gbTf").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b || b.dataset.v === AL.tf) return; AL.tf = st.tf = b.dataset.v; save();
+    $("gbTf").querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", String(x.dataset.v === AL.tf))); gbShow(true); });
+  $("gbTf").querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", String(x.dataset.v === AL.tf)));
+  window.GB = { show: (a, force) => { cur = a === "ETH" ? "ETH" : "BTC"; gbShow(force); } };
 })();
-/*@fine:alc*/
+/*@fine:grafico_breve*/
 // ---- pre-analisi della prossima chiusura settimanale (report.preview, radar/preview.py): stima con i dati di oggi,
 // scala delle chiusure con le fasce degli scenari, condizioni, piano se scatta il segnale; dettagli nel pannello
 (function renderPreview() {

@@ -250,12 +250,12 @@ class TestPagina(unittest.TestCase):
         dettaglio, tutti i livelli, calcolatore e registro in richiudibili chiusi (nessun «open» nel markup)."""
         T = self.T
         v = T[T.index('<div class="view" id="v-breve" hidden>'):T.index('<!-- ============ GRAFICO')]
-        for d in ("brStatoD", "brLivD", "alcFull", "alcRules", "brCalc", "brReg", "brRules"):
+        for d in ("brStatoD", "brLivD", "gbFull", "gbRules", "brCalc", "brReg", "brRules"):
             self.assertRegex(v, rf'<details class="[^"]*" id="{d}">')
         self.assertNotRegex(v, r"<details[^>]* open")
         parte = re.search(r"/\*@parte:breve\*/(.*?)/\*@fine:breve\*/", T, re.S).group(1)
         self.assertIn("slice(0, 2)", parte[parte.index("function keyLv("):])
-        self.assertIn('l.tipo === "liq_hl" ? 0 : l.tipo === "trailing" ? 1 : l.tipo === "alc" ? 2 : l.tipo === "giorno" ? 3', parte)
+        self.assertIn('l.tipo === "liq_hl" ? 0 : l.tipo === "trailing" ? 1 : l.tipo === "cono" ? 2 : l.tipo === "giorno" ? 3', parte)   # 14/12/2026: cono al posto dell'ALC
         self.assertIn("st.calcOpen = D.open; save();", parte)            # calcolatore: stato in localStorage (save ha il try/catch)
         self.assertIn('q.stato === true ? `<span class="k-pill warn"', parte)   # squeeze: etichetta solo se vero
 

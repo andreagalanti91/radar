@@ -340,11 +340,12 @@ def split(report: dict, liq_on: bool = False) -> tuple[dict, dict[str, str]]:
         txt = dump(body)
         files[LAZY_FILES[k]] = txt
         r["_lazy"][k] = f"{LAZY_FILES[k]}?v={hashlib.sha1(txt.encode()).hexdigest()[:10]}"
-    alc = r.pop("alc", None)
-    pb = r.pop("previsioni_breve", None)   # registro delle previsioni di breve (radar/previsioni_breve.py): serve solo al grafico ALC
-    if alc is not None:   # liquidazioni stimate ALC della vista Breve (radar/alc.py, ~80 KB): alc.json, scaricato con la libreria dei grafici
-        txt = dump({"alc": alc, **({"previsioni_breve": pb} if pb is not None else {})})
-        files["alc.json"] = txt
-        r["_lazy"]["alc"] = f"alc.json?v={hashlib.sha1(txt.encode()).hexdigest()[:10]}"
+    r.pop("alc", None)   # indicatore ALC tolto il 14/12/2026 (lezione 147): un report vecchio che lo contiene non lo porta in pagina
+    gb = r.pop("grafico_breve", None)
+    pb = r.pop("previsioni_breve", None)   # registro delle previsioni di breve (radar/previsioni_breve.py): serve solo al grafico di Breve
+    if gb is not None:   # candele del grafico della vista Breve (radar/grafico_breve.py): grafico_breve.json, scaricato con la libreria dei grafici
+        txt = dump({"grafico_breve": gb, **({"previsioni_breve": pb} if pb is not None else {})})
+        files["grafico_breve.json"] = txt
+        r["_lazy"]["grafico_breve"] = f"grafico_breve.json?v={hashlib.sha1(txt.encode()).hexdigest()[:10]}"
     files["resto.json"] = dump(resto)
     return r, files

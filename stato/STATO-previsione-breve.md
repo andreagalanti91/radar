@@ -1,6 +1,6 @@
 # STATO — Previsione di breve termine migliorata + registro degli esiti
 
-**Stato:** IN CORSO
+**Stato:** COMPLETATO (12/12/2026)
 **Avvio:** 12/12/2026
 
 ## Prompt originale
@@ -19,4 +19,7 @@ giusta, graficamente mantienila nel grafico" → scheda di avvio (4 fasi) → "O
 Diario: nessun comando ricevuto finora (offset fermo dalle 12:47); verificare il log del run liqsnap 48976026607 a fine giro.
 
 ## Prossima azione
-Attendere PREREG (fase 1) e registro (fase 2) dagli agenti.
+Nessuna. Pubblicati e verificati: registro delle previsioni (65b3f50, run 49009936505) e cono calibrato B2 (2d76cb1, run
+49014273934, sito = artifact). Lezione 148: direzione respinta (52–54%, come il contrarian), cono B2 calibrato (~80%, 2 su 3
+nelle ore agitate). Diario: bot veloce attivo e senza blocchi nelle 5 ore 12:47–17:47 UTC; nessun comando ancora dall'utente.
+Da sorvegliare: copertura del cono a 90 giorni (74–86%), deriva della coda bassa a 24 h; % ALC dal vivo dopo 20 esiti.

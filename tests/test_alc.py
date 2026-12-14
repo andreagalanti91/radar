@@ -1,4 +1,4 @@
-"""ALC Ultimate nel radar (radar/alc.py): motore deterministico, fasce aggiunte e liquidate, formula di liquidazione per
+"""ALC Ultimate (radar/alc.py, solo studio dal 14/12/2026: fuori dal giro e dalla pagina, lezione 147): motore deterministico, fasce aggiunte e liquidate, formula di liquidazione per
 exchange, migliorie sui dati accendibili/spegnibili, test di onestà su passeggiata aleatoria, giro senza rete e con rete finta."""
 import json
 import math
@@ -261,25 +261,3 @@ class TestGiro(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-
-class TestPaginaALC(unittest.TestCase):
-    """Scheda ALC della vista Breve: nota corta sempre visibile, testo lungo nel «Come funziona», 4 numeri senza frecce;
-    le frecce del pannello originale (▲ ▼ ◆ P↑) solo nel «Pannello completo» richiudibile."""
-    T = (Path(__file__).resolve().parent.parent / "radar" / "dashboard_template.html").read_text()
-
-    def test_nota_e_frecce(self):
-        import re
-        T = self.T
-        self.assertIn("Stime, non liquidazioni reali · precisione verificata circa 48% · non è un segnale.", T)
-        self.assertIn("circa il 48% delle volte", T)
-        self.assertNotIn("verifica sui nostri dati è in corso", T)
-        parte = re.search(r"/\*@parte:alc\*/(.*?)/\*@fine:alc\*/", T, re.S).group(1)
-        a, b = parte.index("function alcPanel("), parte.index("function alcKey(")
-        fuori = parte[:a] + parte[b:]
-        fuori = "\n".join(r for r in fuori.splitlines() if not r.lstrip().startswith("//"))
-        for w in ("▲", "▼", "◆", "↑", "↓"):
-            self.assertNotIn(w, fuori)
-        self.assertIn('id="alcFull"><summary>Pannello completo ALC', T)
-        self.assertIn('<div class="alcPan" id="alcPan">', T[T.index('id="alcFull"'):])
-

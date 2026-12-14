@@ -1,5 +1,5 @@
 """Cono calibrato B2 della vista Breve (lezione 148): radar/cono_breve.py, fonte "cono_b2" del registro (radar/previsioni_breve.py)
-e resa nel grafico ALC. Coefficienti: copia di research/previsione_breve/modello.json (il test la confronta con l'originale)."""
+e resa nel grafico della vista Breve (parte «grafico_breve» del template). Coefficienti: copia di research/previsione_breve/modello.json (il test la confronta con l'originale)."""
 import json
 import math
 import re
@@ -155,11 +155,11 @@ class TestCalcolo(unittest.TestCase):
 
 # ════════════════════════════════════ registro ════════════════════════════════════
 def cono_report(t0, prezzo=100.0, log=(-0.01, 0.0, 0.01), regime=1, agitata=False, cand=None, assets=("BTC",)):
-    """report minimo: cono B2 con t0 (chiusura dell'ultima ora) e candele 15m dell'ALC (per ancora ed esiti)."""
+    """report minimo: cono B2 con t0 (chiusura dell'ultima ora) e candele 15m perp del grafico breve (per ancora ed esiti)."""
     co = {a: {"t0_s": t0, "prezzo": prezzo, "regime": regime, "agitata": agitata,
               "oriz": {f"{H}h": {"log": [v * math.sqrt(H) for v in log]} for H in (1, 4, 24)}} for a in assets}
-    alc = {a: {"ok": True, "candele": cand or []} for a in assets}
-    return {"breve": {"cono": {"asset": co}}, "alc": {"asset": alc}}
+    gb = {a: {"ok": True, "candele": cand or []} for a in assets}
+    return {"breve": {"cono": {"asset": co}}, "grafico_breve": {"asset": gb}}
 
 
 def candele(t_start, prezzi):
@@ -191,11 +191,11 @@ class TestRegistro(Base):
         self.assertEqual(pb.giro(cono_report(T0 + 4 * 3600), self.d, T0 + 4 * 3600 + 60)["nuove"], 2)   # 1h e 4h
         self.assertEqual(pb.giro(cono_report(T0 + 2 * 3600), self.d, T0 + 2 * 3600 + 7300)["nuove"], 0)   # cono vecchio: no
 
-    def test_ancora_sulla_candela_dell_alc(self):
+    def test_ancora_sulla_candela_perp(self):
         cand = candele(T0 - 4 * B, [100.0, 100.0, 100.0, 101.0])           # la candela che chiude a t0 vale 101 (perp)
         pb.giro(cono_report(T0, prezzo=100.5, cand=cand), self.d, T0 + 600)
         r = next(x for x in self.reg()["previsioni"] if x["oriz"] == "1h")
-        self.assertEqual((r["prezzo"], r["ancora"]), (101.0, "alc"))
+        self.assertEqual((r["prezzo"], r["ancora"]), (101.0, "perp"))
         self.assertAlmostEqual(r["hi"], round(101.0 * math.exp(0.01), 1))
         pb.giro(cono_report(T0 + 3600, prezzo=100.5), self.d, T0 + 4200)     # senza candela: prezzo del cono
         r = next(x for x in self.reg()["previsioni"] if x["t0"] == T0 + 3600)
@@ -301,23 +301,18 @@ class TestRiepilogo(unittest.TestCase):
         self.assertIn("BTC 4h", R["motivo"])
         self.assertNotIn("ETH 1h", R["motivo"])
 
-    def test_nel_giro_e_grafico_non_affollato(self):
+    def test_nel_giro(self):
         with tempfile.TemporaryDirectory() as d:
             out = pb.giro(cono_report(T0, assets=("BTC", "ETH")), Path(d), T0 + 600)
         self.assertEqual(set(out["cono_b2"]["asset"]), {"BTC", "ETH"})
         self.assertEqual(out["cono_b2"]["asset"]["BTC"]["aperte"], 3)
         self.assertIn("revisione", out["cono_b2"])
-        reg = pb._vuoto()
-        reg["previsioni"] = [finto("BTC", "1h", 0, False, "dentro", self.NOW - 3600 * k, k) for k in range(1, 200)]
-        reg["previsioni"].append({"fonte": "alc", "asset": "BTC", "tipo": "direzione", "oriz": "3h", "t0": self.NOW - 400 * 3600,
-                                  "scad": self.NOW - 397 * 3600, "prezzo": 1.0, "dir": 1, "esito": "giusta", "id": "x"})
-        g = pb.grafico(reg)["BTC"]
-        self.assertEqual([x["f"] for x in g["risolte"]], ["alc"])            # i coni non tolgono posto alle finestre ALC
+        self.assertEqual(set(out["riepilogo"]), {"cono_b2"})
 
 
 class TestPagina(unittest.TestCase):
     T = (ROOT / "radar" / "dashboard_template.html").read_text()
-    PARTE = re.search(r"/\*@parte:alc\*/(.*?)/\*@fine:alc\*/", T, re.S).group(1)
+    PARTE = re.search(r"/\*@parte:grafico_breve\*/(.*?)/\*@fine:grafico_breve\*/", T, re.S).group(1)
 
     def has(self, x, testo=None):
         self.assertTrue(x in (self.PARTE if testo is None else testo), x)
@@ -329,18 +324,17 @@ class TestPagina(unittest.TestCase):
         self.has('o["1h"].log')
         self.has('o["4h"].log.map(v => v / 2)')
         self.has("AL.C.find(b => b.time === t0 - AL.bar)")                   # ancora sulla candela che chiude a t0
-        self.has("b && b.inv, e && e[1], e && e[3]")                         # scala: anche il cono a 4 ore
-        self.has("Math.max(nF, nB)")                                         # spazio a destra per il cono
+        self.has("Math.min(r.priceRange.minValue, e[1]), maxValue: Math.max(r.priceRange.maxValue, e[3])")   # scala: anche il cono a 4 ore
+        self.has("fut = Math.min(nB, ")                                      # spazio a destra per il cono
 
     def test_legenda_e_ora_agitata(self):
-        self.has("Cono calibrato: circa 80% dentro")
-        self.has("cono ALC (stima a mano, ~62%)")
-        self.has("cono calibrato non disponibile in questo giro")
-        self.has("ora agitata: il cono è meno affidabile (circa 2 volte su 3 dentro)")
-        self.has('$("alcAg").hidden = !(ag && ag.agitata)')
-        self.has('<p class="alcAg" id="alcAg" hidden></p><p class="alcLive" id="alcLive" hidden></p>', self.T)
-        self.assertIn(".alcAg{", self.T)
-        self.assertIn("color:var(--orange)", self.T[self.T.index(".alcAg{"):self.T.index(".alcAg{") + 200])
+        self.has("Cono calibrato, circa 80% dentro")
+        self.has("Cono calibrato non disponibile in questo giro")
+        self.has("Ora agitata: il cono è meno affidabile (circa 2 volte su 3 dentro).")
+        self.has('$("gbAg").hidden = !(ag && ag.agitata)')
+        self.has('<p class="gbAg" id="gbAg" hidden></p><div class="gbLeg" id="gbLeg"></div><p class="gbLive" id="gbLive" hidden></p>', self.T)
+        self.assertIn("color:var(--orange)", self.T[self.T.index(".gbAg{"):self.T.index(".gbAg{") + 200])
+        self.assertNotIn("stima a mano", self.T)                             # cono a mano dell'ALC tolto il 14/12/2026
 
     def test_riga_dal_vivo(self):
         self.has("Cono calibrato: dentro <b>${kz.dentro} su ${kz.n} (${pc0(kz.pct)})</b>")
@@ -352,11 +346,11 @@ class TestPagina(unittest.TestCase):
         for x in ('[["7g", "7 giorni"], ["30g", "30 giorni"], ["90g", "90 giorni"]]', "R.previsioni_breve.cono_b2", "pct_sopra", "pct_sotto"):
             self.has(x, f)
         self.has('[["tutti", "Tutte"], ["basso", "Bassa"], ["medio", "Media"], ["alto", "Alta"], ["agitata", "Ore agitate"]]')
-        self.has('f !== "cono_b2"')                                         # niente doppione nella tabella dell'ALC
-        self.has("E.innerHTML = coTab() + ")
+        self.has('$("gbCoT").innerHTML = coTab();')
+        self.has('id="gbCoT"', self.T[self.T.index('id="gbFull"'):self.T.index('id="gbRules"')])
 
     def test_nessuna_direzione_nuova(self):
-        f = self.PARTE[self.PARTE.index("// ---- cono calibrato B2"):self.PARTE.index("const alcRe = ")]
+        f = self.PARTE[self.PARTE.index("// ---- cono calibrato B2"):self.PARTE.index("const gbRe = ")]
         for w in ("rialzo", "ribasso", "long", "short", "▲", "▼"):
             self.assertNotIn(w, f.lower() if w.isalpha() else f)
 

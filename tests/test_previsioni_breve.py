@@ -1,10 +1,12 @@
-"""Registro delle previsioni di breve (radar/previsioni_breve.py) e sua resa nel grafico ALC della vista Breve."""
+"""Registro delle previsioni di breve (radar/previsioni_breve.py). Dal 14/12/2026 la fonte "alc" è dismessa (fuori da FONTI,
+lezione 147): i test della logica degli esiti la rimettono in FONTI solo per la durata del test (Base); TestFonteAlcDismessa
+controlla che il giro vero non registri più previsioni ALC e non le mostri nel riepilogo."""
 import json
 import math
-import re
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from radar import previsioni_breve as pb
 
@@ -30,11 +32,15 @@ def alc_report(t_last, close=100.0, atr=4.0, bias_dir=1, percorso=True, cand=Non
 
 
 class Base(unittest.TestCase):
+    """Fonte "alc" rimessa in FONTI per il test: la logica degli esiti (direzione, percorso, cono) resta da provare."""
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.d = Path(self.tmp.name)
+        self._fonti = mock.patch.dict(pb.FONTI, {"alc": pb.da_alc})
+        self._fonti.start()
 
     def tearDown(self):
+        self._fonti.stop()
         self.tmp.cleanup()
 
     def reg(self):
@@ -268,7 +274,7 @@ class TestRiepilogo(Base):
         self.assertEqual(len(reg["previsioni"]), 20)
         self.assertEqual(min(r["t0"] for r in reg["previsioni"]), now - 86400 - 19 * 10800)    # via le più vecchie
 
-    def test_riepilogo_del_giro_e_grafico(self):
+    def test_riepilogo_del_giro(self):
         t = T0
         for k in range(4):                                                        # 4 finestre da 3 ore
             pb.giro(alc_report(t - B, cand=[]), self.d, t + 60)                  # senza candele: si decide alla fine
@@ -280,49 +286,47 @@ class TestRiepilogo(Base):
         self.assertEqual(s["direzione"]["3h"]["tot"]["ok"], 2)
         self.assertIn("percorso", s)
         self.assertIn("cono", s)
-        g = out["grafico"]["BTC"]
-        self.assertEqual(len({x["t0"] for x in g["risolte"] if x["tipo"] == "direzione"}), 4)
-        self.assertTrue(all(x["f"] == "alc" and "esito" in x for x in g["risolte"]))
-        self.assertTrue(all("esito" not in x for x in g["aperte"]))
+        self.assertNotIn("grafico", out)                                          # segni ALC sul grafico tolti il 14/12/2026
         self.assertLess(len(json.dumps(out)), 20000)
 
 
-class TestPagina(unittest.TestCase):
-    """Grafico ALC: segni degli esiti, riga «dal vivo», legenda e tabellina nel pannello completo."""
-    T = (Path(__file__).resolve().parent.parent / "radar" / "dashboard_template.html").read_text()
-    PARTE = re.search(r"/\*@parte:alc\*/(.*?)/\*@fine:alc\*/", T, re.S).group(1)
+class TestFonteAlcDismessa(unittest.TestCase):
+    """14/12/2026: "alc" fuori da FONTI. Nessuna registrazione nuova; lo storico resta nel file, le aperte ricevono ancora l'esito
+    (candele da report["grafico_breve"]) ma il riepilogo del giro mostra solo le fonti attive."""
 
-    def has(self, x, testo=None):
-        self.assertTrue(x in (self.PARTE if testo is None else testo), x)   # niente dump del template nel messaggio
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.d = Path(self.tmp.name)
 
-    def test_riga_dal_vivo(self):
-        self.has('<p class="alcLive" id="alcLive" hidden></p><div class="alcLeg" id="alcLeg">', self.T)   # sotto il grafico
-        for x in ("Previsioni ALC dal vivo: giuste <b>${w.ok} su ${w.n} (${pc0(w.pct)})</b> negli ultimi 7 giorni",
-                  " · target toccati <b>", "<b>in raccolta</b>", "w.n >= min", "R.previsioni_breve"):
-            self.has(x)
+    def tearDown(self):
+        self.tmp.cleanup()
 
-    def test_segni_e_legenda(self):
-        f = self.PARTE[self.PARTE.index("function alcPrev("):]
-        for x in ('giusta: css("--green")', 'sbagliata: css("--red")', 'piatta: css("--label3")', 'r.f === "alc"', "r.t0 - 900 < tMin"):
-            self.has(x, f)
-        self.has("alcPrev(bk, fr, x, y, W, Ht, MB);")
-        self.has("previsione a 3 ore giusta, sbagliata, piatta")
-        self.has("percorsi passati")
+    def test_fonti_attive(self):
+        self.assertEqual(set(pb.FONTI), {"cono_b2"})
+        self.assertTrue(callable(pb.da_alc))                                      # resta per lo storico e i test
 
-    def test_curva_del_percorso_come_il_motore(self):
-        self.has("const pathAt = (c, d, tg, sw, n1, n2, t) => { if (sw != null && n1 > 0) { if (t <= n1) return c + (sw - c) * ease(t / n1); "
-                 "c = sw; t -= n1; } return t >= n2 ? tg : c + (tg - c) * ease(t / n2); };")
+    def test_nessuna_registrazione_alc(self):
+        out = pb.giro(alc_report(T0 - B), self.d, T0 + 60)
+        self.assertEqual(out["nuove"], 0)
+        self.assertFalse((self.d / pb.FILE).exists())
 
-    def test_tabellina_nel_pannello_completo(self):
-        self.has("function alcPrevTab(")
-        self.has('id="alcPrevT"', self.T[self.T.index('id="alcFull"'):self.T.index('id="alcRules"')])
-        self.has('[["7g", "7 giorni"], ["30g", "30 giorni"], ["tot", "Totale"]]')
+    def test_storico_resta_ma_non_si_mostra(self):
+        with mock.patch.dict(pb.FONTI, {"alc": pb.da_alc}):                       # registrate prima del 14/12
+            pb.giro(alc_report(T0 - B), self.d, T0 + 60)
+        cand = candele(T0, 12, [100.0] * 11 + [102.0], alto=.1, basso=.1)
+        out = pb.giro({"grafico_breve": {"asset": {"BTC": {"ok": True, "candele": cand}}}}, self.d, T0 + 12 * B)
+        R = json.loads((self.d / pb.FILE).read_text())
+        self.assertEqual({r["fonte"] for r in R["previsioni"]}, {"alc"})        # storico nel file
+        d = next(r for r in R["previsioni"] if r["tipo"] == "direzione")
+        self.assertEqual(d["esito"], "giusta")                                    # esito dalle candele del grafico breve
+        self.assertNotIn("alc", out["riepilogo"])                                 # fuori dal riepilogo del giro
+        self.assertIn("alc", pb.riepilogo(pb.carica(self.d), T0 + 12 * B))       # ma ancora leggibile a mano
 
-    def test_dati_in_alc_json(self):
-        from radar.dashboard import split
-        r, files = split({"alc": {"asset": {}}, "previsioni_breve": {"riepilogo": {}}})
-        self.assertNotIn("previsioni_breve", r)
-        self.assertIn("previsioni_breve", json.loads(files["alc.json"]))
+    def test_candele_dal_grafico_breve(self):
+        k = [[T0, 1.0, 2.0, 0.5, 1.5, 9.0]]
+        self.assertEqual(pb.candele_giro({"grafico_breve": {"asset": {"ETH": {"ok": True, "candele": k}}}}), {"ETH": {T0: (1.0, 2.0, 0.5, 1.5)}})
+        self.assertEqual(pb.candele_giro({"grafico_breve": {"asset": {"ETH": {"ok": False}}}, "alc": {"asset": {}}}), {})
+        self.assertEqual(pb.candele_giro({"alc": {"asset": {"ETH": {"ok": True, "candele": k}}}}), {"ETH": {T0: (1.0, 2.0, 0.5, 1.5)}})   # giri vecchi
 
 
 if __name__ == "__main__":
