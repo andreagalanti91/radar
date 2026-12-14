@@ -177,6 +177,105 @@ class TestC2(unittest.TestCase):
         self.assertEqual(val(r, h)[0]["stato"], "parziale")
 
 
+C3 = {**G1, "id": "C3", "autore": "Chento", "data": "2026-12-14", "inizio": "2026-12-14 08:00",
+      "scadenza": "2026-12-21 23:59"}
+I3 = pd.Timestamp("2026-12-14 08:00")
+N_C3 = 7 * 24 + 16         # ore dal 14/12 08:00 al 21/12 23:00 comprese
+C3_N = 47_900.0            # candela neutra: né stop (49.568,2) né target (46.361,8)
+
+
+def ore3(valori):
+    return ore(valori, inizio=I3)
+
+
+class TestC3(unittest.TestCase):
+    def test_aperta_senza_tocchi(self):
+        r, e = val(C3, ore3(n(10, C3_N)))
+        self.assertEqual(r["stato"], "aperta")
+        self.assertFalse(e["cambiato"])
+
+    def test_fallita_stop_prima_del_target(self):
+        r, _ = val(C3, ore3(n(3, C3_N) + [(49_568.2, 47_800, 49_000), (46_000, 44_000, 44_500)]))
+        self.assertEqual((r["stato"], r["data_esito"]), ("fallita", "2026-12-14 11:00"))
+        self.assertIn("-3,57%", r["nota_esito"])
+
+    def test_sotto_lo_stop_non_conta(self):
+        r, _ = val(C3, ore3([(49_568.1, 47_800, 49_000)]))
+        self.assertEqual(r["stato"], "aperta")
+
+    def test_stessa_candela_target_e_stop_fallita(self):
+        r, _ = val(C3, ore3(n(2, C3_N) + [(49_600, 46_300, 47_000)]))
+        self.assertEqual((r["stato"], r["data_esito"]), ("fallita", "2026-12-14 10:00"))
+
+    def test_parziale(self):
+        r, e = val(C3, ore3(n(2, C3_N) + [(47_900, 46_361.8, 46_500)] + n(3, 46_500)))
+        self.assertEqual((r["stato"], r["data_esito"]), ("parziale", "2026-12-14 10:00"))
+        self.assertIn("+3,13%", r["nota_esito"])
+        self.assertTrue(e["cambiato"])
+
+    def test_parziale_poi_riuscita_in_un_giro_successivo(self):
+        base = n(2, C3_N) + [(47_900, 46_300, 46_500)] + n(3, 46_000)
+        r, _ = val(C3, ore3(base))
+        self.assertEqual(r["stato"], "parziale")
+        r2, e = val(r, ore3(base + [(45_000, 44_274.8, 44_500)]))
+        self.assertEqual((r2["stato"], r2["data_esito"]), ("riuscita", "2026-12-14 14:00"))
+        self.assertIn("+7,49%", r2["nota_esito"])
+        self.assertIn("target 1", r2["nota_esito"])
+        self.assertTrue(e["cambiato"])
+
+    def test_riuscita_nello_stesso_giro(self):
+        r, _ = val(C3, ore3([(47_900, 46_300, 46_500), (46_500, 44_000, 44_200)]))
+        self.assertEqual((r["stato"], r["data_esito"]), ("riuscita", "2026-12-14 09:00"))
+
+    def test_t1_e_t2_nella_stessa_candela_riuscita(self):
+        r, _ = val(C3, ore3([(47_900, 44_200, 44_500)]))
+        self.assertEqual((r["stato"], r["data_esito"]), ("riuscita", "2026-12-14 08:00"))
+
+    def test_parziale_poi_stop_resta_parziale(self):
+        h = ore3([(47_900, 46_300, 46_500), (49_600, 46_000, 49_000), (46_000, 44_000, 44_100)] + n(N_C3 - 3, 46_000))
+        r, e = val(C3, h)
+        self.assertEqual((r["stato"], r["data_esito"]), ("parziale", "2026-12-14 08:00"))
+        self.assertTrue(e["cambiato"])
+        r2, e2 = val(r, h)            # giro successivo: resta parziale, nessuna riscrittura
+        self.assertEqual(r2, r)
+        self.assertFalse(e2["cambiato"])
+        self.assertIn("definitiva: stop", e2["dettaglio"])
+
+    def test_parziale_stessa_candela_t2_e_stop_resta_parziale(self):
+        r, _ = val(C3, ore3([(47_900, 46_300, 46_500), (49_600, 44_000, 44_100)]))
+        self.assertEqual(r["stato"], "parziale")
+
+    def test_parziale_alla_scadenza_resta_parziale(self):
+        h = ore3([(47_900, 46_300, 46_500)] + n(N_C3 - 1, 45_000))
+        r, _ = val(C3, h)
+        r2, e = val(r, h)
+        self.assertEqual(r2["stato"], "parziale")
+        self.assertIn("scadenza", e["dettaglio"])
+
+    def test_scaduta_solo_con_tutte_le_ore(self):
+        h = ore3(n(N_C3 - 1, C3_N) + [(48_000, 47_500, 47_000)])
+        self.assertEqual(val(C3, h.iloc[:-1])[0]["stato"], "aperta")
+        r, _ = val(C3, h)
+        self.assertEqual((r["stato"], r["data_esito"]), ("scaduta", "2026-12-21 23:59"))
+        self.assertIn("+1,80%", r["nota_esito"])
+
+    def test_dopo_la_scadenza_e_prima_dell_inizio_non_contano(self):
+        h = ore(n(1, 44_000) + n(N_C3, C3_N) + [(50_000, 44_000, 45_000)], inizio=I3 - pd.Timedelta(hours=1))
+        self.assertEqual(val(C3, h)[0]["stato"], "scaduta")
+
+    def test_buco_ferma_la_lettura(self):
+        h = ore3(n(3, C3_N) + [(47_900, 46_000, 46_500)] + n(N_C3 - 4, C3_N)).drop(I3 + pd.Timedelta(hours=2))
+        r, e = val(C3, h)
+        self.assertEqual(r["stato"], "aperta")
+        self.assertIn("buco", e["dettaglio"])
+
+    def test_esito_finale_non_cambia(self):
+        rf = {**C3, "stato": "fallita", "data_esito": "2026-12-14 11:00", "nota_esito": "x"}
+        self.assertEqual(val(rf, ore3([(47_900, 44_000, 44_100)]))[0], rf)
+        rr = {**C3, "stato": "riuscita", "data_esito": "2026-12-14 11:00", "nota_esito": "x"}
+        self.assertEqual(val(rr, ore3([(50_000, 47_000, 49_000)]))[0], rr)
+
+
 def domeniche(valori: dict, da="2021-01-03", a="2027-08-01", base=100.0) -> pd.Series:
     idx = pd.date_range(da, a, freq="W-SUN")
     s = pd.Series(base, index=idx)
@@ -259,7 +358,7 @@ class TestIdempotenza(unittest.TestCase):
             esiti = muto(P.giro, {"spot_1h": h.iloc[:1]}, daily, now=now, data_dir=tmp, giro_orario=h)
             self.assertEqual(sc.call_count, 0)
             self.assertEqual((tmp / P.FILE).read_text(), prima)
-            self.assertEqual([e["stato"] for e in esiti], ["aperta"] * 3)
+            self.assertEqual([e["stato"] for e in esiti], ["aperta"] * 4)
             h2 = ore(n(3, G1_N) + [(51_800, 50_600, 51_000), (50_400, 49_800, 49_900)])
             now2 = pd.Timestamp("2026-12-10 00:00")
             esiti = muto(P.giro, {"spot_1h": h2.iloc[:1]}, daily, now=now2, data_dir=tmp, giro_orario=h2)
@@ -268,13 +367,15 @@ class TestIdempotenza(unittest.TestCase):
             muto(P.giro, {"spot_1h": h2.iloc[:1]}, daily, now=now2, data_dir=tmp, giro_orario=h2)
             self.assertEqual(sc.call_count, 1)
         righe = P.leggi(tmp / P.FILE)
-        self.assertEqual([r["stato"] for r in righe], ["riuscita", "aperta", "aperta"])
+        self.assertEqual([r["stato"] for r in righe], ["riuscita", "aperta", "aperta", "aperta"])
         self.assertEqual(righe[0]["data_esito"], "2026-12-09 20:00")
         self.assertEqual(list(righe[0]), P.COLONNE)
 
     def test_registro_iniziale(self):
         righe = P.leggi(Path(__file__).resolve().parents[1] / "data" / P.FILE)
-        self.assertEqual([r["id"] for r in righe], ["G1", "C2", "R3"])
+        self.assertEqual([r["id"] for r in righe], ["G1", "C2", "R3", "C3"])
+        c3 = righe[3]
+        self.assertEqual((c3["inizio"], c3["scadenza"], c3["stato"]), ("2026-12-14 08:00", "2026-12-21 23:59", "aperta"))
         self.assertTrue(all(r["stato"] in P.STATI for r in righe))
 
 
