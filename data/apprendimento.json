@@ -191,29 +191,6 @@
     "dato": "lo studio (lezione 135) non dichiara limiti per regola"
    }
   },
-  "previsioni": {
-   "nome": "Previsioni esterne",
-   "stato": "ok",
-   "avvio": "2026-12-09",
-   "n_segnali": 4,
-   "chiusi": 1,
-   "aperti": 3,
-   "wr": 100.0,
-   "medio_pct": null,
-   "cumulato_pct": null,
-   "esiti": {
-    "aperta": 3,
-    "parziale": 0,
-    "riuscita": 1,
-    "fallita": 0,
-    "scaduta": 0
-   },
-   "unita": "WR = riuscite / (riuscite + fallite); le scadute non contano",
-   "limiti": {
-    "stato": "non applicabile",
-    "dato": "previsioni di terzi, nessun backtest"
-   }
-  },
   "eccesso_short": {
    "nome": "Registro eccesso short",
    "stato": "ok",
@@ -337,5 +314,5 @@
   }
  ],
  "decisioni": {},
- "aggiornato": "2026-12-15T07:03Z"
+ "aggiornato": "2026-12-15T09:10Z"
 }
