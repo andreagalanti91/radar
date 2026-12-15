@@ -498,7 +498,7 @@ def daily() -> None:
     report["livelli_famiglie"] = _soft("famiglie di livelli (Grafico)", lambda: mod("livelli_famiglie").build(f, now=_now()))
     # Dwell Levels (radar/dwell_levels.py, definizione di research/dwell_levels PREREG par. 4): candele 15m perp chiuse prima della
     # mezzanotte UTC, livelli fissi per il giorno, linee del Grafico con interruttore. Solo mappa (lezione 140): nessun avviso, W3.2 non cambia
-    report["dwell_levels"] = _soft("Dwell Levels (Grafico)", lambda: mod("dwell_levels").giro(now))
+    report["dwell_levels"] = _soft("Dwell Levels (Grafico)", lambda: mod("dwell_levels").giro(now, data_dir=DATA_DIR))
     report["derivati"] = cz_summary
     # pre-analisi della prossima decisione W3 (chiusura della domenica) con i dati di oggi: solo lettura (radar/preview.py)
     report["preview"] = _soft("pre-analisi W3", lambda: mod("preview").build(f, report)) if wcur else None

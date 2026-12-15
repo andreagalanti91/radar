@@ -161,7 +161,7 @@ def calcola(c: pd.DataFrame, now, cfg: LevelCfg = LevelCfg(), per_lato: int | No
     return {"prezzo": round(px, 2), "dal": w.index[0].strftime("%Y-%m-%d %H:%M"), "al": T.strftime("%Y-%m-%d %H:%M"),
             "valido_per": T.strftime("%Y-%m-%d"), "n_candele": int(len(w)), "n_definizione": len(righe),
             "con_volume": bool(np.nansum(w["quote_volume"].to_numpy()) > 0),
-            "livelli": sorted(vicini("sopra") + vicini("sotto"), key=lambda o: -o["prezzo"])}
+            "livelli": sorted(vicini("sopra") + vicini("sotto"), key=lambda o: -o["prezzo"]), "_tutti": [o["prezzo"] for o in righe]}
 
 
 # ------------------------------------------------------------------ dati e giro orario
@@ -226,9 +226,70 @@ def candele(T: pd.Timestamp, get, n: int) -> tuple[pd.DataFrame | None, str | No
     return None, None
 
 
-def giro(now=None, get=None, cfg: LevelCfg = LevelCfg()) -> dict:
+# ------------------------------------------------------------------ storico (richiesta dell'utente del 15/12/2026: «tutti i livelli, anche passati»)
+# data/dwell_storico.json = {"segmenti": [[prezzo, dal, al], ...], "ultimo": giorno}: giorni UTC dall'epoca (int). Un segmento è un livello
+# rimasto nella lista del giorno per giorni consecutivi, entro ±TOLL_STORICO in log (una fascia della griglia 0,1%, con margine): il
+# prezzo del segmento è quello dell'ultimo giorno. Livelli di giorni senza calcolo (copertura bassa, fonti giù) mancano: il segmento si
+# interrompe. Fonte fino al 30/11/2026: cache dello studio (Binance perp, research/dwell_levels); dopo: il giro (Binance, riserva OKX).
+STORICO = "dwell_storico.json"
+TOLL_STORICO = 0.0011
+
+
+def unisci_giorno(segmenti: list, giorno: int, livelli, toll: float = TOLL_STORICO) -> list:
+    """Aggiunge i livelli di `giorno` ai segmenti (in place e restituiti). Un livello prolunga il segmento più vicino che finiva il giorno
+    prima (entro toll in log, ciascun segmento al massimo una volta); gli altri aprono un segmento nuovo. Idempotente per giorni già
+    presenti (≤ ultimo giorno dei segmenti): nessuna modifica."""
+    if segmenti and giorno <= max(q[2] for q in segmenti):
+        return segmenti
+    aperti = [i for i, q in enumerate(segmenti) if q[2] == giorno - 1]
+    usati: set[int] = set()
+    for p in sorted(float(x) for x in livelli):
+        cand = [(abs(math.log(p / segmenti[i][0])), i) for i in aperti if i not in usati and abs(math.log(p / segmenti[i][0])) <= toll]
+        if cand:
+            i = min(cand)[1]
+            usati.add(i)
+            segmenti[i][0], segmenti[i][2] = round(p, 1), giorno
+        else:
+            segmenti.append([round(p, 1), giorno, giorno])
+    return segmenti
+
+
+def leggi_storico(path) -> dict:
+    import json
+    from pathlib import Path
+    try:
+        d = json.loads(Path(path).read_text())
+        if isinstance(d, dict) and isinstance(d.get("segmenti"), list):
+            return d
+    except (OSError, ValueError):
+        pass
+    return {"segmenti": [], "ultimo": None}
+
+
+def aggiorna_storico(path, giorno: int, livelli) -> dict:
+    """Unisce i livelli del giorno allo storico su disco (scrittura atomica, solo se il giorno è nuovo). Mai eccezioni verso il giro."""
+    import json
+    import os
+    from pathlib import Path
+    d = leggi_storico(path)
+    if d.get("ultimo") is not None and giorno <= int(d["ultimo"]):
+        return d
+    unisci_giorno(d["segmenti"], giorno, livelli)
+    d["ultimo"] = giorno
+    d.setdefault("definizione", "research/dwell_levels PREREG par. 4; segmenti: radar/dwell_levels.py, unisci_giorno")
+    try:
+        tmp = Path(str(path) + ".tmp")
+        tmp.write_text(json.dumps(d, separators=(",", ":")))
+        os.replace(tmp, path)
+    except OSError as e:
+        print(f"[dwell_levels] storico non salvato ({type(e).__name__})")
+    return d
+
+
+def giro(now=None, get=None, cfg: LevelCfg = LevelCfg(), data_dir=None) -> dict:
     """report["dwell_levels"]: livelli del giorno UTC di `now` (candele chiuse prima della mezzanotte). Mai eccezioni: senza
-    candele o con copertura bassa, livelli vuoti e il motivo in "nota_dati"."""
+    candele o con copertura bassa, livelli vuoti e il motivo in "nota_dati". Con data_dir: aggiorna data_dir/dwell_storico.json con i
+    livelli del giorno (tutti, non solo quelli mostrati) e mette i segmenti passati in "storico" (per il Grafico)."""
     if get is None:
         import requests
         get = requests.get
@@ -250,6 +311,16 @@ def giro(now=None, get=None, cfg: LevelCfg = LevelCfg()) -> dict:
         return out
     if fonte != "Binance perp":
         out["nota_dati"] = f"Candele da {fonte} (riserva: lo studio usa il perp Binance)."
+    if data_dir is not None:
+        try:
+            from pathlib import Path
+            g = int((T - pd.Timestamp(0)) // pd.Timedelta(days=1))
+            tutti = out.pop("_tutti", None)
+            st = aggiorna_storico(Path(data_dir) / STORICO, g, tutti if tutti is not None else [o["prezzo"] for o in out["livelli"]])
+            out["storico"] = [q for q in st["segmenti"] if q[2] < g]       # passati: quelli di oggi sono già le linee intere
+        except Exception as e:  # noqa: BLE001
+            print(f"[dwell_levels] storico non aggiornato ({type(e).__name__})")
+    out.pop("_tutti", None)
     print(f"[dwell_levels] BTC livelli del {out['valido_per']} ({fonte}, {out['n_candele']} candele 15m): "
           f"{out['n_definizione']} in tutto, mostrati {len(out['livelli'])}")
     return out

@@ -664,6 +664,63 @@ def applica_prezzo(o: dict, prezzi: dict[str, float]) -> dict:
     return o
 
 
+AZIONI = ("apre_long", "aumenta_long", "riduce_long", "chiude_long", "chiude_long_apre_short",
+          "apre_short", "aumenta_short", "riduce_short", "chiude_short", "chiude_short_apre_long", "nessun_effetto")
+
+
+def _azione(prima: float, dopo: float) -> str:
+    """Effetto di un ordine sulla posizione (in monete, + long / − short) che passa da `prima` a `dopo`."""
+    eps = 1e-12
+    if abs(dopo - prima) <= eps:
+        return "nessun_effetto"
+    if abs(prima) <= eps:
+        return "apre_long" if dopo > 0 else "apre_short"
+    lp = "long" if prima > 0 else "short"
+    if prima * dopo > 0 and abs(dopo) > abs(prima):
+        return "aumenta_" + lp
+    if abs(dopo) <= eps:
+        return "chiude_" + lp
+    if prima * dopo > 0:
+        return "riduce_" + lp
+    return "chiude_long_apre_short" if lp == "long" else "chiude_short_apre_long"
+
+
+def azioni_ordini(ordini: list[dict], posizioni: list[dict]) -> list[dict]:
+    """Aggiunge a ogni ordine in attesa cosa farebbe alla posizione della stessa moneta se fosse eseguito:
+    `azione` (una di AZIONI), `posizione_dopo` (monete, + long / − short), `quota_posizione_pct` (parte della posizione di quel
+    momento che riduce o chiude) e, per gli stop e le prese di profitto che riducono, `ruolo` 'stop_loss' o 'take_profit'.
+    Gli ordini si eseguono nell'ordine in cui il prezzo li incontra: per moneta e verso (sopra o sotto il prezzo di ora), acquisti e
+    vendite insieme, si sommano dal più vicino al più lontano. Così tre vendite da 4 sopra il prezzo su un long da 10 sono
+    «riduce» (40%), «riduce» (67% di quanto resta), «chiude e apre short»; e uno stop sotto il prezzo dopo un acquisto più vicino
+    riduce la posizione già aumentata. Sopra e sotto si leggono ognuno dalla posizione di ora (il prezzo non va da tutte e due le
+    parti insieme). `riduce_solo` (o stop/presa di profitto su tutta la posizione) non può invertire: al massimo chiude."""
+    pos = {p["moneta"]: _f(p.get("monete")) for p in posizioni}
+    gruppi: dict[tuple, list[dict]] = {}
+    for o in ordini:
+        d = o.get("distanza_pct")
+        verso = "?" if d is None else ("sopra" if d >= 0 else "sotto")
+        k = (o["moneta"], verso) if verso != "?" else (o["moneta"], "?", id(o))
+        gruppi.setdefault(k, []).append(o)
+    for k, L in gruppi.items():
+        cur = pos.get(k[0], 0.0)
+        for o in sorted(L, key=lambda o: abs(o.get("distanza_pct") or 0)):
+            q = _f(o.get("quantita"))
+            segno = 1 if o["lato"] == "compra" else -1
+            solo = bool(o.get("riduce_solo") or o.get("su_tutta_la_posizione"))
+            if solo:
+                riducibile = abs(cur) if cur * segno < 0 else 0.0   # si riduce solo una posizione di verso opposto all'ordine
+                q = riducibile if (o.get("su_tutta_la_posizione") or not q) else min(q, riducibile)
+            dopo = cur + segno * q
+            a = _azione(cur, dopo)
+            o["azione"], o["posizione_dopo"] = a, _sig(dopo, 10)
+            if a.startswith(("riduce", "chiude")):
+                o["quota_posizione_pct"] = round(100 * min(abs(cur), q) / abs(cur), 1)
+            if o.get("tipo") in ("stop", "presa di profitto") and a.startswith(("riduce", "chiude")) and not a.endswith(("apre_short", "apre_long")):
+                o["ruolo"] = "stop_loss" if o["tipo"] == "stop" else "take_profit"
+            cur = dopo
+    return ordini
+
+
 def posizione(p: dict) -> dict:
     """Voce `position` di clearinghouseState → posizione aperta."""
     szi = _f(p["szi"])
@@ -765,6 +822,7 @@ def raccogli_stato(api: Api, a: str, dexes: list[str]) -> dict:
                 prezzi[c] = _sig(_f(mids[c]), 8)
     for o in unici:
         applica_prezzo(o, prezzi)
+    azioni_ordini(unici, pos)
     return {"per_dex": per_dex, "posizioni": sorted(pos, key=lambda p: -p["valore"]),
             "ordini": sorted(unici, key=lambda o: (o["moneta"], -o["prezzo"])), "saldi_spot": saldi, "tipo_conto": tipo_conto,
             "staking_hype": staking, "prezzi": dict(sorted(prezzi.items()))}

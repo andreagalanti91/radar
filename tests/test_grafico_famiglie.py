@@ -370,6 +370,7 @@ class EtichetteDwell(EtichetteReali):
     senza prezzo (4 etichette su 5). Stesso report reale del 07/12 con i 5 livelli del 14/12 alle stesse distanze dal prezzo: ogni livello
     ha la sua etichetta «DW …» e nessuna etichetta si sovrappone."""
     DIST = (6.73, -0.08, -1.77, -5.81, -7.58)          # % dal prezzo, livelli calcolati il 14/12/2026
+    G = 20794                                           # 07/12/2026 in giorni UTC dall'epoca (data del report)
 
     @classmethod
     def setUpClass(cls):
@@ -383,7 +384,9 @@ class EtichetteDwell(EtichetteReali):
         rep.pop("_nota", None)
         px = float(rep["livelli"]["prezzo"])
         rep["dwell_levels"] = {"asset": "BTC", "calcolato_al": "2026-12-07 08:00 UTC", "fonte": "Binance perp", "nota_dati": None,
-                               "livelli": [{"prezzo": round(px * (1 + d / 100), 1), "lato": "sopra" if d > 0 else "sotto"} for d in cls.DIST]}
+                               "livelli": [{"prezzo": round(px * (1 + d / 100), 1), "lato": "sopra" if d > 0 else "sotto"} for d in cls.DIST],
+                               # livelli passati (15/12/2026): due segmenti nel tratto visibile, uno del 2010 fuori dal grafico
+                               "storico": [[round(px * 0.95, 1), cls.G - 40, cls.G - 20], [round(px * 1.05, 1), cls.G - 10, cls.G - 2], [9000.0, 14610, 14620]]}
         render(rep, Path(cls.tmp.name) / "index.html")
 
         class Q(http.server.SimpleHTTPRequestHandler):
@@ -414,7 +417,8 @@ class EtichetteDwell(EtichetteReali):
     test_riquadro_fuori_scala_non_tocca_le_etichette = None      # già coperti da EtichetteReali
     test_larghezza_misurata_non_stimata = None
     SOVRAPPOSTE = EtichetteReali.SOVRAPPOSTE.replace("return { n: S.length,", "const ax = document.querySelector('#gxChart').getBoundingClientRect().right - 56; "
-                                                     "return { dw: S.filter(s => /^DW /.test(s.t)).length, fuori: S.filter(s => s.r.right > ax).map(s => s.t), n: S.length,")
+                                                     "return { dw: S.filter(s => /^DW /.test(s.t)).length, passati: document.querySelectorAll('svg.gxDwH line').length, "
+                                                     "fuori: S.filter(s => s.r.right > ax).map(s => s.t), n: S.length,")
 
     def test_nessuna_etichetta_sovrapposta(self):
         for w in (400, 1280):
@@ -423,6 +427,24 @@ class EtichetteDwell(EtichetteReali):
                 self.assertEqual(r["dw"], len(self.DIST), r)
                 self.assertEqual(r["o"], [], r)
                 self.assertEqual(r["fuori"], [], r)                      # nessuna etichetta sotto l'asse dei prezzi
+                self.assertEqual(r["passati"], 2, r)                     # segmenti dei giorni passati nel tratto visibile
+
+    def test_passati_spariscono_spegnendo(self):
+        pg = self.b.new_page(viewport={"width": 1280, "height": 900})
+        port = self.srv.server_address[1]
+        pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{port}/") or "lightweight-charts" in r.request.url else r.abort())
+        pg.add_init_script("localStorage.setItem('radarDwell', '1');")
+        pg.goto(f"http://127.0.0.1:{port}/index.html?demo=1#grafico")
+        try:
+            pg.wait_for_selector("#gxLabs span", timeout=30000)
+        except Exception:  # noqa: BLE001
+            pg.close()
+            self.skipTest("libreria del grafico non raggiungibile (CDN)")
+        pg.wait_for_function("document.querySelectorAll('svg.gxDwH line').length === 2", timeout=5000)
+        self.assertIn("giorni passati", pg.inner_text("#gxDwN"))
+        pg.click("#gxDwSw")
+        pg.wait_for_function("document.querySelectorAll('svg.gxDwH line').length === 0", timeout=5000)
+        pg.close()
 
 
 if __name__ == "__main__":

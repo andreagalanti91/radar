@@ -210,6 +210,59 @@ class Giro(unittest.TestCase):
         self.assertNotIn("grafico_breve.json", files)
 
 
+class Storico(unittest.TestCase):
+    """«Tutti i livelli, anche passati» (15/12/2026): data/dwell_storico.json, segmenti [prezzo, dal, al] in giorni UTC."""
+    def test_unisci_prolunga_apre_chiude(self):
+        seg = []
+        dw.unisci_giorno(seg, 10, [100.0, 200.0])
+        dw.unisci_giorno(seg, 11, [100.05, 300.0])          # 100 → 100,05 entro una fascia: stesso segmento; 200 si chiude
+        dw.unisci_giorno(seg, 13, [100.05])                 # giorno 12 mancante: segmento nuovo
+        self.assertEqual([q[1:] for q in seg], [[10, 11], [10, 10], [11, 11], [13, 13]])
+        self.assertEqual(seg[0][0], 100.0)                  # round(100.05, 1)
+        self.assertEqual(seg[1][0], 200.0)
+
+    def test_fuori_tolleranza_apre_segmento_e_idempotente(self):
+        seg = []
+        dw.unisci_giorno(seg, 1, [100.0])
+        dw.unisci_giorno(seg, 2, [100.2])                   # 0,2% > una fascia: livello diverso
+        self.assertEqual([q[1:] for q in seg], [[1, 1], [2, 2]])
+        dw.unisci_giorno(seg, 2, [500.0])                   # giorno già presente: nessuna modifica
+        self.assertEqual(len(seg), 2)
+
+    def test_un_livello_non_prolunga_due_segmenti(self):
+        seg = []
+        dw.unisci_giorno(seg, 1, [100.0, 100.08])
+        dw.unisci_giorno(seg, 2, [100.04])
+        self.assertEqual(sorted(q[1:] for q in seg), [[1, 1], [1, 2]])
+
+    def test_giro_aggiorna_file_e_manda_i_passati(self):
+        get, c = Giro._get(Giro(), binance=True)
+        with tempfile.TemporaryDirectory() as t:
+            g = int((NOW.floor("D") - pd.Timestamp(0)) // pd.Timedelta(days=1))
+            (Path(t) / dw.STORICO).write_text(json.dumps({"segmenti": [[47000.0, g - 30, g - 20]], "ultimo": g - 1}))
+            out = dw.giro(NOW, get, data_dir=t)
+            st = json.loads((Path(t) / dw.STORICO).read_text())
+            self.assertEqual(st["ultimo"], g)
+            self.assertEqual(len(st["segmenti"]), 1 + dw.calcola(c, NOW)["n_definizione"])   # tutti i livelli, non solo i mostrati
+            self.assertEqual(out["storico"], [[47000.0, g - 30, g - 20]])                     # quelli di oggi sono le linee intere
+            self.assertNotIn("_tutti", out)
+            dw.giro(NOW, get, data_dir=t)                                                        # secondo giro dello stesso giorno
+            self.assertEqual(json.loads((Path(t) / dw.STORICO).read_text()), st)
+
+    def test_senza_data_dir_nessun_file(self):
+        get, _ = Giro._get(Giro())
+        out = dw.giro(NOW, get)
+        self.assertNotIn("storico", out)
+        self.assertNotIn("_tutti", out)
+
+    def test_storico_nel_repo(self):
+        st = json.loads((ROOT / "data" / dw.STORICO).read_text())
+        seg = st["segmenti"]
+        self.assertGreater(len(seg), 2000)
+        self.assertTrue(all(len(q) == 3 and q[0] > 0 and q[1] <= q[2] <= st["ultimo"] for q in seg))
+        self.assertEqual(min(q[1] for q in seg), 18271)                                         # 10/01/2020, primo giorno della cache
+
+
 class Interruttore(unittest.TestCase):
     def test_interruttore_on_off_ricordato(self):
         self.assertIn('dw.id = "gxDwSw"', GF)
@@ -231,13 +284,16 @@ class Interruttore(unittest.TestCase):
     def test_parser(self):
         js = (f"const {{ parseDw }} = require({json.dumps(str(ROOT / 'radar/pages/grafico_famiglie.js'))});\n"
               "console.log(JSON.stringify([parseDw({asset: 'BTC', livelli: [{prezzo: 47000, fonte: 'TPO', ore: 5}, {prezzo: 'x'}, {prezzo: 48000}, {prezzo: 47000}]}),"
-              " parseDw({asset: 'ETH', livelli: []}), parseDw(null), parseDw({asset: 'BTC', livelli: [], nota_dati: 'giù'})]));")
+              " parseDw({asset: 'ETH', livelli: []}), parseDw(null), parseDw({asset: 'BTC', livelli: [], nota_dati: 'giù'}),"
+              " parseDw({asset: 'BTC', livelli: [], storico: [[47000, 1, 3], [0, 1, 2], [48000, 5, 4], [49000, 1.5, 2], 'x', [50000, 7, 7]]})]));")
         with tempfile.TemporaryDirectory() as t:
             p = Path(t) / "x.js"
             p.write_text(js)
             out = subprocess.run([NODE, str(p)], capture_output=True, text=True, timeout=60)
         self.assertEqual(out.returncode, 0, out.stderr)
-        a, eth, nul, vuoto = json.loads(out.stdout)
+        a, eth, nul, vuoto, sto = json.loads(out.stdout)
+        self.assertEqual(sto["storico"], [[47000, 1, 3], [50000, 7, 7]])
+        self.assertEqual(a["storico"], [])
         self.assertEqual([o["prezzo"] for o in a["livelli"]], [48000, 47000])
         self.assertIsNone(eth)
         self.assertIsNone(nul)
