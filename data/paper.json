@@ -3,12 +3,12 @@
  "start": "2026-10-31",
  "capital0": 10000.0,
  "risk": 0.03,
- "capital": 10083.71,
+ "capital": 10039.0,
  "stats": {
   "n": 1,
   "wr": 100.0,
-  "ret": 0.8,
-  "dd": -0.4
+  "ret": 0.4,
+  "dd": -0.8
  },
  "open": {
   "date": "2026-12-11",
@@ -16,31 +16,31 @@
   "side": "long",
   "entry_time": "2026-12-12 04:00:00",
   "entry": 47467.89,
-  "avg": 47515.36,
+  "avg": 46385.0,
   "stop": 43853.79,
-  "tp": 50028.46,
-  "fills": 1,
+  "tp": 48898.11,
+  "fills": 2,
   "exit": "open",
   "exit_date": "2026-12-14",
   "N": 0.534,
-  "pnl_pct": -0.33,
-  "pnl_usd": -33.26,
+  "pnl_pct": -0.77,
+  "pnl_usd": -77.97,
   "risk": 0.03,
-  "pnl_unit": -0.006158671657138117,
+  "pnl_unit": -0.014436774627867554,
   "atr": 3614.1,
   "levels": [
    47467.89,
    45660.84
   ],
   "exit_px": null,
-  "fill_time": null,
-  "exit_time": "2026-12-14 16:00:00",
+  "fill_time": "2026-12-14 20:00:00",
+  "exit_time": "2026-12-14 20:00:00",
   "status": "aperto",
   "filled": [
    true,
-   false
+   true
   ],
-  "limit_expiry": "2026-12-19 04:00:00",
+  "limit_expiry": null,
   "time_exit": "2026-12-26 04:00:00",
   "size_usd": 5400.47
  },
@@ -242,28 +242,28 @@
   ],
   [
    "2026-12-14",
-   10083.71
+   10039.0
   ]
  ],
  "reference": {
   "start": "2022-03-01",
   "n": 106,
   "wr": 79.2,
-  "ret": 87.0,
+  "ret": 86.1,
   "dd": -11.4
  },
- "updated": "2026-12-14 20:00:00",
+ "updated": "2026-12-15 00:00:00",
  "h2": {
   "version": "H2 v1",
   "start": "2026-10-31",
   "capital0": 10000.0,
   "risk": 0.03,
-  "capital": 10083.71,
+  "capital": 10039.0,
   "stats": {
    "n": 1,
    "wr": 100.0,
-   "ret": 0.8,
-   "dd": -0.4
+   "ret": 0.4,
+   "dd": -0.8
   },
   "open": {
    "date": "2026-12-11",
@@ -271,31 +271,31 @@
    "side": "long",
    "entry_time": "2026-12-12 04:00:00",
    "entry": 47467.89,
-   "avg": 47515.36,
+   "avg": 46385.0,
    "stop": 43853.79,
-   "tp": 50028.46,
-   "fills": 1,
+   "tp": 48898.11,
+   "fills": 2,
    "exit": "open",
    "exit_date": "2026-12-14",
    "N": 0.534,
-   "pnl_pct": -0.33,
-   "pnl_usd": -33.26,
+   "pnl_pct": -0.77,
+   "pnl_usd": -77.97,
    "risk": 0.03,
-   "pnl_unit": -0.006158671657138117,
+   "pnl_unit": -0.014436774627867554,
    "atr": 3614.1,
    "levels": [
     47467.89,
     45660.84
    ],
    "exit_px": null,
-   "fill_time": null,
-   "exit_time": "2026-12-14 16:00:00",
+   "fill_time": "2026-12-14 20:00:00",
+   "exit_time": "2026-12-14 20:00:00",
    "status": "aperto",
    "filled": [
     true,
-    false
+    true
    ],
-   "limit_expiry": "2026-12-19 04:00:00",
+   "limit_expiry": null,
    "time_exit": "2026-12-26 04:00:00",
    "size_usd": 5400.47
   },
@@ -497,14 +497,14 @@
    ],
    [
     "2026-12-14",
-    10083.71
+    10039.0
    ]
   ],
   "reference": {
    "start": "2022-03-01",
    "n": 106,
    "wr": 79.2,
-   "ret": 87.0,
+   "ret": 86.1,
    "dd": -11.4
   }
  },
@@ -519,12 +519,12 @@
    "m_long_sotto_sma40w": 0.6,
    "cap": 5.0
   },
-  "capital": 10253.23,
+  "capital": 10229.44,
   "stats": {
    "n": 1,
    "wr": 100.0,
-   "ret": 2.5,
-   "dd": -0.2
+   "ret": 2.3,
+   "dd": -0.4
   },
   "open": {
    "date": "2026-12-11",
@@ -532,34 +532,34 @@
    "side": "long",
    "entry_time": "2026-12-12 04:00:00",
    "entry": 47467.89,
-   "avg": 47515.36,
+   "avg": 46385.0,
    "stop": 43853.79,
-   "tp": 50028.46,
-   "fills": 1,
+   "tp": 48898.11,
+   "fills": 2,
    "exit": "open",
    "exit_date": "2026-12-14",
    "N": 0.28,
-   "pnl_pct": -0.17,
-   "pnl_usd": -17.69,
+   "pnl_pct": -0.4,
+   "pnl_usd": -41.48,
    "risk": 0.0157,
    "dt": -0.0577,
    "below_sma40w": true,
    "perp": false,
-   "pnl_unit": -0.006158671657138117,
+   "pnl_unit": -0.014436774627867554,
    "atr": 3614.1,
    "levels": [
     47467.89,
     45660.84
    ],
    "exit_px": null,
-   "fill_time": null,
-   "exit_time": "2026-12-14 16:00:00",
+   "fill_time": "2026-12-14 20:00:00",
+   "exit_time": "2026-12-14 20:00:00",
    "status": "aperto",
    "filled": [
     true,
-    false
+    true
    ],
-   "limit_expiry": "2026-12-19 04:00:00",
+   "limit_expiry": null,
    "time_exit": "2026-12-26 04:00:00",
    "size_usd": 2872.91
   },
@@ -764,14 +764,14 @@
    ],
    [
     "2026-12-14",
-    10253.23
+    10229.44
    ]
   ],
   "reference": {
    "start": "2022-03-01",
    "n": 106,
    "wr": 79.2,
-   "ret": 233.4,
+   "ret": 232.2,
    "dd": -13.5,
    "trades": [
     {
