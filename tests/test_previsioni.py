@@ -334,6 +334,11 @@ class TestR3(unittest.TestCase):
         self.assertEqual(list(w), [7, 14])
 
 
+# Registro com'era al 14/12/2026 (commit 7dfe754b), congelato: il file vero in data/ cambia quando il giro chiude una previsione
+# (15/12/2026: C3 «riuscita» dal vivo faceva fallire questi test, come per le opzioni il 12/12)
+REG_CONGELATO = Path(__file__).resolve().parent / "dati_previsioni" / "previsioni_esterne_14dic.csv"
+
+
 class TestIdempotenza(unittest.TestCase):
     def test_esito_registrato_non_cambia(self):
         h = ore(n(3, G1_N) + [(51_800, 50_600, 51_000), (50_400, 49_800, 49_900)])
@@ -349,7 +354,7 @@ class TestIdempotenza(unittest.TestCase):
     def test_giro_scrive_solo_se_cambia(self):
         tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, tmp)
-        shutil.copy(Path(__file__).resolve().parents[1] / "data" / P.FILE, tmp / P.FILE)
+        shutil.copy(REG_CONGELATO, tmp / P.FILE)
         prima = (tmp / P.FILE).read_text()
         daily = pd.DataFrame({"close": 100.0}, index=pd.date_range("2021-01-01", "2026-12-08", freq="D"))
         h = ore(n(3, G1_N))
@@ -372,7 +377,7 @@ class TestIdempotenza(unittest.TestCase):
         self.assertEqual(list(righe[0]), P.COLONNE)
 
     def test_registro_iniziale(self):
-        righe = P.leggi(Path(__file__).resolve().parents[1] / "data" / P.FILE)
+        righe = P.leggi(REG_CONGELATO)
         self.assertEqual([r["id"] for r in righe], ["G1", "C2", "R3", "C3"])
         c3 = righe[3]
         self.assertEqual((c3["inizio"], c3["scadenza"], c3["stato"]), ("2026-12-14 08:00", "2026-12-21 23:59", "aperta"))
