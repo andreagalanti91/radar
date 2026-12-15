@@ -4333,6 +4333,8 @@ function renderChart() { // avviata da route() quando grafico.json è arrivato (
       const top = Math.max(0, Math.min(a, b)), bot = Math.min(yMax, Math.max(a, b)); if (bot - top < 1) return "";
       const c = z.ruolo === "sopra" ? "--red" : z.ruolo === "sotto" ? "--green" : "--label2";
       return `<div style="top:${top.toFixed(1)}px;height:${Math.max(3, bot - top).toFixed(1)}px;width:${w}px;--c:var(${c})"></div>`; }).join("");
+    // livelli passati disegnati come segmenti (Dwell Levels storici, radar/pages/grafico_famiglie.js): stesse coordinate delle etichette
+    if (window.GXF && GXF.over) GXF.over({ ch, cs, bars: cur, yMax });
   };
   // larghezza vera di ogni etichetta, misurata nel browser con lo stile di #gxLabs (cache per testo; si azzera quando arrivano i font):
   // la stima a caratteri sbagliava di ~8 px e le etichette in colonna si toccavano (07/12/2026)

@@ -9,7 +9,7 @@ Tre parti, tutte su file che esistono già in data/ (li legge e basta: non li du
      confronto con i limiti del backtest di radar/limiti.py (calo dal massimo, perdite di fila, peggiore operazione);
    - diario reale (data/journal.json, radar/journal.py): slittamento e ritardo medi delle esecuzioni vere contro il modello;
    - scanner sulla carta (data/scanner_registro.json), TRX sulla carta (data/trx_carta.json), emergenti V3 sulla carta
-     (data/emergenti_carta.json), uscite sulla carta (data/uscite_carta.json), previsioni esterne (data/previsioni_esterne.csv),
+     (data/emergenti_carta.json), uscite sulla carta (data/uscite_carta.json),
      registro dell'eccesso short (data/eccesso_short.csv).
    Per ognuno: segnali, chiusi, aperti, WR, rendimento medio e cumulato; «dentro» / «fuori dai limiti» quando un backtest o una
    soglia sono dichiarati, altrimenti «non dichiarato». Registro mancante, vuoto o illeggibile = stato con il motivo, mai zeri
@@ -47,7 +47,7 @@ NOTA = ("Solo dati: registro dei segnali in avanti e revisione settimanale dei c
         "applica da sola: decide l'utente. Nessun avviso.")
 NOMI = {"w32_btc": "W3.2 BTC", "w32_eth": "W3.2 ETH", "diario": "Diario reale (W3.2)", "scanner": "Scanner sulla carta",
         "trx": "TRX sulla carta", "emergenti": "Emergenti V3 sulla carta", "uscite_carta": "Uscite sulla carta",
-        "previsioni": "Previsioni esterne", "eccesso_short": "Registro eccesso short"}
+        "eccesso_short": "Registro eccesso short"}
 
 
 # ------------------------------------------------------------------ utilità
@@ -338,19 +338,6 @@ def _uscite(dd: Path) -> dict:
             "limiti": {"stato": "non dichiarato", "dato": "lo studio (lezione 135) non dichiara limiti per regola"}}
 
 
-def _previsioni(dd: Path) -> dict:
-    rows, st = _leggi_csv(dd / "previsioni_esterne.csv")
-    if st != "ok":
-        return _assente("previsioni", st)
-    c = {s: sum((r.get("stato") or "") == s for r in rows) for s in ("aperta", "parziale", "riuscita", "fallita", "scaduta")}
-    dec = c["riuscita"] + c["fallita"]
-    return {"nome": NOMI["previsioni"], "stato": "ok", "avvio": min((r.get("data") or "") for r in rows) or None,
-            "n_segnali": len(rows), "chiusi": c["riuscita"] + c["fallita"] + c["scaduta"], "aperti": c["aperta"] + c["parziale"],
-            "wr": round(c["riuscita"] / dec * 100, 1) if dec else None, "medio_pct": None, "cumulato_pct": None, "esiti": c,
-            "unita": "WR = riuscite / (riuscite + fallite); le scadute non contano",
-            "limiti": {"stato": "non applicabile", "dato": "previsioni di terzi, nessun backtest"}}
-
-
 def _eccesso(dd: Path) -> dict:
     rows, st = _leggi_csv(dd / "eccesso_short.csv")
     if st != "ok":
@@ -376,7 +363,7 @@ def registro(report: dict | None, data_dir, now=None) -> tuple[dict, list[str]]:
              "diario": lambda: _diario(journal, "ok" if journal is not None else (jst if jst != "ok" else "illeggibile")),
              "scanner": lambda: _scanner(dd, now, controlli), "trx": lambda: _trx(dd, now, controlli),
              "emergenti": lambda: _emergenti(dd, now, controlli), "uscite_carta": lambda: _uscite(dd),
-             "previsioni": lambda: _previsioni(dd), "eccesso_short": lambda: _eccesso(dd)}
+             "eccesso_short": lambda: _eccesso(dd)}
     out = {}
     for sid, fn in passi.items():
         try:

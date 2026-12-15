@@ -45,6 +45,20 @@ const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ot
 const get = async u => { const r = await fetch(BASE + u, { cache: "no-cache" }); if (!r.ok) throw new Error(u + " HTTP " + r.status); return r.json(); };
 const CF = { liquidazione: ["liquidata", "warn"], regolamento: ["chiusa d'ufficio: contratto ritirato"], incerta: ["chiusura forzata incerta", "warn"] };
 
+// ---- cosa farebbe un ordine in attesa se eseguito (campo `azione` di radar/seguiti.py, azioni_ordini): etichetta, freccia, colore
+// (l = verso long, s = verso short, n = riduce o chiude). Testo sempre presente, il colore aiuta soltanto
+const AZ = { apre_long: ["Apre long", "↑", "l"], aumenta_long: ["Aumenta long", "↑", "l"], riduce_long: ["Riduce long", "−", "n"], chiude_long: ["Chiude long", "×", "n"],
+  chiude_long_apre_short: ["Chiude long e apre short", "⇅", "s"], apre_short: ["Apre short", "↓", "s"], aumenta_short: ["Aumenta short", "↓", "s"],
+  riduce_short: ["Riduce short", "−", "n"], chiude_short: ["Chiude short", "×", "n"], chiude_short_apre_long: ["Chiude short e apre long", "⇅", "l"], nessun_effetto: ["Nessun effetto", "·", "n"] };
+const RUOLO = { stop_loss: ["Stop loss", "sl"], take_profit: ["Take profit", "tp"] };
+// dati senza `azione` (file scritti prima del 15/12/2026): ogni ordine letto da solo rispetto alla posizione di ora
+const azDi = (o, p) => { const m = p ? p.monete : 0, sg = o.lato === "compra" ? 1 : -1;
+  if (!m) return o.riduce_solo ? "nessun_effetto" : sg > 0 ? "apre_long" : "apre_short";
+  const lp = m > 0 ? "long" : "short"; if (m * sg > 0) return o.riduce_solo ? "nessun_effetto" : "aumenta_" + lp;
+  return o.quantita && o.quantita < Math.abs(m) ? "riduce_" + lp : o.riduce_solo || o.quantita === Math.abs(m) ? "chiude_" + lp : `chiude_${lp}_apre_${lp === "long" ? "short" : "long"}`; };
+const azB = (a, n) => { const z = AZ[a] || AZ.nessun_effetto; return `<span class="sg-az ${z[2]}"><b aria-hidden="true">${z[1]}</b>${z[0]}${n ? ` <i>×${nfIT(n)}</i>` : ""}</span>`; };
+const ruoloB = r => RUOLO[r] ? `<span class="sg-rl ${RUOLO[r][1]}">${RUOLO[r][0]}</span>` : "";
+
 // ---- numeri ricavati dal JSON del wallet (radar/seguiti.py). Le operazioni "polvere" (sotto 100 $ di esposizione massima, residui di
 // inversioni) restano nelle somme ma non nei conteggi né nell'elenco
 function derive(d) {
@@ -66,6 +80,7 @@ function derive(d) {
   const sc = {}; (d.ordini || []).forEach(o => { (sc[o.moneta] = sc[o.moneta] || []).push(o); });
   const scala = Object.entries(sc).map(([moneta, L]) => { const px = pxOf(moneta);
     const liv = L.map(o => ({ prezzo: o.prezzo, quantita: o.quantita, valore: o.valore, lato: o.lato, tipo: o.tipo, rs: !!o.riduce_solo,
+      az: o.azione || azDi(o, pos[moneta]), ruolo: o.ruolo || null, quota: o.quota_posizione_pct ?? null, dopo: o.posizione_dopo ?? null,
       dist: o.distanza_pct != null ? o.distanza_pct : px && o.prezzo ? (o.prezzo / px - 1) * 100 : null })).sort((a, b) => Math.abs(a.dist ?? 1e9) - Math.abs(b.dist ?? 1e9));
     const ds = liv.map(l => l.dist).filter(x => x != null).map(Math.abs);
     return { moneta, px, liv, valore: sum(liv, l => l.valore), d0: liv[0].dist, min: ds.length ? Math.min(...ds) : null, max: ds.length ? Math.max(...ds) : null, pos: pos[moneta] || null }; })
@@ -117,7 +132,7 @@ function monthBars(mm) {   // barre per mese (verde/rosso = risultato)
 const LX = d => Math.max(0, Math.min(100, (Math.log10(Math.max(Math.abs(d), 5)) - Math.log10(5)) / (Math.log10(2000) - Math.log10(5)) * 100));
 const strip = s => `<span class="sg-strip" aria-hidden="true">${[10, 100, 1000].map(g => `<i class="g" style="left:${LX(g).toFixed(2)}%"></i>`).join("")}` +
   (s.min != null ? `<i class="bd" style="left:${LX(s.min).toFixed(2)}%;width:${Math.max(.6, LX(s.max) - LX(s.min)).toFixed(2)}%"></i>` : "") +
-  `${s.liv.filter(l => l.dist != null).map(l => `<i class="lv${l.lato === "compra" ? " b" : ""}" style="left:${LX(l.dist).toFixed(2)}%"></i>`).join("")}</span>`;
+  `${s.liv.filter(l => l.dist != null).map(l => `<i class="lv ${AZ[l.az] ? AZ[l.az][2] : "n"}" style="left:${LX(l.dist).toFixed(2)}%"></i>`).join("")}</span>`;
 // linea del tempo dei movimenti di un'operazione: movimenti in sequenza (non in scala di tempo), prezzo sopra e dimensione sotto
 function timeline(o) {
   const ev = o.eventi || []; if (!ev.length) return `<p class="k-note">Posizione aperta prima del ${dmy(S.D[S.addr].copertura_dal)} e mai toccata: nessun movimento visibile.</p>`;
@@ -239,30 +254,40 @@ const sPos = (d, X) => { const P = (d.posizioni || []).slice().sort((a, b) => b.
     kRow("", "Garanzia impegnata", "soldi bloccati per tenere aperte le posizioni", `<b>${usdC(c.margine_usato)}</b>`) +
     `</div><p class="k-note">${L.length ? `Prezzo di chiusura forzata più vicino: ${E(nm(L[0].p.moneta))} a ${pcF(L[0].x)} dal prezzo di ora.` : "Prezzo di chiusura forzata non indicato dall'API per queste posizioni."}</p></div></details></div>`; };
 
-const ladFx = s => { const v = s.liv.filter(l => l.lato === "vende").length, c = s.liv.length - v, p = s.pos && s.pos.lato;
-  if (s.liv.every(l => l.rs)) return "ridurrebbe la posizione";
-  if (v && c) return `${v} in vendita, ${c} in acquisto`;
-  return v ? (p === "short" ? "aumenterebbe lo short" : p === "long" ? "ridurrebbe il long" : "aprirebbe uno short")
-    : (p === "long" ? "aumenterebbe il long" : p === "short" ? "ridurrebbe lo short" : "aprirebbe un long"); };
+// effetto degli ordini di una moneta, raggruppato per azione nell'ordine in cui il prezzo li incontra (testo condizionale: se eseguiti)
+const azGrp = s => { const g = []; s.liv.forEach(l => { const x = g.find(y => y.az === l.az); if (x) { x.n++; x.v += l.valore || 0; } else g.push({ az: l.az, n: 1, v: l.valore || 0 }); }); return g; };
+const FX = { apre_long: "aprirebbe un long", aumenta_long: "aumenterebbe il long", riduce_long: "ridurrebbe il long", chiude_long: "chiuderebbe il long",
+  chiude_long_apre_short: "chiuderebbe il long e aprirebbe uno short", apre_short: "aprirebbe uno short", aumenta_short: "aumenterebbe lo short",
+  riduce_short: "ridurrebbe lo short", chiude_short: "chiuderebbe lo short", chiude_short_apre_long: "chiuderebbe lo short e aprirebbe un long", nessun_effetto: "non cambierebbe la posizione" };
+const ladFx = s => azGrp(s).map(g => `${g.n === 1 ? "1" : g.n} ${FX[g.az] || ""}`).join(", ");
+const posCtx = (s, X) => { const p = s.pos;
+  return p ? `<div class="sg-pc"><span>Posizione ora</span>${kSide(p.lato)}<b>${qtyF(p.monete)} ${E(nm(s.moneta))}</b><span>vale <b>${usdC(p.valore)}</b></span>${p.ingresso ? `<span>ingresso <b>${pxF(p.ingresso)}</b></span>` : ""}<span>prezzo ora <b>${pxF(s.px)}</b></span></div>`
+    : `<div class="sg-pc"><span>Nessuna posizione su ${E(nm(s.moneta))}</span><span>prezzo ora <b>${pxF(s.px)}</b></span></div>`; };
+const legenda = `<div class="sg-leg" role="note"><span><span class="sg-az l"><b aria-hidden="true">↑</b>Apre/Aumenta long</span></span><span><span class="sg-az s"><b aria-hidden="true">↓</b>Apre/Aumenta short</span></span>` +
+  `<span><span class="sg-az n"><b aria-hidden="true">−</b>Riduce</span> toglie una parte della posizione; <b>×</b> la chiude; <b>⇅</b> la chiude e apre quella opposta</span></div>`;
 function bOrd(d, X) {
   const Sc = X.scala, O = d.ordini || []; if (!Sc.length) return card("sgOrd", "Ordini in attesa", `<p class="k-ans">Nessun ordine in attesa.</p>`, "", "full");
-  const near = Sc[0], up = O.every(o => o.distanza_pct == null || o.distanza_pct > 0), down = O.every(o => o.distanza_pct == null || o.distanza_pct < 0);
-  const lati = X.nVende && !X.nCompra ? ", tutti di vendita" : X.nCompra && !X.nVende ? ", tutti di acquisto" : `: ${X.nVende} di vendita e ${X.nCompra} di acquisto`;
-  const ans = `${O.length} ${O.length === 1 ? "ordine" : "ordini"}${lati}${up ? ", sopra il prezzo" : down ? ", sotto il prezzo" : ""}. ${X.nStop ? X.nStop + " sono stop o prese di profitto." : "Nessuno stop o presa di profitto."}`;
-  const stats = `<div class="sg-st">${kStat("Valore degli ordini", usdC(X.ordVal), `su ${Sc.length} ${Sc.length === 1 ? "moneta" : "monete"}`)}${kStat("Il più vicino", `${E(nm(near.moneta))} a ${pcD(near.d0)}`, `${usdC(near.liv[0].valore)} a ${pxF(near.liv[0].prezzo)}`)}</div>`;
-  const rows = Sc.slice(0, 6).map(s => `<button type="button" data-sheet="ord" data-m="${E(s.moneta)}" aria-haspopup="dialog" aria-label="${E(nm(s.moneta))}: ${pl(s.liv.length, "ordine", "ordini")} per ${usdC(s.valore)}, il più vicino a ${pcD(s.d0)} dal prezzo. Apri i livelli">` +
-    `<span class="t"><b>${E(nm(s.moneta))}</b><small>${s.liv.length} ${s.liv.length === 1 ? "livello" : "livelli"} · ${ladFx(s)}</small></span>${strip(s)}` +
+  const near = Sc[0], L = Sc.flatMap(s => s.liv), nA = L.filter(l => AZ[l.az] && AZ[l.az][2] !== "n").length, nR = L.length - nA;
+  const ans = `${pl(O.length, "ordine", "ordini")}: se eseguiti, ${nA === L.length ? "tutti aprirebbero o aumenterebbero posizioni" : nR === L.length ? "tutti ridurrebbero o chiuderebbero posizioni" : `${nA} aprirebbero o aumenterebbero posizioni, ${nR} le ridurrebbero o chiuderebbero`}. ${X.nStop ? (X.nStop === 1 ? "1 è uno stop, una presa di profitto o solo per ridurre." : X.nStop + " sono stop, prese di profitto o solo per ridurre.") : "Nessuno stop o presa di profitto."}`;
+  const stats = `<div class="sg-st">${kStat("Valore degli ordini", usdC(X.ordVal), `su ${Sc.length} ${Sc.length === 1 ? "moneta" : "monete"}`)}${kStat("Il più vicino", `${E(nm(near.moneta))} a ${pcD(near.d0)}`, `${(AZ[near.liv[0].az] || AZ.nessun_effetto)[0].toLowerCase()} · ${usdC(near.liv[0].valore)} a ${pxF(near.liv[0].prezzo)}`)}</div>`;
+  const rows = Sc.slice(0, 6).map(s => `<button type="button" data-sheet="ord" data-m="${E(s.moneta)}" aria-haspopup="dialog" aria-label="${E(nm(s.moneta))}: ${pl(s.liv.length, "ordine", "ordini")} per ${usdC(s.valore)}; se eseguiti ${ladFx(s)}. Apri i livelli">` +
+    `<span class="t"><b>${E(nm(s.moneta))}${s.pos ? kSide(s.pos.lato, `${s.pos.lato === "long" ? "Long" : "Short"} ${usdC(s.pos.valore)}`) : ""}</b><small>${s.pos ? "" : "nessuna posizione · "}${pl(s.liv.length, "ordine", "ordini")}</small>` +
+    `<span class="sg-azs">${azGrp(s).map(g => azB(g.az, g.n > 1 ? g.n : 0)).join("")}</span></span>${strip(s)}` +
     `<span class="rv"><b>${usdC(s.valore)}</b><small>da ${pcD(s.d0)}</small></span></button>`).join("");
   const ax = `<div class="sg-ax" aria-hidden="true">${[[10, "10%"], [100, "100%"], [1000, "1.000%"]].map(g => `<span style="left:${LX(g[0]).toFixed(2)}%">${g[1]}</span>`).join("")}</div>`;
-  return card("sgOrd", "Ordini in attesa", `<p class="k-ans">${ans}</p>${stats}<div class="sg-sub"><div class="sg-lad">${rows}</div>${ax}</div>` +
-    `<p class="k-note">Ogni tacca è un ordine, messa alla sua distanza dal prezzo di ora (piena = vendita, vuota = acquisto): scatta solo se il prezzo arriva fin lì.</p>` +
+  return card("sgOrd", "Ordini in attesa", `<p class="k-ans">${ans}</p>${stats}${legenda}<div class="sg-sub"><div class="sg-lad">${rows}</div>${ax}</div>` +
+    `<p class="k-note">Accanto alla moneta la posizione di ora. Ogni tacca è un ordine alla sua distanza dal prezzo, colorata come l'etichetta: scatta solo se il prezzo arriva fin lì.</p>` +
     (Sc.length > 6 ? `<button type="button" class="sg-txt" data-sheet="ord">Tutte le ${Sc.length} monete${ico("chev")}</button>` : ""), "ord", "full");
 }
-const sOrd = (d, X, m) => `<div class="kSheet"><section class="k-sec"><p class="k-ans sm">Ordini inseriti e non ancora eseguiti. Dicono dove comprerebbe o venderebbe, non che il prezzo ci arriverà.</p></section>` +
-  X.scala.map(s => `<details class="k-det"${s.moneta === m ? " open" : ""}><summary><span>${E(nm(s.moneta))} · ${s.liv.length} ${s.liv.length === 1 ? "livello" : "livelli"} · ${usdC(s.valore)}</span></summary><div class="k-detB">` +
-    `<p class="k-note">Prezzo ora ${pxF(s.px)} · ${ladFx(s)}${s.pos ? ` (posizione ${s.pos.lato} che vale ${usdC(s.pos.valore)})` : ""}.</p>` +
-    `<div class="sg-tb"><div class="h"><span>Prezzo</span><span>Distanza</span><span>Quantità</span><span>Valore</span></div>${s.liv.map(l => `<div><b>${pxF(l.prezzo)}${l.lato === "compra" ? " ↓" : ""}</b><span>${pcD(l.dist)}</span><span>${qtyF(l.quantita)}</span><span>${usdC(l.valore)}</span></div>`).join("")}</div></div></details>`).join("") +
-  `<p class="k-note">↓ = ordine di acquisto. Si vedono solo gli ordini in attesa adesso, non quelli inseriti e poi cancellati. Prezzi letti il ${dm(d.aggiornato_il)} alle ${hm(d.aggiornato_il)} UTC.</p></div>`;
+const ordRow = (l, s) => { const c = nm(s.moneta), q = l.quota != null && AZ[l.az] && /^(riduce|chiude)/.test(l.az) ? ` · <span class="q">−${nfIT(l.quota, l.quota < 10 ? 1 : 0)}% della posizione</span>` : "";
+  const dopo = l.dopo != null && s.pos && l.az !== "nessun_effetto" ? ` · dopo: ${l.dopo ? `${l.dopo > 0 ? "long" : "short"} ${qtyF(l.dopo)}` : "nessuna posizione"}` : "";
+  const tipo = l.tipo && l.tipo !== "limite" ? ` (${l.tipo})` : l.rs ? " (solo per ridurre)" : "";
+  return `<div class="sg-oR"><span class="a">${azB(l.az)}${ruoloB(l.ruolo)}</span><span class="p">${pxF(l.prezzo)}</span>` +
+    `<small>${pcD(l.dist)} dal prezzo · ${l.lato === "compra" ? "acquisto" : "vendita"}${tipo} di <span class="q">${qtyF(l.quantita)} ${E(c)}</span> (${usdC(l.valore)})${q}${dopo}</small></div>`; };
+const sOrd = (d, X, m) => `<div class="kSheet"><section class="k-sec"><p class="k-ans sm">Ordini inseriti e non ancora eseguiti, con cosa farebbero alla posizione se il prezzo ci arrivasse. Non dicono che ci arriverà.</p>${legenda}</section>` +
+  X.scala.map(s => `<details class="k-det"${s.moneta === m ? " open" : ""}><summary><span>${E(nm(s.moneta))} · ${pl(s.liv.length, "ordine", "ordini")} · ${usdC(s.valore)}</span></summary><div class="k-detB">` +
+    posCtx(s, X) + `<div>${s.liv.map(l => ordRow(l, s)).join("")}</div></div></details>`).join("") +
+  `<p class="k-note">Gli ordini sono in sequenza, dal più vicino al prezzo: ognuno parte dalla posizione lasciata dai precedenti dalla stessa parte del prezzo (sopra e sotto si leggono separatamente). La parte tolta è sulla posizione di quel momento. Si vedono solo gli ordini in attesa adesso, non quelli inseriti e poi cancellati. Prezzi letti il ${dm(d.aggiornato_il)} alle ${hm(d.aggiornato_il)} UTC.</p></div>`;
 
 // operazioni: filtri, ordine, righe ad accordion
 const opKey = o => o.stato === "aperta" ? (o.eventi && o.eventi.length ? o.eventi[o.eventi.length - 1][0] * 1e3 : 0) : Date.parse(o.chiusa_il);
@@ -447,6 +472,25 @@ root.addEventListener("click", e => {
   if (q("[data-more]")) { S.n += 20; root.querySelector("#sgOpsL").innerHTML = opsHtml(d, X); return; }
   if (q("[data-ord]")) { S.ord = S.ord === "data" ? "valore" : "data"; S.n = 8; root.querySelector("#sgOrdB").textContent = "Ordine: " + (S.ord === "data" ? "più recenti" : "più grandi"); root.querySelector("#sgOpsL").innerHTML = opsHtml(d, X); }
 });
+
+// stile delle etichette degli ordini in attesa (azione, stop loss / take profit, posizione di ora, legenda)
+if (!document.getElementById("sgAzCss")) document.head.insertAdjacentHTML("beforeend", `<style id="sgAzCss">
+.sg-az{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 7px;border-radius:999px;background:var(--fill);color:var(--label2);font:600 .75rem/1.35 var(--font);white-space:nowrap;max-width:100%}
+.sg-az>b{font-weight:700;font-size:.875rem;line-height:1}.sg-az>i{font-style:normal;font-weight:500;opacity:.85}
+.sg-az.l{background:var(--green-bg);color:var(--green-ink)}.sg-az.s{background:var(--red-bg);color:var(--red-ink)}
+.sg-rl{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font:600 .75rem/1.35 var(--font);white-space:nowrap;border:1px solid currentColor}
+.sg-rl.sl{color:var(--orange)}.sg-rl.tp{color:var(--tint)}
+.sg-azs{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.sg-strip .lv.l{background:var(--green);opacity:.85}.sg-strip .lv.s{background:var(--red);opacity:.85}.sg-strip .lv.n{background:var(--label3);opacity:.9}
+.sg-pc{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:10px 12px;border-radius:14px;background:var(--card2);border:1px solid var(--line);font:500 .8125rem/1.4 var(--font);color:var(--label2);margin-bottom:6px}
+.sg-pc b{color:var(--label);font-variant-numeric:tabular-nums}
+.sg-oR{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);min-width:0}
+.sg-oR:first-of-type{border-top:0}.sg-oR .a{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+.sg-oR .p{text-align:right;font:700 .9375rem/1.3 var(--font);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sg-oR small{grid-column:1/3;font:500 .8125rem/1.4 var(--font);color:var(--label2);font-variant-numeric:tabular-nums}
+.sg-oR small .q{color:var(--label);font-weight:600}
+.sg-leg{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font:500 .8125rem/1.5 var(--font);color:var(--label2);margin:4px 0}.sg-leg b{color:var(--label)}\n.sg-lad .t b .k-side{margin-left:8px;padding:2px 8px 2px 6px;font-size:.75rem}
+</style>`);
 
 (async () => {
   root.innerHTML = `<div class="sg-top"><span class="cap">Hyperliquid</span><h1>Wallet seguiti</h1><p class="sg-warn">${ico("warn")}<span>Contesto, non segnale: si guarda come operano, non si copiano. Non è consulenza finanziaria.</span></p></div><div class="sg-ws" id="sgList"><p class="k-note">Caricamento…</p></div><div id="sgProp"></div><div id="sgDet"></div>`;

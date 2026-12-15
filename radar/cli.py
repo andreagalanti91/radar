@@ -419,9 +419,7 @@ def daily() -> None:
     from importlib import import_module as _im   # import isolato: un modulo rotto non ferma il giro
     from .data import DATA_DIR as _ddir
     provlog_out = _soft("registro provvisori/definitivi", lambda: _im(".provlog", __package__).update(f, d, wcur, _ddir))
-    # registro delle previsioni esterne (radar/previsioni.py, data/previsioni_esterne.csv): si chiude da solo con le candele orarie
-    # del giro (archivio spot_1h + ore degli avvisi di mercato) e le chiusure della domenica. Solo log e dati: nessun avviso, W3.2 non cambia
-    previsioni_out = _soft("previsioni esterne", lambda: _im(".previsioni", __package__).giro(d, f, now=_now()))
+    # registro delle previsioni esterne (Grains, Chento, Reaper) eliminato il 15/12/2026 su richiesta dell'utente
     # allarme strategia (radar/allarme.py): un solo messaggio a due livelli, «attenzione» (soglie di radar/guard.py: −15% dal
     # massimo, 2 stop di fila) e «fuori dal backtest» (limiti storici di radar/limiti.py); un avviso per evento, marcatori
     # st["guard"], st["guard_eth"] e st["limiti"] solo a invio riuscito
@@ -472,8 +470,7 @@ def daily() -> None:
         report["weekly"] = wcur          # BTC: chiave storica, invariata per compatibilità
     if ecur:
         report["weekly_eth"] = ecur      # ETH: stessa struttura (asset = "ETH")
-    for k, v in (("provlog", provlog_out), ("guard", guard_out), ("guard_eth", guard_eth), ("limiti", limiti_out),
-                 ("previsioni_esterne", previsioni_out)):
+    for k, v in (("provlog", provlog_out), ("guard", guard_out), ("guard_eth", guard_eth), ("limiti", limiti_out)):
         if v is not None:
             report[k] = v
     from importlib import import_module
@@ -498,7 +495,7 @@ def daily() -> None:
     report["livelli_famiglie"] = _soft("famiglie di livelli (Grafico)", lambda: mod("livelli_famiglie").build(f, now=_now()))
     # Dwell Levels (radar/dwell_levels.py, definizione di research/dwell_levels PREREG par. 4): candele 15m perp chiuse prima della
     # mezzanotte UTC, livelli fissi per il giorno, linee del Grafico con interruttore. Solo mappa (lezione 140): nessun avviso, W3.2 non cambia
-    report["dwell_levels"] = _soft("Dwell Levels (Grafico)", lambda: mod("dwell_levels").giro(now))
+    report["dwell_levels"] = _soft("Dwell Levels (Grafico)", lambda: mod("dwell_levels").giro(now, data_dir=DATA_DIR))
     report["derivati"] = cz_summary
     # pre-analisi della prossima decisione W3 (chiusura della domenica) con i dati di oggi: solo lettura (radar/preview.py)
     report["preview"] = _soft("pre-analisi W3", lambda: mod("preview").build(f, report)) if wcur else None

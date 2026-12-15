@@ -26,9 +26,7 @@ AP = {"versione": 1, "aggiornato": "2026-12-09T19:26Z",
           "diario": {"nome": "Diario reale (W3.2)", "stato": "vuoto", "motivo": "nessuna operazione vera registrata", "n_segnali": 0,
                      "chiusi": 0, "aperti": 0, "limiti": {"stato": "vedi W3.2 (limiti.real_check)"}},
           "scanner": {"nome": "Scanner sulla carta", "stato": "ok", "avvio": "2026-12-06", "n_segnali": 9, "chiusi": 0, "aperti": 9,
-                      "cumulato_pct": 0.0, "limiti": {"stato": "non dichiarato", "dato": "nessun backtest dichiarato"}},
-          "previsioni": {"nome": "Previsioni esterne", "stato": "ok", "avvio": "2026-12-09", "n_segnali": 3, "chiusi": 0, "aperti": 3,
-                         "limiti": {"stato": "non applicabile", "dato": "previsioni di terzi, nessun backtest"}}},
+                      "cumulato_pct": 0.0, "limiti": {"stato": "non dichiarato", "dato": "nessun backtest dichiarato"}}},
       "allarmi": [], "controlli": [],
       "revisione": {"settimana": "2026-12-06", "eseguita": "2026-12-09T19:26Z", "candidati": [
           {"id": "eccesso_short", "descrizione": "Short di W3.2: vendere metà all'evento di eccesso",
@@ -134,13 +132,14 @@ class NelBrowser(unittest.TestCase):
         for w in (360, 1280):
             pg = self.apri("reale", w)
             t = pg.inner_text("#scApp")
-            for s in ("W3.2 BTC", "Diario reale (W3.2)", "Scanner sulla carta", "aperta +26,9%", "dentro", "non dichiarato", "non applicabile",
+            for s in ("W3.2 BTC", "Diario reale (W3.2)", "Scanner sulla carta", "aperta +26,9%", "dentro", "non dichiarato",
                       "Nessun allarme.", "Eccesso short", "Emergenti V3", "0/3 eventi", "0/26 settimane", "0/20 eventi", "in raccolta",
                       "PREREG 6a775ca", "revisione del 06/12/2026", NOTA):
                 self.assertIn(s, t)
             self.assertNotIn("Proposta:", t)
             self.assertEqual(pg.eval_on_selector_all("#scApp .apAl", "els => els.length"), 0)
-            self.assertEqual(pg.eval_on_selector_all("#scApp table.apT tbody tr", "els => els.length"), 4)
+            self.assertEqual(pg.eval_on_selector_all("#scApp table.apT tbody tr", "els => els.length"), 3)
+            self.assertNotIn("Previsioni esterne", t)                    # registro dei trader eliminato il 15/12/2026
             self.fine(pg)
 
     def test_allarmi_e_proposta(self):
