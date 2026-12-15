@@ -93,9 +93,6 @@ class Aggregazione(Base):
             {"asset": "BTC", "ingresso": "2026-11-16", "regola": "META-30G", "tipo": "attivazione", "movimento_pct": 15.0},
             {"asset": "BTC", "ingresso": "2026-11-16", "regola": "W3.2", "tipo": "chiusura", "movimento_pct": 20.0},
             {"asset": "ETH", "ingresso": "2026-11-09", "regola": "F3-M50", "tipo": "attivazione", "movimento_pct": 16.0}]})
-        write_csv(self.d / "previsioni_esterne.csv", ["id", "data", "stato"],
-                  [{"id": "G1", "data": "2026-12-09", "stato": "riuscita"}, {"id": "C2", "data": "2026-12-09", "stato": "parziale"},
-                   {"id": "R3", "data": "2026-12-09", "stato": "fallita"}, {"id": "X4", "data": "2026-12-10", "stato": "scaduta"}])
         write_csv(self.d / "eccesso_short.csv", ECC_COLS, [ecc_row("2026-12-04", None), ecc_row("2026-12-05", 0.03)])
         self.put("journal.json", {"trades": [
             {"id": "t1", "strategy": "w2", "asset": "BTC", "side": "short", "exit": {"price": 1}, "result_pct": 8.0,
@@ -128,8 +125,7 @@ class Aggregazione(Base):
         self.assertEqual((u["n_segnali"], u["chiusi"], u["aperti"]), (2, 1, 1))
         self.assertEqual(u["per_regola"]["F3-M50"]["medio_pct"], 25.0)       # metà a +30, metà con W3.2 a +20
         self.assertEqual(u["per_regola"]["F3-M50"]["differenza_media_punti"], 5.0)
-        p = s["previsioni"]
-        self.assertEqual((p["n_segnali"], p["chiusi"], p["aperti"], p["wr"]), (4, 3, 1, 50.0))
+        self.assertNotIn("previsioni", s)                                   # registro dei trader eliminato il 15/12/2026
         x = s["eccesso_short"]
         self.assertEqual((x["n_segnali"], x["chiusi"], x["aperti"]), (2, 1, 1))
         self.assertEqual(s["diario"]["n_segnali"], 2)

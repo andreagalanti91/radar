@@ -157,8 +157,7 @@ class TestIsolamento(unittest.TestCase):
         from radar.data import load_all
         d = load_all()
         st, seen = {}, []
-        # registro delle previsioni esterne e storico Dwell Levels: mai il file vero di data/ (15/12/2026: questo test scriveva in
-        # data/previsioni_esterne.csv l'esito dal vivo di C3 e rompeva tests/test_previsioni.py)
+        # storico Dwell Levels: mai il file vero di data/ (15/12/2026: questo test scriveva l'esito dal vivo nei registri di data/)
         with mock.patch.object(cli, "update_all", return_value=d), \
                 mock.patch.object(cli, "update_asset", side_effect=RuntimeError("ETH rotto")), \
                 mock.patch.object(cli, "weekly_alerts", side_effect=lambda c, s, *a, **k: seen.append(weekly.asset_of(c)) or []), \
@@ -166,7 +165,7 @@ class TestIsolamento(unittest.TestCase):
                 mock.patch.object(cli.journal, "poll", return_value=0), mock.patch.object(cli.telegram, "send", return_value=False), \
                 mock.patch("radar.provlog.update", return_value=None), mock.patch("radar.allarme.update", return_value={}), \
                 mock.patch("radar.coherence.update", return_value={"problems": []}), \
-                mock.patch("radar.previsioni.giro", return_value=None), mock.patch("radar.dwell_levels.giro", return_value=None), \
+                mock.patch("radar.dwell_levels.giro", return_value=None), \
                 mock.patch.object(cli, "avvisi_mercato", return_value=None), \
                 mock.patch.object(cli, "collect_liquidations"), mock.patch.object(cli, "daily_brief"), \
                 mock.patch.object(cli, "evaluate", side_effect=RuntimeError("v2 fermo qui")), mock.patch("builtins.print"):
