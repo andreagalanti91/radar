@@ -3,47 +3,14 @@
  "start": "2026-10-31",
  "capital0": 10000.0,
  "risk": 0.03,
- "capital": 9975.08,
+ "capital": 9811.71,
  "stats": {
-  "n": 1,
-  "wr": 100.0,
-  "ret": -0.2,
-  "dd": -1.4
+  "n": 2,
+  "wr": 50.0,
+  "ret": -1.9,
+  "dd": -3.1
  },
- "open": {
-  "date": "2026-12-11",
-  "setup": "capit",
-  "side": "long",
-  "entry_time": "2026-12-12 04:00:00",
-  "entry": 47467.89,
-  "avg": 46385.0,
-  "stop": 43853.79,
-  "tp": 48898.11,
-  "fills": 2,
-  "exit": "open",
-  "exit_date": "2026-12-15",
-  "N": 0.534,
-  "pnl_pct": -1.4,
-  "pnl_usd": -141.89,
-  "risk": 0.03,
-  "pnl_unit": -0.026273791091939197,
-  "atr": 3614.1,
-  "levels": [
-   47467.89,
-   45660.84
-  ],
-  "exit_px": null,
-  "fill_time": "2026-12-14 20:00:00",
-  "exit_time": "2026-12-15 00:00:00",
-  "status": "aperto",
-  "filled": [
-   true,
-   true
-  ],
-  "limit_expiry": null,
-  "time_exit": "2026-12-26 04:00:00",
-  "size_usd": 5400.47
- },
+ "open": null,
  "trades": [
   {
    "date": "2026-12-04",
@@ -60,6 +27,23 @@
    "N": 0.505,
    "pnl_pct": 1.17,
    "pnl_usd": 116.97,
+   "risk": 0.03
+  },
+  {
+   "date": "2026-12-11",
+   "setup": "capit",
+   "side": "long",
+   "entry_time": "2026-12-12 04:00:00",
+   "entry": 47467.89,
+   "avg": 46385.0,
+   "stop": 43853.79,
+   "tp": 48898.11,
+   "fills": 2,
+   "exit": "stop",
+   "exit_date": "2026-12-15",
+   "N": 0.534,
+   "pnl_pct": -3.02,
+   "pnl_usd": -305.25,
    "risk": 0.03
   }
  ],
@@ -246,63 +230,30 @@
   ],
   [
    "2026-12-15",
-   9975.08
+   9811.71
   ]
  ],
  "reference": {
   "start": "2022-03-01",
-  "n": 106,
-  "wr": 79.2,
-  "ret": 85.0,
+  "n": 107,
+  "wr": 78.5,
+  "ret": 81.9,
   "dd": -11.4
  },
- "updated": "2026-12-15 04:00:00",
+ "updated": "2026-12-15 08:00:00",
  "h2": {
   "version": "H2 v1",
   "start": "2026-10-31",
   "capital0": 10000.0,
   "risk": 0.03,
-  "capital": 9975.08,
+  "capital": 9811.71,
   "stats": {
-   "n": 1,
-   "wr": 100.0,
-   "ret": -0.2,
-   "dd": -1.4
+   "n": 2,
+   "wr": 50.0,
+   "ret": -1.9,
+   "dd": -3.1
   },
-  "open": {
-   "date": "2026-12-11",
-   "setup": "capit",
-   "side": "long",
-   "entry_time": "2026-12-12 04:00:00",
-   "entry": 47467.89,
-   "avg": 46385.0,
-   "stop": 43853.79,
-   "tp": 48898.11,
-   "fills": 2,
-   "exit": "open",
-   "exit_date": "2026-12-15",
-   "N": 0.534,
-   "pnl_pct": -1.4,
-   "pnl_usd": -141.89,
-   "risk": 0.03,
-   "pnl_unit": -0.026273791091939197,
-   "atr": 3614.1,
-   "levels": [
-    47467.89,
-    45660.84
-   ],
-   "exit_px": null,
-   "fill_time": "2026-12-14 20:00:00",
-   "exit_time": "2026-12-15 00:00:00",
-   "status": "aperto",
-   "filled": [
-    true,
-    true
-   ],
-   "limit_expiry": null,
-   "time_exit": "2026-12-26 04:00:00",
-   "size_usd": 5400.47
-  },
+  "open": null,
   "trades": [
    {
     "date": "2026-12-04",
@@ -319,6 +270,23 @@
     "N": 0.505,
     "pnl_pct": 1.17,
     "pnl_usd": 116.97,
+    "risk": 0.03
+   },
+   {
+    "date": "2026-12-11",
+    "setup": "capit",
+    "side": "long",
+    "entry_time": "2026-12-12 04:00:00",
+    "entry": 47467.89,
+    "avg": 46385.0,
+    "stop": 43853.79,
+    "tp": 48898.11,
+    "fills": 2,
+    "exit": "stop",
+    "exit_date": "2026-12-15",
+    "N": 0.534,
+    "pnl_pct": -3.02,
+    "pnl_usd": -305.25,
     "risk": 0.03
    }
   ],
@@ -505,14 +473,14 @@
    ],
    [
     "2026-12-15",
-    9975.08
+    9811.71
    ]
   ],
   "reference": {
    "start": "2022-03-01",
-   "n": 106,
-   "wr": 79.2,
-   "ret": 85.0,
+   "n": 107,
+   "wr": 78.5,
+   "ret": 81.9,
    "dd": -11.4
   }
  },
@@ -527,50 +495,14 @@
    "m_long_sotto_sma40w": 0.6,
    "cap": 5.0
   },
-  "capital": 10195.44,
+  "capital": 10108.53,
   "stats": {
-   "n": 1,
-   "wr": 100.0,
-   "ret": 2.0,
-   "dd": -0.8
+   "n": 2,
+   "wr": 50.0,
+   "ret": 1.1,
+   "dd": -1.6
   },
-  "open": {
-   "date": "2026-12-11",
-   "setup": "capit",
-   "side": "long",
-   "entry_time": "2026-12-12 04:00:00",
-   "entry": 47467.89,
-   "avg": 46385.0,
-   "stop": 43853.79,
-   "tp": 48898.11,
-   "fills": 2,
-   "exit": "open",
-   "exit_date": "2026-12-15",
-   "N": 0.28,
-   "pnl_pct": -0.73,
-   "pnl_usd": -75.48,
-   "risk": 0.0157,
-   "dt": -0.0577,
-   "below_sma40w": true,
-   "perp": false,
-   "pnl_unit": -0.026273791091939197,
-   "atr": 3614.1,
-   "levels": [
-    47467.89,
-    45660.84
-   ],
-   "exit_px": null,
-   "fill_time": "2026-12-14 20:00:00",
-   "exit_time": "2026-12-15 00:00:00",
-   "status": "aperto",
-   "filled": [
-    true,
-    true
-   ],
-   "limit_expiry": null,
-   "time_exit": "2026-12-26 04:00:00",
-   "size_usd": 2872.91
-  },
+  "open": null,
   "trades": [
    {
     "date": "2026-12-04",
@@ -589,6 +521,26 @@
     "pnl_usd": 270.92,
     "risk": 0.0695,
     "dt": 0.0826,
+    "below_sma40w": true,
+    "perp": false
+   },
+   {
+    "date": "2026-12-11",
+    "setup": "capit",
+    "side": "long",
+    "entry_time": "2026-12-12 04:00:00",
+    "entry": 47467.89,
+    "avg": 46385.0,
+    "stop": 43853.79,
+    "tp": 48898.11,
+    "fills": 2,
+    "exit": "stop",
+    "exit_date": "2026-12-15",
+    "N": 0.28,
+    "pnl_pct": -1.58,
+    "pnl_usd": -162.39,
+    "risk": 0.0157,
+    "dt": -0.0577,
     "below_sma40w": true,
     "perp": false
    }
@@ -776,14 +728,14 @@
    ],
    [
     "2026-12-15",
-    10195.44
+    10108.53
    ]
   ],
   "reference": {
    "start": "2022-03-01",
-   "n": 106,
-   "wr": 79.2,
-   "ret": 230.5,
+   "n": 107,
+   "wr": 78.5,
+   "ret": 226.3,
    "dd": -13.5,
    "trades": [
     {
@@ -1739,6 +1691,15 @@
      "perp": true,
      "N": 1.121,
      "pnl_pct": 2.59
+    },
+    {
+     "date": "2026-12-11",
+     "side": "long",
+     "risk": 0.0237,
+     "dt": 0.0254,
+     "perp": true,
+     "N": 0.422,
+     "pnl_pct": -2.38
     }
    ]
   },
