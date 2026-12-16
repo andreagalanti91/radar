@@ -171,12 +171,12 @@ class Grafico(unittest.TestCase):
 
     def test_volumi_e_intervalli(self):
         self.assertIn('addHistogramSeries({ priceScaleId: "vol"', self.J)
-        for v in ("4h", "1d", "1w", "1m"):
+        for v in ("15m", "1h", "4h", "1d", "1w", "1m"):
             self.assertIn(f'data-v="{v}"', self.G)
         self.assertIn("api.binance.com", self.J)
         self.assertIn("data-api.binance.vision", self.J)
-        self.assertIn("api.exchange.coinbase.com/products/BTC-USD/candles?granularity=3600", self.J)
-        self.assertIn("non disponibili", self.J)                                          # stato d'errore del 4h
+        self.assertIn("api.exchange.coinbase.com/products/BTC-USD/candles?granularity=${g}", self.J)
+        self.assertIn("non disponibili", self.J)                                          # stato d'errore degli intraday
         self.assertNotRegex(self.G + self.J, r"ETH|ETHUSDT|asset")                         # solo BTC
 
     def test_filtri_senza_contenitore(self):

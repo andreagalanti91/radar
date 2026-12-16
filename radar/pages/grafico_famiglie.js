@@ -40,7 +40,7 @@
 .gxDwH line.z{stroke-linecap:butt;stroke-width:1;stroke-opacity:.1}.gxDwH line.z2{stroke-opacity:.2}.gxDwH line.z3{stroke-width:2;stroke-opacity:.3}
 :root[data-theme="dark"] .gxDwH line.z{stroke-opacity:.14}:root[data-theme="dark"] .gxDwH line.z2{stroke-opacity:.26}:root[data-theme="dark"] .gxDwH line.z3{stroke-opacity:.38}
 .gxLeg i.dwz{flex:none;width:14px;height:2px;border-radius:1px;background:var(--c);opacity:.3}
-.gxHov{position:absolute;right:64px;z-index:4;transform:translateY(-50%);max-width:calc(100% - 80px);padding:2px 7px;border-radius:6px;font-size:.68rem;font-weight:600;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;color:var(--label);background:var(--card);border:1px solid var(--c);box-shadow:var(--lift);font-variant-numeric:tabular-nums}`;
+.gxHov{position:absolute;right:64px;z-index:4;transform:translateY(-50%);max-width:calc(100% - 80px);padding:2px 7px;border-radius:6px;font-size:.68rem;font-weight:600;line-height:16px;white-space:normal;overflow-wrap:anywhere;pointer-events:none;color:var(--label);background:var(--card);border:1px solid var(--c);box-shadow:var(--lift);font-variant-numeric:tabular-nums}`;
   const NOTA = "Livelli informativi: nessuna famiglia ha mostrato un vantaggio sui livelli casuali dal 2018 (studio dwell time)";
   const COL = { L2: "--f2", L3: "--f3", L4: "--f4", L5: "--f5", L6: "--f6" };
   const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
