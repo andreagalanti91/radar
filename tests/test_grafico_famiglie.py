@@ -386,7 +386,10 @@ class EtichetteDwell(EtichetteReali):
         rep["dwell_levels"] = {"asset": "BTC", "calcolato_al": "2026-12-07 08:00 UTC", "fonte": "Binance perp", "nota_dati": None,
                                "livelli": [{"prezzo": round(px * (1 + d / 100), 1), "lato": "sopra" if d > 0 else "sotto"} for d in cls.DIST],
                                # livelli passati (15/12/2026): due segmenti nel tratto visibile, uno del 2010 fuori dal grafico
-                               "storico": [[round(px * 0.95, 1), cls.G - 40, cls.G - 20], [round(px * 1.05, 1), cls.G - 10, cls.G - 2], [9000.0, 14610, 14620]]}
+                               "storico": [[round(px * 0.95, 1), cls.G - 40, cls.G - 20], [round(px * 1.05, 1), cls.G - 10, cls.G - 2], [9000.0, 14610, 14620]],
+                               # zone storiche (16/12/2026): tre nell'intervallo visibile (una per classe), due fuori (1.000 e 5 volte il prezzo)
+                               "zone": [{"prezzo": round(px * f, 1), "giorni": g, "volte": 3, "ultimo": cls.G - 30}
+                                        for f, g in ((0.9, 25), (0.97, 90), (1.03, 50), (0.02, 40), (5.0, 30))]}
         render(rep, Path(cls.tmp.name) / "index.html")
 
         class Q(http.server.SimpleHTTPRequestHandler):
@@ -417,7 +420,9 @@ class EtichetteDwell(EtichetteReali):
     test_riquadro_fuori_scala_non_tocca_le_etichette = None      # già coperti da EtichetteReali
     test_larghezza_misurata_non_stimata = None
     SOVRAPPOSTE = EtichetteReali.SOVRAPPOSTE.replace("return { n: S.length,", "const ax = document.querySelector('#gxChart').getBoundingClientRect().right - 56; "
-                                                     "return { dw: S.filter(s => /^DW /.test(s.t)).length, passati: document.querySelectorAll('svg.gxDwH line').length, "
+                                                     "return { dw: S.filter(s => /^DW /.test(s.t)).length, passati: document.querySelectorAll('svg.gxDwH line:not(.z)').length, "
+                                                     "zone: [...document.querySelectorAll('svg.gxDwH line.z')].map(l => +l.dataset.p), "
+                                                     "pLo: +document.querySelector('svg.gxDwH').dataset.pLo, pHi: +document.querySelector('svg.gxDwH').dataset.pHi, "
                                                      "fuori: S.filter(s => s.r.right > ax).map(s => s.t), n: S.length,")
 
     def test_nessuna_etichetta_sovrapposta(self):
@@ -428,6 +433,58 @@ class EtichetteDwell(EtichetteReali):
                 self.assertEqual(r["o"], [], r)
                 self.assertEqual(r["fuori"], [], r)                      # nessuna etichetta sotto l'asse dei prezzi
                 self.assertEqual(r["passati"], 2, r)                     # segmenti dei giorni passati nel tratto visibile
+                self.assertEqual(sorted(r["zone"]), sorted(self.zone_visibili(r["pLo"], r["pHi"])), r)
+
+    def zone_visibili(self, lo, hi):
+        rep = json.loads(self.REALE.read_text())
+        px = float(rep["livelli"]["prezzo"])
+        return [round(px * f, 1) for f in (0.9, 0.97, 1.03, 0.02, 5.0) if lo <= round(px * f, 1) <= hi]
+
+    def test_zone_storiche_con_il_selettore(self):
+        """Richiesta dell'utente del 16/12/2026: «nel grafico all'attivazione del selettore, apparire tutti i livelli dwell». Con Dwell
+        acceso compaiono le zone storiche dell'intervallo visibile (una linea ciascuna, su tutta l'area delle candele, classe per giorni);
+        quelle fuori scala no; il mirino sulla zona la descrive; spento: nessuna linea."""
+        pg = self.b.new_page(viewport={"width": 400, "height": 900})
+        err = []
+        pg.on("pageerror", lambda e: err.append(str(e)))
+        port = self.srv.server_address[1]
+        pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{port}/") or "lightweight-charts" in r.request.url else r.abort())
+        pg.add_init_script("localStorage.setItem('radarDwell', '1');")
+        pg.goto(f"http://127.0.0.1:{port}/index.html?demo=1#grafico")
+        try:
+            pg.wait_for_selector("#gxLabs span", timeout=30000)
+        except Exception:  # noqa: BLE001
+            pg.close()
+            self.skipTest("libreria del grafico non raggiungibile (CDN)")
+        pg.wait_for_function("document.querySelectorAll('svg.gxDwH line.z').length > 0", timeout=5000)
+        r = pg.evaluate("""() => { const h = document.querySelector('svg.gxDwH'), W = document.querySelector('#gxChart').getBoundingClientRect();
+          const L = [...h.querySelectorAll('line.z')];
+          return { p: L.map(l => +l.dataset.p), cls: L.map(l => l.getAttribute('class')), x1: L.map(l => +l.getAttribute('x1')),
+                   x2: L.map(l => +l.getAttribute('x2')), y: L.map(l => +l.getAttribute('y1')), lo: +h.dataset.pLo, hi: +h.dataset.pHi, w: W.width }; }""")
+        vis = self.zone_visibili(r["lo"], r["hi"])
+        self.assertEqual(len(vis), 3, r)                                  # le tre vicine al prezzo, non 1.000 e 5 volte il prezzo
+        self.assertEqual(sorted(r["p"]), sorted(vis))
+        self.assertEqual(set(r["x1"]), {0.0})
+        self.assertTrue(all(r["w"] - 80 < x <= r["w"] for x in r["x2"]), r)   # fino all'asse dei prezzi
+        rep = json.loads(self.REALE.read_text())
+        px = float(rep["livelli"]["prezzo"])
+        cls = dict(zip(r["p"], r["cls"]))
+        self.assertEqual(cls[round(px * 0.9, 1)], "z")                     # 25 giorni
+        self.assertEqual(cls[round(px * 1.03, 1)], "z z2")                 # 50 giorni
+        self.assertEqual(cls[round(px * 0.97, 1)], "z z3")                 # 90 giorni
+        i = r["p"].index(round(px * 0.9, 1))
+        box = pg.locator("#gxChart").bounding_box()
+        pg.mouse.move(box["x"] + box["width"] * 0.3, box["y"] + r["y"][i])
+        pg.wait_for_timeout(300)
+        t = pg.inner_text(".gxHov")
+        self.assertIn("Dwell storico", t)
+        self.assertIn("25 giorni in lista", t)
+        self.assertRegex(t, r"ultima volta \d\d/\d{4}")
+        self.assertIn("almeno 20 giorni dal 2020", pg.inner_text("#gxDwN"))
+        pg.click("#gxDwSw")
+        pg.wait_for_function("document.querySelectorAll('svg.gxDwH line').length === 0", timeout=5000)
+        pg.close()
+        self.assertEqual(err, [])
 
     def test_passati_spariscono_spegnendo(self):
         pg = self.b.new_page(viewport={"width": 1280, "height": 900})
@@ -440,7 +497,7 @@ class EtichetteDwell(EtichetteReali):
         except Exception:  # noqa: BLE001
             pg.close()
             self.skipTest("libreria del grafico non raggiungibile (CDN)")
-        pg.wait_for_function("document.querySelectorAll('svg.gxDwH line').length === 2", timeout=5000)
+        pg.wait_for_function("document.querySelectorAll('svg.gxDwH line:not(.z)').length === 2", timeout=5000)
         self.assertIn("giorni passati", pg.inner_text("#gxDwN"))
         pg.click("#gxDwSw")
         pg.wait_for_function("document.querySelectorAll('svg.gxDwH line').length === 0", timeout=5000)
