@@ -718,6 +718,7 @@ body.noscroll{overflow:hidden}
   .wkBig{font-size:2.6rem}
   .wkMore small{display:none}
   #gxCard .wkTools{margin-left:0;width:100%;justify-content:space-between}
+  #gxTf{flex:1;min-width:0}#gxTf>button{min-width:0;padding:0 4px}   /* 6 intervalli (15m…1M) in una riga accanto a ⇥ ⤢ fino a 360 px */
   #gxChart{height:360px}
   #todaySec>.sh{display:none}
   .app:has(#v-oggi:not([hidden]))>footer{display:none}
@@ -1496,7 +1497,7 @@ riassume: registro in avanti per strumento, allarmi di deriva, ipotesi preregist
 <div class="section" id="grSec" hidden>
 <div class="card wkChartCard gx" id="gxCard">
 <div class="wkTop gxTop"><span class="gxTitle"><b>BTC</b><span class="cap" id="gxSub"></span></span>
-<div class="wkTools"><div class="seg" id="gxTf" role="radiogroup" aria-label="Intervallo"><button data-v="4h">4h</button><button data-v="1d" aria-checked="true">1D</button><button data-v="1w">1W</button><button data-v="1m">1M</button></div>
+<div class="wkTools"><div class="seg" id="gxTf" role="radiogroup" aria-label="Intervallo"><button data-v="15m">15m</button><button data-v="1h">1h</button><button data-v="4h">4h</button><button data-v="1d" aria-checked="true">1D</button><button data-v="1w">1W</button><button data-v="1m">1M</button></div>
 <button id="gxLast" type="button" title="Torna all'ultimo prezzo" aria-label="Torna all'ultimo prezzo">⇥</button><button id="gxFull" type="button" aria-pressed="false" title="Schermo intero">⤢ Espandi</button></div></div>
 <div class="gxSw" id="gxSw" role="group" aria-label="Livelli sul grafico"></div>
 <div class="gxData" id="gxData" aria-live="off"></div>
@@ -4243,11 +4244,15 @@ function renderChart() { // avviata da route() quando grafico.json è arrivato (
   const monday = t => t - ((new Date(t * 1000).getUTCDay() + 6) % 7) * DAY;
   const month1 = t => { const d = new Date(t * 1000); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) / 1000; };
   const TF = { "1d": { bars: D, lab: "giornaliero", n: 180, nM: 110 }, "1w": { bars: agg(D, monday), lab: "settimanale", n: 160, nM: 90 },
-    "1m": { bars: agg(D, month1), lab: "mensile", n: 0, nM: 0 }, "4h": { bars: null, lab: "4 ore", n: 180, nM: 110 } };
+    "1m": { bars: agg(D, month1), lab: "mensile", n: 0, nM: 0 }, "15m": { bars: null, lab: "15 minuti", n: 180, nM: 110 },
+    "1h": { bars: null, lab: "1 ora", n: 180, nM: 110 }, "4h": { bars: null, lab: "4 ore", n: 180, nM: 110 } };
+  // intraday dal browser (16/12/2026: 15m e 1h accanto a 4h): secondi per candela, candele chieste a Binance, granularità Coinbase
+  // (300 candele per richiesta; 15m e 1h native, 4h aggregate dalle orarie) e pagine Coinbase (4h: 3 × 300 ore = 225 candele)
+  const IV = { "15m": { s: 900, n: 480, g: 900, p: 2 }, "1h": { s: 3600, n: 500, g: 3600, p: 2 }, "4h": { s: 14400, n: 500, g: 3600, p: 3 } };
   const sma = (bars, n) => bars.map((b, i) => i < n - 1 ? null : { time: b.time, value: bars.slice(i - n + 1, i + 1).reduce((s, x) => s + x.close, 0) / n }).filter(Boolean);
   const ema = (bars, n) => { const k = 2 / (n + 1); let e = null; return bars.map((b, i) => { e = e == null ? b.close : b.close * k + e * (1 - k); return i < n - 1 ? null : { time: b.time, value: e }; }).filter(Boolean); };
   // medie dove hanno senso: 1D a 50/200 giorni, 1W a 40/200 settimane e la EMA 21 di W3.2
-  const SER = { "1d": [["SMA 50 giorni", 50, sma], ["SMA 200 giorni", 200, sma]], "1w": [["SMA 40 settimane", 40, sma], ["SMA 200 settimane", 200, sma], ["EMA 21 settimane (W3.2)", 21, ema]], "1m": [], "4h": [] };
+  const SER = { "1d": [["SMA 50 giorni", 50, sma], ["SMA 200 giorni", 200, sma]], "1w": [["SMA 40 settimane", 40, sma], ["SMA 200 settimane", 200, sma], ["EMA 21 settimane (W3.2)", 21, ema]], "1m": [], "15m": [], "1h": [], "4h": [] };
   const SERC = { "EMA 21 settimane (W3.2)": "--s-ema" };
   // interruttori: tipo di livello → chiave salvata
   const SW = [["res", "Resistenze", "--red", o => o.tipo === "resistenza"], ["sup", "Supporti", "--green", o => o.tipo === "supporto"],
@@ -4267,9 +4272,9 @@ function renderChart() { // avviata da route() quando grafico.json è arrivato (
   // colori esadecimali
   const rgba = rgbaQ;
   const MB = isMobile(), up = css("--green"), dn = css("--red");
-  let ch = null, cs = null, vs = null, ser = [], lines = [], nowLine = null, hl = null, hlLine = null, tf = st.tf, cur = [], idx = new Map(), src4 = "";
+  let ch = null, cs = null, vs = null, ser = [], lines = [], nowLine = null, hl = null, hlLine = null, tf = st.tf, cur = [], idx = new Map(), SRC = {};
   const fmtT = t => { const d = new Date(t * 1000);
-    return tf === "4h" ? d.toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" })
+    return IV[tf] ? d.toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" })
       : tf === "1m" ? d.toLocaleDateString("it-IT", { month: "long", year: "numeric", timeZone: "UTC" })
       : (tf === "1w" ? "settimana dal " : "") + d.toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }); };
   const vol = v => v == null ? "–" : v >= 1e6 ? nfIT(v / 1e6, 2) + " mln BTC" : v >= 1e4 ? nfIT(v / 1e3, 1) + "k BTC" : nfIT(v) + " BTC";
@@ -4364,7 +4369,7 @@ function renderChart() { // avviata da route() quando grafico.json è arrivato (
     if (!n || N <= n) ch.timeScale().fitContent(); else ch.timeScale().setVisibleLogicalRange({ from: N - n, to: N - 1 + Math.max(4, Math.round(n / 14)) }); };
   const show = bars => {
     cur = bars; idx = new Map(bars.map((b, i) => [b.time, i]));
-    ch.applyOptions({ timeScale: { timeVisible: tf === "4h", secondsVisible: false } });
+    ch.applyOptions({ timeScale: { timeVisible: !!IV[tf], secondsVisible: false } });
     ch.priceScale("right").applyOptions({ mode: tf === "1w" || tf === "1m" ? 1 : 0 }); // scala logaritmica sugli intervalli lunghi
     cs.setData(bars.map(b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close })));
     vs.setData(bars.map(b => ({ time: b.time, value: b.v || 0, color: b.close >= b.open ? rgba("--green", .38) : rgba("--red", .38) })));
@@ -4374,7 +4379,7 @@ function renderChart() { // avviata da route() quando grafico.json è arrivato (
       s.setData(f(bars, n)); ser.push({ s, name, c }); });
     setRange(); drawLevels(); markers(); dataBox(bars.length - 1); legend(); sub();
   };
-  const sub = () => { $("gxSub").textContent = tf === "4h" ? `4 ore · ${src4 || "caricamento"}` : `${TF[tf].lab} · ${artD("chiusura del", new Date(L.data + "T00:00:00Z").toLocaleDateString("it-IT", { day: "numeric", month: "short", timeZone: "UTC" }))}`; };
+  const sub = () => { $("gxSub").textContent = IV[tf] ? `${TF[tf].lab} · ${SRC[tf] || "caricamento"}` : `${TF[tf].lab} · ${artD("chiusura del", new Date(L.data + "T00:00:00Z").toLocaleDateString("it-IT", { day: "numeric", month: "short", timeZone: "UTC" }))}`; };
   const legend = () => {
     const it = present.filter(([k]) => st.sw[k] && k !== "med" && k !== "zon").map(([k, lab, c]) => `<span style="--c:var(${c})"><i class="${/^l.s$/.test(k) || k === "trl" || k === "sto" ? "ds" : k === "fib" ? "dt" : ""}"></i>${lab}</span>`);
     if (st.sw.med) { ser.forEach(q => it.push(`<span style="--c:${q.c}"><i></i>${q.name}</span>`));
@@ -4386,33 +4391,34 @@ function renderChart() { // avviata da route() quando grafico.json è arrivato (
   };
   const nowPx = () => { if (!cs) return; const p = LVX.px(), o = { price: p, color: css("--label"), lineWidth: 1, lineStyle: 0, axisLabelVisible: true, title: LVX.isLive() ? "live" : "", lineVisible: true };
     if (nowLine) nowLine.applyOptions(o); else nowLine = cs.createPriceLine(o); };
-  // ---- 4 ore dal browser: Binance, riserva Coinbase (orarie aggregate)
-  let k4 = null, k4t = 0, k4busy = false;
+  // ---- intraday dal browser (15m, 1h, 4h): Binance, poi data-api.binance.vision, riserva Coinbase; cache di 5 minuti per intervallo
+  const KC = {}, busy = {};
   const getJ = (u, ms = 9000) => { const ac = window.AbortController ? new AbortController() : null, t = setTimeout(() => ac && ac.abort(), ms);
     return fetch(u, { cache: "no-store", signal: ac ? ac.signal : undefined }).then(r => { clearTimeout(t); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }); };
-  const bn = host => getJ(`https://${host}/api/v3/klines?symbol=BTCUSDT&interval=4h&limit=500`).then(a => a.map(k => ({ time: k[0] / 1000, open: +k[1], high: +k[2], low: +k[3], close: +k[4], v: +k[5] })));
-  const cb = async () => { const end = Math.floor(Date.now() / 1000 / 14400) * 14400 + 14400; let raw = [];
-    for (let p = 0; p < 3; p++) { const e = end - p * 300 * 3600, s = e - 300 * 3600;
-      raw = raw.concat(await getJ(`https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=3600&start=${new Date(s * 1000).toISOString()}&end=${new Date(e * 1000).toISOString()}`)); }
+  const bn = (host, v) => getJ(`https://${host}/api/v3/klines?symbol=BTCUSDT&interval=${v}&limit=${IV[v].n}`).then(a => a.map(k => ({ time: k[0] / 1000, open: +k[1], high: +k[2], low: +k[3], close: +k[4], v: +k[5] })));
+  const cb = async v => { const { s: S, g, p: np } = IV[v], end = Math.floor(Date.now() / 1000 / S) * S + S; let raw = [];
+    for (let p = 0; p < np; p++) { const e = end - p * 300 * g, s = e - 300 * g;
+      raw = raw.concat(await getJ(`https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=${g}&start=${new Date(s * 1000).toISOString()}&end=${new Date(e * 1000).toISOString()}`)); }
     const h = [...new Map(raw.map(r => [r[0], r])).values()].sort((a, b) => a[0] - b[0]).map(r => ({ time: r[0], open: r[3], high: r[2], low: r[1], close: r[4], v: r[5] }));
-    const out = agg(h, t => Math.floor(t / 14400) * 14400); return out.slice(1); }; // il primo blocco può essere incompleto
-  const load4h = async () => {
-    if (k4 && Date.now() - k4t < 3e5) return k4;
-    for (const [name, f] of [["Binance BTC/USDT", () => bn("api.binance.com")], ["Binance BTC/USDT", () => bn("data-api.binance.vision")], ["Coinbase BTC/USD", cb]]) {
-      try { const k = (await f()).filter(b => b.open > 0 && b.close > 0); if (k.length > 30) { k4 = k; k4t = Date.now(); src4 = name; return k; } } catch (_) {} }
+    return g === S ? h : agg(h, t => Math.floor(t / S) * S).slice(1); }; // aggregate: il primo blocco può essere incompleto
+  const loadIv = async v => {
+    if (KC[v] && Date.now() - KC[v].t < 3e5) return KC[v].k;
+    for (const [name, f] of [["Binance BTC/USDT", () => bn("api.binance.com", v)], ["Binance BTC/USDT", () => bn("data-api.binance.vision", v)], ["Coinbase BTC/USD", () => cb(v)]]) {
+      try { const k = (await f()).filter(b => b.open > 0 && b.close > 0); if (k.length > 30) { KC[v] = { k, t: Date.now() }; SRC[v] = name; return k; } } catch (_) {} }
     throw new Error("nessuna fonte");
   };
   const go = async v => {
+    if (!TF[v]) v = "1d";
     tf = v; st.tf = v; save(); $("gxTf").querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", b.dataset.v === v));
-    if (v !== "4h") { msg(""); show(TF[v].bars); return; }
-    if (k4busy) return; k4busy = true; msg(`<span class="spin"></span>Caricamento delle candele a 4 ore…`); sub();
-    try { const k = await load4h(); if (tf === "4h") { msg(""); show(k); } }
-    catch (e) { if (tf === "4h") { cur = []; cs.setData([]); vs.setData([]); ser.forEach(q => ch.removeSeries(q.s)); ser = []; cs.setMarkers([]); $("gxData").innerHTML = ""; $("gxBands").innerHTML = "";
-      src4 = "non disponibile"; sub();
-      msg(`Candele a 4 ore non disponibili: Binance e Coinbase non rispondono da questa rete.<span class="gxMsgB"><button type="button" data-a="retry">Riprova</button><button type="button" data-a="1d">Torna a 1D</button></span>`, true); } }
-    finally { k4busy = false; }
+    if (!IV[v]) { msg(""); show(TF[v].bars); return; }
+    if (busy[v]) return; busy[v] = true; msg(`<span class="spin"></span>Caricamento delle candele a ${TF[v].lab}…`); sub();
+    try { const k = await loadIv(v); if (tf === v) { msg(""); show(k); } }
+    catch (e) { if (tf === v) { cur = []; cs.setData([]); vs.setData([]); ser.forEach(q => ch.removeSeries(q.s)); ser = []; cs.setMarkers([]); $("gxData").innerHTML = ""; $("gxBands").innerHTML = "";
+      SRC[v] = "non disponibile"; sub(); relabel();
+      msg(`Candele a ${TF[v].lab} non disponibili: Binance e Coinbase non rispondono da questa rete.<span class="gxMsgB"><button type="button" data-a="retry" data-v="${v}">Riprova</button><button type="button" data-a="1d">Torna a 1D</button></span>`, true); } }
+    finally { busy[v] = false; }
   };
-  $("gxMsg").addEventListener("click", e => { const a = e.target.closest("button"); if (!a) return; if (a.dataset.a === "retry") go("4h"); else go("1d"); });
+  $("gxMsg").addEventListener("click", e => { const a = e.target.closest("button"); if (!a) return; if (a.dataset.a === "retry") { delete SRC[a.dataset.v]; go(a.dataset.v); } else go("1d"); });
   // ---- clic su una riga della tabella: prezzo evidenziato nel grafico
   const highlight = (p, row) => {
     const same = hl === p; hl = same ? null : p;
@@ -4455,7 +4461,7 @@ function renderChart() { // avviata da route() quando grafico.json è arrivato (
       ${cgTxt ? `<p class="foot">${cgTxt}</p>` : ""}
       <p class="foot">${escS(L.definizioni || "")}</p>
       <p class="foot">Probabilità e intervalli: ${escS(G.metodo || "cono a 30 giorni")}; ${nfIT(G.n_paths || 0)} cammini dalla chiusura ${artD("del", fmtD(L.data))}, ricalcolati sul prezzo live con gli stessi parametri (volatilità giornaliera ${nfIT((G.sigma || 0) * 100, 2)}%).${C && C.method ? " " + escS(C.method) : ""}</p>
-      <p class="foot">Candele: giornaliere del tool (Binance spot, volumi in BTC), settimanali e mensili aggregate dalle giornaliere; 4 ore da Binance o, in riserva, da Coinbase (orarie aggregate). Il mese e la settimana in corso sono parziali.</p>
+      <p class="foot">Candele: giornaliere del tool (Binance spot, volumi in BTC), settimanali e mensili aggregate dalle giornaliere; 15 minuti, 1 ora e 4 ore da Binance o, in riserva, da Coinbase (4 ore aggregate dalle orarie). Il mese e la settimana in corso sono parziali.</p>
     </div></details>`;
   // ---- avvio alla prima apertura (serve un contenitore visibile)
   window.grInit = function grInit() {

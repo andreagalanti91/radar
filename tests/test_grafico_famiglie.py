@@ -22,6 +22,20 @@ ESEMPIO = ROOT / "tests/dati_livelli_famiglie/esempio_report.json"
 NOTA = "Livelli informativi: nessuna famiglia ha mostrato un vantaggio sui livelli casuali dal 2018 (studio dwell time)"
 
 
+def klines_finte(k4, n):
+    """Candele intraday finte (16/12/2026, 15m e 1h): ogni candela [t ms, o, h, l, c, v] divisa in n consecutive, prezzo lineare da o a c,
+    massimo nella seconda parte e minimo nell'ultima."""
+    out = []
+    dt = (k4[1][0] - k4[0][0]) // n
+    for t, o, h, l, c, v, *_ in k4:
+        o, h, l, c, v = map(float, (o, h, l, c, v))
+        for i in range(n):
+            a, b = o + (c - o) * i / n, o + (c - o) * (i + 1) / n
+            hi, lo = (h if i == 1 else max(a, b)), (l if i == n - 1 else min(a, b))
+            out.append([t + i * dt, f"{a:.2f}", f"{max(hi, a, b):.2f}", f"{min(lo, a, b):.2f}", f"{b:.2f}", f"{v / n:.5f}"])
+    return out
+
+
 def _fr(t, c, n):
     return {"frase": f"Tiene nel {round(t)}% dei {n} test (incluse false rotture) contro il {round(c)}% di livelli casuali: nessun vantaggio dimostrato.",
             "tenute_pct": t, "caso_pct": c, "test": n}
@@ -317,11 +331,14 @@ class EtichetteReali(unittest.TestCase):
         pg.on("pageerror", lambda e: err.append(str(e)))
         port = self.srv.server_address[1]
         k4 = self.K4.read_text()
+        k1 = klines_finte(json.loads(k4), 4)[-500:]
+        kl = {"4h": k4, "1h": json.dumps(k1), "15m": json.dumps(klines_finte(k1, 4)[-480:])}
 
         def rotta(r):
             u = r.request.url
-            if "/api/v3/klines" in u and "interval=4h" in u:   # 4 ore: candele salvate al posto di Binance
-                return r.fulfill(status=200, content_type="application/json", body=k4, headers={"Access-Control-Allow-Origin": "*"})
+            iv = next((v for v in kl if f"interval={v}&" in u), None)
+            if "/api/v3/klines" in u and iv:   # intraday: candele 4h salvate (15m e 1h ricavate da queste) al posto di Binance
+                return r.fulfill(status=200, content_type="application/json", body=kl[iv], headers={"Access-Control-Allow-Origin": "*"})
             return r.continue_() if u.startswith(f"http://127.0.0.1:{port}/") or "lightweight-charts" in u else r.abort()
         pg.route("**/*", rotta)
         pg.add_init_script("localStorage.setItem('radarGraficoFam', JSON.stringify({L2: true, L3: true, L4: true, L5: true, L6: true}));")
@@ -333,7 +350,7 @@ class EtichetteReali(unittest.TestCase):
             self.skipTest("libreria del grafico non raggiungibile (CDN)")
         if tf != "1d":
             pg.click(f'#gxTf button[data-v="{tf}"]')
-            if tf == "4h":
+            if tf in ("15m", "1h", "4h"):
                 pg.wait_for_function("document.getElementById('gxSub').textContent.includes('Binance')", timeout=15000)
         pg.wait_for_timeout(800)
         r = pg.evaluate(self.SOVRAPPOSTE)
@@ -352,7 +369,7 @@ class EtichetteReali(unittest.TestCase):
     def test_riquadro_fuori_scala_non_tocca_le_etichette(self):
         """07/12/2026, vista 4h a 400 px: il riquadro «▲ 200s 68.475 · altri 3» (alto 16 px: riga 14 + bordo) toccava di 1 px
         «R 64.854» e «TPO 2 64.849» spinte al limite alto, calcolato per un riquadro di 14 px. Ora il limite usa l'altezza misurata."""
-        for tf in ("4h", "1d", "1w", "1m"):
+        for tf in ("15m", "1h", "4h", "1d", "1w", "1m"):
             for w in (360, 400, 1280):
                 with self.subTest(intervallo=tf, larghezza=w):
                     r = self.misura(w, tf)
@@ -435,6 +452,22 @@ class EtichetteDwell(EtichetteReali):
                 self.assertEqual(r["passati"], 2, r)                     # segmenti dei giorni passati nel tratto visibile
                 self.assertEqual(sorted(r["zone"]), sorted(self.zone_visibili(r["pLo"], r["pHi"])), r)
 
+    def test_intraday_dwell(self):
+        """16/12/2026: 15m e 1h con Dwell acceso. Linee di oggi con etichetta «DW» (quelle fuori scala nel riquadro ▲▼), tratti dei giorni
+        passati sulle candele intraday (la ricerca della candela per giorno usa i tempi delle barre), zone storiche visibili; nessuna sovrapposizione."""
+        for tf in ("15m", "1h"):
+            for w in (400, 1280):
+                with self.subTest(intervallo=tf, w=w):
+                    r = self.misura(w, tf)
+                    self.assertGreaterEqual(r["dw"], 1, r)
+                    self.assertEqual(r["o"], [], r)
+                    self.assertEqual(r["fuori"], [], r)
+                    # nel tratto visibile cade solo il segmento dei giorni G-10…G-2 a +5% (fine del giorno G-2 = circa 40 ore prima dell'ultima candela),
+                    # se il prezzo è in scala: 1h sempre (110-180 ore visibili); 15m solo a 1280 px (180 candele = 45 ore; a 400 px 110 = 27 ore)
+                    p5 = round(float(json.loads(self.REALE.read_text())["livelli"]["prezzo"]) * 1.05, 1)
+                    self.assertEqual(r["passati"], 1 if (tf == "1h" or w == 1280) and r["pLo"] <= p5 <= r["pHi"] else 0, r)
+                    self.assertEqual(sorted(r["zone"]), sorted(self.zone_visibili(r["pLo"], r["pHi"])), r)
+
     def zone_visibili(self, lo, hi):
         rep = json.loads(self.REALE.read_text())
         px = float(rep["livelli"]["prezzo"])
@@ -480,6 +513,8 @@ class EtichetteDwell(EtichetteReali):
         self.assertIn("Dwell storico", t)
         self.assertIn("25 giorni in lista", t)
         self.assertRegex(t, r"ultima volta \d\d/\d{4}")
+        # a 400 px il riquadro va a capo invece di tagliare con «…» (verifica sul sito del 16/12/2026)
+        self.assertTrue(pg.evaluate("(() => { const e = document.querySelector('.gxHov'); return e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().left >= 0; })()"))
         self.assertIn("almeno 20 giorni dal 2020", pg.inner_text("#gxDwN"))
         pg.click("#gxDwSw")
         pg.wait_for_function("document.querySelectorAll('svg.gxDwH line').length === 0", timeout=5000)
