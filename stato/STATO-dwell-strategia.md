@@ -1,6 +1,6 @@
 # STATO — Strategia propria dai Dwell Levels + tutti i livelli nel Grafico
 
-**Stato:** IN CORSO
+**Stato:** COMPLETATO
 **Avvio:** 16/12/2026 · Modello consigliato: Opus, effort high · Autonomia: tutto A
 
 ## Prompt originale
@@ -22,8 +22,8 @@ profittevole, compariamolo e naalizziamo i dati.» → «Procedi»
 1. [x] Grafico: zone storiche (run 49770105093, verificato 16/12; da correggere: mirino tagliato a 400 px) (agente radar-ui) + test + suite + render + deploy + verifica
 2. [x] PREREG + codice dello studio (agente radar-ricerca), commit prima della fase 2
 3. [x] Fase 2 (18/18 respinte, commit dopo l esecuzione) una sola volta
-4. [ ] Revisione indipendente (radar-review) + lezione 150 in RESEARCH.md dopo la 149
-5. [ ] Risposta all'utente con confronto e verdetto
+4. [x] Revisione indipendente (radar-review) + lezione 150 in RESEARCH.md dopo la 149
+5. [x] Risposta all'utente con confronto e verdetto
 
 ## Prossima azione
 Step 1 e 2 in parallelo.
