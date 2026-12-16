@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import math
 import shutil
 import subprocess
 import sys
@@ -263,6 +264,56 @@ class Storico(unittest.TestCase):
         self.assertEqual(min(q[1] for q in seg), 18271)                                         # 10/01/2020, primo giorno della cache
 
 
+class Zone(unittest.TestCase):
+    """Zone storiche (16/12/2026): giorni in lista sommati per fascia logaritmica fissa dell'1%, soglia 20 giorni, nessun dato futuro."""
+    def test_somma_giorni_e_mediana_pesata(self):
+        seg = [[100.3, 1, 10], [100.8, 20, 34], [100.5, 40, 40]]          # stessa fascia dell'1% (1,01^463 ≈ 100,17): 10 + 15 + 1 giorni
+        z = dw.zone_storiche(seg, 100)
+        self.assertEqual(z, [{"prezzo": 100.8, "giorni": 26, "volte": 3, "ultimo": 40}])   # mediana pesata: 100,8 ha 15 giorni su 26
+        self.assertEqual(dw.zone_storiche([[100.0, 1, 15], [100.3, 1, 15]], 100), [])     # 100 è nella fascia sotto: 15 + 15 separati
+
+    def test_soglia(self):
+        seg = [[100.0, 1, 19], [500.0, 1, 20]]
+        self.assertEqual([o["prezzo"] for o in dw.zone_storiche(seg, 100)], [500.0])       # 19 giorni: sotto i 20
+        self.assertEqual(len(dw.zone_storiche(seg, 100, min_giorni=19)), 2)
+
+    def test_fasce_fisse(self):
+        b = math.log(1.01)
+        lo, hi = math.exp(5000 * b) * 1.0001, math.exp(5001 * b) * 1.0001              # fasce 5000 e 5001, vicine ma separate
+        z = dw.zone_storiche([[lo, 1, 15], [hi, 1, 15]], 100)
+        self.assertEqual(z, [])                                                          # 15 + 15 non si sommano fra fasce diverse
+        z = dw.zone_storiche([[lo, 1, 15], [lo * 1.005, 1, 15]], 100)
+        self.assertEqual(len(z), 1)
+        self.assertEqual(z[0]["giorni"], 30)
+        self.assertEqual([o["prezzo"] for o in dw.zone_storiche([[300.0, 1, 30], [100.0, 1, 30], [200.0, 1, 30]], 100)], [100.0, 200.0, 300.0])
+
+    def test_nessun_dato_futuro(self):
+        seg = [[100.0, 1, 15], [100.0, 50, 60], [100.0, 18, 40]]   # il secondo inizia dopo il giorno 30; il terzo è a cavallo
+        z = dw.zone_storiche(seg, 30)
+        self.assertEqual(z, [{"prezzo": 100.0, "giorni": 15 + 13, "volte": 2, "ultimo": 30}])
+
+    def test_dati_non_validi_mai_eccezioni(self):
+        self.assertEqual(dw.zone_storiche(None, 10), [])
+        self.assertEqual(dw.zone_storiche([[0, 1, 30], [-5, 1, 30], ["x", 1, 2], [100.0, 9, 3], [1], None, [float("nan"), 1, 40]], 100), [])
+        self.assertEqual(dw.zone_storiche([[100.0, 1, 30]], "x"), [])
+
+    def test_giro_manda_le_zone(self):
+        get, c = Giro._get(Giro(), binance=True)
+        with tempfile.TemporaryDirectory() as t:
+            g = int((NOW.floor("D") - pd.Timestamp(0)) // pd.Timedelta(days=1))
+            (Path(t) / dw.STORICO).write_text(json.dumps({"segmenti": [[47000.0, g - 30, g - 1], [9000.0, g - 5, g - 1]], "ultimo": g - 1}))
+            out = dw.giro(NOW, get, data_dir=t)
+            self.assertEqual([o["prezzo"] for o in out["zone"]], [47000.0])
+            self.assertEqual(out["zone"][0]["giorni"], 30)
+
+    def test_storico_reale(self):
+        st = json.loads((ROOT / "data" / dw.STORICO).read_text())
+        z = dw.zone_storiche(st["segmenti"], st["ultimo"])
+        self.assertTrue(60 <= len(z) <= 250, len(z))
+        self.assertTrue(all(o["giorni"] >= 20 for o in z))
+        self.assertEqual([o["prezzo"] for o in z], sorted(o["prezzo"] for o in z))
+
+
 class Interruttore(unittest.TestCase):
     def test_interruttore_on_off_ricordato(self):
         self.assertIn('dw.id = "gxDwSw"', GF)
@@ -285,14 +336,18 @@ class Interruttore(unittest.TestCase):
         js = (f"const {{ parseDw }} = require({json.dumps(str(ROOT / 'radar/pages/grafico_famiglie.js'))});\n"
               "console.log(JSON.stringify([parseDw({asset: 'BTC', livelli: [{prezzo: 47000, fonte: 'TPO', ore: 5}, {prezzo: 'x'}, {prezzo: 48000}, {prezzo: 47000}]}),"
               " parseDw({asset: 'ETH', livelli: []}), parseDw(null), parseDw({asset: 'BTC', livelli: [], nota_dati: 'giù'}),"
-              " parseDw({asset: 'BTC', livelli: [], storico: [[47000, 1, 3], [0, 1, 2], [48000, 5, 4], [49000, 1.5, 2], 'x', [50000, 7, 7]]})]));")
+              " parseDw({asset: 'BTC', livelli: [], storico: [[47000, 1, 3], [0, 1, 2], [48000, 5, 4], [49000, 1.5, 2], 'x', [50000, 7, 7]]}),"
+              " parseDw({asset: 'BTC', livelli: [], zone: [{prezzo: 50000, giorni: 30, volte: 4, ultimo: 9}, {prezzo: 47000, giorni: 20, ultimo: 5},"
+              " {prezzo: 0, giorni: 30, ultimo: 1}, {prezzo: 1, giorni: 2.5, ultimo: 1}, {prezzo: 2, giorni: 30}, 'x', null]})]));")
         with tempfile.TemporaryDirectory() as t:
             p = Path(t) / "x.js"
             p.write_text(js)
             out = subprocess.run([NODE, str(p)], capture_output=True, text=True, timeout=60)
         self.assertEqual(out.returncode, 0, out.stderr)
-        a, eth, nul, vuoto, sto = json.loads(out.stdout)
+        a, eth, nul, vuoto, sto, zon = json.loads(out.stdout)
         self.assertEqual(sto["storico"], [[47000, 1, 3], [50000, 7, 7]])
+        self.assertEqual(zon["zone"], [{"prezzo": 47000, "giorni": 20, "volte": None, "ultimo": 5}, {"prezzo": 50000, "giorni": 30, "volte": 4, "ultimo": 9}])
+        self.assertEqual(a["zone"], [])
         self.assertEqual(a["storico"], [])
         self.assertEqual([o["prezzo"] for o in a["livelli"]], [48000, 47000])
         self.assertIsNone(eth)

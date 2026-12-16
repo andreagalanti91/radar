@@ -9,6 +9,9 @@
 // 10 giorni (picchi di tempo e volume al prezzo, candele 15m). Interruttore on/off NELLA RIGA DEI FILTRI del grafico (#gxSw, come gli
 // altri livelli, aria-pressed; richiesta del 14/12/2026), spento all'avvio, scelta in localStorage radarDwell (try/catch); TUTTI i livelli
 // della definizione, linee orizzontali continue con "DW" + prezzo come etichetta (posto garantito come S/R: grafico.html, place()).
+// ZONE STORICHE (16/12/2026, report.dwell_levels.zone, radar/dwell_levels.zone_storiche: «all'attivazione del selettore, apparire tutti
+// i livelli dwell»): fasce dell'1% dove il prezzo è rimasto in lista almeno 20 giorni dal 2020. Linee intere tenui (sottili, senza tratteggio: allineato faceva righe verticali) su tutta
+// l'area delle candele, 3 classi per giorni (20–39, 40–79, ≥ 80), solo nell'intervallo visibile, senza etichetta: il mirino le descrive.
 // Mappa, non segnale: la nota della lezione 140 sta sotto il grafico quando sono accesi e nel pannello della legenda.
 (function () {
   const CSS = `:root{--f2:#a87b00;--f3:#3d5bff;--f4:#5f8a12;--f5:#9a5630;--f6:#b8329a;--fdw:#d6336c}
@@ -34,6 +37,9 @@
 .gxSw button.gxDwB small{font:600 .68rem var(--font);color:var(--label2)}
 .gxSw button.gxDwB:disabled{cursor:default;opacity:.55}
 .gxDwH{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:hidden}.gxDwH line{stroke:var(--fdw);stroke-width:1.5;stroke-opacity:.5;stroke-linecap:round}
+.gxDwH line.z{stroke-linecap:butt;stroke-width:1;stroke-opacity:.1}.gxDwH line.z2{stroke-opacity:.2}.gxDwH line.z3{stroke-width:2;stroke-opacity:.3}
+:root[data-theme="dark"] .gxDwH line.z{stroke-opacity:.14}:root[data-theme="dark"] .gxDwH line.z2{stroke-opacity:.26}:root[data-theme="dark"] .gxDwH line.z3{stroke-opacity:.38}
+.gxLeg i.dwz{flex:none;width:14px;height:2px;border-radius:1px;background:var(--c);opacity:.3}
 .gxHov{position:absolute;right:64px;z-index:4;transform:translateY(-50%);max-width:calc(100% - 80px);padding:2px 7px;border-radius:6px;font-size:.68rem;font-weight:600;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;color:var(--label);background:var(--card);border:1px solid var(--c);box-shadow:var(--lift);font-variant-numeric:tabular-nums}`;
   const NOTA = "Livelli informativi: nessuna famiglia ha mostrato un vantaggio sui livelli casuali dal 2018 (studio dwell time)";
   const COL = { L2: "--f2", L3: "--f3", L4: "--f4", L5: "--f5", L6: "--f6" };
@@ -56,7 +62,8 @@
     return { calcolato: F.calcolato_al ? String(F.calcolato_al) : "", fonte: F.fonte_affidabilita ? String(F.fonte_affidabilita) : "", fam };
   };
   // </parse>
-  // <parseDw> report.dwell_levels → { calcolato, fonte, nota, notaDati, livelli: [{ prezzo, fonte, ore }], storico: [[prezzo, dal, al]] }
+  // <parseDw> report.dwell_levels → { calcolato, fonte, nota, notaDati, livelli: [{ prezzo, fonte, ore }], storico: [[prezzo, dal, al]],
+  // zone: [{ prezzo, giorni, volte, ultimo }] (per prezzo crescente, giorni ≥ 1, ultimo = giorno UTC dall'epoca) }
   // oppure null (anche questo con node). storico: livelli dei giorni passati (data/dwell_storico.json), giorni UTC dall'epoca, dal ≤ al
   const NOTA_DW = "Livelli dove il prezzo è rimasto più a lungo (10 giorni). Mappa, non segnale: nei test (lezione 140) i livelli di tempo e volume al prezzo hanno tenuto quanto livelli casuali. Studio della strategia \"da livello a livello\" in corso.";
   const parseDw = D => {
@@ -66,8 +73,11 @@
       .map(o => ({ prezzo: o.prezzo, fonte: o.fonte ? String(o.fonte) : "", ore: num(o.ore) ? o.ore : null })).sort((x, y) => y.prezzo - x.prezzo);
     const storico = (Array.isArray(D.storico) ? D.storico : []).filter(q => Array.isArray(q) && q.length === 3 && num(q[0]) && q[0] > 0
       && Number.isInteger(q[1]) && Number.isInteger(q[2]) && q[1] <= q[2]).map(q => [q[0], q[1], q[2]]);
+    const zone = (Array.isArray(D.zone) ? D.zone : []).filter(z => z && typeof z === "object" && num(z.prezzo) && z.prezzo > 0
+      && Number.isInteger(z.giorni) && z.giorni > 0 && Number.isInteger(z.ultimo)).map(z => ({ prezzo: z.prezzo, giorni: z.giorni,
+      volte: Number.isInteger(z.volte) && z.volte > 0 ? z.volte : null, ultimo: z.ultimo })).sort((x, y) => x.prezzo - y.prezzo);
     return { calcolato: D.calcolato_al ? String(D.calcolato_al) : "", fonte: D.fonte ? String(D.fonte) : "", nota: NOTA_DW,
-      notaDati: D.nota_dati ? String(D.nota_dati) : !livelli.length ? "Nessun livello in questo aggiornamento." : null, livelli, storico };
+      notaDati: D.nota_dati ? String(D.nota_dati) : !livelli.length ? "Nessun livello in questo aggiornamento." : null, livelli, storico, zone };
   };
   // </parseDw>
   if (typeof document === "undefined") { module.exports = { parse, NOTA, parseDw, NOTA_DW }; return; }
@@ -107,39 +117,50 @@
     dw.setAttribute("aria-pressed", String(dwOn && dwUsa())); dw.disabled = !dwUsa(); dw.title = "Dwell Levels: " + dwSub();
     dw.innerHTML = `<i class="dw" aria-hidden="true"></i>Dwell Levels${dwUsa() ? ` <small>${DW.livelli.length}</small>` : ""}`;
     dwNote.hidden = !(dwOn && dwUsa());
-    dwNote.innerHTML = `<b>Dwell Levels</b> (${esc(dwSub())}): ${esc(NOTA_DW)}${DW && DW.calcolato ? ` Livelli del giorno, calcolati ${esc(DW.calcolato)}${DW.fonte ? " da candele 15m " + esc(DW.fonte) : ""}.` : ""}${DW && DW.notaDati && dwUsa() ? " " + esc(DW.notaDati) : ""}${DW && DW.storico.length ? ` Tratti tenui: i livelli dei giorni passati, ciascuno sui giorni in cui era nella lista (${nfIT(DW.storico.length, 0)} dal ${esc(new Date(DW.storico[0][1] * 864e5).toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }))}).` : ""}`;
+    dwNote.innerHTML = `<b>Dwell Levels</b> (${esc(dwSub())}): ${esc(NOTA_DW)}${DW && DW.calcolato ? ` Livelli del giorno, calcolati ${esc(DW.calcolato)}${DW.fonte ? " da candele 15m " + esc(DW.fonte) : ""}.` : ""}${DW && DW.notaDati && dwUsa() ? " " + esc(DW.notaDati) : ""}${DW && DW.storico.length ? ` Tratti tenui: i livelli dei giorni passati, ciascuno sui giorni in cui era nella lista (${nfIT(DW.storico.length, 0)} dal ${esc(new Date(DW.storico[0][1] * 864e5).toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }))}).` : ""}${DW && DW.zone.length ? " Linee intere tenui: zone storiche, dove il prezzo è rimasto in lista almeno 20 giorni dal 2020; più marcate = più giorni." : ""}`;
   };
   dwDraw();
   const sw = $("gxSw"); if (sw) sw.appendChild(dw);
   const wrap = document.querySelector("#gxCard .gxWrap"); if (wrap) wrap.parentNode.insertBefore(dwNote, wrap.nextSibling);
   dw.addEventListener("click", e => { e.stopPropagation(); if (dw.disabled) return; dwOn = !dwOn;
     try { localStorage.setItem(KDW, dwOn ? "1" : "0"); } catch (_) {}
-    dwDraw(); hovEl.hidden = true; if (!dwOn) hist.innerHTML = ""; if (window.gxRe) gxRe(); });
+    dwDraw(); hovEl.hidden = true; if (!dwOn) { hist.innerHTML = ""; zVis = []; } if (window.gxRe) gxRe(); });
   // telefono: il selettore entra nel pannello "Legenda" insieme alla legenda
   if ($("gxLegBtn")) $("gxLegBtn").onclick = () => sheetNodes("Legenda del grafico", [$("gxLeg"), box]);
   const hovEl = document.createElement("div"); hovEl.className = "gxHov"; hovEl.hidden = true; ($("gxLabs") || leg).parentNode.appendChild(hovEl);
   let cs = null, mine = [];
   // al passaggio (mirino a meno di 7 px da una linea di famiglia): nome, prezzo e distanza, anche se l'etichetta non ha trovato posto
+  // zone storiche (nessuna etichetta): stesso riquadro, solo se nessuna linea di oggi è più vicina
+  const mese = g => new Date(g * 864e5).toLocaleDateString("it-IT", { month: "2-digit", year: "numeric", timeZone: "UTC" });
   const hov = e => { const y = e && e.point && e.time != null ? e.point.y : null; let best = null;
     if (y != null && cs) mine.forEach(q => { if (!q.vis) return; const c = cs.priceToCoordinate(q.o.prezzo); if (c == null) return;
       const d = Math.abs(c - y); if (d <= 7 && (!best || d < best.d)) best = { d, c, o: q.o }; });
+    let bz = null; if (y != null && zVis.length) zVis.forEach(q => { const d = Math.abs(q.y - y); if (d <= 5 && (!bz || d < bz.d)) bz = { d, ...q }; });
+    if (bz && (!best || bz.d + 2 < best.d)) { const p = window.LVX ? LVX.px() : 0, z = bz.z;
+      hovEl.hidden = false; hovEl.style.top = bz.y.toFixed(1) + "px"; hovEl.style.setProperty("--c", "var(--fdw)");
+      hovEl.textContent = `Dwell storico · ${nfIT(z.prezzo)} · ${nfIT(z.giorni, 0)} giorni in lista · ultima volta ${mese(z.ultimo)}${p ? ` · ${pct((z.prezzo / p - 1) * 100, 1)}` : ""}`; return; }
     if (!best) { hovEl.hidden = true; return; }
     hovEl.hidden = false; hovEl.style.top = best.c.toFixed(1) + "px"; hovEl.style.setProperty("--c", `var(${best.o.col})`);
     hovEl.textContent = `${best.o.fnome} · ${/^[\d.]+$/.test(best.o.et) ? "" : best.o.et + " "}${nfIT(best.o.prezzo)} (${pct(best.o.dist * 100, 1)}) · informativo`; };
   // livelli passati: segmenti orizzontali sui giorni in cui il livello era nella lista (SVG sopra le candele, sotto le etichette)
   const NS = "http://www.w3.org/2000/svg", hist = document.createElementNS(NS, "svg"); hist.setAttribute("class", "gxDwH"); hist.setAttribute("aria-hidden", "true");
   const wrapH = document.querySelector("#gxCard .gxWrap"); if (wrapH) wrapH.insertBefore(hist, $("gxBands") || null);
+  let zVis = [];
   const over = ({ ch, cs: c, bars, yMax }) => {
-    const S = DW ? DW.storico : [];
-    if (!dwOn || !S.length || !ch || !c || !bars || !bars.length) { hist.innerHTML = ""; return; }
+    const S = DW ? DW.storico : [], Z = DW ? DW.zone : []; zVis = [];
+    if (!dwOn || !dwUsa() || (!S.length && !Z.length) || !ch || !c || !bars || !bars.length) { hist.innerHTML = ""; return; }
     const ts = ch.timeScale(), W = ts.width(), sp = ts.options().barSpacing || 6, T = bars.map(b => b.time);
+    // zone storiche prima (sotto i segmenti): linee su tutta l'area delle candele, solo quelle nell'intervallo di prezzo visibile
+    const zl = Z.map(z => { const y = c.priceToCoordinate(z.prezzo); if (y == null || y < 2 || y > yMax) return "";
+      zVis.push({ y, z }); return `<line class="z${z.giorni >= 80 ? " z3" : z.giorni >= 40 ? " z2" : ""}" data-p="${z.prezzo}" x1="0" x2="${W.toFixed(1)}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`; });
     const idx = t => { let lo = 0, hi = T.length - 1, r = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (T[m] <= t) { r = m; lo = m + 1; } else hi = m - 1; } return r; };
-    const out = [];
+    const out = zl.filter(Boolean);
     S.forEach(([p, d0, d1]) => { const i1 = idx(d1 * 86400 + 86399); if (i1 < 0) return; const i0 = Math.max(0, idx(d0 * 86400));
       const a = ts.logicalToCoordinate(i0), b = ts.logicalToCoordinate(i1), y = c.priceToCoordinate(p); if (a == null || b == null || y == null) return;
       const x0 = Math.max(0, a - sp / 2), x1 = Math.min(W, b + sp / 2); if (x1 <= 0 || x0 >= W || x1 - x0 < 1 || y < 2 || y > yMax) return;
       out.push(`<line x1="${x0.toFixed(1)}" x2="${x1.toFixed(1)}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`); });
     hist.innerHTML = out.join("");
+    hist.dataset.pLo = String(c.coordinateToPrice(yMax)); hist.dataset.pHi = String(c.coordinateToPrice(2));   // intervallo visibile (test)
   };
   window.GXF = {
     over,
@@ -147,7 +168,8 @@
       mine.forEach(q => lines.push(q)); },
     leg: it => { on().forEach(f => it.push(`<span style="--c:var(${f.col})"><i class="fm"></i>${esc(f.nome)} (informativo)</span>`));
       if (dwOn && dwUsa()) it.push(`<span style="--c:var(--fdw)"><i class="dw"></i>Dwell Levels, 10 giorni (mappa, non segnale: nota sotto il grafico)</span>`);
-      if (dwOn && dwUsa() && DW.storico.length) it.push(`<span style="--c:var(--fdw)"><i class="dw" style="opacity:.5"></i>Dwell Levels dei giorni passati (tratti tenui)</span>`); },
+      if (dwOn && dwUsa() && DW.storico.length) it.push(`<span style="--c:var(--fdw)"><i class="dw" style="opacity:.5"></i>Dwell Levels dei giorni passati (tratti tenui)</span>`);
+      if (dwOn && dwUsa() && DW.zone.length) it.push(`<span style="--c:var(--fdw)"><i class="dwz"></i>Zone storiche Dwell, almeno 20 giorni dal 2020 (linee intere tenui, senza etichetta)</span>`); },
     hov };
   box.addEventListener("click", e => { const b = e.target.closest("button[data-f]"); if (!b || b.disabled) return; const k = b.dataset.f; st[k] = !(st[k] === true);
     b.setAttribute("aria-pressed", st[k]); save(); hovEl.hidden = true; if (window.gxRe) gxRe(); });

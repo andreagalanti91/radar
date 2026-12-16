@@ -13,7 +13,12 @@ di dl_levels.py (nessun import da research/ a runtime); tests/test_dwell_levels.
   livelli dwell»); per_lato = n limita ai n più vicini per lato.
 Fonti (nessuna nuova): candele perp Binance fapi (quote volume, come lo studio); riserva candele swap OKX (volCcyQuote in USDT),
 la stessa riserva del tool (radar/alc.py), dichiarata nel report ("fonte" e "nota_dati"). I runner negli USA non raggiungono fapi:
-lì i livelli vengono dalla riserva OKX. Lezione 140: i livelli di tempo e volume al prezzo hanno tenuto quanto livelli casuali.
+lì i livelli vengono dalla riserva OKX.
+Zone storiche (richiesta dell'utente del 16/12/2026: «all'attivazione del selettore, apparire tutti i livelli dwell»): `zone_storiche`
+somma, per fascia logaritmica fissa dell'1% (k = floor(ln p / ln 1,01)), i giorni in lista di tutti i segmenti dello storico fino al
+giorno dato (nessun dato futuro); tiene le fasce con almeno 20 giorni. Prezzo della zona = mediana dei prezzi dei segmenti della fascia
+PESATA per i giorni (un livello rimasto 60 giorni conta più di uno di un giorno). report["dwell_levels"]["zone"], solo mappa.
+Lezione 140: i livelli di tempo e volume al prezzo hanno tenuto quanto livelli casuali.
 """
 from __future__ import annotations
 
@@ -286,6 +291,47 @@ def aggiorna_storico(path, giorno: int, livelli) -> dict:
     return d
 
 
+ZONA_FASCIA = 0.01
+ZONA_MIN_GIORNI = 20
+
+
+def zone_storiche(segmenti, fino_a_giorno: int, fascia: float = ZONA_FASCIA, min_giorni: int = ZONA_MIN_GIORNI) -> list[dict]:
+    """Zone storiche dai segmenti [prezzo, dal, al] (giorni UTC dall'epoca): per ogni fascia logaritmica fissa di ampiezza `fascia`
+    (k = floor(ln p / ln(1 + fascia))) somma i giorni in lista dei segmenti con dal ≤ fino_a_giorno, contati solo fino a fino_a_giorno
+    (nessun dato futuro). Restituisce [{prezzo, giorni, volte, ultimo}] delle fasce con giorni ≥ min_giorni, per prezzo crescente:
+    prezzo = mediana pesata per giorni dei prezzi dei segmenti della fascia, volte = numero di segmenti, ultimo = ultimo giorno in lista.
+    Dati non validi: righe ignorate; mai eccezioni (lista vuota)."""
+    try:
+        b = math.log1p(fascia)
+        g = int(fino_a_giorno)
+        F: dict[int, list] = {}
+        for q in segmenti or []:
+            try:
+                p, d0, d1 = float(q[0]), int(q[1]), int(q[2])
+            except (TypeError, ValueError, IndexError):
+                continue
+            if not (p > 0 and math.isfinite(p)) or d0 > d1 or d0 > g:
+                continue
+            fine = min(d1, g)
+            F.setdefault(int(math.floor(math.log(p) / b)), []).append((p, fine - d0 + 1, fine))
+        out = []
+        for k, v in F.items():
+            n = sum(x[1] for x in v)
+            if n < min_giorni:
+                continue
+            acc, med = 0, None
+            for p, gg, _ in sorted(v):
+                acc += gg
+                if acc * 2 >= n:
+                    med = p
+                    break
+            out.append({"prezzo": round(med, 1), "giorni": int(n), "volte": len(v), "ultimo": max(x[2] for x in v)})
+        return sorted(out, key=lambda o: o["prezzo"])
+    except Exception as e:  # noqa: BLE001
+        print(f"[dwell_levels] zone storiche non calcolate ({type(e).__name__})")
+        return []
+
+
 def giro(now=None, get=None, cfg: LevelCfg = LevelCfg(), data_dir=None) -> dict:
     """report["dwell_levels"]: livelli del giorno UTC di `now` (candele chiuse prima della mezzanotte). Mai eccezioni: senza
     candele o con copertura bassa, livelli vuoti e il motivo in "nota_dati". Con data_dir: aggiorna data_dir/dwell_storico.json con i
@@ -318,6 +364,7 @@ def giro(now=None, get=None, cfg: LevelCfg = LevelCfg(), data_dir=None) -> dict:
             tutti = out.pop("_tutti", None)
             st = aggiorna_storico(Path(data_dir) / STORICO, g, tutti if tutti is not None else [o["prezzo"] for o in out["livelli"]])
             out["storico"] = [q for q in st["segmenti"] if q[2] < g]       # passati: quelli di oggi sono già le linee intere
+            out["zone"] = zone_storiche(st["segmenti"], g)                 # oggi compreso: i livelli del giorno usano candele chiuse prima di T
         except Exception as e:  # noqa: BLE001
             print(f"[dwell_levels] storico non aggiornato ({type(e).__name__})")
     out.pop("_tutti", None)
