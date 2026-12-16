@@ -1,0 +1,27 @@
+Conteggio Dwell strategia (dati reali, nessun esito), dati {'BTC': '105018756_389aa53c8a6f287b', 'BTC_extra': {'funding': '49123_4d776dbcff797891', 'oi': '3653211_46c5e2b74d385ea2', 'spot_csv': '234279_da1f47b239ecafff'}, 'ETH': '105985267_136dec963c88c8ae', 'ETH_extra': {'funding': '49590_4d55dc1d2c77c7a8', 'oi': '3231524_90e3d8f649148c8c', 'spot_csv': '220805_573ebc9acdd6d39f'}}
+
+BTC L10: giorni 2495, livelli/giorno mediana 3 (10°–90° 2–6), distanza fra adiacenti mediana 2.12%, giorni con un livello sopra e uno sotto il prezzo 1238
+BTC LS40: giorni 2495, livelli/giorno mediana 33 (10°–90° 3–71), distanza fra adiacenti mediana 2.12%, giorni con un livello sopra e uno sotto il prezzo 1506
+BTC LS20: giorni 2495, livelli/giorno mediana 87 (10°–90° 13–125), distanza fra adiacenti mediana 1.71%, giorni con un livello sopra e uno sotto il prezzo 1979
+BTC LS80: giorni 2495, livelli/giorno mediana 0 (10°–90° 0–5), distanza fra adiacenti mediana 5.23%, giorni con un livello sopra e uno sotto il prezzo 162
+BTC tendenza W3.2 per anno (quota giorni rialzista/ribassista/neutra): 2020 0.64/0.00/0.36; 2021 0.70/0.02/0.28; 2022 0.02/0.84/0.14; 2023 0.81/0.04/0.15; 2024 0.85/0.00/0.15; 2025 0.68/0.06/0.26; 2026 0.23/0.57/0.20
+BTC affollamento (campioni orari, quota +1/-1/0/sconosciuto): 2020 0.08/0.10/0.15/0.67; 2021 0.23/0.32/0.45/0.00; 2022 0.31/0.21/0.48/0.00; 2023 0.28/0.23/0.49/0.00; 2024 0.26/0.26/0.47/0.01; 2025 0.26/0.22/0.52/0.00; 2026 0.27/0.22/0.51/0.00
+BTC L10-Ro candidati non ambigui per anno (tutti / con T / con F): 2020 4090/789/302; 2021 6298/2047/1689; 2022 3626/1359/871; 2023 2295/899/519; 2024 2993/1250/739; 2025 2074/728/439; 2026 2106/835/353
+BTC L10-Rc candidati non ambigui per anno (tutti / con T / con F): 2020 1352/403/93; 2021 1637/553/339; 2022 1304/596/283; 2023 1095/550/247; 2024 1026/480/227; 2025 887/346/196; 2026 917/352/191
+BTC L10-B candidati non ambigui per anno (tutti / con T / con F): 2020 609/172/56; 2021 819/291/203; 2022 649/290/155; 2023 576/255/139; 2024 672/257/156; 2025 629/232/129; 2026 555/236/113
+BTC LS40-Ro candidati non ambigui per anno (tutti / con T / con F): 2020 23/21/0; 2021 489/62/127; 2022 1765/602/381; 2023 1815/738/483; 2024 3132/949/808; 2025 356/44/122; 2026 4049/1743/971
+BTC LS40-Rc candidati non ambigui per anno (tutti / con T / con F): 2020 33/15/0; 2021 106/26/17; 2022 466/159/97; 2023 600/269/170; 2024 807/314/192; 2025 118/23/42; 2026 1010/398/231
+BTC LS40-B candidati non ambigui per anno (tutti / con T / con F): 2020 9/6/0; 2021 81/11/23; 2022 217/82/40; 2023 288/105/70; 2024 521/171/116; 2025 60/16/20; 2026 660/294/144
+ETH L10: giorni 2495, livelli/giorno mediana 4 (10°–90° 2–7), distanza fra adiacenti mediana 2.22%, giorni con un livello sopra e uno sotto il prezzo 1353
+ETH LS40: giorni 2495, livelli/giorno mediana 37 (10°–90° 2–74), distanza fra adiacenti mediana 1.82%, giorni con un livello sopra e uno sotto il prezzo 1771
+ETH LS20: giorni 2495, livelli/giorno mediana 93 (10°–90° 19–112), distanza fra adiacenti mediana 1.82%, giorni con un livello sopra e uno sotto il prezzo 2070
+ETH LS80: giorni 2495, livelli/giorno mediana 2 (10°–90° 0–31), distanza fra adiacenti mediana 2.12%, giorni con un livello sopra e uno sotto il prezzo 836
+ETH tendenza W3.2 per anno (quota giorni rialzista/ribassista/neutra): 2020 0.64/0.00/0.36; 2021 0.94/0.00/0.06; 2022 0.06/0.69/0.25; 2023 0.73/0.04/0.23; 2024 0.69/0.00/0.31; 2025 0.42/0.27/0.32; 2026 0.21/0.61/0.18
+ETH affollamento (campioni orari, quota +1/-1/0/sconosciuto): 2020 0.00/0.00/0.00/1.00; 2021 0.01/0.04/0.03/0.92; 2022 0.30/0.21/0.49/0.00; 2023 0.28/0.21/0.51/0.00; 2024 0.27/0.26/0.47/0.00; 2025 0.30/0.20/0.50/0.00; 2026 0.29/0.20/0.51/0.00
+ETH L10-Ro candidati non ambigui per anno (tutti / con T / con F): 2020 5976/1447/0; 2021 7817/3559/155; 2022 5247/1932/1237; 2023 2665/1076/654; 2024 4072/1447/1167; 2025 5172/1918/1120; 2026 2910/1135/597
+ETH L10-Rc candidati non ambigui per anno (tutti / con T / con F): 2020 1568/522/0; 2021 1648/881/37; 2022 1532/631/315; 2023 1186/496/306; 2024 1323/544/340; 2025 1367/503/269; 2026 1086/431/214
+ETH L10-B candidati non ambigui per anno (tutti / con T / con F): 2020 809/217/0; 2021 969/465/15; 2022 813/294/181; 2023 636/251/141; 2024 767/260/202; 2025 771/275/155; 2026 617/253/127
+ETH LS40-Ro candidati non ambigui per anno (tutti / con T / con F): 2020 7/0/0; 2022 1291/436/368; 2023 4519/1640/1046; 2024 8741/2830/2294; 2025 12855/3995/3188; 2026 10461/4032/2514
+ETH LS40-Rc candidati non ambigui per anno (tutti / con T / con F): 2020 11/3/0; 2022 310/128/105; 2023 1462/553/336; 2024 1898/627/475; 2025 2789/866/700; 2026 2597/990/654
+ETH LS40-B candidati non ambigui per anno (tutti / con T / con F): 2020 5/3/0; 2022 149/42/40; 2023 695/244/162; 2024 1054/312/272; 2025 1452/451/347; 2026 1282/501/287
+tempo totale 14 s
