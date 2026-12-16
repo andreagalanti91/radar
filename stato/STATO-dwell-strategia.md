@@ -20,7 +20,7 @@ profittevole, compariamolo e naalizziamo i dati.» → «Procedi»
 
 ## Step
 1. [ ] Grafico: zone storiche (agente radar-ui) + test + suite + render + deploy + verifica
-2. [ ] PREREG + codice dello studio (agente radar-ricerca), commit prima della fase 2
+2. [x] PREREG + codice dello studio (agente radar-ricerca), commit prima della fase 2
 3. [ ] Fase 2 una sola volta
 4. [ ] Revisione indipendente (radar-review) + lezione 150 in RESEARCH.md dopo la 149
 5. [ ] Risposta all'utente con confronto e verdetto
