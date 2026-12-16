@@ -21,7 +21,7 @@ profittevole, compariamolo e naalizziamo i dati.» → «Procedi»
 ## Step
 1. [x] Grafico: zone storiche (run 49770105093, verificato 16/12; da correggere: mirino tagliato a 400 px) (agente radar-ui) + test + suite + render + deploy + verifica
 2. [x] PREREG + codice dello studio (agente radar-ricerca), commit prima della fase 2
-3. [ ] Fase 2 una sola volta
+3. [x] Fase 2 (18/18 respinte, commit dopo l esecuzione) una sola volta
 4. [ ] Revisione indipendente (radar-review) + lezione 150 in RESEARCH.md dopo la 149
 5. [ ] Risposta all'utente con confronto e verdetto
 
