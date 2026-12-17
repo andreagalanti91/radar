@@ -58,15 +58,15 @@
     "status": "aperto",
     "signal_date": "2026-11-15",
     "trail": 60631.09,
-    "date": "2026-12-15"
+    "date": "2026-12-16"
   },
   "weekly_intraday_keys": [],
-  "last_run": "2026-12-16T23:04:15",
+  "last_run": "2026-12-17T00:07:11",
   "heartbeat": "2026-12-16",
   "daily_brief": "2026-12-16",
   "guard": {
     "last": {
-      "dd_pct": -1.35,
+      "dd_pct": -1.05,
       "stops_in_a_row": 0,
       "alarm": false
     }
@@ -179,12 +179,12 @@
     "status": "aperto",
     "signal_date": "2026-11-08",
     "trail": 2020.3,
-    "date": "2026-12-15"
+    "date": "2026-12-16"
   },
   "weekly_eth_since": "2026-11-21",
   "guard_eth": {
     "last": {
-      "dd_pct": -1.5,
+      "dd_pct": -0.88,
       "stops_in_a_row": 0,
       "alarm": false
     }
@@ -286,10 +286,10 @@
   },
   "vix": {
     "zona": "neutra",
-    "ultimo_check": "2026-12-16T20",
-    "valore": 23.57,
+    "ultimo_check": "2026-12-17T00",
+    "valore": 23.77,
     "fonte": "Yahoo ^VIX",
-    "ora": "2026-12-16T19:48:31",
+    "ora": "2026-12-16T21:15:01",
     "armato_alto": true,
     "armato_basso": true,
     "ultimo_avviso": {
@@ -302,14 +302,14 @@
     "BTC": {
       "last": {
         "inside": true,
-        "dd_pct": -1.35,
+        "dd_pct": -1.05,
         "losses": 1
       }
     },
     "ETH": {
       "last": {
         "inside": true,
-        "dd_pct": -1.5,
+        "dd_pct": -0.88,
         "losses": 1
       }
     }
@@ -318,8 +318,8 @@
     "giorno": "2026-12-17",
     "inviati": 0,
     "ultima_ora": {
-      "BTC": "2026-12-16 22:00:00",
-      "ETH": "2026-12-16 22:00:00"
+      "BTC": "2026-12-16 23:00:00",
+      "ETH": "2026-12-16 23:00:00"
     },
     "stop": {},
     "movimento": {},
