@@ -687,7 +687,9 @@ function orario() {   // tempo reale spento: ogni documento torna ai dati del gi
   S.list.forEach(w => { if (w._r0) w.riepilogo = w._r0; });
   Object.values(S.D).forEach(d => { if (d._h) { Object.assign(d, d._h); d._h = null; d._live = null; d._X = derive(d); } });
 }
-const attivo = () => LV.on && !root.hidden && document.visibilityState === "visible" && S.list.length > 0;
+// niente richieste dietro la schermata di accesso (#authGate visibile: non autenticati o sessione scaduta; verifica sul sito del 20/12)
+const gateAperto = () => { const g = document.getElementById("authGate"); return !!(g && !g.hidden); };
+const attivo = () => LV.on && !root.hidden && !gateAperto() && document.visibilityState === "visible" && S.list.length > 0;
 function pianifica(ms) { clearTimeout(LV.t); LV.t = setTimeout(giro, Math.max(0, ms)); }
 async function giro() {
   LV.t = null; if (!attivo() || LV.busy) return barra();
@@ -774,6 +776,7 @@ root.addEventListener("click", e => {
 });
 document.addEventListener("visibilitychange", sveglia);
 new MutationObserver(sveglia).observe(root, { attributes: true, attributeFilter: ["hidden"] });
+{ const g = document.getElementById("authGate"); if (g) new MutationObserver(sveglia).observe(g, { attributes: true, attributeFilter: ["hidden"] }); }
 
 // stile delle etichette degli ordini in attesa (azione, stop loss / take profit, posizione di ora, legenda)
 if (!document.getElementById("sgAzCss")) document.head.insertAdjacentHTML("beforeend", `<style id="sgAzCss">

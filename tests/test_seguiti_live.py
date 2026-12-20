@@ -342,6 +342,22 @@ class NelBrowser(unittest.TestCase):
         self.assertEqual(errs, [])
         ctx.close()
 
+    def test_niente_richieste_dietro_la_schermata_di_accesso(self):
+        """Verifica sul sito del 20/12/2026: con «Accedi a RadarSignal» a schermo (#authGate visibile: non autenticati o sessione
+        scaduta) la pagina interrogava Hyperliquid (54 richieste in 30 s). Ora si ferma e riparte quando l'accesso si chiude."""
+        pg, mock, errs, ctx = self.apri()
+        pg.wait_for_function("document.getElementById('v-seguiti').dataset.live === 'on'", timeout=10000)
+        pg.evaluate("document.getElementById('authGate').hidden = false")
+        pg.wait_for_timeout(1000)                                         # un giro già partito può finire
+        n0 = len(mock.calls)
+        pg.wait_for_timeout(2000)
+        self.assertEqual(len(mock.calls), n0)
+        pg.evaluate("document.getElementById('authGate').hidden = true")
+        pg.wait_for_timeout(1200)
+        self.assertGreater(len(mock.calls), n0)
+        self.assertEqual(errs, [])
+        ctx.close()
+
     def test_interruttore_spegne_e_ricorda(self):
         ctx = self.b.new_context(viewport={"width": 400, "height": 860})
         pg, mock, errs, _ = self.apri(ctx=ctx)
