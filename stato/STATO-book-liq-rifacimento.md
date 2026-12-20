@@ -1,6 +1,6 @@
 # STATO — Rifacimento research/book_liq (book e liquidazioni come supporto a W3.2)
 
-**Stato:** IN CORSO
+**Stato:** COMPLETATO
 **Avvio:** 20/12/2026 (promemoria del piano B3) · Opus, effort high
 
 ## Prompt originale
@@ -15,7 +15,7 @@ più dati). Proponi all'utente lo studio preregistrato (stesso PREREG, dati accu
   proposta motivata, solo se un risultato lo giustifica.
 
 ## Step
-1. [ ] ADDENDUM + adattamento minimo del codice ai dati nuovi (agente radar-ricerca), commit prima del lancio
-2. [ ] Lancio una sola volta
-3. [ ] Revisione indipendente (radar-review) + lezione 151
-4. [ ] Risposta all'utente con eventuale proposta
+1. [x] ADDENDUM (b08f4129) + adattamento minimo del codice ai dati nuovi (agente radar-ricerca), commit prima del lancio
+2. [x] Lancio (eseguito una volta) una sola volta
+3. [x] Revisione indipendente (radar-review) + lezione 151
+4. [x] Risposta all'utente con eventuale proposta
