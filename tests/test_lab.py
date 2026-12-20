@@ -66,7 +66,9 @@ class TestLab(unittest.TestCase):
         self.assertAlmostEqual(m["final_10k_2x"], w["curve_2x"][-1][1], delta=0.01 * m["final_10k_2x"])
         self.assertAlmostEqual(w["curve_1x"][-1][1], float(rows[-1]["capitale_10k_1x"]), delta=20)
         self.assertAlmostEqual(m["total_return_pct"], (m["final_10k_1x"] / 10000 - 1) * 100, delta=1)
-        years = (pd.Timestamp(rows[-1]["uscita"]) - pd.Timestamp(rows[0]["ingresso"])).days / 365.25
+        # stessa finestra di radar/lab.py (dal primo ingresso a oggi, la candidata non ha "end"): con l'ultima uscita il test
+        # falliva da solo con il passare dei giorni (20/12/2026: 2,3 contro 2,41)
+        years = (pd.Timestamp.now("UTC").tz_localize(None).normalize() - pd.Timestamp(rows[0]["ingresso"])).days / 365.25
         self.assertAlmostEqual(m["trades_per_year"], len(rows) / years, delta=0.1)
         eq = np.array([v for _, v in w["curve_1x"]])
         # DD della ricerca sull'equity settimanale: mai migliore di quello della curva a gradini sulle uscite
