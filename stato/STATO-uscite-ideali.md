@@ -20,6 +20,6 @@ Poi: «Prova tutte le varianti. Cerca nuove varianti. Stima effort e backtesta r
 
 ## Step
 1. [x] PREREG + codice + prove sintetiche (radar-ricerca), commit 83b8ddb8 (38 varianti, Holm m=38 su Δ(CAGR/DD), riproduzione W3.2 scarto 0, 26 test verdi, nota §14 su «resta ipotesi»)
-2. [ ] Fase 2 una sola volta — avviata 21/12 (il primo lancio non è partito per un errore nel percorso del log: script mai eseguito). Log: scratchpad/ui_fase2.log; durata attesa 60–75 min
-3. [ ] Revisione indipendente (radar-review) + lezione 152
+2. [x] Fase 2 eseguita una volta (3.150 s), esiti in a0011af1: 37 respinte, A08 META-30G «resta ipotesi» (placebo p 0,995, Holm p 0,67 → debole), nessuna «passa»
+3. [ ] Revisione indipendente (radar-review) avviata 21/12 + lezione 152
 4. [ ] Verdetto all'utente (+ registro sulla carta se una regola passa)
