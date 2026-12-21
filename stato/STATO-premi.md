@@ -18,3 +18,12 @@ prezzi veri di opzioni vendute e ha perdite estreme).
 ## Step
 1. [ ] research/premi/: PREREG + codice (P1a, P1b, P2, P3; Holm m = 4) + DCA descrittivo
 2. [ ] Commit, fase 2 una volta, revisione senza conclusioni, lezione, verdetto
+
+## Coda dopo questo studio (21/12, «Trova altre strategie profittevoli»; uno alla volta, prima i dati e la potenza)
+1. Sblocchi di token (0 menzioni in RESEARCH.md): short coperto sulle monete con sblocchi grandi, date note prima. Evidenza solo di settore
+   (Keyrock, 16.000+ sblocchi, metodo non verificabile; The Tie in parte contraria). Primo passo: esiste un calendario storico pubblico
+   con le date come erano note ALLORA? Senza, non si studia.
+2. Quotazioni e rimozioni dagli exchange (0 menzioni): idea nostra, nessuna evidenza cercata. Primo passo: archivio degli annunci con l'ora.
+3. Vendita di volatilità con perdita limitata (spread): premio di varianza documentato fino al 2022 (arXiv 2410.15195), nessuno studio
+   trovato con rendimenti netti dopo i costi. Servono prezzi veri delle due gambe.
+Non in coda: momentum fra monete (JFQA 2025 a favore, arXiv 2611.01951 lo contesta su costi e universo): solo se P3 dà segnali.
