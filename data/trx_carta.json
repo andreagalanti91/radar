@@ -3,25 +3,25 @@
  "capitale": 10000.0,
  "operazioni": [],
  "stato": {
-  "data": "2026-12-19",
-  "domenica": "2026-12-13",
-  "prezzo": 0.2833,
+  "data": "2026-12-20",
+  "domenica": "2026-12-20",
+  "prezzo": 0.2802,
   "cond": {
    "px_sma": -1,
    "ema20": -1,
-   "sma_dn": false,
+   "sma_dn": true,
    "ema21": -1,
-   "flow": -1.4,
+   "flow": -0.56,
    "f1": true,
    "macd": false,
    "eta": 0,
-   "regime": "neutro",
+   "regime": "short",
    "c_long": false,
-   "c_short": false,
-   "close": 0.2765,
-   "sma": 0.325835,
-   "ema21_v": 0.31359149864859115,
-   "fund7": 9e-05,
+   "c_short": true,
+   "close": 0.2802,
+   "sma": 0.3253725,
+   "ema21_v": 0.31055590786235554,
+   "fund7": 3.7e-05,
    "dist": {
     "long": false,
     "short": false
@@ -29,11 +29,15 @@
   },
   "btc": "short",
   "lato": "flat",
-  "pending": null,
-  "perche": "nessuna condizione d'ingresso di TRX (regime neutro)"
+  "pending": {
+   "tipo": "enter",
+   "verso": "short",
+   "motivo": null,
+   "segnale": "2026-12-20"
+  }
  },
- "dati_fino": "2026-12-19",
- "aggiornato": "2026-12-20T00:05+00:00",
+ "dati_fino": "2026-12-20",
+ "aggiornato": "2026-12-21T00:05+00:00",
  "capitale_ora": 10000.0,
  "capitale_chiuse": 10000.0
 }
