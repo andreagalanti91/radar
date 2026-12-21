@@ -25,7 +25,7 @@ from .telegram import details, esc, head, msg, num, pc
 
 YAHOO = ("https://query1.finance.yahoo.com/v8/finance/chart/%5EVIX", "https://query2.finance.yahoo.com/v8/finance/chart/%5EVIX")
 FRED = "https://fred.stlouisfed.org/graph/fredgraph.csv"
-UA = {"User-Agent": "Mozilla/5.0 (compatible; radar)"}
+UA = {"User-Agent": "RadarSignal/1.0 (+https://github.com/andreagalanti91/radar)"}   # identità onesta del progetto (21/12/2026)
 TIMEOUT = 20
 HIGH, LOW = 30.0, 15.0              # soglie dell'avviso
 REARM_HIGH, REARM_LOW = 25.0, 17.0  # riarmo: sotto 25 per il Buy, sopra 17 per il Sell

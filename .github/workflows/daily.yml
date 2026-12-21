@@ -208,6 +208,8 @@ jobs:
           # avviso Telegram «la sera prima» spegnibile con la variabile RADAR_EVENTI_AVVISI=0
           ALPHAVANTAGE_API_KEY: ${{ secrets.ALPHAVANTAGE_API_KEY }}
           SEC_EDGAR_UA: ${{ secrets.SEC_EDGAR_UA }}
+          # indice del dollaro dall'API ufficiale FRED (radar/dollaro.py) quando Yahoo non risponde
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           RADAR_EVENTI_AVVISI: ${{ vars.RADAR_EVENTI_AVVISI || '1' }}
         run: python -m radar.cli daily
       - name: Registro solo Binance (sola osservazione)
