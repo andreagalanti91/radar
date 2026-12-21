@@ -13,8 +13,8 @@ sezione notizie inserisci questa nuova sulle azioni. Dobbiamo essere aggiornati 
 - Avvisi Telegram dei segnali TradFi: no. Avviso «la sera prima» sugli eventi delle azioni seguite: sì («aggiornati su tutto»).
 
 ## Step
-1. [ ] Fase 1 studio (radar-ricerca, research/tradfi/: dati, PREREG, codice, test sintetici) — avviata 21/12
-2. [ ] Commit PREREG+codice, fase 2 una volta, revisione, lezione 153
-3. [ ] Eventi e notizie sulle azioni (radar-dati: radar/eventi_azioni.py, report, avviso sera) — avviata 21/12
-4. [ ] Interfaccia: Notizie (eventi azioni) + Scanner scheda TradFi (dopo lo Scanner a schede)
+1. [x] Fase 1 studio (radar-ricerca, research/tradfi/: dati, PREREG, codice, test sintetici) — avviata 21/12
+2. [x] PREREG 2edf4ee9, fase 2 f4f36db0 (0/8), ADDENDUM descrittivo, revisione confermata, RISULTATI.md, lezione 153
+3. [x] Eventi e notizie sulle azioni: backend 1057b2c4 (serve ALPHAVANTAGE_API_KEY per le trimestrali; SEC_EDGAR_UA facoltativo)
+4. [ ] Interfaccia Notizie (in corso); scheda TradFi con segnali NON si crea (0/8); tabella descrittiva HIP-3 solo se l'utente la vuole
 5. [ ] Verifica e pubblicazione — SOLO dopo la revisione con l'utente, voce per voce (richiesta del 21/12)
