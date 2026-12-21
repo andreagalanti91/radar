@@ -118,6 +118,8 @@ def scarica_bce(out: Path) -> None:
 # ================================================================================================ Tiingo
 def costituenti(out: Path) -> pd.DataFrame:
     p = out / "sp500_costituenti.csv"
+    if p.exists() and not p.read_bytes()[:16].startswith(b"date,tickers"):   # copia rotta (es. pagina 404 salvata in cache)
+        p.unlink()
     if not p.exists():
         loc = HERE.parent / "tradfi" / "cache" / "sp500_costituenti.csv"
         gz = HERE / "sp500_costituenti.csv.gz"   # copia versionata (licenza MIT): il file raw di fja05680 ha cambiato nome
