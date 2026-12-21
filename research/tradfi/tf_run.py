@@ -160,6 +160,8 @@ def descrittivo(dati: dict, rif: dict, periodi=(V.DAL_2021,) + V.FETTE, nomi=("P
             assets = [a for a in aa if not (n.startswith("RS") and a in escludi_rs.get(cl, set()))]
             if n.startswith("V"):
                 assets = [a for a in assets if "vp14z" in aa[a][0]]
+            if n.startswith("RS") and rif.get(cl) is None:   # ADDENDUM 21/12: RS solo dove c'è una serie di riferimento
+                continue
             if not assets:
                 continue
             for per in periodi:
@@ -308,6 +310,16 @@ def fase2(accetta_impronte: bool = False) -> None:
     log(f"fine · {time.time() - t0:.0f} s")
 
 
+def completa_descrittivo() -> None:
+    """ADDENDUM 21/12/2026: la fase 2 ha scritto verdetti, panieri e per_asset e si è interrotta nel passo descrittivo
+    (W3.2-RS su classi senza serie di riferimento). Questo completa SOLO i file descrittivi, senza toccare i verdetti."""
+    assert (RIS / "verdetti.csv").exists() and not (RIS / "descrittivo.csv").exists()
+    dati, rif, esc, amm = dati_reali()
+    pd.concat([descrittivo(dati, rif, escludi_rs=esc), btc_rif()]).to_csv(RIS / "descrittivo.csv", index=False)
+    fedelta().to_csv(RIS / "fedelta.csv", index=False)
+    hip3_descrittivo().to_csv(RIS / "hip3.csv", index=False)
+
+
 # ================================================================================================ sintetico e stima
 def sintetico(B_boot: int = 500, B_plac: int = 200) -> str:
     import tf_sintetico as T
@@ -393,3 +405,5 @@ if __name__ == "__main__":
         print(prova_pipeline())
     if "--fase2" in a:
         fase2(accetta_impronte="--accetta-impronte" in a)
+    elif "--completa-descrittivo" in a:   # ADDENDUM 21/12/2026
+        completa_descrittivo()

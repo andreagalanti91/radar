@@ -129,3 +129,10 @@ Classi a storia lunga (23 asset, 5 test): circa 2–3 minuti (percorso intero su
 
 ## Deviazioni
 (nessuna)
+
+## ADDENDUM · 21/12/2026 (dopo la fase 2, solo parte descrittiva)
+La fase 2 (commit 2edf4ee9) ha scritto `risultati/verdetti.csv`, `panieri.csv`, `per_asset.csv` e `fase2.log` (esiti
+committati così come sono) e si è interrotta subito dopo, nel passo **descrittivo** non decisivo: `descrittivo()` provava
+W3.2-RS anche su classi senza serie di riferimento (`ValueError: W3.2-RS senza serie di riferimento`). Correzione: RS si salta
+dove manca il riferimento; nuovo comando `--completa-descrittivo` che scrive solo `descrittivo.csv`, `fedelta.csv`, `hip3.csv`
+e rifiuta se i verdetti mancano o se il descrittivo esiste già. I verdetti (K1–K6, Holm) non vengono ricalcolati né toccati.
