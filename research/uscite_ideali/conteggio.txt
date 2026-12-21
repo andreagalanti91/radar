@@ -1,0 +1,71 @@
+uscite_ideali · CONTEGGI sui dati reali (fase 1; nessun esito di variante)
+
+universo scanner: 127 alt (BTC/ETH esclusi) · incluse 94 · escluse: test < 365 giorni 18, liquidità < 5 M$/giorno 13, senza inizio della versione completa 2
+sensibilità «tutte» (anche delistate): 151 alt · incluse 108
+inizio del test: 2020-06-01 → 2025-11-03 (mediana 2021-07-19); giorni mediani 1954; liquidità mediana 35 M$/giorno
+incluse: BNB(2020-06) XRP(2020-06) SOL(2021-01) TRX(2020-06) ZEC(2020-06) XMR(2020-06) DOGE(2020-10) LINK(2020-06) ADA(2020-06) XLM(2020-06) BCH(2020-06) NEAR(2021-07) LTC(2020-06) AVAX(2021-06) UNI(2021-06) SUI(2024-02) HBAR(2021-07) TAO(2024-07) QNT(2023-02) SHIB(2022-02) PEPE(2024-02) AAVE(2021-07) ONDO(2024-10) ENA(2025-01) VVV(2025-11) DOT(2021-05) ICP(2022-02) MORPHO(2025-09) ETC(2020-06) WLD(2024-04) POL(2021-02) ARB(2023-12) KAS(2024-08) JUP(2024-11) ALGO(2020-10) RENDER(2023-05) ATOM(2020-06) INJ(2022-12) STX(2023-06) CAKE(2024-02) ETHFI(2024-12) FIL(2021-07) DASH(2020-06) VET(2020-06) ZRO(2025-03) PYTH(2024-08) RAY(2022-05) APT(2023-07) TIA(2024-08) AERO(2025-09) CRV(2021-05) PENGU(2025-09) GRASS(2025-08) LUNC(2021-05) SPX(2025-09) FET(2023-05) TRUMP(2025-10) VIRTUAL(2025-09) XTZ(2020-06) STRK(2024-11) SEI(2024-05) PENDLE(2024-04) LDO(2023-02) BONK(2024-08) GRT(2021-09) COMP(2021-03) CFX(2023-06) RUNE(2021-06) OP(2023-03) FLOKI(2024-02) JASMY(2022-08) AR(2022-02) IOTA(2020-06) ENS(2022-08) THETA(2020-09) JTO(2024-09) A(2020-06) BAT(2020-06) CHZ(2021-05) ENJ(2021-01) HOT(2021-07) IOST(2020-06) IOTX(2021-11) KNC(2021-03) MANA(2021-06) NEO(2020-06) ONT(2020-06) QTUM(2020-06) RVN(2021-06) S(2021-01) SNX(2021-04) ZEN(2021-04) ZIL(2020-10) ZRX(2020-10)
+
+OPERAZIONI DI W3.2 (chiuse + aperta) e FINESTRE CHIUSE per miglior chiusura
+  BTC18     operazioni   23 (long 16, short 7) · finestre chiuse   22: ≥10% 18, ≥20% 17, ≥30% 15, ≥50% 4
+  BTC18-NV  operazioni    9 (long 7, short 2) · finestre chiuse    9: ≥10% 5, ≥20% 5, ≥30% 5, ≥50% 2
+  BTC21     operazioni   14 (long 9, short 5) · finestre chiuse   13: ≥10% 13, ≥20% 12, ≥30% 10, ≥50% 2
+  BTC21-S   operazioni    7 (long 5, short 2) · finestre chiuse    7: ≥10% 7, ≥20% 7, ≥30% 6, ≥50% 1
+  BTC21-P   operazioni    7 (long 4, short 3) · finestre chiuse    6: ≥10% 6, ≥20% 5, ≥30% 4, ≥50% 1
+  ETH21     operazioni   15 (long 10, short 5) · finestre chiuse   14: ≥10% 12, ≥20% 9, ≥30% 8, ≥50% 3
+  ETH21-S   operazioni    7 (long 5, short 2) · finestre chiuse    7: ≥10% 6, ≥20% 4, ≥30% 4, ≥50% 1
+  ETH21-P   operazioni    8 (long 5, short 3) · finestre chiuse    7: ≥10% 6, ≥20% 5, ≥30% 4, ≥50% 2
+  BE21      operazioni   29 (long 19, short 10) · finestre chiuse   27: ≥10% 25, ≥20% 21, ≥30% 18, ≥50% 5
+  BE21-S    operazioni   14 (long 10, short 4) · finestre chiuse   14: ≥10% 13, ≥20% 11, ≥30% 10, ≥50% 2
+  BE21-P    operazioni   15 (long 9, short 6) · finestre chiuse   13: ≥10% 12, ≥20% 10, ≥30% 8, ≥50% 3
+  ALT       operazioni 1733 (long 856, short 877) · finestre chiuse 1683: ≥10% 955, ≥20% 703, ≥30% 512, ≥50% 279
+  ALT-S     operazioni  663 (long 388, short 275) · finestre chiuse  663: ≥10% 413, ≥20% 297, ≥30% 224, ≥50% 131
+  ALT-P     operazioni 1070 (long 468, short 602) · finestre chiuse 1020: ≥10% 542, ≥20% 406, ≥30% 288, ≥50% 148
+
+POTENZA · restituzione di W3.2 per finestra (alt, MFE in chiusura ≥ 10%): n 955, deviazione standard 105.3 punti, ICC per trimestre 0.053, finestre per trimestre 35.4, effetto di disegno 2.83
+  per vedere 10 punti (ρ 0,5 (σ_d = σ), potenza 80%): α 0,05/38 → 4652 finestre; α 0,05 → 1941
+  per vedere 10 punti (ρ 0,75, potenza 80%): α 0,05/38 → 2326 finestre; α 0,05 → 970
+  per vedere 15 punti (ρ 0,5 (σ_d = σ), potenza 80%): α 0,05/38 → 2067 finestre; α 0,05 → 863
+  per vedere 15 punti (ρ 0,75, potenza 80%): α 0,05/38 → 1034 finestre; α 0,05 → 431
+  BTC+ETH dal 2021: 25 finestre con MFE ≥ 10% → da sole non bastano per 10 punti (servono le alt)
+  calo massimo ALT: errore standard del ΔDD (bootstrap stazionario, blocchi 91 g) per W3.2 a rischio 0,225 contro 0,25 = 0.51 punti → effetto minimo rilevabile ≈ 2.0 punti con α 0,05/38, potenza 80%
+  calo massimo BE21: errore standard del ΔDD (bootstrap stazionario, blocchi 91 g) per W3.2 a rischio 0,225 contro 0,25 = 0.48 punti → effetto minimo rilevabile ≈ 1.8 punti con α 0,05/38, potenza 80%
+
+AZIONI PER VARIANTE PRIMARIA (finestre di W3.2 toccate / azioni aggiunte) · ALT · BTC dal 2021 · ETH dal 2021 · BTC 2018–20
+  A01 metà a +15% (base da battere)                                        ALT   988/988 · BTC21  13/13 · ETH21  12/12 · BTC18-NV    6/6
+  A02 metà a +30%                                                          ALT   639/639 · BTC21  11/11 · ETH21    8/8 · BTC18-NV    5/5
+  A03 1/3 a +10% e 1/3 a +20% (F1-G1)                                      ALT 1148/2009 · BTC21  14/26 · ETH21  13/23 · BTC18-NV   6/11
+  A04 tutto a +15%, rientro alla decisione settimanale                     ALT  983/1967 · BTC21  13/22 · ETH21  12/22 · BTC18-NV   6/12
+  A05 scalini +30%/−10% (F2 scelto in IS)                                  ALT   445/572 · BTC21    8/8 · ETH21    6/7 · BTC18-NV    3/3
+  A06 scalini +20%/−15% (esempio)                                          ALT   561/713 · BTC21    9/9 · ETH21    6/7 · BTC18-NV    1/1
+  A07 F3-M50 del registro (con stop −20%)                                  ALT 1194/1544 · BTC21    7/7 · ETH21  10/11 · BTC18-NV    4/6
+  A08 META-30G del registro                                                ALT   427/427 · BTC21    9/9 · ETH21    8/8 · BTC18-NV    2/2
+  A09 F4-FLOW del registro (con stop −20%)                                 ALT 1009/1234 · BTC21    9/9 · ETH21   9/10 · BTC18-NV    4/7
+  A10 metà con funding affollato dal proprio lato                          ALT   505/505 · BTC21    7/7 · ETH21    9/9 · BTC18-NV    1/1
+  A11 eccesso short A1,5|B3, metà (lezione 141)                            ALT     18/18 · BTC21    2/2 · ETH21    1/1 · BTC18-NV    1/1
+  A12 eccesso A2|B4 long e short, metà                                     ALT   215/215 · BTC21    4/4 · ETH21    2/2 · BTC18-NV    3/3
+  B01 tetto: da +20% conserva il 50%, tutto                                ALT   546/707 · BTC21    7/7 · ETH21    6/6 · BTC18-NV    1/2
+  B02 tetto: da +30% conserva il 50%, tutto                                ALT   308/346 · BTC21    5/5 · ETH21    5/5 · BTC18-NV    0/0
+  B03 tetto: da +30% conserva il 50%, metà                                 ALT   311/311 · BTC21    5/5 · ETH21    5/5 · BTC18-NV    0/0
+  B04 tetto progressivo 25/50/75% da +20/+40/+80%                          ALT   505/607 · BTC21    3/3 · ETH21    6/7 · BTC18-NV    1/1
+  B05 chiusura settimanale oltre EMA10 con ≥ +20%, tutto                   ALT   109/123 · BTC21    0/0 · ETH21    0/0 · BTC18-NV    1/1
+  B06 chiusura settimanale oltre EMA10 con ≥ +40%, tutto                   ALT     56/56 · BTC21    0/0 · ETH21    0/0 · BTC18-NV    0/0
+  B07 incrocio MACD 12/26/9 contro con ≥ +20%, tutto                       ALT     95/96 · BTC21    2/2 · ETH21    1/1 · BTC18-NV    1/1
+  B08 incrocio MACD 12/26/9 contro con ≥ +40%, tutto                       ALT     56/56 · BTC21    1/1 · ETH21    0/0 · BTC18-NV    1/1
+  B09 trailing 1,5 ATRw dopo +30%                                          ALT   348/375 · BTC21    8/8 · ETH21    6/7 · BTC18-NV    2/2
+  B10 trailing 1,5 ATRw dopo +50%                                          ALT   202/209 · BTC21    1/1 · ETH21    2/2 · BTC18-NV    1/1
+  B11 trailing 3 ATR giornalieri dopo +30%                                 ALT   342/413 · BTC21    8/8 · ETH21    6/6 · BTC18-NV    3/3
+  B12 trailing 3 ATR giornalieri dopo +50%                                 ALT   172/182 · BTC21    1/1 · ETH21    1/1 · BTC18-NV    1/1
+  B13 opzione 10% fuori dal denaro, 30 g, da +20%                          ALT         — · BTC21  11/32 · ETH21  10/19 · BTC18-NV    0/0
+  B14 opzione allo strike che conserva il 50%, 45 g, da +30%               ALT         — · BTC21   9/16 · ETH21   8/12 · BTC18-NV    0/0
+  B15 trailing 1,5 ATRw dopo +30% sulla metà                               ALT   350/350 · BTC21    8/8 · ETH21    6/6 · BTC18-NV    2/2
+  B16 tetto su chiusura settimanale: da +30% conserva il 50%               ALT   154/161 · BTC21    3/3 · ETH21    2/2 · BTC18-NV    0/0
+  C01 metà dopo 13 settimane con ≥ +15%                                    ALT   214/214 · BTC21    5/5 · ETH21    3/3 · BTC18-NV    1/1
+  C02 metà dopo 26 settimane con ≥ +15%                                    ALT     74/74 · BTC21    1/1 · ETH21    0/0 · BTC18-NV    0/0
+  C03 metà a +2R                                                           ALT   111/111 · BTC21    4/4 · ETH21    2/2 · BTC18-NV    3/3
+  C04 metà a +3R                                                           ALT     66/66 · BTC21    0/0 · ETH21    1/1 · BTC18-NV    1/1
+  C05 metà a +15% e tetto B02 sul resto                                    ALT  983/1453 · BTC21  13/18 · ETH21  12/18 · BTC18-NV    6/6
+  C06 metà a +15% e trailing B09 sul resto                                 ALT  987/1437 · BTC21  13/21 · ETH21  12/20 · BTC18-NV    6/8
+  C07 metà alla chiusura oltre EMA10 con ≥ +20%                            ALT   109/109 · BTC21    0/0 · ETH21    0/0 · BTC18-NV    1/1
+  C08 metà sull'incrocio MACD contro con ≥ +20%                            ALT     97/97 · BTC21    2/2 · ETH21    1/1 · BTC18-NV    1/1
+  C09 trailing che accelera (−0,2 ATRw a ogni nuovo massimo settimanale, m ALT   265/271 · BTC21    6/6 · ETH21    5/6 · BTC18-NV    2/2
+  C10 trailing 1,5 ATRw dopo un'espansione dell'ATR giornaliero (2× la med ALT   157/176 · BTC21    0/0 · ETH21    1/1 · BTC18-NV    1/2
