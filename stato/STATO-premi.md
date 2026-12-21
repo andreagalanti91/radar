@@ -27,3 +27,6 @@ prezzi veri di opzioni vendute e ha perdite estreme).
 3. Vendita di volatilità con perdita limitata (spread): premio di varianza documentato fino al 2022 (arXiv 2410.15195), nessuno studio
    trovato con rendimenti netti dopo i costi. Servono prezzi veri delle due gambe.
 Non in coda: momentum fra monete (JFQA 2025 a favore, arXiv 2611.01951 lo contesta su costi e universo): solo se P3 dà segnali.
+
+## 21/12 notte · «ottimizza la strategia per renderla profittevole nello swing trading»
+research/swing_donchian: regola pubblicata, riprodotta, poi respinta dopo la pubblicazione (lezione 155). W3.2 non modificata.
