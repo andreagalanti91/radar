@@ -18,7 +18,7 @@ short purtroppo. Accetto qualsiasi perdita. Procedi con revisione»
 
 ## Step
 1. [x] Correzioni README (posizioni del modello, dimensione, stop ETH, nessun fuori campione) e lezione 153
-2. [ ] Revisione dei 14 test TradFi della fase 2a (senza dare le conclusioni al revisore) + RISULTATI
+2. [x] Revisione dei 14 test TradFi della fase 2a: 0/14 confermato, RISULTATI-2a.md, lezione 154, placebo corretto
 3. [ ] Esame W3.2, fase 1: PREREG + codice (research/esame_w32/); poi fase 2 una volta
 4. [ ] Revisione indipendente, lezione, verdetto e idee
 5. [ ] Scheda di avvio 2027 da approvare con l'utente

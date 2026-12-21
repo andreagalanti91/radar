@@ -280,6 +280,16 @@ class TestStatistica(unittest.TestCase):
             pl = S.placebo(t.placebo, r["piani"], B=40)
             self.assertTrue(0 < pl["p"] <= 1)
 
+    def test_placebo_mensile_non_misura_i_costi(self):
+        """ADDENDUM 2: il p del placebo mensile non deve cambiare con il livello dei costi (il placebo ruota di più)."""
+        D = T.dati(effetto=False, seme=6)
+        t = next(x for x in V.TEST if x.placebo == "mensile")
+        piani = RUN.Motore(D).esegui(t.variante, t.universo, V.PROVA)["piani"]
+        base = S.placebo("mensile", piani, B=60)["p"]
+        for p in piani:
+            p.cost = p.cost * 10
+        self.assertEqual(S.placebo("mensile", piani, B=60)["p"], base)
+
 
 class TestPipelineSintetica(unittest.TestCase):
     """Senza effetto nessun test passa; con l'effetto della sola F5 il placebo lo vede (B ridotti)."""

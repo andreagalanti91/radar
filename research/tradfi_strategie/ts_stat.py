@@ -96,9 +96,9 @@ class Piano:
             H[:, j] = col
         return H
 
-    def percorso(self, H: np.ndarray) -> np.ndarray:
+    def percorso(self, H: np.ndarray, costi: bool = True) -> np.ndarray:
         dH = np.abs(np.diff(np.vstack([np.zeros((1, H.shape[1])), H]), axis=0))
-        g = 1 + (H * self.R).sum(1) - (self.fin * np.maximum(H, 0)).sum(1) * self.rf - (dH * self.cost).sum(1)
+        g = 1 + (H * self.R).sum(1) - (self.fin * np.maximum(H, 0)).sum(1) * self.rf - (dH * self.cost).sum(1) * bool(costi)
         return np.cumprod(g)
 
 
@@ -167,7 +167,10 @@ def placebo(tipo: str, piani: list, B: int = B_PLAC, seme: int = SEME, extra: di
     """Base casuale nello stesso periodo (PREREG §8 K5). p = (1 + #{placebo ≥ variante}) / (B + 1)."""
     rng = np.random.default_rng(seme)
     Hs = [p.pesi() for p in piani]
-    vera = s_percorsi(piani, [p.percorso(H) for p, H in zip(piani, Hs)])
+    # ADDENDUM 2 (21/12/2026): il placebo «mensile» rimescola i pesi ogni mese e ruota ~3 volte più della variante: con i costi
+    # il confronto misurava la rotazione. Per questo tipo variante e placebo si confrontano entrambi al lordo dei costi.
+    costi = tipo != "mensile"
+    vera = s_percorsi(piani, [p.percorso(H, costi) for p, H in zip(piani, Hs)])
     sims = np.empty(B)
     if tipo == "mensile":
         prep = []
@@ -205,7 +208,7 @@ def placebo(tipo: str, piani: list, B: int = B_PLAC, seme: int = SEME, extra: di
                 Hb = extra["genera"](p, rng)
             else:
                 raise ValueError(tipo)
-            perc.append(p.percorso(Hb))
+            perc.append(p.percorso(Hb, costi))
         sims[b] = s_percorsi(piani, perc)
     sims = sims[np.isfinite(sims)]
     return dict(vera=float(vera), p=float((1 + (sims >= vera).sum()) / (len(sims) + 1)), mediana=float(np.median(sims)))

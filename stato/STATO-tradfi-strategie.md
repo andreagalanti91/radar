@@ -17,7 +17,7 @@ Decidi sempre in base ai dati e ai backtest. Partiamo creando le chiavi che ti s
 1. [x] Fase 1: PREREG e3e80a76 (F1–F7, Holm m = 18), 28 test
 2. [x] Chiavi presenti (controllo nel workflow); workflow dati_ricerca.yml con archivio cifrato (chiave pubblica research/chiave_pubblica_ricerca.pem, privata solo nello scratchpad) e cache privata. FRED+BCE scaricati (run 50862883169). Tiingo lotto 1 avviato 21/12 sera (2 giri da ~255 simboli); lotti 2–3 a gennaio e febbraio (limite 500 simboli/mese) o un mese di piano a pagamento
 3. [~] Fase 2a fatta (5e0ec6cb): 0/14 promossi (F2 con filtro: +9,9%/anno, DD −22,8% in prova, ma sotto T40 del mercato). Fase 2b (F6+F7 insieme, una volta) quando i dati Tiingo sono completi o al più tardi il 31/03/2027 con --chiusura
-4. [ ] Revisione indipendente, RISULTATI, lezione 154
+4. [~] Fase 2a rivista: RISULTATI-2a.md, lezione 154; placebo mensile corretto prima della 2b (ADDENDUM 2). Dopo la 2b: revisione, lezione nuova (155 o successiva)
 5. [ ] Se passa qualcosa: segnali sui perp TradFi di Hyperliquid, registro sulla carta, scheda Scanner (pubblicazione dopo ok utente)
 
 ## Decisione 21/12 sera

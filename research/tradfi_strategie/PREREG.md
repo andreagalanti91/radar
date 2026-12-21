@@ -168,10 +168,18 @@ placebo senza deriva dei pesi né prestito.
 - Scaricamento delle chiavi: FRED pochi minuti; Tiingo 1.034 titoli in 3 lotti mensili col piano gratuito (DATI_CHIAVI.md).
 
 ## Deviazioni
-(nessuna)
+Vedi ADDENDUM (costituenti) e ADDENDUM 2 (placebo mensile, solo per la fase 2b).
 
 ## ADDENDUM · 21/12/2026 sera (prima della fase 2b, nessun esito F6–F7 visto)
 Il file raw dei costituenti di fja05680/sp500 non è più raggiungibile con il nome usato (HTTP 404): il primo giro del workflow
 di download si è fermato su `--piano`. Correzione: `sp500_costituenti.csv.gz` versionato in questa cartella (stesso contenuto
 del file in `research/tradfi/cache/`, scaricato il 21/12 alle 16:04; licenza MIT, redistribuibile) e `scarica_chiavi.py` lo usa
 per primo. Regole, varianti, criteri e m di Holm invariati.
+
+## ADDENDUM 2 · 21/12/2026 notte (dopo la fase 2a, prima della fase 2b; nessun esito F6–F7 visto)
+La revisione indipendente della fase 2a ha trovato che il placebo «mensile» (F2 e F7) rimescola i pesi ogni mese e ruota circa
+3 volte più della variante: paga più costi e il p risulta troppo basso (F2 con filtro, prova: 0,036 → 0,096 al lordo dei costi).
+Correzione: per il solo tipo «mensile» variante e placebo si confrontano entrambi al lordo dei costi (K5). K1–K4 e K6 restano al
+netto dei costi. La correzione rende K5 più severo. Gli esiti della fase 2a restano come pubblicati: 0/14 in ogni caso.
+Potenza (stima del revisore): con +3%/anno di vantaggio vero la probabilità di superare K1 e K2 è ~0%, con +6%/anno 0–8%.
+«Respinto» in questo ciclo significa «non dimostrato», non «l'effetto non esiste». Criteri e m di Holm invariati.
