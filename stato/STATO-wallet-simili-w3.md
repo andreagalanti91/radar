@@ -16,7 +16,16 @@
    - [ ] A2-bis (richiesta 21/12 «movimenti del wallet 3 in tempo semi reale con alert telegram»): modalità veloce
      `seguiti_avvisi veloce` ogni ~60–90 s nel ciclo di liqsnap.yml; soglie: posizione nuova/chiusa/girata ≥ 20k$, aggiunta/riduzione
      ≥ 10% e ≥ 50k$, ordini nuovi/cancellati ≥ 250k$; un messaggio ogni ≥ 3 min; stato data/seguiti/avvisi_veloci.json
-   - [ ] B interfaccia (seguiti.js/css: punti 1–8) + marcatori sul grafico (punto 7), dopo A1/A2
+   - [ ] B interfaccia (seguiti.js/css: punti 1–8) + marcatori sul grafico (punto 7), dopo A1/A2 e dopo l'agente Scanner
+     Richiesta 21/12 (screenshot di un terminale Hyperliquid): «in formato tabella è più capibile, ancora più chiaro: operazioni
+     attuali, operazioni future, e altro». Struttura decisa per il dettaglio di un wallet:
+     testata (valore conto, rendimento vero, calo max, da quando lo seguiamo, leva, W3.2 stesso/opposto lato) e schede-tabella:
+     Posizioni (moneta, lato, leva e margine, dimensione, valore, ingresso, prezzo, PnL $ e %, liquidazione, da quanto, aggiunte) ·
+     Ordini = operazioni future (raggruppati per moneta e lato in scale: da–a, totale $, effetto «se eseguiti»; espandibili riga per riga) ·
+     Operazioni chiuse (moneta, lato, ingresso, uscita, nozionale, durata, funding, PnL netto) · Esecuzioni (ora, moneta, azione,
+     dimensione, posizione prima, prezzo, valore, PnL) · Movimenti di capitale (depositi/prelievi) · Rendimento (grafico, mesi,
+     qualità) · Copia sulla carta. Tabelle ordinabili, numeri allineati a destra, verde/rosso coerenti, intestazione fissa; a 400 px
+     le tabelle diventano righe-scheda o scorrono in un contenitore. Ispirazione solo per la struttura: nessun marchio o grafica altrui.
    - [ ] verifica, deploy, controllo sul sito
 3. [ ] Revisione dei risultati della ricerca, commit, risposta all'utente
 
