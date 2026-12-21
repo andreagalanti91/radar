@@ -1,0 +1,57 @@
+name: Dati di ricerca con chiavi (manuale)
+
+# Scarica i dati che richiedono una chiave (FRED, Tiingo) per gli studi in research/ e li carica come artifact: i dati grezzi
+# NON entrano nel repository (condizioni d'uso delle fonti). Solo avvio manuale (workflow_dispatch) dalla sessione di ricerca.
+# Le chiavi stanno nei Secret del repository e non vengono mai stampate: il primo passo dice solo se sono presenti.
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "Script di download (percorso nel repository)"
+        required: true
+        default: "research/tradfi_strategie/scarica_chiavi.py"
+      argomenti:
+        description: "Argomenti dello script"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  scarica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Chiavi presenti (solo sì/no)
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          TIINGO_API_KEY: ${{ secrets.TIINGO_API_KEY }}
+          ALPHAVANTAGE_API_KEY: ${{ secrets.ALPHAVANTAGE_API_KEY }}
+        run: |
+          for k in FRED_API_KEY TIINGO_API_KEY ALPHAVANTAGE_API_KEY; do
+            if [ -n "${!k}" ]; then echo "$k: presente"; else echo "$k: ASSENTE"; fi
+          done
+      - name: Download
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          TIINGO_API_KEY: ${{ secrets.TIINGO_API_KEY }}
+          DATI_OUT: ${{ runner.temp }}/dati_ricerca
+          SCRIPT: ${{ inputs.script }}
+          ARGOMENTI: ${{ inputs.argomenti }}
+        run: |
+          mkdir -p "$DATI_OUT"
+          case "$SCRIPT" in research/*.py) ;; *) echo "script fuori da research/"; exit 1;; esac
+          # shellcheck disable=SC2086
+          python -I "$SCRIPT" --out "$DATI_OUT" $ARGOMENTI
+          du -sh "$DATI_OUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dati-ricerca
+          path: ${{ runner.temp }}/dati_ricerca
+          retention-days: 7
