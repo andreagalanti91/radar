@@ -1,0 +1,20 @@
+--- effetto=False: passano 0 su 8
+         test     K1         p    p_holm     K3     K4  plac_p_P     K5    K6  passa
+0    P·indice   True  0.449102  1.000000  False  False  0.164179  False  True  False
+1   P·settore  False  0.984032  1.000000  False  False  0.895522  False  True  False
+2   P·energia  False  0.768463  1.000000  False  False  0.283582  False  True  False
+3    P·valuta  False  0.119760  0.958084   True  False  0.194030  False  True  False
+4    P·azione  False  0.922156  1.000000  False  False  0.701493  False  True  False
+5  RS·settore  False  0.968064  1.000000  False  False  0.920398  False  True  False
+6   RS·azione  False  0.910180  1.000000  False  False  0.611940  False  True  False
+7    V·azione  False  0.940120  1.000000  False  False  0.810945  False  True  False
+--- effetto=True: passano 4 su 8
+         test    K1         p    p_holm     K3     K4  plac_p_P    K5    K6  passa
+0    P·indice  True  0.017964  0.071856   True   True  0.004975  True  True  False
+1   P·settore  True  0.031936  0.095808   True   True  0.004975  True  True  False
+2   P·energia  True  0.716567  0.716567  False  False  0.009950  True  True  False
+3    P·valuta  True  0.151697  0.303393   True   True  0.004975  True  True  False
+4    P·azione  True  0.001996  0.015968   True   True  0.004975  True  True   True
+5  RS·settore  True  0.009980  0.049900   True   True  0.004975  True  True   True
+6   RS·azione  True  0.001996  0.015968   True   True  0.004975  True  True   True
+7    V·azione  True  0.001996  0.015968   True   True  0.004975  True  True   True
