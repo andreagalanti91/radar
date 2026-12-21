@@ -12,9 +12,14 @@ short purtroppo. Accetto qualsiasi perdita. Procedi con revisione»
 - «Accetto qualsiasi perdita» NON autorizza ad alzare il rischio: W3.2 non cambia senza una scelta esplicita davanti ai numeri.
 - Correzioni a README e lezioni: si pubblicano. Niente funzioni nuove finché l'esame non è chiuso.
 
+- 21/12: l'utente ha scelto di non entrare negli short per osservare la strategia; **userà W3.2 con capitale reale nel 2027**.
+  L'esame deve quindi chiudersi con una scheda di avvio 2027: attesa realistica, probabilità di perdita, dimensione, regole di arresto.
+  Ingresso solo su un segnale nuovo, mai nelle posizioni del modello già aperte.
+
 ## Step
 1. [x] Correzioni README (posizioni del modello, dimensione, stop ETH, nessun fuori campione) e lezione 153
 2. [ ] Revisione dei 14 test TradFi della fase 2a (senza dare le conclusioni al revisore) + RISULTATI
 3. [ ] Esame W3.2, fase 1: PREREG + codice (research/esame_w32/); poi fase 2 una volta
 4. [ ] Revisione indipendente, lezione, verdetto e idee
-5. [ ] Sito: lo Scanner scrive «in uso, con capitale» (dashboard_template.html:3178) e altri testi → da correggere
+5. [ ] Scheda di avvio 2027 da approvare con l'utente
+6. [ ] Sito: lo Scanner scrive «in uso, con capitale» (dashboard_template.html:3178) e altri testi → da correggere
