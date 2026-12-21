@@ -4386,14 +4386,16 @@ function renderChart() { // avviata da route() quando grafico.json è arrivato (
   let rq = 0; const reL = () => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; relabel(); }); };
   // ---- trade W3.2 (1D e 1W): ▲▼ ingresso, ● uscita; testo se c'è spazio
   let mks = [], mkTxt = null;
-  const markers = () => { mks = []; mkTxt = null; if (!(tf === "1d" || tf === "1w")) { cs.setMarkers([]); return; }
+  // + movimenti BTC di un wallet seguito (interruttore «Wallet seguiti», radar/pages/grafico_famiglie.js: GXF.mk), su ogni intervallo
+  const markers = () => { mks = []; mkTxt = null; const wsm = window.GXF && GXF.mk ? GXF.mk({ tf, bars: cur }) : [];
+    if (!(tf === "1d" || tf === "1w")) { cs.setMarkers([]); mks = wsm; setMk(); return; }
     const T = cur.map(b => b.time), snap = s => { const t = Date.parse(s + "T00:00:00Z") / 1000, k = tf === "1w" ? monday(t) : t; return T.find(x => x >= k); };
     const kk = v => v >= 1000 ? nfIT(v / 1000, 1) + "k" : nfIT(v);
     (((R.weekly || {}).history || {}).trades || []).forEach(t => { const Lg = t.side === "long", be = snap(t.entry);
       if (be) mks.push({ time: be, position: Lg ? "belowBar" : "aboveBar", color: Lg ? up : dn, shape: Lg ? "arrowUp" : "arrowDown", text: (Lg ? "Long " : "Short ") + kk(t.entry_px) });
       const bx = t.reason === "open" || !t.exit ? null : snap(t.exit);
       if (bx) mks.push({ time: bx, position: Lg ? "aboveBar" : "belowBar", color: t.pnl_pct >= 0 ? up : dn, shape: "circle", text: pct(t.pnl_pct, 0) }); });
-    mks.sort((a, b) => a.time - b.time); setMk(); };
+    mks.push(...wsm); mks.sort((a, b) => a.time - b.time); setMk(); };
   const setMk = () => { if (!mks.length) { cs.setMarkers([]); return; } const r = ch.timeScale().getVisibleLogicalRange(); if (!r) return;
     const on = ch.timeScale().width() / Math.max(1, r.to - r.from) >= 5, key = on ? "1" : "0";
     if (key !== mkTxt) { mkTxt = key; cs.setMarkers(mks.map(m => on ? m : { ...m, text: "" })); } };
@@ -4528,6 +4530,7 @@ function renderChart() { // avviata da route() quando grafico.json è arrivato (
   table();
   window.onRef(() => { table(); if (cs) { nowPx(); drawLevels(); legend(); } });
   window.gxRe = () => { if (cs) { drawLevels(); legend(); } }; // famiglie informative: radar/pages/grafico_famiglie.js
+  window.gxMk = () => { if (cs) markers(); };   // marcatori dei wallet seguiti (grafico_famiglie.js)
   if (R._gxf) { const s = document.createElement("script"); s.src = R._gxf; document.head.appendChild(s); }
 }
 /*@fine:grafico*/

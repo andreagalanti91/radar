@@ -277,14 +277,17 @@ class NelBrowser(unittest.TestCase):
         # posizioni e ordini della scheda: dati dal vivo, etichette di azione con la stessa sequenza di radar/seguiti.py
         pg.wait_for_function("document.querySelector('#sgHead') && document.querySelector('#sgHead').innerText.includes('stima dal vivo')", timeout=10000)
         self.assertIn("2 posizioni", pg.inner_text("#sgPos"))
+        # scheda Ordini (21/12/2026: schede-tabella al posto del popup): ogni scala si apre sugli ordini uno per uno
+        pg.click("#sgTabs [data-tab='ord']")
         ordH = pg.inner_text("#sgOrd")
         self.assertIn("3 ordini", ordH)
-        pg.click("#sgOrd [data-sheet='ord'][data-m='BTC']")
-        pg.evaluate("document.querySelectorAll('#sheet details').forEach(d => d.open = true)")
-        sh = pg.inner_text("#sheet")
+        sh = ordH
+        for k in pg.eval_on_selector_all("#sgOrd [data-xp='ord']", "B => B.map(b => b.dataset.xk)"):
+            pg.click(f"#sgOrd [data-xp='ord'][data-xk='{k}']")
+            sh += pg.inner_text("#sgOrd")
         for t in ("Riduce long", "Chiude long", "Stop loss", "Chiude short", "dal vivo"):
             self.assertIn(t, sh)
-        pg.keyboard.press("Escape")
+        pg.click("#sgTabs [data-tab='pos']")
         mock.avanti()
         pg.wait_for_function("document.querySelector('#sgMov').innerText.includes('Aumenta long') && document.querySelector('#sgMov').innerText.includes('ordine cancellato')"
                              " && document.querySelector('#sgMov').innerText.includes('eseguito')", timeout=10000)
