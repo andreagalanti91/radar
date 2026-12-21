@@ -1,19 +1,19 @@
 name: Dati di ricerca con chiavi (manuale)
 
-# Scarica i dati che richiedono una chiave (FRED, Tiingo) per gli studi in research/ e li carica come artifact: i dati grezzi
-# NON entrano nel repository (condizioni d'uso delle fonti). Solo avvio manuale (workflow_dispatch) dalla sessione di ricerca.
-# Le chiavi stanno nei Secret del repository e non vengono mai stampate: il primo passo dice solo se sono presenti.
+# Scarica i dati che richiedono una chiave (FRED, Tiingo) per gli studi in research/ (oggi research/tradfi_strategie,
+# DATI_CHIAVI.md). Solo avvio manuale (workflow_dispatch) dalla sessione di ricerca.
+# - Le chiavi stanno nei Secret del repository e non vengono mai stampate: il primo passo dice solo se sono presenti.
+# - Il repository è pubblico e gli artifact si possono scaricare: i dati grezzi NON escono in chiaro (le condizioni di FRED
+#   per le serie di terzi e di Tiingo vietano la redistribuzione). L'archivio è cifrato con AES-256 e la chiave AES con la
+#   chiave pubblica research/chiave_pubblica_ricerca.pem: solo la sessione di ricerca, che tiene la chiave privata, lo apre.
+# - Fra un giro e l'altro la cartella resta nella cache di Actions (privata al repository) per riprendere i lotti di Tiingo.
 on:
   workflow_dispatch:
     inputs:
-      script:
-        description: "Script di download (percorso nel repository)"
-        required: true
-        default: "research/tradfi_strategie/scarica_chiavi.py"
       argomenti:
-        description: "Argomenti dello script"
-        required: false
-        default: ""
+        description: "Argomenti di scarica_chiavi.py (es. --fred --bce oppure --tiingo --max-simboli 260)"
+        required: true
+        default: "--fred --bce"
 
 permissions:
   contents: read
@@ -21,7 +21,7 @@ permissions:
 jobs:
   scarica:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -37,21 +37,43 @@ jobs:
           for k in FRED_API_KEY TIINGO_API_KEY ALPHAVANTAGE_API_KEY; do
             if [ -n "${!k}" ]; then echo "$k: presente"; else echo "$k: ASSENTE"; fi
           done
+      - name: Cartella dei giri precedenti (cache privata)
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/dati_ricerca
+          key: dati-ricerca-tradfi-${{ github.run_id }}
+          restore-keys: dati-ricerca-tradfi-
       - name: Download
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           TIINGO_API_KEY: ${{ secrets.TIINGO_API_KEY }}
           DATI_OUT: ${{ runner.temp }}/dati_ricerca
-          SCRIPT: ${{ inputs.script }}
           ARGOMENTI: ${{ inputs.argomenti }}
         run: |
           mkdir -p "$DATI_OUT"
-          case "$SCRIPT" in research/*.py) ;; *) echo "script fuori da research/"; exit 1;; esac
+          case "$ARGOMENTI" in *[\;\&\|\`\$\>\<]*) echo "argomenti non ammessi"; exit 1;; esac
           # shellcheck disable=SC2086
-          python -I "$SCRIPT" --out "$DATI_OUT" $ARGOMENTI
+          python -I research/tradfi_strategie/scarica_chiavi.py --uscita "$DATI_OUT" $ARGOMENTI
           du -sh "$DATI_OUT"
+      - name: Salva la cartella per il giro dopo (cache privata)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/dati_ricerca
+          key: dati-ricerca-tradfi-${{ github.run_id }}
+      - name: Cifra l'archivio (solo la sessione di ricerca lo apre)
+        run: |
+          cd "${{ runner.temp }}"
+          mkdir -p uscita
+          tar czf dati.tgz dati_ricerca
+          openssl rand -out chiave.bin 32
+          openssl enc -aes-256-cbc -pbkdf2 -salt -pass file:chiave.bin -in dati.tgz -out uscita/dati.tgz.enc
+          openssl pkeyutl -encrypt -pubin -inkey "$GITHUB_WORKSPACE/research/chiave_pubblica_ricerca.pem" \
+            -pkeyopt rsa_padding_mode:oaep -in chiave.bin -out uscita/chiave.bin.enc
+          shred -u chiave.bin dati.tgz
+          ls -la uscita
       - uses: actions/upload-artifact@v4
         with:
-          name: dati-ricerca
-          path: ${{ runner.temp }}/dati_ricerca
+          name: dati-ricerca-cifrati
+          path: ${{ runner.temp }}/uscita
           retention-days: 7

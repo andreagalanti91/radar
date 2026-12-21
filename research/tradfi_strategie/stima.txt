@@ -1,0 +1,3 @@
+sintetico (B = 200/50): 39 s; con 50 placebo in più: 46 s; descrittivi 18 s
+stima con B = 5000 bootstrap e 2000 placebo: ~6 min per F1–F7 (fase 2a ≈ 80%, fase 2b ≈ 20%)
+per test (s, B ridotti): {'F1-MH-LF·indici': 0.9, 'F1-MH-LS·indici': 0.7, 'F1-MH-LF·settori': 3.4, 'F1-MH-LS·energia': 0.7, 'F1-MH-LS·valute': 1.8, 'F1-MH-LS-VT·multi': 2.1, 'F2-R12-TOP3·settori': 2.7, 'F2-R12-TOP3-T·settori': 1.9, 'F3-VT20·indici': 1.0, 'F3-VT20xF1·indici': 1.1, 'F4-RSI2·SPX': 0.4, 'F4-CALI3·SPX': 0.3, 'F5-TOM·SPX': 0.3, 'F5-PREFEST·SPX': 0.3, 'F6-USCITE·SP500': 8.4, 'F6-INGRESSI·SP500': 8.6, 'F7-CARRY2·valute': 2.8, 'F7-CARRY-USD·valute': 1.9}
