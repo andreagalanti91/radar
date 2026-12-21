@@ -337,6 +337,20 @@ def split(report: dict, liq_on: bool = False) -> tuple[dict, dict[str, str]]:
                     resto.setdefault(key, {}).setdefault("history", {})[k] = v
     # eventi e notizie sulle azioni seguite (radar/eventi_azioni.py, 21/12/2026): ~75 KB che servono solo alla pagina Notizie
     eventi = r.pop("eventi_azioni", None)
+    if isinstance(eventi, dict):   # estratto minimo per la riga di Oggi (eaToday): eventi ad alto impatto fino a domani
+        import datetime as _dt
+        try:   # «oggi» = giorno dell'aggiornamento del blocco (UTC); se manca, la data di sistema
+            oggi = _dt.date.fromisoformat(str(eventi.get("aggiornato_il") or "")[:10])
+        except ValueError:
+            oggi = _dt.datetime.now(_dt.timezone.utc).date()
+        lim = oggi + _dt.timedelta(days=1)
+        vicini = [e for e in eventi.get("prossimi") or [] if isinstance(e, dict) and e.get("impatto") == "alto"
+                  and str(e.get("data") or "9999") <= lim.isoformat()]
+        if vicini:
+            tk = {t for e in vicini for t in (e.get("tickers") or [])}
+            r["eventi_azioni"] = {"estratto": True, "prossimi": vicini,
+                                  "titoli": [{"ticker": t.get("ticker"), "perche": t.get("perche")}
+                                             for t in eventi.get("titoli") or [] if isinstance(t, dict) and t.get("ticker") in tk]}
     if isinstance(r.get("news"), list):   # Oggi usa solo le notizie "per noi"; la pagina Notizie le scarica tutte da news.json
         lazy["notizie"] = {"news": r["news"], "calendar": r.get("calendar", []), "banks": r.get("banks", [])}
         if eventi is not None:

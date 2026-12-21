@@ -1,4 +1,4 @@
-<title>Radar Signal BTC</title>
+<title>RadarSignal</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <script>/* tema: chiaro di base, scuro come opzione (salvato su questo dispositivo) */
 (function () { let t = null; try { t = localStorage.getItem("radarTheme"); } catch (_) {} if (t !== "dark" && t !== "light") t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; document.documentElement.dataset.theme = t; })();   /* scelta salvata, altrimenti il tema del dispositivo */</script>
@@ -17,7 +17,7 @@ document.documentElement.classList.add("boot"); addEventListener("DOMContentLoad
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
 <style>
-/* Sistema di design Radar Signal (brand/DESIGN.md): chiaro di base, una sola famiglia (Inter, cifre tabellari), verde/rosso solo per lo stato. Sidebar su desktop, tab bar su telefono. */
+/* Sistema di design RadarSignal (brand/DESIGN.md): chiaro di base, una sola famiglia (Inter, cifre tabellari), verde/rosso solo per lo stato. Sidebar su desktop, tab bar su telefono. */
 :root{
   --bg:#f4f5f7; --bg2:#ffffff; --card:#ffffff; --card2:#f8f9fb; --raise:#f2f4f7; --fill:#f2f4f7;
   --line:#e6e8ec; --line2:#d5d9e0;
@@ -378,6 +378,43 @@ dialog.dlg::backdrop{background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(4px
 .atag{font:600 .66rem/1 var(--font);letter-spacing:.02em;padding:3px 6px;border-radius:6px;background:var(--fill);color:var(--label2)}
 .atag.k{background:var(--tint-bg);color:var(--tint)}
 .nwList details summary{cursor:pointer;padding:10px 16px;border-top:1px solid var(--line);color:var(--label2);font:600 .8rem var(--font)}
+/* Notizie · Azioni seguite (radar/eventi_azioni.py, 21/12/2026): eventi per data (oggi e domani evidenziati), notizie filtrabili per
+   titolo (.seg.scroll, come lo Scanner) e impatto (.seg), fonti in una riga chiusa. Due colonne da 1000 px, una sul telefono */
+.eaGrid{display:grid;gap:14px;min-width:0}
+@media (min-width:1000px){.eaGrid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+.eaCard{gap:var(--s3)}
+.eaCard>header small{font:500 .8125rem var(--font);color:var(--label3);white-space:nowrap}
+.eaDay{display:flex;align-items:center;gap:8px;margin:6px 0 0;padding-bottom:6px;border-bottom:1px solid var(--line);font:600 .8125rem var(--font);color:var(--label2)}
+.eaDay:first-child{margin-top:0}
+.eaDay.hot{color:var(--tint)}.eaDay.hot::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--tint)}
+.eaEv{display:grid;grid-template-columns:60px minmax(0,1fr);gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line);color:var(--label);text-decoration:none;min-width:0}
+.eaDay+.eaEv{border-top:0}
+a.eaEv:hover{background:color-mix(in srgb,var(--label) 3%,transparent)}
+.eaEv>.l{display:grid;justify-items:start;gap:6px;min-width:0}
+.eaTk{justify-self:start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:5px 7px;border-radius:8px;background:var(--fill);color:var(--label);font:700 .75rem/1 var(--font);letter-spacing:.02em}
+.eaTk.w{background:var(--tint-bg);color:var(--tint)}
+.eaEv .t{display:grid;gap:2px;min-width:0}
+.eaEv .t b{font:600 .9375rem/1.3 var(--font);overflow-wrap:anywhere}
+.eaEv .t small{font-size:.8125rem;line-height:1.35;color:var(--label2);overflow-wrap:anywhere}
+.eaEv .t .eaW{color:var(--label)}.eaEv .t .eaW em{font-style:normal;font-weight:600;color:var(--tint)}
+.eaEv .t .nt{color:var(--label3)}
+.imp.eaImp{font:600 .75rem/1 var(--font);padding:5px 8px;white-space:nowrap;color:var(--label2)}
+.imp.eaImp.alto{color:var(--red)}.imp.eaImp.medio{color:var(--orange)}
+.eaMore summary{color:var(--label2);font:600 .8125rem var(--font);cursor:pointer;border-top:1px solid var(--line);padding-top:4px}
+.eaMore[open] summary{margin-bottom:4px}
+.eaEmpty{margin:0;font-size:.875rem;color:var(--label2)}
+.eaTools{display:grid;gap:8px;min-width:0}.eaTools>.seg{justify-self:start}.eaTools>.seg.scroll{justify-self:stretch}
+.eaNl{display:grid;min-width:0}
+.eaNl a{display:grid;gap:4px;padding:10px 0;border-top:1px solid var(--line);color:var(--label);text-decoration:none;min-width:0}
+.eaNl a:first-child{border-top:0}
+.eaNl a:hover{background:color-mix(in srgb,var(--label) 3%,transparent)}
+.eaNl a b{font:600 .9375rem/1.35 var(--font);letter-spacing:-.01em;overflow-wrap:anywhere}
+.eaNl .m{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.75rem;color:var(--label3)}
+.eaNl .m .eaTk{padding:3px 6px;font-size:.6875rem}
+.eaNl .m .imp.eaImp{padding:3px 7px;font-size:.6875rem}
+.eaSrcL{display:grid;gap:6px;padding:12px 16px;font-size:.8125rem;line-height:1.45;color:var(--label2)}
+.eaSrcL p{margin:0}.eaSrcL b{color:var(--label);font-weight:600}.eaSrcL .ok{color:var(--green)}.eaSrcL .ko{color:var(--orange)}
+.eaSrcL ul{margin:0;padding-left:18px;display:grid;gap:3px}
 .nwOther>.nwList{margin-top:6px}
 #wkPos{display:contents}
 .checks .row{min-height:46px}.checks .ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;font:700 .72rem var(--font)}
@@ -1348,7 +1385,7 @@ const AUTH_GATE = true; // interruttore del gate: false = tool aperto senza acce
 
 <div class="shell">
 <aside class="side">
-<a class="logo" href="#oggi"><svg viewBox="0 0 64 64"><use href="#mark"/></svg><span><b>radar<span>signal</span></b><small>BTC · W3.2</small></span></a>
+<a class="logo" href="#oggi"><svg viewBox="0 0 64 64"><use href="#mark"/></svg><span><b>radar<span>signal</span></b><small>crypto · mercati</small></span></a>
 <nav aria-label="Sezioni">
 <a href="#oggi" data-v="oggi"><svg><use href="#i-oggi"/></svg>Oggi</a>
 <a href="#posizioni" data-v="posizioni"><svg><use href="#i-pos"/></svg>Posizioni</a>
@@ -1363,7 +1400,7 @@ const AUTH_GATE = true; // interruttore del gate: false = tool aperto senza acce
 
 <div class="app">
 <header class="mbar">
-<a class="logo" href="#oggi"><svg viewBox="0 0 64 64"><use href="#mark"/></svg><span><b>radar<span>signal</span></b><small>BTC · W3.2</small></span></a>
+<a class="logo" href="#oggi"><svg viewBox="0 0 64 64"><use href="#mark"/></svg><span><b>radar<span>signal</span></b><small>crypto · mercati</small></span></a>
 <span class="mbarR"><span id="state" class="status"></span><button type="button" class="reload themeB" title="Tema chiaro o scuro" aria-label="Cambia tema chiaro o scuro" onclick="toggleTheme()"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-theme"/></svg></button><button type="button" class="reload" title="Aggiorna dati e pagina" aria-label="Aggiorna dati e pagina" onclick="hardReload(this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5A8 8 0 1 0 17.7 17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M20.5 5.5v6h-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a class="reload meBtn" href="#profilo" data-v="profilo" title="Profilo" aria-label="Profilo e impostazioni" data-me-ini><svg aria-hidden="true"><use href="#i-user"/></svg></a></span>
 </header>
 
@@ -1622,6 +1659,16 @@ radar/apprendimento.py, solo lettura: nessuna regola cambia da sola), fonti dei 
 <div class="view" id="v-notizie" hidden>
 <!-- Notizie "per noi": ciò che può toccare W3.2 su BTC ed ETH, TRX, SOL e TAO. Eventi da radar/news.agenda (stessa regola in agendaW), notizie da radar/news.classify -->
 <div class="nwSrcBox" id="nwSrcBox"><p class="foot" id="nwSrc"></p><div id="nwWarn"></div></div>
+<!-- Azioni seguite (R.eventi_azioni da radar/eventi_azioni.py, arriva con news.json): prossimi eventi, notizie con filtri, fonti.
+     Solo informativo, nessun effetto su W3.2. Senza il blocco la sezione resta nascosta (renderAzioni) -->
+<div class="section" id="eaSec" hidden>
+<div class="sh">Azioni seguite <small id="eaUpd"></small></div>
+<div class="eaGrid">
+<section class="k-card eaCard" id="eaEv" aria-labelledby="eaEvH"><header><h3 class="k-h" id="eaEvH">Prossimi eventi sulle azioni seguite</h3><small>14 giorni</small></header><div id="eaEvL"></div></section>
+<section class="k-card eaCard" id="eaNw" aria-labelledby="eaNwH"><header><h3 class="k-h" id="eaNwH">Notizie sulle azioni</h3><small>ultime 72 ore</small></header><div id="eaNwL"></div></section>
+</div>
+<details class="calPast eaSrc" id="eaSrc"><summary id="eaSrcS">Fonti e controlli</summary><div class="card eaSrcL" id="eaSrcL"></div></details>
+</div>
 <div class="section" id="agSec">
 <div class="sh">Prima della decisione di domenica <small id="agSub"></small></div>
 <div class="card ag" id="agList"></div>
@@ -4122,7 +4169,70 @@ function renderNews() {
     || `<div class="card"><p style="margin:0">${NEWS.length ? "Nessuna notizia che tocchi BTC, ETH o le crypto seguite nelle ultime ore." : "Notizie non disponibili in questo momento."}</p></div>`;
   $("nwOther").hidden = !O.length; $("nwOtherS").textContent = `Altre notizie (${O.length})`; $("nwOtherL").innerHTML = O.slice(0, 40).map(nRow).join("");
   $("newsUpd").textContent = L.length ? `${L.length} · l'ultima ${ago(L.reduce((m, n) => n.date > m ? n.date : m, L[0].date))}` : "";
-  renderSources(); renderAgenda(); renderCal(); renderToday();
+  renderSources(); renderAgenda(); renderCal(); renderAzioni(); renderToday();
+}
+// ---- Azioni seguite (R.eventi_azioni, radar/eventi_azioni.py, 21/12/2026): arriva con news.json (lazy "notizie"). Prossimi eventi per data
+// con oggi e domani evidenziati, "Più avanti" chiuso, notizie filtrabili per titolo e impatto, fonti e controlli in una riga chiusa.
+// Solo informativo: nessun effetto su W3.2. Senza il blocco la sezione resta nascosta
+const EA = () => { const e = R.eventi_azioni; return e && typeof e === "object" && !Array.isArray(e) ? e : null; };
+const eaKey = t => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rome" }).format(new Date(t)); // AAAA-MM-GG del giorno di Roma
+const eaRel = d => d === eaKey(Date.now()) ? "Oggi" : d === eaKey(Date.now() + 864e5) ? "Domani" : "";
+const eaGg = (d, o) => new Date(d + "T12:00:00Z").toLocaleDateString("it-IT", Object.assign({ timeZone: "UTC", weekday: "short", day: "numeric", month: "short" }, o));
+const eaWal = p => /: /.test(p);   // "Wallet 3: posizione short" / "Wallet 2: ordine"; gli altri motivi sono "lista fissa" e "mercato su Hyperliquid"
+const eaWhy = P => { const w = (P || []).filter(eaWal), g = (P || []).filter(p => !eaWal(p)).map(p => p === "lista fissa" ? "grandi titoli USA" : p === "mercato su Hyperliquid" ? "su Hyperliquid" : p);
+  return w.map(p => `<em>${esc(p)}</em>`).concat(g.map(esc)).join(" · "); };
+const eaImp = i => `<span class="imp eaImp ${esc(i || "basso")}">${esc(i || "basso")}</span>`;
+const EAS = { t: "", i: "", all: false };   // filtri delle notizie: titolo, impatto, "Mostra tutte"
+function eaWalSet(E) { return new Set((E.titoli || []).filter(x => (x.perche || []).some(eaWal)).map(x => x.ticker)); }
+function eaEvRows(L, W, hot) {
+  let day = "";
+  return L.map(e => { const tk = e.tickers || [], rel = eaRel(e.data), h = e.data !== day ? `<div class="eaDay${hot && rel ? " hot" : ""}">${rel ? rel + " · " : ""}${esc(eaGg(e.data, rel ? {} : { weekday: "long" }))}</div>` : "";
+    day = e.data;
+    const sub = [e.tipo_it, e.nome && !(e.titolo || "").includes(e.nome) ? e.nome : "", e.ora && e.ora !== "orario non indicato" ? e.ora : "", e.fonte ? "fonte " + e.fonte : ""].filter(Boolean).join(" · ");
+    const why = eaWhy(e.perche), alto = e.impatto === "alto" && hot && rel;
+    return h + `<a class="eaEv" href="${safeHref(e.link)}" target="_blank" rel="noopener"${e.nota ? ` title="${esc(e.nota)}"` : ""}>` +
+      `<span class="l"><span class="eaTk${tk.some(t => W.has(t)) ? " w" : ""}">${esc(tk[0] || "–")}${tk.length > 1 ? " +" + (tk.length - 1) : ""}</span>${eaImp(e.impatto)}</span>` +
+      `<span class="t"><b>${esc(e.titolo)}</b><small>${esc(sub)}</small>${why ? `<small class="eaW">Perché lo seguiamo: ${why}</small>` : ""}${alto && e.nota ? `<small class="nt">${esc(e.nota)}</small>` : ""}</span></a>`; }).join("");
+}
+function renderAzioni() {
+  const E = EA(), sec = $("eaSec");
+  if (!E) { sec.hidden = true; return; }
+  sec.hidden = false;
+  const W = eaWalSet(E), oggi = eaKey(Date.now());
+  const P = (E.prossimi || []).filter(e => e && e.data >= oggi), A = (E.piu_avanti || []).filter(e => e && e.data >= oggi);
+  const nT = (E.titoli || []).length, at = E.aggiornato_il;
+  $("eaUpd").textContent = [nT ? `${nT} titoli` : "", at ? "aggiornato " + (dKey(at) === dKey(Date.now()) ? "alle " + hmR(at) : romeT(at, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) : ""].filter(Boolean).join(" · ");
+  $("eaEvL").innerHTML = (P.length ? eaEvRows(P, W, true) : `<p class="eaEmpty">Nessun evento nei prossimi 14 giorni sui titoli seguiti.</p>`) +
+    (A.length ? `<details class="eaMore"><summary>Più avanti: ${A.length} ${A.length === 1 ? "evento" : "eventi"} ad alto impatto</summary>${eaEvRows(A, W, false)}</details>` : "");
+  // notizie: filtro per titolo (con conteggio) e per impatto; le prime 6, poi "Mostra tutte"
+  const N = (E.notizie || []).filter(n => n && n.titolo).slice().sort((a, b) => a.data < b.data ? 1 : -1);
+  const cnt = {}; N.forEach(n => (n.tickers || []).forEach(t => { cnt[t] = (cnt[t] || 0) + 1; }));
+  const TK = Object.keys(cnt).sort((a, b) => (W.has(b) - W.has(a)) || (cnt[b] - cnt[a]) || (a < b ? -1 : 1));
+  if (EAS.t && !cnt[EAS.t]) EAS.t = "";
+  const byT = EAS.t ? N.filter(n => (n.tickers || []).includes(EAS.t)) : N;
+  const ci = k => byT.filter(n => (n.impatto || "basso") === k).length;
+  if (EAS.i && !ci(EAS.i)) EAS.i = "";
+  const F = EAS.i ? byT.filter(n => (n.impatto || "basso") === EAS.i) : byT, MAX = 6, show = EAS.all ? F : F.slice(0, MAX);
+  const row = n => { const also = n.anche && n.anche.length ? ` · +${n.anche.length} ${n.anche.length === 1 ? "fonte" : "fonti"}` : "";
+    return `<a href="${safeHref(n.link)}" target="_blank" rel="noopener"><span class="m">${(n.tickers || []).map(t => `<span class="eaTk${W.has(t) ? " w" : ""}">${esc(t)}</span>`).join("")}${eaImp(n.impatto)}` +
+      `<span>${n.tipo_it && n.tipo_it !== "Notizia" ? esc(n.tipo_it) + " · " : ""}${esc(n.fonte || "")} · ${ago(n.data)}${also}</span></span><b>${esc(n.titolo)}</b></a>`; };
+  $("eaNwL").innerHTML = N.length ? `<div class="eaTools">` +
+      `<div class="seg scroll" id="eaFt" aria-label="Filtra per titolo"><button data-k="" aria-checked="${!EAS.t}">Tutti<small>${N.length}</small></button>${TK.map(t => `<button data-k="${esc(t)}" aria-checked="${EAS.t === t}">${esc(t)}<small>${cnt[t]}</small></button>`).join("")}</div>` +
+      `<div class="seg" id="eaFi" aria-label="Filtra per impatto">${[["", "Tutte"], ["alto", "Alto"], ["medio", "Medio"], ["basso", "Basso"]].map(([k, l]) => `<button data-k="${k}" aria-checked="${EAS.i === k}"${k && !ci(k) ? " disabled" : ""}>${l}${k ? `<small>${ci(k)}</small>` : ""}</button>`).join("")}</div></div>` +
+      `<div class="eaNl" aria-live="polite">${show.map(row).join("") || `<p class="eaEmpty">Nessuna notizia con questi filtri.</p>`}</div>` +
+      (F.length > MAX && !EAS.all ? `<button type="button" class="scMore" id="eaAll">Mostra tutte (${F.length})</button>` : "")
+    : `<p class="eaEmpty">Nessuna notizia sui titoli seguiti nelle ultime 72 ore.</p>`;
+  const pick = (id, k) => { const g = $(id); if (g) g.onclick = ev => { const b = ev.target.closest("button[data-k]"); if (!b || b.disabled) return; EAS[k] = b.dataset.k; EAS.all = false; renderAzioni(); }; };
+  pick("eaFt", "t"); pick("eaFi", "i");
+  const all = $("eaAll"); if (all) all.onclick = () => { EAS.all = true; renderAzioni(); };
+  // fonti (ok / errore / escluse con il motivo) e controlli di qualità: una riga chiusa in fondo
+  const FO = Object.entries(E.fonti || {}), ok = FO.filter(([, v]) => v && v.stato === "ok"), ko = FO.filter(([, v]) => v && v.stato === "errore"), ex = FO.filter(([, v]) => v && v.stato === "esclusa");
+  const C = (E.controlli || []).filter(Boolean), CN = /^(\S+): nessuna notizia nelle ultime/, CV = C.filter(c => CN.test(c)).map(c => c.match(CN)[1]), tw = (E.titoli || []).filter(x => (x.perche || []).some(eaWal));
+  $("eaSrcS").textContent = `Fonti: ${ok.length} attive${ko.length ? ` · ${ko.length} con errore` : ""}${ex.length ? ` · ${ex.length} escluse` : ""}${C.length ? ` · ${C.length} ${C.length === 1 ? "controllo" : "controlli"}` : ""}`;
+  const fl = ([k, v]) => `<li><b>${esc(k)}</b>: <span class="${v.stato === "ok" ? "ok" : "ko"}">${esc(v.stato === "ok" ? "ok" : v.stato === "errore" ? "errore" : "esclusa")}</span>${v.stato === "ok" && v.at ? ` · ${esc(dKey(v.at) === dKey(Date.now()) ? hmR(v.at) : romeT(v.at, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}` : ""}${v.motivo ? ` · ${esc(v.motivo)}` : ""}</li>`;
+  $("eaSrcL").innerHTML = (tw.length ? `<p><b>Titoli dei wallet seguiti:</b> ${tw.map(x => `${esc(x.ticker)} (${esc(x.perche.filter(eaWal).join(", "))})`).join(" · ")}. Gli altri ${nT - tw.length}: grandi titoli USA e mercati TradFi di Hyperliquid.</p>` : "") +
+    `<ul>${ok.concat(ko, ex).map(fl).join("")}</ul>` + (C.length ? `<p><b>Controlli</b></p><ul>${C.filter(c => !CN.test(c)).map(c => `<li>${esc(c)}</li>`).join("")}${CV.length ? `<li>Nessuna notizia nelle ultime 72 ore dalle fonti attive: ${esc(CV.join(", "))}</li>` : ""}</ul>` : "") +
+    `<p>Solo informativo: nessun effetto su W3.2. Eventi d'indice dai comunicati ripresi dalle testate; date delle trimestrali previste, possono spostarsi.</p>`;
 }
 // calendario: prima i prossimi eventi (il primo evidenziato), gli usciti in fondo e chiusi; poi le banche centrali
 const dKey = d => new Date(d).toLocaleDateString("it-IT", { timeZone: "Europe/Rome" });
@@ -4695,6 +4805,15 @@ if (MP) Object.values(MP.assets).forEach(A => (A && A.items || []).forEach(i => 
 })();
 // Oggi: riassunto coerente con la pagina Notizie (scheda "Cosa succede oggi?"): il prossimo evento ad alto impatto prima della chiusura di domenica
 // (o il primo dopo) e la notizia più rilevante delle ultime 24 ore che tocca le posizioni; il resto in #notizie ("Dettagli")
+// azioni seguite: evento ad alto impatto oggi o domani su un titolo seguito → una riga che porta a Notizie (il blocco arriva con news.json:
+// la riga compare quando è già scaricato, all'apertura di Notizie o al ricaricamento ogni 10 minuti)
+function eaToday() {
+  const E = EA(); if (!E) return "";
+  const H = (E.prossimi || []).filter(e => e && e.impatto === "alto" && eaRel(e.data)); if (!H.length) return "";
+  const e = H[0], W = eaWalSet(E), w = (e.perche || []).filter(eaWal);
+  return `<a class="k-row kEv" href="#notizie"><span class="ic kTm">${eaRel(e.data).toLowerCase()}<br>azioni</span><div class="t"><b>${esc(e.titolo)}${H.length > 1 ? ` <small>e altri ${H.length - 1}</small>` : ""}</b>` +
+    `<small>${esc([e.tipo_it, w.length ? w.join(", ") : (e.tickers || []).some(t => W.has(t)) ? "titolo di un wallet seguito" : "titolo seguito"].filter(Boolean).join(" · "))}</small></div></a>`;
+}
 function renderToday() {
   const now = Date.now(), A = agendaW(CAL, BANKS, now);
   const up = A.events.filter(e => e.impact === "alto" && !e.past), nx = up[0] || A.next_after;
@@ -4709,7 +4828,7 @@ function renderToday() {
   // compatta: quanti dati importanti prima di domenica (pillola), il prossimo evento e la notizia più rilevante; il resto in Notizie
   $("todayN").innerHTML = `<div class="k-pills">${kPill(up.length ? `${up.length === 1 ? "1 dato importante" : up.length + " dati importanti"} prima di domenica` : nx ? "nessun dato importante prima di domenica" : "calendario", up.length ? "tint" : "")}</div><p class="k-sr">${ans}</p>` +
     `<div class="k-list">` + (nx ? `<div class="k-row kEv"><span class="ic kTm">${dayR(nx.at)}<br>${hmR(nx.at)}</span><div class="t"><b>${nm(nx)}</b><small>${up[0] ? "prima della chiusura di domenica" : "dopo la chiusura di domenica"} · impatto ${nx.impact}${nx.forecast ? " · previsto " + esc(fcIT(nx.forecast)) : ""}</small></div></div>` : "") +
-    (top ? `<a class="k-row kEv" href="${safeHref(top.link)}" target="_blank" rel="noopener"><span class="ic kTm o">${ago(top.date)}</span><div class="t"><b>${esc(top.title)}</b><small>${esc(tag(top))} · ${esc(top.source)}</small></div></a>` : "") + `</div>`;
+    (top ? `<a class="k-row kEv" href="${safeHref(top.link)}" target="_blank" rel="noopener"><span class="ic kTm o">${ago(top.date)}</span><div class="t"><b>${esc(top.title)}</b><small>${esc(tag(top))} · ${esc(top.source)}</small></div></a>` : "") + eaToday() + `</div>`;
 }
 renderNews();
 // pagina Notizie: nella pagina ci sono solo le notizie "per noi" (le usa Oggi) e il calendario; l'elenco completo (altre notizie, fonti)
@@ -4719,7 +4838,7 @@ if (lazyPending("notizie")) nwShow(false, false);
 const nwFull = () => { NEWS = R.news || NEWS; CAL = R.calendar || CAL; BANKS = R.banks || BANKS; nwShow(true, true); renderNews(); };
 window.newsData = () => lazyView("notizie", "lzNews", "delle notizie", nwFull, () => nwShow(false, true));
 // sulla pagina pubblicata le notizie si ricaricano ogni 10 minuti senza rigenerare la dashboard
-setInterval(() => fetch("news.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { if (j && j.news) { NEWS = j.news; CAL = j.calendar || CAL; BANKS = j.banks || BANKS;
+setInterval(() => fetch("news.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { if (j && j.news) { NEWS = j.news; CAL = j.calendar || CAL; BANKS = j.banks || BANKS; R.eventi_azioni = j.eventi_azioni;
   if (lazyPending("notizie")) { delete R._lazy.notizie; $("lzNews").hidden = true; nwShow(true, true); } renderNews(); } }).catch(() => {}), 6e5);
 
 // ---- prezzo live di BTC e di ETH (Binance in tempo reale, Coinbase come riserva). Se la rete è bloccata resta la chiusura.
