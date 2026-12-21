@@ -642,10 +642,10 @@ class Livelli(Pagina):
 class ScannerInUso(Pagina):
     def test_a11_btc_ed_eth_come_la_pagina_principale(self):
         """C3 · M2: "in uso, con capitale" con +8,1% e stop 75.764 di domenica contro +19,0% e 70.406 della pagina principale."""
-        pg = self.pagina("sc", vista="scanner")
-        pg.wait_for_selector("#scEvidB .scRowB")
-        btc = pg.locator('#scEvidB .scRowB[data-t="BTC"]').inner_text().replace("\n", " ")
-        eth = pg.locator('#scEvidB .scRowB[data-t="ETH"]').inner_text().replace("\n", " ")
+        pg = self.pagina("sc", vista="scanner/monete")
+        pg.wait_for_selector("#scPosB .scRowB")
+        btc = pg.locator('#scPosB .scRowB[data-t="BTC"]').inner_text().replace("\n", " ")
+        eth = pg.locator('#scPosB .scRowB[data-t="ETH"]').inner_text().replace("\n", " ")
         self.assertIn("+19,0%", btc)
         self.assertNotIn("+8,1%", btc)
         self.assertIn("al 03/12", btc)                                                # data del dato sulla riga
@@ -655,7 +655,7 @@ class ScannerInUso(Pagina):
         self.assertEqual(pg.evaluate("""[...document.querySelectorAll('#scPosB .scRowB .t small i')].filter(i => i.getClientRects().length > 1).length"""), 0)   # la data non si spezza su due righe
         self.assertGreater(pg.locator('#scPosB .scRowB .t small i').count(), 0)
         self.assertIn("al 03/12", pg.locator('#scPosB .scRowB[data-t="BTC"]').inner_text())
-        pg.click('#scEvidB .scRowB[data-t="BTC"]')
+        pg.click('#scPosB .scRowB[data-t="BTC"]')
         pg.wait_for_selector("#sheet[open]")
         txt = pg.inner_text("#sheetB")
         self.assertIn("$70.406", txt)                                                 # stop della pagina principale
@@ -670,13 +670,14 @@ class ScannerFonti(Pagina):
 
     def moneta(self, pg, t):
         pg.evaluate("document.getElementById('sheet').open && closeSheet()")
+        pg.click("#scTb-monete")                                                      # lista unica nella scheda Monete (21/12/2026)
         pg.click(f'#scPosB .scRowB[data-t="{t}"]')
         pg.wait_for_selector(f'#sheetB .scCoin[data-t="{t}"]')
         pg.evaluate("document.querySelectorAll('#sheetB details').forEach(d => d.open = true)")
         return pg.inner_text("#sheetB").replace("\n", " ")
 
     def scanner(self, var="sc2", w=400):
-        pg = self.pagina(var, vista="scanner", w=w)
+        pg = self.pagina(var, vista="scanner/monete", w=w)
         pg.wait_for_selector("#scPosB .scRowB")
         pg.evaluate("document.getElementById('pzAll') && document.getElementById('pzAll').click()")
         return pg
@@ -708,6 +709,7 @@ class ScannerFonti(Pagina):
     def test_a24_uscita_per_distribuzione_provvisoria(self):
         pg = self.scanner()
         SPIEGA = "decisa con il funding di un altro exchange: può cambiare quando arriva l'archivio"
+        pg.click("#scTb-settimana")
         self.assertIn("uscita provvisoria", pg.inner_text("#scIngB"))
         txt = self.popup(pg, "#scIngM").replace("\n", " ")                            # popup delle uscite
         self.assertIn("UPX (distribuzione, provvisoria)", txt)
@@ -716,12 +718,8 @@ class ScannerFonti(Pagina):
         self.assertIn("Uscita per distribuzione del 09/11 provvisoria", txt)
         self.assertIn(SPIEGA, txt)
         self.assertNotIn("provvisoria", self.moneta(pg, "BTC"))
-        pg.evaluate("closeSheet()")
-        pg.click("#scAll")                                                            # riga flat nell'elenco completo
-        pg.wait_for_selector("#scT tr.main[data-t=UPX]")
-        self.assertIn("provvisoria", pg.inner_text("#scT tr.main[data-t=UPX]"))
-        pg.click("#scT tr.main[data-t=UPX]")
-        det = pg.inner_text("#scT tr.det")
+        det = self.moneta(pg, "UPX")                                                  # riga flat nella lista unica, dettaglio nel popup
+        self.assertIn("provvisoria", self.visibile(pg, '#scPosB .scRowB[data-t="UPX"]'))
         self.assertIn("Uscita per distribuzione del 30/11 provvisoria", det)
         self.assertIn(SPIEGA, det)
         self.assertEqual(self.errs, [])
@@ -736,10 +734,9 @@ class ScannerFonti(Pagina):
         self.assertIn("chiusura di domenica da OKX, provvisoria", txt)
         self.assertNotIn("chiusura di domenica da", self.moneta(pg, "BTC"))
         pg.evaluate("closeSheet()")
-        pg.click("#scAll")
-        pg.wait_for_selector("#scT")
-        pg.evaluate("document.querySelectorAll('#sheetB details').forEach(d => d.open = true)")
-        fonti = pg.inner_text("#sheetB .k-det:last-of-type")
+        pg.click("#scTb-guida")                                                       # fonti nella scheda Guida (21/12/2026)
+        pg.evaluate("document.querySelectorAll('#scFonB details').forEach(d => d.open = true)")
+        fonti = self.visibile(pg, "#scFonB")
         self.assertIn("chiusura di domenica da OKX per 1 moneta senza spot", fonti)
         self.assertEqual(self.errs, [])
 
@@ -811,8 +808,8 @@ class Lievi(Pagina):
 
     def test_a16_scanner_titolo_leva_giorni(self):
         """C3 · L1–L3: "200 crypto" con 142 monete; leva riferita all'ingresso senza dirlo; giorni contati fino a ora."""
-        pg = self.pagina("sc", vista="scanner", ora="2026-12-04T12:00:00Z")
-        pg.wait_for_selector("#scEvidB .scRowB")
+        pg = self.pagina("sc", vista="scanner/monete", ora="2026-12-04T12:00:00Z")
+        pg.wait_for_selector("#scPosB .scRowB")
         self.assertNotIn("200 crypto", T)
         self.assertIn("142 monete della top 200", pg.inner_text("#v-scanner .scTop"))
         pg.click('#scPosB .scRowB[data-t="JST"]')
@@ -927,9 +924,9 @@ class Revisione(Pagina):
         self.a_posto(pg)
 
     def riga_sc(self, var, t):
-        pg = self.pagina(var, vista="scanner")
-        pg.wait_for_selector("#scEvidB .scRowB")
-        return pg, {t: pg.locator(f'#scEvidB .scRowB[data-t="{t}"]').inner_text().replace("\n", " ") for t in ("BTC", "ETH")}
+        pg = self.pagina(var, vista="scanner/monete")
+        pg.wait_for_selector("#scPosB .scRowB")
+        return pg, {t: pg.locator(f'#scPosB .scRowB[data-t="{t}"]').inner_text().replace("\n", " ") for t in ("BTC", "ETH")}
 
     def test_l2_in_uso_solo_con_posizione_aperta_e_stesso_lato(self):
         """C3 · M2 (A11): con W3.2 chiusa, in uscita o di lato diverso la riga restava "in uso, con capitale · short +8,1% · al 29/11"."""
@@ -1015,6 +1012,7 @@ class Revisione(Pagina):
         dlg = pg.inner_text("#wkDlg")
         self.assertIn("Valore alla chiusura del 03/12", dlg)                          # era "Valore alla chiusura 03/12"
         pg = ScannerFonti.scanner(self)
+        pg.click("#scTb-settimana")
         txt = self.popup(pg, "#scIngM").replace("\n", " ")
         self.assertIn("Uscita provvisoria, decisa con il funding di un altro exchange: può cambiare quando arriva l'archivio.", txt)
         self.assertNotIn("Provvisoria: decisa", T)                                    # due volte i due punti nella stessa frase
@@ -1242,24 +1240,24 @@ class Ricontrollo(Pagina):
         """R2 · M3: se BTC o ETH nello Scanner hanno lato o stato diversi da W3.2 la riga lo dice e rimanda a W3.2."""
         for var, w32, sc in (("scf", "W3.2 short dal 16/11", "Scanner flat"), ("scl", "W3.2 short dal 16/11", "Scanner long"), ("scn", "W3.2 senza posizione", "Scanner short")):
             with self.subTest(var=var):
-                pg = self.pagina(var, vista="scanner")
-                pg.wait_for_selector("#scEvidB .scRowB")
-                riga = self.visibile(pg, '#scEvidB .scRowB[data-t="BTC"]').replace("\n", " ")
+                pg = self.pagina(var, vista="scanner/monete")
+                pg.wait_for_selector("#scPosB .scRowB")
+                riga = self.visibile(pg, '#scPosB .scRowB[data-t="BTC"]').replace("\n", " ")
                 self.assertIn("diverso da W3.2", riga)
                 self.assertIn(w32, riga)
                 self.assertIn(sc, riga)
                 self.assertNotIn("moneta di W3.2", riga)
-                pg.click('#scEvidB .scRowB[data-t="BTC"]')
+                pg.click('#scPosB .scRowB[data-t="BTC"]')
                 pg.wait_for_selector("#sheet[open]")
                 txt = self.visibile(pg, "#sheetB").replace("\n", " ")
                 self.assertIn("Diverso da W3.2", txt)
                 self.assertIn("vale W3.2", txt)
                 self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth"), 400)
-        pg = self.pagina("scl", vista="scanner")                                      # anche nell'elenco delle monete in posizione
+        pg = self.pagina("scl", vista="scanner/monete")                                      # anche nell'elenco delle monete in posizione
         pg.wait_for_selector("#scPosB .scRowB")
         self.assertIn("diverso da W3.2", self.visibile(pg, '#scPosB .scRowB[data-t="BTC"]'))
-        pg = self.pagina("sc", vista="scanner")                                       # lato e stato uguali: nessun avviso
-        pg.wait_for_selector("#scEvidB .scRowB")
+        pg = self.pagina("sc", vista="scanner/monete")                                       # lato e stato uguali: nessun avviso
+        pg.wait_for_selector("#scPosB .scRowB")
         self.assertNotIn("iverso da W3.2", pg.inner_text("#v-scanner"))
         self.assertEqual(self.errs, [])
 
@@ -1268,14 +1266,14 @@ class Ricontrollo(Pagina):
         """R1 · M1 e sito pubblicato: «da 3 settimane» in Posizioni e «2 sett.» in Scanner e Simulatore; ETH «+33,5%» nello Scanner e
         «+33,4%» in Posizioni (33,449 arrotondato due volte). Stessa durata e un solo arrotondamento dal valore pieno."""
         self.assertEqual(rep()["weekly_eth"]["side"], "short")
-        pg = self.pagina("scd", vista="scanner")
-        pg.wait_for_selector("#scEvidB .scRowB")
-        btc = self.visibile(pg, '#scEvidB .scRowB[data-t="BTC"]').replace("\n", " ")
-        eth = self.visibile(pg, '#scEvidB .scRowB[data-t="ETH"]').replace("\n", " ")
+        pg = self.pagina("scd", vista="scanner/monete")
+        pg.wait_for_selector("#scPosB .scRowB")
+        btc = self.visibile(pg, '#scPosB .scRowB[data-t="BTC"]').replace("\n", " ")
+        eth = self.visibile(pg, '#scPosB .scRowB[data-t="ETH"]').replace("\n", " ")
         self.assertIn("dal 16/11 · 3 sett.", btc)
         self.assertIn("+33,4%", eth)
         self.assertNotIn("+33,5%", eth)
-        pg.click('#scEvidB .scRowB[data-t="BTC"]')                                    # popup della moneta: stessa durata
+        pg.click('#scPosB .scRowB[data-t="BTC"]')                                    # popup della moneta: stessa durata
         pg.wait_for_selector("#sheet[open]")
         self.assertIn("· 3 settimane", self.visibile(pg, "#sheetB"))               # non «3 chiusure settimanali»: dal 16/11 al 04/12 le chiusure sono 2
         pg = self.pagina("scd", vista="posizioni")
@@ -1395,7 +1393,7 @@ class Ricontrollo(Pagina):
     def test_r2_l4_l6_l7_testi_dello_scanner(self):
         """R2 · L4: «la liquidazione arriva prima dello stop» anche con lo stop al 47% (a 2x la liquidazione è al 50%) · L6: «appena aperta»
         giorni dopo · L7: «con BTC» su BTC, «operabile: non operabile», «stop a −25,0% dall'ingresso» senza dire che è in guadagno."""
-        pg = self.pagina("sct", vista="scanner")
+        pg = self.pagina("sct", vista="scanner/monete")
         pg.wait_for_selector("#scPosB .scRowB")
         self.assertNotIn("con BTC", self.visibile(pg, '#scPosB .scRowB[data-t="BTC"]'))
         apri = lambda t: (pg.evaluate("document.querySelector('#sheet').close()"), pg.click(f'#scPosB .scRowB[data-t="{t}"]'), pg.wait_for_selector("#sheet[open]"),

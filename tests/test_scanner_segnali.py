@@ -293,12 +293,13 @@ class TestPagina(unittest.TestCase):
         self.assertIn("Uscita per distribuzione del 14/12 provvisoria", pg.inner_text("#sheetB"))  # riga senza posizione: resta
         self.assertEqual(self.errs, [])
 
-    def test_come_funziona_aperto_la_prima_volta(self):
-        pg = self.pagina()
-        self.assertTrue(pg.evaluate("$('scHow').open"))
+    def test_come_funziona_nella_scheda_guida(self):
+        pg = self.pagina()                                                        # Scanner a schede (21/12/2026): i quattro passi nella Guida
+        self.assertFalse(pg.is_visible("#scHow"))
+        pg.click("#scTb-guida")
+        self.assertTrue(pg.is_visible("#scHow"))
         self.assertIn("2,5", pg.inner_text("#scHow"))
-        pg = self.pagina(init="try { localStorage.setItem('radar.scanner.come', 'chiuso'); } catch (e) {}")
-        self.assertFalse(pg.evaluate("$('scHow').open"))
+        self.assertTrue(pg.evaluate("location.hash") == "#scanner/guida")
 
 
 if __name__ == "__main__":

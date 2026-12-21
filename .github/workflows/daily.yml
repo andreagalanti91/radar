@@ -164,10 +164,16 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          # avvisi dei movimenti grandi (radar/seguiti_avvisi.py): "0" spegne; i wallet della modalità veloce (liqsnap.yml,
+          # vuoto = Wallet 3) qui aggiornano solo la fotografia, niente doppioni
+          RADAR_SEGUITI_AVVISI: ${{ vars.RADAR_SEGUITI_AVVISI || '1' }}
+          RADAR_AVVISI_VELOCI: ${{ vars.RADAR_AVVISI_VELOCI }}
         run: |
           rc=0
           python -m radar.seguiti || rc=$?
           python -m radar.seguiti_check || echo "seguiti_check non riuscito"
+          python -m radar.copia_carta || echo "copia_carta non riuscito"
+          python -m radar.seguiti_avvisi || echo "seguiti_avvisi non riuscito"
           exit $rc
       - name: Aggiorna dati, segnale, alert, dashboard
         # prima dei test: un test rotto non deve mai bloccare valutazione W3 e alert

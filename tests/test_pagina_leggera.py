@@ -418,7 +418,7 @@ class CodiceAParteNelBrowser(unittest.TestCase):
         pg.wait_for_selector("#scSumB .sk", timeout=15000)
         self.assertEqual(pg.get_attribute("#v-scanner", "aria-busy"), "true")
         self.assertIn("Caricamento dello Scanner", pg.text_content("#lzScan"))
-        corpi = ("scSumB", "scEvidB", "scIngB", "scRegB")
+        corpi = ("scSumB", "scEntB", "scIngB")                                                 # scheda Settimana, quella in vista
         h_sk = pg.evaluate("ids => ids.map(i => document.getElementById(i).getBoundingClientRect().height)", corpi)
         self.assertTrue(all(h > 100 for h in h_sk), h_sk)                                       # ogni card ha già la sua forma
         warn = pg.evaluate("document.getElementById('scWarn').getBoundingClientRect().top")

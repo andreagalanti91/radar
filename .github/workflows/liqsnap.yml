@@ -38,6 +38,17 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
+      - name: Stato degli avvisi veloci dei wallet seguiti
+        # radar/seguiti_avvisi.py veloce (21/12/2026): la fotografia cambia a ogni passaggio (~90 s), quindi resta fuori dal
+        # repository (un commit ogni 90 s, e `liqsnap sync` può fare reset --hard e riportarla indietro = avvisi doppi). Passa
+        # da un giro della catena al successivo con la cache, come lo stato dello scanner in daily.yml; senza cache il primo
+        # passaggio fa solo la fotografia (nessun invio)
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/seguiti_veloci
+          key: radar-avvisi-veloci-${{ github.run_id }}
+          restore-keys: radar-avvisi-veloci-
       - name: Una fotografia all'ora per ~5 ore (e avvio orario di daily.yml)
         # limite di tempo più basso di quello del job: il ciclo finisce da solo entro 320 minuti più l'ultima fotografia e il
         # suo push; se un comando resta bloccato (git, gh) il passo risulta FALLITO e non annullato, così partono il riavvio
@@ -52,6 +63,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          # avvisi veloci dei wallet seguiti: interruttore ("0" spegne), wallet (vuoto = Wallet 3), stato fuori dal repository
+          RADAR_SEGUITI_AVVISI: ${{ vars.RADAR_SEGUITI_AVVISI || '1' }}
+          RADAR_AVVISI_VELOCI: ${{ vars.RADAR_AVVISI_VELOCI }}
+          RADAR_AVVISI_VELOCI_STATO: ${{ runner.temp }}/seguiti_veloci/avvisi_veloci.json
         run: |
           git config user.name "radar-bot"
           git config user.email "radar-bot@users.noreply.github.com"
@@ -72,11 +87,18 @@ jobs:
               done
             fi
           }
+          # avvisi veloci dei wallet seguiti (radar/seguiti_avvisi.py veloce, 21/12/2026): dopo ogni passaggio del diario, solo se
+          # mancano più di 60 s all'evento e al massimo 45 s (40 + 5): il :02 e il :20 non slittano; un errore non ferma il ciclo
+          veloce() {
+            [ $(( $1 - $(date +%s) )) -gt 60 ] || return 0
+            timeout -k 5 40 python -m radar.seguiti_avvisi veloce || echo "avvisi veloci: passaggio non riuscito (codice $?)"
+          }
           # attesa fino all'istante $1 (secondi epoch) con un passaggio del diario ogni ~90 s; mai oltre $1
           attendi() {
             while [ $(( $1 - $(date +%s) )) -gt 160 ]; do
               t0=$(date +%s)
               timeout -k 10 150 python -m radar.journal poll || echo "diario: passaggio bloccato o non riuscito (codice $?, si riprova fra 90 s)"
+              veloce "$1" || true
               s=$(( t0 + 90 - $(date +%s) )); [ "$s" -le 0 ] || sleep "$s"
             done
             now=$(date +%s); [ "$1" -le "$now" ] || sleep $(( $1 - now ))
@@ -113,6 +135,14 @@ jobs:
           done
           # fine del ciclo: ultimi tentativi di spingere il diario
           spingi_finale
+      - name: Salva lo stato degli avvisi veloci
+        # prima del riavvio: il giro successivo della catena (in coda per la concurrency) ritrova la fotografia
+        if: success() || failure()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/seguiti_veloci
+          key: radar-avvisi-veloci-${{ github.run_id }}
       - name: Riavvio della catena
         # non dopo un annullamento manuale (per fermare la catena vedi il commento in cima: gh workflow disable)
         if: success() || failure()

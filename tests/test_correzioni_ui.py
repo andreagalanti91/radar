@@ -90,11 +90,9 @@ class Scanner(unittest.TestCase):
 
     def test_con_contro_btc_con_lo_stesso_criterio(self):
         self.assertIn('bv = r => r.t === "BTC" ? null : bS(r) ? r.btc_sig : r.btc', SCAN)   # ricontrollo R2 · L7: BTC non è «con BTC»
-        cell = SCAN[SCAN.index("const btcCell = r =>"):SCAN.index("const oper = r =>")]
-        self.assertIn("bv(r)", cell)
-        self.assertIn("<small>oggi</small>", cell)                     # ripiego su btc dichiarato
+        self.assertIn('bS(r) ? "alla data del segnale" : "oggi"', SCAN)   # ripiego su btc dichiarato (popup della moneta)
         self.assertNotRegex(SCAN, r"r\.btc === \"(stesso|opposto)\"")    # nessun uso diretto del verso di oggi
-        self.assertIn('f === "btc" ? bv(r) === "stesso"', SCAN)
+        self.assertIn('f === "btc" ? inPos(r) && bv(r) === "stesso"', SCAN)
         self.assertIn("alla data del segnale", SCAN)
 
     def test_plurali(self):
@@ -115,7 +113,7 @@ class Scanner(unittest.TestCase):
         self.assertNotRegex(SCAN, r"\d \$[ ,.;]")                     # niente "12.386 $": "$12.386"
 
     def test_dettagli_e_azione_k(self):
-        self.assertIn('<button type="button" class="k-act" id="scAll"', SCAN)
+        self.assertIn('<input id="scQ" type="search"', SCAN)            # ricerca nella lista unica delle monete (21/12/2026; prima k-act «Cerca fra tutte»)
         self.assertIn('<button type="button" class="k-more" id="simDetOpen" aria-haspopup="dialog">Dettagli', T)
         self.assertNotIn('class="wkMore" id="simDetOpen"', T)
 
