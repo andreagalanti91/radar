@@ -16,8 +16,9 @@ Cash and carry; funding fra monete; flusso fra monete (neutrale al mercato); DCA
 prezzi veri di opzioni vendute e ha perdite estreme).
 
 ## Step
-1. [ ] research/premi/: PREREG + codice (P1a, P1b, P2, P3; Holm m = 4) + DCA descrittivo
-2. [ ] Commit, fase 2 una volta, revisione senza conclusioni, lezione, verdetto
+1. [x] research/premi/: PREREG + codice e24019ae
+2. [~] Fase 2 una volta (83db4ac5): P1a premio esaurito, P1b resta ipotesi, P2 respinta, **P3 (flusso fra monete) passa tutti i criteri**; revisione indipendente con ricostruzione da zero in corso. Fino ad allora P3 NON è una strategia da usare: il netto dal 2022 vale circa quanto la liquidità (il 2021 fa quasi tutto)
+3. [ ] RISULTATI, lezione, eventuale registro sulla carta (decide l'utente)
 
 ## Coda dopo questo studio (21/12, «Trova altre strategie profittevoli»; uno alla volta, prima i dati e la potenza)
 1. Sblocchi di token (0 menzioni in RESEARCH.md): short coperto sulle monete con sblocchi grandi, date note prima. Evidenza solo di settore
