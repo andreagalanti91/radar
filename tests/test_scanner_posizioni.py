@@ -135,7 +135,7 @@ class NelBrowser(unittest.TestCase):
         self.errs = []
         pg.on("pageerror", lambda e: self.errs.append(str(e)))
         pg.route("**/*", lambda r: r.continue_() if "127.0.0.1" in r.request.url else r.abort())
-        pg.goto(f"http://127.0.0.1:{self.srv.server_port}/index.html?demo=1#scanner", wait_until="networkidle")
+        pg.goto(f"http://127.0.0.1:{self.srv.server_port}/index.html?demo=1#scanner/monete", wait_until="networkidle")   # scheda Monete (21/12/2026)
         pg.wait_for_selector("#scPosB .scRowB", timeout=5000)
         return pg
 
@@ -153,6 +153,7 @@ class NelBrowser(unittest.TestCase):
 
     def test_riepilogo_semafori_avviso(self):
         pg = self.pagina(400)
+        pg.click("#scTb-settimana")                                   # riepilogo nella scheda Settimana
         s = " ".join(pg.inner_text("#scSum").split())
         self.assertIn("Long 2", s)
         self.assertIn("+15,0%", s)                                    # media dei long aperti (10 e 20)
@@ -163,7 +164,11 @@ class NelBrowser(unittest.TestCase):
         self.assertIn("Con BTC 3/5", s)                               # AAA opposto al segnale; CCC stesso al segnale; BBB, NEW stesso oggi
         self.assertIn("Non verificati 1", s)
         self.assertEqual(pg.eval_on_selector_all("#scSum .scStack i", "els => els.length"), 3)   # long, short, flat (nessun dato insufficiente)
-        self.assertNotIn("FLT", self.righe(pg))                       # solo monete in posizione
+        self.assertIn("Long e short si equivalgono: 2 e 3.", s)          # la risposta in una frase (prevale un verso da 1,5 volte)
+        self.assertIn("Entrate · uscite 1 · 0", s)
+        pg.click("#scTb-monete")
+        self.assertEqual(self.righe(pg)[-1], "FLT")                     # lista unica: anche le monete senza posizione, in fondo
+        self.assertIn("nessuna posizione", pg.inner_text("#scPosB .scRowB[data-t=FLT]"))
         # avvertenze sempre in vista
         self.assertIn("non è un segnale per mettere capitale", pg.inner_text("#scWarn"))
         self.assertIn("non un segnale provato sulle altcoin", pg.inner_text("#scPosB .pzOnesta"))
@@ -246,7 +251,7 @@ class NelBrowser(unittest.TestCase):
 
     def test_filtro_e_ordinamento(self):
         pg = self.pagina(1280)
-        self.assertEqual(self.righe(pg), ["BBB", "AAA", "BTC", "CCC", "NEW"])   # risultato decrescente, nuovi in fondo
+        self.assertEqual(self.righe(pg), ["BTC", "BBB", "AAA", "CCC", "NEW", "FLT"])   # BTC in cima, poi risultato decrescente; nuovi e flat in fondo
         pg.click("#pzF button[data-v=long]")
         self.assertEqual(self.righe(pg), ["BBB", "AAA"])
         pg.click("#pzF button[data-v=short]")
@@ -254,44 +259,42 @@ class NelBrowser(unittest.TestCase):
         pg.select_option("#pzO", "cap")
         self.assertEqual(self.righe(pg), ["BTC", "CCC", "NEW"])
         pg.click("#pzF button[data-v=tutte]")
-        self.assertEqual(self.righe(pg), ["BTC", "CCC", "AAA", "BBB", "NEW"])   # per capitalizzazione
+        self.assertEqual(self.righe(pg), ["BTC", "FLT", "CCC", "AAA", "BBB", "NEW"])   # per capitalizzazione
         self.assertEqual(pg.eval_on_selector("#pzO", "e => e.value"), "cap")
-        pg.click("#pzF button[data-v=nuovi]")
-        self.assertEqual(self.righe(pg), ["NEW"])
+        pg.click("#pzF button[data-v=flat]")
+        self.assertEqual(self.righe(pg), ["FLT"])
         pg.click("#pzF button[data-v=btc]")
         self.assertEqual(self.righe(pg), ["CCC", "BBB", "NEW"])                 # verso di BTC al segnale (AAA opposto), BTC escluso
+        self.assertEqual(pg.inner_text("#pzF button[data-v=btc] small"), "3")    # conteggio sulla pillola
+        pg.click("#pzF button[data-v=tutte]")
+        pg.select_option("#pzO", "stop")
+        self.assertEqual(self.righe(pg), ["BTC", "AAA", "BBB", "CCC", "NEW", "FLT"])   # uscita più vicina: stop al 25% prima del 30%
+        pg.fill("#scQ", "fl")
+        self.assertEqual(self.righe(pg), ["FLT"])                               # ricerca per sigla o nome
+        pg.fill("#scQ", "zzz")
+        self.assertEqual(self.righe(pg), [])
+        self.assertIn("Nessuna moneta per «zzz»", pg.inner_text("#scPosB"))
+        pg.click("#scPosB [data-reset]")
+        self.assertEqual(len(self.righe(pg)), 6)
         self.assertEqual(self.errs, [])
         pg.close()
 
-    def test_preferite_nei_popup_e_tutte_le_monete(self):
+    def test_preferite_in_cima(self):
         pg = self.pagina(400)
         pg.evaluate("localStorage.removeItem('radar.scanner.preferite')")
-        self.assertNotIn("AAA", pg.inner_text("#scEvidB"))
+        self.assertEqual(self.righe(pg)[:2], ["BTC", "BBB"])
         self.apri(pg, "AAA")
         pg.click("#sheetB .star[data-star=AAA]")                       # stella dentro il popup della moneta
         self.assertEqual(pg.get_attribute("#sheetB .star[data-star=AAA]", "aria-pressed"), "true")
-        self.assertIn("AAA", pg.inner_text("#scEvidB"))                # "Le monete che segui" ridisegnata
+        self.assertEqual(self.righe(pg)[:2], ["BTC", "AAA"])            # lista ridisegnata: la preferita sale in cima
+        self.assertIn("in cima: btc, eth e preferite", pg.inner_text("#scPosB").lower())
+        self.assertIn("★", pg.inner_text("#scPosB .scRowB[data-t=AAA]"))
+        pg.click("#sheetB .star[data-star=AAA]")                       # tolta dalle preferite
         self.chiudi(pg)
+        self.assertEqual(self.righe(pg)[:2], ["BTC", "BBB"])
         pg.click("#pzF button[data-v=pref]")
-        self.assertEqual(self.righe(pg), ["AAA"])
-        # tutte le monete: popup a schermo intero con filtri, ricerca e riga espandibile
-        pg.click("#scAll")
-        pg.wait_for_selector("#sheet.scFull[open] #scT tbody tr.main", timeout=3000)
-        rows = lambda: pg.eval_on_selector_all("#scT tr.main", "els => els.map(e => e.dataset.t)")
-        self.assertEqual(len(rows()), 6)
-        self.assertEqual(rows()[0], "AAA")                             # preferite in testa
-        pg.fill("#scQ", "flt")
-        self.assertEqual(rows(), ["FLT"])
-        pg.click("#scT tr.main[data-t=FLT]")
-        self.assertEqual(pg.eval_on_selector_all("#scT tr.det", "els => els.length"), 1)
-        pg.fill("#scQ", "")
-        pg.click("#scPills button[data-f=pref]")
-        self.assertEqual(rows(), ["AAA"])
-        pg.click("#scT .star[data-star=AAA]")                          # stella nella tabella del popup: tolta dalle preferite
-        self.assertEqual(rows(), [])
-        self.assertNotIn("AAA", pg.inner_text("#scEvidB"))
-        self.chiudi(pg)
-        pg.wait_for_function("!document.getElementById('sheet').classList.contains('scFull')", timeout=3000)   # schermo intero solo per questo popup
+        self.assertEqual(self.righe(pg), [])
+        self.assertIn("Nessuna moneta con questo filtro", pg.inner_text("#scPosB"))
         sw = pg.evaluate("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
         self.assertEqual(sw[0], sw[1])
         self.assertEqual(self.errs, [])

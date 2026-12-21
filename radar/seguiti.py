@@ -13,6 +13,7 @@ su `startPosition` e sul lato di ogni esecuzione, non sul testo di `dir`:
 File scritti da aggiorna() per ogni indirizzo di data/seguiti/elenco.json:
   data/seguiti/<indirizzo>.json           documento compatto per l'interfaccia e per l'analisi
   data/seguiti/<indirizzo>_fills.csv.gz   esecuzioni grezze normalizzate (lo storico cresce a ogni giro, senza duplicati)
+e, dopo i singoli wallet, data/seguiti/confronto.json (metriche principali e correlazioni: radar/seguiti_metriche.py).
 
 Uso: python3 -m radar.seguiti [--csv percorso.csv]
 """
@@ -29,11 +30,13 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+from . import seguiti_metriche as M
 from .scout import DAY, Api
 
 ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / "data" / "seguiti"
 ELENCO = "elenco.json"
+CONFRONTO = "confronto.json"
 VERSIONE = 1
 PAGINA_FILL = 2000          # userFillsByTime: al massimo 2.000 esecuzioni per risposta
 PAGINA_FUNDING = 500        # userFunding: al massimo 500 voci per risposta
@@ -858,9 +861,20 @@ def _pulisci(op: dict) -> dict:
     return {k: v for k, v in op.items() if k not in ("_grezzo", "aperta_ms", "chiusa_ms")}
 
 
+def _metrica(nome: str, fn, log=print):
+    """Una metrica che fallisce non ferma il giro: la chiave vale null e il motivo va nel log."""
+    try:
+        return fn()
+    except Exception as e:  # noqa: BLE001
+        log(f"metrica {nome} non calcolata: {type(e).__name__}: {e}")
+        return None
+
+
 def componi(indirizzo: str, voce: dict, fills: list[dict], stato: dict, flussi_api: list[dict], port, funding: dict,
-            nuove_funding: list[tuple], prec: dict, ora_ms: int, fills_completo: bool = True) -> dict:
-    """Mette insieme il documento (funzione pura: tutto quello che serve arriva già raccolto)."""
+            nuove_funding: list[tuple], prec: dict, ora_ms: int, fills_completo: bool = True, contesto: dict | None = None,
+            log=print) -> dict:
+    """Mette insieme il documento (funzione pura: tutto quello che serve arriva già raccolto). contesto = lati e storico di
+    W3.2 (seguiti_metriche.carica_contesto); senza, le parti di `w32` che ne dipendono restano null."""
     perp = [f for f in fills if mercato(f["coin"]) == "perp"]
     spot = [f for f in fills if mercato(f["coin"]) == "spot"]
     ops = aggiungi_senza_esecuzioni(ricostruisci(perp), stato["posizioni"], {f["coin"] for f in perp})
@@ -915,6 +929,16 @@ def componi(indirizzo: str, voce: dict, fills: list[dict], stato: dict, flussi_a
 
     chiuse = [_pulisci(o) for o in ops if o["stato"] == "chiusa"]
     aperte = [_pulisci(o) for o in ops if o["stato"] == "aperta"]
+    volumi: dict[str, float] = {}
+    for f in perp:
+        volumi[f["coin"]] = volumi.get(f["coin"], 0.0) + _f(f["px"]) * _f(f["sz"])
+    oggi = _giorno(ora_ms)
+    metriche = {
+        "rendimento": _metrica("rendimento", lambda: M.rendimento_con_seguito(serie, voce.get("aggiunto")), log),
+        "qualita": _metrica("qualita", lambda: M.qualita(chiuse, aperte, ora_ms, volumi), log),
+        "scenario_ordini": _metrica("scenario_ordini", lambda: M.scenario_ordini(stato["ordini"], stato["posizioni"], stato.get("prezzi") or {}, base_leva), log),
+        "w32": _metrica("w32", lambda: M.w32(stato["posizioni"], chiuse + aperte, contesto, oggi, _iso(perp[0]["time"]) if perp else None), log),
+    }
     return {
         "versione": VERSIONE, "indirizzo": indirizzo, "nome": voce.get("nome"), "origine": voce.get("origine"),
         "aggiornato_il": _iso(ora_ms), "aggiornato_ms": ora_ms,
@@ -964,11 +988,13 @@ def componi(indirizzo: str, voce: dict, fills: list[dict], stato: dict, flussi_a
                              "volume_esecuzioni": round(sum(_f(f["px"]) * _f(f["sz"]) for f in perp), 2),
                              "volume_portfolio_perp": _r(_f((w.get("perpAllTime") or {}).get("vlm"))) if w.get("perpAllTime") else None},
             "salti": sum(o.get("salti", 0) for o in ops)},
+        **metriche,
         "limiti": LIMITI,
     }
 
 
-def aggiorna_uno(api: Api, voce: dict, dexes: list[str], data_dir: Path = DIR, ora_ms: int | None = None, log=print) -> dict:
+def aggiorna_uno(api: Api, voce: dict, dexes: list[str], data_dir: Path = DIR, ora_ms: int | None = None, log=print,
+                 contesto: dict | None = None) -> dict:
     a = voce["indirizzo"].lower()
     ora_ms = ora_ms or int(time.time() * 1000)
     p_json, p_fills = data_dir / f"{a}.json", data_dir / f"{a}_fills.csv.gz"
@@ -989,7 +1015,7 @@ def aggiorna_uno(api: Api, voce: dict, dexes: list[str], data_dir: Path = DIR, o
     stato = raccogli_stato(api, a, dexes)
     flussi = api.post({"type": "userNonFundingLedgerUpdates", "user": a, "startTime": 0}, 20) or []
     port = api.post({"type": "portfolio", "user": a}, 20)
-    doc = componi(a, voce, fills, stato, flussi, port, funding, voci, prec, ora_ms, completo)
+    doc = componi(a, voce, fills, stato, flussi, port, funding, voci, prec, ora_ms, completo, contesto=contesto, log=log)
     data_dir.mkdir(parents=True, exist_ok=True)
     scrivi_fills(p_fills, fills, vecchie)
     scrivi_atomico(p_json, (json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8"))
@@ -1004,6 +1030,7 @@ def riepilogo(doc: dict) -> dict:
     c, sc = doc.get("conto") or {}, (doc.get("quadratura") or {}).get("storia_conto") or {}
     ops = doc.get("operazioni") or {}
     punti = [[r[0], r[1]] for r in (doc.get("serie") or {}).get("conto") or [] if r[1] is not None][-PUNTI_MINIATURA:]
+    rend, q = doc.get("rendimento") or {}, doc.get("qualita") or {}
     return {"aggiornato_il": doc.get("aggiornato_il"), "copertura_dal": doc.get("copertura_dal"),
             "valore_conto": c.get("valore_totale"), "valore_perp": c.get("valore_perp"), "esposizione": c.get("esposizione"),
             "leva_effettiva": c.get("leva_effettiva"),
@@ -1012,6 +1039,9 @@ def riepilogo(doc: dict) -> dict:
             "n_posizioni": len(doc.get("posizioni") or []), "n_ordini": len(doc.get("ordini") or []),
             "n_operazioni_chiuse": ops.get("n_chiuse_senza_polvere"), "n_operazioni_aperte": ops.get("n_aperte_senza_polvere"),
             "quadratura_ok": bool(((doc.get("quadratura") or {}).get("posizioni") or {}).get("ok")),
+            "twr": rend.get("twr"), "annuo": rend.get("annuo"), "dd_max": rend.get("dd_max"),
+            "twr_dal_seguito": (rend.get("dal_seguito") or {}).get("twr"), "vinte_corretta": q.get("vinte_corretta"),
+            "w32": {k: (v or {}).get("etichetta") for k, v in (doc.get("w32") or {}).items()} or None,
             "serie_valore": punti}
 
 
@@ -1046,18 +1076,40 @@ def aggiorna(indirizzi: list | None = None, data_dir: Path = DIR, api: Api | Non
     api = api or Api()
     dexes = [""] + [d["name"] for d in (api.post({"type": "perpDexs"}, 20) or []) if d] if voci else []
     out = {}
+    # W3.2 (stato e storico) e chiusure di BTC dai file di data/ accanto a data/seguiti/: una volta per giro, mai un'eccezione
+    contesto = _metrica("contesto W3.2", lambda: M.carica_contesto(data_dir.parent, log), log) if voci else None
     for v in voci:
         a = str(v.get("indirizzo", "")).lower()
         if not _ADDR.match(a):
             out[a] = {"errore": "indirizzo non valido"}
             continue
         try:
-            out[a] = aggiorna_uno(api, {**v, "indirizzo": a}, dexes, data_dir, ora_ms, log)
+            out[a] = aggiorna_uno(api, {**v, "indirizzo": a}, dexes, data_dir, ora_ms, log, contesto)
         except Exception as e:   # rete o risposta inattesa: i file del giro precedente restano com'erano
             log(f"{a}: errore {type(e).__name__}: {e}")
             out[a] = {"errore": f"{type(e).__name__}: {e}"}
     aggiorna_elenco(out, data_dir)
+    if voci:
+        scrivi_confronto(out, data_dir, contesto, ora_ms, log)
     return out
+
+
+def scrivi_confronto(esiti: dict, data_dir: Path, contesto: dict | None, ora_ms: int | None = None, log=print) -> dict | None:
+    """data/seguiti/confronto.json: metriche principali dei wallet seguiti e correlazione dei rendimenti settimanali. I wallet
+    andati in errore in questo giro entrano con il documento del giro precedente (se c'è). Un errore qui non ferma nulla."""
+    try:
+        docs = []
+        for a, d in esiti.items():
+            if "errore" in d:
+                d = _carica(data_dir / f"{a}.json", None)
+            if isinstance(d, dict) and d.get("indirizzo"):
+                docs.append(d)
+        conf = M.confronto(docs, (contesto or {}).get("btc_chiusure"), _iso(ora_ms or int(time.time() * 1000)))
+        scrivi_atomico(data_dir / CONFRONTO, (json.dumps(conf, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8"))
+        return conf
+    except Exception as e:  # noqa: BLE001
+        log(f"confronto non scritto: {type(e).__name__}: {e}")
+        return None
 
 
 CSV_OPERAZIONI = ["id", "moneta", "dex", "lato", "stato", "inizio_visibile", "aperta_il", "chiusa_il", "durata_ore", "n_esecuzioni",

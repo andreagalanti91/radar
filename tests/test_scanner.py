@@ -402,7 +402,7 @@ class TestUniversoEPagina(unittest.TestCase):
         v = T[T.index('<div class="view" id="v-scanner"'):T.index("<!-- ============ GRAFICO")]
         self.assertIn(SC.AVVISO.split(": ", 1)[1], v)                                         # avviso fisso nel markup, una riga
         self.assertIn("non è un segnale per mettere capitale", v)
-        self.assertIn('data-reg="${reg}"', T)                                                # TRX in alto ("Le monete che segui") apre il suo registro
+        self.assertIn('data-reg="${k}"', T)                                                  # TRX nei «Registri sulla carta» apre il suo registro
         self.assertIn("T.nota", T)                                                           # nota fissa di TRX nel popup del registro
         with tempfile.TemporaryDirectory() as t:
             html = render({"date": "2026-11-25", "price": 1.0, "scanner": {"settimana": "2026-11-22", "righe": []},
@@ -415,28 +415,32 @@ class TestUniversoEPagina(unittest.TestCase):
     def test_struttura_pagina(self):
         T = (ROOT / "radar" / "dashboard_template.html").read_text()
         v = T[T.index('<div class="view" id="v-scanner"'):T.index("<!-- ============ GRAFICO")]
-        # SCANNER pulito (03/12/2026): avviso, legenda ("Come leggere", in un <template> aperto in popup), riepilogo, monete seguite,
-        # cosa è cambiato, monete in posizione, registri sulla carta; la tabella di tutte le monete è in un popup
-        ordine = ['id="scInfoB"', 'id="scWarn"', '<template id="scLeg">', 'id="scSum"', 'id="scEvid"', 'id="scIng"', 'id="scPos"', 'id="scReg"']
+        # Scanner a schede (21/12/2026): testata («?», avviso), barra di schede, poi Settimana (riepilogo, entrate e uscite, cosa è cambiato,
+        # esposizione) · Monete (lista unica) · Risultati (registro, storico, carta) · Guida (come funziona, legenda, apprendimento, fonti)
+        ordine = ['id="scInfoB"', 'id="scWarn"', 'role="tablist"', 'id="scP-settimana"', 'id="scSum"', 'id="scEnt"', 'id="scIng"', 'id="scEsp"',
+                  'id="scP-monete"', 'id="scPos"', 'id="scP-risultati"', 'id="scSeg"', 'id="scRic"', 'id="scReg"',
+                  'id="scP-guida"', 'id="scHow"', 'id="scLeg"', 'id="scApp"', 'id="scFon"']
         pos = [v.index(x) for x in ordine]
         self.assertEqual(pos, sorted(pos))
+        for vecchio in ('id="scEvid"', '<template id="scLeg">', 'id="scAll"', '<details class="k-card scHow"'):
+            self.assertNotIn(vecchio, T)                                                      # «Le monete che segui» e «Tutte le monete» nella lista unica
         for vecchio in ('id="trxBody"', 'id="scBody"', 'id="scBet"', 'id="scEmc"'):
             self.assertNotIn(vecchio, v)                                                      # contenuti spostati nei popup
         self.assertIn("Solo carta · nessun ordine", v)                                        # avvertenza dei registri sempre in vista
         for w in ("long</span></dt>", "short</span></dt>", "flat</span></dt>", "Nel verso di BTC", "Settimane in posizione", "uscita automatica"):
             self.assertIn(w, v)                                                               # legenda in parole semplici
         js = T[T.index("// ---- Scanner (pagina a sé)"):T.index("// ---- pre-analisi della prossima chiusura")]
-        for w in ("Com'è messo il mercato crypto?", "Le monete che segui", "Cosa è cambiato questa settimana?", "Registri sulla carta"):
+        for w in ("Com'è messo il mercato crypto?", "Monete", "Cosa è cambiato questa settimana?", "Registri sulla carta", "Da dove vengono i dati"):
             self.assertIn(w, v)
-        for w in ("Ingressi della settimana", "Scommesse sulla carta", '"Tutte le monete"', "TRX sulla carta · cancello di BTC", "Cerca fra tutte le monete",
-                  '"in uso, con capitale"', '"osservazione sulla carta"', "+23,9% contro +3,8%", "−39% contro −56%", "Come leggere lo Scanner"):
+        for w in ("Ingressi della settimana", "Scommesse sulla carta", "TRX sulla carta · cancello di BTC", "Cerca (es. SOL, Solana)", "In cima: BTC, ETH e preferite",
+                  '"in uso, con capitale"', "+23,9% contro +3,8%", "−39% contro −56%", "Come leggere lo Scanner"):
             self.assertIn(w, js)
-        for k, l in (("tutte", "Tutte"), ("long", "Long"), ("short", "Short"), ("nuovi", "Nuovi"), ("btc", "Nel verso di BTC"), ("pref", "Preferite")):
+        for k, l in (("tutte", "Tutte"), ("long", "Long"), ("short", "Short"), ("flat", "Flat"), ("btc", "Nel verso di BTC"), ("pref", "Preferite")):
             self.assertIn(f'["{k}", "{l}"]', js)                                              # filtri a pillole
-        for col in ("<th>Moneta</th>", "<th>Stato</th>", '<th class="w">Da quando</th>', "<th>BTC<small class=\"scWide\"> al segnale</small></th>", '<th class="r">Uscita</th>', '<th class="w">Operabile</th>'):
-            self.assertIn(col, js)
+        for k, l in (("ris", "Rendimento"), ("stop", "Uscita più vicina"), ("rel", "vs BTC"), ("sett", "Settimane")):
+            self.assertIn(f'["{k}", "{l}"]', js)                                              # ordinamento
         self.assertNotIn("CAGR/DD", js)                                                       # niente classifica per rendimento passato (lezione 123)
-        self.assertIn('tr class="det"', js)                                                   # dettagli tecnici nella riga espandibile
+        self.assertIn('det("Dati tecnici", dettaglio(r))', js)                                # dettagli tecnici nel popup della moneta
         self.assertIn("Registro vuoto.", js)
         self.assertIn("Parte con gli ingressi della settimana che chiude domenica", js)
 

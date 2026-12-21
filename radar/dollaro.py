@@ -25,13 +25,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
+import os
+
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
 FILE = "dollaro.csv"
 YAHOO = ("https://query1.finance.yahoo.com/v8/finance/chart/DX-Y.NYB", "https://query2.finance.yahoo.com/v8/finance/chart/DX-Y.NYB")
-UA = {"User-Agent": "Mozilla/5.0 (compatible; radar)"}   # come radar/vix.py: senza User-Agent Yahoo risponde 429
+UA = {"User-Agent": "RadarSignal/1.0 (+https://github.com/andreagalanti91/radar)"}   # identità onesta del progetto (21/12/2026: niente User-Agent da browser)
 FRED = "https://fred.stlouisfed.org/graph/fredgraph.csv"
+FRED_API = "https://api.stlouisfed.org/fred/series/observations"   # con il Secret FRED_API_KEY (21/12/2026): API ufficiale
 KEEP_DAYS = 731            # ~2 anni salvati
 CHART_DAYS = 183           # ~6 mesi nel grafico
 WIN, GAP, RSI_HI, RSI_LO, RSI_GAP = 60, 30, 65, 35, 2
@@ -98,9 +101,26 @@ def fetch_yahoo(http=None) -> pd.Series:
     return s
 
 
+def fred_api(serie: str, key: str, start: str, get=None) -> pd.Series:
+    """Osservazioni di una serie FRED dall'API ufficiale (chiave dell'utente nel Secret FRED_API_KEY)."""
+    import requests
+    r = (get or requests.get)(FRED_API, params={"series_id": serie, "api_key": key, "file_type": "json",
+                                                "observation_start": start}, headers=UA, timeout=20)
+    r.raise_for_status()
+    obs = r.json().get("observations") or []
+    s = pd.Series({pd.Timestamp(o["date"]): pd.to_numeric(o.get("value"), errors="coerce") for o in obs}, dtype=float)
+    s = _clean(s)
+    if len(s) < 100:
+        raise RuntimeError(f"FRED {serie}: solo {len(s)} osservazioni")
+    return s
+
+
 def fetch_fred(http=None, today: pd.Timestamp | None = None) -> pd.Series:
     """Indice ampio del dollaro della Fed (DTWEXBGS), 2 anni: altra scala del DXY, ~1 settimana di ritardo."""
     start = ((today or _today()) - pd.Timedelta(days=KEEP_DAYS)).date()
+    key = os.environ.get("FRED_API_KEY", "").strip()
+    if key and http is None:   # API ufficiale con chiave; il grafico CSV resta per chi non ha la chiave
+        return fred_api("DTWEXBGS", key, str(start))
     d = pd.read_csv(io.StringIO((http or _http)(FRED, {"id": "DTWEXBGS", "cosd": str(start)})))
     if "DTWEXBGS" not in d.columns:
         raise ValueError("FRED DTWEXBGS: risposta senza la colonna attesa")

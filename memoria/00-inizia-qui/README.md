@@ -1,4 +1,4 @@
-# Radar Signal BTC — memoria del progetto (leggi per primo)
+# RadarSignal — memoria del progetto (leggi per primo)
 Aggiornata al 22/11/2026. Per un nuovo account Claude: leggi in ordine 00 → 05, poi RESEARCH.md solo per i dettagli.
 
 - Lavoro del 22/11 (swing S/R, sentiment, pagina Book, sospesi, W3.2): stato/STATO-swing-sr.md e stato/STATO-book-sospesi-multiasset.md.

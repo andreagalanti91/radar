@@ -3,7 +3,10 @@
 // scarica alla prima apertura di #seguiti (sgLoad). Dati in site/seguiti/: elenco.json (wallet + riepilogo), <indirizzo>.json
 // (radar/seguiti.py, ogni ora), se c'è, analisi_<indirizzo>.json (research/wallet_seguiti/analisi.py, descrizione con data) e, se c'è,
 // validita.json (radar/seguiti_check.py: stato giornaliero di ogni wallet con il motivo, proposte di sostituzione).
-// Tre viste: Ora · Operazioni · Metodo. Si descrive il comportamento del wallet: nessuna indicazione operativa.
+// Facoltativi: confronto.json (metriche e correlazione fra i wallet, radar/seguiti.py) e copia_carta.json (radar/copia_carta.py).
+// Elenco con il confronto fra i wallet; scheda di un wallet con testata e schede-tabella (21/12/2026, richiesta «in formato tabella»):
+// Posizioni · Ordini (operazioni future) · Chiuse · Esecuzioni · Capitale · Rendimento · scheda della carta (solo i wallet di copia_carta.json) · Metodo.
+// Si descrive il comportamento del wallet: nessuna indicazione operativa.
 // Dipende dai componenti k- del template: kStat kPill kSpark kRing kSide kRow kSheet nfIT.
 //
 // TEMPO REALE (20/12/2026). Con la vista #seguiti aperta e la scheda del browser visibile la pagina interroga direttamente l'API pubblica
@@ -25,7 +28,8 @@ const BASE = "seguiti/";
 const root = document.getElementById("v-seguiti");
 if (!root || root.dataset.sg) return;
 root.dataset.sg = "1";
-const S = { V: null, list: [], addr: null, D: {}, tab: "ora", lato: "tutti", esito: "tutte", ord: "data", n: 8, open: null, chart: "conto", res: "mese" };
+const S = { V: null, CF: null, CC: null, list: [], addr: null, D: {}, tab: "pos", chart: "conto", res: "mese", so: {}, pg: {}, xp: {}, fm: {} };
+try { S.tab = localStorage.getItem("radarSg.tab") || "pos"; } catch (_) {}
 const E = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const ico = n => `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
 
@@ -62,6 +66,13 @@ const short = a => a.slice(0, 6) + "…" + a.slice(-4);
 const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
 const get = async u => { const r = await fetch(BASE + u, { cache: "no-cache" }); if (!r.ok) throw new Error(u + " HTTP " + r.status); return r.json(); };
 const CF = { liquidazione: ["liquidata", "warn"], regolamento: ["chiusa d'ufficio: contratto ritirato"], incerta: ["chiusura forzata incerta", "warn"] };
+// tabelle (21/12/2026): dollari abbreviati $12,3k · $878k · $1,20 M, valore pieno nel title; frazioni (0,155) in percentuale
+const usdA = x => { const a = Math.abs(x || 0); return a >= 1e6 ? "$" + nfIT(a / 1e6, 2) + " M" : a >= 1e4 ? "$" + nfIT(a / 1e3, a >= 1e5 ? 0 : 1) + "k" : "$" + nfIT(Math.round(a)); };
+const usdF = (x, s) => (s ? (Math.round(x || 0) ? sgn(x) : "") : x < 0 ? "−" : "") + "$" + nfIT(Math.round(Math.abs(x || 0)));
+const nU = (x, s) => x == null || !isFinite(x) ? "–" : `<span title="${usdF(x, s)}">${s ? (Math.round(x) ? sgn(x) : "") : x < 0 ? "−" : ""}${usdA(x)}</span>`;
+const fr = (x, d = 1) => x == null || !isFinite(x) ? "–" : pcF(x * 100, d);
+const pq = x => x == null || !isFinite(x) ? "–" : nfIT(x * 100, 0) + "%";   // quota senza segno (vinte, quote)
+const levF = x => x == null || !isFinite(x) ? "–" : nfIT(x, x >= 10 ? 0 : x >= 1 ? 1 : 2) + "×";
 
 // ---- cosa farebbe un ordine in attesa se eseguito (campo `azione` di radar/seguiti.py, azioni_ordini): etichetta, freccia, colore
 // (l = verso long, s = verso short, n = riduce o chiude). Testo sempre presente, il colore aiuta soltanto
@@ -235,7 +246,7 @@ function lineChart(pts, o = {}) {
     `<path class="ar" d="${d}L100 100L0 100Z"/><path class="ln" d="${d}"/></svg>` +
     (o.mark != null && o.mark > t0 && o.mark < t1 ? `<i class="vl" style="left:${X(o.mark).toFixed(2)}%"></i>` : "") +
     `<i class="pt" style="left:100%;top:${Y(last[1]).toFixed(2)}%"></i></div>` +
-    `<div class="sg-x"><span>${dmy(t0)}</span><span>massimo ${usdN(hi)} · ${dmy(pts[iMax][0])}</span><span>${dmy(t1)}</span></div>`;
+    `<div class="sg-x"><span>${dmy(t0)}</span><span>massimo ${(o.fmt || usdN)(hi)} · ${dmy(pts[iMax][0])}</span><span>${dmy(t1)}</span></div>`;
 }
 const stack = (parts, label) => { const tot = sum(parts, p => Math.abs(p.v)) || 1;
   return `<div class="sg-stack" role="img" aria-label="${E(label)}">${parts.map(p => `<i class="${p.c}" style="width:${(Math.abs(p.v) / tot * 100).toFixed(2)}%"></i>`).join("")}</div>` +
@@ -255,11 +266,6 @@ function monthBars(mm) {   // barre per mese (verde/rosso = risultato)
     `<div class="sg-monX" aria-hidden="true">${mm.map(m => `<b>${MESI[+m.k.slice(5, 7) - 1][0].toUpperCase()}</b>`).join("")}</div>` +
     `<div class="sg-x"><span>${lab(mm[0])}</span><span>${lab(mm[mm.length - 1])}</span></div></div>`;
 }
-// asse della scala degli ordini: distanza dal prezzo di ora (in valore assoluto), logaritmica da 5% a 2.000%
-const LX = d => Math.max(0, Math.min(100, (Math.log10(Math.max(Math.abs(d), 5)) - Math.log10(5)) / (Math.log10(2000) - Math.log10(5)) * 100));
-const strip = s => `<span class="sg-strip" aria-hidden="true">${[10, 100, 1000].map(g => `<i class="g" style="left:${LX(g).toFixed(2)}%"></i>`).join("")}` +
-  (s.min != null ? `<i class="bd" style="left:${LX(s.min).toFixed(2)}%;width:${Math.max(.6, LX(s.max) - LX(s.min)).toFixed(2)}%"></i>` : "") +
-  `${s.liv.filter(l => l.dist != null).map(l => `<i class="lv ${AZ[l.az] ? AZ[l.az][2] : "n"}" style="left:${LX(l.dist).toFixed(2)}%"></i>`).join("")}</span>`;
 // linea del tempo dei movimenti di un'operazione: movimenti in sequenza (non in scala di tempo), prezzo sopra e dimensione sotto
 function timeline(o) {
   const ev = o.eventi || []; if (!ev.length) return `<p class="k-note">Posizione aperta prima del ${dmy(S.D[S.addr].copertura_dal)} e mai toccata: nessun movimento visibile.</p>`;
@@ -285,16 +291,78 @@ const card = (id, title, body, more, extra) => `<section class="k-card sg-card${
   (more ? `<button type="button" class="k-more" data-sheet="${more}" aria-haspopup="dialog">Dettagli${ico("chev")}</button>` : "") + `</header>${body}</section>`;
 const warn = d => `<p class="sg-warn">${ico("warn")}<span>Contesto, non segnale: si descrive come opera il wallet. La storia visibile parte dal ${dmY(d.copertura_dal)}.</span></p>`;
 
-function bHead(d, X) {
-  const c = d.conto || {}, v = c.valore_totale;
-  const stats = `<div class="sg-st four">` +
-    kStat("Valore del conto", usdC(v), d._live ? "stima dal vivo · " + hmsL(d._live) : "aggiornato il " + dm(d.aggiornato_il) + " alle " + hm(d.aggiornato_il) + " UTC") +
-    kStat("Esposizione", usdC(c.esposizione), v ? nfIT(pct(c.esposizione, v), 1) + "% del conto" : "") +
-    kStat("Risultato visibile", usdS(X.visibile), "dal " + dmy(d.copertura_dal), cls(X.visibile)) +
-    kStat("Di cui ancora aperto", usdS(c.non_realizzato), X.ap.length + (X.ap.length === 1 ? " posizione aperta" : " posizioni aperte"), cls(c.non_realizzato)) + `</div>`;
-  const id = `<div class="sg-id"><h2>${E(d.nome)}</h2><code class="sg-addr" title="${E(d.indirizzo)}">${short(d.indirizzo)}</code>${kPill("Hyperliquid")}</div>`;
-  return `<section class="k-card sg-card full" id="sgHead" aria-label="${E(d.nome)}">${id}<div class="sg-hero">${stats}</div></section>`;
+// ---- tabelle (21/12/2026, richiesta dell'utente: «in formato tabella è più capibile»). Ordinabili toccando l'intestazione (aria-sort),
+// intestazione fissa (le tabelle lunghe scorrono nel loro riquadro), numeri tabellari allineati a destra, verde/rosso solo per i risultati.
+// A ≤ 520 px ogni riga diventa una riga-scheda di 2 righe: identità a sinistra (cella p-id), numero chiave a destra (p-key), sotto il
+// dettaglio in breve (cella p-m, nascosta da 521 px); l'ordine si sceglie dal menu «Ordina per». Nessuno scorrimento orizzontale della pagina.
+// T = { id, lab, cols: [{ k, t, n (numero), v: r => valore per ordinare, f: r => html, c: r => classe, ph: "id" | "key", sd: "asc" }],
+//       rows, m: r => html della riga breve, def: { k, d }, per: righe per pagina, x: r => chiave della riga espandibile, sub: r => html,
+//       tot: { k: html } riga dei totali, totM: html breve dei totali, tall: riquadro alto con intestazione fissa, empty: testo }
+const cmpV = (x, y) => typeof x === "string" || typeof y === "string" ? String(x).localeCompare(String(y), "it") : x - y;
+function tbl(T) {
+  const so = S.so[T.id] || T.def || {}, col = T.cols.find(c => c.k === so.k && c.v), dir = so.d === "asc" ? 1 : -1;
+  const all = col ? T.rows.slice().sort((a, b) => { const x = col.v(a), y = col.v(b); return x == null || y == null ? (x == null) - (y == null) : cmpV(x, y) * dir; }) : T.rows.slice();
+  const per = T.per || 0, np = per ? Math.max(1, Math.ceil(all.length / per)) : 1, pg = Math.min(S.pg[T.id] || 0, np - 1), R = per ? all.slice(pg * per, pg * per + per) : all;
+  const nc = T.cols.length + (T.m ? 1 : 0), cl = (c, x) => [c.n ? "n" : "", c.ph ? "p-" + c.ph : "", x || ""].filter(Boolean).join(" ");
+  const th = T.cols.map(c => { const s = c.v ? (so.k === c.k ? (so.d === "asc" ? "ascending" : "descending") : "none") : null;
+    return `<th scope="col" class="${cl(c)}"${s ? ` aria-sort="${s}"` : ""}>${c.v ? `<button type="button" data-so="${T.id}" data-sk="${c.k}" data-sd="${c.sd || (c.n ? "desc" : "asc")}">${c.t}<i aria-hidden="true"></i></button>` : c.t}</th>`; }).join("");
+  const body = R.map(r => { const key = T.x ? T.x(r) : null, open = key != null && S.xp[T.id] === key;
+    return `<tr${open ? ' class="on"' : ""}>` + T.cols.map(c => { let h = c.f(r);
+      if (c.ph === "id" && key != null) h = `<button type="button" class="sg-xb" data-xp="${T.id}" data-xk="${E(key)}" aria-expanded="${open}"><span>${h}</span>${ico("chev")}</button>`;
+      return `<td class="${cl(c, c.c ? c.c(r) : "")}">${h}</td>`; }).join("") + (T.m ? `<td class="p-m">${T.m(r)}</td>` : "") + `</tr>` +
+      (open && T.sub ? `<tr class="sg-subR"><td colspan="${nc}"><div class="sg-subB">${T.sub(r)}</div></td></tr>` : ""); }).join("");
+  const foot = T.tot ? `<tfoot><tr>${T.cols.map(c => `<td class="${cl(c)}">${T.tot[c.k] ?? ""}</td>`).join("")}${T.m ? `<td class="p-m">${T.totM || ""}</td>` : ""}</tr></tfoot>` : "";
+  const opts = T.cols.filter(c => c.v).flatMap(c => { const t = c.t.replace(/<[^>]+>/g, ""), d0 = c.sd || (c.n ? "desc" : "asc");
+    return [d0, d0 === "asc" ? "desc" : "asc"].map(d => `<option value="${c.k}|${d}"${so.k === c.k && (so.d || "desc") === d ? " selected" : ""}>${E(t)} ${d === "asc" ? "↑" : "↓"}</option>`); });
+  const sel = opts.length > 2 && T.rows.length > 1 ? `<label class="sg-so">Ordina per <select data-sosel="${T.id}">${opts.join("")}</select></label>` : "";
+  const pager = per && all.length > per ? `<div class="sg-pgr"><button type="button" class="sg-txt" data-pg="${T.id}" data-pv="${pg - 1}"${pg ? "" : " disabled"}>‹ Precedenti</button>` +
+    `<span>${nfIT(pg * per + 1)}–${nfIT(Math.min(all.length, pg * per + per))} di ${nfIT(all.length)}</span><button type="button" class="sg-txt" data-pg="${T.id}" data-pv="${pg + 1}"${pg < np - 1 ? "" : " disabled"}>Successive ›</button></div>` : "";
+  return `<div class="sg-tbx" data-tb="${T.id}">${sel}<div class="sg-tw${T.tall && all.length > 12 ? " tall" : ""}" role="region" aria-label="${E(T.lab)}" tabindex="0"><table class="sg-tab">` +
+    `<thead><tr>${th}${T.m ? '<th class="p-m" aria-hidden="true"></th>' : ""}</tr></thead><tbody>${body || `<tr><td colspan="${nc}" class="sg-empty">${T.empty || "Nessuna riga."}</td></tr>`}</tbody>${foot}</table></div>${pager}</div>`;
 }
+const idM = (m, lato, extra) => `<span class="sg-idc"><b>${E(nm(m))}</b>${lato ? kSide(lato) : ""}${extra || ""}</span>`;
+const dexT = p => p.dex ? `<small class="dx" title="mercato ${E(p.dex)} di Hyperliquid (HIP-3)">${E(p.dex)}</small>` : "";
+const sub2 = (a, b, c) => `${a}${b ? `<small class="${c || ""}">${b}</small>` : ""}`;
+// filtro per moneta (Chiuse, Esecuzioni): menu con il numero di righe per moneta
+const fmSel = (id, L) => { const n = {}; L.forEach(r => { n[r.moneta] = (n[r.moneta] || 0) + 1; }); const cur = S.fm[id] || "";
+  const M = Object.keys(n).sort((a, b) => n[b] - n[a] || nm(a).localeCompare(nm(b)));
+  return M.length > 1 ? `<label class="sg-so sg-fm">Moneta <select data-fm="${id}"><option value="">Tutte (${nfIT(L.length)})</option>${M.map(m => `<option value="${E(m)}"${m === cur ? " selected" : ""}>${E(nm(m))} (${nfIT(n[m])})</option>`).join("")}</select></label>` : ""; };
+const fmOf = (id, L) => { const m = S.fm[id]; return m && L.some(r => r.moneta === m) ? L.filter(r => r.moneta === m) : L; };
+
+
+// ---- testata: valore del conto, rendimento ponderato nel tempo (radar/seguiti_metriche.py: depositi e prelievi non contano), calo massimo,
+// rendimento da quando lo seguiamo, leva ora → se eseguiti tutti gli ordini (scenario_ordini), lato rispetto a W3.2 su BTC ed ETH (w32)
+const W32L = { "stesso lato": ["Stesso lato di W3.2", "tint"], "lato opposto": ["Lato opposto a W3.2", "warn"], "wallet flat": ["Nessuna posizione", ""], "w32 flat": ["W3.2 fuori", ""], "entrambi flat": ["Entrambi fuori", ""] };
+const w32Pill = e => { const k = W32L[e] || [cap(e || "–"), ""]; return kPill(E(k[0]), k[1]); };
+const w32Tip = (a, x) => { const h = x.storico || {}; return `${a}: wallet ${x.wallet || "–"}, W3.2 ${x.w32 || "–"}.` + (h.giorni ? ` Negli ultimi ${h.giorni} giorni (dal ${dmy(h.dal)}): stesso lato ${pl(h.concordi || 0, "giorno", "giorni")}, lato opposto ${h.discordi || 0}, almeno uno dei due fuori ${h.neutri || 0}.` : ""); };
+function w32Html(d) {
+  const W = d.w32; if (!W || typeof W !== "object") return "";
+  const A = ["BTC", "ETH"].filter(a => W[a] && typeof W[a] === "object"); if (!A.length) return "";
+  const st = A.map(a => { const h = W[a].storico || {}; return h.giorni && (h.concordi || h.discordi) ? `${a} stesso lato ${nfIT(h.concordi)} giorni, opposto ${nfIT(h.discordi)}` : ""; }).filter(Boolean);
+  return `<div class="sg-w32"><span class="l">Rispetto a W3.2</span>${A.map(a => `<span class="i" title="${E(w32Tip(a, W[a]))}"><b>${a}</b>${w32Pill(W[a].etichetta)}</span>`).join("")}` +
+    (st.length ? `<small>Ultimi ${nfIT((W[A[0]].storico || {}).giorni || 180)} giorni: ${st.join(" · ")}.</small>` : "") + `</div>`;
+}
+function bHead(d, X) {
+  const c = d.conto || {}, v = c.valore_totale, Rn = d.rendimento && d.rendimento.twr != null ? d.rendimento : null, ds = Rn && Rn.dal_seguito, sc = d.scenario_ordini;
+  const vv = vOf(d.indirizzo), nO = (d.ordini || []).length;
+  const val = kStat("Valore del conto", usdC(v), d._live ? "stima dal vivo · " + hmsL(d._live) : "aggiornato il " + dm(d.aggiornato_il) + " alle " + hm(d.aggiornato_il) + " UTC");
+  const lev = kStat("Leva", nO && sc && sc.leva_se_tutti != null ? `${levF(c.leva_effettiva)} → ${levF(sc.leva_se_tutti)}` : levF(c.leva_effettiva),
+    nO ? (sc && sc.leva_se_tutti != null ? `ora → se eseguiti tutti gli ordini${d._live ? " (giro orario)" : ""}` : `${pl(nO, "ordine", "ordini")} in attesa`) : "nessun ordine in attesa");
+  const stats = Rn ? `<div class="sg-st five">${val}` +
+    kStat("Rendimento ponderato", fr(Rn.twr), `${Rn.annuo != null ? "annuo " + fr(Rn.annuo) + " · " : ""}dal ${dmy(Rn.dal)}`, cls(Rn.twr)) +
+    kStat("Calo massimo", fr(Rn.dd_max), Rn.dd_dal && Rn.dd_al ? span(Rn.dd_dal + "T00:00:00Z", Rn.dd_al + "T00:00:00Z") : "", Rn.dd_max < 0 ? "neg" : "") +
+    (ds && ds.twr != null ? kStat("Da quando lo seguiamo", fr(ds.twr), `dal ${dmy(ds.dal)} · calo massimo ${fr(ds.dd_max)}`, cls(ds.twr)) : kStat("Risultato visibile", usdS(X.visibile), "dal " + dmy(d.copertura_dal), cls(X.visibile))) +
+    lev + `</div>`
+    : `<div class="sg-st five">${val}${kStat("Esposizione", usdC(c.esposizione), v ? nfIT(pct(c.esposizione, v), 1) + "% del conto" : "")}` +
+      kStat("Risultato visibile", usdS(X.visibile), "dal " + dmy(d.copertura_dal), cls(X.visibile)) +
+      kStat("Di cui ancora aperto", usdS(c.non_realizzato), X.ap.length + (X.ap.length === 1 ? " posizione aperta" : " posizioni aperte"), cls(c.non_realizzato)) + lev + `</div>`;
+  const id = `<div class="sg-id"><h2>${E(d.nome)}</h2><code class="sg-addr" title="${E(d.indirizzo)}">${short(d.indirizzo)}</code>${kPill("Hyperliquid")}` +
+    (vv ? `<span title="${E(cap(vv.motivo))}">${vPill(vv)}</span>` : "") + `</div>`;
+  return `<section class="k-card sg-card full" id="sgHead" aria-label="${E(d.nome)}">${id}<div class="sg-hero">${stats}${w32Html(d)}</div>` +
+    (Rn ? `<p class="k-note">Rendimento ponderato nel tempo: depositi e prelievi non contano, si misura solo come ha operato.</p>` : "") + `</section>`;
+}
+
+
 function chartHtml(d) {
   const k = S.chart === "ris" ? 2 : 1, pts = ((d.serie || {}).conto || []).filter(r => r[k] != null).map(r => [Date.parse(r[0] + "T00:00:00Z"), r[k]]);
   const seg = `<div class="sg-capL"><span>Andamento</span><div class="seg" role="radiogroup" aria-label="Cosa mostra il grafico" data-seg="chart"><button type="button" data-k="conto" aria-checked="${S.chart === "conto"}">Valore del conto</button><button type="button" data-k="ris" aria-checked="${S.chart === "ris"}">Risultato</button></div></div>`;
@@ -358,71 +426,23 @@ function sMetodo(d, X) {
     `<p class="k-note">${srcNote(d)} Le durate valgono per il tratto visibile: ${(n => n === 1 ? "1 operazione era già aperta" : n + " operazioni erano già aperte")(X.all.filter(o => !o.inizio_visibile).length)} il ${dmy(d.copertura_dal)}.</p></div>`;
 }
 
-const posRow = (p, X) => { const px = X.pxOf(p.moneta), ch = px && p.ingresso ? (px / p.ingresso - 1) * 100 : null;
-  return kRow("", `${E(nm(p.moneta))}${kSide(p.lato)}`, `ingresso ${pxF(p.ingresso)} · ora ${pxF(px)}${ch != null ? ` (${pcF(ch)})` : ""}`,
-    `<b class="${cls(p.non_realizzato)}">${usdS(p.non_realizzato)}</b><small>vale ${usdC(p.valore)}</small>`); };
-function bPos(d, X) {
-  const P = (d.posizioni || []).slice().sort((a, b) => b.valore - a.valore), tot = sum(P, p => p.valore), nS = P.filter(p => p.lato === "short").length, nL = P.length - nS;
-  if (!P.length) return card("sgPos", "Cosa ha aperto ora", `<p class="k-ans">Nessuna posizione aperta.</p>`);
-  const top = P.slice(0, 3), parts = top.map((p, i) => ({ v: p.valore, c: "s" + (i + 1), t: `${E(nm(p.moneta))} <b>${nfIT(pct(p.valore, tot), 0)}%</b>` }));
-  if (P.length > 3) parts.push({ v: tot - sum(top, p => p.valore), c: "s4", t: `altre ${P.length - 3} <b>${nfIT(pct(tot - sum(top, p => p.valore), tot), 0)}%</b>` });
-  const lati = P.length === 1 ? ` ${P[0].lato}` : nL && nS ? ` (${nS} short e ${nL} long)` : nS ? ", tutte short" : ", tutte long";
-  const ans = `${P.length === 1 ? "1 posizione" : P.length + " posizioni"}${lati}: ${usdC(tot)} in tutto, il ${nfIT(pct(tot, (d.conto || {}).valore_totale), 0)}% del conto.`;
-  return card("sgPos", "Cosa ha aperto ora", `<p class="k-ans">${ans}</p>${P.length > 1 ? `<div class="sg-sub">${stack(parts, "Quote dell'esposizione per moneta")}</div>` : ""}` +
-    `<div class="k-list sg-p6">${P.slice(0, 6).map(p => posRow(p, X)).join("")}</div>` +
-    (P.length > 4 ? `<button type="button" class="sg-txt" data-sheet="pos">Tutte le ${P.length} posizioni${ico("chev")}</button>` : ""), "pos");
-}
-const sPos = (d, X) => { const P = (d.posizioni || []).slice().sort((a, b) => b.valore - a.valore), c = d.conto || {};
-  const L = P.filter(p => p.prezzo_liq && X.pxOf(p.moneta)).map(p => ({ p, x: (p.prezzo_liq / X.pxOf(p.moneta) - 1) * 100 })).sort((a, b) => Math.abs(a.x) - Math.abs(b.x));
-  return `<div class="kSheet"><section class="k-sec"><p class="k-ans sm">${P.length} ${P.length === 1 ? "posizione" : "posizioni"} per ${usdC(c.esposizione)}; risultato non ancora incassato ${usdS(c.non_realizzato)}.</p></section>` +
-    `<section class="k-sec"><div class="k-list">${P.map(p => posRow(p, X)).join("")}</div></section>` +
-    `<details class="k-det"><summary>Altri dati</summary><div class="k-detB"><div class="k-list">` +
-    kRow("", "Leva effettiva", "esposizione divisa per il valore del conto", `<b>${nfIT(c.leva_effettiva, 2)}×</b>`) +
-    kRow("", "Garanzia impegnata", "soldi bloccati per tenere aperte le posizioni", `<b>${usdC(c.margine_usato)}</b>`) +
-    `</div><p class="k-note">${L.length ? `Prezzo di chiusura forzata più vicino: ${E(nm(L[0].p.moneta))} a ${pcF(L[0].x)} dal prezzo di ora.` : "Prezzo di chiusura forzata non indicato dall'API per queste posizioni."}</p></div></details></div>`; };
 
 // effetto degli ordini di una moneta, raggruppato per azione nell'ordine in cui il prezzo li incontra (testo condizionale: se eseguiti)
 const azGrp = s => { const g = []; s.liv.forEach(l => { const x = g.find(y => y.az === l.az); if (x) { x.n++; x.v += l.valore || 0; } else g.push({ az: l.az, n: 1, v: l.valore || 0 }); }); return g; };
 const FX = { apre_long: "aprirebbe un long", aumenta_long: "aumenterebbe il long", riduce_long: "ridurrebbe il long", chiude_long: "chiuderebbe il long",
   chiude_long_apre_short: "chiuderebbe il long e aprirebbe uno short", apre_short: "aprirebbe uno short", aumenta_short: "aumenterebbe lo short",
   riduce_short: "ridurrebbe lo short", chiude_short: "chiuderebbe lo short", chiude_short_apre_long: "chiuderebbe lo short e aprirebbe un long", nessun_effetto: "non cambierebbe la posizione" };
-const ladFx = s => azGrp(s).map(g => `${g.n === 1 ? "1" : g.n} ${FX[g.az] || ""}`).join(", ");
 const posCtx = (s, X) => { const p = s.pos;
   return p ? `<div class="sg-pc"><span>Posizione ora</span>${kSide(p.lato)}<b>${qtyF(p.monete)} ${E(nm(s.moneta))}</b><span>vale <b>${usdC(p.valore)}</b></span>${p.ingresso ? `<span>ingresso <b>${pxF(p.ingresso)}</b></span>` : ""}<span>prezzo ora <b>${pxF(s.px)}</b></span></div>`
     : `<div class="sg-pc"><span>Nessuna posizione su ${E(nm(s.moneta))}</span><span>prezzo ora <b>${pxF(s.px)}</b></span></div>`; };
 const legenda = `<div class="sg-leg" role="note"><span><span class="sg-az l"><b aria-hidden="true">↑</b>Apre/Aumenta long</span></span><span><span class="sg-az s"><b aria-hidden="true">↓</b>Apre/Aumenta short</span></span>` +
   `<span><span class="sg-az n"><b aria-hidden="true">−</b>Riduce</span> toglie una parte della posizione; <b>×</b> la chiude; <b>⇅</b> la chiude e apre quella opposta</span></div>`;
-function bOrd(d, X) {
-  const Sc = X.scala, O = d.ordini || []; if (!Sc.length) return card("sgOrd", "Ordini in attesa", `<p class="k-ans">Nessun ordine in attesa.</p>`, "", "full");
-  const near = Sc[0], L = Sc.flatMap(s => s.liv), nA = L.filter(l => AZ[l.az] && AZ[l.az][2] !== "n").length, nR = L.length - nA;
-  const ans = `${pl(O.length, "ordine", "ordini")}: se eseguiti, ${nA === L.length ? "tutti aprirebbero o aumenterebbero posizioni" : nR === L.length ? "tutti ridurrebbero o chiuderebbero posizioni" : `${nA} aprirebbero o aumenterebbero posizioni, ${nR} le ridurrebbero o chiuderebbero`}. ${X.nStop ? (X.nStop === 1 ? "1 è uno stop, una presa di profitto o solo per ridurre." : X.nStop + " sono stop, prese di profitto o solo per ridurre.") : "Nessuno stop o presa di profitto."}`;
-  const stats = `<div class="sg-st">${kStat("Valore degli ordini", usdC(X.ordVal), `su ${Sc.length} ${Sc.length === 1 ? "moneta" : "monete"}`)}${kStat("Il più vicino", `${E(nm(near.moneta))} a ${pcD(near.d0)}`, `${(AZ[near.liv[0].az] || AZ.nessun_effetto)[0].toLowerCase()} · ${usdC(near.liv[0].valore)} a ${pxF(near.liv[0].prezzo)}`)}</div>`;
-  const rows = Sc.slice(0, 6).map(s => `<button type="button" data-sheet="ord" data-m="${E(s.moneta)}" aria-haspopup="dialog" aria-label="${E(nm(s.moneta))}: ${pl(s.liv.length, "ordine", "ordini")} per ${usdC(s.valore)}; se eseguiti ${ladFx(s)}. Apri i livelli">` +
-    `<span class="t"><b>${E(nm(s.moneta))}${s.pos ? kSide(s.pos.lato, `${s.pos.lato === "long" ? "Long" : "Short"} ${usdC(s.pos.valore)}`) : ""}</b><small>${s.pos ? "" : "nessuna posizione · "}${pl(s.liv.length, "ordine", "ordini")}</small>` +
-    `<span class="sg-azs">${azGrp(s).map(g => azB(g.az, g.n > 1 ? g.n : 0)).join("")}</span></span>${strip(s)}` +
-    `<span class="rv"><b>${usdC(s.valore)}</b><small>da ${pcD(s.d0)}</small></span></button>`).join("");
-  const ax = `<div class="sg-ax" aria-hidden="true">${[[10, "10%"], [100, "100%"], [1000, "1.000%"]].map(g => `<span style="left:${LX(g[0]).toFixed(2)}%">${g[1]}</span>`).join("")}</div>`;
-  return card("sgOrd", "Ordini in attesa", `<p class="k-ans">${ans}</p>${stats}${legenda}<div class="sg-sub"><div class="sg-lad">${rows}</div>${ax}</div>` +
-    `<p class="k-note">Accanto alla moneta la posizione di ora. Ogni tacca è un ordine alla sua distanza dal prezzo, colorata come l'etichetta: scatta solo se il prezzo arriva fin lì.</p>` +
-    (Sc.length > 6 ? `<button type="button" class="sg-txt" data-sheet="ord">Tutte le ${Sc.length} monete${ico("chev")}</button>` : ""), "ord", "full");
-}
 const ordRow = (l, s) => { const c = nm(s.moneta), q = l.quota != null && AZ[l.az] && /^(riduce|chiude)/.test(l.az) ? ` · <span class="q">−${nfIT(l.quota, l.quota < 10 ? 1 : 0)}% della posizione</span>` : "";
   const dopo = l.dopo != null && s.pos && l.az !== "nessun_effetto" ? ` · dopo: ${l.dopo ? `${l.dopo > 0 ? "long" : "short"} ${qtyF(l.dopo)}` : "nessuna posizione"}` : "";
   const tipo = l.tipo && l.tipo !== "limite" ? ` (${l.tipo})` : l.rs ? " (solo per ridurre)" : "";
   return `<div class="sg-oR"><span class="a">${azB(l.az)}${ruoloB(l.ruolo)}</span><span class="p">${pxF(l.prezzo)}</span>` +
     `<small>${pcD(l.dist)} dal prezzo · ${l.lato === "compra" ? "acquisto" : "vendita"}${tipo} di <span class="q">${qtyF(l.quantita)} ${E(c)}</span> (${usdC(l.valore)})${q}${dopo}</small></div>`; };
-const sOrd = (d, X, m) => `<div class="kSheet"><section class="k-sec"><p class="k-ans sm">Ordini inseriti e non ancora eseguiti, con cosa farebbero alla posizione se il prezzo ci arrivasse. Non dicono che ci arriverà.</p>${legenda}</section>` +
-  X.scala.map(s => `<details class="k-det"${s.moneta === m ? " open" : ""}><summary><span>${E(nm(s.moneta))} · ${pl(s.liv.length, "ordine", "ordini")} · ${usdC(s.valore)}</span></summary><div class="k-detB">` +
-    posCtx(s, X) + `<div>${s.liv.map(l => ordRow(l, s)).join("")}</div></div></details>`).join("") +
-  `<p class="k-note">Gli ordini sono in sequenza, dal più vicino al prezzo: ognuno parte dalla posizione lasciata dai precedenti dalla stessa parte del prezzo (sopra e sotto si leggono separatamente). La parte tolta è sulla posizione di quel momento. Si vedono solo gli ordini in attesa adesso, non quelli inseriti e poi cancellati. ${d._live ? `Ordini e prezzi dal vivo, letti alle ${hmsL(d._live)} (ora locale).` : `Prezzi letti il ${dm(d.aggiornato_il)} alle ${hm(d.aggiornato_il)} UTC.`}</p></div>`;
 
-// operazioni: filtri, ordine, righe ad accordion
-const opKey = o => o.stato === "aperta" ? (o.eventi && o.eventi.length ? o.eventi[o.eventi.length - 1][0] * 1e3 : 0) : Date.parse(o.chiusa_il);
-const opVal = o => o.stato === "aperta" ? (o.netto_con_aperto ?? o.netto) : o.netto;
-function opsList(X) {
-  const L = X.all.filter(o => (S.lato === "tutti" || o.lato === S.lato) && (S.esito === "tutte" || (S.esito === "aperte" ? o.stato === "aperta" : o.stato === "chiusa" && (S.esito === "utile" ? o.netto > 0 : o.netto <= 0))));
-  return L.sort(S.ord === "data" ? (a, b) => opKey(b) - opKey(a) : (a, b) => Math.abs(opVal(b)) - Math.abs(opVal(a)));
-}
 function opBody(o) {
   const cost = (o.funding || 0) - (o.commissioni || 0), ap = o.stato === "aperta", f = CF[o.chiusura_forzata];
   const pills = [!o.inizio_visibile ? kPill("inizio non visibile") : "", f ? kPill(f[0], f[1]) : "", o.eventi_fusi ? kPill("movimenti raggruppati") : ""].join("");
@@ -433,23 +453,6 @@ function opBody(o) {
     kStat("Dimensione massima", usdC(o.max_usd), o.netto_pct != null ? `risultato ${pcF(o.netto_pct, 1)} su questa` : "") +
     kStat("Commissioni e interessi", usdS(cost), ap ? `ancora aperto ${usdS(o.non_realizzato || 0)}` : "già nel risultato") + `</div>` + timeline(o) +
     (o.eventi && o.eventi.length ? `<details class="k-det"><summary>Tutti i movimenti (${o.eventi.length})</summary><div class="k-detB"><div class="sg-ev">${o.eventi.map(e => `<div><span>${dmy(e[0] * 1e3)}</span><span>${T[e[1]]} ${qtyF(e[2])}</span><span>a ${pxF(e[3])}</span></div>`).join("")}</div></div></details>` : "");
-}
-function opsHtml(d, X) {
-  const L = opsList(X), shown = L.slice(0, S.n);
-  const rows = shown.map(o => { const ap = o.stato === "aperta", v = opVal(o), open = S.open === o.id, vis = o.inizio_visibile;
-    const when = ap ? (o.aperta_il ? `${vis ? "dal" : "da prima del"} ${dmy(o.aperta_il)} · aperta` : `da prima del ${dmy(d.copertura_dal)} · aperta`) : `${span(o.aperta_il, o.chiusa_il)} · ${durF(o.durata_ore)}`;
-    return `<div class="sg-op"><button type="button" class="sg-opH" data-op="${E(o.id)}" aria-expanded="${open}"><span class="t"><b>${E(nm(o.moneta))}${kSide(o.lato)}</b><small>${when}</small></span>` +
-      `<span class="rv"><b class="${cls(v)}">${usdS(v)}</b><small>${ap ? "con la parte aperta" : "netto"}</small></span>${ico("chev")}</button>${open ? `<div class="sg-opB">${opBody(o)}</div>` : ""}</div>`; }).join("");
-  return `<div class="sg-ops">${rows || `<p class="k-note">Nessuna operazione con questi filtri.</p>`}</div>` +
-    (L.length > S.n ? `<div class="sg-more"><button type="button" class="sg-txt" data-more="1">Mostra altre ${Math.min(20, L.length - S.n)} (${L.length - S.n} restanti)</button></div>` : "");
-}
-function bOps(d, X) {
-  const seg = (k, opts, lab) => `<div class="seg${opts.length > 3 ? " scroll" : ""}" role="radiogroup" aria-label="${lab}" data-seg="${k}">${opts.map(([v, t]) => `<button type="button" data-k="${v}" aria-checked="${S[k] === v}">${t}</button>`).join("")}</div>`;
-  const np = (d.operazioni || {}).n_polvere || 0;
-  return card("sgOps", "Operazioni", `<p class="k-ans">${pl(X.all.length, "operazione", "operazioni")} dal ${dmy(d.copertura_dal)}: ${pl(X.ch.length, "chiusa", "chiuse")} (${X.win.length} in utile) e ${pl(X.ap.length, "aperta", "aperte")}.</p>` +
-    `<div class="sg-flt">${seg("lato", [["tutti", "Tutti i lati"], ["long", "Long"], ["short", "Short"]], "Lato")}${seg("esito", [["tutte", "Tutte"], ["utile", "In utile"], ["perdita", "In perdita"], ["aperte", "Aperte"]], "Esito")}` +
-    `<button type="button" class="sg-txt" data-ord="1" id="sgOrdB" style="margin:0">Ordine: ${S.ord === "data" ? "più recenti" : "più grandi"}</button></div><div id="sgOpsL">${opsHtml(d, X)}</div>` +
-    (np ? `<p class="k-note">${np} ${np === 1 ? "operazione minima" : "operazioni minime"} (sotto $100 di esposizione, residui di inversioni) fuori dall'elenco e dai conteggi, dentro le somme.</p>` : ""), "", "full");
 }
 
 function resHtml(d, X) {
@@ -478,28 +481,11 @@ const sRes = (d, X) => `<div class="kSheet"><section class="k-sec"><p class="k-a
   `<details class="k-det"><summary>Tutte le monete (${X.perMoneta.length})</summary><div class="k-detB"><div class="k-list">${X.perMoneta.map(p => kRow("", E(nm(p.moneta)), `${pl(p.n, "chiusa", "chiuse")} · ${p.w} in utile`, `<b class="${cls(p.netto)}">${usdS(p.netto)}</b>`)).join("")}</div></div></details>` +
   `<p class="k-note">Con le operazioni ancora aperte il risultato visibile è ${usdS(X.visibile)} (già incassato ${usdS(X.realizzato)}).</p></div>`;
 
+
 // depositi e prelievi: flussi esterni divisi per tipo (radar/seguiti.py, riepilogo_flussi)
 const FLS = { deposito: "Deposito", prelievo: "Prelievo", ricevuto_da_indirizzo: "Ricevuto da un altro indirizzo", inviato_a_indirizzo: "Inviato a un altro indirizzo",
   inviato_hyperevm: "Inviato a HyperEVM", ricevuto_hyperevm: "Ricevuto da HyperEVM" };
 const flVoci = d => ((d.flussi || {}).voci || []).filter(v => v.classe === "esterno" && v.usd);
-const flRow = v => kRow("", `${FLS[v.sottoclasse] || E(v.tipo)}${v.controparte && v.controparte !== "HyperEVM" ? ` · ${v.controparte.length > 12 ? short(v.controparte) : E(v.controparte)}` : ""}`, dmy(v.t), `<b>${usdS(v.usd)}</b>`);
-function bFlu(d) {
-  const F = d.flussi || {}, V = flVoci(d); if (!V.length) return card("sgFlu", "Depositi e prelievi", `<p class="k-ans">Nessun deposito o prelievo visibile.</p>`);
-  const t0 = V[0].t, t1 = Math.max(d.aggiornato_ms, V[V.length - 1].t), mx = Math.max(...V.map(v => Math.abs(v.usd))), net = F.netto_esterno ?? sum(V, v => v.usd);
-  const nOf = sc => V.filter(v => v.sottoclasse === sc).length;
-  const bars = `<div class="sg-fl" role="img" aria-label="Soldi entrati e usciti nel tempo"><span class="z"></span>${V.map(v => `<i class="${v.usd > 0 ? "in" : "out"}" style="left:${((v.t - t0) / (t1 - t0 || 1) * 100).toFixed(2)}%;height:${(Math.abs(v.usd) / mx * 48).toFixed(1)}%" title="${dmy(v.t)}: ${usdS(v.usd)}"></i>`).join("")}</div>` +
-    `<div class="sg-x"><span>${dmy(t0)}</span><span>${dmy(t1)}</span></div><div class="k-legend"><span><i class="in"></i>entrano</span><span><i class="out"></i>escono</span></div>`;
-  const altri = [["ricevuti_da_indirizzi", "Ricevuti da altri indirizzi"], ["ricevuti_hyperevm", "Ricevuti da HyperEVM"], ["inviati_hyperevm", "Inviati a HyperEVM"], ["inviati_a_indirizzi", "Inviati ad altri indirizzi"]]
-    .filter(([k]) => F[k]).map(([k, t]) => kRow("", t, "trasferimenti dentro Hyperliquid o verso HyperEVM", `<b>${usdS(F[k])}</b>`)).join("");
-  const last = V[V.length - 1];
-  return card("sgFlu", "Depositi e prelievi", `<p class="k-ans">Contando depositi, prelievi e trasferimenti, ${net < 0 ? "è uscito più di quanto è entrato" : "è entrato più di quanto è uscito"}: ${usdS(net)}.</p>` +
-    `<div class="sg-st">${kStat("Depositi", usdS(F.depositi_esterni || 0), pl(nOf("deposito"), "volta", "volte"))}${kStat("Prelievi", usdS(F.prelievi_esterni || 0), pl(nOf("prelievo"), "volta", "volte"))}</div>` +
-    (altri ? `<div class="k-list">${altri}</div>` : "") + `<div class="sg-sub">${bars}</div>` +
-    `<p class="k-note">Ultimo movimento: ${(FLS[last.sottoclasse] || last.tipo).toLowerCase()} di ${usdC(last.usd)} il ${dmy(last.t)}. I soldi usciti non sono una perdita: sono separati dal risultato.</p>`, "flu");
-}
-const sFlu = d => { const V = flVoci(d).slice().reverse();
-  return `<div class="kSheet"><section class="k-sec"><p class="k-ans sm">${V.length} movimenti di soldi da e verso l'esterno del conto, dal ${dmy(V[V.length - 1].t)}.</p></section><section class="k-sec"><div class="k-list">${V.map(flRow).join("")}</div></section>` +
-    `<p class="k-note">Non si vede che cosa succede ai soldi una volta usciti da Hyperliquid, né se gli indirizzi di arrivo sono dello stesso proprietario.</p></div>`; };
 
 function bLim(d, X) {
   const A = d._analisi, full = A && A.limiti ? [].concat(A.limiti) : null, sc = (d.quadratura || {}).storia_conto || {};
@@ -513,6 +499,7 @@ function bLim(d, X) {
   return card("sgLim", "Cosa non si vede", `<ul class="sg-lim">${L.map(x => `<li>${x}</li>`).join("")}</ul>`, full ? "lim" : "", "full");
 }
 const sLim = d => `<div class="kSheet"><section class="k-sec"><p class="k-ans sm">Quello che questi dati non possono dire.</p></section><ul class="sg-lim">${[].concat(d._analisi.limiti).map(t => `<li>${norm(t)}</li>`).join("")}</ul></div>`;
+
 
 // ---- validità giornaliera (validita.json, CRITERI.md Parte 4): etichetta per wallet, scheda, proposte. Nessuna sostituzione automatica
 const VS = { "valido": ["Valido", "pos"], "da osservare": ["Da osservare", "warn"], "non più valido": ["Non più valido", "neg"] };
@@ -551,6 +538,347 @@ function propHtml() {
     `<p class="sg-warn">${ico("warn")}<span>Nessuna sostituzione automatica: decidi tu. I candidati vengono da una classifica di chi ha vinto finora, non sono una prova di metodo.</span></p></section>`;
 }
 
+
+// ---- scheda Posizioni: operazioni attuali, una riga per posizione con i totali; la riga si apre sui movimenti dell'operazione
+const opAperta = (d, m) => ((d.operazioni || {}).aperte || []).find(o => o.moneta === m && !o.polvere) || null;
+function tPos(d, X) {
+  const P = d.posizioni || [], c = d.conto || {};
+  if (!P.length) return card("sgPos", "Posizioni aperte", `<p class="k-ans">Nessuna posizione aperta.</p>`, "", "full");
+  const R = P.map(p => { const px = X.pxOf(p.moneta), q = Math.abs(p.monete || 0), base = q && p.ingresso ? q * p.ingresso : null, op = opAperta(d, p.moneta);
+    return { p, px, op, moneta: p.moneta, ch: px && p.ingresso ? (px / p.ingresso - 1) * 100 : null, pp: base ? p.non_realizzato / base * 100 : null,
+      liq: p.prezzo_liq && px ? (p.prezzo_liq / px - 1) * 100 : null, t0: op ? (op.inizio_visibile ? Date.parse(op.aperta_il) : Date.parse(d.copertura_dal) - 1) : null }; });
+  const tot = sum(P, p => p.valore), nr = sum(P, p => p.non_realizzato), base = sum(R, r => r.p.ingresso ? Math.abs(r.p.monete) * r.p.ingresso : 0), nS = P.filter(p => p.lato === "short").length;
+  const dal = r => !r.op ? "–" : r.op.inizio_visibile ? dmy(r.op.aperta_il) : "prima del " + dm(d.copertura_dal);
+  const cols = [
+    { k: "m", t: "Moneta", ph: "id", v: r => nm(r.moneta), f: r => idM(r.moneta, r.p.lato, dexT(r.p)) },
+    { k: "lev", t: "Leva", n: 1, v: r => r.p.leva, f: r => sub2(r.p.leva ? r.p.leva + "×" : "–", r.p.margine === "isolated" ? "isolato" : "") },
+    { k: "q", t: "Dimensione", n: 1, v: r => Math.abs(r.p.monete), f: r => qtyF(r.p.monete) },
+    { k: "val", t: "Valore", n: 1, v: r => r.p.valore, f: r => nU(r.p.valore) },
+    { k: "in", t: "Ingresso", n: 1, v: r => r.p.ingresso, f: r => pxF(r.p.ingresso) },
+    { k: "px", t: "Prezzo", n: 1, v: r => r.ch, f: r => sub2(pxF(r.px), r.ch != null ? pcF(r.ch, 1) : "") },
+    { k: "pnl", t: "PnL", n: 1, ph: "key", v: r => r.p.non_realizzato, c: r => cls(r.p.non_realizzato), f: r => `<b>${nU(r.p.non_realizzato, 1)}</b><small>${pcF(r.pp, 1)}</small>` },
+    { k: "liq", t: "Liquidazione", n: 1, sd: "asc", v: r => r.liq == null ? null : Math.abs(r.liq), f: r => sub2(pxF(r.p.prezzo_liq), r.liq != null ? "a " + pcD(r.liq) : "") },
+    { k: "dal", t: "Aperta", v: r => r.t0, f: r => sub2(dal(r), [r.op && r.op.inizio_visibile ? durF((d.aggiornato_ms - Date.parse(r.op.aperta_il)) / 36e5) : "", r.op ? pl(r.op.n_aggiunte, "aggiunta", "aggiunte") : ""].filter(Boolean).join(" · ")) }];
+  const m = r => `${usdA(r.p.valore)} · ${r.p.leva ? r.p.leva + "× · " : ""}${pxF(r.p.ingresso)} → ${pxF(r.px)}${r.p.prezzo_liq ? ` · liq. ${pxF(r.p.prezzo_liq)}` : ""}${r.op ? ` · ${/^prima/.test(dal(r)) ? "aperta " : "dal "}${dal(r)}` : ""}`;
+  const T = { id: "pos", lab: "Posizioni aperte", cols, rows: R, m, def: { k: "val", d: "desc" }, x: r => r.op ? r.op.id : null, sub: r => opBody(r.op),
+    tot: { m: `<b>Totale</b>`, val: nU(tot), pnl: `<b class="${cls(nr)}">${nU(nr, 1)}</b><small class="${cls(nr)}">${pcF(base ? nr / base * 100 : null, 1)}</small>` },
+    totM: `${pl(P.length, "posizione", "posizioni")} · ${usdA(tot)} · garanzia ${usdA(c.margine_usato)}` };
+  const ans = `${pl(P.length, "posizione", "posizioni")} (${P.length - nS} long, ${nS} short) per ${usdC(tot)}, ${levF(c.leva_effettiva)} il conto; non ancora incassato <b class="${cls(nr)}">${usdS(nr)}</b>.`;
+  return card("sgPos", "Posizioni aperte", `<p class="k-ans sm">${ans}</p>${tbl(T)}` +
+    `<p class="k-note">Prezzo ${d._live ? `dal vivo delle ${hmsL(d._live)}` : `del ${dm(d.aggiornato_il)} alle ${hm(d.aggiornato_il)} UTC`}. PnL % sul valore all'ingresso; liquidazione con la distanza dal prezzo di ora. Garanzia impegnata ${usdC(c.margine_usato)}. Tocca una moneta per i suoi movimenti.</p>`, "", "full");
+}
+
+// ---- scheda Ordini = operazioni future: ordini raggruppati per moneta e verso del prezzo in «scale» (sotto il prezzo: scattano se scende;
+// sopra: se sale), dal più vicino. Effetto se eseguiti tutti quelli della scala: posizione dopo e «gira» (radar/seguiti.py, azioni_ordini e
+// scenario_ordini; dal vivo lo stesso calcolo sugli ordini letti adesso). La riga si apre sugli ordini uno per uno
+function scale(d, X) {
+  const P = {}; (d.posizioni || []).forEach(p => { P[p.moneta] = p; });
+  const G = new Map(), SC = (d.scenario_ordini || {}).monete || {};
+  (d.ordini || []).forEach(o => { const px = X.pxOf(o.moneta), dist = o.distanza_pct != null ? o.distanza_pct : px && o.prezzo ? (o.prezzo / px - 1) * 100 : null;
+    const v = dist == null ? "nd" : dist >= 0 ? "su" : "giu", k = o.moneta + "|" + v;
+    if (!G.has(k)) G.set(k, { k, moneta: o.moneta, v, L: [], pos: P[o.moneta] || null, px });
+    G.get(k).L.push({ prezzo: o.prezzo, quantita: o.quantita, valore: o.valore, lato: o.lato, tipo: o.tipo, rs: !!o.riduce_solo, dist, az: o.azione || azDi(o, P[o.moneta]),
+      ruolo: o.ruolo || null, quota: o.quota_posizione_pct ?? null, dopo: o.posizione_dopo ?? null }); });
+  return [...G.values()].map(g => { g.L.sort((a, b) => Math.abs(a.dist ?? 1e9) - Math.abs(b.dist ?? 1e9)); g.liv = g.L;
+    const ps = g.L.map(o => o.prezzo), ds = g.L.map(o => o.dist).filter(x => x != null).map(Math.abs), sc = SC[g.moneta] || {};
+    const per = !d._live ? (g.v === "giu" ? sc.se_scende : g.v === "su" ? sc.se_sale : null) : null, cur = g.pos ? g.pos.monete : 0;
+    const dopoL = g.L.map(o => o.dopo).filter(x => x != null), fin = per && per.monete != null ? per.monete : dopoL.length ? dopoL[dopoL.length - 1] : null;
+    const flip = cur ? g.L.find(o => o.dopo != null && o.dopo * cur < 0) : null, gira = per ? (per.gira ? per.gira_a : null) : flip ? flip.prezzo : null;
+    return Object.assign(g, { n: g.L.length, val: sum(g.L, o => o.valore), lo: Math.min(...ps), hi: Math.max(...ps), d0: ds.length ? Math.min(...ds) : null, d1: ds.length ? Math.max(...ds) : null,
+      nB: g.L.filter(o => o.lato === "compra").length, fin, finUsd: per && per.usd != null ? per.usd : fin != null && g.px ? fin * g.px : null, gira }); });
+}
+const dopoT = (m, q, usd) => q == null ? "–" : !q ? "nessuna posizione" : `${q > 0 ? "long" : "short"} ${qtyF(q)} ${E(nm(m))}${usd != null ? ` (${usdA(Math.abs(usd))})` : ""}`;
+const azBs = g => azGrp(g).map(x => azB(x.az, x.n > 1 ? x.n : 0)).join("");
+function tOrd(d, X) {
+  const O = d.ordini || [], Sc = scale(d, X), sc = d.scenario_ordini;
+  if (!O.length) return card("sgOrd", "Ordini in attesa", `<p class="k-ans">Nessun ordine in attesa.</p><p class="k-note">Ordini inseriti e non ancora eseguiti: qui le operazioni future del wallet, se il prezzo ci arriva.</p>`, "", "full");
+  const near = Sc.filter(s => s.d0 != null).sort((a, b) => a.d0 - b.d0)[0], nM = new Set(O.map(o => o.moneta)).size;
+  const cols = [
+    { k: "m", t: "Moneta", ph: "id", v: r => nm(r.moneta) + r.v, f: r => idM(r.moneta, "", `<small>${r.v === "giu" ? "sotto il prezzo" : r.v === "su" ? "sopra il prezzo" : "senza prezzo"}</small>`) },
+    { k: "ora", t: "Posizione ora", f: r => r.pos ? `${kSide(r.pos.lato)} <span class="sg-q">${usdA(r.pos.valore)}</span>` : `<span class="sg-mut">nessuna</span>` },
+    { k: "da", t: "Prezzi (dal più vicino)", n: 1, sd: "asc", v: r => r.d0, f: r => sub2(`${pxF(r.L[0].prezzo)}${r.n > 1 ? ` → ${pxF(r.L[r.n - 1].prezzo)}` : ""}`, r.d0 != null ? `${pcD(r.L[0].dist)}${r.n > 1 ? ` … ${pcD(r.L[r.n - 1].dist)}` : ""}` : "") },
+    { k: "n", t: "Ordini", n: 1, v: r => r.n, f: r => sub2(nfIT(r.n), r.nB && r.nB < r.n ? `${r.nB} acq. · ${r.n - r.nB} vend.` : r.nB ? "acquisti" : "vendite") },
+    { k: "val", t: "Totale", n: 1, ph: "key", v: r => r.val, f: r => `<b>${nU(r.val)}</b>` },
+    { k: "fx", t: "Se eseguiti tutti", f: r => `<span class="sg-fx">${azBs(r)}</span><small>dopo: ${dopoT(r.moneta, r.fin, r.finUsd)}</small>${r.gira ? kPill(`gira a ${pxF(r.gira)}`, "warn") : ""}` }];
+  const m = r => `<span class="sg-fx">${azBs(r)}</span> ${pxF(r.L[0].prezzo)}${r.n > 1 ? `–${pxF(r.L[r.n - 1].prezzo)}` : ""}${r.d0 != null ? ` (${pcD(r.L[0].dist)})` : ""} · ${pl(r.n, "ordine", "ordini")} · dopo: ${dopoT(r.moneta, r.fin, null)}${r.gira ? ` · <b>gira a ${pxF(r.gira)}</b>` : ""}`;
+  const subR = r => `${posCtx(r, X)}<div>${r.L.map(l => ordRow(l, r)).join("")}</div>`;
+  const T = { id: "ord", lab: "Ordini in attesa raggruppati in scale", cols, rows: Sc, m, def: { k: "da", d: "asc" }, x: r => r.k, sub: subR };
+  const se = sc && sc.leva_se_tutti != null && !d._live ? `Se fossero eseguiti tutti, dalla parte che allarga di più ogni posizione: esposizione ${usdC(sc.esposizione_se_tutti)}, leva ${levF(sc.leva_se_tutti)} (ora ${levF((d.conto || {}).leva_effettiva)}).` : "";
+  const ans = `${pl(O.length, "ordine", "ordini")} per ${usdC(X.ordVal)} su ${pl(nM, "moneta", "monete")}. ${se}`;
+  const stats = `<div class="sg-st">${kStat("Valore degli ordini", usdC(X.ordVal), `${pl(Sc.length, "scala", "scale")} · ${X.nStop ? pl(X.nStop, "stop o solo per ridurre", "stop o solo per ridurre") : "nessuno stop"}`)}` +
+    (near ? kStat("Il più vicino", `${E(nm(near.moneta))} a ${pcD(near.L[0].dist)}`, `${(AZ[near.L[0].az] || AZ.nessun_effetto)[0].toLowerCase()} · ${usdC(near.L[0].valore)} a ${pxF(near.L[0].prezzo)}`) : "") + `</div>`;
+  return card("sgOrd", "Ordini in attesa · operazioni future", `<p class="k-ans sm">${ans}</p>${stats}${legenda}${tbl(T)}` +
+    `<p class="k-note">Ogni riga è una scala: gli ordini della stessa moneta dalla stessa parte del prezzo, che scattano in sequenza se il prezzo ci arriva (non dicono che ci arriverà). «Gira»: la posizione passa dall'altra parte. Tocca una moneta per gli ordini uno per uno. ${d._live ? `Ordini e prezzi dal vivo, letti alle ${hmsL(d._live)} (ora locale).` : `Prezzi letti il ${dm(d.aggiornato_il)} alle ${hm(d.aggiornato_il)} UTC.`}</p>`, "", "full");
+}
+
+// ---- scheda Chiuse: operazioni chiuse con filtro per moneta e pagine da 20; la riga si apre su movimenti e linea del tempo
+function tChiuse(d, X) {
+  const L = fmOf("chiuse", X.ch), np = (d.operazioni || {}).n_polvere || 0;
+  if (!X.ch.length) return card("sgChi", "Operazioni chiuse", `<p class="k-ans">Nessuna operazione chiusa dal ${dmy(d.copertura_dal)}.</p>`, "", "full");
+  const net = sum(L, o => o.netto), w = L.filter(o => o.netto > 0).length;
+  const cols = [
+    { k: "m", t: "Moneta", ph: "id", v: r => nm(r.moneta), f: r => idM(r.moneta, r.lato, CF[r.chiusura_forzata] ? kPill(CF[r.chiusura_forzata][0], CF[r.chiusura_forzata][1]) : "") },
+    { k: "t", t: "Aperta → chiusa", v: r => Date.parse(r.chiusa_il), f: r => span(r.aperta_il, r.chiusa_il) },
+    { k: "dur", t: "Durata", n: 1, v: r => r.durata_ore, f: r => durF(r.durata_ore) },
+    { k: "in", t: "Ingresso", n: 1, v: r => r.prezzo_ingresso, f: r => pxF(r.prezzo_ingresso) },
+    { k: "out", t: "Uscita", n: 1, v: r => r.prezzo_uscita, f: r => pxF(r.prezzo_uscita) },
+    { k: "noz", t: "Nozionale", n: 1, v: r => r.max_usd, f: r => nU(r.max_usd) },
+    { k: "fu", t: "Funding", n: 1, v: r => r.funding, f: r => nU(r.funding || 0, 1) },
+    { k: "pnl", t: "PnL netto", n: 1, ph: "key", v: r => r.netto, c: r => cls(r.netto), f: r => `<b>${nU(r.netto, 1)}</b><small>${pcF(r.netto_pct, 1)}</small>` }];
+  const m = r => `${span(r.aperta_il, r.chiusa_il)} · ${durF(r.durata_ore)} · ${pxF(r.prezzo_ingresso)} → ${pxF(r.prezzo_uscita)} · max ${usdA(r.max_usd)}`;
+  const T = { id: "chiuse", lab: "Operazioni chiuse", cols, rows: L, m, def: { k: "t", d: "desc" }, per: 20, tall: 1, x: r => r.id, sub: r => opBody(r) };
+  return card("sgChi", "Operazioni chiuse", `<p class="k-ans sm">${pl(L.length, "operazione chiusa", "operazioni chiuse")}${S.fm.chiuse && L !== X.ch ? ` su ${E(nm(S.fm.chiuse))}` : ` dal ${dmy(d.copertura_dal)}`}: ${w} in utile, risultato netto <b class="${cls(net)}">${usdS(net)}</b>.</p>` +
+    `<div class="sg-flt">${fmSel("chiuse", X.ch)}</div>${tbl(T)}<p class="k-note">PnL netto: già tolte commissioni e funding pagato (il funding incassato è aggiunto). Nozionale: dimensione massima raggiunta. Tocca una moneta per i movimenti.` +
+    (np ? ` ${np} ${np === 1 ? "operazione minima" : "operazioni minime"} (sotto $100 di esposizione, residui di inversioni) fuori dall'elenco e dai conteggi, dentro le somme.` : "") + `</p>`, "", "full");
+}
+
+// ---- scheda Esecuzioni: movimenti delle operazioni (eventi compatti di radar/seguiti.py: esecuzioni dello stesso ordine unite) con la
+// posizione prima e il PnL stimato dal prezzo medio di carico; in testa, col tempo reale acceso, le esecuzioni arrivate dopo il giro orario
+const EVA = { a: "apre_", "+": "aumenta_", "-": "riduce_", c: "chiude_" };
+function esecuzioni(d) {
+  const out = [], O = [].concat((d.operazioni || {}).chiuse || [], (d.operazioni || {}).aperte || []).filter(o => !o.polvere);
+  O.forEach(o => { const ev = o.eventi || [], sg = o.lato === "long" ? 1 : -1; if (!ev.length) return;
+    let cum = 0, mn = 0; ev.forEach(e => { cum += e[1] === "a" || e[1] === "+" ? e[2] : -e[2]; mn = Math.min(mn, cum); });
+    let pos = Math.max(-mn, Math.abs(o.residuo || 0) - cum, 0), avg = pos ? o.prezzo_ingresso || null : null;
+    ev.forEach(e => { const [t, k, q, px] = e, prima = pos, add = k === "a" || k === "+"; let pnl = null;
+      if (add) { avg = avg == null || !pos ? px : (avg * pos + px * q) / (pos + q); pos += q; } else { if (avg != null) pnl = (px - avg) * q * sg; pos = Math.max(0, pos - q); }
+      out.push({ t: t * 1e3, moneta: o.moneta, az: EVA[k] + o.lato, q, prima: prima * sg, px, v: q * px, pnl, id: o.id + "|" + t + k }); }); });
+  if (typeof LV !== "undefined") LV.mov.filter(m => m.k === "fill" && m.a === d.indirizzo && m.t > (d.aggiornato_ms || 0) && !/spot/.test(m.az)).forEach(m =>
+    out.push({ t: m.t, moneta: m.moneta, az: m.az, q: m.q, prima: m.s0, px: m.px, v: m.v, pnl: /^(riduce|chiude)/.test(m.az) ? m.pnl : null, live: 1, id: m.id }));
+  return out;
+}
+function tEse(d) {
+  const A = esecuzioni(d); if (!A.length) return card("sgEse", "Esecuzioni", `<p class="k-ans">Nessuna esecuzione visibile dal ${dmy(d.copertura_dal)}.</p>`, "", "full");
+  const L = fmOf("ese", A), nLive = A.filter(r => r.live).length;
+  const quando = r => `${dmy(r.t)} ${r.live ? hmL(r.t) : hm(r.t)}`;
+  const primaT = r => !r.prima ? "nessuna" : `${r.prima > 0 ? "long" : "short"} ${qtyF(r.prima)}`;
+  const cols = [
+    { k: "t", t: "Ora", v: r => r.t, f: r => sub2(quando(r), r.live ? "dal vivo" : "") },
+    { k: "m", t: "Moneta", ph: "id", v: r => nm(r.moneta), f: r => idM(r.moneta) },
+    { k: "az", t: "Azione", f: r => azB(r.az) },
+    { k: "q", t: "Dimensione", n: 1, v: r => r.q, f: r => qtyF(r.q) },
+    { k: "pr", t: "Posizione prima", n: 1, f: r => primaT(r) },
+    { k: "px", t: "Prezzo", n: 1, v: r => r.px, f: r => pxF(r.px) },
+    { k: "v", t: "Valore", n: 1, ph: "key", v: r => r.v, f: r => `<b>${nU(r.v)}</b>` },
+    { k: "pnl", t: "PnL", n: 1, v: r => r.pnl, c: r => cls(r.pnl), f: r => r.pnl == null ? "–" : nU(r.pnl, 1) }];
+  const m = r => `${azB(r.az)} ${quando(r)} · ${qtyF(r.q)} a ${pxF(r.px)} · prima: ${primaT(r)}${r.pnl != null ? ` · PnL <span class="${cls(r.pnl)}">${usdA(r.pnl).replace("$", sgn(r.pnl) + "$")}</span>` : ""}`;
+  const T = { id: "ese", lab: "Esecuzioni", cols, rows: L, m, def: { k: "t", d: "desc" }, per: 25, tall: 1 };
+  return card("sgEse", "Esecuzioni", `<p class="k-ans sm">${pl(L.length, "movimento", "movimenti")}${S.fm.ese ? ` su ${E(nm(S.fm.ese))}` : ""} dal ${dmy(d.copertura_dal)}${nLive ? `, di cui ${nLive} dal vivo` : ""}.</p>` +
+    `<div class="sg-flt">${fmSel("ese", A)}</div>${tbl(T)}<p class="k-note">Esecuzioni dello stesso ordine unite in un movimento. PnL stimato dal prezzo medio di carico di quel momento, senza commissioni né funding (dal vivo: quello di Hyperliquid). Ora UTC; dal vivo ora locale.</p>`, "", "full");
+}
+
+// ---- scheda Capitale: depositi e prelievi (flussi esterni) in tabella, barre nel tempo e trasferimenti dentro Hyperliquid
+function tCap(d) {
+  const F = d.flussi || {}, V = flVoci(d); if (!V.length) return card("sgFlu", "Depositi e prelievi", `<p class="k-ans">Nessun deposito o prelievo visibile.</p>`, "", "full");
+  const t0 = V[0].t, t1 = Math.max(d.aggiornato_ms, V[V.length - 1].t), mx = Math.max(...V.map(v => Math.abs(v.usd))), net = F.netto_esterno ?? sum(V, v => v.usd);
+  const nOf = sc => V.filter(v => v.sottoclasse === sc).length;
+  const bars = `<div class="sg-fl" role="img" aria-label="Soldi entrati e usciti nel tempo"><span class="z"></span>${V.map(v => `<i class="${v.usd > 0 ? "in" : "out"}" style="left:${((v.t - t0) / (t1 - t0 || 1) * 100).toFixed(2)}%;height:${(Math.abs(v.usd) / mx * 48).toFixed(1)}%" title="${dmy(v.t)}: ${usdS(v.usd)}"></i>`).join("")}</div>` +
+    `<div class="sg-x"><span>${dmy(t0)}</span><span>${dmy(t1)}</span></div><div class="k-legend"><span><i class="in"></i>entrano</span><span><i class="out"></i>escono</span></div>`;
+  const altri = [["ricevuti_da_indirizzi", "Ricevuti da altri indirizzi"], ["ricevuti_hyperevm", "Ricevuti da HyperEVM"], ["inviati_hyperevm", "Inviati a HyperEVM"], ["inviati_a_indirizzi", "Inviati ad altri indirizzi"]]
+    .filter(([k]) => F[k]).map(([k, t]) => kRow("", t, "trasferimenti dentro Hyperliquid o verso HyperEVM", `<b>${usdS(F[k])}</b>`)).join("");
+  const cp = v => v.controparte && v.controparte !== "HyperEVM" ? (v.controparte.length > 12 ? `<code title="${E(v.controparte)}">${short(v.controparte)}</code>` : E(v.controparte)) : "–";
+  const cols = [
+    { k: "t", t: "Data", v: r => r.t, f: r => dmy(r.t) },
+    { k: "m", t: "Movimento", ph: "id", v: r => FLS[r.sottoclasse] || r.tipo, f: r => `<b>${FLS[r.sottoclasse] || E(r.tipo)}</b>` },
+    { k: "cp", t: "Controparte", f: cp },
+    { k: "usd", t: "Importo", n: 1, ph: "key", v: r => r.usd, f: r => `<b>${nU(r.usd, 1)}</b>` }];
+  const T = { id: "cap", lab: "Depositi e prelievi", cols, rows: V, m: r => `${dmy(r.t)}${r.controparte && r.controparte !== "HyperEVM" ? " · " + cp(r) : ""}`, def: { k: "t", d: "desc" }, per: 20, tall: 1 };
+  return card("sgFlu", "Depositi e prelievi", `<p class="k-ans sm">Contando depositi, prelievi e trasferimenti, ${net < 0 ? "è uscito più di quanto è entrato" : "è entrato più di quanto è uscito"}: ${usdS(net)}.</p>` +
+    `<div class="sg-st">${kStat("Depositi", usdS(F.depositi_esterni || 0), pl(nOf("deposito"), "volta", "volte"))}${kStat("Prelievi", usdS(F.prelievi_esterni || 0), pl(nOf("prelievo"), "volta", "volte"))}</div>` +
+    `<div class="sg-sub">${bars}</div>${tbl(T)}` + (altri ? `<div class="k-list">${altri}</div>` : "") +
+    `<p class="k-note">I soldi usciti non sono una perdita: sono separati dal risultato. Non si vede che cosa succede ai soldi una volta usciti da Hyperliquid, né se gli indirizzi di arrivo sono dello stesso proprietario.</p>`, "", "full");
+}
+
+// ---- scheda Rendimento: indice del rendimento ponderato (base 100), barre per mese, qualità delle operazioni (radar/seguiti_metriche.py)
+function monthPct(M) {   // barre per mese in % (verde/rosso = risultato del mese)
+  const mm = M.map(([k, r]) => ({ k, r: r * 100 })), mx = Math.max(...mm.map(m => m.r), 0), mn = Math.min(...mm.map(m => m.r), 0), sp = mx - mn || 1, z = mx / sp * 100;
+  const lab = k => `${MESI[+k.slice(5, 7) - 1]} ${k.slice(2, 4)}`, best = mm.reduce((a, b) => b.r > a.r ? b : a), neg = mm.filter(m => m.r < 0), worst = neg.length ? neg.reduce((a, b) => b.r < a.r ? b : a) : null;
+  return `<div class="sg-mon"><div class="sg-capL"><span>migliore: <b class="${cls(best.r)}">${pcF(best.r, 1)}</b> (${lab(best.k)})</span><span>${worst ? `peggiore: <b class="neg">${pcF(worst.r, 1)}</b> (${lab(worst.k)})` : "nessun mese in perdita"}</span></div>` +
+    `<div class="sg-monB" role="img" aria-label="Rendimento ponderato mese per mese: ${E(mm.map(m => `${lab(m.k)} ${pcF(m.r, 1)}`).join(", "))}">${mm.map(m => { const h = Math.abs(m.r) / sp * 100;
+      return `<div title="${lab(m.k)}: ${pcF(m.r, 1)}"><i class="${m.r >= 0 ? "pos" : "neg"}" style="${m.r >= 0 ? `bottom:${(100 - z).toFixed(2)}%` : `top:${z.toFixed(2)}%`};height:${h.toFixed(2)}%"></i><span class="z" style="top:${z.toFixed(2)}%"></span></div>`; }).join("")}</div>` +
+    `<div class="sg-monX" aria-hidden="true">${mm.map(m => `<b>${MESI[+m.k.slice(5, 7) - 1][0].toUpperCase()}</b>`).join("")}</div><div class="sg-x"><span>${lab(mm[0].k)}</span><span>${lab(mm[mm.length - 1].k)}</span></div></div>`;
+}
+function tRend(d, X) {
+  const Rn = d.rendimento, Q = d.qualita;
+  if (!Rn || Rn.twr == null) return card("sgRend", "Rendimento", `<p class="k-ans sm">Rendimento ponderato non ancora calcolato per questo wallet.</p>`, "", "full") + bChart(d) + bRes(d, X);
+  const ds = Rn.dal_seguito, I = (Rn.indice || []).map(r => [Date.parse(r[0] + "T00:00:00Z"), r[1]]).filter(p => isFinite(p[0]) && p[1] != null);
+  const head = `<p class="k-ans sm">Dal ${dmy(Rn.dal)} il conto ha reso <b class="${cls(Rn.twr)}">${fr(Rn.twr)}</b>${Rn.annuo != null ? ` (${fr(Rn.annuo)} l'anno)` : ""} come rendimento ponderato; il calo più forte è stato ${fr(Rn.dd_max)}.</p>`;
+  const st = `<div class="sg-st four">${kStat("Rendimento ponderato", fr(Rn.twr), `${nfIT(Rn.giorni || 0)} giorni`, cls(Rn.twr))}${kStat("Annuo", Rn.annuo != null ? fr(Rn.annuo) : "–", Rn.annuo != null ? "allo stesso ritmo" : "periodo breve", cls(Rn.annuo))}` +
+    kStat("Calo massimo", fr(Rn.dd_max), Rn.dd_dal ? span(Rn.dd_dal + "T00:00:00Z", Rn.dd_al + "T00:00:00Z") : "", Rn.dd_max < 0 ? "neg" : "") +
+    (ds && ds.twr != null ? kStat("Da quando lo seguiamo", fr(ds.twr), `dal ${dmy(ds.dal)} · calo ${fr(ds.dd_max)}`, cls(ds.twr)) : "") + `</div>`;
+  const ch = I.length > 1 ? `<div class="sg-capL"><span>Indice del rendimento (100 = ${dmy(I[0][0])})</span><span>ora <b>${nfIT(I[I.length - 1][1], 1)}</b></span></div>` +
+    lineChart(I, { mark: ds && ds.dal ? Date.parse(ds.dal + "T00:00:00Z") : null, fmt: x => nfIT(x, 1), label: `Indice del rendimento ponderato dal ${dmy(I[0][0])}: ora ${nfIT(I[I.length - 1][1], 1)}` }) +
+    `<div class="k-legend">${ds && ds.dal ? `<span><i class="ref"></i>dal ${dmy(ds.dal)} lo seguiamo</span>` : ""}<span>depositi e prelievi non spostano la linea</span></div>` : "";
+  const mesi = (Rn.mesi || []).filter(m => Array.isArray(m) && m[1] != null);
+  const c1 = card("sgRend", "Rendimento", head + st + `<div class="sg-chB">${ch}</div>` + (mesi.length ? `<div class="sg-sub"><div class="sg-capL"><span>Mese per mese</span></div>${monthPct(mesi)}</div>` : "") +
+    `<p class="k-note">Rendimento ponderato nel tempo: conta solo come ha operato, i soldi entrati o usciti non spostano il risultato. Prima del ${dmy(Rn.dal)} la storia del conto non è visibile.</p>`, "", "full");
+  return c1 + (Q ? bQual(d, Q) : "") + bChart(d) + bRes(d, X);
+}
+function bQual(d, Q) {
+  const pa = Q.perdenti_aperte || [], ag = Q.aggiunte_in_perdita || {};
+  const rows = [
+    kRow("", "Chiuse in utile", `${Q.n_chiuse ? `${Math.round((Q.vinte_chiuse || 0) * Q.n_chiuse)} su ${Q.n_chiuse} chiuse` : ""}`, `<b>${pq(Q.vinte_chiuse)}</b>`),
+    kRow("", "In utile, contando le perdenti ancora aperte", `le ${pl(pa.length, "perdente aperta conta", "perdenti aperte contano")} come perse`, `<b>${pq(Q.vinte_corretta)}</b>`),
+    kRow("", "Perdenti ancora aperte", pa.length ? `${pl(pa.length, "posizione", "posizioni")} · non incassato` : "nessuna", pa.length ? `<b class="neg">${usdS(Q.non_realizzato_perdenti)}</b>` : "<b>0</b>"),
+    ag.su ? kRow("", "Aggiunte su posizioni in perdita", `${ag.chiuse_con_aggiunte} su ${ag.su} chiuse; ${ag.di_cui_chiuse_in_utile} poi in utile`, `<b>${pq(ag.quota)}</b>`) : "",
+    Q.profit_factor != null ? kRow("", "Profit factor", "guadagni divisi per le perdite delle chiuse", `<b>${Q.profit_factor >= 100 ? "oltre 100" : nfIT(Q.profit_factor, 1)}</b>`) : "",
+    Q.quota_3_migliori != null ? kRow("", "Le 3 migliori", "quota del risultato chiuso", `<b>${pq(Q.quota_3_migliori)}</b>`) : "",
+    Q.durata_mediana_ore != null ? kRow("", "Durata tipica", "metà delle chiuse dura meno", `<b>${durF(Q.durata_mediana_ore)}</b>`) : ""].join("");
+  const T = pa.length ? tbl({ id: "perd", lab: "Perdenti ancora aperte", rows: pa, def: { k: "nr", d: "asc" },
+    cols: [{ k: "m", t: "Moneta", ph: "id", v: r => nm(r.moneta), f: r => idM(r.moneta, r.lato) },
+      { k: "nr", t: "Non incassato", n: 1, ph: "key", sd: "asc", v: r => r.non_realizzato, c: r => cls(r.non_realizzato), f: r => `<b>${nU(r.non_realizzato, 1)}</b>` },
+      { k: "pp", t: "%", n: 1, sd: "asc", v: r => r.pct, c: r => cls(r.pct), f: r => pcF(r.pct, 1) },
+      { k: "g", t: "Aperta da", n: 1, v: r => r.giorni, f: r => pl(Math.round(r.giorni), "giorno", "giorni") }],
+    m: r => `${pcF(r.pct, 1)} · aperta da ${pl(Math.round(r.giorni), "giorno", "giorni")}` }) : "";
+  return card("sgQual", "Qualità delle operazioni", `<div class="k-list">${rows}</div>${T}<p class="k-note">Le percentuali di vittoria contano anche le posizioni in perdita ancora aperte: chi chiude solo le vincenti sembra più bravo di quanto è. ${ag.nota ? "Aggiunte in perdita: almeno 1% sotto il prezzo medio di carico." : ""}</p>`);
+}
+
+
+// ---- copia sulla carta (radar/copia_carta.py, copia_carta.json): solo per i wallet copiati e solo se il file dichiara solo_carta.
+// Nessun ordine reale: equity simulata, posizioni della copia, scarto dal wallet, copertura, criteri per il reale con il loro stato
+const COPIA_TAB = ["copia", "Copia sulla carta", "Copia"];
+const copiaDi = a => { const C = S.CC; return C && C.solo_carta === true && C.copie && C.copie[a] && C.copie[a].avvio_ms ? C.copie[a] : null; };
+const ESITO = v => v === true ? kPill("Soddisfatto", "pos") : v === false ? kPill("Non soddisfatto", "neg") : v === "in_corso" ? kPill("In corso", "warn") : kPill("Non misurato");
+function lines2(P) {   // due linee in % (copia e wallet sulle monete copiabili) sullo stesso asse
+  const t0 = P[0][0], t1 = P[P.length - 1][0], V = P.flatMap(p => [p[1], p[2]]).filter(x => x != null), lo = Math.min(...V, 0), hi = Math.max(...V, 0), sp = hi - lo || 1;
+  const X = t => (t - t0) / (t1 - t0 || 1) * 100, Y = v => 4 + (1 - (v - lo) / sp) * 92;
+  const path = k => P.filter(p => p[k] != null).map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(2) + " " + Y(p[k]).toFixed(2)).join("");
+  return `<div class="sg-line sg-l2" role="img" aria-label="Rendimento della copia e del wallet dal ${dmy(t0)}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">` +
+    `<line class="zero" x1="0" x2="100" y1="${Y(0).toFixed(2)}" y2="${Y(0).toFixed(2)}"/><path class="ln w" d="${path(2)}"/><path class="ln" d="${path(1)}"/></svg></div>` +
+    `<div class="sg-x"><span>${dmy(t0)}</span><span>${dmy(t1)}</span></div><div class="k-legend"><span><i class="s1"></i>copia sulla carta</span><span><i class="s4"></i>wallet, sulle sole monete copiate</span></div>`;
+}
+function tCopia(d) {
+  const c = copiaDi(d.indirizzo), C = S.CC; if (!c) return card("sgCopia", COPIA_TAB[1], `<p class="k-ans sm">Questo wallet non è copiato sulla carta.</p>`, "", "full");
+  const k = c.confronto || {}, cr = c.criteri || {}, pos = Object.entries(c.posizioni || {}).map(([m, p]) => Object.assign({ moneta: m }, p));
+  const avv = `<p class="sg-warn sg-carta">${ico("warn")}<span><b>Solo sulla carta.</b> ${E(C.avvertenza || "Copia simulata: nessun ordine reale.")} Non è un invito a copiare il wallet.</span></p>`;
+  const ans = `Copia di ${E(c.nome || d.nome)} dal ${dmy(c.avvio_il)} con ${usdC(c.capitale_iniziale)}: ora ${usdC(c.equity)} (<b class="${cls(c.rendimento_pct)}">${pcF(c.rendimento_pct, 2)}</b>).`;
+  const st = `<div class="sg-st four">${kStat("Equity della copia", usdC(c.equity), `capitale ${usdC(c.capitale_iniziale)}`)}` +
+    kStat("Scarto dal wallet", k.scarto_punti == null ? "–" : `${sgn(k.scarto_punti)}${nfIT(Math.abs(k.scarto_punti), 2)} punti`, `copia ${pcF(k.rendimento_copia_pct, 2)} · wallet ${pcF(k.rendimento_wallet_copiabile_pct, 2)}`) +
+    kStat("Calo massimo", pcF(-(c.calo_max_pct || 0), 1), `ora ${pcF(-(c.calo_attuale_pct || 0), 1)}`, c.calo_max_pct > 0 ? "neg" : "") +
+    kStat("Copertura", k.quota_esposizione_wallet_copiabile_media_pct == null ? "–" : nfIT(k.quota_esposizione_wallet_copiabile_media_pct, 0) + "%", "dell'esposizione del wallet, in media") + `</div>`;
+  const P = ((c.serie || {}).punti || []).filter(p => Array.isArray(p) && p.length >= 4).map(p => [typeof p[0] === "number" ? p[0] : Date.parse(p[0]), p[2], p[3]]).filter(p => isFinite(p[0]));
+  const T = pos.length ? tbl({ id: "copia", lab: "Posizioni della copia", rows: pos, def: { k: "v", d: "desc" },
+    cols: [{ k: "m", t: "Moneta", ph: "id", v: r => nm(r.moneta), f: r => idM(r.moneta, r.monete > 0 ? "long" : "short") },
+      { k: "q", t: "Dimensione", n: 1, v: r => Math.abs(r.monete), f: r => qtyF(r.monete) },
+      { k: "v", t: "Valore", n: 1, v: r => Math.abs(r.valore || 0), f: r => nU(Math.abs(r.valore || 0)) },
+      { k: "in", t: "Ingresso", n: 1, v: r => r.ingresso, f: r => pxF(r.ingresso) },
+      { k: "px", t: "Prezzo", n: 1, v: r => r.prezzo, f: r => pxF(r.prezzo) },
+      { k: "pnl", t: "PnL", n: 1, ph: "key", v: r => r.non_realizzato, c: r => cls(r.non_realizzato), f: r => `<b>${nU(r.non_realizzato || 0, 1)}</b>` },
+      { k: "qt", t: "Quota", n: 1, v: r => Math.abs(r.quota_pct || 0), f: r => r.quota_pct == null ? "–" : nfIT(Math.abs(r.quota_pct), 1) + "%" }],
+    m: r => `${usdA(Math.abs(r.valore || 0))} · ${pxF(r.ingresso)} → ${pxF(r.prezzo)} · ${nfIT(Math.abs(r.quota_pct || 0), 1)}% dell'equity` }) : `<p class="k-note">Nessuna posizione aperta nella copia.</p>`;
+  const CR = [["durata", "Durata", v => `${nfIT(v, 1)} settimane`], ["scarto", "Scarto", v => v == null ? "–" : `${nfIT(Math.abs(v), 2)} punti`], ["calo", "Calo massimo", v => nfIT(v, 1) + "%"],
+    ["continuita", "Continuità", v => pl(v, "interruzione", "interruzioni")], ["copertura", "Copertura (informativo)", v => v == null ? "–" : nfIT(v, 0) + "%"]].filter(([x]) => cr[x]);
+  const crit = `<div class="k-list">${CR.map(([x, t, f]) => kRow("", t, E(cr[x].regola), `<span class="sg-crit"><b>${f(cr[x].valore)}</b>${x === "copertura" ? (cr[x].esito === false ? kPill("Sotto la soglia", "warn") : cr[x].esito ? kPill("Sopra la soglia") : "") : ESITO(cr[x].esito)}</span>`)).join("")}</div>`;
+  const ops = (c.operazioni || []).slice(-8).reverse();
+  const opT = ops.length ? `<details class="k-det"><summary>${ops.length === 1 ? "L'ultima operazione" : `Le ultime ${ops.length} operazioni`} della copia</summary><div class="k-detB"><div class="k-list">${ops.map(o =>
+    kRow("", `${E(nm(o.moneta))}${kSide(o.lato)}`, `${dmy(o.il)} ${hm(o.il)} UTC · ${E(o.tipo || "")}${o.motivo ? " · " + E(o.motivo) : ""}`, `<b>${usdC(o.usd)}</b><small>a ${pxF(o.prezzo)}</small>`)).join("")}</div></div></details>` : "";
+  return card("sgCopia", COPIA_TAB[1], avv + `<p class="k-ans sm">${ans}</p>${st}` + (P.length > 1 ? `<div class="sg-chB">${lines2(P)}</div>` : "") +
+    `<div class="sg-sub"><div class="sg-capL"><span>Posizioni della copia</span><span>leva ${levF(c.leva)}</span></div>${T}</div>` +
+    `<div class="sg-sub"><div class="sg-capL"><span>Criteri per pensare al reale</span><span>${cr.soddisfatti ? kPill("Tutti soddisfatti", "pos") : "non ancora tutti soddisfatti"}</span></div>${crit}</div>${opT}` +
+    `<p class="k-note">Copia la posizione del wallet in proporzione al conto (non i singoli ordini), solo monete principali, al massimo 1× l'equity; costi e funding simulati. ${E(cr.nota || "")}</p>`, "", "full");
+}
+// ---- fine copia sulla carta
+
+// ---- elenco: confronto fra i wallet (confronto.json di radar/seguiti.py) con la correlazione settimanale
+const sW = n => String(n || "").replace(/^Wallet\s*/, "W");
+function cmpHtml() {
+  const C = S.CF; if (!C || !Array.isArray(C.wallet)) return "";
+  const W = C.wallet.filter(w => w && S.list.some(x => x.indirizzo === w.indirizzo)); if (!W.length) return "";
+  const w32 = w => ["BTC", "ETH"].filter(a => (w.w32 || {})[a]).map(a => `<span class="sg-w3s"><b>${a}</b>${w32Pill(w.w32[a])}</span>`).join("");
+  const cols = [
+    { k: "m", t: "Wallet", ph: "id", v: r => r.nome, f: r => `<button type="button" class="sg-wl" data-w="${E(r.indirizzo)}"><b>${E(r.nome)}</b><small>${short(r.indirizzo)}</small></button>` },
+    { k: "twr", t: "Rendimento", n: 1, ph: "key", v: r => r.twr, c: r => cls(r.twr), f: r => `<b>${fr(r.twr)}</b><small>${r.annuo != null ? "annuo " + fr(r.annuo) : ""}</small>` },
+    { k: "dd", t: "Calo massimo", n: 1, v: r => r.dd_max, f: r => fr(r.dd_max) },
+    { k: "seg", t: "Da quando lo seguiamo", n: 1, v: r => (r.dal_seguito || {}).twr, c: r => cls((r.dal_seguito || {}).twr), f: r => sub2(fr((r.dal_seguito || {}).twr), r.dal_seguito ? "dal " + dm(r.dal_seguito.dal) : "") },
+    { k: "vc", t: "In utile", n: 1, v: r => r.vinte_corretta, f: r => sub2(pq(r.vinte_corretta), r.vinte_chiuse != null ? `chiuse ${pq(r.vinte_chiuse)}` : "") },
+    { k: "pf", t: "Profit factor", n: 1, v: r => r.profit_factor, f: r => r.profit_factor == null ? "–" : r.profit_factor >= 100 ? "oltre 100" : nfIT(r.profit_factor, 1) },
+    { k: "lev", t: "Leva", n: 1, v: r => r.leva_effettiva, f: r => sub2(levF(r.leva_effettiva), r.leva_se_tutti != null && r.leva_se_tutti !== r.leva_effettiva ? `→ ${levF(r.leva_se_tutti)} con ordini` : "") },
+    { k: "w32", t: "Rispetto a W3.2", c: () => "w3c", f: w32 }];
+  const m = r => `calo ${fr(r.dd_max)} · seguito ${fr((r.dal_seguito || {}).twr)} · in utile ${pq(r.vinte_corretta)} · PF ${r.profit_factor == null ? "–" : r.profit_factor >= 100 ? "oltre 100" : nfIT(r.profit_factor, 1)} · leva ${levF(r.leva_effettiva)}${r.leva_se_tutti != null && r.leva_se_tutti !== r.leva_effettiva ? " → " + levF(r.leva_se_tutti) : ""}<span class="sg-w3m">${w32(r)}</span>`;
+  const K = C.correlazione || {}, L = K.etichette || [], M = K.matrice || [], N = K.n_settimane || [];
+  const mat = L.length > 1 && M.length === L.length ? `<div class="sg-cor" role="table" aria-label="Correlazione dei rendimenti settimanali" style="--n:${L.length}"><span role="columnheader"></span>${L.map(l => `<span class="h" role="columnheader" title="${E(l)}">${E(sW(l))}</span>`).join("")}` +
+    M.map((r, i) => `<span class="h" role="rowheader" title="${E(L[i])}">${E(sW(L[i]))}</span>` + r.map((x, j) => i === j ? `<span class="d" role="cell">–</span>` :
+      `<span role="cell" class="${x == null ? "" : x >= 0 ? "p" : "q"}" style="--a:${x == null ? 0 : Math.round(Math.min(1, Math.abs(x)) * 70)}%" title="${E(L[i])} e ${E(L[j])}: ${x == null ? "settimane in comune insufficienti" : nfIT(x, 2)}${(N[i] || [])[j] ? ` su ${(N[i] || [])[j]} settimane` : ""}">${x == null ? "–" : nfIT(x, 2)}</span>`).join("")).join("") + `</div>` : "";
+  return `<section class="k-card sg-card sg-cmp" id="sgCmpC" aria-labelledby="sgCmpH"><header><h2 class="k-h" id="sgCmpH">Confronto fra i wallet</h2></header>` +
+    tbl({ id: "cmp", lab: "Confronto fra i wallet", cols, rows: W, m, def: { k: "twr", d: "desc" } }) +
+    `<p class="k-note">Rendimento ponderato nel tempo dall'inizio della storia visibile (depositi e prelievi esclusi). «In utile»: anche le perdenti ancora aperte contano come perse.</p>` +
+    (mat ? `<div class="sg-sub"><div class="sg-capL"><span>Quanto si muovono insieme (correlazione settimanale)</span></div>${mat}<p class="k-note">Da −1 (opposti) a +1 (uguali); vicino a 0: indipendenti. Tocca o passa su una cella per le settimane usate.</p></div>` : "") + `</section>`;
+}
+
+// ---- scheda di un wallet: testata, schede-tabella (tablist; scelta ricordata in localStorage radarSg.tab), Movimenti dal vivo su telefono
+const TABS = d => [["pos", "Posizioni", (d.posizioni || []).length], ["ord", "Ordini", (d.ordini || []).length], ["chiuse", "Chiuse", d._X.ch.length], ["ese", "Esecuzioni"],
+  ["cap", "Capitale"], ["rend", "Rendimento"]].concat(copiaDi(d.indirizzo) ? [[COPIA_TAB[0], COPIA_TAB[2]]] : [], [["met", "Metodo"]]);
+const OLD_TAB = { ora: "pos", ops: "chiuse", met: "met" };
+const tabOk = (d, k) => TABS(d).some(t => t[0] === k) ? k : "pos";
+const tabsHtml = d => `<div class="sg-bar" id="sgTabsW"><div class="seg scroll sg-tabs" role="tablist" aria-label="Schede del wallet" id="sgTabs">${TABS(d).map(([k, t, n]) =>
+  `<button type="button" role="tab" id="sgTab_${k}" aria-controls="sgTabP" data-tab="${k}" aria-selected="${S.tab === k}">${t}${n != null ? `<small>${nfIT(n)}</small>` : ""}</button>`).join("")}</div></div>`;
+function tabBody(d, X) {
+  const t = S.tab;
+  return t === "pos" ? tPos(d, X) + bMovW() : t === "ord" ? tOrd(d, X) : t === "chiuse" ? tChiuse(d, X) : t === "ese" ? tEse(d) : t === "cap" ? tCap(d)
+    : t === "rend" ? tRend(d, X) : t === COPIA_TAB[0] ? tCopia(d) : bVal(d) + bMetodo(d, X) + bLim(d, X);
+}
+function detHtml() {
+  const d = S.D[S.addr]; if (S.err) return `<p class="k-note">Dati del wallet non arrivati (${E(S.err)}). <button type="button" class="sg-txt" data-w="${E(S.addr)}">Riprova</button></p>`;
+  if (!d) return `<p class="k-note">Caricamento del wallet…</p>`;
+  const X = d._X, back = `<button type="button" class="sg-back" data-back="1">${ico("chev")}Wallet seguiti</button>`; S.tab = tabOk(d, S.tab);
+  return back + warn(d) + `<div class="sg-grid">${bHead(d, X)}</div>${tabsHtml(d)}<div class="sg-grid" role="tabpanel" id="sgTabP" aria-labelledby="sgTab_${S.tab}" tabindex="-1">${tabBody(d, X)}</div>`;
+}
+const draw = () => { root.querySelector("#sgList").innerHTML = listHtml(); root.querySelector("#sgCmp").innerHTML = cmpHtml(); root.querySelector("#sgMov").innerHTML = movCard("sgMovA", null); root.querySelector("#sgProp").innerHTML = propHtml();
+  root.querySelector("#sgDet").innerHTML = S.addr ? detHtml() : ""; root.dataset.open = S.open1 ? "1" : "0"; root.dataset.sgTab = S.tab; barra(); };
+// ridisegna il pannello della scheda conservando lo scorrimento delle tabelle e, se c'è, il fuoco (selettore del controllo toccato)
+function drawTab(foc) {
+  const d = S.D[S.addr], p = root.querySelector("#sgTabP"); if (!d || !p) return;
+  const sc = {}; p.querySelectorAll("[data-tb] .sg-tw").forEach(w => { sc[w.parentNode.dataset.tb] = w.scrollTop; });
+  p.innerHTML = tabBody(d, d._X); p.setAttribute("aria-labelledby", "sgTab_" + S.tab); root.dataset.sgTab = S.tab;
+  p.querySelectorAll("[data-tb] .sg-tw").forEach(w => { const v = sc[w.parentNode.dataset.tb]; if (v) w.scrollTop = v; });
+  if (foc) { const f = p.querySelector(foc); if (f) f.focus({ preventScroll: true }); }
+}
+function drawCmp(foc) { const c = root.querySelector("#sgCmp"); c.innerHTML = cmpHtml(); const f = foc && c.querySelector(foc); if (f) f.focus({ preventScroll: true }); }
+// conteggi delle schede aggiornati dal tempo reale (solo se cambiano: il tablist resta fermo mentre lo si usa)
+function updTabs(d) { const w = root.querySelector("#sgTabsW"), n = TABS(d).map(t => t[0] + t[2]).join();
+  if (w && w.dataset.n !== n && !w.contains(document.activeElement)) { w.outerHTML = tabsHtml(d); root.querySelector("#sgTabsW").dataset.n = n; } }
+function setTab(k) {
+  const d = S.D[S.addr]; if (!d) return; S.tab = tabOk(d, k); try { localStorage.setItem("radarSg.tab", S.tab); } catch (_) {}
+  root.querySelectorAll("#sgTabs [role=tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === S.tab))); drawTab();
+}
+async function load(a) {
+  if (S.D[a]) return S.D[a];
+  const w = S.list.find(x => x.indirizzo === a) || {}, d = await get(a + ".json");
+  d._analisi = null; if (w.analisi) try { d._analisi = await get(w.analisi); } catch (_) {}   // facoltativa: senza, la scheda usa i dati calcolati
+  d._X = derive(d); S.D[a] = d; vivo(a); return d;   // con il tempo reale acceso la scheda parte già dai dati dal vivo
+}
+async function pick(a, open) { if (a !== S.addr) { S.xp = {}; S.pg = {}; S.fm = {}; } S.addr = a; S.open1 = open; S.err = null; draw();
+  try { await load(a); } catch (e) { S.err = e.message; } draw(); if (open) window.scrollTo(0, 0); }
+
+root.addEventListener("click", e => {
+  const d = S.D[S.addr], X = d && d._X, q = s => e.target.closest(s);
+  let b;
+  if ((b = q("[data-w]"))) return void pick(b.dataset.w, true);
+  if (q("[data-back]")) { S.open1 = false; draw(); return; }
+  if ((b = q("[data-so]"))) { const id = b.dataset.so, k = b.dataset.sk, o = S.so[id] || {}, f = `[data-so="${id}"][data-sk="${k}"]`;
+    S.so[id] = { k, d: o.k === k ? (o.d === "asc" ? "desc" : "asc") : b.dataset.sd }; S.pg[id] = 0; return void (id === "cmp" ? drawCmp(f) : drawTab(f)); }
+  if (!d) return;
+  if ((b = q("[data-tab]"))) return void setTab(b.dataset.tab);
+  if ((b = q("[data-sheet]"))) { const k = b.dataset.sheet;
+    const M = { metodo: ["Il suo metodo", sMetodo], res: ["Da dove viene il risultato", sRes], lim: ["Cosa non si vede", sLim] }[k];
+    if (M) kSheet(M[0], M[1](d, X)); return; }
+  if ((b = q("[data-xp]"))) { const id = b.dataset.xp, k = b.dataset.xk; S.xp[id] = S.xp[id] === k ? null : k; drawTab(`[data-xp="${id}"][data-xk="${CSS.escape(k)}"]`); return; }
+  if ((b = q("[data-pg]"))) { const id = b.dataset.pg; S.pg[id] = Math.max(0, +b.dataset.pv); S.xp[id] = null; drawTab(`[data-pg="${id}"]:not([disabled])`);
+    const t = root.querySelector(`[data-tb="${id}"]`); if (t && t.getBoundingClientRect().top < 0) t.scrollIntoView({ block: "start" }); return; }
+  if ((b = q(".seg button[data-k]"))) { const g = b.parentNode, k = g.dataset.seg; if (!k) return; S[k] = b.dataset.k;
+    g.querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", String(x === b)));
+    if (k === "chart") root.querySelector("#sgChart").innerHTML = chartHtml(d);
+    else if (k === "res") root.querySelector("#sgResB").innerHTML = resHtml(d, X);
+    return; }
+});
+root.addEventListener("change", e => {
+  const s = e.target; if (!S.D[S.addr] && !s.dataset.sosel) return;
+  if (s.dataset.sosel) { const id = s.dataset.sosel, [k, dd] = s.value.split("|"); S.so[id] = { k, d: dd }; S.pg[id] = 0;
+    (id === "cmp" ? drawCmp : drawTab)(`[data-sosel="${id}"]`); return; }
+  if (s.dataset.fm) { const id = s.dataset.fm; S.fm[id] = s.value; S.pg[id] = 0; S.xp[id] = null; drawTab(`[data-fm="${id}"]`); }
+});
+
+
 // ---- elenco (dal riepilogo di elenco.json: non scarica i file dei wallet), scheda, eventi
 function listHtml() {
   return S.list.map(w => { const r = w.riepilogo, a = E(w.indirizzo);
@@ -560,46 +888,6 @@ function listHtml() {
       `<span class="v">${usdC(r.valore_conto)}</span><small>${r.n_posizioni} ${r.n_posizioni === 1 ? "posizione aperta" : "posizioni aperte"} · ${r.n_ordini} ${r.n_ordini === 1 ? "ordine" : "ordini"} in attesa</small>${vList(w.indirizzo)}` +
       `<span class="r">${kSpark(sp, { w: 84, h: 32, label: "Valore del conto negli ultimi 30 giorni" })}<small class="${cls(r.risultato_visibile)}" style="font-weight:650">${usdS(r.risultato_visibile)}</small>${ico("chev").replace("<svg", '<svg class="ch"')}</span></button>`; }).join("");
 }
-function detHtml() {
-  const d = S.D[S.addr]; if (S.err) return `<p class="k-note">Dati del wallet non arrivati (${E(S.err)}). <button type="button" class="sg-txt" data-w="${E(S.addr)}">Riprova</button></p>`;
-  if (!d) return `<p class="k-note">Caricamento del wallet…</p>`;
-  const X = d._X, back = `<button type="button" class="sg-back" data-back="1">${ico("chev")}Wallet seguiti</button>`;
-  const tabs = `<div class="sg-bar"><div class="seg" role="tablist" aria-label="Viste del wallet" data-seg="tab">${[["ora", "Ora"], ["ops", "Operazioni"], ["met", "Metodo"]].map(([k, t]) => `<button type="button" role="tab" data-k="${k}" aria-selected="${S.tab === k}">${t}</button>`).join("")}</div></div>`;
-  const body = S.tab === "ora" ? bMovW() + bPos(d, X) + bChart(d) + bOrd(d, X) : S.tab === "ops" ? bOps(d, X) + bRes(d, X) + bFlu(d) : bMetodo(d, X) + bLim(d, X);
-  return back + warn(d) + `<div class="sg-grid">${bHead(d, X)}${bVal(d)}</div>${tabs}<div class="sg-grid" role="tabpanel">${body}</div>`;
-}
-const draw = () => { root.querySelector("#sgList").innerHTML = listHtml(); root.querySelector("#sgMov").innerHTML = movCard("sgMovA", null); root.querySelector("#sgProp").innerHTML = propHtml();
-  root.querySelector("#sgDet").innerHTML = S.addr ? detHtml() : ""; root.dataset.open = S.open1 ? "1" : "0"; barra(); };
-async function load(a) {
-  if (S.D[a]) return S.D[a];
-  const w = S.list.find(x => x.indirizzo === a) || {}, d = await get(a + ".json");
-  d._analisi = null; if (w.analisi) try { d._analisi = await get(w.analisi); } catch (_) {}   // facoltativa: senza, la scheda usa i dati calcolati
-  d._X = derive(d); S.D[a] = d; vivo(a); return d;   // con il tempo reale acceso la scheda parte già dai dati dal vivo
-}
-async function pick(a, open) { S.addr = a; S.open1 = open; S.open = null; S.n = 8; S.err = null; draw();
-  try { await load(a); } catch (e) { S.err = e.message; } draw(); if (open) window.scrollTo(0, 0); }
-
-root.addEventListener("click", e => {
-  const d = S.D[S.addr], X = d && d._X, q = s => e.target.closest(s);
-  let b;
-  if ((b = q("[data-w]"))) return void pick(b.dataset.w, true);
-  if (q("[data-back]")) { S.open1 = false; draw(); return; }
-  if (!d) return;
-  if ((b = q("[data-sheet]"))) { const k = b.dataset.sheet;
-    const M = { metodo: ["Il suo metodo", sMetodo], pos: ["Posizioni aperte", sPos], ord: ["Ordini in attesa", (d, X) => sOrd(d, X, b.dataset.m)], res: ["Da dove viene il risultato", sRes], flu: ["Depositi e prelievi", sFlu], lim: ["Cosa non si vede", sLim] }[k];
-    if (M) kSheet(M[0], M[1](d, X)); return; }
-  if ((b = q(".seg button[data-k]"))) { const g = b.parentNode, k = g.dataset.seg; if (!k) return; S[k] = b.dataset.k;
-    if (k === "tab") return draw();
-    g.querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", String(x === b)));
-    if (k === "chart") root.querySelector("#sgChart").innerHTML = chartHtml(d);
-    else if (k === "res") root.querySelector("#sgResB").innerHTML = resHtml(d, X);
-    else { S.n = 8; root.querySelector("#sgOpsL").innerHTML = opsHtml(d, X); }
-    return; }
-  if ((b = q("[data-op]"))) { S.open = S.open === b.dataset.op ? null : b.dataset.op; root.querySelector("#sgOpsL").innerHTML = opsHtml(d, X);
-    const n = root.querySelector(`[data-op="${CSS.escape(S.open || b.dataset.op)}"]`); n && n.focus({ preventScroll: true }); return; }
-  if (q("[data-more]")) { S.n += 20; root.querySelector("#sgOpsL").innerHTML = opsHtml(d, X); return; }
-  if (q("[data-ord]")) { S.ord = S.ord === "data" ? "valore" : "data"; S.n = 8; root.querySelector("#sgOrdB").textContent = "Ordine: " + (S.ord === "data" ? "più recenti" : "più grandi"); root.querySelector("#sgOpsL").innerHTML = opsHtml(d, X); }
-});
 
 // ---- tempo reale: richieste a Hyperliquid, stato per wallet, barra in alto, Movimenti (pesi e intervalli in testa al file)
 const HL = "https://api.hyperliquid.xyz/info";
@@ -762,7 +1050,8 @@ function ridisegna() {
   sost("#sgMov .sg-mvB", movHtml(null), true);
   sost("#sgMovW .sg-mvB", movHtml(S.addr), true);
   const d = S.D[S.addr];
-  if (d && !S.err) { const X = d._X; sost("#sgHead", bHead(d, X)); if (S.tab === "ora") { sost("#sgPos", bPos(d, X)); sost("#sgOrd", bOrd(d, X)); } }
+  if (d && !S.err && root.querySelector("#sgTabP")) { const X = d._X; sost("#sgHead", bHead(d, X)); updTabs(d);
+    const p = root.querySelector("#sgTabP"); if (/^(pos|ord|ese)$/.test(S.tab) && !p.contains(document.activeElement)) drawTab(); }
   if (LV.flash) { const f = LV.flash; LV.flash = null; setTimeout(() => { if (!LV.flash) { sost("#sgMov .sg-mvB", movHtml(null), true); sost("#sgMovW .sg-mvB", movHtml(S.addr), true); } }, Math.max(0, f + 8100 - Date.now())); }
 }
 root.addEventListener("click", e => {
@@ -786,7 +1075,6 @@ if (!document.getElementById("sgAzCss")) document.head.insertAdjacentHTML("befor
 .sg-rl{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font:600 .75rem/1.35 var(--font);white-space:nowrap;border:1px solid currentColor}
 .sg-rl.sl{color:var(--orange)}.sg-rl.tp{color:var(--tint)}
 .sg-azs{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
-.sg-strip .lv.l{background:var(--green);opacity:.85}.sg-strip .lv.s{background:var(--red);opacity:.85}.sg-strip .lv.n{background:var(--label3);opacity:.9}
 .sg-pc{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:10px 12px;border-radius:14px;background:var(--card2);border:1px solid var(--line);font:500 .8125rem/1.4 var(--font);color:var(--label2);margin-bottom:6px}
 .sg-pc b{color:var(--label);font-variant-numeric:tabular-nums}
 .sg-oR{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);min-width:0}
@@ -794,17 +1082,18 @@ if (!document.getElementById("sgAzCss")) document.head.insertAdjacentHTML("befor
 .sg-oR .p{text-align:right;font:700 .9375rem/1.3 var(--font);font-variant-numeric:tabular-nums;white-space:nowrap}
 .sg-oR small{grid-column:1/3;font:500 .8125rem/1.4 var(--font);color:var(--label2);font-variant-numeric:tabular-nums}
 .sg-oR small .q{color:var(--label);font-weight:600}
-.sg-leg{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font:500 .8125rem/1.5 var(--font);color:var(--label2);margin:4px 0}.sg-leg b{color:var(--label)}\n.sg-lad .t b .k-side{margin-left:8px;padding:2px 8px 2px 6px;font-size:.75rem}
+.sg-leg{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font:500 .8125rem/1.5 var(--font);color:var(--label2);margin:4px 0}.sg-leg b{color:var(--label)}
 </style>`);
 
 (async () => {
-  root.innerHTML = `<div class="sg-top"><span class="cap">Hyperliquid</span><h1>Wallet seguiti</h1><p class="sg-warn">${ico("warn")}<span>Contesto, non segnale: si guarda come operano, non si copiano. Non è consulenza finanziaria.</span></p></div><div id="sgLive">${barHtml()}</div><div class="sg-ws" id="sgList"><p class="k-note">Caricamento…</p></div><div id="sgMov"></div><div id="sgProp"></div><div id="sgDet"></div>`;
-  const [el, V] = await Promise.all([get("elenco.json"), get("validita.json").catch(() => null)]);   // validita.json è facoltativo
-  S.V = V && V.wallet ? V : null;
+  root.innerHTML = `<div class="sg-top"><span class="cap">Hyperliquid</span><h1>Wallet seguiti</h1><p class="sg-warn">${ico("warn")}<span>Contesto, non segnale: si guarda come operano, nessun ordine reale. Non è consulenza finanziaria.</span></p></div><div id="sgLive">${barHtml()}</div><div class="sg-ws" id="sgList"><p class="k-note">Caricamento…</p></div><div id="sgCmp"></div><div id="sgMov"></div><div id="sgProp"></div><div id="sgDet"></div>`;
+  // facoltativi: validità giornaliera, confronto fra i wallet, simulazione sulla carta
+  const [el, V, CF, CC] = await Promise.all([get("elenco.json"), get("validita.json").catch(() => null), get("confronto.json").catch(() => null), get("copia_carta.json").catch(() => null)]);
+  S.V = V && V.wallet ? V : null; S.CF = CF && Array.isArray(CF.wallet) ? CF : null; S.CC = CC && CC.copie ? CC : null;
   S.list = el.filter(w => w && /^0x[0-9a-f]{40}$/.test(w.indirizzo)); draw();
-  // parametri per controlli e link diretti: ?sgw=2 (secondo wallet) · &tab=ora|ops|met · &w=1 apre la scheda su telefono · &vista=elenco
+  // parametri per controlli e link diretti: ?sgw=2 (secondo wallet) · &tab=<scheda di TABS> (ora|ops: vecchi nomi) · &w=1 apre la scheda su telefono · &vista=elenco
   const h = new URLSearchParams(location.search), w = S.list[Math.max(0, (+h.get("sgw") || 1) - 1)] || S.list[0];
-  if (h.get("tab")) S.tab = h.get("tab");
+  if (h.get("tab")) S.tab = OLD_TAB[h.get("tab")] || h.get("tab");
   const open = h.get("vista") !== "elenco" && (h.has("w") || matchMedia("(min-width:900px)").matches);
   if (w && open) await pick(w.indirizzo, true); else if (w) { S.addr = w.indirizzo; S.open1 = false; draw(); }   // telefono: prima l'elenco, il file del wallet si scarica al tocco
   root.dataset.ready = "1"; sveglia();

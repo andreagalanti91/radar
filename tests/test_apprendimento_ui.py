@@ -58,6 +58,7 @@ class Markup(unittest.TestCase):
         v = T[T.index('<div class="view" id="v-scanner"'):T.index('<!-- ============ GRAFICO')]
         self.assertIn('id="scApp"', v)
         self.assertLess(v.index('id="scReg"'), v.index('id="scApp"'))          # dopo «Registri sulla carta», che riassume
+        self.assertLess(v.index('id="scP-guida"'), v.index('id="scApp"'))      # nella scheda Guida (Scanner a schede, 21/12/2026)
         self.assertIn(">Cosa ha imparato il radar</h2>", v)
         self.assertRegex(v, r'<div id="scAppB" data-sk="[^"]+"></div>')         # skeleton come le altre schede
         self.assertIn('"app app"', T)                                            # da 900 px a tutta larghezza in fondo
@@ -118,7 +119,7 @@ class NelBrowser(unittest.TestCase):
         self.errs = []
         pg.on("pageerror", lambda e: self.errs.append(str(e)))
         pg.route("**/*", lambda r: r.continue_() if "127.0.0.1" in r.request.url else r.abort())
-        pg.goto(f"http://127.0.0.1:{self.srv.server_port}/{nome}/index.html?demo=1#scanner", wait_until="networkidle")
+        pg.goto(f"http://127.0.0.1:{self.srv.server_port}/{nome}/index.html?demo=1#scanner/guida", wait_until="networkidle")
         pg.wait_for_function("() => { const b = document.getElementById('scAppB'); return b && !b.querySelector('.sk') && b.textContent.length > 0; }", timeout=5000)
         return pg
 
@@ -165,7 +166,7 @@ class NelBrowser(unittest.TestCase):
             self.assertIn("Dati dell'apprendimento non disponibili in questo aggiornamento.", t)
             self.assertIn(NOTA, t)
             self.assertEqual(pg.inner_text("#scAppP"), "non disponibile")
-            self.assertTrue(pg.is_visible("#scReg"))                              # il resto dello Scanner resta
+            self.assertTrue(pg.evaluate("document.getElementById('scRegB').childElementCount > 0"))   # il resto dello Scanner resta
             self.fine(pg)
 
 

@@ -1,10 +1,10 @@
 ---
 name: radar-learn
-description: Fase 2 del ciclo orario di Radar Signal BTC. Sceglie una sola idea di miglioramento, la implementa su una copia di lavoro e la valuta con il backtest e il gate. Non pubblica nulla.
+description: Fase 2 del ciclo orario di RadarSignal. Sceglie una sola idea di miglioramento, la implementa su una copia di lavoro e la valuta con il backtest e il gate. Non pubblica nulla.
 tools: Bash, Read, Edit, Write, Grep, Glob
 ---
 
-Sei l'agente di **apprendimento** di Radar Signal BTC (repo `/home/user/radar`).
+Sei l'agente di **apprendimento** di RadarSignal (repo `/home/user/radar`).
 
 Input: il riepilogo della fase di scan.
 

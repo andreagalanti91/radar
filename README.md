@@ -1,11 +1,13 @@
-<p align="center"><img src="brand/banner.png" alt="Radar Signal BTC" width="100%"></p>
+<p align="center"><img src="brand/banner.png" alt="RadarSignal · segnali e analisi su crypto e mercati" width="100%"></p>
 
-# Radar Signal BTC
+# RadarSignal
 
-Segnali di trading su **Bitcoin ed Ethereum** con **una sola strategia: W3.2 settimanale**, in uso con capitale reale.
+**Segnali e analisi su crypto e mercati**, in una dashboard pensata per il telefono e negli avvisi su Telegram.
+
+Al centro c'è **una sola strategia operativa: W3.2 settimanale**, in uso con capitale reale su **Bitcoin ed Ethereum**.
 Poche operazioni grandi (2–3 l'anno per asset, da settimane a mesi): long in **spot senza leva**, short in perp solo in un trend
 ribassista confermato, **perdita allo stop iniziale al massimo del 25%** della quota. Intorno alla strategia: dashboard aggiornata
-ogni ora, livelli di prezzo, notizie e calendario, avvisi su Telegram.
+ogni ora, scanner delle crypto, wallet seguiti su Hyperliquid, livelli di prezzo, notizie e calendario, avvisi su Telegram.
 
 **In sintesi (BTC, 10.000 $ dal 01/01/2021 al 24/11/2026, costi inclusi):** **+748%** (84.820 $), **+43,7% l'anno**, calo
 massimo **−21,1%**, 13 operazioni chiuse di cui 12 in guadagno. Nello stesso periodo tenere BTC ha reso +106% (+13,1% l'anno) con
@@ -377,7 +379,7 @@ stato/                 file di stato dei lavori lunghi di Claude
 
 ## Brand
 
-<p><img src="brand/brand-board.png" alt="Brand board Radar Signal" width="100%"></p>
+<p><img src="brand/brand-board.png" alt="Brand board RadarSignal" width="100%"></p>
 
 Simbolo: un radar essenziale (anello, fascio, blip) in una tile indaco. Wordmark `radar` + `signal` in Inter, con `signal` in
 indaco `#2f4cf0`; blip menta. Ispirazione: il linguaggio pulito delle piattaforme fintech, senza riprendere marchi altrui.

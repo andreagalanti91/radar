@@ -67,7 +67,7 @@ Confronto delle tre proposte in `src/varianti.png` (A sweep a tratto: si legge "
 | Wordmark | `radarsignal` tutto minuscolo, Inter 700, −0,045em. Minuscolo come nelle reference: più amichevole e compatto, e coincide con l'intestazione della dashboard; le due parole si separano col colore (`radar` Ink, `signal` `--tint`), non con la maiuscola. "RadarSignal" resta la grafia nel testo corrente |
 | Lockup | segno alto 1,1× il corpo del wordmark, distanza 0,3× il corpo. Variante con tile (avatar, app) solo dove serve un quadrato |
 | Versioni | chiara (`logo-light.png`: segno e `signal` indaco su bianco); **indaco pieno** e **nero** (`logo-dark.png`, fondo `#0c0d10`): tutto bianco, un solo colore. Tema scuro della dashboard: `--tint` `#7088ff` |
-| Copertina | `banner.png` (chiara) e `social-preview.png` (scura), 1280×640: lockup, titolo “Segnali chiari su Bitcoin.”, frase di valore, tre fatti di prodotto, mock astratto senza cifre, cerchi radar come motivo |
+| Copertina | `banner.png` (chiara) e `social-preview.png` (scura), 1280×640: lockup, titolo “Segnali chiari su crypto e mercati.” (dal 21/12/2026: il prodotto non è solo BTC), frase di valore, tre fatti di prodotto, mock astratto senza cifre, cerchi radar come motivo |
 
 | Palette | Hex | Uso |
 |---|---|---|

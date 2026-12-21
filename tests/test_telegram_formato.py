@@ -151,7 +151,8 @@ class TestPrimaRiga(unittest.TestCase):
         for k, t in m.items():
             first = t.split("\n")[0]
             self.assertEqual(first, FIRST[k], k)
-            self.assertNotIn("RADAR SIGNAL", first, k)               # scelta 1: niente nome del bot né della strategia
+            for nome in ("RADAR SIGNAL", "RADARSIGNAL", "RadarSignal"):  # scelta 1: niente nome del bot né della strategia
+                self.assertNotIn(nome, first, k)
             self.assertNotIn("W3.2", first, k)
 
     def test_link_dashboard_nei_messaggi_di_trading(self):

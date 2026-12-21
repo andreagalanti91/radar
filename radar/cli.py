@@ -518,6 +518,12 @@ def daily() -> None:
     report["banks"] = _soft("banche centrali", fetch_central_banks) or []   # prossime riunioni Fed (FOMC) e BCE
     # esito per fonte dell'ultimo giro delle notizie (riga "Fonti" della pagina Notizie)
     report["news_fonti"] = _soft("stato delle fonti delle notizie", lambda: _im(".news", __package__).status())
+    # eventi e notizie sulle azioni seguite (radar/eventi_azioni.py, richiesta dell'utente del 21/12/2026): wallet seguiti, mercati
+    # TradFi di Hyperliquid e lista fissa; ingressi/uscite dagli indici, trimestrali, lockup, notizie 72 h. Cache data/eventi_azioni.json,
+    # al massimo 60 s di rete; fonte giù = ultimo dato buono e stato in "fonti" (mai su Telegram). Solo informativo, W3.2 non cambia
+    report["eventi_azioni"] = _soft("eventi e notizie sulle azioni", lambda: mod("eventi_azioni").giro(DATA_DIR, now=_now()))
+    if report.get("eventi_azioni") is None:
+        report.pop("eventi_azioni", None)
     # riquadro "Contesto" (regime di mercato, Fed, CPI, VIX, FOMC): descrizione senza probabilità, nessun effetto su W3.2 (radar/context.py)
     report["context"] = _soft("contesto di mercato e politica economica", lambda: mod("context").build(DATA_DIR, banks=report.get("banks")))
     # chiusura multi-asset (S&P, Nasdaq, oro, argento, dollaro, VIX, Treasury 10 anni): solo contesto (radar/macro.py)
@@ -578,8 +584,15 @@ def daily() -> None:
     if report.get("scanner"):
         _soft("avviso Telegram dello scanner", lambda: mod("scanner_telegram").update(st, report["scanner"], _now()))
         _soft("stato dopo l'avviso dello scanner", _save_state, st)
+    # avviso «la sera prima» sugli eventi delle azioni seguite (radar/eventi_azioni.avviso_sera): 20:00–20:59 di Roma, al massimo
+    # un messaggio al giorno (st["eventi_azioni"]["sera"] a invio confermato), interruttore RADAR_EVENTI_AVVISI
+    if report.get("eventi_azioni"):
+        _soft("avviso Telegram degli eventi sulle azioni", lambda: mod("eventi_azioni").avviso_sera(report, _now(), st))
+        _soft("stato dopo l'avviso degli eventi sulle azioni", _save_state, st)
     # riepilogo giornaliero "Oggi" (W3 + contesto + riga di salute), interruttore RADAR_DAILY_BRIEF
     _soft("riepilogo giornaliero", daily_brief, report, st, _now(), data_until, health=hl)
+    # nome visualizzato del bot «RadarSignal» (rebrand del 21/12/2026): al massimo una volta al giorno, mai messaggi in chat
+    _soft("nome del bot Telegram", telegram.allinea_nome_bot, st)
     # fine del giro pesante: lo legge il controllo del workflow (daily.yml) per saltare un secondo giro entro 25 minuti
     st["last_run"] = _now().isoformat(timespec="seconds")
     _save_state(st)

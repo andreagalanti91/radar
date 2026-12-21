@@ -1,0 +1,24 @@
+fase 2 · commit 2edf4ee9 · 2026-12-21 16:35:00.522509+00:00
+Dati BTC di data/: 2019-09-01 → 2026-12-02
+inizio 2021-01-01: trade 13/13 identici=True · scarto max equity 0.00e+00 $ · aperta 0.09554153047216252 / 0.09554153047216252 · in sospeso None / None
+inizio 2020-03-01: trade 16/16 identici=True · scarto max equity 0.00e+00 $ · aperta 0.09554153047216296 / 0.09554153047216296 · in sospeso None / None
+inizio 2022-06-01: trade 9/9 identici=True · scarto max equity 0.00e+00 $ · aperta 0.09554153047216207 / 0.09554153047216207 · in sospeso None / None
+inizio 2020-03-19: trade 16/16 identici=True · scarto max equity 0.00e+00 $ · aperta 0.09554153047216296 / 0.09554153047216296 · in sospeso None / None
+classi: indice 3, settore 12, energia 2, valuta 6
+[P·indice] eseguito (6.4 s)
+[P·settore] eseguito (33.1 s)
+[P·energia] eseguito (4.5 s)
+[P·valuta] eseguito (11.0 s)
+[P·azione] non eseguito: dati non disponibili
+[RS·settore] eseguito (22.4 s)
+[RS·azione] non eseguito: dati non disponibili
+[V·azione] non eseguito: dati non disponibili
+         test  eseguito  asset      cd_S   cd_BH_S  cd_T40_S      cd_P   cd_BH_P  cd_T40_P confronto_P     K1         p     delta       ic5      ic95  cd_senza3     K3  vicini_ok     K4  plac_p_P  plac_p_S     K5  trade_P  dd_P     K6  secondi  p_holm     K2  passa                motivo
+0    P·indice      True    3.0 -0.003883  0.093347  0.116808  0.048735  0.378213  0.530866         T40  False  0.960608 -0.482131 -0.964168 -0.028959  -0.015556  False        0.0  False  0.980010  0.834083  False    103.0 -37.1  False      6.4     1.0  False  False                   NaN
+1   P·settore      True   12.0  0.065933  0.147143  0.332149 -0.094349  0.332657  0.338682         T40  False  0.999400 -0.433032 -0.875084 -0.124774  -0.105969  False        0.0  False  1.000000  0.909545  False    534.0 -34.5   True     33.1     1.0  False  False                   NaN
+2   P·energia      True    2.0 -0.074621  0.074682  0.048456 -0.024725  0.047208  0.075053         T40  False  0.849830 -0.099778 -0.496263  0.083375  -0.123305  False        0.0  False  0.556222  0.833583  False    103.0 -65.3  False      4.5     1.0  False  False                   NaN
+3    P·valuta      True    6.0 -0.020843 -0.011460  0.035045 -0.094865  0.036258 -0.091895          BH  False  0.966007 -0.131123 -0.460650 -0.011241  -0.101666  False        0.0  False  0.728636  0.292854  False    304.0 -22.0   True     11.0     1.0  False  False                   NaN
+4    P·azione     False    NaN       NaN       NaN       NaN       NaN       NaN       NaN         NaN    NaN  1.000000       NaN       NaN       NaN        NaN    NaN        NaN    NaN       NaN       NaN    NaN      NaN   NaN    NaN      NaN     1.0  False  False  dati non disponibili
+5  RS·settore      True   12.0  0.050708  0.147143  0.332149 -0.107453  0.332657  0.338682         T40  False  0.999800 -0.446136 -0.894421 -0.123643  -0.114809  False        0.0  False  0.999500  0.925537  False    381.0 -28.7   True     22.4     1.0  False  False                   NaN
+6   RS·azione     False    NaN       NaN       NaN       NaN       NaN       NaN       NaN         NaN    NaN  1.000000       NaN       NaN       NaN        NaN    NaN        NaN    NaN       NaN       NaN    NaN      NaN   NaN    NaN      NaN     1.0  False  False  dati non disponibili
+7    V·azione     False    NaN       NaN       NaN       NaN       NaN       NaN       NaN         NaN    NaN  1.000000       NaN       NaN       NaN        NaN    NaN        NaN    NaN       NaN       NaN    NaN      NaN   NaN    NaN      NaN     1.0  False  False  dati non disponibili

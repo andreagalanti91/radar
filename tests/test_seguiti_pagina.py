@@ -212,8 +212,12 @@ class Testi(unittest.TestCase):
     def test_descrizione_non_indicazioni(self):
         self.assertIn("Contesto, non segnale", JS)
         self.assertIn("Non è consulenza finanziaria", JS)
+        # la scheda «Copia sulla carta» (21/12/2026, radar/copia_carta.py) parla di copia solo dentro il suo blocco, con l'avvertenza
+        i, j = JS.index("// ---- copia sulla carta"), JS.index("// ---- fine copia sulla carta") + len("// ---- fine copia sulla carta")
+        self.assertIn("Solo sulla carta.", JS[i:j])
+        resto = JS[:i] + JS[j:]
         for parola in ("compra ora", "vendi", "consigli", "segnale di", "copia"):
-            self.assertNotRegex(JS.lower(), rf"\b{parola}\b", parola)
+            self.assertNotRegex(resto.lower(), rf"\b{parola}\b", parola)
         self.assertIn("aprirebbe uno short", JS)    # condizionale: cosa farebbe l'ordine se il prezzo ci arriva, mai "farà"
         self.assertNotRegex(JS, r"\bfarà [a-z]")
 

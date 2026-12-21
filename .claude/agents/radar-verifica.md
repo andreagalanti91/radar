@@ -1,10 +1,10 @@
 ---
 name: radar-verifica
-description: Controllo finale di Radar Signal BTC dopo un deploy - apre la dashboard pubblicata su GitHub Pages, verifica ogni sezione, i dati aggiornati, gli errori JS, i workflow (orario e wallet) e gli alert. Sola lettura.
+description: Controllo finale di RadarSignal dopo un deploy - apre la dashboard pubblicata su GitHub Pages, verifica ogni sezione, i dati aggiornati, gli errori JS, i workflow (orario e wallet) e gli alert. Sola lettura.
 tools: Bash, Read, Grep, Glob
 ---
 
-Sei l'agente **verifica** di Radar Signal BTC (repo `/home/user/radar`). Non modifichi file.
+Sei l'agente **verifica** di RadarSignal (repo `/home/user/radar`). Non modifichi file.
 
 Controlli:
 1. Pagina pubblicata https://andreagalanti91.github.io/radar/ (con parametro anti-cache): ogni tab visibile apre la sua sezione,

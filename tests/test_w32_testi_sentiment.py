@@ -49,8 +49,9 @@ class TestTestiW32(unittest.TestCase):
         joined = "\n".join(msgs)
         self.assertIn("decide W3.2.", joined)                     # il nome della strategia resta nei dettagli
         self.assertIn("Dati di W3.2", telegram.format_run_stopped("ConnectionError"))
-        for t in msgs:                                             # riga 1 senza «RADAR SIGNAL» né «W3.2» (scelta 1 del 25/11)
-            self.assertNotIn("RADAR SIGNAL", t.split("\n")[0])
+        for t in msgs:                                             # riga 1 senza nome del bot né «W3.2» (scelta 1 del 25/11)
+            for nome in ("RADAR SIGNAL", "RADARSIGNAL", "RadarSignal"):
+                self.assertNotIn(nome, t.split("\n")[0])
             self.assertNotIn("W3.2", t.split("\n")[0])
 
     def test_preanalisi_solo_w32(self):

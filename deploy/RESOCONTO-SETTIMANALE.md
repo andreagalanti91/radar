@@ -15,7 +15,7 @@ altrimenti resta in chat. Gli avvisi di W3.2 e il riepilogo quotidiano partono c
 
 ## Testo del promemoria (da incollare)
 
-Resoconto SETTIMANALE LEGGERO di Radar Signal BTC (lunedì dopo la chiusura settimanale). Preserva i token: niente sotto-agenti,
+Resoconto SETTIMANALE LEGGERO di RadarSignal (lunedì dopo la chiusura settimanale). Preserva i token: niente sotto-agenti,
 niente ricerca nuova, poche chiamate. Capitale reale su UNA sola strategia: W3.2 settimanale su BTC ed ETH (radar/weekly.py).
 Questo resoconto è di sola lettura: W3.2 non si modifica. Repo /home/user/radar, branch predefinito del progetto.
 1. `git pull --rebase` (se ci sono modifiche locali ai dati tieni la versione del remoto; niente stash o rebase su file che un

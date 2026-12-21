@@ -4,7 +4,7 @@
 // L1 (struttura) = Resistenze e Supporti di report.livelli, già disegnati: nessun pulsante né doppioni, solo la sua affidabilità.
 // Famiglia con nota o senza livelli: pulsante disabilitato con la nota. Formato non valido o altro asset: messaggio, nessun pulsante.
 // Numeri solo dalla frase del server (o tenute/caso/test): mai le rotture che proseguono (movimento già avvenuto, non previsione).
-// Aggancio al Grafico del template: window.GXF = { draw, leg, hov } chiamati da renderChart; window.gxRe() ridisegna.
+// Aggancio al Grafico del template: window.GXF = { draw, leg, hov, over, mk } chiamati da renderChart; window.gxRe() e window.gxMk() ridisegnano.
 // DWELL LEVELS (14/12/2026, report.dwell_levels di radar/dwell_levels.py): livelli dove il prezzo è rimasto più a lungo negli ultimi
 // 10 giorni (picchi di tempo e volume al prezzo, candele 15m). Interruttore on/off NELLA RIGA DEI FILTRI del grafico (#gxSw, come gli
 // altri livelli, aria-pressed; richiesta del 14/12/2026), spento all'avvio, scelta in localStorage radarDwell (try/catch); TUTTI i livelli
@@ -13,6 +13,11 @@
 // i livelli dwell»): fasce dell'1% dove il prezzo è rimasto in lista almeno 20 giorni dal 2020. Linee intere tenui (sottili, senza tratteggio: allineato faceva righe verticali) su tutta
 // l'area delle candele, 3 classi per giorni (20–39, 40–79, ≥ 80), solo nell'intervallo visibile, senza etichetta: il mirino le descrive.
 // Mappa, non segnale: la nota della lezione 140 sta sotto il grafico quando sono accesi e nel pannello della legenda.
+// WALLET SEGUITI (21/12/2026): interruttore «Wallet seguiti» nella riga dei filtri, spento all'avvio; acceso, marcatori blu sulle candele
+// dove il wallet scelto (predefinito Wallet 3) ha mosso la sua posizione BTC: ▲/▼ entrata long/short, ■ aggiunta, ● riduzione o uscita.
+// Dati: eventi delle operazioni BTC in seguiti/<indirizzo>.json (giro orario di radar/seguiti.py), scaricati solo all'accensione. Mirino
+// su una candela con movimenti: riquadro con i dettagli. Scelta (acceso, wallet) in localStorage radarGxWallet (try/catch). Contesto, non segnale.
+// Il template li riceve da GXF.mk({ tf, bars }) dentro markers() e li ridisegna con window.gxMk().
 (function () {
   const CSS = `:root{--f2:#a87b00;--f3:#3d5bff;--f4:#5f8a12;--f5:#9a5630;--f6:#b8329a;--fdw:#d6336c}
 :root[data-theme="dark"]{--f2:#e3bd45;--f3:#7088ff;--f4:#a6d15c;--f5:#dca27c;--f6:#ef84d6;--fdw:#ff6fa5}
@@ -40,6 +45,10 @@
 .gxDwH line.z{stroke-linecap:butt;stroke-width:1;stroke-opacity:.1}.gxDwH line.z2{stroke-opacity:.2}.gxDwH line.z3{stroke-width:2;stroke-opacity:.3}
 :root[data-theme="dark"] .gxDwH line.z{stroke-opacity:.14}:root[data-theme="dark"] .gxDwH line.z2{stroke-opacity:.26}:root[data-theme="dark"] .gxDwH line.z3{stroke-opacity:.38}
 .gxLeg i.dwz{flex:none;width:14px;height:2px;border-radius:1px;background:var(--c);opacity:.3}
+.gxSw button.gxWsB i.ws,.gxLeg i.ws{flex:none;width:9px;height:9px;border-radius:2px;background:var(--tint)}
+.gxWsN{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 0;padding:6px 10px;border-radius:10px;background:var(--raise);font-size:.8125rem;line-height:1.4;color:var(--label2);min-width:0}
+.gxWsN label{display:inline-flex;align-items:center;gap:6px;color:var(--label);font-weight:600}.gxWsN select{min-height:44px;max-width:100%;padding:0 8px;border:1px solid var(--line2);border-radius:10px;background:var(--card);color:var(--label);font:600 .8125rem var(--font)}
+.gxWsN span{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
 .gxHov{position:absolute;right:64px;z-index:4;transform:translateY(-50%);max-width:calc(100% - 80px);padding:2px 7px;border-radius:6px;font-size:.68rem;font-weight:600;line-height:16px;white-space:normal;overflow-wrap:anywhere;pointer-events:none;color:var(--label);background:var(--card);border:1px solid var(--c);box-shadow:var(--lift);font-variant-numeric:tabular-nums}`;
   const NOTA = "Livelli informativi: nessuna famiglia ha mostrato un vantaggio sui livelli casuali dal 2018 (studio dwell time)";
   const COL = { L2: "--f2", L3: "--f3", L4: "--f4", L5: "--f5", L6: "--f6" };
@@ -80,7 +89,21 @@
       notaDati: D.nota_dati ? String(D.nota_dati) : !livelli.length ? "Nessun livello in questo aggiornamento." : null, livelli, storico, zone };
   };
   // </parseDw>
-  if (typeof document === "undefined") { module.exports = { parse, NOTA, parseDw, NOTA_DW }; return; }
+  // <wsEv> documento di un wallet seguito (radar/seguiti.py) → movimenti su `coin` [{ t (s), k: "a" apre | "+" aggiunge | "-" riduce | "c" chiude,
+  // lato, q, px }] in ordine di tempo; eventi malformati scartati. wsMk: un marcatore per candela e tipo (entrata, aggiunta, riduzione o uscita)
+  // per candele che iniziano a T (secondi, crescenti) e durano `dur` secondi; movimenti fuori dalle candele scartati
+  const wsEv = (doc, coin = "BTC") => { const O = doc && doc.operazioni ? [].concat(doc.operazioni.chiuse || [], doc.operazioni.aperte || []) : [];
+    return O.filter(o => o && o.moneta === coin && (o.lato === "long" || o.lato === "short") && Array.isArray(o.eventi)).flatMap(o => o.eventi
+      .filter(e => Array.isArray(e) && e.length >= 4 && isFinite(e[0]) && /^[ac+-]$/.test(e[1]) && +e[2] > 0 && +e[3] > 0)
+      .map(e => ({ t: +e[0], k: e[1], lato: o.lato, q: +e[2], px: +e[3] }))).sort((a, b) => a.t - b.t); };
+  const wsMk = (ev, T, dur) => { const out = [], by = new Map(), n = T.length;
+    const at = t => { let lo = 0, hi = n - 1, r = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (T[m] <= t) { r = m; lo = m + 1; } else hi = m - 1; } return r; };
+    ev.forEach(e => { const i = at(e.t); if (i < 0 || e.t >= (i + 1 < n ? T[i + 1] : T[i] + dur)) return;
+      const g = e.k === "a" ? "in" : e.k === "+" ? "add" : "out", key = T[i] + "|" + g + "|" + e.lato;
+      if (!by.has(key)) { const m = { time: T[i], g, lato: e.lato, ev: [] }; by.set(key, m); out.push(m); } by.get(key).ev.push(e); });
+    return out.sort((a, b) => a.time - b.time); };
+  // </wsEv>
+  if (typeof document === "undefined") { module.exports = { parse, NOTA, parseDw, NOTA_DW, wsEv, wsMk }; return; }
   const $ = id => document.getElementById(id);
   const st0 = document.createElement("style"); st0.textContent = CSS; document.head.appendChild(st0);
   const FAM = parse(typeof R === "object" && R ? R.livelli_famiglie : null), KEY = "radarGraficoFam";
@@ -129,6 +152,50 @@
   if ($("gxLegBtn")) $("gxLegBtn").onclick = () => sheetNodes("Legenda del grafico", [$("gxLeg"), box]);
   const hovEl = document.createElement("div"); hovEl.className = "gxHov"; hovEl.hidden = true; ($("gxLabs") || leg).parentNode.appendChild(hovEl);
   let cs = null, mine = [];
+  // ---- Wallet seguiti sul grafico: interruttore nella riga dei filtri, riga sotto il grafico con la scelta del wallet e lo stato
+  const W3 = "0x21eaaee21905a7b9fbbb093caba2ee27fc1e9352", KWS = "radarGxWallet", TFS = { "15m": 900, "1h": 3600, "4h": 14400, "1d": 86400, "1w": 604800, "1m": 2678400 };
+  let ws = { on: false, w: W3 }; try { const j = JSON.parse(localStorage.getItem(KWS) || "null"); if (j && typeof j === "object") ws = { on: j.on === true, w: /^0x[0-9a-f]{40}$/.test(j.w) ? j.w : W3 }; } catch (_) {}
+  const WS = { list: null, doc: {}, err: "", busy: false, ev: [], mk: [] };
+  const wsSave = () => { try { localStorage.setItem(KWS, JSON.stringify(ws)); } catch (_) {} };
+  const wsName = () => ((WS.list || []).find(w => w.indirizzo === ws.w) || {}).nome || "Wallet 3";
+  const wsTag = () => wsName().replace(/^Wallet\s*/, "W");
+  const wb = document.createElement("button"); wb.type = "button"; wb.className = "gxWsB"; wb.id = "gxWsSw"; wb.setAttribute("aria-describedby", "gxWsN");
+  wb.innerHTML = `<i class="ws" aria-hidden="true"></i>Wallet seguiti`; wb.title = "Entrate, aggiunte e uscite BTC di un wallet seguito (contesto, non segnale)";
+  const wn = document.createElement("div"); wn.className = "gxWsN"; wn.id = "gxWsN";
+  const wsGet = async u => { const r = await fetch("seguiti/" + u, { cache: "no-cache" }); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); };
+  const wsDraw = () => {
+    wb.setAttribute("aria-pressed", String(ws.on)); wn.hidden = !ws.on; if (!ws.on) return;
+    const L = (WS.list || []).filter(w => w && /^0x[0-9a-f]{40}$/.test(w.indirizzo)), d = WS.doc[ws.w], nE = WS.ev.length, nV = WS.mk.reduce((s, m) => s + m.ev.length, 0);
+    const stato = WS.err ? `Dati del wallet non disponibili (${esc(WS.err)}).` : WS.busy || !d ? "Caricamento dei movimenti…"
+      : !nE ? `${esc(wsName())} non ha operazioni BTC visibili.` : `${nE} movimenti BTC dal ${esc(new Date(WS.ev[0].t * 1e3).toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", year: "2-digit", timeZone: "UTC" }))}${nV < nE ? `, ${nV} in queste candele` : ""}; dati del ${esc(String(d.aggiornato_il || "").slice(8, 10) + "/" + String(d.aggiornato_il || "").slice(5, 7) + " " + String(d.aggiornato_il || "").slice(11, 16))} UTC. Contesto, non segnale.`;
+    wn.innerHTML = (L.length > 1 ? `<label>Wallet <select id="gxWsSel">${L.map(w => `<option value="${esc(w.indirizzo)}"${w.indirizzo === ws.w ? " selected" : ""}>${esc(w.nome || w.indirizzo.slice(0, 8))}</option>`).join("")}</select></label>` : `<b>${esc(wsName())}</b>`) + `<span>${stato}</span>`; };
+  const wsLoad = async () => {
+    if (!ws.on) return; WS.err = ""; WS.busy = true; wsDraw();
+    try { if (!WS.list) WS.list = await wsGet("elenco.json");
+      if (!WS.list.some(w => w.indirizzo === ws.w) && WS.list.length) ws.w = WS.list[0].indirizzo;
+      if (!WS.doc[ws.w]) WS.doc[ws.w] = await wsGet(ws.w + ".json");
+      WS.ev = wsEv(WS.doc[ws.w], "BTC"); }
+    catch (e) { WS.err = e.message || "errore"; WS.ev = []; }
+    WS.busy = false; wsDraw(); if (window.gxMk) gxMk(); if (window.gxRe) gxRe(); };
+  if (sw) sw.appendChild(wb);
+  if (wrap) wrap.parentNode.insertBefore(wn, dwNote.nextSibling);
+  wb.addEventListener("click", e => { e.stopPropagation(); ws.on = !ws.on; wsSave(); hovEl.hidden = true;
+    if (ws.on) wsLoad(); else { WS.ev = []; wsDraw(); if (window.gxMk) gxMk(); if (window.gxRe) gxRe(); } });
+  wn.addEventListener("change", e => { if (e.target.id !== "gxWsSel") return; ws.w = e.target.value; wsSave(); WS.ev = []; wsLoad(); });
+  // marcatori per il template (markers()): entrata ▲ long sotto la candela / ▼ short sopra, aggiunta ■ dalla stessa parte, riduzione o uscita ● dall'altra
+  const mk = ({ tf, bars }) => { WS.mk = []; if (!ws.on || !WS.ev.length || !bars || !bars.length) { wsDraw(); return []; }
+    WS.mk = wsMk(WS.ev, bars.map(b => b.time), TFS[tf] || 86400); wsDraw();
+    const c = css("--tint"), tag = wsTag();
+    return WS.mk.map(m => { const L = m.lato === "long", inb = m.g !== "out";
+      return { time: m.time, position: (L ? inb : !inb) ? "belowBar" : "aboveBar", color: c, shape: m.g === "in" ? (L ? "arrowUp" : "arrowDown") : m.g === "add" ? "square" : "circle",
+        size: m.g === "in" ? 1 : .8, text: m.g === "in" ? `${tag} ${L ? "long" : "short"}` : "" }; }); };
+  const T_WS = { a: "apre", "+": "aggiunge", "-": "riduce", c: "chiude" };
+  const wsTip = time => { const M = WS.mk.filter(m => m.time === time); if (!M.length) return null; const E = M.flatMap(m => m.ev);
+    const by = {}; E.forEach(e => { const k = e.k + e.lato; (by[k] = by[k] || { k: e.k, lato: e.lato, n: 0, q: 0, lo: Infinity, hi: -Infinity }); const g = by[k]; g.n++; g.q += e.q; g.lo = Math.min(g.lo, e.px); g.hi = Math.max(g.hi, e.px); });
+    const t = new Date(E[0].t * 1e3).toLocaleString("it-IT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
+    const txt = Object.values(by).map(g => `${T_WS[g.k]} ${g.lato} ${nfIT(g.q, g.q >= 10 ? 1 : 3)} BTC ${g.lo === g.hi ? "a " + nfIT(g.lo) : `fra ${nfIT(g.lo)} e ${nfIT(g.hi)}`}${g.n > 1 ? ` (${g.n} volte)` : ""}`).join(" · ");
+    return { px: E.reduce((s, e) => s + e.px, 0) / E.length, txt: `${wsName()} · ${E.length > 1 ? "dal " : ""}${t} UTC · ${txt}` }; };
+  wsDraw(); if (ws.on) wsLoad();
   // al passaggio (mirino a meno di 7 px da una linea di famiglia): nome, prezzo e distanza, anche se l'etichetta non ha trovato posto
   // zone storiche (nessuna etichetta): stesso riquadro, solo se nessuna linea di oggi è più vicina
   const mese = g => new Date(g * 864e5).toLocaleDateString("it-IT", { month: "2-digit", year: "numeric", timeZone: "UTC" });
@@ -139,7 +206,9 @@
     if (bz && (!best || bz.d + 2 < best.d)) { const p = window.LVX ? LVX.px() : 0, z = bz.z;
       hovEl.hidden = false; hovEl.style.top = bz.y.toFixed(1) + "px"; hovEl.style.setProperty("--c", "var(--fdw)");
       hovEl.textContent = `Dwell storico · ${nfIT(z.prezzo)} · ${nfIT(z.giorni, 0)} giorni in lista · ultima volta ${mese(z.ultimo)}${p ? ` · ${pct((z.prezzo / p - 1) * 100, 1)}` : ""}`; return; }
-    if (!best) { hovEl.hidden = true; return; }
+    if (!best) { const w = e && e.time != null && ws.on && WS.mk.length ? wsTip(e.time) : null, yy = w && cs ? cs.priceToCoordinate(w.px) : null;
+      if (w && yy != null) { hovEl.hidden = false; hovEl.style.top = yy.toFixed(1) + "px"; hovEl.style.setProperty("--c", "var(--tint)"); hovEl.textContent = w.txt; return; }
+      hovEl.hidden = true; return; }
     hovEl.hidden = false; hovEl.style.top = best.c.toFixed(1) + "px"; hovEl.style.setProperty("--c", `var(${best.o.col})`);
     hovEl.textContent = `${best.o.fnome} · ${/^[\d.]+$/.test(best.o.et) ? "" : best.o.et + " "}${nfIT(best.o.prezzo)} (${pct(best.o.dist * 100, 1)}) · informativo`; };
   // livelli passati: segmenti orizzontali sui giorni in cui il livello era nella lista (SVG sopra le candele, sotto le etichette)
@@ -163,13 +232,14 @@
     hist.dataset.pLo = String(c.coordinateToPrice(yMax)); hist.dataset.pHi = String(c.coordinateToPrice(2));   // intervallo visibile (test)
   };
   window.GXF = {
-    over,
+    over, mk,
     draw: (c, lines) => { cs = c; mine = rows().map(o => ({ o, vis: true, line: c.createPriceLine({ price: o.prezzo, color: css(o.col), lineWidth: 1, lineStyle: o.sty != null ? o.sty : 3, lineVisible: true, axisLabelVisible: false, title: "" }) }));
       mine.forEach(q => lines.push(q)); },
     leg: it => { on().forEach(f => it.push(`<span style="--c:var(${f.col})"><i class="fm"></i>${esc(f.nome)} (informativo)</span>`));
       if (dwOn && dwUsa()) it.push(`<span style="--c:var(--fdw)"><i class="dw"></i>Dwell Levels, 10 giorni (mappa, non segnale: nota sotto il grafico)</span>`);
       if (dwOn && dwUsa() && DW.storico.length) it.push(`<span style="--c:var(--fdw)"><i class="dw" style="opacity:.5"></i>Dwell Levels dei giorni passati (tratti tenui)</span>`);
-      if (dwOn && dwUsa() && DW.zone.length) it.push(`<span style="--c:var(--fdw)"><i class="dwz"></i>Zone storiche Dwell, almeno 20 giorni dal 2020 (linee intere tenui, senza etichetta)</span>`); },
+      if (dwOn && dwUsa() && DW.zone.length) it.push(`<span style="--c:var(--fdw)"><i class="dwz"></i>Zone storiche Dwell, almeno 20 giorni dal 2020 (linee intere tenui, senza etichetta)</span>`);
+      if (ws.on && WS.ev.length) it.push(`<span style="--c:var(--tint)"><i class="ws"></i>${esc(wsName())} su BTC: ▲▼ entrata · ■ aggiunta · ● riduzione o uscita (contesto, non segnale)</span>`); },
     hov };
   box.addEventListener("click", e => { const b = e.target.closest("button[data-f]"); if (!b || b.disabled) return; const k = b.dataset.f; st[k] = !(st[k] === true);
     b.setAttribute("aria-pressed", st[k]); save(); hovEl.hidden = true; if (window.gxRe) gxRe(); });

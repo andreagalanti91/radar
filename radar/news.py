@@ -138,7 +138,7 @@ def _date(s: str) -> datetime | None:
 
 def _fetch(source: str, url: str) -> list[dict]:
     try:
-        r = requests.get(url, timeout=15, headers={"User-Agent": "Mozilla/5.0 RadarSignal/1.0"})
+        r = requests.get(url, timeout=15, headers={"User-Agent": "RadarSignal/1.0 (+https://github.com/andreagalanti91/radar)"})
         r.raise_for_status()
         root = ET.fromstring(r.content)
     except Exception as e:  # una fonte giù non deve bloccare le altre
@@ -395,7 +395,7 @@ def parse_calendar(rows: list[dict]) -> list[dict]:
 def fetch_calendar(cache: Path | None = NEWS_CACHE) -> list[dict]:
     at = _now().isoformat(timespec="seconds")
     try:
-        r = requests.get(CALENDAR_URL, timeout=15, headers={"User-Agent": "Mozilla/5.0 RadarSignal/1.0"})
+        r = requests.get(CALENDAR_URL, timeout=15, headers={"User-Agent": "RadarSignal/1.0 (+https://github.com/andreagalanti91/radar)"})
         r.raise_for_status()
         rows = r.json()
     except Exception as e:
