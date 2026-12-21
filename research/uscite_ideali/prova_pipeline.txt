@@ -1,0 +1,11 @@
+uscite_ideali · prova della pipeline a scala piena su dati sintetici (UI_PIPE_PIENA=1 … --prova-pipeline; 21/12/2026)
+universo sintetico senza effetto: 3 principali (BTC18, BTC21, ETH21) + 94 alt; B 2000; placebo 200+200 (ALT) e 1000+1000 (BE21); 4 processi
+base sintetica (97 corse): 2.7 s
+verdetti: 38 respinte (nessun «passa» né «resta ipotesi» nel mondo senza effetto)
+tempi (s): griglia di rischio 6 · varianti, vicini e sensibilità 90 · prove e placebo 3.355 · totale 3.451 (58 minuti)
+prove e placebo per variante: A01 (112 s) A02 (97 s) A03 (97 s) A04 (102 s) A05 (98 s) A06 (97 s) A07 (97 s) A08 (98 s) A09 (95 s) A10 (97 s) A11 (48 s) A12 (91 s) B01 (97 s) B02 (94 s) B03 (96 s) B04 (96 s) B05 (87 s) B06 (76 s) B07 (84 s) B08 (73 s) B09 (95 s) B10 (94 s) B11 (97 s) B12 (95 s) B13 (26 s) B14 (24 s) B15 (95 s) B16 (79 s) C01 (95 s) C02 (87 s) C03 (91 s) C04 (83 s) C05 (95 s) C06 (94 s) C07 (85 s) C08 (84 s) C09 (98 s) C10 (70 s)
+
+prova rapida con il codice finale (20 alt, B 200, placebo 10/20; include le prove S/P, Holm in S e P e le sensibilità finali):
+verdetti: 37 respinte, 1 resta ipotesi (A11, eventi rari: «resta ipotesi» richiede solo a, b, c) · tempi (s): griglia 2, varianti/vicini/sensibilità 25,
+prove e placebo 49, sensibilità finali 1, totale 77
+file: righe.csv 1.733 righe · prove.csv 150 · per_moneta.csv 720 (20 alt × 36) · verdetti.csv 38 · anni.csv 154 · griglia_rischio.csv 105

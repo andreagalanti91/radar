@@ -1,0 +1,184 @@
+Book: 2026-11-07 08:53:12 → 2026-12-20 07:57:46, 988 foto, 44 giorni; candele 1m fino a 2026-12-20 07:59:00
+Foto con esito a 1h/4h/24h: 986/983/962
+
+== H1 squilibrio (bid−ask)/(bid+ask) → rendimento futuro ==
+metà per numero di giorni: 07/11-28/11 (444 foto) / 29/11-20/12 (544 foto)
+imb ±1%         1h n=986 (indip.~986) ρ=+0.055 IC95 [-0.01,+0.12] p_blocchi=0.084 metà +0.09/+0.03 Q1..Q5 % -0.07 -0.07 +0.00 -0.01 +0.00 Q5−Q1 +0.07 → no
+imb ±1%         4h n=983 (indip.~264) ρ=+0.015 IC95 [-0.09,+0.12] p_blocchi=0.758 metà +0.08/-0.03 Q1..Q5 % -0.17 -0.15 -0.08 -0.09 -0.30 Q5−Q1 -0.14 → no
+imb ±1%        24h n=962 (indip.~43) ρ=-0.035 IC95 [-0.15,+0.11] p_blocchi=0.617 metà +0.11/-0.13 Q1..Q5 % -0.83 -0.30 -0.56 -1.19 -1.65 Q5−Q1 -0.82 → no
+imb ±2%         1h n=986 (indip.~986) ρ=-0.018 IC95 [-0.09,+0.06] p_blocchi=0.615 metà +0.01/-0.03 Q1..Q5 % -0.01 +0.02 -0.06 -0.03 -0.07 Q5−Q1 -0.06 → no
+imb ±2%         4h n=983 (indip.~264) ρ=-0.042 IC95 [-0.14,+0.07] p_blocchi=0.477 metà -0.02/-0.04 Q1..Q5 % -0.01 -0.25 +0.07 -0.26 -0.35 Q5−Q1 -0.34 → no
+imb ±2%        24h n=962 (indip.~43) ρ=-0.136 IC95 [-0.27,+0.04] p_blocchi=0.194 metà -0.14/-0.13 Q1..Q5 % -0.20 -0.23 -0.90 -1.07 -2.14 Q5−Q1 -1.94 → no
+-- non preregistrato, descrittivo (idea dello screenshot): rapporto muro ask / muro bid, e fasce strette
+muro ask/bid    1h n=986 (indip.~986) ρ=-0.008 IC95 [-0.07,+0.05] p_blocchi=0.810 metà -0.05/+0.03 Q1..Q5 % -0.04 -0.09 +0.02 +0.09 -0.13 Q5−Q1 -0.09 → no
+muro ask/bid    4h n=983 (indip.~264) ρ=+0.012 IC95 [-0.09,+0.11] p_blocchi=0.754 metà -0.09/+0.09 Q1..Q5 % -0.27 -0.19 -0.20 +0.10 -0.24 Q5−Q1 +0.03 → no
+muro ask/bid   24h n=962 (indip.~43) ρ=+0.116 IC95 [-0.06,+0.26] p_blocchi=0.070 metà -0.06/+0.24 Q1..Q5 % -2.47 -0.84 -0.27 -0.47 -0.49 Q5−Q1 +1.98 → no
+imb ±0,25%      1h n=986 (indip.~986) ρ=+0.069 IC95 [+0.00,+0.13] p_blocchi=0.040 metà +0.02/+0.10 Q1..Q5 % -0.17 -0.02 +0.05 -0.05 +0.05 Q5−Q1 +0.21 → no
+imb ±0,25%      4h n=983 (indip.~264) ρ=+0.036 IC95 [-0.03,+0.10] p_blocchi=0.288 metà +0.03/+0.04 Q1..Q5 % -0.23 -0.12 -0.11 -0.22 -0.12 Q5−Q1 +0.11 → no
+imb ±0,25%     24h n=962 (indip.~43) ρ=-0.014 IC95 [-0.08,+0.07] p_blocchi=0.680 metà +0.02/-0.03 Q1..Q5 % -0.69 -1.02 -0.90 -0.73 -1.20 Q5−Q1 -0.52 → no
+imb ±0,5%       1h n=986 (indip.~986) ρ=+0.101 IC95 [+0.03,+0.17] p_blocchi=0.001 metà +0.08/+0.12 Q1..Q5 % -0.17 -0.12 +0.10 +0.03 +0.02 Q5−Q1 +0.19 → no
+imb ±0,5%       4h n=983 (indip.~264) ρ=+0.058 IC95 [-0.01,+0.13] p_blocchi=0.119 metà +0.07/+0.05 Q1..Q5 % -0.28 -0.19 -0.03 -0.12 -0.18 Q5−Q1 +0.10 → no
+imb ±0,5%      24h n=962 (indip.~43) ρ=+0.028 IC95 [-0.07,+0.14] p_blocchi=0.596 metà +0.10/-0.02 Q1..Q5 % -1.03 -1.00 -0.29 -1.28 -0.94 Q5−Q1 +0.10 → no
+controllo momentum: ρ(imb_1, rendimento 24h PRECEDENTI) = -0.323 (n 988)
+controllo momentum: ρ(imb_2, rendimento 24h PRECEDENTI) = -0.480 (n 988)
+controllo momentum: ρ(wall_ratio, rendimento 24h PRECEDENTI) = +0.234 (n 988)
+rapporto muro ask/bid aggregato (5 exchange): mediana 0.94, max 5.63, foto con ask ≥ 3× bid: 4, ≥ 2×: 25; bid ≥ 2× ask: 83
+
+== H2 muro vicino (≥ 3× fascia media ±1%, distanza ≥ 0,3%) → esiti entro 24 ore ==
+episodi: 114 (bid 66, ask 48); distanza mediana 1.00%
+H2 tutti                           raggiunto n=114 97/114 =  85.1% (IC95 77–90) casuale  74.5% diff +10.6 p=0.009 → INDIZIO
+H2 tutti                           superato  n=114 87/114 =  76.3% (IC95 68–83) casuale  67.9% diff  +8.4 p=0.051 → no
+H2 tutti                           rimbalzo  n=114 23/114 =  20.2% (IC95 14–28) casuale  16.7% diff  +3.5 p=0.383 → no
+H2 muri bid (supporto)             raggiunto n=66 58/66 =  87.9% (IC95 78–94) casuale  80.8% diff  +7.0 p=0.145 → no
+H2 muri bid (supporto)             superato  n=66 53/66 =  80.3% (IC95 69–88) casuale  75.5% diff  +4.8 p=0.380 → no
+H2 muri bid (supporto)             rimbalzo  n=66 12/66 =  18.2% (IC95 11–29) casuale  17.3% diff  +0.9 p=0.862 → no
+H2 muri ask (resistenza)           raggiunto n=48 39/48 =  81.2% (IC95 68–90) casuale  66.1% diff +15.2 p=0.026 → INDIZIO
+H2 muri ask (resistenza)           superato  n=48 34/48 =  70.8% (IC95 57–82) casuale  57.6% diff +13.2 p=0.069 → no
+H2 muri ask (resistenza)           rimbalzo  n=48 11/48 =  22.9% (IC95 13–37) casuale  16.3% diff  +6.6 p=0.235 → no
+-- parametri vicini (trasparenza; da leggere solo se H2 desse un indizio)
+vicini R≥2.5 d≥0.3%                raggiunto n=192 155/192 =  80.7% (IC95 75–86) casuale  74.7% diff  +6.0 p=0.044 → no
+vicini R≥2.5 d≥0.3%                superato  n=192 142/192 =  74.0% (IC95 67–80) casuale  67.9% diff  +6.1 p=0.065 → no
+vicini R≥2.5 d≥0.3%                rimbalzo  n=192 33/192 =  17.2% (IC95 13–23) casuale  16.8% diff  +0.4 p=0.925 → no
+vicini R≥4.0 d≥0.3%                raggiunto n=59 48/59 =  81.4% (IC95 70–89) casuale  73.7% diff  +7.7 p=0.172 → no
+vicini R≥4.0 d≥0.3%                superato  n=59 44/59 =  74.6% (IC95 62–84) casuale  67.6% diff  +7.0 p=0.257 → no
+vicini R≥4.0 d≥0.3%                rimbalzo  n=59 12/59 =  20.3% (IC95 12–32) casuale  16.4% diff  +4.0 p=0.494 → no
+vicini R≥3.0 d≥0.2%                raggiunto n=146 122/146 =  83.6% (IC95 77–89) casuale  79.1% diff  +4.5 p=0.168 → no
+vicini R≥3.0 d≥0.2%                superato  n=146 108/146 =  74.0% (IC95 66–80) casuale  72.1% diff  +1.9 p=0.611 → no
+vicini R≥3.0 d≥0.2%                rimbalzo  n=146 28/146 =  19.2% (IC95 14–26) casuale  17.8% diff  +1.4 p=0.667 → no
+vicini R≥3.0 d≥0.5%                raggiunto n=97 80/97 =  82.5% (IC95 74–89) casuale  71.9% diff +10.6 p=0.007 → INDIZIO
+vicini R≥3.0 d≥0.5%                superato  n=97 73/97 =  75.3% (IC95 66–83) casuale  65.7% diff  +9.5 p=0.044 → no
+vicini R≥3.0 d≥0.5%                rimbalzo  n=97 17/97 =  17.5% (IC95 11–26) casuale  16.0% diff  +1.5 p=0.781 → no
+
+== H3 confluenza entro 0,5% dal muro ==
+episodi H2: 114; con fascia stimata 28, on-chain 7 (on-chain disponibile in 109), S/R 86, almeno una 91
+H3a muro + fascia stimata          raggiunto n=28 23/28 =  82.1% (IC95 64–92) casuale  71.4% diff +10.8 p=0.205 → no
+H3a muro + fascia stimata          superato  n=28 23/28 =  82.1% (IC95 64–92) casuale  65.5% diff +16.7 p=0.060 → no
+H3a muro + fascia stimata          rimbalzo  n=28  5/28 =  17.9% (IC95 8–36) casuale  15.9% diff  +1.9 p=0.786 → no
+H3b muro + on-chain                raggiunto n= 7  7/7 = 100.0% (IC95 65–100) casuale  78.1% diff +21.9 p=0.190 → no
+H3b muro + on-chain                superato  n= 7  6/7 =  85.7% (IC95 49–97) casuale  72.4% diff +13.3 p=0.671 → no
+H3b muro + on-chain                rimbalzo  n= 7  2/7 =  28.6% (IC95 8–64) casuale  17.0% diff +11.6 p=0.601 → no
+H3c muro + S/R                     raggiunto n=86 73/86 =  84.9% (IC95 76–91) casuale  75.1% diff  +9.8 p=0.040 → no
+H3c muro + S/R                     superato  n=86 64/86 =  74.4% (IC95 64–82) casuale  68.6% diff  +5.8 p=0.212 → no
+H3c muro + S/R                     rimbalzo  n=86 19/86 =  22.1% (IC95 15–32) casuale  16.8% diff  +5.3 p=0.198 → no
+H3 muro + almeno una               raggiunto n=91 78/91 =  85.7% (IC95 77–91) casuale  74.9% diff +10.8 p=0.016 → INDIZIO
+H3 muro + almeno una               superato  n=91 69/91 =  75.8% (IC95 66–83) casuale  68.4% diff  +7.4 p=0.124 → no
+H3 muro + almeno una               rimbalzo  n=91 19/91 =  20.9% (IC95 14–30) casuale  16.8% diff  +4.1 p=0.323 → no
+H3 muro senza confluenza           raggiunto n=23 19/23 =  82.6% (IC95 63–93) casuale  74.3% diff  +8.3 p=0.457 → no
+H3 muro senza confluenza           superato  n=23 18/23 =  78.3% (IC95 58–90) casuale  67.4% diff +10.9 p=0.265 → no
+H3 muro senza confluenza           rimbalzo  n=23  4/23 =  17.4% (IC95 7–37) casuale  17.1% diff  +0.3 p=1.000 → no
+
+== SOLO PERIODO NUOVO (foto dopo il 2026-11-22 12:02:51, mai viste dallo studio del 22/11): 2026-11-22 13:02:51 → 2026-12-20 07:57:46, 714 foto, 29 giorni; metà 22/11-05/12 (351) / 06/12-20/12 (363) ==
+-- H1 (stesse celle e soglie)
+imb ±1%         1h n=712 (indip.~696) ρ=+0.025 IC95 [-0.05,+0.10] p_blocchi=0.543 metà +0.00/+0.05 Q1..Q5 % -0.07 -0.06 +0.10 +0.04 -0.06 Q5−Q1 +0.01 → no
+imb ±1%         4h n=709 (indip.~174) ρ=-0.019 IC95 [-0.12,+0.10] p_blocchi=0.713 metà -0.01/-0.02 Q1..Q5 % -0.08 -0.08 -0.07 -0.03 -0.38 Q5−Q1 -0.30 → no
+imb ±1%        24h n=688 (indip.~28) ρ=-0.068 IC95 [-0.23,+0.12] p_blocchi=0.396 metà -0.02/-0.08 Q1..Q5 % -0.50 -0.01 -0.47 -1.18 -1.83 Q5−Q1 -1.33 → no
+imb ±2%         1h n=712 (indip.~696) ρ=-0.033 IC95 [-0.12,+0.08] p_blocchi=0.410 metà -0.08/+0.02 Q1..Q5 % -0.01 +0.04 -0.02 +0.00 -0.08 Q5−Q1 -0.08 → no
+imb ±2%         4h n=709 (indip.~174) ρ=-0.052 IC95 [-0.17,+0.08] p_blocchi=0.389 metà -0.07/-0.03 Q1..Q5 % +0.08 -0.19 -0.14 -0.00 -0.39 Q5−Q1 -0.47 → no
+imb ±2%        24h n=688 (indip.~28) ρ=-0.077 IC95 [-0.27,+0.15] p_blocchi=0.545 metà -0.05/-0.08 Q1..Q5 % +0.09 -0.57 -0.61 -0.90 -2.01 Q5−Q1 -2.10 → no
+-- non preregistrato, descrittivo (idea dello screenshot): rapporto muro ask / muro bid, e fasce strette
+muro ask/bid    1h n=712 (indip.~696) ρ=+0.012 IC95 [-0.07,+0.08] p_blocchi=0.734 metà +0.02/+0.01 Q1..Q5 % -0.01 -0.10 +0.00 +0.10 -0.05 Q5−Q1 -0.04 → no
+muro ask/bid    4h n=709 (indip.~174) ρ=+0.048 IC95 [-0.10,+0.17] p_blocchi=0.277 metà -0.03/+0.13 Q1..Q5 % -0.43 -0.09 -0.18 +0.22 -0.15 Q5−Q1 +0.28 → no
+muro ask/bid   24h n=688 (indip.~28) ρ=+0.166 IC95 [-0.04,+0.36] p_blocchi=0.028 metà +0.19/+0.15 Q1..Q5 % -3.33 -0.27 -0.10 -0.01 -0.29 Q5−Q1 +3.04 → INDIZIO
+imb ±0,25%      1h n=712 (indip.~696) ρ=+0.073 IC95 [+0.00,+0.15] p_blocchi=0.059 metà -0.01/+0.15 Q1..Q5 % -0.14 +0.00 +0.11 -0.05 +0.03 Q5−Q1 +0.17 → no
+imb ±0,25%      4h n=709 (indip.~174) ρ=+0.019 IC95 [-0.05,+0.08] p_blocchi=0.606 metà -0.05/+0.08 Q1..Q5 % -0.17 -0.09 +0.01 -0.25 -0.14 Q5−Q1 +0.03 → no
+imb ±0,25%     24h n=688 (indip.~28) ρ=-0.050 IC95 [-0.12,+0.03] p_blocchi=0.256 metà -0.09/-0.01 Q1..Q5 % -0.53 -0.84 -0.48 -0.73 -1.42 Q5−Q1 -0.89 → no
+imb ±0,5%       1h n=712 (indip.~696) ρ=+0.091 IC95 [+0.02,+0.15] p_blocchi=0.011 metà +0.03/+0.16 Q1..Q5 % -0.15 -0.08 +0.12 +0.04 +0.02 Q5−Q1 +0.17 → no
+imb ±0,5%       4h n=709 (indip.~174) ρ=+0.034 IC95 [-0.04,+0.11] p_blocchi=0.417 metà -0.01/+0.08 Q1..Q5 % -0.27 -0.01 -0.05 -0.08 -0.22 Q5−Q1 +0.04 → no
+imb ±0,5%      24h n=688 (indip.~28) ρ=-0.025 IC95 [-0.13,+0.09] p_blocchi=0.744 metà -0.04/+0.01 Q1..Q5 % -0.85 -0.47 -0.14 -1.29 -1.25 Q5−Q1 -0.40 → no
+controllo momentum: ρ(imb_1, rendimento 24h PRECEDENTI) = -0.341 (n 714)
+controllo momentum: ρ(imb_2, rendimento 24h PRECEDENTI) = -0.452 (n 714)
+controllo momentum: ρ(wall_ratio, rendimento 24h PRECEDENTI) = +0.279 (n 714)
+rapporto muro ask/bid aggregato (5 exchange): mediana 0.94, max 5.63, foto con ask ≥ 3× bid: 4, ≥ 2×: 24; bid ≥ 2× ask: 73
+-- H2 (episodi del periodo intero con foto dopo il 2026-11-22 12:02:51; base casuale = sole foto del periodo nuovo, 688)
+H2 tutti                           raggiunto n=90 79/90 =  87.8% (IC95 79–93) casuale  75.3% diff +12.5 p=0.005 → INDIZIO
+H2 tutti                           superato  n=90 72/90 =  80.0% (IC95 71–87) casuale  69.0% diff +11.0 p=0.022 → INDIZIO
+H2 tutti                           rimbalzo  n=90 18/90 =  20.0% (IC95 13–29) casuale  17.5% diff  +2.5 p=0.579 → no
+H2 muri bid (supporto)             raggiunto n=52 47/52 =  90.4% (IC95 79–96) casuale  79.7% diff +10.7 p=0.051 → no
+H2 muri bid (supporto)             superato  n=52 43/52 =  82.7% (IC95 70–91) casuale  74.2% diff  +8.5 p=0.188 → no
+H2 muri bid (supporto)             rimbalzo  n=52  9/52 =  17.3% (IC95 9–30) casuale  18.4% diff  -1.1 p=0.866 → no
+H2 muri ask (resistenza)           raggiunto n=38 32/38 =  84.2% (IC95 70–93) casuale  69.7% diff +14.5 p=0.044 → INDIZIO
+H2 muri ask (resistenza)           superato  n=38 29/38 =  76.3% (IC95 61–87) casuale  62.3% diff +14.0 p=0.087 → no
+H2 muri ask (resistenza)           rimbalzo  n=38  9/38 =  23.7% (IC95 13–39) casuale  16.6% diff  +7.1 p=0.273 → no
+vicini R≥2.5 d≥0.3%                raggiunto n=160 132/160 =  82.5% (IC95 76–88) casuale  76.1% diff  +6.4 p=0.055 → no
+vicini R≥2.5 d≥0.3%                superato  n=160 122/160 =  76.2% (IC95 69–82) casuale  69.6% diff  +6.6 p=0.064 → no
+vicini R≥2.5 d≥0.3%                rimbalzo  n=160 28/160 =  17.5% (IC95 12–24) casuale  17.6% diff  -0.1 p=1.000 → no
+vicini R≥4.0 d≥0.3%                raggiunto n=45 37/45 =  82.2% (IC95 69–91) casuale  72.1% diff +10.1 p=0.138 → no
+vicini R≥4.0 d≥0.3%                superato  n=45 34/45 =  75.6% (IC95 61–86) casuale  66.0% diff  +9.5 p=0.189 → no
+vicini R≥4.0 d≥0.3%                rimbalzo  n=45  8/45 =  17.8% (IC95 9–31) casuale  17.0% diff  +0.8 p=1.000 → no
+vicini R≥3.0 d≥0.2%                raggiunto n=102 90/102 =  88.2% (IC95 81–93) casuale  77.3% diff +10.9 p=0.003 → INDIZIO
+vicini R≥3.0 d≥0.2%                superato  n=102 79/102 =  77.5% (IC95 68–84) casuale  70.8% diff  +6.6 p=0.140 → no
+vicini R≥3.0 d≥0.2%                rimbalzo  n=102 22/102 =  21.6% (IC95 15–31) casuale  17.9% diff  +3.7 p=0.369 → no
+vicini R≥3.0 d≥0.5%                raggiunto n=76 64/76 =  84.2% (IC95 74–91) casuale  72.4% diff +11.8 p=0.020 → INDIZIO
+vicini R≥3.0 d≥0.5%                superato  n=76 60/76 =  78.9% (IC95 69–87) casuale  66.5% diff +12.5 p=0.024 → INDIZIO
+vicini R≥3.0 d≥0.5%                rimbalzo  n=76 12/76 =  15.8% (IC95 9–26) casuale  16.7% diff  -1.0 p=0.871 → no
+-- H3
+H3a muro + fascia stimata          raggiunto n=22 19/22 =  86.4% (IC95 67–95) casuale  71.7% diff +14.7 p=0.138 → no
+H3a muro + fascia stimata          superato  n=22 19/22 =  86.4% (IC95 67–95) casuale  66.0% diff +20.4 p=0.059 → no
+H3a muro + fascia stimata          rimbalzo  n=22  3/22 =  13.6% (IC95 5–33) casuale  16.5% diff  -2.9 p=0.800 → no
+H3b muro + on-chain                raggiunto n= 6  6/6 = 100.0% (IC95 61–100) casuale  78.0% diff +22.0 p=0.329 → no
+H3b muro + on-chain                superato  n= 6  5/6 =  83.3% (IC95 44–97) casuale  72.0% diff +11.3 p=0.652 → no
+H3b muro + on-chain                rimbalzo  n= 6  2/6 =  33.3% (IC95 10–70) casuale  18.8% diff +14.5 p=0.609 → no
+H3c muro + S/R                     raggiunto n=67 59/67 =  88.1% (IC95 78–94) casuale  75.8% diff +12.2 p=0.019 → INDIZIO
+H3c muro + S/R                     superato  n=67 52/67 =  77.6% (IC95 66–86) casuale  69.8% diff  +7.8 p=0.174 → no
+H3c muro + S/R                     rimbalzo  n=67 15/67 =  22.4% (IC95 14–34) casuale  17.5% diff  +4.9 p=0.337 → no
+H3 muro + almeno una               raggiunto n=72 64/72 =  88.9% (IC95 80–94) casuale  75.5% diff +13.3 p=0.007 → INDIZIO
+H3 muro + almeno una               superato  n=72 57/72 =  79.2% (IC95 68–87) casuale  69.5% diff  +9.7 p=0.086 → no
+H3 muro + almeno una               rimbalzo  n=72 15/72 =  20.8% (IC95 13–32) casuale  17.5% diff  +3.3 p=0.531 → no
+H3 muro senza confluenza           raggiunto n=18 15/18 =  83.3% (IC95 61–94) casuale  75.9% diff  +7.4 p=0.574 → no
+H3 muro senza confluenza           superato  n=18 15/18 =  83.3% (IC95 61–94) casuale  69.1% diff +14.2 p=0.194 → no
+H3 muro senza confluenza           rimbalzo  n=18  3/18 =  16.7% (IC95 6–39) casuale  18.2% diff  -1.6 p=1.000 → no
+
+== H4 descrittivo 12/11–20/12 (short W3.2 dal 16/11 a 65.286, aperto al 20/12) ==
+giorno  apertura  minimo  massimo  chiusura  foto_book  imb1_media  imb2_media  muro_ask/bid_med  liq_reali_long_M$  liq_reali_short_M$  stima_long_sotto5%_M$  stima_short_sopra5%_M$  onchain_long_sotto5%_M$  onchain_short_sopra5%_M$  short_W3.2_%
+ 12/11     74015   71113    74217     71460          7       0.058       0.261              1.02               36.5                 1.8                  308.0                   320.0                     79.4                       0.0           NaN
+ 13/11     71460   67568    71514     68314         11       0.085       0.211              0.89              120.1                14.4                  333.0                    52.0                    130.2                       0.0           NaN
+ 14/11     68314   63320    68446     64150         23       0.017       0.235              1.00              137.5                22.2                  140.0                    37.0                     28.2                      51.2           NaN
+ 15/11     64150   62006    66132     65351         24      -0.027       0.066              1.12               33.3                36.5                   49.0                    22.0                     61.1                       0.0           NaN
+ 16/11     65351   63905    65696     64883         25      -0.031       0.030              1.06                9.9                12.4                   69.0                    88.0                      0.0                       4.8           0.6
+ 17/11     64883   63336    65447     64947         24       0.022       0.057              0.98               13.7                10.4                  146.0                   125.0                      5.1                      89.2           0.5
+ 18/11     64947   62063    65002     63068         26       0.076       0.249              0.89               28.8                 5.8                  166.0                   175.0                      3.0                       0.0           3.5
+ 19/11     63068   61428    64081     61987         24       0.057       0.321              0.76               36.8                12.5                  152.0                   157.0                     19.3                      94.0           5.3
+ 20/11     61987   57778    62640     58952         27       0.083       0.474              0.93              160.2                55.5                  109.0                    87.0                     13.4                       0.0          10.7
+ 21/11     58952   55130    60996     60216         24       0.036       0.112              0.91               67.7                78.4                  129.0                    43.0                      9.9                       1.2           8.4
+ 22/11     60216   58769    61670     61271         28       0.021      -0.008              0.94               12.7                30.9                   54.0                    72.0                      0.0                      17.7           6.6
+ 23/11     61271   60386    64603     61271         26      -0.000      -0.051              1.03               41.3                94.8                  105.0                   224.0                      6.1                      57.8           6.6
+ 24/11     61271   59260    61682     59832         27       0.058       0.111              0.97               30.0                10.7                  151.0                    11.0                      4.6                      11.9           9.1
+ 25/11     59832   57300    60568     60458         25       0.085       0.199              0.96               36.8                28.9                  224.0                    71.0                     43.4                       0.0           8.0
+ 26/11     60458   59915    61622     60577         28      -0.007      -0.041              1.05                6.2                20.8                   46.0                    75.0                      2.0                      24.4           7.8
+ 27/11     60577   58792    62249     59923         26       0.002       0.083              1.13               31.2                28.0                  107.0                   143.0                      3.2                      24.2           8.9
+ 28/11     59923   58935    60266     59373         25       0.021       0.043              1.09                6.2                 2.4                  128.0                    77.0                     45.0                       0.0          10.0
+ 29/11     59373   58237    61000     60013         27       0.042       0.126              0.93               20.8                14.8                  167.0                    48.0                     54.6                      59.2           8.8
+ 30/11     60013   57873    60652     59613         28       0.060       0.196              0.94               23.3                10.0                   89.0                   152.0                     24.5                      30.8           9.5
+ 01/12     59613   59267    61500     59696         24      -0.032      -0.026              1.00               13.3                30.1                  236.0                   194.0                     24.1                       0.0           9.4
+ 02/12     59696   58800    60751     58935         24       0.091       0.207              0.41              180.2                 6.5                  214.0                   137.0                     14.1                       0.5          10.8
+ 03/12     58935   50855    59640     52853         25       0.094       0.227              0.74              318.6                77.8                  319.0                   125.0                     29.3                       0.0          23.5
+ 04/12     52853   42000    53638     45500         26       0.112       0.312              0.63              152.5                51.9                   59.0                    39.0                      1.1                       0.0          43.5
+ 05/12     45500   40833    45938     43079         27       0.026       0.002              1.00              115.0                91.1                    0.0                     0.0                     30.0                       0.0          51.6
+ 06/12     43078   42939    47314     46429         26       0.011       0.014              1.12              142.9                50.5                   83.0                    21.0                      4.7                       0.0          40.6
+ 07/12     46428   45868    48767     47428         26      -0.001       0.009              0.92              138.4               181.1                   57.0                   132.0                      0.0                       0.0          37.7
+ 08/12     47428   46191    48168     47328         25       0.003      -0.002              0.90               21.6                16.2                   98.0                    83.0                      0.0                       0.0          37.9
+ 09/12     47328   46831    51100     50433         27      -0.071      -0.085              1.03               23.5                58.4                  139.0                   168.0                      6.3                       0.0          29.5
+ 10/12     50432   46693    50435     46920         24       0.059       0.129              0.75               48.7                 9.8                  126.0                   157.0                     11.0                       1.2          39.1
+ 11/12     46921   45649    47441     46963         25       0.040       0.152              0.90               24.1                22.1                  217.0                    41.0                     39.9                      21.1          39.0
+ 12/12     46963   46942    48288     47625         26       0.004       0.029              1.00                4.4                11.2                   74.0                    51.0                     75.1                       0.0          37.1
+ 13/12     47625   47440    48745     47601         24       0.037       0.038              0.79                9.5                 8.6                   95.0                    86.0                     80.7                       0.0          37.2
+ 14/12     47601   45055    48032     45740         26       0.161       0.229              0.73              171.5                 4.9                  148.0                   124.0                      5.8                      17.3          42.7
+ 15/12     45740   43675    46185     44306         24       0.042       0.187              0.87               39.9                47.4                  130.0                    27.0                     38.8                       0.0          47.4
+ 16/12     44306   42507    45240     44038         25       0.043       0.193              0.86               38.1                16.5                  319.0                    29.0                     10.6                       0.3          48.2
+ 17/12     44038   43869    46493     44843         25      -0.008      -0.002              0.95              143.4                31.2                  128.0                   105.0                     25.8                       0.0          45.6
+ 18/12     44843   43818    46222     45742         26      -0.005      -0.026              1.03               15.4                54.2                   66.0                   106.0                      2.0                       0.0          42.7
+ 19/12     45742   45712    47478     47077         25      -0.060      -0.091              1.03                6.7                15.9                   24.0                   216.0                      0.0                       0.0          38.7
+ 20/12     47077   46148    47079     46556          9       0.074       0.225              0.83                5.8                 1.0                  114.0                   289.0                     13.0                      15.5          40.2
+Nota: liquidazioni reali = data/liq_events (OKX, Gate, dYdX, Deribit, Kraken, Lighter; senza Binance e Bybit). Mappa stimata e on-chain all'01:00 UTC del giorno (dati fino a quell'ora); OI dell'archivio fino al 19/12 23:55: la mappa del 20/12 usa le ore fino al 19/12 23:00; 20/12 = giornata parziale fino alle 08:00 UTC.
+
+== Contesto nella finestra del book ==
+buy & hold 07/11 → oggi: 76,178 → 46,556 = -38.9%; short W3.2 dal 16/11 (65.286, esposizione 0,97): movimento +40.2% → sul capitale ~+39.0% (lordo)
+(oggi = fine dei dati, 20/12/2026 08:00 UTC. W3.2 nel periodo: long del 24/08 chiuso il 09/11 a 74.777 sotto la EMA 21, −4,1% sul capitale; short del 16/11 a 65.286, esposizione 0,97x, aperto al 20/12, trailing 60.631 il 19/12 — research/v1_confronto/import/CONFRONTO_W32.md e data/state.json del ramo di deploy)
+
+== Potenza (α 0,05 bilaterale, potenza 80%) ==
+ρ = 0.05: n indipendenti ≈ 3,137 → a 1h ≈ 131 giorni di foto orarie; a 4h ≈ 523 giorni; a 24h ≈ 3,137 giorni
+ρ = 0.10: n indipendenti ≈ 783 → a 1h ≈ 33 giorni di foto orarie; a 4h ≈ 130 giorni; a 24h ≈ 783 giorni
+ρ = 0.20: n indipendenti ≈ 194 → a 1h ≈ 8 giorni di foto orarie; a 4h ≈ 32 giorni; a 24h ≈ 194 giorni
+differenza 10 punti su base 50%: ≈ 194 episodi → al ritmo attuale (2.7/giorno) ≈ 73 giorni
+differenza 10 punti su base 80%: ≈ 107 episodi → al ritmo attuale (2.7/giorno) ≈ 41 giorni
+differenza 10 punti su base 30%: ≈ 172 episodi → al ritmo attuale (2.7/giorno) ≈ 65 giorni

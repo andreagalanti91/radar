@@ -1,0 +1,253 @@
+uscite_ideali · sintesi (generata da ui_run.py; i numeri sono in righe.csv, prove.csv, verdetti.csv)
+
+== BTC21 · capitale finale da 10.000 $ (calo massimo %), rapporto con W3.2, Δ calo massimo, Δ restituzione mediana
+  Buy & hold                                                                 20,624 ( -76.6)
+  W3.2                                                                       84,820 ( -21.1)
+  A01 metà a +15% (base da battere)                                          62,612 ( -18.0) ×0.738 ΔDD  +3.1 Δrest  +28.9 WR  92.9 n 14
+  A02 metà a +30%                                                           101,577 ( -18.3) ×1.198 ΔDD  +2.8 Δrest  +28.9 WR  92.9 n 14
+  A03 1/3 a +10% e 1/3 a +20% (F1-G1)                                        56,615 ( -12.0) ×0.667 ΔDD  +9.1 Δrest  +38.5 WR 100.0 n 14
+  A04 tutto a +15%, rientro alla decisione settimanale                       56,082 ( -24.6) ×0.661 ΔDD  -3.5 Δrest   -5.0 WR  71.4 n 35
+  A05 scalini +30%/−10% (F2 scelto in IS)                                    61,966 ( -27.7) ×0.731 ΔDD  -6.6 Δrest   -5.0 WR  72.2 n 18
+  A06 scalini +20%/−15% (esempio)                                            50,211 ( -32.8) ×0.592 ΔDD -11.7 Δrest   +2.5 WR  72.2 n 18
+  A07 F3-M50 del registro (con stop −20%)                                    92,737 ( -18.7) ×1.093 ΔDD  +2.4 Δrest   +9.2 WR  92.9 n 14
+  A08 META-30G del registro                                                 111,928 ( -18.0) ×1.320 ΔDD  +3.1 Δrest  +26.1 WR  92.9 n 14
+  A09 F4-FLOW del registro (con stop −20%)                                  110,359 ( -18.0) ×1.301 ΔDD  +3.1 Δrest  +26.1 WR  92.9 n 14
+  A10 metà con funding affollato dal proprio lato                            69,593 ( -21.1) ×0.821 ΔDD  +0.0 Δrest  +15.3 WR  92.9 n 14
+  A11 eccesso short A1,5|B3, metà (lezione 141)                              95,502 ( -21.1) ×1.126 ΔDD  +0.0 Δrest   +8.4 WR  92.9 n 14
+  A12 eccesso A2|B4 long e short, metà                                       69,442 ( -21.1) ×0.819 ΔDD  +0.0 Δrest   +0.0 WR  92.9 n 14
+  B01 tetto: da +20% conserva il 50%, tutto                                  67,573 ( -30.2) ×0.797 ΔDD  -9.1 Δrest   +8.4 WR  72.2 n 18
+  B02 tetto: da +30% conserva il 50%, tutto                                  69,234 ( -30.2) ×0.816 ΔDD  -9.1 Δrest   +8.2 WR  81.2 n 16
+  B03 tetto: da +30% conserva il 50%, metà                                   90,694 ( -18.9) ×1.069 ΔDD  +2.2 Δrest   +4.8 WR  92.9 n 14
+  B04 tetto progressivo 25/50/75% da +20/+40/+80%                            81,949 ( -21.1) ×0.966 ΔDD  +0.0 Δrest   +0.0 WR  86.7 n 15
+  B05 chiusura settimanale oltre EMA10 con ≥ +20%, tutto                     84,820 ( -21.1) ×1.000 ΔDD  +0.0 Δrest   +0.0 WR  92.9 n 14
+  B06 chiusura settimanale oltre EMA10 con ≥ +40%, tutto                     84,820 ( -21.1) ×1.000 ΔDD  +0.0 Δrest   +0.0 WR  92.9 n 14
+  B07 incrocio MACD 12/26/9 contro con ≥ +20%, tutto                         82,907 ( -21.2) ×0.977 ΔDD  -0.1 Δrest   +0.5 WR  92.9 n 14
+  B08 incrocio MACD 12/26/9 contro con ≥ +40%, tutto                         85,722 ( -21.2) ×1.011 ΔDD  -0.1 Δrest   +0.0 WR  92.9 n 14
+  B09 trailing 1,5 ATRw dopo +30%                                            55,511 ( -30.1) ×0.654 ΔDD  -9.0 Δrest   -8.6 WR  77.8 n 18
+  B10 trailing 1,5 ATRw dopo +50%                                            78,116 ( -25.1) ×0.921 ΔDD  -4.0 Δrest   -5.6 WR  86.7 n 15
+  B11 trailing 3 ATR giornalieri dopo +30%                                   58,844 ( -29.1) ×0.694 ΔDD  -8.0 Δrest   -6.7 WR  73.7 n 19
+  B12 trailing 3 ATR giornalieri dopo +50%                                   78,626 ( -24.6) ×0.927 ΔDD  -3.5 Δrest   -5.6 WR  86.7 n 15
+  B13 opzione 10% fuori dal denaro, 30 g, da +20%                            50,732 ( -22.0) ×0.598 ΔDD  -0.9 Δrest   -8.9 WR  78.6 n 14
+  B14 opzione allo strike che conserva il 50%, 45 g, da +30%                 61,254 ( -23.0) ×0.722 ΔDD  -1.9 Δrest   -2.8 WR  92.9 n 14
+  B15 trailing 1,5 ATRw dopo +30% sulla metà                                 87,865 ( -18.3) ×1.036 ΔDD  +2.8 Δrest   +9.0 WR  92.9 n 14
+  B16 tetto su chiusura settimanale: da +30% conserva il 50%                 64,763 ( -30.4) ×0.763 ΔDD  -9.3 Δrest   +0.5 WR  81.2 n 16
+  C01 metà dopo 13 settimane con ≥ +15%                                     108,925 ( -18.3) ×1.284 ΔDD  +2.8 Δrest  +23.8 WR  92.9 n 14
+  C02 metà dopo 26 settimane con ≥ +15%                                      91,180 ( -21.1) ×1.075 ΔDD  +0.0 Δrest   +0.5 WR  92.9 n 14
+  C03 metà a +2R                                                             86,763 ( -21.1) ×1.023 ΔDD  +0.0 Δrest   +0.0 WR  92.9 n 14
+  C04 metà a +3R                                                             84,820 ( -21.1) ×1.000 ΔDD  +0.0 Δrest   +0.0 WR  92.9 n 14
+  C05 metà a +15% e tetto B02 sul resto                                      47,810 ( -25.7) ×0.564 ΔDD  -4.6 Δrest  +33.0 WR  81.2 n 16
+  C06 metà a +15% e trailing B09 sul resto                                   39,605 ( -27.8) ×0.467 ΔDD  -6.7 Δrest  +19.7 WR  77.8 n 18
+  C07 metà alla chiusura oltre EMA10 con ≥ +20%                              84,820 ( -21.1) ×1.000 ΔDD  +0.0 Δrest   +0.0 WR  92.9 n 14
+  C08 metà sull'incrocio MACD contro con ≥ +20%                              95,086 ( -21.1) ×1.121 ΔDD  +0.0 Δrest   +0.5 WR  92.9 n 14
+  C09 trailing che accelera (−0,2 ATRw a ogni nuovo massimo settimanale,     75,171 ( -27.5) ×0.886 ΔDD  -6.4 Δrest   +7.0 WR  81.2 n 16
+  C10 trailing 1,5 ATRw dopo un'espansione dell'ATR giornaliero (2× la m     84,820 ( -21.1) ×1.000 ΔDD  +0.0 Δrest   +0.0 WR  92.9 n 14
+
+== ETH21 · capitale finale da 10.000 $ (calo massimo %), rapporto con W3.2, Δ calo massimo, Δ restituzione mediana
+  Buy & hold                                                                 13,355 ( -79.3)
+  W3.2                                                                       39,572 ( -27.5)
+  A01 metà a +15% (base da battere)                                          30,918 ( -25.4) ×0.781 ΔDD  +2.1 Δrest  +36.5 WR  73.3 n 15
+  A02 metà a +30%                                                            37,941 ( -27.5) ×0.959 ΔDD  +0.0 Δrest  +36.5 WR  60.0 n 15
+  A03 1/3 a +10% e 1/3 a +20% (F1-G1)                                        27,431 ( -25.4) ×0.693 ΔDD  +2.1 Δrest  +48.7 WR  73.3 n 15
+  A04 tutto a +15%, rientro alla decisione settimanale                       32,499 ( -31.4) ×0.821 ΔDD  -3.9 Δrest  +26.7 WR  70.6 n 34
+  A05 scalini +30%/−10% (F2 scelto in IS)                                    39,146 ( -33.2) ×0.989 ΔDD  -5.7 Δrest  +36.2 WR  58.8 n 17
+  A06 scalini +20%/−15% (esempio)                                            31,266 ( -36.3) ×0.790 ΔDD  -8.8 Δrest  +30.7 WR  61.1 n 18
+  A07 F3-M50 del registro (con stop −20%)                                    31,781 ( -27.9) ×0.803 ΔDD  -0.4 Δrest  +23.8 WR  68.8 n 16
+  A08 META-30G del registro                                                  51,561 ( -25.4) ×1.303 ΔDD  +2.1 Δrest  +29.4 WR  60.0 n 15
+  A09 F4-FLOW del registro (con stop −20%)                                   45,199 ( -29.7) ×1.142 ΔDD  -2.2 Δrest  +34.7 WR  62.5 n 16
+  A10 metà con funding affollato dal proprio lato                            34,052 ( -27.5) ×0.861 ΔDD  +0.0 Δrest  +21.7 WR  66.7 n 15
+  A11 eccesso short A1,5|B3, metà (lezione 141)                              41,937 ( -27.5) ×1.060 ΔDD  +0.0 Δrest   -0.0 WR  66.7 n 15
+  A12 eccesso A2|B4 long e short, metà                                       32,476 ( -27.5) ×0.821 ΔDD  +0.0 Δrest   +0.0 WR  60.0 n 15
+  B01 tetto: da +20% conserva il 50%, tutto                                  31,056 ( -34.7) ×0.785 ΔDD  -7.2 Δrest  +28.0 WR  61.1 n 18
+  B02 tetto: da +30% conserva il 50%, tutto                                  33,644 ( -34.7) ×0.850 ΔDD  -7.2 Δrest  +22.7 WR  58.8 n 17
+  B03 tetto: da +30% conserva il 50%, metà                                   34,901 ( -27.5) ×0.882 ΔDD  +0.0 Δrest  +11.4 WR  60.0 n 15
+  B04 tetto progressivo 25/50/75% da +20/+40/+80%                            39,794 ( -35.6) ×1.006 ΔDD  -8.1 Δrest  +11.1 WR  64.7 n 17
+  B05 chiusura settimanale oltre EMA10 con ≥ +20%, tutto                     39,572 ( -27.5) ×1.000 ΔDD  +0.0 Δrest   +0.0 WR  60.0 n 15
+  B06 chiusura settimanale oltre EMA10 con ≥ +40%, tutto                     39,572 ( -27.5) ×1.000 ΔDD  +0.0 Δrest   +0.0 WR  60.0 n 15
+  B07 incrocio MACD 12/26/9 contro con ≥ +20%, tutto                         39,043 ( -27.5) ×0.987 ΔDD  +0.0 Δrest   +4.9 WR  60.0 n 15
+  B08 incrocio MACD 12/26/9 contro con ≥ +40%, tutto                         39,572 ( -27.5) ×1.000 ΔDD  +0.0 Δrest   +0.0 WR  60.0 n 15
+  B09 trailing 1,5 ATRw dopo +30%                                            31,791 ( -35.1) ×0.803 ΔDD  -7.6 Δrest  +18.4 WR  58.8 n 17
+  B10 trailing 1,5 ATRw dopo +50%                                            43,731 ( -27.5) ×1.105 ΔDD  +0.0 Δrest   +0.0 WR  60.0 n 15
+  B11 trailing 3 ATR giornalieri dopo +30%                                   30,837 ( -34.5) ×0.779 ΔDD  -7.0 Δrest  +35.8 WR  58.8 n 17
+  B12 trailing 3 ATR giornalieri dopo +50%                                   43,697 ( -27.5) ×1.104 ΔDD  +0.0 Δrest   +0.0 WR  60.0 n 15
+  B13 opzione 10% fuori dal denaro, 30 g, da +20%                            31,486 ( -26.8) ×0.796 ΔDD  +0.7 Δrest   +6.7 WR  60.0 n 15
+  B14 opzione allo strike che conserva il 50%, 45 g, da +30%                 35,428 ( -27.5) ×0.895 ΔDD  +0.0 Δrest   +7.9 WR  60.0 n 15
+  B15 trailing 1,5 ATRw dopo +30% sulla metà                                 34,041 ( -27.7) ×0.860 ΔDD  -0.2 Δrest  +12.5 WR  60.0 n 15
+  B16 tetto su chiusura settimanale: da +30% conserva il 50%                 33,999 ( -37.0) ×0.859 ΔDD  -9.5 Δrest   +4.9 WR  56.2 n 16
+  C01 metà dopo 13 settimane con ≥ +15%                                      44,971 ( -27.5) ×1.136 ΔDD  +0.0 Δrest  +13.5 WR  60.0 n 15
+  C02 metà dopo 26 settimane con ≥ +15%                                      39,572 ( -27.5) ×1.000 ΔDD  +0.0 Δrest   +0.0 WR  60.0 n 15
+  C03 metà a +2R                                                             35,300 ( -27.5) ×0.892 ΔDD  +0.0 Δrest   +0.0 WR  60.0 n 15
+  C04 metà a +3R                                                             39,609 ( -27.5) ×1.001 ΔDD  +0.0 Δrest   -0.0 WR  60.0 n 15
+  C05 metà a +15% e tetto B02 sul resto                                      26,138 ( -31.7) ×0.660 ΔDD  -4.2 Δrest  +47.9 WR  70.6 n 17
+  C06 metà a +15% e trailing B09 sul resto                                   25,228 ( -31.9) ×0.637 ΔDD  -4.4 Δrest  +45.7 WR  70.6 n 17
+  C07 metà alla chiusura oltre EMA10 con ≥ +20%                              39,572 ( -27.5) ×1.000 ΔDD  +0.0 Δrest   +0.0 WR  60.0 n 15
+  C08 metà sull'incrocio MACD contro con ≥ +20%                              41,422 ( -27.5) ×1.047 ΔDD  +0.0 Δrest   +4.9 WR  60.0 n 15
+  C09 trailing che accelera (−0,2 ATRw a ogni nuovo massimo settimanale,     41,685 ( -26.4) ×1.053 ΔDD  +1.1 Δrest  +18.2 WR  62.5 n 16
+  C10 trailing 1,5 ATRw dopo un'espansione dell'ATR giornaliero (2× la m     39,697 ( -27.5) ×1.003 ΔDD  +0.0 Δrest   +0.0 WR  60.0 n 15
+
+== BE21 · capitale finale da 10.000 $ (calo massimo %), rapporto con W3.2, Δ calo massimo, Δ restituzione mediana
+  Buy & hold                                                                 16,990 ( -76.8)
+  W3.2                                                                       62,196 ( -20.2)
+  A01 metà a +15% (base da battere)                                          46,765 ( -15.1) ×0.752 ΔDD  +5.1 Δrest  +32.6 WR  82.8 n 29
+  A02 metà a +30%                                                            69,759 ( -17.2) ×1.122 ΔDD  +3.0 Δrest  +32.6 WR  75.9 n 29
+  A03 1/3 a +10% e 1/3 a +20% (F1-G1)                                        42,023 ( -12.6) ×0.676 ΔDD  +7.6 Δrest  +43.5 WR  86.2 n 29
+  A04 tutto a +15%, rientro alla decisione settimanale                       44,291 ( -22.9) ×0.712 ΔDD  -2.7 Δrest   +2.5 WR  71.0 n 69
+  A05 scalini +30%/−10% (F2 scelto in IS)                                    50,556 ( -24.3) ×0.813 ΔDD  -4.1 Δrest  +18.8 WR  65.7 n 35
+  A06 scalini +20%/−15% (esempio)                                            40,739 ( -26.4) ×0.655 ΔDD  -6.2 Δrest  +11.2 WR  66.7 n 36
+  A07 F3-M50 del registro (con stop −20%)                                    62,259 ( -18.8) ×1.001 ΔDD  +1.4 Δrest  +16.7 WR  80.0 n 30
+  A08 META-30G del registro                                                  81,745 ( -15.3) ×1.314 ΔDD  +4.9 Δrest  +30.1 WR  75.9 n 29
+  A09 F4-FLOW del registro (con stop −20%)                                   77,779 ( -19.7) ×1.250 ΔDD  +0.5 Δrest  +32.3 WR  76.7 n 30
+  A10 metà con funding affollato dal proprio lato                            51,823 ( -20.2) ×0.833 ΔDD  +0.0 Δrest  +19.7 WR  79.3 n 29
+  A11 eccesso short A1,5|B3, metà (lezione 141)                              68,719 ( -20.2) ×1.105 ΔDD  +0.0 Δrest   -0.0 WR  79.3 n 29
+  A12 eccesso A2|B4 long e short, metà                                       50,959 ( -20.2) ×0.819 ΔDD  +0.0 Δrest   -0.0 WR  75.9 n 29
+  B01 tetto: da +20% conserva il 50%, tutto                                  49,314 ( -21.2) ×0.793 ΔDD  -1.0 Δrest  +15.8 WR  66.7 n 36
+  B02 tetto: da +30% conserva il 50%, tutto                                  51,439 ( -24.0) ×0.827 ΔDD  -3.8 Δrest  +15.5 WR  69.7 n 33
+  B03 tetto: da +30% conserva il 50%, metà                                   62,798 ( -18.5) ×1.010 ΔDD  +1.7 Δrest  +11.8 WR  75.9 n 29
+  B04 tetto progressivo 25/50/75% da +20/+40/+80%                            60,872 ( -21.0) ×0.979 ΔDD  -0.8 Δrest   +7.5 WR  75.0 n 32
+  B05 chiusura settimanale oltre EMA10 con ≥ +20%, tutto                     62,196 ( -20.2) ×1.000 ΔDD  +0.0 Δrest   +0.0 WR  75.9 n 29
+  B06 chiusura settimanale oltre EMA10 con ≥ +40%, tutto                     62,196 ( -20.2) ×1.000 ΔDD  +0.0 Δrest   +0.0 WR  75.9 n 29
+  B07 incrocio MACD 12/26/9 contro con ≥ +20%, tutto                         60,975 ( -20.2) ×0.980 ΔDD  +0.0 Δrest   +7.5 WR  75.9 n 29
+  B08 incrocio MACD 12/26/9 contro con ≥ +40%, tutto                         62,647 ( -20.3) ×1.007 ΔDD  -0.1 Δrest   +1.9 WR  75.9 n 29
+  B09 trailing 1,5 ATRw dopo +30%                                            43,651 ( -24.8) ×0.702 ΔDD  -4.6 Δrest   -1.1 WR  68.6 n 35
+  B10 trailing 1,5 ATRw dopo +50%                                            60,924 ( -22.1) ×0.980 ΔDD  -1.9 Δrest   -0.0 WR  73.3 n 30
+  B11 trailing 3 ATR giornalieri dopo +30%                                   44,840 ( -24.3) ×0.721 ΔDD  -4.1 Δrest  +14.2 WR  66.7 n 36
+  B12 trailing 3 ATR giornalieri dopo +50%                                   61,162 ( -21.7) ×0.983 ΔDD  -1.5 Δrest   +0.2 WR  73.3 n 30
+  B13 opzione 10% fuori dal denaro, 30 g, da +20%                            41,109 ( -20.6) ×0.661 ΔDD  -0.4 Δrest   -1.4 WR  69.0 n 29
+  B14 opzione allo strike che conserva il 50%, 45 g, da +30%                 48,341 ( -20.5) ×0.777 ΔDD  -0.3 Δrest   +4.6 WR  75.9 n 29
+  B15 trailing 1,5 ATRw dopo +30% sulla metà                                 60,953 ( -18.3) ×0.980 ΔDD  +1.9 Δrest  +14.1 WR  75.9 n 29
+  B16 tetto su chiusura settimanale: da +30% conserva il 50%                 49,381 ( -26.1) ×0.794 ΔDD  -5.9 Δrest   +7.5 WR  68.8 n 32
+  C01 metà dopo 13 settimane con ≥ +15%                                      76,948 ( -18.0) ×1.237 ΔDD  +2.2 Δrest  +22.4 WR  75.9 n 29
+  C02 metà dopo 26 settimane con ≥ +15%                                      65,376 ( -20.2) ×1.051 ΔDD  +0.0 Δrest   -0.0 WR  75.9 n 29
+  C03 metà a +2R                                                             61,032 ( -20.3) ×0.981 ΔDD  -0.1 Δrest   -0.0 WR  75.9 n 29
+  C04 metà a +3R                                                             62,214 ( -20.2) ×1.000 ΔDD  +0.0 Δrest   +0.0 WR  75.9 n 29
+  C05 metà a +15% e tetto B02 sul resto                                      36,974 ( -19.5) ×0.595 ΔDD  +0.7 Δrest  +40.4 WR  75.8 n 33
+  C06 metà a +15% e trailing B09 sul resto                                   32,417 ( -20.3) ×0.521 ΔDD  -0.1 Δrest  +31.8 WR  74.3 n 35
+  C07 metà alla chiusura oltre EMA10 con ≥ +20%                              62,196 ( -20.2) ×1.000 ΔDD  +0.0 Δrest   +0.0 WR  75.9 n 29
+  C08 metà sull'incrocio MACD contro con ≥ +20%                              68,254 ( -20.3) ×1.097 ΔDD  -0.1 Δrest   +7.5 WR  75.9 n 29
+  C09 trailing che accelera (−0,2 ATRw a ogni nuovo massimo settimanale,     58,428 ( -21.6) ×0.939 ΔDD  -1.4 Δrest  +14.5 WR  71.9 n 32
+  C10 trailing 1,5 ATRw dopo un'espansione dell'ATR giornaliero (2× la m     62,259 ( -20.2) ×1.001 ΔDD  +0.0 Δrest   +0.0 WR  75.9 n 29
+
+== ALT · capitale finale da 10.000 $ (calo massimo %), rapporto con W3.2, Δ calo massimo, Δ restituzione mediana
+  Buy & hold                                                                 33,372 ( -85.3)
+  W3.2                                                                       18,042 ( -22.2)
+  A01 metà a +15% (base da battere)                                          13,997 ( -19.5) ×0.776 ΔDD  +2.7 Δrest  +33.6 WR  49.0 n 1733
+  A02 metà a +30%                                                            14,789 ( -21.7) ×0.820 ΔDD  +0.5 Δrest  +29.6 WR  45.3 n 1733
+  A03 1/3 a +10% e 1/3 a +20% (F1-G1)                                        12,723 ( -18.2) ×0.705 ΔDD  +4.0 Δrest  +44.8 WR  52.8 n 1733
+  A04 tutto a +15%, rientro alla decisione settimanale                        9,564 ( -35.4) ×0.530 ΔDD -13.2 Δrest  +24.7 WR  63.0 n 3277
+  A05 scalini +30%/−10% (F2 scelto in IS)                                    14,099 ( -27.4) ×0.781 ΔDD  -5.2 Δrest   +3.2 WR  44.1 n 2087
+  A06 scalini +20%/−15% (esempio)                                            14,564 ( -27.4) ×0.807 ΔDD  -5.2 Δrest   +9.0 WR  49.6 n 2124
+  A07 F3-M50 del registro (con stop −20%)                                    14,884 ( -20.4) ×0.825 ΔDD  +1.8 Δrest  +14.8 WR  39.0 n 2026
+  A08 META-30G del registro                                                  17,277 ( -21.6) ×0.958 ΔDD  +0.6 Δrest  +17.3 WR  41.7 n 1733
+  A09 F4-FLOW del registro (con stop −20%)                                   15,802 ( -19.8) ×0.876 ΔDD  +2.4 Δrest  +13.1 WR  35.9 n 2026
+  A10 metà con funding affollato dal proprio lato                            15,890 ( -20.6) ×0.881 ΔDD  +1.6 Δrest  +19.6 WR  42.5 n 1733
+  A11 eccesso short A1,5|B3, metà (lezione 141)                              18,046 ( -22.3) ×1.000 ΔDD  -0.1 Δrest   +0.7 WR  38.7 n 1733
+  A12 eccesso A2|B4 long e short, metà                                       15,288 ( -22.2) ×0.847 ΔDD  +0.0 Δrest   +8.4 WR  39.7 n 1733
+  B01 tetto: da +20% conserva il 50%, tutto                                  15,037 ( -28.1) ×0.833 ΔDD  -5.9 Δrest  +17.8 WR  49.7 n 2179
+  B02 tetto: da +30% conserva il 50%, tutto                                  16,689 ( -25.5) ×0.925 ΔDD  -3.3 Δrest  +17.7 WR  43.4 n 1921
+  B03 tetto: da +30% conserva il 50%, metà                                   16,820 ( -22.5) ×0.932 ΔDD  -0.3 Δrest   +8.7 WR  41.8 n 1733
+  B04 tetto progressivo 25/50/75% da +20/+40/+80%                            15,424 ( -25.7) ×0.855 ΔDD  -3.5 Δrest   +4.5 WR  49.1 n 2039
+  B05 chiusura settimanale oltre EMA10 con ≥ +20%, tutto                     17,870 ( -22.6) ×0.991 ΔDD  -0.4 Δrest   -3.4 WR  38.9 n 1798
+  B06 chiusura settimanale oltre EMA10 con ≥ +40%, tutto                     18,054 ( -22.3) ×1.001 ΔDD  -0.1 Δrest   -2.5 WR  38.9 n 1766
+  B07 incrocio MACD 12/26/9 contro con ≥ +20%, tutto                         17,990 ( -20.7) ×0.997 ΔDD  +1.5 Δrest   +6.6 WR  38.8 n 1680
+  B08 incrocio MACD 12/26/9 contro con ≥ +40%, tutto                         17,944 ( -21.4) ×0.995 ΔDD  +0.8 Δrest   +2.8 WR  38.4 n 1688
+  B09 trailing 1,5 ATRw dopo +30%                                            16,949 ( -24.9) ×0.939 ΔDD  -2.7 Δrest   +4.3 WR  40.7 n 1866
+  B10 trailing 1,5 ATRw dopo +50%                                            17,360 ( -24.5) ×0.962 ΔDD  -2.3 Δrest   +1.5 WR  38.6 n 1811
+  B11 trailing 3 ATR giornalieri dopo +30%                                   16,852 ( -26.3) ×0.934 ΔDD  -4.1 Δrest   -1.3 WR  42.7 n 1964
+  B12 trailing 3 ATR giornalieri dopo +50%                                   17,200 ( -24.5) ×0.953 ΔDD  -2.3 Δrest   -3.9 WR  39.3 n 1834
+  B13 opzione 10% fuori dal denaro, 30 g, da +20%                            18,042 ( -22.2) ×1.000 ΔDD  +0.0 Δrest   +0.0 WR  38.7 n 1733
+  B14 opzione allo strike che conserva il 50%, 45 g, da +30%                 18,042 ( -22.2) ×1.000 ΔDD  +0.0 Δrest   +0.0 WR  38.7 n 1733
+  B15 trailing 1,5 ATRw dopo +30% sulla metà                                 17,242 ( -22.0) ×0.956 ΔDD  +0.2 Δrest   +6.6 WR  40.1 n 1733
+  B16 tetto su chiusura settimanale: da +30% conserva il 50%                 18,451 ( -22.9) ×1.023 ΔDD  -0.7 Δrest   +4.8 WR  42.0 n 1805
+  C01 metà dopo 13 settimane con ≥ +15%                                      18,068 ( -21.7) ×1.001 ΔDD  +0.5 Δrest  +12.4 WR  40.0 n 1733
+  C02 metà dopo 26 settimane con ≥ +15%                                      18,059 ( -21.9) ×1.001 ΔDD  +0.3 Δrest   +0.7 WR  38.7 n 1733
+  C03 metà a +2R                                                             16,376 ( -22.9) ×0.908 ΔDD  -0.7 Δrest   +1.8 WR  38.7 n 1733
+  C04 metà a +3R                                                             17,240 ( -22.8) ×0.956 ΔDD  -0.6 Δrest   +0.0 WR  38.7 n 1733
+  C05 metà a +15% e tetto B02 sul resto                                      13,183 ( -21.9) ×0.731 ΔDD  +0.3 Δrest  +42.2 WR  50.9 n 1921
+  C06 metà a +15% e trailing B09 sul resto                                   13,273 ( -22.2) ×0.736 ΔDD  +0.0 Δrest  +33.8 WR  50.0 n 1866
+  C07 metà alla chiusura oltre EMA10 con ≥ +20%                              18,101 ( -21.9) ×1.003 ΔDD  +0.3 Δrest   +2.6 WR  38.9 n 1733
+  C08 metà sull'incrocio MACD contro con ≥ +20%                              18,152 ( -21.9) ×1.006 ΔDD  +0.3 Δrest   +2.2 WR  38.8 n 1733
+  C09 trailing che accelera (−0,2 ATRw a ogni nuovo massimo settimanale,     17,169 ( -22.9) ×0.952 ΔDD  -0.7 Δrest   +0.1 WR  39.3 n 1785
+  C10 trailing 1,5 ATRw dopo un'espansione dell'ATR giornaliero (2× la m     17,886 ( -23.6) ×0.991 ΔDD  -1.4 Δrest   +4.2 WR  39.7 n 1802
+
+== BTC18 · capitale finale da 10.000 $ (calo massimo %), rapporto con W3.2, Δ calo massimo, Δ restituzione mediana
+  Buy & hold                                                                 43,492 ( -81.2)
+  W3.2                                                                      242,755 ( -37.3)
+  A01 metà a +15% (base da battere)                                         128,467 ( -30.4) ×0.529 ΔDD  +6.9 Δrest  +23.1 WR  78.3 n 23
+  A02 metà a +30%                                                           232,461 ( -31.1) ×0.958 ΔDD  +6.2 Δrest  +23.1 WR  78.3 n 23
+  A03 1/3 a +10% e 1/3 a +20% (F1-G1)                                        93,088 ( -30.4) ×0.384 ΔDD  +6.9 Δrest  +30.8 WR  82.6 n 23
+  A04 tutto a +15%, rientro alla decisione settimanale                      136,262 ( -30.4) ×0.561 ΔDD  +6.9 Δrest  +10.1 WR  71.7 n 53
+  A05 scalini +30%/−10% (F2 scelto in IS)                                   195,775 ( -30.4) ×0.806 ΔDD  +6.9 Δrest   +5.9 WR  66.7 n 27
+  A06 scalini +20%/−15% (esempio)                                           156,491 ( -32.8) ×0.645 ΔDD  +4.5 Δrest   -0.3 WR  66.7 n 27
+  A07 F3-M50 del registro (con stop −20%)                                   204,895 ( -34.8) ×0.844 ΔDD  +2.5 Δrest  +15.5 WR  66.7 n 27
+  A08 META-30G del registro                                                 301,628 ( -31.2) ×1.242 ΔDD  +6.1 Δrest  +18.8 WR  78.3 n 23
+  A09 F4-FLOW del registro (con stop −20%)                                  293,498 ( -40.1) ×1.209 ΔDD  -2.8 Δrest  +19.4 WR  66.7 n 27
+  A10 metà con funding affollato dal proprio lato                           196,895 ( -37.3) ×0.811 ΔDD  +0.0 Δrest   +9.5 WR  78.3 n 23
+  A11 eccesso short A1,5|B3, metà (lezione 141)                             280,060 ( -37.3) ×1.154 ΔDD  +0.0 Δrest  +17.4 WR  78.3 n 23
+  A12 eccesso A2|B4 long e short, metà                                      132,290 ( -31.6) ×0.545 ΔDD  +5.7 Δrest  +11.7 WR  78.3 n 23
+  B01 tetto: da +20% conserva il 50%, tutto                                 176,411 ( -34.5) ×0.727 ΔDD  +2.8 Δrest   +1.2 WR  67.9 n 28
+  B02 tetto: da +30% conserva il 50%, tutto                                 198,148 ( -37.3) ×0.816 ΔDD  +0.0 Δrest   +0.6 WR  72.0 n 25
+  B03 tetto: da +30% conserva il 50%, metà                                  259,567 ( -37.3) ×1.069 ΔDD  +0.0 Δrest   +0.4 WR  78.3 n 23
+  B04 tetto progressivo 25/50/75% da +20/+40/+80%                           256,631 ( -31.4) ×1.057 ΔDD  +5.9 Δrest   +0.0 WR  75.0 n 24
+  B05 chiusura settimanale oltre EMA10 con ≥ +20%, tutto                    255,060 ( -37.3) ×1.051 ΔDD  +0.0 Δrest   +0.7 WR  78.3 n 23
+  B06 chiusura settimanale oltre EMA10 con ≥ +40%, tutto                    242,755 ( -37.3) ×1.000 ΔDD  +0.0 Δrest   +0.0 WR  78.3 n 23
+  B07 incrocio MACD 12/26/9 contro con ≥ +20%, tutto                        254,050 ( -37.3) ×1.046 ΔDD  +0.0 Δrest  +19.3 WR  78.3 n 23
+  B08 incrocio MACD 12/26/9 contro con ≥ +40%, tutto                        262,675 ( -37.3) ×1.082 ΔDD  +0.0 Δrest  +12.4 WR  78.3 n 23
+  B09 trailing 1,5 ATRw dopo +30%                                           181,079 ( -31.3) ×0.746 ΔDD  +6.0 Δrest  +11.6 WR  70.4 n 27
+  B10 trailing 1,5 ATRw dopo +50%                                           244,942 ( -31.3) ×1.009 ΔDD  +6.0 Δrest   -3.9 WR  75.0 n 24
+  B11 trailing 3 ATR giornalieri dopo +30%                                  164,226 ( -34.2) ×0.676 ΔDD  +3.1 Δrest   +0.5 WR  65.5 n 29
+  B12 trailing 3 ATR giornalieri dopo +50%                                  236,025 ( -34.2) ×0.972 ΔDD  +3.1 Δrest   -3.9 WR  75.0 n 24
+  B13 opzione 10% fuori dal denaro, 30 g, da +20%                           145,195 ( -37.3) ×0.598 ΔDD  +0.0 Δrest   +3.3 WR  69.6 n 23
+  B14 opzione allo strike che conserva il 50%, 45 g, da +30%                175,311 ( -37.3) ×0.722 ΔDD  +0.0 Δrest   -4.8 WR  78.3 n 23
+  B15 trailing 1,5 ATRw dopo +30% sulla metà                                268,800 ( -34.3) ×1.107 ΔDD  +3.0 Δrest   +8.9 WR  78.3 n 23
+  B16 tetto su chiusura settimanale: da +30% conserva il 50%                185,351 ( -37.3) ×0.763 ΔDD  +0.0 Δrest   -0.0 WR  72.0 n 25
+  C01 metà dopo 13 settimane con ≥ +15%                                     325,143 ( -37.3) ×1.339 ΔDD  +0.0 Δrest  +14.3 WR  78.3 n 23
+  C02 metà dopo 26 settimane con ≥ +15%                                     260,956 ( -37.3) ×1.075 ΔDD  +0.0 Δrest   +3.9 WR  78.3 n 23
+  C03 metà a +2R                                                            224,279 ( -30.6) ×0.924 ΔDD  +6.7 Δrest  +11.7 WR  78.3 n 23
+  C04 metà a +3R                                                            251,635 ( -30.4) ×1.037 ΔDD  +6.9 Δrest   +0.0 WR  78.3 n 23
+  C05 metà a +15% e tetto B02 sul resto                                      98,095 ( -30.4) ×0.404 ΔDD  +6.9 Δrest  +23.4 WR  72.0 n 25
+  C06 metà a +15% e trailing B09 sul resto                                   87,466 ( -30.4) ×0.360 ΔDD  +6.9 Δrest  +28.9 WR  70.4 n 27
+  C07 metà alla chiusura oltre EMA10 con ≥ +20%                             248,907 ( -37.3) ×1.025 ΔDD  +0.0 Δrest   +0.7 WR  78.3 n 23
+  C08 metà sull'incrocio MACD contro con ≥ +20%                             281,752 ( -37.3) ×1.161 ΔDD  +0.0 Δrest   +7.2 WR  78.3 n 23
+  C09 trailing che accelera (−0,2 ATRw a ogni nuovo massimo settimanale,    237,561 ( -32.5) ×0.979 ΔDD  +4.8 Δrest   +8.5 WR  72.0 n 25
+  C10 trailing 1,5 ATRw dopo un'espansione dell'ATR giornaliero (2× la m    224,808 ( -31.2) ×0.926 ΔDD  +6.1 Δrest   -0.0 WR  79.2 n 24
+
+== verdetti (Holm m = 38)
+  A01 metà a +15% (base da battere)                                      p 0.9650 Holm no placebo 1.0 criteri -b--e---i-- → respinta
+  A02 metà a +30%                                                        p 0.8651 Holm no placebo 1.0 criteri -b--e---i-- → respinta
+  A03 1/3 a +10% e 1/3 a +20% (F1-G1)                                    p 0.9755 Holm no placebo 1.0 criteri -b--e------ → respinta
+  A04 tutto a +15%, rientro alla decisione settimanale                   p 1.0000 Holm no placebo 1.0 criteri ----e----j- → respinta
+  A05 scalini +30%/−10% (F2 scelto in IS)                                p 0.9960 Holm no placebo 1.0 criteri ---------j- → respinta
+  A06 scalini +20%/−15% (esempio)                                        p 0.9890 Holm no placebo 0.945273631840796 criteri ---------j- → respinta
+  A07 F3-M50 del registro (con stop −20%)                                p 0.7431 Holm no placebo 1.0 criteri ----e------ → respinta
+  A08 META-30G del registro                                              p 0.6747 Holm no placebo 0.9950248756218906 criteri abcdefg-i-- → resta ipotesi
+  A09 F4-FLOW del registro (con stop −20%)                               p 0.7741 Holm no placebo 1.0 criteri ----e---i-- → respinta
+  A10 metà con funding affollato dal proprio lato                        p 0.8936 Holm no placebo 0.9950248756218906 criteri -b--e------ → respinta
+  A11 eccesso short A1,5|B3, metà (lezione 141)                          p 0.5012 Holm no placebo 0.7313432835820896 criteri a-cd-----j- → respinta
+  A12 eccesso A2|B4 long e short, metà                                   p 0.9875 Holm no placebo 0.04975124378109453 criteri ----e--h-j- → respinta
+  B01 tetto: da +20% conserva il 50%, tutto                              p 0.9820 Holm no placebo 1.0 criteri ---------j- → respinta
+  B02 tetto: da +30% conserva il 50%, tutto                              p 0.8946 Holm no placebo 1.0 criteri ---------j- → respinta
+  B03 tetto: da +30% conserva il 50%, metà                               p 0.6982 Holm no placebo 1.0 criteri --cde-g--j- → respinta
+  B04 tetto progressivo 25/50/75% da +20/+40/+80%                        p 0.9595 Holm no placebo 0.9950248756218906 criteri ---d-----j- → respinta
+  B05 chiusura settimanale oltre EMA10 con ≥ +20%, tutto                 p 0.7456 Holm no placebo 0.004975124378109453 criteri a--d---h-j- → respinta
+  B06 chiusura settimanale oltre EMA10 con ≥ +40%, tutto                 p 0.5297 Holm no placebo 0.009950248756218905 criteri a-cd---h-j- → respinta
+  B07 incrocio MACD 12/26/9 contro con ≥ +20%, tutto                     p 0.4518 Holm no placebo 0.009950248756218905 criteri a-cd---h-j- → respinta
+  B08 incrocio MACD 12/26/9 contro con ≥ +40%, tutto                     p 0.5147 Holm no placebo 0.14427860696517414 criteri a-cd--g--j- → respinta
+  B09 trailing 1,5 ATRw dopo +30%                                        p 0.8596 Holm no placebo 0.2537313432835821 criteri ---------j- → respinta
+  B10 trailing 1,5 ATRw dopo +50%                                        p 0.7646 Holm no placebo 0.11442786069651742 criteri a--d-----j- → respinta
+  B11 trailing 3 ATR giornalieri dopo +30%                               p 0.8531 Holm no placebo 1.0 criteri ---------j- → respinta
+  B12 trailing 3 ATR giornalieri dopo +50%                               p 0.8771 Holm no placebo 1.0 criteri a--d-----j- → respinta
+  B13 opzione 10% fuori dal denaro, 30 g, da +20%                        p 0.9970 Holm no placebo 1.0 criteri ----·------ → respinta
+  B14 opzione allo strike che conserva il 50%, 45 g, da +30%             p 0.9700 Holm no placebo 1.0 criteri ----·----j- → respinta
+  B15 trailing 1,5 ATRw dopo +30% sulla metà                             p 0.6242 Holm no placebo 1.0 criteri --cdefg---- → respinta
+  B16 tetto su chiusura settimanale: da +30% conserva il 50%             p 0.2704 Holm no placebo 0.6716417910447762 criteri ---------j- → respinta
+  C01 metà dopo 13 settimane con ≥ +15%                                  p 0.3488 Holm no placebo 0.024875621890547265 criteri a-cd-fghij- → respinta
+  C02 metà dopo 26 settimane con ≥ +15%                                  p 0.3528 Holm no placebo 0.004975124378109453 criteri a-cd---h-j- → respinta
+  C03 metà a +2R                                                         p 0.9815 Holm no placebo 1.0 criteri --cde----j- → respinta
+  C04 metà a +3R                                                         p 0.9345 Holm no placebo 1.0 criteri a-cde----j- → respinta
+  C05 metà a +15% e tetto B02 sul resto                                  p 0.9855 Holm no placebo 1.0 criteri -b--e------ → respinta
+  C06 metà a +15% e trailing B09 sul resto                               p 0.9850 Holm no placebo 0.9800995024875622 criteri -b--e----j- → respinta
+  C07 metà alla chiusura oltre EMA10 con ≥ +20%                          p 0.2754 Holm no placebo 0.9104477611940298 criteri a-cd-----j- → respinta
+  C08 metà sull'incrocio MACD contro con ≥ +20%                          p 0.1589 Holm no placebo 0.1691542288557214 criteri a-cd-----j- → respinta
+  C09 trailing che accelera (−0,2 ATRw a ogni nuovo massimo settimanale, p 0.9680 Holm no placebo 0.024875621890547265 criteri ---d---h-j- → respinta
+  C10 trailing 1,5 ATRw dopo un'espansione dell'ATR giornaliero (2× la m p 0.5537 Holm no placebo 0.014925373134328358 criteri a--d---h-j- → respinta
+
+tempi (s): griglia rischio 7, varianti, vicini, sensibilità 87, prove e placebo 3048, sensibilità finali 4, totale 3145

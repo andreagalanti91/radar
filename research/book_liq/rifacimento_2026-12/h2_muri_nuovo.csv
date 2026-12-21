@@ -1,0 +1,22 @@
+insieme,esito,n_episodi,k,freq_%,ic95_%,casuale_%,diff_punti,p_perm,indizio
+H2 tutti,raggiunto,90,79,87.8,79-93,75.3,12.5,0.005,True
+H2 tutti,superato,90,72,80.0,71-87,69.0,11.0,0.022,True
+H2 tutti,rimbalzo,90,18,20.0,13-29,17.5,2.5,0.579,False
+H2 muri bid (supporto),raggiunto,52,47,90.4,79-96,79.7,10.7,0.051,False
+H2 muri bid (supporto),superato,52,43,82.7,70-91,74.2,8.5,0.188,False
+H2 muri bid (supporto),rimbalzo,52,9,17.3,9-30,18.4,-1.1,0.866,False
+H2 muri ask (resistenza),raggiunto,38,32,84.2,70-93,69.7,14.5,0.044,True
+H2 muri ask (resistenza),superato,38,29,76.3,61-87,62.3,14.0,0.087,False
+H2 muri ask (resistenza),rimbalzo,38,9,23.7,13-39,16.6,7.1,0.273,False
+vicini R≥2.5 d≥0.3%,raggiunto,160,132,82.5,76-88,76.1,6.4,0.055,False
+vicini R≥2.5 d≥0.3%,superato,160,122,76.2,69-82,69.6,6.6,0.064,False
+vicini R≥2.5 d≥0.3%,rimbalzo,160,28,17.5,12-24,17.6,-0.1,1.0,False
+vicini R≥4.0 d≥0.3%,raggiunto,45,37,82.2,69-91,72.1,10.1,0.138,False
+vicini R≥4.0 d≥0.3%,superato,45,34,75.6,61-86,66.0,9.5,0.189,False
+vicini R≥4.0 d≥0.3%,rimbalzo,45,8,17.8,9-31,17.0,0.8,1.0,False
+vicini R≥3.0 d≥0.2%,raggiunto,102,90,88.2,81-93,77.3,10.9,0.003,True
+vicini R≥3.0 d≥0.2%,superato,102,79,77.5,68-84,70.8,6.6,0.14,False
+vicini R≥3.0 d≥0.2%,rimbalzo,102,22,21.6,15-31,17.9,3.7,0.369,False
+vicini R≥3.0 d≥0.5%,raggiunto,76,64,84.2,74-91,72.4,11.8,0.02,True
+vicini R≥3.0 d≥0.5%,superato,76,60,78.9,69-87,66.5,12.5,0.024,True
+vicini R≥3.0 d≥0.5%,rimbalzo,76,12,15.8,9-26,16.7,-1.0,0.871,False
