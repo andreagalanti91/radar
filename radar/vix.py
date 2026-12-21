@@ -66,9 +66,13 @@ def _yahoo() -> dict:
 
 def _fred() -> dict:
     start = (pd.Timestamp(datetime.now(timezone.utc).date()) - pd.Timedelta(days=370)).date()
-    r = requests.get(FRED, params={"id": "VIXCLS", "cosd": str(start)}, timeout=TIMEOUT)
-    r.raise_for_status()
-    d = pd.read_csv(io.StringIO(r.text))
+    from . import fred   # API ufficiale con la chiave se c'è (dal runner fredgraph risponde 403)
+
+    def grafico() -> str:
+        r = requests.get(FRED, params={"id": "VIXCLS", "cosd": str(start)}, timeout=TIMEOUT)
+        r.raise_for_status()
+        return r.text
+    d = pd.read_csv(io.StringIO(fred.csv_o_api("VIXCLS", str(start), grafico)))
     if "VIXCLS" not in d.columns:
         raise ValueError("FRED VIXCLS: risposta senza la colonna attesa")
     s = pd.to_numeric(d.set_index(d.columns[0])["VIXCLS"], errors="coerce").dropna()

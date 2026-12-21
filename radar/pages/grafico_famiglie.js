@@ -143,7 +143,7 @@
     dwNote.innerHTML = `<b>Dwell Levels</b> (${esc(dwSub())}): ${esc(NOTA_DW)}${DW && DW.calcolato ? ` Livelli del giorno, calcolati ${esc(DW.calcolato)}${DW.fonte ? " da candele 15m " + esc(DW.fonte) : ""}.` : ""}${DW && DW.notaDati && dwUsa() ? " " + esc(DW.notaDati) : ""}${DW && DW.storico.length ? ` Tratti tenui: i livelli dei giorni passati, ciascuno sui giorni in cui era nella lista (${nfIT(DW.storico.length, 0)} dal ${esc(new Date(DW.storico[0][1] * 864e5).toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }))}).` : ""}${DW && DW.zone.length ? " Linee intere tenui: zone storiche, dove il prezzo è rimasto in lista almeno 20 giorni dal 2020; più marcate = più giorni." : ""}`;
   };
   dwDraw();
-  const sw = $("gxSw"); if (sw) sw.appendChild(dw);
+  const sw = $("gxSw"); if (sw) sw.insertBefore(dw, sw.firstChild);   // 21/12: in testa alla riga (prima restava fuori vista)
   const wrap = document.querySelector("#gxCard .gxWrap"); if (wrap) wrap.parentNode.insertBefore(dwNote, wrap.nextSibling);
   dw.addEventListener("click", e => { e.stopPropagation(); if (dw.disabled) return; dwOn = !dwOn;
     try { localStorage.setItem(KDW, dwOn ? "1" : "0"); } catch (_) {}
@@ -177,7 +177,7 @@
       WS.ev = wsEv(WS.doc[ws.w], "BTC"); }
     catch (e) { WS.err = e.message || "errore"; WS.ev = []; }
     WS.busy = false; wsDraw(); if (window.gxMk) gxMk(); if (window.gxRe) gxRe(); };
-  if (sw) sw.appendChild(wb);
+  if (sw) sw.insertBefore(wb, sw.firstChild);   // 21/12: primo della riga dei filtri, visibile senza scorrere
   if (wrap) wrap.parentNode.insertBefore(wn, dwNote.nextSibling);
   wb.addEventListener("click", e => { e.stopPropagation(); ws.on = !ws.on; wsSave(); hovEl.hidden = true;
     if (ws.on) wsLoad(); else { WS.ev = []; wsDraw(); if (window.gxMk) gxMk(); if (window.gxRe) gxRe(); } });
