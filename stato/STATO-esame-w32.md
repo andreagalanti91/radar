@@ -1,6 +1,6 @@
 # STATO — Esame critico della W3.2 (ciclo di revisione)
 
-**Stato:** IN CORSO
+**Stato:** SOSPESO dall'utente il 21/12 alle ~21:20 UTC (agente della fase 1 fermato). Non riprendere senza una sua conferma
 
 ## Prompt originale
 «Ok è uscito opus 5.6. Avvia un ciclo di revisione su algoritmo strategia. Analizza e proponi nuove idee. Fai avvocato del diavolo e
@@ -19,7 +19,7 @@ short purtroppo. Accetto qualsiasi perdita. Procedi con revisione»
 ## Step
 1. [x] Correzioni README (posizioni del modello, dimensione, stop ETH, nessun fuori campione) e lezione 153
 2. [x] Revisione dei 14 test TradFi della fase 2a: 0/14 confermato, RISULTATI-2a.md, lezione 154, placebo corretto
-3. [ ] Esame W3.2, fase 1: PREREG + codice (research/esame_w32/); poi fase 2 una volta
+3. [~] Esame W3.2, fase 1 quasi finita (bozza versionata, NON approvata): PREREG, codice, 24 test scritti, conteggio delle prove. Mancano: tempo della prova completa (segnaposto @@TEMPO@@), ultimo giro dei test, rilettura del coordinatore. Fase 2 MAI eseguita: nessun esito visto
 4. [ ] Revisione indipendente, lezione, verdetto e idee
 5. [ ] Scheda di avvio 2027 da approvare con l'utente
 6. [ ] Sito: lo Scanner scrive «in uso, con capitale» (dashboard_template.html:3178) e altri testi → da correggere

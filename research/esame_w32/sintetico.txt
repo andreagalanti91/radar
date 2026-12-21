@@ -1,0 +1,12 @@
+esame_w32 · mercati sintetici · 30 alt, 199 estrazioni del flusso, D1_scelta = regola migliore del pannello scelta a posteriori, D1_W32 = W3.2 contro il massimo, dsr = 1 − DSR con le prove del conteggio centrale
+senza tendenze, flusso muto (nullo di tutti) (n = 200; Sharpe W3.2 mediano 0.30, migliore del pannello 0.89): quota p ≤ 0,05 / p ≤ 0,05/7 → D1_scelta 0.075/0.015, D1_W32 0.005/0.000, dsr 0.025/0.010, D2 0.065/0.005, D3 0.035/0.000, D4 0.030/0.000, D5 0.055/0.005, D6 0.000/0.000, D7 0.005/0.000
+tendenze moderate, flusso muto (nullo di D2–D5) (n = 200; Sharpe W3.2 mediano 0.73, migliore del pannello 1.24): quota p ≤ 0,05 / p ≤ 0,05/7 → D1_scelta 0.315/0.140, D1_W32 0.070/0.025, dsr 0.145/0.045, D2 0.040/0.005, D3 0.030/0.000, D4 0.050/0.010, D5 0.080/0.005, D6 0.010/0.010, D7 0.020/0.010
+tendenze forti, flusso muto (n = 60; Sharpe W3.2 mediano 1.43, migliore del pannello 2.04): quota p ≤ 0,05 / p ≤ 0,05/7 → D1_scelta 0.733/0.483, D1_W32 0.267/0.133, dsr 0.533/0.333, D2 0.067/0.000, D3 0.050/0.000, D4 0.067/0.000, D5 0.067/0.017, D6 0.100/0.017, D7 0.183/0.067
+tendenze moderate, flusso informato debole (n = 60; Sharpe W3.2 mediano 0.64, migliore del pannello 1.18): quota p ≤ 0,05 / p ≤ 0,05/7 → D1_scelta 0.283/0.133, D1_W32 0.067/0.017, dsr 0.183/0.067, D2 0.167/0.000, D3 0.050/0.000, D4 0.150/0.050, D5 0.083/0.017, D6 0.033/0.000, D7 0.033/0.000
+tendenze moderate, flusso informato (n = 60; Sharpe W3.2 mediano 0.87, migliore del pannello 1.23): quota p ≤ 0,05 / p ≤ 0,05/7 → D1_scelta 0.267/0.067, D1_W32 0.017/0.017, dsr 0.217/0.050, D2 0.183/0.000, D3 0.050/0.000, D4 0.383/0.083, D5 0.117/0.033, D6 0.033/0.000, D7 0.000/0.000
+tendenze moderate, flusso molto informato (n = 60; Sharpe W3.2 mediano 0.90, migliore del pannello 1.34): quota p ≤ 0,05 / p ≤ 0,05/7 → D1_scelta 0.233/0.133, D1_W32 0.050/0.033, dsr 0.217/0.083, D2 0.317/0.017, D3 0.083/0.017, D4 0.483/0.350, D5 0.183/0.050, D6 0.033/0.000, D7 0.017/0.000
+pari calo, vantaggio di Sharpe vero 0.0: quota p ≤ 0,05 0.058, p ≤ 0,05/7 0.013
+pari calo, vantaggio di Sharpe vero 0.3: quota p ≤ 0,05 0.168, p ≤ 0,05/7 0.045
+pari calo, vantaggio di Sharpe vero 0.6: quota p ≤ 0,05 0.417, p ≤ 0,05/7 0.122
+pari calo, vantaggio di Sharpe vero 0.9: quota p ≤ 0,05 0.627, p ≤ 0,05/7 0.315
+tempo 2060 s
