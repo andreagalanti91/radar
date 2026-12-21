@@ -8,6 +8,10 @@ name: Dati di ricerca con chiavi (manuale)
 #   chiave pubblica research/chiave_pubblica_ricerca.pem: solo la sessione di ricerca, che tiene la chiave privata, lo apre.
 # - Fra un giro e l'altro la cartella resta nella cache di Actions (privata al repository) per riprendere i lotti di Tiingo.
 on:
+  # ogni lunedì: tiene viva la cache privata dei dati fra un lotto mensile di Tiingo e l'altro (la cache di Actions scade dopo
+  # 7 giorni senza accessi); non scarica nulla e non usa le chiavi
+  schedule:
+    - cron: "41 6 * * 1"
   workflow_dispatch:
     inputs:
       argomenti:
@@ -19,7 +23,27 @@ permissions:
   contents: read
 
 jobs:
+  mantieni:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Ripristina la cartella (cache privata)
+        id: rip
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/dati_ricerca
+          key: dati-ricerca-tradfi-${{ github.run_id }}
+          restore-keys: dati-ricerca-tradfi-
+      - name: Risalva con una chiave nuova (rinnova la scadenza)
+        if: steps.rip.outputs.cache-matched-key != ''
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/dati_ricerca
+          key: dati-ricerca-tradfi-${{ github.run_id }}
+
   scarica:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:

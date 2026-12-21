@@ -82,7 +82,8 @@ def http_text(url: str, params: dict, timeout: int = TIMEOUT) -> str:
 
 def fetch_fred(sid: str, today: pd.Timestamp) -> pd.Series:
     start = (today - pd.Timedelta(days=HIST_DAYS)).date()
-    d = pd.read_csv(io.StringIO(http_text(FRED, {"id": sid, "cosd": str(start)})))
+    from . import fred   # API ufficiale con la chiave se c'è (dal runner fredgraph risponde 403)
+    d = pd.read_csv(io.StringIO(fred.csv_o_api(sid, str(start), lambda: http_text(FRED, {"id": sid, "cosd": str(start)}))))
     if sid not in d.columns:
         raise ValueError(f"FRED {sid}: risposta senza la colonna attesa")
     s = pd.to_numeric(d.set_index(d.columns[0])[sid], errors="coerce").dropna()   # "." e vuoti (mesi non pubblicati) scartati

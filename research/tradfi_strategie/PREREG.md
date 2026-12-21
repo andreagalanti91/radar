@@ -169,3 +169,9 @@ placebo senza deriva dei pesi né prestito.
 
 ## Deviazioni
 (nessuna)
+
+## ADDENDUM · 21/12/2026 sera (prima della fase 2b, nessun esito F6–F7 visto)
+Il file raw dei costituenti di fja05680/sp500 non è più raggiungibile con il nome usato (HTTP 404): il primo giro del workflow
+di download si è fermato su `--piano`. Correzione: `sp500_costituenti.csv.gz` versionato in questa cartella (stesso contenuto
+del file in `research/tradfi/cache/`, scaricato il 21/12 alle 16:04; licenza MIT, redistribuibile) e `scarica_chiavi.py` lo usa
+per primo. Regole, varianti, criteri e m di Holm invariati.

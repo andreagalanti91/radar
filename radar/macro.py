@@ -55,9 +55,13 @@ def _clean(s: pd.Series) -> pd.Series:
 # ------------------------------------------------------------------ fonti (rete)
 def _fred(sid: str) -> pd.Series:
     start = (_today() - pd.Timedelta(days=HIST_DAYS)).date()
-    r = requests.get(FRED, params={"id": sid, "cosd": str(start)}, timeout=TIMEOUT)
-    r.raise_for_status()
-    d = pd.read_csv(io.StringIO(r.text))
+    from . import fred   # API ufficiale con la chiave se c'è (dal runner fredgraph risponde 403)
+
+    def grafico() -> str:
+        r = requests.get(FRED, params={"id": sid, "cosd": str(start)}, timeout=TIMEOUT)
+        r.raise_for_status()
+        return r.text
+    d = pd.read_csv(io.StringIO(fred.csv_o_api(sid, str(start), grafico)))
     if sid not in d.columns:
         raise ValueError(f"FRED {sid}: risposta senza la colonna attesa")
     return _clean(d.set_index(d.columns[0])[sid])   # i giorni senza valore sono "." → scartati

@@ -35,11 +35,19 @@ def documenti_nuovi(cart: Path) -> dict:
     from radar import seguiti as S
     from radar import seguiti_metriche as M
     cart.mkdir(parents=True, exist_ok=True)
-    shutil.copy(DATI / "elenco.json", cart / "elenco.json")
+    NUOVE = ("rendimento", "qualita", "scenario_ordini", "w32", "twr", "annuo", "dd_max", "twr_dal_seguito", "vinte_corretta")
+    elenco = json.loads((DATI / "elenco.json").read_text())
+    for v in elenco:   # Wallet 1 resta «vecchio» anche quando il bot ha già scritto le chiavi nuove nei dati (ramo pubblicato)
+        if v.get("indirizzo") == W1 and isinstance(v.get("riepilogo"), dict):
+            v["riepilogo"] = {k: x for k, x in v["riepilogo"].items() if k not in NUOVE}
+    (cart / "elenco.json").write_text(json.dumps(elenco))
     docs = {}
     for a in (W1, W2, W3):
         d = json.loads((DATI / f"{a}.json").read_text())
-        if a != W1:
+        if a == W1:
+            for k in NUOVE:
+                d.pop(k, None)
+        else:
             S.azioni_ordini(d["ordini"], d["posizioni"])
             ch, ap = d["operazioni"]["chiuse"], d["operazioni"]["aperte"]
             d["rendimento"] = M.rendimento_con_seguito(d["serie"]["conto"], "2025-11-20")
