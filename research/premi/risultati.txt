@@ -1,0 +1,211 @@
+PREMI E CONFRONTI FRA MONETE · esiti della fase 2 (criteri: PREREG.md §6)
+
+P1a · primaria (regola, P 2024–26) +0.92 ± 0.92 punti l'anno, p 0.1949, Holm 0.3171 · tutto +5.35 ± 2.96 · S 2020–23 +8.65 ± 4.44
+   VERDETTO: premio esaurito: c'era nel 2020–23, non basta più oggi (non passa)
+     NO  1 Holm sulla prova 2024–26
+     NO  2 prova: eccesso ≥ +1 punto l'anno
+     sì  3 periodo intero: eccesso > 0
+     NO  4 ultime 104 settimane: eccesso > 0
+     NO  5 almeno 2 anni su 3 (2024, 2025, 2026) sopra la liquidità
+     sì  6 costi doppi: eccesso > 0 nella prova
+     NO  7 senza i 3 mesi migliori della prova: eccesso > 0
+     sì  8 vicini: almeno 5 su 6 sopra zero nella prova
+     sì  9 nessuna liquidazione
+   p_placebo 0.001 · placebo_med 2.657 · att 56.863 · att_p 40.523 · cicli 9 · ricariche 28 · riduzioni 18 · liquidazioni 0 · margine_min 0.024 · costi 0.071 · funding 0.641 · liq_sempre 0 · margine_min_sempre 0.017
+P1b · primaria (regola, P 2024–26) +1.21 ± 1.01 punti l'anno, p 0.1586, Holm 0.3171 · tutto +7.17 ± 4.16 · S 2020–23 +11.62 ± 6.39
+   VERDETTO: resta ipotesi (positivo ma non dimostrato o fragile)
+     NO  1 Holm sulla prova 2024–26
+     sì  2 prova: eccesso ≥ +1 punto l'anno
+     sì  3 periodo intero: eccesso > 0
+     sì  4 ultime 104 settimane: eccesso > 0
+     NO  5 almeno 2 anni su 3 (2024, 2025, 2026) sopra la liquidità
+     sì  6 costi doppi: eccesso > 0 nella prova
+     sì  7 senza i 3 mesi migliori della prova: eccesso > 0
+     sì  8 vicini: almeno 5 su 6 sopra zero nella prova
+     NO  9 nessuna liquidazione
+   p_placebo 0.001 · placebo_med 3.141 · att 54.622 · att_p 34.641 · cicli 8 · ricariche 45 · riduzioni 27 · liquidazioni 2 · margine_min -0.024 · costi 0.091 · funding 0.864 · liq_sempre 2 · margine_min_sempre -0.024
+P2 · primaria (lordo, tutto) +18.19 ± 10.25 punti l'anno, p 0.0419, Holm 0.1258 · S 2020–23 +25.29 ± 14.53 · P 2024–26 +9.19 ± 12.03
+   VERDETTO: respinta (non dimostrata)
+     NO  1 Holm sul periodo intero
+     sì  2 alfa > 0 in sviluppo e in prova
+     sì  3 placebo a pari rotazione p ≤ 0,05
+     sì  4 vicini: almeno 5 su 6 sopra zero in entrambi i campioni
+     sì  5 senza i 3 mesi migliori: alfa > 0
+     sì  6 senza le 3 monete migliori: alfa > 0
+     NO  8 netto dei costi, media semplice, sopra la liquidità (intero e prova)
+     NO  9 netto dei costi: alfa con p ≤ 0,10 sul periodo intero
+     NO  10 costi doppi: alfa > 0 (intero e prova)
+   rot 1.014 · rot_placebo 1.008 · p_placebo_netto 0.003 · p_placebo_lordo 0.002 · top3 THETAUSDT +21.5, BNBUSDT +13.2, RUNEUSDT +11.6 · peggior_settimana -10.815 · peggior_moneta XLMUSDT 2020-11-23 -8.66 · margine_giorno -31.040 · rf 3.059 · rf_p 4.264
+P3 · primaria (lordo, tutto) +23.80 ± 6.88 punti l'anno, p 0.0007, Holm 0.0027 · S 2020–23 +25.43 ± 10.23 · P 2024–26 +23.68 ± 10.05
+   VERDETTO: passa
+     sì  1 Holm sul periodo intero
+     sì  2 alfa > 0 in sviluppo e in prova
+     sì  3 placebo a pari rotazione p ≤ 0,05
+     sì  4 vicini: almeno 5 su 6 sopra zero in entrambi i campioni
+     sì  5 senza i 3 mesi migliori: alfa > 0
+     sì  6 senza le 3 monete migliori: alfa > 0
+     sì  7 oltre il momentum: alfa > 0 con t ≥ 1,65
+     sì  8 netto dei costi, media semplice, sopra la liquidità (intero e prova)
+     sì  9 netto dei costi: alfa con p ≤ 0,10 sul periodo intero
+     sì  10 costi doppi: alfa > 0 (intero e prova)
+   rot 0.984 · rot_placebo 0.979 · p_placebo_netto 0.001 · p_placebo_lordo 0.001 · top3 MKRUSDT +13.3, BNBUSDT +11.4, AVAXUSDT +10.8 · peggior_settimana -9.781 · peggior_moneta IOSTUSDT 2021-01-04 -4.97 · margine_giorno -30.994 · rf 3.059 · rf_p 4.264
+
+PROVE (punti % l'anno; ES = max fra blocchi e Newey–West; IC 90%)
+test                            serie   campione   n    alfa     es  es_blocchi  es_nw      t     df       p    lo90   hi90                    beta
+ P1a                           regola      tutto 356   5.349  2.965       2.841  2.965  1.804  5.846 0.06128  -0.440 11.139                        
+ P1a                           regola  S 2020–23 204   8.651  4.441       3.896  4.441  1.948  3.000 0.07329  -1.801 19.104                        
+ P1a                           regola  P 2024–26 152   0.918  0.915       0.666  0.915  1.003  3.000 0.19487  -1.236  3.071                        
+ P1a                           regola ultime 104 104  -0.035  0.373       0.233  0.373 -0.093  3.000 0.53408  -0.913  0.844                        
+ P1a                    sempre attiva      tutto 356   5.377  3.063       2.934  3.063  1.755  5.846 0.06550  -0.603 11.358                        
+ P1a                    sempre attiva  S 2020–23 204   8.905  4.504       3.954  4.504  1.977  3.000 0.07122  -1.694 19.505                        
+ P1a                    sempre attiva  P 2024–26 152   0.642  1.170       0.891  1.170  0.549  3.000 0.31071  -2.112  3.396                        
+ P1a                    sempre attiva ultime 104 104  -0.632  0.541       0.494  0.541 -1.169  3.000 0.83652  -1.905  0.641                        
+ P1a                      costi doppi      tutto 356   4.610  2.908       2.791  2.908  1.586  5.846 0.08262  -1.067 10.287                        
+ P1a                      costi doppi  S 2020–23 204   7.867  4.348       3.825  4.348  1.809  3.000 0.08405  -2.365 18.100                        
+ P1a                      costi doppi  P 2024–26 152   0.238  0.828       0.618  0.828  0.288  3.000 0.39618  -1.710  2.186                        
+ P1a                      costi doppi ultime 104 104  -0.502  0.406       0.267  0.406 -1.237  3.000 0.84803  -1.458  0.453                        
+ P1a          senza i 3 mesi migliori      tutto 343   3.642  1.810       1.682  1.810  2.012  5.596 0.04716   0.079  7.205                        
+ P1a          senza i 3 mesi migliori  S 2020–23 191   5.809  2.710       2.303  2.710  2.144  3.000 0.06072  -0.569 12.187                        
+ P1a          senza i 3 mesi migliori  P 2024–26 139  -0.130  0.219       0.169  0.219 -0.595  3.000 0.70308  -0.644  0.384                        
+ P1a          senza i 3 mesi migliori ultime 104  91  -0.570  0.148       0.148  0.133 -3.860  3.000 0.98463  -0.917 -0.222                        
+ P1b                           regola      tutto 356   7.175  4.159       3.950  4.159  1.725  5.846 0.06826  -0.944 15.295                        
+ P1b                           regola  S 2020–23 204  11.621  6.388       5.536  6.388  1.819  3.000 0.08322  -3.412 26.653                        
+ P1b                           regola  P 2024–26 152   1.209  1.010       0.772  1.010  1.197  3.000 0.15857  -1.168  3.586                        
+ P1b                           regola ultime 104 104   0.053  0.294       0.262  0.294  0.181  3.000 0.43406  -0.638  0.744                        
+ P1b                    sempre attiva      tutto 356   6.724  4.288       4.025  4.288  1.568  5.846 0.08461  -1.648 15.096                        
+ P1b                    sempre attiva  S 2020–23 204  11.335  6.539       5.680  6.539  1.733  3.000 0.09072  -4.054 26.725                        
+ P1b                    sempre attiva  P 2024–26 152   0.535  1.498       1.067  1.498  0.357  3.000 0.37231  -2.989  4.059                        
+ P1b                    sempre attiva ultime 104 104  -1.286  0.601       0.463  0.601 -2.141  3.000 0.93914  -2.700  0.127                        
+ P1b                      costi doppi      tutto 356   6.307  4.085       3.889  4.085  1.544  5.846 0.08743  -1.669 14.283                        
+ P1b                      costi doppi  S 2020–23 204  10.533  6.333       5.505  6.333  1.663  3.000 0.09743  -4.371 25.438                        
+ P1b                      costi doppi  P 2024–26 152   0.635  0.900       0.752  0.900  0.705  3.000 0.26580  -1.484  2.753                        
+ P1b                      costi doppi ultime 104 104  -0.296  0.337       0.337  0.335 -0.878  3.000 0.77782  -1.090  0.497                        
+ P1b          senza i 3 mesi migliori      tutto 344   4.899  2.645       2.409  2.645  1.852  5.615 0.05840  -0.304 10.103                        
+ P1b          senza i 3 mesi migliori  S 2020–23 192   7.820  4.173       3.440  4.173  1.874  3.000 0.07880  -2.000 17.640                        
+ P1b          senza i 3 mesi migliori  P 2024–26 140   0.158  0.297       0.248  0.297  0.532  3.000 0.31576  -0.542  0.858                        
+ P1b          senza i 3 mesi migliori ultime 104  91  -0.429  0.267       0.163  0.267 -1.605  3.000 0.89660  -1.058  0.200                        
+  P2                            netto      tutto 331   8.134 10.318      10.318  9.674  0.788 38.375 0.21766  -9.257 25.525             -0.01/+0.02
+  P2                            netto  S 2020–23 179  15.791 14.713      14.713 13.668  1.073 19.375 0.14817  -9.625 41.207             -0.00/-0.01
+  P2                            netto  P 2024–26 152  -1.497 11.938      11.938 11.770 -0.125 16.000 0.54913 -22.339 19.344             -0.03/+0.11
+  P2                            lordo      tutto 331  18.187 10.248      10.248  9.613  1.775 38.375 0.04194   0.914 35.460             -0.01/+0.02
+  P2                            lordo  S 2020–23 179  25.294 14.530      14.530 13.536  1.741 19.375 0.04879   0.194 50.394             -0.00/-0.01
+  P2                            lordo  P 2024–26 152   9.190 12.031      12.031 11.824  0.764 16.000 0.22802 -11.814 30.194             -0.03/+0.11
+  P2                      costi doppi      tutto 331  -1.937 10.395      10.395  9.740 -0.186 38.375 0.57343 -19.458 15.583             -0.01/+0.02
+  P2                      costi doppi  S 2020–23 179   6.270 14.906      14.906 13.808  0.421 19.375 0.33933 -19.479 32.019             -0.00/-0.01
+  P2                      costi doppi  P 2024–26 152 -12.204 11.848      11.848 11.720 -1.030 16.000 0.84084 -32.889  8.482             -0.03/+0.11
+  P2                solo long (lordo)      tutto 331   8.963  4.759       4.759  4.564  1.883 38.375 0.03362   0.941 16.985             +0.46/+0.02
+  P2                solo long (lordo)  S 2020–23 179   8.760  7.202       7.202  6.761  1.216 19.375 0.11924  -3.681 21.200             +0.47/+0.02
+  P2                solo long (lordo)  P 2024–26 152   8.370  5.805       5.346  5.805  1.442 16.000 0.08433  -1.766 18.505             +0.45/+0.04
+  P2               solo short (lordo)      tutto 331   9.224  6.615       6.615  6.374  1.394 38.375 0.08561  -1.926 20.373             -0.47/+0.00
+  P2               solo short (lordo)  S 2020–23 179  16.534  8.234       8.234  7.786  2.008 19.375 0.02939   2.311 30.758             -0.47/-0.02
+  P2               solo short (lordo)  P 2024–26 152   0.820  9.293       9.293  8.959  0.088 16.000 0.46537 -15.403 17.044             -0.48/+0.08
+  P2                     solo funding      tutto 331  18.419  2.530       2.530  2.131  7.280 38.375 0.00000  14.154 22.684             +0.00/-0.00
+  P2                     solo funding  S 2020–23 179  12.932  1.349       1.349  1.349  9.585 19.375 0.00000  10.602 15.263             +0.00/+0.00
+  P2                     solo funding  P 2024–26 152  25.064  4.141       4.141  3.668  6.053 16.000 0.00001  17.835 32.293             +0.01/-0.02
+  P2                      solo prezzo      tutto 331  -0.232 11.093      11.093 10.224 -0.021 38.375 0.50830 -18.930 18.466             -0.01/+0.03
+  P2                      solo prezzo  S 2020–23 179  12.362 14.050      14.050 13.189  0.880 19.375 0.19487 -11.909 36.632             -0.01/-0.01
+  P2                      solo prezzo  P 2024–26 152 -15.874 14.538      14.538 13.813 -1.092 16.000 0.85448 -41.255  9.507             -0.05/+0.14
+  P2    lordo senza i 3 mesi migliori      tutto 319   9.381  7.892       7.892  7.744  1.189 36.875 0.12108  -3.934 22.696             -0.03/+0.05
+  P2    lordo senza i 3 mesi migliori  S 2020–23 171  14.596 10.865      10.742 10.865  1.343 18.375 0.09775  -4.224 33.417             -0.02/+0.03
+  P2    lordo senza i 3 mesi migliori  P 2024–26 148   2.961  9.884       9.884  9.615  0.300 15.500 0.38425 -14.330 20.252             -0.05/+0.12
+  P2 lordo senza le 3 monete migliori      tutto 331  11.872  8.930       8.930  8.489  1.329 38.375 0.09577  -3.180 26.924             -0.02/+0.00
+  P2 lordo senza le 3 monete migliori  S 2020–23 179  15.326 11.191      11.191 10.633  1.370 19.375 0.09325  -4.005 34.657             -0.01/-0.03
+  P2 lordo senza le 3 monete migliori  P 2024–26 152   7.523 12.234      12.234 11.898  0.615 16.000 0.27362 -13.835 28.882             -0.04/+0.11
+  P2          lordo oltre il momentum      tutto 331  18.892 10.062      10.062  9.363  1.877 36.375 0.03425   1.908 35.875 -0.01/+0.02/-0.02/-0.02
+  P2            netto, media semplice      tutto 331   8.677 10.174      10.174  9.553  0.853 40.375 0.19937  -8.450 25.804                        
+  P2          lordo oltre il momentum  S 2020–23 179  26.404 15.358      15.358 14.180  1.719 17.375 0.05167  -0.280 53.087 -0.01/-0.00/-0.09/-0.00
+  P2            netto, media semplice  S 2020–23 179  15.282 15.115      15.115 14.089  1.011 21.375 0.16166 -10.707 41.271                        
+  P2          lordo oltre il momentum  P 2024–26 152   8.077 10.242      10.242 10.030  0.789 14.000 0.22175  -9.963 26.117 -0.04/+0.12/+0.12/-0.05
+  P2            netto, media semplice  P 2024–26 152   0.899 12.426      12.426 12.217  0.072 18.000 0.47155 -20.649 22.448                        
+  P3                            netto      tutto 331  14.364  6.944       6.888  6.944  2.069 38.375 0.02269   2.660 26.069             +0.01/-0.04
+  P3                            netto  S 2020–23 179  17.080 10.385      10.385  9.873  1.645 19.375 0.05808  -0.859 35.020             -0.01/-0.00
+  P3                            netto  P 2024–26 152  12.973 10.088       9.695 10.088  1.286 16.000 0.10838  -4.640 30.586             +0.05/-0.13
+  P3                            lordo      tutto 331  23.804  6.880       6.803  6.880  3.460 38.375 0.00067  12.208 35.399             +0.01/-0.04
+  P3                            lordo  S 2020–23 179  25.428 10.226      10.226  9.749  2.487 19.375 0.01108   7.763 43.093             -0.01/-0.00
+  P3                            lordo  P 2024–26 152  23.683 10.049       9.662 10.049  2.357 16.000 0.01576   6.138 41.228             +0.05/-0.13
+  P3                      costi doppi      tutto 331   4.908  7.018       6.986  7.018  0.699 38.375 0.24429  -6.922 16.737             +0.01/-0.04
+  P3                      costi doppi  S 2020–23 179   8.718 10.551      10.551 10.003  0.826 19.375 0.20936  -9.509 26.944             -0.01/-0.00
+  P3                      costi doppi  P 2024–26 152   2.243 10.131       9.733 10.131  0.221 16.000 0.41380 -15.445 19.931             +0.05/-0.13
+  P3                solo long (lordo)      tutto 331  13.325  4.745       4.745  4.725  2.809 38.375 0.00389   5.328 21.323             +0.49/-0.00
+  P3                solo long (lordo)  S 2020–23 179  15.053  7.004       7.004  6.665  2.149 19.375 0.02223   2.953 27.152             +0.48/+0.01
+  P3                solo long (lordo)  P 2024–26 152  11.492  6.678       6.664  6.678  1.721 16.000 0.05228  -0.168 23.151             +0.50/-0.05
+  P3               solo short (lordo)      tutto 331  10.478  3.521       3.497  3.521  2.976 38.375 0.00251   4.544 16.412             -0.47/-0.04
+  P3               solo short (lordo)  S 2020–23 179  10.375  5.352       5.352  5.186  1.939 19.375 0.03363   1.130 19.621             -0.49/-0.02
+  P3               solo short (lordo)  P 2024–26 152  12.192  4.883       4.873  4.883  2.497 16.000 0.01192   3.666 20.717             -0.44/-0.08
+  P3                     solo funding      tutto 331   3.676  0.747       0.747  0.727  4.919 38.375 0.00001   2.416  4.935             +0.00/-0.00
+  P3                     solo funding  S 2020–23 179   2.611  0.819       0.819  0.811  3.187 19.375 0.00238   1.196  4.027             -0.00/+0.00
+  P3                     solo funding  P 2024–26 152   5.040  1.205       1.163  1.205  4.181 16.000 0.00035   2.935  7.144             +0.00/-0.01
+  P3                      solo prezzo      tutto 331  20.128  6.788       6.729  6.788  2.965 38.375 0.00259   8.687 31.569             +0.01/-0.04
+  P3                      solo prezzo  S 2020–23 179  22.817 10.290      10.290  9.857  2.217 19.375 0.01937   5.042 40.592             -0.01/-0.00
+  P3                      solo prezzo  P 2024–26 152  18.644  9.578       9.198  9.578  1.946 16.000 0.03469   1.921 35.366             +0.05/-0.12
+  P3    lordo senza i 3 mesi migliori      tutto 317  18.322  5.631       5.555  5.631  3.254 36.625 0.00123   8.819 27.825             +0.02/-0.06
+  P3    lordo senza i 3 mesi migliori  S 2020–23 170  19.053  7.704       7.704  7.529  2.473 18.250 0.01172   5.703 32.403             +0.00/-0.04
+  P3    lordo senza i 3 mesi migliori  P 2024–26 147  19.004  8.712       8.606  8.712  2.181 15.375 0.02253   3.756 34.253             +0.04/-0.09
+  P3 lordo senza le 3 monete migliori      tutto 331  18.951  6.830       6.499  6.830  2.775 38.375 0.00425   7.439 30.463             +0.00/-0.05
+  P3 lordo senza le 3 monete migliori  S 2020–23 179  17.643  9.165       9.117  9.165  1.925 19.375 0.03451   1.811 33.475             -0.03/-0.02
+  P3 lordo senza le 3 monete migliori  P 2024–26 152  23.142  9.988       9.605  9.988  2.317 16.000 0.01704   5.704 40.580             +0.05/-0.13
+  P3          lordo oltre il momentum      tutto 331  17.554  5.349       5.038  5.349  3.282 36.375 0.00114   8.526 26.583 +0.03/-0.03/+0.15/+0.21
+  P3            netto, media semplice      tutto 331  13.430  6.816       6.704  6.816  1.970 40.375 0.02783   1.956 24.904                        
+  P3          lordo oltre il momentum  S 2020–23 179  18.605  6.900       6.786  6.900  2.696 17.375 0.00755   6.616 30.594 +0.02/-0.01/+0.16/+0.21
+  P3            netto, media semplice  S 2020–23 179  16.385  9.976       9.976  9.806  1.642 21.375 0.05756  -0.767 33.537                        
+  P3          lordo oltre il momentum  P 2024–26 152  17.689  8.804       8.467  8.804  2.009 14.000 0.03210   2.183 33.195 +0.05/-0.09/+0.12/+0.19
+  P3            netto, media semplice  P 2024–26 152   9.951  9.298       8.944  9.298  1.070 18.000 0.14934  -6.173 26.074                        
+
+VICINI (punti % l'anno)
+test                 vicino  tutto  S 2020–23  P 2024–26
+ P1a          finestra 14 g   5.21       8.35       1.01
+ P1a          finestra 60 g   5.32       8.47       1.08
+ P1a ingresso senza margine   5.09       8.48       0.53
+ P1a      ingresso +3 punti   5.37       8.43       1.26
+ P1a            margine 20%   4.92       7.77       1.09
+ P1a            margine 40%   4.58       7.29       0.95
+ P1b          finestra 14 g   7.12      11.56       1.16
+ P1b          finestra 60 g   7.29      11.83       1.19
+ P1b ingresso senza margine   6.96      11.59       0.74
+ P1b      ingresso +3 punti   7.34      11.88       1.25
+ P1b            margine 20%   9.08      15.03       1.09
+ P1b            margine 40%   6.53      10.77       0.84
+  P2                terzili  20.11      23.82      14.98
+  P2                 decili  24.75      44.45       1.88
+  P2            pesi uguali  13.25      26.02      -3.03
+  P2        liquidità 20 M$  21.81      29.98       9.58
+  P2            funding 3 g  20.31      26.05      13.21
+  P2           funding 14 g  16.41      21.07      10.30
+  P3                terzili  16.10      18.77      13.76
+  P3                 decili  19.33      20.88      20.50
+  P3            pesi uguali  28.87      26.88      33.24
+  P3        liquidità 20 M$  30.39      33.28      28.66
+  P3             flusso 7 g  18.59      23.38      14.48
+  P3         flusso senza z  27.03      36.27      15.39
+
+CONTO DA 10.000 $ E ANNI (%)
+test         serie  finale  rend  cagr     dd  vol   mar  2020  2021  2022  2023  2024  2025   2026
+ P1a        regola   17508  75.1  8.55  -2.36  1.1 31.86 10.38 25.05  3.18  5.61  8.75  3.80   3.11
+ P1a sempre attiva   17539  75.4  8.58  -2.39  1.1 31.59 10.59 25.87  2.85  6.10  9.15  3.69   2.02
+ P1a     liquidità   12175  21.8  2.93   0.00  0.1   NaN  0.21  0.03  1.97  5.16  5.10  4.14   3.48
+ P1b        regola   19796  98.0 10.52  -7.17  3.6 13.67 19.65 31.26  1.14  6.21  9.37  3.68   3.48
+ P1b sempre attiva   19194  91.9 10.02  -7.17  3.6 12.83 19.65 31.26 -0.03  6.25 10.22  3.16   1.19
+ P1b     liquidità   12175  21.8  2.93   0.00  0.1   NaN  0.21  0.03  1.97  5.16  5.10  4.14   3.48
+  P2         netto   15272  52.7  6.91 -35.44 18.3  1.49 -8.78 96.57 -8.08 -5.95 18.65 19.13 -30.30
+  P3         netto   21798 118.0 13.08 -20.31 18.3  5.81  4.40 71.35 -1.46 -5.10  2.95 16.05   9.07
+
+PIANO DI ACCUMULO IN BTC (descrittivo: 1–2 cicli, non dimostra una regola)
+inizi dal 2018, fino al 2026-11-23       semplice   inizi  83 · TIR mediano 14.5% (10°–90°: -17.4/29.0) · multiplo mediano 1.43 · calo sul versato mediano -34.1%, peggiore -55.5% · in perdita alla fine 20%
+inizi dal 2018, fino al 2026-11-23       doppio200  inizi  83 · TIR mediano 16.3% (10°–90°: -11.7/25.9) · multiplo mediano 1.54 · calo sul versato mediano -25.7%, peggiore -42.2% · in perdita alla fine 19%
+inizi dal 2018, fino al 2026-11-23       fermo40    inizi  83 · TIR mediano 13.2% (10°–90°: -18.3/27.4) · multiplo mediano 1.39 · calo sul versato mediano -24.5%, peggiore -48.9% · in perdita alla fine 20%
+inizi dal 2021, fino al 2026-11-23       semplice   inizi  47 · TIR mediano 10.1% (10°–90°: -21.1/15.2) · multiplo mediano 1.22 · calo sul versato mediano -27.2%, peggiore -53.9% · in perdita alla fine 36%
+inizi dal 2021, fino al 2026-11-23       doppio200  inizi  47 · TIR mediano 11.9% (10°–90°: -14.5/16.9) · multiplo mediano 1.26 · calo sul versato mediano -20.4%, peggiore -42.2% · in perdita alla fine 34%
+inizi dal 2021, fino al 2026-11-23       fermo40    inizi  47 · TIR mediano 8.6% (10°–90°: -22.2/13.9) · multiplo mediano 1.19 · calo sul versato mediano -22.2%, peggiore -48.9% · in perdita alla fine 36%
+durata fissa 3 anni                      semplice   inizi  71 · TIR mediano 51.8% (10°–90°: 8.6/134.6) · multiplo mediano 2.00 · calo sul versato mediano -38.7%, peggiore -55.5% · in perdita alla fine 6%
+durata fissa 3 anni                      doppio200  inizi  71 · TIR mediano 57.7% (10°–90°: 7.8/111.8) · multiplo mediano 2.14 · calo sul versato mediano -28.9%, peggiore -42.2% · in perdita alla fine 3%
+durata fissa 3 anni                      fermo40    inizi  71 · TIR mediano 50.0% (10°–90°: 7.3/125.3) · multiplo mediano 1.95 · calo sul versato mediano -23.7%, peggiore -48.9% · in perdita alla fine 6%
+Inizio 2018-01:
+    inizio     piano  settimane  versato  finale  multiplo  tir  calo_su_versato  sett_sotto
+2018-01-01  semplice        464  46400.0  173552     3.740 28.6            -55.5        15.1
+2018-01-01 doppio200        464  46400.0  150440     3.242 25.5            -41.4        15.1
+2018-01-01   fermo40        464  46400.0  167469     3.609 27.8            -34.1        15.7
+Inizio 2021-01:
+    inizio     piano  settimane  versato  finale  multiplo  tir  calo_su_versato  sett_sotto
+2021-01-04  semplice        307  30700.0   43531     1.418 11.9            -53.4        33.6
+2021-01-04 doppio200        307  30700.0   47318     1.541 14.7            -42.1        27.7
+2021-01-04   fermo40        307  30700.0   42677     1.390 11.2            -48.7        34.9
