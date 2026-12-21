@@ -1,6 +1,6 @@
 # STATO — Ciclo di studio: uscite ideali per proteggere il profitto di W3.2
 
-**Stato:** IN CORSO
+**Stato:** COMPLETATO
 **Avvio:** 21/12/2026 · Opus, effort high · Autonomia: tutto A
 
 ## Prompt originale
@@ -21,5 +21,5 @@ Poi: «Prova tutte le varianti. Cerca nuove varianti. Stima effort e backtesta r
 ## Step
 1. [x] PREREG + codice + prove sintetiche (radar-ricerca), commit 83b8ddb8 (38 varianti, Holm m=38 su Δ(CAGR/DD), riproduzione W3.2 scarto 0, 26 test verdi, nota §14 su «resta ipotesi»)
 2. [x] Fase 2 eseguita una volta (3.150 s), esiti in a0011af1: 37 respinte, A08 META-30G «resta ipotesi» (placebo p 0,995, Holm p 0,67 → debole), nessuna «passa»
-3. [ ] Revisione indipendente (radar-review) avviata 21/12 + lezione 152
-4. [ ] Verdetto all'utente (+ registro sulla carta se una regola passa)
+3. [x] Revisione indipendente: verdetti confermati, lettura di A08 corretta; RISULTATI.md e lezione 152 scritte
+4. [x] Verdetto all'utente: nessuna regola passa, registro sulla carta invariato, W3.2 invariata
