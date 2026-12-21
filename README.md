@@ -2,40 +2,97 @@
 
 # Radar Signal BTC
 
-Segnali di trading su **Bitcoin** con **una sola strategia: W3.2 settimanale**, in uso con capitale reale. Poche operazioni
-grandi (2–3 l'anno, da settimane a mesi): long in **spot senza leva**, short in perp solo in trend ribassista confermato,
-**perdita allo stop iniziale al massimo del 25%** della quota. Intorno alla strategia: dashboard aggiornata ogni ora, order book
-multi-borsa, liquidazioni, notizie e calendario, avvisi su Telegram.
-Dal 22/11/2026 W3.2 gira anche su **ETH** con le stesse regole: con **capitale separato**: 10.000 $ su BTC e 10.000 $ su ETH nei backtest; dal vivo BTC usa `RADAR_CAPITAL`, ETH `RADAR_ETH_CAPITAL` (predefinito 30.000 $).
+Segnali di trading su **Bitcoin ed Ethereum** con **una sola strategia: W3.2 settimanale**, in uso con capitale reale.
+Poche operazioni grandi (2–3 l'anno per asset, da settimane a mesi): long in **spot senza leva**, short in perp solo in un trend
+ribassista confermato, **perdita allo stop iniziale al massimo del 25%** della quota. Intorno alla strategia: dashboard aggiornata
+ogni ora, livelli di prezzo, notizie e calendario, avvisi su Telegram.
 
-## Performance di W3.2
+**In sintesi (BTC, 10.000 $ dal 01/01/2021 al 24/11/2026, costi inclusi):** **+748%** (84.820 $), **+43,7% l'anno**, calo
+massimo **−21,1%**, 13 operazioni chiuse di cui 12 in guadagno. Nello stesso periodo tenere BTC ha reso +106% (+13,1% l'anno) con
+un calo massimo del −76,6%. Su ETH, con le stesse regole: **+296%** (+26,4% l'anno), calo massimo −27,5%.
 
-Backtest su dati reali di mercato (archivio Binance), BTC, 10.000 $ a 1x, commissioni, slippage e funding inclusi, decisione solo
-su candele settimanali chiuse, partenza da flat, dati al 24/11/2026 (posizione aperta valutata all'ultima chiusura e contata a
-parte). Numeri ufficiali e convenzione: [`memoria/01-strategia/RAPPORTO-W32.md`](memoria/01-strategia/RAPPORTO-W32.md); il
-valore aggiornato ogni ora è sulla dashboard.
+**Dashboard:** https://andreagalanti91.github.io/radar/ · **Bot Telegram:** [@CryptoRadarGalaBot](https://t.me/CryptoRadarGalaBot)
 
-| Strategia | In uso | Rischio allo stop | 10.000 $ dal 2021 → | Max drawdown | Trade | Win rate | 2018–20 (DD) |
-|---|---|---|---|---|---|---|---|
-| **W3.2** | **dal 22/11/2026** | **25%** | **84.820 $ (x8,5)** | **−21,1%** | **13 chiusi + 1 aperto** | **92,3%** | **25.142 $ (−37,3%)** |
-| **W3.2 su ETH** (capitale separato) | **dal 22/11/2026** | **25%** | **34.760 $ (x3,5)** al 10/11 | **−27,5%** | **15** | **60%** | — |
-| Tenere BTC | — | — | 20.645 $ (x2,1) | −76,6% | — | — | 21.046 $ (−81,2%) |
+## Come funziona, in parole semplici
 
-Dal 01/01/2018 (serie continua): W3.2 242.755 $, drawdown −37,3%, 22 trade chiusi (77,3% vinti) + 1 aperto; tenere BTC
-43.536 $ (−81,2%). Il win rate conta solo i trade chiusi: la dashboard oggi scrive "14 trade, 92,9%" perché include lo short aperto.
+L'algoritmo guarda **una volta alla settimana** il grafico settimanale (candela chiusa la domenica alle 00:00 UTC) e decide se
+stare **long**, **short** o **fuori dal mercato** (flat). L'ordine si esegue il lunedì all'apertura. In mezzo, ogni ora, controlla
+solo lo stop.
 
-ETH: stesse regole e parametri di BTC, flusso e funding dei perp ETH (archivio Binance + OKX provvisorio), 10.000 $ dal 2021 al
-10/11/2026 (numeri di [`research/w32_multi`](research/w32_multi/README.md), riprodotti dal tool in `tests/test_eth.py`; 37.575 $
-al 15/11). ETH vale meno di BTC per unità di drawdown (CAGR/DD 0,86 contro 2,00, WR al limite del 60%). Capitale separato da
-quello di BTC (10.000 $ ciascuno): scelta dell'utente del 22/11/2026.
-Anni ETH: 2021 +104,3% · 2022 −3,9% · 2023 +21,7% · 2024 +27,9% · 2025 +14,0% · 2026 +7,9% (al 15/11).
+1. **Qual è la tendenza di fondo?** Confronta il prezzo con la media delle ultime 40 settimane (circa 9 mesi).
+   - Sopra la media e con la media veloce a 20 settimane in salita: **tendenza rialzista**, si cercano solo long.
+   - Sotto la media, con la media a 40 settimane in calo da un mese e la media a 20 in calo: **tendenza ribassista**, si cercano
+     solo short.
+   - In tutti gli altri casi si resta fuori.
+2. **È il momento di entrare?** Dentro la tendenza servono due conferme:
+   - la chiusura settimanale dal lato giusto della media a 21 settimane (sopra per i long, sotto per gli short);
+   - il **flusso dei perpetual** (chi compra e chi vende sui contratti perpetui, media degli ultimi 3 giorni) nella stessa
+     direzione.
+   - Nei rialzi già vecchi (oltre 16 settimane) un nuovo long richiede anche il MACD settimanale positivo, per non comprare tardi.
+3. **Quanto si investe?** Lo stop iniziale sta a 2,5 volte la volatilità settimanale media (ATR) dal prezzo d'ingresso. La
+   dimensione è calcolata perché, se lo stop scatta, si perda **al massimo il 25% della quota**. Quasi sempre questo significa
+   tutta la quota a 1x; con mercato molto volatile, meno. Il resto resta in liquidità.
+4. **Quando si esce?** Alla **prima** di tre condizioni:
+   - **stop mobile (trailing):** segue il prezzo a 2,5 ATR settimanali dalla migliore chiusura giornaliera e si sposta solo a
+     favore, mai indietro; controllato ogni ora;
+   - **la tendenza si gira:** chiusura settimanale oltre la media a 21 settimane;
+   - **distribuzione:** il mercato dei perpetual è affollato dal nostro lato (funding a 7 giorni estremo) mentre il flusso va
+     contro; controllata alla chiusura della domenica.
+5. **Non c'è un take profit fisso.** Si resta dentro finché la tendenza regge: è da lì che arriva quasi tutto il rendimento. Il
+   prezzo di questa scelta è che una parte del guadagno si restituisce prima che scatti l'uscita. Uno studio su 38 uscite
+   alternative (prese parziali, tetti al guadagno restituito, stop più stretti, opzioni) non ne ha trovata nessuna migliore
+   ([`research/uscite_ideali`](research/uscite_ideali/RISULTATI.md), lezione 152).
 
-| Anno | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 (al 24/11) |
+Esempio: lo short BTC in corso è nato il 15/11/2026. BTC chiudeva sotto la media a 40 settimane, le medie scendevano, la chiusura
+era sotto la media a 21 e il flusso dei perpetual era negativo: ingresso il 16/11 a 65.286 $.
+
+## Rendimenti
+
+Backtest su dati reali di mercato (archivio Binance), 10.000 $ a 1x, commissioni, slittamento e funding inclusi, decisioni solo
+su candele settimanali chiuse, partenza da flat, dati al 24/11/2026; la posizione aperta è valutata all'ultima chiusura e contata a
+parte. Numeri ufficiali e convenzioni: [`memoria/01-strategia/RAPPORTO-W32.md`](memoria/01-strategia/RAPPORTO-W32.md) (BTC) e
+[`research/uscite_ideali`](research/uscite_ideali/risultati.txt) (ETH, stesso motore riprodotto al centesimo).
+
+| | 10.000 $ diventano | Rendimento totale | All'anno | Calo massimo | Operazioni | In guadagno |
 |---|---|---|---|---|---|---|
-| Rendimento W3.2 | +91,9% | +19,4% | +46,1% | +102,7% | +4,9% | +19,2% |
-| Drawdown nell'anno | −13,8% | −13,4% | −18,3% | −11,9% | −18,7% | −18,3% |
+| **W3.2 su BTC dal 2021** | **84.820 $** | **+748%** | **+43,7%** | **−21,1%** | 13 chiuse + 1 aperta | 92% (12/13) |
+| W3.2 su BTC dal 2018 | 242.755 $ | +2.328% | +43,1% | −37,3% | 22 chiuse + 1 aperta | 77% (17/22) |
+| **W3.2 su ETH dal 2021** | **39.572 $** | **+296%** | **+26,4%** | **−27,5%** | 14 chiuse + 1 aperta | 60% contando l'aperta |
+| *Tenere BTC dal 2021* | *20.645 $* | *+106%* | *+13,1%* | *−76,6%* | – | – |
+| *Tenere ETH dal 2021* | *13.355 $* | *+34%* | *+5,0%* | *−79,3%* | – | – |
 
-<details><summary>I 13 trade dal 2021</summary>
+**Anno per anno** (rendimento sulla quota):
+
+| Anno | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 (al 24/11) |
+|---|---|---|---|---|---|---|---|---|---|
+| W3.2 su BTC | −9,7% | +41,5% | +96,7% | +91,9%¹ | +19,4% | +46,1% | +102,7% | +4,9% | +19,2% |
+| Calo massimo nell'anno | −30,4% | −19,5% | −23,3% | −13,8% | −13,4% | −18,3% | −11,9% | −18,7% | −18,3% |
+| *Tenere BTC* | *−73,1%* | *+94,3%* | *+302,0%* | *+59,8%* | *−64,2%* | *+155,6%* | *+121,3%* | *−6,3%* | *−31,7%* |
+| W3.2 su ETH | – | – | – | +104,3% | −3,9% | +21,7% | +27,9% | +14,0% | +13,6% |
+
+¹ Partendo da flat il 01/01/2021; nella serie continua dal 2018 il 2021 vale +118,4% perché eredita il long del 14/12/2020.
+
+**Posizioni aperte** (chiusura del 20/12/2026; quota dal vivo 30.000 $ per asset; valori aggiornati ogni ora sulla dashboard):
+
+| | Ingresso | Prezzo | Sulla quota | Stop mobile (uscita in profitto) |
+|---|---|---|---|---|
+| BTC short (dal 16/11) | 65.286 $ | 46.443 $ | **+28,3%** (circa +8.450 $) | 60.631 $ → +7,0% |
+| ETH short (dal 09/11) | 2.125,33 $ | 1.541,58 $ | **+22,5%** (circa +6.750 $) | 2.020,3 $ → +4,1% |
+
+**Come leggere questi numeri.** Sono un backtest, non una promessa:
+- pochi trade: 13 chiusi su BTC in sei anni. Senza i 3 migliori 10.000 $ diventano circa 27.900 $ invece di 84.820 $;
+- la domenica è stata il giorno di decisione più fortunato: con gli altri giorni della settimana la mediana è circa x6 invece di
+  x8,5;
+- dal 2021 nessuno stop pieno, che costerebbe un quarto della quota; nel 2018–20 il calo massimo è stato −37%;
+- su ETH le stesse regole rendono meno per unità di rischio (rendimento annuo / calo massimo 0,96 contro 2,07 di BTC);
+- applicate a 94 altre crypto, le stesse regole fanno +9,5% l'anno dal 2020 ma −2,4% l'anno dal 2024: il vantaggio è concentrato
+  su BTC ed ETH e non è garantito altrove.
+
+Attesa ragionevole su un periodo simile: circa x4–x6 su BTC, con cali fino a −35/−40%. **Risultati dal vivo:** il registro dei
+trade reali (`/entrato`, `/uscito`) non contiene ancora operazioni; quando ci saranno, la dashboard mostra il confronto fra
+esecuzione e segnale.
+
+<details><summary>Le 13 operazioni BTC dal 2021</summary>
 
 | Ingresso | Lato | Prezzo | Uscita | Prezzo | Motivo | Esposizione | Risultato sul capitale |
 |---|---|---|---|---|---|---|---|
@@ -53,25 +110,16 @@ Anni ETH: 2021 +104,3% · 2022 −3,9% · 2023 +21,7% · 2024 +27,9% · 2025 +14
 | 25/05/2026 | short | 76.988 | 20/08/2026 | 73.287 | trailing | 1,00 | +5,7% |
 | 24/08/2026 | long | 77.812 | 09/11/2026 | 74.777 | EMA 21 | 1,00 | −4,1% |
 
-Short in corso dal 16/11/2026 a 65.286 $ (esposizione 0,97): +8,1% sul capitale al 24/11/2026, non contato fra i 13.
+Più lo short in corso dal 16/11/2026 (vedi Posizioni aperte). Tutte le operazioni dal 2018: `RAPPORTO-W32.md` §4. Altre versioni
+e studi: [`memoria/01-strategia/STRATEGIE.md`](memoria/01-strategia/STRATEGIE.md).
 </details>
 
-**Risultati dal vivo:** il registro dei trade reali (`/entrato`, `/uscito`) non contiene ancora operazioni registrate; quando ci
-saranno, la dashboard mostra il confronto esecuzione/segnale.
-
-**Come leggere questi numeri.** Sono il miglior risultato fra le versioni testate, non una promessa:
-- 13 trade chiusi in 6 anni; senza i 3 migliori 10.000 $ diventano circa 27.900 $ invece di 84.820 $;
-- la domenica è stata il giorno di decisione più fortunato: con gli altri giorni la mediana è circa x6;
-- dal 2021 nessuno stop pieno, che con il 25% costerebbe un quarto della quota; nel 2018–20 il drawdown è stato −37%.
-
-Attesa ragionevole su un periodo simile: circa x4–x6, con drawdown fino a −35/−40%. Altre versioni e studi:
-[`memoria/01-strategia/STRATEGIE.md`](memoria/01-strategia/STRATEGIE.md).
-
-**Dashboard:** https://andreagalanti91.github.io/radar/ · **Bot Telegram:** [@CryptoRadarGalaBot](https://t.me/CryptoRadarGalaBot)
+**Capitale:** BTC ed ETH hanno quote separate. Nei backtest 10.000 $ ciascuno; dal vivo BTC usa `RADAR_CAPITAL`, ETH
+`RADAR_ETH_CAPITAL` (predefinito 30.000 $).
 
 ## Indice
 
-- [Performance](#performance-di-w32) · [Strategia W3.2](#strategia-w32) · [Dashboard](#dashboard) · [Automazioni e avvisi](#automazioni-e-avvisi)
+- [Come funziona](#come-funziona-in-parole-semplici) · [Rendimenti](#rendimenti) · [Strategia W3.2 (regole tecniche)](#strategia-w32) · [Dashboard](#dashboard) · [Automazioni e avvisi](#automazioni-e-avvisi)
 - [Order book e liquidazioni](#order-book-e-liquidazioni) · [Ricerca](#ricerca) · [Come lavora Claude](#come-lavora-claude)
 - [Configurazione](#configurazione) · [Uso locale](#uso-locale) · [Struttura del repository](#struttura-del-repository) · [Brand](#brand)
 
