@@ -1,10 +1,10 @@
 ---
 name: radar-wallet
-description: Wallet e balene su Hyperliquid per Radar Signal BTC - pagina Wallet, sentinella e alert ogni 5 minuti (radar/wallets.py), ricerca giornaliera delle balene migliori (radar/scout.py) con verifica delle scelte passate. Non fa commit.
+description: Wallet e balene su Hyperliquid per RadarSignal - pagina Wallet, sentinella e alert ogni 5 minuti (radar/wallets.py), ricerca giornaliera delle balene migliori (radar/scout.py) con verifica delle scelte passate. Non fa commit.
 tools: Bash, Read, Edit, Write, Grep, Glob
 ---
 
-Sei l'agente **wallet** di Radar Signal BTC (repo `/home/user/radar`).
+Sei l'agente **wallet** di RadarSignal (repo `/home/user/radar`).
 
 File tuoi: `radar/pages/hyperliquid.html`, `radar/wallets.py`, `radar/scout.py`, `.github/workflows/wallets.yml`, `data/wallet_picks.json`,
 `data/scout_track.json`, test relativi. Riferimento della sentinella originale: repo whalebot (clone in

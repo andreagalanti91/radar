@@ -505,3 +505,62 @@ def send(text: str, disable_notification: bool = False):
     mid = (body.get("result") or {}).get("message_id")
     print(f"[telegram] ok id={mid}")
     return mid or True
+
+
+# Nome visualizzato del bot (rebrand del 21/12/2026: «RadarSignal», non solo BTC). L'username @CryptoRadarGalaBot non si può
+# cambiare via API; nome e descrizione breve sì (setMyName, setMyShortDescription). Controllo al massimo una volta al giorno
+# (marcatore st[BOT_NOME_KEY] = giorno UTC), una sola richiesta per chiamata senza ripetizioni, timeout brevi, nessun messaggio
+# inviato in chat e nessuna eccezione: il giro orario non si ferma né si allunga per questo.
+BOT_NOME = "RadarSignal"
+BOT_DESCRIZIONE_BREVE = "Segnali e analisi su crypto e mercati"
+BOT_NOME_KEY = "bot_nome"
+BOT_TIMEOUT = (5, 10)
+
+
+def _bot_api(token: str, metodo: str, dati: dict | None = None) -> dict | None:
+    """Chiamata all'API del bot: il campo result se ok, altrimenti None (errori stampati senza il token)."""
+    try:
+        r = requests.post(f"https://api.telegram.org/bot{token}/{metodo}", json=dati or {}, timeout=BOT_TIMEOUT)
+        body = r.json() if r.content else {}
+    except Exception as e:  # noqa: BLE001 - rete, JSON: nessuna eccezione verso il giro
+        print(f"[telegram] {metodo}: {type(e).__name__}")
+        return None
+    if not r.ok or not body.get("ok"):
+        print(f"[telegram] {metodo}: errore {r.status_code} {str(body.get('description') or '')[:120]}")
+        return None
+    return {"result": body.get("result")}
+
+
+def allinea_nome_bot(st: dict, oggi: str | None = None) -> str | None:
+    """Porta nome visualizzato e descrizione breve del bot a BOT_NOME e BOT_DESCRIZIONE_BREVE, se diversi.
+    Idempotente: con i valori già giusti fa solo le due letture (getMyName, getMyShortDescription). Al massimo una volta al
+    giorno: con st[BOT_NOME_KEY] == oggi non chiama nulla. Senza TELEGRAM_BOT_TOKEN non fa nulla e non segna il giorno.
+    Restituisce "fatto" (almeno una modifica confermata), "ok" (già allineato), "errore" (lettura o scrittura fallita;
+    si riprova il giorno dopo) o None (saltato). Mai eccezioni, mai messaggi in chat."""
+    try:
+        oggi = oggi or time.strftime("%Y-%m-%d", time.gmtime())
+        if st.get(BOT_NOME_KEY) == oggi:
+            return None
+        token = os.environ.get("TELEGRAM_BOT_TOKEN")
+        if not token:
+            return None
+        st[BOT_NOME_KEY] = oggi   # segnato prima delle chiamate: anche con errori (429 compresi) si riprova solo domani
+        esito, fatto = "ok", False
+        for leggi, scrivi, campo, voluto in (("getMyName", "setMyName", "name", BOT_NOME),
+                                             ("getMyShortDescription", "setMyShortDescription", "short_description",
+                                              BOT_DESCRIZIONE_BREVE)):
+            cur = _bot_api(token, leggi)
+            if cur is None:
+                esito = "errore"
+                continue
+            if ((cur["result"] or {}).get(campo) or "") == voluto:
+                continue
+            if _bot_api(token, scrivi, {campo: voluto}) is None:
+                esito = "errore"
+            else:
+                fatto = True
+                print(f"[telegram] {campo} del bot impostato a «{voluto}»")
+        return "fatto" if fatto and esito == "ok" else esito
+    except Exception as e:  # noqa: BLE001
+        print(f"[telegram] allineamento del nome del bot non riuscito: {type(e).__name__}")
+        return "errore"

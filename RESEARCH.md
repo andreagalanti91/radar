@@ -1,4 +1,4 @@
-# Diario di ricerca · Radar Signal BTC
+# Diario di ricerca · RadarSignal
 
 Ciclo di miglioramento automatico: **2 giri al giorno** (07:17 e 19:17 ora italiana): pensiero, apprendimento, test. Il controllo orario di prezzi, ordini, stop e target gira gratis su GitHub Actions.
 

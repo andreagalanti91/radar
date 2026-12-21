@@ -453,7 +453,7 @@ class TestC3ResocontoDelLunedi(unittest.TestCase):
         for x in ("Scommesse", "Short emergenti", "TRX"):
             self.assertIn(x, m)
         self.assertTrue(m.endswith(telegram.foot()))
-        for vecchio in ("W3.1", "W2", "MACD", "RADAR SIGNAL", "v2"):
+        for vecchio in ("W3.1", "W2", "MACD", "RADAR SIGNAL", "RADARSIGNAL", "v2"):
             self.assertNotIn(vecchio, m)
 
     def test_azione_del_lunedi_nella_prima_riga(self):

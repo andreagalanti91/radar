@@ -1,4 +1,4 @@
-name: Radar Signal BTC daily
+name: RadarSignal daily
 
 on:
   schedule:
@@ -203,6 +203,12 @@ jobs:
           # Wallet reale: URL e chiave pubblica stanno in radar/wallet_config.json; questi segreti, se impostati, li sostituiscono. Mai service_role
           RADAR_SUPABASE_URL: ${{ secrets.RADAR_SUPABASE_URL }}
           RADAR_SUPABASE_ANON: ${{ secrets.RADAR_SUPABASE_ANON }}
+          # eventi e notizie sulle azioni seguite (radar/eventi_azioni.py, 21/12/2026): chiave gratuita Alpha Vantage per le
+          # trimestrali (senza: la fonte risulta "esclusa"); SEC EDGAR solo se l'utente imposta il proprio User-Agent con contatto;
+          # avviso Telegram «la sera prima» spegnibile con la variabile RADAR_EVENTI_AVVISI=0
+          ALPHAVANTAGE_API_KEY: ${{ secrets.ALPHAVANTAGE_API_KEY }}
+          SEC_EDGAR_UA: ${{ secrets.SEC_EDGAR_UA }}
+          RADAR_EVENTI_AVVISI: ${{ vars.RADAR_EVENTI_AVVISI || '1' }}
         run: python -m radar.cli daily
       - name: Registro solo Binance (sola osservazione)
         # data/solo_binance/ (radar/solo_binance.py): minuti con vendite a mercato estreme sul perp BTCUSDT Binance (z ≤ −6 come

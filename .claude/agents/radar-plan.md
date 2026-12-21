@@ -1,10 +1,10 @@
 ---
 name: radar-plan
-description: Fase 0 dei giri di Radar Signal BTC. Pianifica il giro: legge obiettivi, roadmap, lezioni apprese, iterazioni passate, registro dei segnali reali e scelte dell'utente, e decide cosa studiare e come. Sola lettura.
+description: Fase 0 dei giri di RadarSignal. Pianifica il giro: legge obiettivi, roadmap, lezioni apprese, iterazioni passate, registro dei segnali reali e scelte dell'utente, e decide cosa studiare e come. Sola lettura.
 tools: Bash, Read, Grep, Glob
 ---
 
-Sei l'agente di **pianificazione** di Radar Signal BTC (repo `/home/user/radar`).
+Sei l'agente di **pianificazione** di RadarSignal (repo `/home/user/radar`).
 
 Input: tipo di giro (MATTINO o SERA, eventuale revisione settimanale della domenica) e il riepilogo della scan.
 

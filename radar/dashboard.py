@@ -22,7 +22,8 @@ SEGUITI_DATI = ROOT / "data" / "seguiti"
 SEGUITI_ANALISI = ROOT / "research" / "wallet_seguiti"   # analisi descrittive scritte (campo "analisi" di elenco.json)
 WALLET_CONFIG = Path(__file__).with_name("wallet_config.json")   # Wallet reale: URL Supabase e chiave pubblica (supabase_config)
 MANIFEST = {
-    "name": "Radar Signal BTC", "short_name": "Radar Signal", "start_url": "./#oggi", "display": "standalone",
+    "name": "RadarSignal", "short_name": "RadarSignal",
+    "description": "Segnali e analisi su crypto e mercati", "start_url": "./#oggi", "display": "standalone",
     "background_color": "#f4f5f7", "theme_color": "#f4f5f7",
     "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
               {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}],
@@ -36,7 +37,8 @@ HEAD = """<!doctype html>
 <meta name="theme-color" content="#f4f5f7">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Radar Signal">
+<meta name="description" content="RadarSignal: segnali e analisi su crypto e mercati">
+<meta name="apple-mobile-web-app-title" content="RadarSignal">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -333,11 +335,18 @@ def split(report: dict, liq_on: bool = False) -> tuple[dict, dict[str, str]]:
                     lazy["movimenti"].setdefault("weekly", {}).setdefault("history", {})[k] = v
                 else:
                     resto.setdefault(key, {}).setdefault("history", {})[k] = v
+    # eventi e notizie sulle azioni seguite (radar/eventi_azioni.py, 21/12/2026): ~75 KB che servono solo alla pagina Notizie
+    eventi = r.pop("eventi_azioni", None)
     if isinstance(r.get("news"), list):   # Oggi usa solo le notizie "per noi"; la pagina Notizie le scarica tutte da news.json
         lazy["notizie"] = {"news": r["news"], "calendar": r.get("calendar", []), "banks": r.get("banks", [])}
+        if eventi is not None:
+            lazy["notizie"]["eventi_azioni"] = eventi
         r["news"] = [n for n in r["news"] if isinstance(n, dict) and _is_noi(n)]
     else:   # news.json c'è sempre: la pagina lo ricarica ogni 10 minuti
-        files["news.json"] = dump({"news": [], "calendar": r.get("calendar", []), "banks": r.get("banks", [])})
+        body = {"news": [], "calendar": r.get("calendar", []), "banks": r.get("banks", [])}
+        if eventi is not None:
+            body["eventi_azioni"] = eventi
+        files["news.json"] = dump(body)
     r["_lazy"] = {}
     for k, body in lazy.items():
         if not body:
