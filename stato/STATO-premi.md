@@ -1,6 +1,6 @@
 # STATO — Nuove fonti di rendimento (premi e confronti fra monete)
 
-**Stato:** IN CORSO
+**Stato:** COMPLETATO (coda in fondo; registro sulla carta di P3 da decidere con l'utente)
 
 ## Prompt originale
 «Confermo tutto. Procedi anche con altre idee per strategie profittevole. Indicatori e altro. Dca dwell indicator e altro. Dimmi
@@ -18,7 +18,7 @@ prezzi veri di opzioni vendute e ha perdite estreme).
 ## Step
 1. [x] research/premi/: PREREG + codice e24019ae
 2. [~] Fase 2 una volta (83db4ac5): P1a premio esaurito, P1b resta ipotesi, P2 respinta, **P3 (flusso fra monete) passa tutti i criteri**; revisione indipendente con ricostruzione da zero in corso. Fino ad allora P3 NON è una strategia da usare: il netto dal 2022 vale circa quanto la liquidità (il 2021 fa quasi tutto)
-3. [ ] RISULTATI, lezione, eventuale registro sulla carta (decide l'utente)
+3. [x] RISULTATI.md, lezione 156. P3: informazione sì, strategia no. Registro sulla carta: sconsigliato (servirebbero ~20 anni)
 
 ## Coda dopo questo studio (21/12, «Trova altre strategie profittevoli»; uno alla volta, prima i dati e la potenza)
 1. Sblocchi di token (0 menzioni in RESEARCH.md): short coperto sulle monete con sblocchi grandi, date note prima. Evidenza solo di settore
