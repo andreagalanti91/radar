@@ -12,8 +12,8 @@
    Decisioni di default (autonomia A): copia SOLO sulla carta, capitale 10.000 $, solo crypto principali, tetto 1x;
    avvisi Telegram sui movimenti grandi dei wallet seguiti ATTIVI (punto 9 richiesto con «tutto»), spegnibili con RADAR_SEGUITI_AVVISI=0.
    - [ ] A1 metriche (radar/seguiti_metriche.py + seguiti.py: rendimento, dal_seguito, qualità, scenario ordini, w32, confronto.json)
-   - [ ] A2 copia sulla carta (radar/copia_carta.py) + avvisi (radar/seguiti_avvisi.py) + daily.yml
-   - [ ] A2-bis (richiesta 21/12 «movimenti del wallet 3 in tempo semi reale con alert telegram»): modalità veloce
+   - [x] A2 copia sulla carta + avvisi orari + daily.yml (79 test; non committato). Incongruenza: con i default la copia prende ~23% dell'esposizione di Wallet 3 (solo BTC) → scarto ridefinito sulle monete copiabili + criterio informativo «copertura» (in corso). Da fare: pubblicare copia_carta.json in site/seguiti/ (radar/dashboard.py pubblica_seguiti)
+   - [x] A2-bis (richiesta 21/12 «movimenti del wallet 3 in tempo semi reale con alert telegram»): modalità veloce
      `seguiti_avvisi veloce` ogni ~60–90 s nel ciclo di liqsnap.yml; soglie: posizione nuova/chiusa/girata ≥ 20k$, aggiunta/riduzione
      ≥ 10% e ≥ 50k$, ordini nuovi/cancellati ≥ 250k$; un messaggio ogni ≥ 3 min; stato data/seguiti/avvisi_veloci.json
    - [ ] B interfaccia (seguiti.js/css: punti 1–8) + marcatori sul grafico (punto 7), dopo A1/A2 e dopo l'agente Scanner
