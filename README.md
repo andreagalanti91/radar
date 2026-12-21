@@ -4,7 +4,7 @@
 
 **Segnali e analisi su crypto e mercati**, in una dashboard pensata per il telefono e negli avvisi su Telegram.
 
-Al centro c'è **una sola strategia operativa: W3.2 settimanale**, in uso con capitale reale su **Bitcoin ed Ethereum**.
+Al centro c'è **una sola strategia operativa: W3.2 settimanale** su **Bitcoin ed Ethereum**. I segnali sono calcolati dal vivo; nessuna operazione reale è registrata finora.
 Poche operazioni grandi (2–3 l'anno per asset, da settimane a mesi): long in **spot senza leva**, short in perp solo in un trend
 ribassista confermato, **perdita allo stop iniziale al massimo del 25%** della quota. Intorno alla strategia: dashboard aggiornata
 ogni ora, scanner delle crypto, wallet seguiti su Hyperliquid, livelli di prezzo, notizie e calendario, avvisi su Telegram.
@@ -32,8 +32,8 @@ solo lo stop.
      direzione.
    - Nei rialzi già vecchi (oltre 16 settimane) un nuovo long richiede anche il MACD settimanale positivo, per non comprare tardi.
 3. **Quanto si investe?** Lo stop iniziale sta a 2,5 volte la volatilità settimanale media (ATR) dal prezzo d'ingresso. La
-   dimensione è calcolata perché, se lo stop scatta, si perda **al massimo il 25% della quota**. Quasi sempre questo significa
-   tutta la quota a 1x; con mercato molto volatile, meno. Il resto resta in liquidità.
+   dimensione è calcolata perché, se lo stop scatta, si perda **al massimo il 25% della quota**. Nelle 13 operazioni su
+   BTC dal 2021 la posizione è stata fra il 54% e il 100% della quota: sopra l'89% in 8 casi, fra il 54% e il 72% in 5. Il resto resta in liquidità.
 4. **Quando si esce?** Alla **prima** di tre condizioni:
    - **stop mobile (trailing):** segue il prezzo a 2,5 ATR settimanali dalla migliore chiusura giornaliera e si sposta solo a
      favore, mai indietro; controllato ogni ora;
@@ -74,7 +74,8 @@ parte. Numeri ufficiali e convenzioni: [`memoria/01-strategia/RAPPORTO-W32.md`](
 
 ¹ Partendo da flat il 01/01/2021; nella serie continua dal 2018 il 2021 vale +118,4% perché eredita il long del 14/12/2020.
 
-**Posizioni aperte** (chiusura del 20/12/2026; quota dal vivo 30.000 $ per asset; valori aggiornati ogni ora sulla dashboard):
+**Posizioni aperte del modello** (non operazioni reali; chiusura del 20/12/2026; quota ipotetica di 30.000 $ per asset; valori
+aggiornati ogni ora sulla dashboard):
 
 | | Ingresso | Prezzo | Sulla quota | Stop mobile (uscita in profitto) |
 |---|---|---|---|---|
@@ -85,7 +86,10 @@ parte. Numeri ufficiali e convenzioni: [`memoria/01-strategia/RAPPORTO-W32.md`](
 - pochi trade: 13 chiusi su BTC in sei anni. Senza i 3 migliori 10.000 $ diventano circa 27.900 $ invece di 84.820 $;
 - la domenica è stata il giorno di decisione più fortunato: con gli altri giorni della settimana la mediana è circa x6 invece di
   x8,5;
-- dal 2021 nessuno stop pieno, che costerebbe un quarto della quota; nel 2018–20 il calo massimo è stato −37%;
+- su BTC dal 2021 nessuno stop pieno, che costerebbe un quarto della quota; nel 2018 invece uno è costato il 25,1% e il calo
+  massimo del 2018–20 è stato −37%. Su ETH un'operazione del 2024 ha perso il 21,4%;
+- la versione attuale delle regole è del 22/11/2026, scelta conoscendo già questi dati: nessun periodo del backtest è una
+  vera prova fuori campione;
 - su ETH le stesse regole rendono meno per unità di rischio (rendimento annuo / calo massimo 0,96 contro 2,07 di BTC);
 - applicate a 94 altre crypto, le stesse regole fanno +9,5% l'anno dal 2020 ma −2,4% l'anno dal 2024: il vantaggio è concentrato
   su BTC ed ETH e non è garantito altrove.
@@ -112,7 +116,7 @@ esecuzione e segnale.
 | 25/05/2026 | short | 76.988 | 20/08/2026 | 73.287 | trailing | 1,00 | +5,7% |
 | 24/08/2026 | long | 77.812 | 09/11/2026 | 74.777 | EMA 21 | 1,00 | −4,1% |
 
-Più lo short in corso dal 16/11/2026 (vedi Posizioni aperte). Tutte le operazioni dal 2018: `RAPPORTO-W32.md` §4. Altre versioni
+Più lo short in corso dal 16/11/2026 (vedi Posizioni aperte del modello). Tutte le operazioni dal 2018: `RAPPORTO-W32.md` §4. Altre versioni
 e studi: [`memoria/01-strategia/STRATEGIE.md`](memoria/01-strategia/STRATEGIE.md).
 </details>
 
