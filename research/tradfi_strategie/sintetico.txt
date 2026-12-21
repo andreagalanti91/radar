@@ -1,0 +1,104 @@
+--- senza effetto, seme 11: promossi 0 su 18
+                     test     K1       p  p_holm     K3     K4  plac_p_S  plac_p_P     K5    K6  passa
+0         F1-MH-LF·indici  False  0.7602     1.0  False  False    0.0547    0.6368  False  True  False
+1         F1-MH-LS·indici  False  0.9011     1.0  False  False    0.1642    0.8507  False  True  False
+2        F1-MH-LF·settori  False  0.5714     1.0  False  False    0.3781    0.3532  False  True  False
+3        F1-MH-LS·energia  False  0.9381     1.0  False  False    1.0000    0.3582  False  True  False
+4         F1-MH-LS·valute  False  0.9341     1.0  False  False    0.6965    0.7662  False  True  False
+5       F1-MH-LS-VT·multi  False  0.9920     1.0  False  False    0.7264    0.8259  False  True  False
+6     F2-R12-TOP3·settori  False  0.5534     1.0  False  False    0.0746    0.1791  False  True  False
+7   F2-R12-TOP3-T·settori  False  0.8332     1.0  False  False    0.1592    0.1990  False  True  False
+8          F3-VT20·indici  False  0.5614     1.0  False  False    0.0050    0.1194  False  True  False
+9       F3-VT20xF1·indici  False  0.7273     1.0  False  False    0.0398    0.2935  False  True  False
+10            F4-RSI2·SPX  False  0.8971     1.0  False  False    0.3433    0.5473  False  True  False
+11           F4-CALI3·SPX  False  0.9371     1.0  False  False    0.2388    0.3731  False  True  False
+12             F5-TOM·SPX  False  0.8641     1.0  False  False    0.0100    0.3035  False  True  False
+13         F5-PREFEST·SPX  False  0.7163     1.0  False  False    0.9254    0.0249  False  True  False
+14        F6-USCITE·SP500  False  0.8881     1.0  False  False    0.9950    0.6567  False  True  False
+15      F6-INGRESSI·SP500  False  0.6064     1.0  False  False    0.8408    0.0100  False  True  False
+16       F7-CARRY2·valute  False  0.2967     1.0  False   True    0.1095    0.0398   True  True  False
+17    F7-CARRY-USD·valute   True  0.1688     1.0   True  False    0.0249    0.0149   True  True  False
+--- senza effetto, seme 12: promossi 0 su 18
+                     test     K1       p  p_holm     K3     K4  plac_p_S  plac_p_P     K5     K6  passa
+0         F1-MH-LF·indici  False  0.8881     1.0  False  False    0.9950    0.9303  False   True  False
+1         F1-MH-LS·indici  False  0.8891     1.0  False  False    0.9701    0.7114  False  False  False
+2        F1-MH-LF·settori  False  0.9381     1.0  False  False    0.9701    0.9950  False   True  False
+3        F1-MH-LS·energia  False  0.9221     1.0  False  False    0.9254    0.6269  False  False  False
+4         F1-MH-LS·valute   True  0.2917     1.0  False   True    0.2289    0.3284  False   True  False
+5       F1-MH-LS-VT·multi  False  0.8501     1.0  False  False    0.5075    0.5821  False   True  False
+6     F2-R12-TOP3·settori  False  0.7912     1.0  False  False    0.1095    0.3831  False   True  False
+7   F2-R12-TOP3-T·settori  False  0.9500     1.0  False  False    0.0846    0.1194  False   True  False
+8          F3-VT20·indici  False  0.8252     1.0  False  False    0.7463    0.4378  False   True  False
+9       F3-VT20xF1·indici  False  0.8771     1.0  False  False    0.6617    0.1692  False   True  False
+10            F4-RSI2·SPX  False  0.9840     1.0  False  False    0.6866    0.8308  False   True  False
+11           F4-CALI3·SPX  False  0.9720     1.0  False  False    0.9353    0.7114  False   True  False
+12             F5-TOM·SPX  False  0.9980     1.0  False  False    0.7960    0.8607  False   True  False
+13         F5-PREFEST·SPX  False  0.8681     1.0  False  False    0.6667    0.0896  False   True  False
+14        F6-USCITE·SP500  False  0.8272     1.0  False  False    0.5373    0.6169  False   True  False
+15      F6-INGRESSI·SP500  False  0.9850     1.0  False  False    0.2438    0.8109  False   True  False
+16       F7-CARRY2·valute  False  0.8861     1.0  False  False    0.4876    0.4428  False   True  False
+17    F7-CARRY-USD·valute  False  0.8112     1.0  False  False    0.1493    0.2388  False   True  False
+--- solo effetto F1, seme 11: promossi 0 su 6
+                test     K1       p  p_holm     K3     K4  plac_p_S  plac_p_P     K5    K6  passa
+0    F1-MH-LF·indici  False  0.6224     1.0  False  False    0.0149    0.5323  False  True  False
+1    F1-MH-LS·indici  False  0.8781     1.0  False  False    0.0100    0.6965  False  True  False
+2   F1-MH-LF·settori  False  0.6553     1.0  False  False    0.0100    0.6617  False  True  False
+3   F1-MH-LS·energia  False  0.5644     1.0  False  False    0.3234    0.1791  False  True  False
+4    F1-MH-LS·valute  False  0.9221     1.0  False  False    0.0697    0.1841  False  True  False
+5  F1-MH-LS-VT·multi  False  0.5814     1.0  False  False    0.0448    0.1095  False  True  False
+--- solo effetto F1, seme 12: promossi 0 su 6
+                test     K1       p  p_holm     K3     K4  plac_p_S  plac_p_P     K5    K6  passa
+0    F1-MH-LF·indici  False  0.8082   1.000  False  False    0.9552    0.5920  False  True  False
+1    F1-MH-LS·indici  False  0.9181   1.000  False  False    0.8159    0.6368  False  True  False
+2   F1-MH-LF·settori  False  0.9441   1.000  False  False    0.6368    0.9950  False  True  False
+3   F1-MH-LS·energia  False  0.7263   1.000  False  False    0.0647    0.2189  False  True  False
+4    F1-MH-LS·valute   True  0.0529   0.953   True   True    0.0846    0.0647  False  True  False
+5  F1-MH-LS-VT·multi  False  0.4795   1.000  False  False    0.0299    0.0846  False  True  False
+--- solo effetto F2, seme 11: promossi 0 su 2
+                    test    K1       p  p_holm     K3    K4  plac_p_S  plac_p_P    K5    K6  passa
+0    F2-R12-TOP3·settori  True  0.0390  0.7013  False  True     0.005     0.005  True  True  False
+1  F2-R12-TOP3-T·settori  True  0.3377  1.0000  False  True     0.005     0.005  True  True  False
+--- solo effetto F2, seme 12: promossi 1 su 2
+                    test    K1       p  p_holm     K3    K4  plac_p_S  plac_p_P    K5    K6  passa
+0    F2-R12-TOP3·settori  True  0.0010   0.018   True  True     0.005     0.005  True  True   True
+1  F2-R12-TOP3-T·settori  True  0.3477   1.000  False  True     0.005     0.005  True  True  False
+--- solo effetto F3, seme 11: promossi 0 su 2
+                test     K1       p  p_holm     K3     K4  plac_p_S  plac_p_P     K5     K6  passa
+0     F3-VT20·indici  False  0.8022     1.0  False  False    0.0199    0.4179  False  False  False
+1  F3-VT20xF1·indici  False  0.6553     1.0  False  False    0.0647    0.4527  False   True  False
+--- solo effetto F3, seme 12: promossi 0 su 2
+                test     K1       p  p_holm     K3     K4  plac_p_S  plac_p_P     K5    K6  passa
+0     F3-VT20·indici  False  0.6913     1.0  False  False    0.0697    0.3383  False  True  False
+1  F3-VT20xF1·indici  False  0.6613     1.0  False  False    0.1642    0.3532  False  True  False
+--- solo effetto F4, seme 11: promossi 0 su 2
+           test     K1       p  p_holm     K3     K4  plac_p_S  plac_p_P    K5    K6  passa
+0   F4-RSI2·SPX   True  0.1728     1.0   True   True    0.0050    0.0050  True  True  False
+1  F4-CALI3·SPX  False  0.7373     1.0  False  False    0.1891    0.0249  True  True  False
+--- solo effetto F4, seme 12: promossi 0 su 2
+           test     K1       p  p_holm     K3     K4  plac_p_S  plac_p_P     K5    K6  passa
+0   F4-RSI2·SPX  False  0.6124     1.0  False  False    0.0448    0.0846  False  True  False
+1  F4-CALI3·SPX  False  0.9950     1.0  False  False    0.3582    0.7910  False  True  False
+--- solo effetto F5, seme 11: promossi 0 su 2
+             test     K1       p  p_holm     K3     K4  plac_p_S  plac_p_P    K5    K6  passa
+0      F5-TOM·SPX  False  0.4655     1.0  False  False    0.0050    0.0249  True  True  False
+1  F5-PREFEST·SPX  False  0.5365     1.0  False  False    0.0746    0.0050  True  True  False
+--- solo effetto F5, seme 12: promossi 0 su 2
+             test     K1       p  p_holm     K3     K4  plac_p_S  plac_p_P    K5    K6  passa
+0      F5-TOM·SPX  False  0.8571     1.0  False  False     0.005    0.0398  True  True  False
+1  F5-PREFEST·SPX  False  0.6803     1.0  False  False     0.010    0.0050  True  True  False
+--- solo effetto F6, seme 11: promossi 1 su 2
+                test    K1      p  p_holm    K3    K4  plac_p_S  plac_p_P    K5    K6  passa
+0    F6-USCITE·SP500  True  0.005  0.0849  True  True     0.005     0.005  True  True  False
+1  F6-INGRESSI·SP500  True  0.001  0.0180  True  True     0.005     0.005  True  True   True
+--- solo effetto F6, seme 12: promossi 1 su 2
+                test    K1       p  p_holm     K3     K4  plac_p_S  plac_p_P    K5    K6  passa
+0    F6-USCITE·SP500  True  0.0010   0.018   True   True     0.005     0.005  True  True   True
+1  F6-INGRESSI·SP500  True  0.1538   1.000  False  False     0.005     0.005  True  True  False
+--- solo effetto F7, seme 11: promossi 0 su 2
+                  test    K1      p  p_holm    K3    K4  plac_p_S  plac_p_P    K5    K6  passa
+0     F7-CARRY2·valute  True  0.011  0.1868  True  True     0.005     0.010  True  True  False
+1  F7-CARRY-USD·valute  True  0.004  0.0719  True  True     0.005     0.005  True  True  False
+--- solo effetto F7, seme 12: promossi 0 su 2
+                  test     K1       p  p_holm     K3     K4  plac_p_S  plac_p_P     K5    K6  passa
+0     F7-CARRY2·valute  False  0.5185     1.0  False   True    0.0249    0.0547  False  True  False
+1  F7-CARRY-USD·valute   True  0.4446     1.0  False  False    0.0100    0.0597  False  True  False
