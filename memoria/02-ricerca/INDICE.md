@@ -52,3 +52,4 @@ Conclusione generale: dal 2021 solo il trend settimanale (W3) regge; tutto il re
 | Revisione critica di W3.2 (22/12/2026): origine del guadagno, 7 chiusure, percorso dal vivo | l'uscita per distribuzione (74% del guadagno) è inattiva dal 03/2024; attesa realistica 60k e non 102k; 3 difetti dal vivo da correggere | 159 | research/revisione_dic22 |
 | Coro: 189 varianti di W3.2 che votano (7 giorni × parametri), conto unico BTC+ETH | no: 0/5; diluisce W3.2, calo −41% | 160 | research/coro |
 | Due motori: W3.2 + long/short su altcoin (flusso, 8+8, ≥ 50 M$) sul capitale fermo | ipotesi: 4/5; rende di più ma calo medio peggiore, guadagno concentrato; accantonata dall'utente (troppa operatività sulle altcoin) | 161 | research/due_motori |
+| W3.2 unita: W3.2 + opzioni BTC 5% + al massimo 3 altcoin con requisiti | opzioni sì sulla carta (158,6k contro 72,2k, 2 operazioni fanno gran parte); altcoin no: 0/4 | 162 | research/w32_unita |
