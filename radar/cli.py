@@ -622,6 +622,10 @@ def daily() -> None:
     # ricalcolo solo a settimana nuova; dati grezzi in .scanner-cache/, fuori da git). Nessun ordine né avviso, nessun effetto su
     # W3.2 di BTC ed ETH; rete giù = ultimo risultato con l'avviso
     report["trx_carta"] = _soft("TRX sulla carta", lambda: mod("scanner").trx_giro(f, DATA_DIR))
+    # conto unico sulla carta (radar/conto_unico.py, research/conto_unico/REGOLE.md): W3.2 su BTC ed ETH + opzioni + un sesto a TRX, dal
+    # 21/12/2026; una riga per giorno chiuso, mai riscritta. Legge i registri appena aggiornati; nessun ordine né avviso, W3.2 non cambia
+    report["conto_unico"] = _soft("conto unico sulla carta", lambda: mod("conto_unico").giro(
+        f, (eth or {}).get("f"), DATA_DIR, now, (report.get("opzioni") or {}).get("posizione")))
     report["scanner"] = (_soft("scanner settimanale", lambda: mod("scanner").giro(f, DATA_DIR))
                          or _soft("scanner (ultimo salvato)", lambda: mod("scanner").ultimo(DATA_DIR)))
     # flussi e deflussi spot delle monete dello Scanner (radar/flussi.py, richiesta dell'utente del 22/12/2026): una lettura al giorno,
@@ -636,7 +640,7 @@ def daily() -> None:
     # auto-apprendimento controllato (radar/apprendimento.py): registro unico in avanti, revisione settimanale dei candidati
     # preregistrati, deriva dai limiti del backtest. Solo dati: nessun avviso, nessuna proposta applicata, W3.2 non cambia
     report["apprendimento"] = _soft("apprendimento", lambda: mod("apprendimento").giro(report, DATA_DIR, now))
-    for k in ("levels", "liqmap", "orderbook", "preview", "cone", "livelli", "livelli_famiglie", "opzioni", "trx_carta", "scanner", "scommesse", "emergenti_carta", "apprendimento", "mercato", "opex", "onchain", "dollaro"):
+    for k in ("levels", "liqmap", "orderbook", "preview", "cone", "livelli", "livelli_famiglie", "opzioni", "trx_carta", "conto_unico", "scanner", "scommesse", "emergenti_carta", "apprendimento", "mercato", "opex", "onchain", "dollaro"):
         if report.get(k) is None:
             report.pop(k, None)
     # v2: solo stato e storico per la dashboard (messaggi Telegram di v2 eliminati il 25/11/2026; il calcolo degli eventi, mai
