@@ -7,7 +7,7 @@
 Al centro c'è **una sola strategia operativa: W3.2 settimanale** su **Bitcoin ed Ethereum**. I segnali sono calcolati dal vivo; nessuna operazione reale è registrata finora.
 Poche operazioni grandi (2–3 l'anno per asset, da settimane a mesi): long in **spot senza leva**, short in perp solo in un trend
 ribassista confermato, **perdita allo stop iniziale al massimo del 25%** della quota. Intorno alla strategia: dashboard aggiornata
-ogni ora, scanner delle crypto, wallet seguiti su Hyperliquid, livelli di prezzo, notizie e calendario, avvisi su Telegram.
+ogni ora, scanner delle crypto, un wallet seguito su Hyperliquid, livelli di prezzo, notizie e calendario, avvisi su Telegram.
 
 **In sintesi (BTC, 10.000 $ dal 01/01/2021 al 24/11/2026, costi inclusi):** **+748%** (84.820 $), **+43,7% l'anno**, calo
 massimo **−21,1%**, 13 operazioni chiuse di cui 12 in guadagno. Nello stesso periodo tenere BTC ha reso +106% (+13,1% l'anno) con

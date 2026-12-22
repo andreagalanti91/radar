@@ -608,7 +608,7 @@ new MutationObserver(sveglia).observe(root, { attributes: true, attributeFilter:
 
 (async () => {
   const [el, CC] = await Promise.all([get("elenco.json"), get("copia_carta.json").catch(() => null)]), w = (Array.isArray(el) ? el : []).find(x => x && x.indirizzo === WALLET);
-  S.CC = CC && CC.copie ? CC : null; S.nome = (w && w.nome) || "Wallet 3";
+  S.CC = CC && CC.copie ? CC : null; S.nome = (w && w.nome) || "Wallet seguito";
   const t = new URLSearchParams(location.search).get("tab"); if (CORPO[t]) S.tab = t;   // link diretto: ?tab=mov|pos|ord
   root.innerHTML = `<div class="sg-top"><h1>${TITOLO}</h1><p class="k-note">${E(S.nome)} <code title="${WALLET}">${short(WALLET)}</code> · Contesto, non segnale. Non è consulenza finanziaria.</p></div>` +
     `<div class="sg-lv" id="sgLive"><i class="dot" aria-hidden="true"></i><span class="tx"></span><button type="button" class="sg-sw" role="switch" aria-checked="false" data-sw="1"><span class="tr" aria-hidden="true"><i></i></span><span class="lb">Tempo reale</span></button></div><div id="sgBody"></div>`;

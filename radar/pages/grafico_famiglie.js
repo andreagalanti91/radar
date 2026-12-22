@@ -157,10 +157,10 @@
   let ws = { on: false, w: W3 }; try { const j = JSON.parse(localStorage.getItem(KWS) || "null"); if (j && typeof j === "object") ws = { on: j.on === true, w: W3 }; } catch (_) {}
   const WS = { list: null, doc: {}, err: "", busy: false, ev: [], mk: [] };
   const wsSave = () => { try { localStorage.setItem(KWS, JSON.stringify(ws)); } catch (_) {} };
-  const wsName = () => ((WS.list || []).find(w => w.indirizzo === ws.w) || {}).nome || "Wallet 3";
+  const wsName = () => ((WS.list || []).find(w => w.indirizzo === ws.w) || {}).nome || "Wallet seguito";
   const wsTag = () => wsName().replace(/^Wallet\s*/, "W");
   const wb = document.createElement("button"); wb.type = "button"; wb.className = "gxWsB"; wb.id = "gxWsSw"; wb.setAttribute("aria-describedby", "gxWsN");
-  wb.innerHTML = `<i class="ws" aria-hidden="true"></i>CopyTrading`; wb.title = "Entrate, aggiunte e uscite BTC del Wallet 3 (contesto, non segnale)";
+  wb.innerHTML = `<i class="ws" aria-hidden="true"></i>CopyTrading`; wb.title = "Entrate, aggiunte e uscite BTC del Wallet seguito (contesto, non segnale)";
   const wn = document.createElement("div"); wn.className = "gxWsN"; wn.id = "gxWsN";
   const wsGet = async u => { const r = await fetch("seguiti/" + u, { cache: "no-cache" }); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); };
   const wsDraw = () => {

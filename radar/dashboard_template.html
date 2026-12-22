@@ -4369,7 +4369,7 @@ function renderAzioni() {
   const C = (E.controlli || []).filter(Boolean), CN = /^(\S+): nessuna notizia nelle ultime/, CV = C.filter(c => CN.test(c)).map(c => c.match(CN)[1]), tw = (E.titoli || []).filter(x => (x.perche || []).some(eaWal));
   $("eaSrcS").textContent = `Fonti: ${ok.length} attive${ko.length ? ` · ${ko.length} con errore` : ""}${ex.length ? ` · ${ex.length} escluse` : ""}${C.length ? ` · ${C.length} ${C.length === 1 ? "controllo" : "controlli"}` : ""}`;
   const fl = ([k, v]) => `<li><b>${esc(k)}</b>: <span class="${v.stato === "ok" ? "ok" : "ko"}">${esc(v.stato === "ok" ? "ok" : v.stato === "errore" ? "errore" : "esclusa")}</span>${v.stato === "ok" && v.at ? ` · ${esc(dKey(v.at) === dKey(Date.now()) ? hmR(v.at) : romeT(v.at, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}` : ""}${v.motivo ? ` · ${esc(v.motivo)}` : ""}</li>`;
-  $("eaSrcL").innerHTML = (tw.length ? `<p><b>Titoli dei wallet seguiti:</b> ${tw.map(x => `${esc(x.ticker)} (${esc(x.perche.filter(eaWal).join(", "))})`).join(" · ")}. Gli altri ${nT - tw.length}: grandi titoli USA e mercati TradFi di Hyperliquid.</p>` : "") +
+  $("eaSrcL").innerHTML = (tw.length ? `<p><b>Titoli del wallet seguito:</b> ${tw.map(x => `${esc(x.ticker)} (${esc(x.perche.filter(eaWal).join(", "))})`).join(" · ")}. Gli altri ${nT - tw.length}: grandi titoli USA e mercati TradFi di Hyperliquid.</p>` : "") +
     `<ul>${ok.concat(ko, ex).map(fl).join("")}</ul>` + (C.length ? `<p><b>Controlli</b></p><ul>${C.filter(c => !CN.test(c)).map(c => `<li>${esc(c)}</li>`).join("")}${CV.length ? `<li>Nessuna notizia nelle ultime 72 ore dalle fonti attive: ${esc(CV.join(", "))}</li>` : ""}</ul>` : "") +
     `<p>Solo informativo: nessun effetto su W3.2. Eventi d'indice dai comunicati ripresi dalle testate; date delle trimestrali previste, possono spostarsi.</p>`;
 }
@@ -4972,7 +4972,7 @@ function eaToday() {
   const H = (E.prossimi || []).filter(e => e && e.impatto === "alto" && eaRel(e.data)); if (!H.length) return "";
   const e = H[0], W = eaWalSet(E), w = (e.perche || []).filter(eaWal);
   return `<a class="k-row kEv" href="#notizie/azioni"><span class="ic kTm">${eaRel(e.data).toLowerCase()}<br>azioni</span><div class="t"><b>${esc(e.titolo)}${H.length > 1 ? ` <small>e altri ${H.length - 1}</small>` : ""}</b>` +
-    `<small>${esc([e.tipo_it, w.length ? w.join(", ") : (e.tickers || []).some(t => W.has(t)) ? "titolo di un wallet seguito" : "titolo seguito"].filter(Boolean).join(" · "))}</small></div></a>`;
+    `<small>${esc([e.tipo_it, w.length ? w.join(", ") : (e.tickers || []).some(t => W.has(t)) ? "titolo del wallet seguito" : "titolo seguito"].filter(Boolean).join(" · "))}</small></div></a>`;
 }
 function renderToday() {
   const now = Date.now(), A = agendaW(CAL, BANKS, now);
