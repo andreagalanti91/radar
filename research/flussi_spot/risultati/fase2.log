@@ -1,0 +1,47 @@
+commit 57351279a301a30e95969cc7cdfa1eb8391dd002 2026-12-22 06:21:48.231150+00:00
+
+F1
+   lordo {'alfa': np.float64(10.27), 'es': 4.59, 't': 2.24, 'p': 0.0155, 'n': 330}
+   S {'alfa': np.float64(17.12), 'es': 7.05, 't': 2.43, 'p': 0.0125, 'n': 179}
+   P {'alfa': np.float64(0.59), 'es': 4.57, 't': 0.13, 'p': 0.4491, 'n': 151}
+   senza_anno (2020, {'alfa': np.float64(5.51), 'es': 3.73, 't': 1.48, 'p': 0.0743, 'n': 307})
+   oltre_stili {'alfa': np.float64(7.59), 'es': 4.85, 't': 1.57, 'p': 0.0631, 'n': 330}
+   netto_liq {'alfa': np.float64(-1.53), 'es': 5.08, 't': -0.3, 'p': 0.6179, 'n': 330}
+   netto_liq_S {'alfa': np.float64(8.53), 'es': 7.66, 't': 1.11, 'p': 0.139, 'n': 179}
+   netto_liq_P {'alfa': np.float64(-13.46), 'es': 4.76, 't': -2.83, 'p': 0.9944, 'n': 151}
+   netto_senza_anno (2020, {'alfa': np.float64(-7.06), 'es': 3.86, 't': -1.83, 'p': 0.9622, 'n': 307})
+   costi_doppi {'alfa': np.float64(-11.35), 'es': 5.15, 't': -2.2, 'p': 0.9834, 'n': 330}
+   giorni [np.float64(-2.2), np.float64(-3.4), np.float64(2.7), np.float64(4.0), np.float64(5.1), np.float64(0.6), np.float64(2.0)]
+   rot 1.02
+   posizioni 56
+   per anno netto % {2020: 35.6, 2021: 6.9, 2022: -4.1, 2023: -1.1, 2024: 3.0, 2025: -5.8, 2026: -21.7} liquidità {2020: 0.0, 2021: 0.0, 2022: 2.0, 2023: 5.0, 2024: 5.0, 2025: 4.0, 2026: 3.3}
+
+F2
+   lordo {'alfa': np.float64(-2.8), 'es': 5.24, 't': -0.54, 'p': 0.7023, 'n': 330}
+   S {'alfa': np.float64(-2.95), 'es': 8.61, 't': -0.34, 'p': 0.6323, 'n': 179}
+   P {'alfa': np.float64(-5.01), 'es': 6.09, 't': -0.82, 'p': 0.7887, 'n': 151}
+   senza_anno (2022, {'alfa': np.float64(-5.34), 'es': 6.1, 't': -0.87, 'p': 0.8057, 'n': 278})
+   oltre_stili {'alfa': np.float64(3.61), 'es': 5.08, 't': 0.71, 'p': 0.2409, 'n': 330}
+   netto_liq {'alfa': np.float64(-15.57), 'es': 4.8, 't': -3.24, 'p': 0.9988, 'n': 330}
+   netto_liq_S {'alfa': np.float64(-12.98), 'es': 7.47, 't': -1.74, 'p': 0.9516, 'n': 179}
+   netto_liq_P {'alfa': np.float64(-18.63), 'es': 5.6, 't': -3.33, 'p': 0.9981, 'n': 151}
+   netto_senza_anno (2022, {'alfa': np.float64(-17.83), 'es': 5.45, 't': -3.27, 'p': 0.9988, 'n': 278})
+   costi_doppi {'alfa': np.float64(-25.38), 'es': 4.78, 't': -5.31, 'p': 1.0, 'n': 330}
+   giorni [np.float64(-18.8), np.float64(-16.2), np.float64(-7.5), np.float64(-7.1), np.float64(-6.9), np.float64(-12.8), np.float64(-17.3)]
+   rot 1.02
+   posizioni 56
+   per anno netto % {2020: -10.9, 2021: -22.8, 2022: -1.8, 2023: -2.9, 2024: -8.0, 2025: -12.7, 2026: -19.0} liquidità {2020: 0.0, 2021: 0.0, 2022: 2.0, 2023: 5.0, 2024: 5.0, 2025: 4.0, 2026: 3.3}
+
+riferimento flusso perp, stesse monete {'alfa': np.float64(12.0), 'es': 5.91, 't': 2.03, 'p': 0.0246, 'n': 330}
+
+F3
+   tutto {'concordi': 1000, 'media_c': np.float64(1.42), 'discordi': 565, 'media_d': np.float64(1.07), 'diff': np.float64(0.35), 'es': np.float64(1.33), 't': np.float64(0.26), 'p': 0.3968}
+   S {'concordi': 403, 'media_c': np.float64(5.23), 'discordi': 222, 'media_d': np.float64(3.02), 'diff': np.float64(2.21), 'es': np.float64(2.24), 't': np.float64(0.99), 'p': 0.1649}
+   P {'concordi': 597, 'media_c': np.float64(-1.16), 'discordi': 343, 'media_d': np.float64(-0.2), 'diff': np.float64(-0.96), 'es': np.float64(1.56), 't': np.float64(-0.61), 'p': 0.7281}
+   long {'concordi': 548, 'media_c': np.float64(2.21), 'discordi': 236, 'media_d': np.float64(2.64), 'diff': np.float64(-0.43), 'es': np.float64(2.61), 't': np.float64(-0.16), 'p': 0.5649}
+   short {'concordi': 452, 'media_c': np.float64(0.46), 'discordi': 329, 'media_d': np.float64(-0.06), 'diff': np.float64(0.52), 'es': np.float64(0.72), 't': np.float64(0.72), 'p': 0.237}
+
+Holm {'F1': 0.0465, 'F3': 0.7936, 'F2': 0.7936}
+F1 VERDETTO: NON DIMOSTRATA | informazione [True, np.True_, np.True_, False] | strategia [np.False_, np.False_, np.False_, np.False_, np.False_]
+F2 VERDETTO: NON DIMOSTRATA | informazione [False, np.False_, np.False_, False] | strategia [np.False_, np.False_, np.False_, np.False_, np.False_]
+F3 VERDETTO: NON DIMOSTRATA [False, np.False_, np.False_, np.False_]

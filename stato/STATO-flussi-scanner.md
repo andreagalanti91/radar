@@ -8,7 +8,7 @@ Esiste un modo a basso impatto? Quanto effort richiede? Analizza tweet e dimmi s
 strategia dietro.»
 
 ## Step
-1. [ ] research/flussi_spot: PREREG, fase 2 una volta, lezione
+1. [x] research/flussi_spot: 0/3 dimostrate, lezione 157 → nello Scanner i flussi sono contesto, non segnale
 2. [ ] radar/flussi.py: una lettura al giorno dentro il giro esistente; dati nello Scanner con l'etichetta che rispecchia l'esito
 3. [ ] Interfaccia (scheda o blocco nello Scanner), etichetta «in uso, con capitale» da correggere
 4. [ ] Suite, render 400/1280, pubblicazione, verifica
