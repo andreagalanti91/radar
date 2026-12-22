@@ -1521,6 +1521,7 @@ sulle uscite) e la card del contesto con tre semafori; il resto (perché, condiz
 </div>
 <section class="section k-card" id="cuCard" aria-labelledby="cuH" hidden></section>
 <section class="section k-card" id="fdCard" aria-labelledby="fdH" hidden></section>
+<section class="section k-card" id="paCard" aria-labelledby="paH" hidden></section>
 <section class="section k-card fsCard" id="fsCard" aria-labelledby="fsH" hidden></section>
 <div class="psNext">
 <section class="k-card q" id="qPre" aria-labelledby="qPreH"><header><h2 class="k-h qH" id="qPreH">Pre-analisi · prossima decisione</h2>
@@ -3990,6 +3991,31 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
   const html = `<div class="kSheet">` + kSec("Da dove viene il numero", `<div class="scroll"><table class="grid opT"><tr><th>Strategia</th><th>All'avvio</th><th>Ora</th><th>Peso dal vivo</th></tr>${S.map(x => `<tr><td>${e(x.n)}</td><td>${x.fid0}%</td><td>${x.fid}%</td><td>${x.peso}%</td></tr>`).join("")}</table></div>` +
       kNote("Il conto unico contiene W3.2: i loro numeri si muovono insieme.")) + kSec("Come funziona", `<ol class="opRules">${F.regole.map(r => `<li>${e(r)}</li>`).join("")}</ol>`) + kSec("", kNote(`Ultima settimana registrata: ${dIt(F.aggiornato)}.`)) + `</div>`;
   $("fdM").onclick = () => kSheet("Registro di fiducia", html); B.hidden = false;
+})();
+// ---- Posizioni · "Palestra giornaliera" (report.palestra, radar/palestra.py): regole con TP ≤ 15% e SL ≤ 10% che imparano ogni giorno, sulla carta
+(function renderPalestra() {
+  const C = R.palestra, B = $("paCard"); if (!C || !(C.pagelle || []).length) return;
+  const e = escS, dIt = d => dmyQ(String(d).slice(0, 10) + "T00:00:00Z"), dS = d => dIt(d).slice(0, 5), cls = x => x > 0 ? "pos" : x < 0 ? "neg" : "", sg = x => (x > 0 ? "+" : "") + usd(x), px = x => "$" + nfIT(x, x < 10 ? 4 : x < 1000 ? 2 : 0);
+  const vs = d => d > 0 ? "long" : "short", ST = { titolare: "titolare", riserva: "riserva", candidata: "candidata" }, tit = C.pagelle.filter(p => p.stato === "titolare"), ris = C.pagelle.filter(p => p.stato !== "titolare");
+  const ap = C.aperte.map(p => kRow(null, `${e(p.a)} ${kSide(vs(p.d))}`, `da ${px(p.px)} · stop ${px(p.sl)} · obiettivo ${px(p.tp)}`, `<span><b class="${cls(p.utile)}">${sg(p.utile)}</b><small class="${cls(p.pct)}">${pct(p.pct, 1)}</small></span>`)).join("");
+  const reg = p => kRow(null, e(p.n), `${ST[p.stato]} · ${nfIT(p.casi, 0)} casi studiati`, `<span><b>${p.p}%</b></span>`), D0 = C.diario[0];
+  B.innerHTML = `<header><h2 class="k-h" id="paH">Palestra giornaliera</h2><button type="button" class="k-more" id="paM" aria-haspopup="dialog">Dettagli<svg aria-hidden="true"><use href="#i-chev"/></svg></button></header>` +
+    kStat("Valore", usd(C.valore), C.n_chiuse || C.aperte.length ? `<span class="${cls(C.ris)}">${sg(C.ris)} (${pct(C.pct, 1)})</span> dal ${dIt(C.avvio)}` : `parte da ${usd(C.capitale)}`, "", "xl") +
+    `<div class="opS3">${kStat("Operazioni chiuse", nfIT(C.n_chiuse, 0))}${kStat("Calo massimo", pct(C.calo, 1), "limite −10%")}${kStat("Imparato fino al", dS(C.fino))}</div>` +
+    (ap ? `<div class="k-list">${ap}</div>` : kNote("Nessuna operazione aperta: si aspetta il prossimo segnale di una regola titolare.")) +
+    (C.calo <= C.calo_max ? `<p class="opLate"><svg aria-hidden="true"><use href="#i-warn"/></svg><b>Calo oltre il 10%: da rivedere</b></p>` : "") + (C.ritardo ? `<p class="opLate"><svg aria-hidden="true"><use href="#i-warn"/></svg><b>Dati fermi al ${dIt(C.fino)}</b></p>` : "") +
+    kSec("Quanto è probabile che la regola funzioni", `<div class="k-list">${tit.length ? tit.map(reg).join("") : kNote("Nessuna regola titolare: il conto resta fermo.")}${ris.slice(0, 2).map(reg).join("")}</div>`) +
+    `<div class="k-pills">${kPill(`<svg aria-hidden="true"><use href="#i-warn"/></svg>Sulla carta · nessun ordine viene inviato`, "warn")}</div>`;
+  const giorno = x => kRow(null, dIt(x.g), x.cambi.length ? x.cambi.map(c => `${e(C.nomi[c[0]])}: ora ${ST[c[1]]}`).join(", ") : `${x.nuovi === 1 ? "1 segnale nuovo" : `${x.nuovi} segnali nuovi`} fra tutte le regole`, `<span><small>${x.chiusi ? `${x.chiusi} finite, ${x.buoni} in utile` : "nessuna finita"}</small></span>`);
+  const PE = { stop: "stop", obiettivo: "obiettivo", tempo: "20 giorni" }, F = C.rif;
+  const html = `<div class="kSheet">` + kSec("Che cosa ha imparato negli ultimi giorni", D0 ? `<div class="k-list">${C.diario.map(giorno).join("")}</div>` : kNote("Il primo giorno di apprendimento arriva con la prossima chiusura.")) +
+    kSec("Tutte le regole", `<div class="scroll"><table class="grid opT"><tr><th>Regola</th><th>Probabilità</th><th>Media</th><th>Casi</th></tr>${C.pagelle.map(p => `<tr><td>${e(p.n)}${p.stato !== "riserva" ? ` <small>(${ST[p.stato]})</small>` : ""}</td><td>${p.p}%</td><td class="${cls(p.R)}">${(p.R > 0 ? "+" : "") + nfIT(p.R, 2)}</td><td>${nfIT(p.casi, 0)}</td></tr>`).join("")}</table></div>` +
+      kNote("Media = guadagno medio di un'operazione rispetto a quanto si rischia, con prudenza: +0,15 vuol dire 15 dollari ogni 100 rischiati.")) +
+    (C.chiuse.length ? kSec("Operazioni chiuse", `<div class="k-list">${C.chiuse.map(p => kRow(null, `${e(p.a)} ${kSide(vs(p.d))}`, `${dS(p.entrata)} → ${dS(p.uscita)} · ${PE[p.perche]}`, `<span><b class="${cls(p.utile)}">${sg(p.utile)}</b><small class="${cls(p.pct)}">${pct(p.pct, 1)}</small></span>`)).join("")}</div>`) : "") +
+    kSec("Come funziona", `<ol class="opRules">${C.regole.map(r => `<li>${e(r)}</li>`).join("")}</ol>`) +
+    kSec("Nel test sul passato", `<div class="scroll"><table class="grid opT"><tr><th>Dal ${dIt(F.dal)} al ${dIt(F.al)}</th><th>All'anno</th><th>Calo massimo</th></tr><tr><td>Compressione e rottura da sola</td><td>${pct(F.cagr, 1)}</td><td>${pct(F.calo, 1)}</td></tr><tr><td>Solo W3.2, a circa metà importo</td><td>${pct(F.w32_cagr, 1)}</td><td>${pct(-10, 1)}</td></tr><tr><td>Le due insieme</td><td>${pct(F.insieme_cagr, 1)}</td><td>${pct(F.insieme_calo, 1)}</td></tr></table></div>` +
+      kNote(`${F.n} operazioni, ${F.vinte}% in utile: ${pct(F.vinta, 1)} in media quando va bene, ${pct(F.persa, 1)} quando va male. La regola è stata scelta guardando questi anni. Ha retto anche prima del 2022, ma sulle altre altcoin la conferma è debole: serve il tempo.`)) + `</div>`;
+  $("paM").onclick = () => kSheet("Palestra giornaliera", html); B.hidden = false;
 })();
 /*@fine:brevi*/
 // ---- pre-analisi della prossima chiusura settimanale (report.preview, radar/preview.py): stima con i dati di oggi,
