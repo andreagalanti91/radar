@@ -288,7 +288,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .backA{display:inline-flex;align-items:center;gap:4px;justify-self:start;min-height:44px;margin:-8px 0 -14px;padding:0 10px 0 2px;color:var(--tint);font:600 .88rem var(--font);text-decoration:none}
 .backA svg{width:16px;height:16px;transform:rotate(180deg)}
 @media (min-width:900px){.backA{display:none}}
-.altG{display:grid;gap:12px}@media (min-width:900px){.altG{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+.altG{display:grid;gap:12px}@media (min-width:900px){.altG{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
 .altC{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;color:var(--label);text-decoration:none;min-height:88px}
 .altC .ic{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--tint-bg);color:var(--tint)}.altC .ic svg{width:22px;height:22px}
 .altC .t{display:grid;gap:3px;min-width:0}.altC .t b{font:650 1.02rem/1.25 var(--font);letter-spacing:-.015em}.altC .t small{font-size:.8125rem;line-height:1.4;color:var(--label2)}
@@ -1260,6 +1260,7 @@ symbol>g:not([stroke]){fill:none;stroke:currentColor;stroke-width:1.7;stroke-lin
 <symbol id="i-opz" viewBox="0 0 24 24"><g><path d="M4 18.5h16"/><path d="M5 16.5c3.5 0 5-9 7-9s3.5 9 7 9"/><path d="M12 7.5V4"/></g></symbol>
 <symbol id="i-altro" viewBox="0 0 24 24"><g><rect x="4" y="4" width="6.6" height="6.6" rx="2"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="2"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="2"/></g><circle cx="16.7" cy="16.7" r="2.6" fill="currentColor"/></symbol>
 <symbol id="i-seg" viewBox="0 0 24 24"><g><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+<symbol id="i-pal" viewBox="0 0 24 24"><g><rect x="4.6" y="6" width="4" height="12" rx="1.5"/><rect x="15.4" y="6" width="4" height="12" rx="1.5"/></g><path d="M8.6 12h6.8M2 10v4M22 10v4"/></symbol>
 <symbol id="i-scan" viewBox="0 0 24 24"><g><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20 20"/><path d="M7.5 12l2-2.5 1.8 1.5 2.2-3"/></g></symbol>
 <symbol id="i-warn" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 19.5h18.4Z"/><path d="M12 10v4.2"/></g><circle cx="12" cy="17" r="1.1" fill="currentColor"/></symbol>
 <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -1459,6 +1460,7 @@ const AUTH_GATE = true; // interruttore del gate: false = tool aperto senza acce
 <a href="#wallet" data-v="wallet"><svg><use href="#i-wal"/></svg>Wallet</a>
 <a href="#seguiti" data-v="seguiti"><svg><use href="#i-seg"/></svg>CopyTrading</a>
 <a href="#simulatore" data-v="simulatore"><svg><use href="#i-stat"/></svg>Simulatore</a>
+<a href="#palestra" data-v="palestra"><svg><use href="#i-pal"/></svg>Palestra</a>
 </div>
 </nav>
 <a class="me" href="#profilo" data-v="profilo" aria-label="Profilo e impostazioni"><span class="meAv" data-me-ini><svg aria-hidden="true"><use href="#i-user"/></svg></span><span class="meTx"><b>Profilo</b><small data-me-mail>impostazioni</small></span><svg aria-hidden="true"><use href="#i-chev"/></svg></a>
@@ -1521,7 +1523,6 @@ sulle uscite) e la card del contesto con tre semafori; il resto (perché, condiz
 </div>
 <section class="section k-card" id="cuCard" aria-labelledby="cuH" hidden></section>
 <section class="section k-card" id="fdCard" aria-labelledby="fdH" hidden></section>
-<section class="section k-card" id="paCard" aria-labelledby="paH" hidden></section>
 <section class="section k-card fsCard" id="fsCard" aria-labelledby="fsH" hidden></section>
 <div class="psNext">
 <section class="k-card q" id="qPre" aria-labelledby="qPreH"><header><h2 class="k-h qH" id="qPreH">Pre-analisi · prossima decisione</h2>
@@ -1805,7 +1806,13 @@ radar/apprendimento.py, solo lettura: nessuna regola cambia da sola), fonti dei 
 <a class="k-card altC" href="#wallet"><span class="ic" aria-hidden="true"><svg><use href="#i-wal"/></svg></span><span class="t"><b>Wallet</b><small>Le tue posizioni reali, registrate a mano: importi, rischio e storico.</small></span><svg class="go" aria-hidden="true"><use href="#i-chev"/></svg></a>
 <a class="k-card altC" href="#seguiti"><span class="ic" aria-hidden="true"><svg><use href="#i-seg"/></svg></span><span class="t"><b>CopyTrading</b><small>Il trader seguito su Hyperliquid: quando apre e chiude long e short.</small></span><svg class="go" aria-hidden="true"><use href="#i-chev"/></svg></a>
 <a class="k-card altC" href="#simulatore"><span class="ic" aria-hidden="true"><svg><use href="#i-stat"/></svg></span><span class="t"><b>Simulatore</b><small>Lo storico di W3.2 dal 2021 su un importo a tua scelta.</small></span><svg class="go" aria-hidden="true"><use href="#i-chev"/></svg></a>
+<a class="k-card altC" href="#palestra"><span class="ic" aria-hidden="true"><svg><use href="#i-pal"/></svg></span><span class="t"><b>Palestra</b><small>Regole nuove che imparano ogni giorno, su un conto di carta.</small></span><svg class="go" aria-hidden="true"><use href="#i-chev"/></svg></a>
 </div>
+</div>
+<!-- Palestra (22/12/2026): report.palestra, radar/palestra.py; codice nella parte «brevi» (brevi.js) -->
+<div class="view" id="v-palestra" hidden>
+<div class="card lzBox" id="lzPal" role="status" data-sk="r4" hidden></div>
+<section class="section k-card" id="paCard" aria-labelledby="paH" hidden></section>
 </div>
 
 <div class="view" id="v-metodo" hidden>
@@ -3992,9 +3999,10 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
       kNote("Il conto unico contiene W3.2: i loro numeri si muovono insieme.")) + kSec("Come funziona", `<ol class="opRules">${F.regole.map(r => `<li>${e(r)}</li>`).join("")}</ol>`) + kSec("", kNote(`Ultima settimana registrata: ${dIt(F.aggiornato)}.`)) + `</div>`;
   $("fdM").onclick = () => kSheet("Registro di fiducia", html); B.hidden = false;
 })();
-// ---- Posizioni · "Palestra giornaliera" (report.palestra, radar/palestra.py): regole con TP ≤ 15% e SL ≤ 10% che imparano ogni giorno, sulla carta
+// ---- Altro · "Palestra giornaliera" (report.palestra, radar/palestra.py): regole con TP ≤ 15% e SL ≤ 10% che imparano ogni giorno, sulla carta
 (function renderPalestra() {
-  const C = R.palestra, B = $("paCard"); if (!C || !(C.pagelle || []).length) return;
+  const C = R.palestra, B = $("paCard"); if (!B) return;
+  if (!C || !(C.pagelle || []).length) { B.innerHTML = `<h2 class="k-h" id="paH">Palestra giornaliera</h2>` + kNote("Dati non disponibili: tornano con il prossimo aggiornamento."); B.hidden = false; return; }
   const e = escS, dIt = d => dmyQ(String(d).slice(0, 10) + "T00:00:00Z"), dS = d => dIt(d).slice(0, 5), cls = x => x > 0 ? "pos" : x < 0 ? "neg" : "", sg = x => (x > 0 ? "+" : "") + usd(x), px = x => "$" + nfIT(x, x < 10 ? 4 : x < 1000 ? 2 : 0);
   const vs = d => d > 0 ? "long" : "short", ST = { titolare: "titolare", riserva: "riserva", candidata: "candidata" }, tit = C.pagelle.filter(p => p.stato === "titolare"), ris = C.pagelle.filter(p => p.stato !== "titolare");
   const ap = C.aperte.map(p => kRow(null, `${e(p.a)} ${kSide(vs(p.d))}`, `da ${px(p.px)} · stop ${px(p.sl)} · obiettivo ${px(p.tp)}`, `<span><b class="${cls(p.utile)}">${sg(p.utile)}</b><small class="${cls(p.pct)}">${pct(p.pct, 1)}</small></span>`)).join("");
@@ -5095,11 +5103,11 @@ const LIQ_ON = false;
 const SEG_ON = true;
 const sgLoad = () => { if (sgLoad.p) return; sgLoad.p = 1; const s = document.createElement("script"); s.src = R._seguiti || "seguiti.js";
   s.onerror = () => { sgLoad.p = 0; $("v-seguiti").innerHTML = '<p class="foot">Sezione non arrivata: connessione lenta o assente. <a href="#seguiti" onclick="sgLoad()">Riprova</a></p>'; }; document.head.appendChild(s); };
-const VIEWS = ["oggi", "posizioni", "wallet", "scanner", "grafico", "simulatore", "notizie", "altro", "metodo", "profilo"].concat(OPZIONI_ON ? ["opzioni"] : [], LIQ_ON ? ["liquidazioni"] : [], BOOK_ON ? ["book"] : [], SEG_ON ? ["seguiti"] : []); // Wallet = posizioni reali (radar/pages/wallet.html); il vecchio Wallet Hyperliquid (radar/pages/hyperliquid.html) resta nel repo non raggiungibile
+const VIEWS = ["oggi", "posizioni", "wallet", "scanner", "grafico", "simulatore", "notizie", "altro", "palestra", "metodo", "profilo"].concat(OPZIONI_ON ? ["opzioni"] : [], LIQ_ON ? ["liquidazioni"] : [], BOOK_ON ? ["book"] : [], SEG_ON ? ["seguiti"] : []); // Wallet = posizioni reali (radar/pages/wallet.html); il vecchio Wallet Hyperliquid (radar/pages/hyperliquid.html) resta nel repo non raggiungibile
 const ALIAS = { movimenti: "simulatore", storico: "simulatore", statistiche: "simulatore", book: BOOK_ON ? "book" : "oggi", opzioni: OPZIONI_ON ? "opzioni" : "oggi", liquidazioni: LIQ_ON ? "liquidazioni" : "grafico", breve: "posizioni" }; // vecchi indirizzi (#breve: vista tolta il 14/12/2026, registro in Posizioni)
 const PAGE_OF = Object.assign({ wallet: "wallet", profilo: "profilo" }, LIQ_ON ? { liquidazioni: "liquidazioni" } : {}, BOOK_ON ? { book: "book" } : {}); // sezione → pagina di radar/pages (window.PAGES) da avviare e fermare con lei
 const viewEl = v => $("v-" + v) || (v === "book" ? $("book") : null); // la pagina Book può usare id "book" o "v-book"
-const ALTRO = ["wallet", "seguiti", "simulatore"]; // voci di «Altro» (22/12/2026): accese loro nel menu laterale, «Altro» nella barra del telefono
+const ALTRO = ["wallet", "seguiti", "simulatore", "palestra"]; // voci di «Altro» (22/12/2026): accese loro nel menu laterale, «Altro» nella barra del telefono
 (function () { // Liquidazioni o Book riaccesi: la voce torna nel menu, al suo posto
   [[LIQ_ON, "liquidazioni", "liq", "Liquidazioni", "notizie"], [BOOK_ON, "book", "book", "Book", "notizie"]].forEach(([on, v, ic, lab, pre]) => {
     if (on && viewEl(v)) document.querySelectorAll(".side nav, .tabbar").forEach(n => { const a = document.createElement("a"); a.href = "#" + v; a.dataset.v = v;
@@ -5130,6 +5138,7 @@ function route() {
   if (ok === "seguiti") sgLoad();
   // Posizioni: registro delle operazioni brevi e calcolatore (brevi.js), scaricati alla prima apertura; il diario si rilegge solo con la vista aperta
   if (ok === "posizioni") { if (window.brShow) window.brShow(); else lazyView("brevi", "lzBrevi", "delle operazioni brevi", () => window.brShow && window.brShow()); } else if (window.brHide) window.brHide();
+  if (ok === "palestra") lazyView("brevi", "lzPal", "della palestra", () => {});   // renderPalestra parte all'arrivo di brevi.js
   // pagine di radar/pages/*.html: si registrano in window.PAGES, avviate alla prima visita
   const pk = PAGE_OF[ok], PG = pk && (window.PAGES || {})[pk]; if (pk && !PG && R._pg && R._pg[pk]) pgView(pk, ok); if (PG) { try { if (!PG._done) { PG._done = true; PG.init && PG.init(); } PG.show && PG.show(); } catch (e) { console.error(e); } }
   Object.entries(window.PAGES || {}).forEach(([k, P]) => { if (k !== pk && P._done && P.hide) try { P.hide(); } catch (_) {} });
