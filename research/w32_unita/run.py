@@ -28,8 +28,8 @@ def _uno(a): return a, U.moneta(FR[a[0]], a[1])
 
 
 def nucleo(g, lev=1.0):
-    r = {a: K.fase(g).simulate(x, A0, lev=lev) for a, x in FF.items()}; e = {a: v["equity"].dropna() for a, v in r.items()}; b = r["BTC"]; lato = pd.Series(0, e["BTC"].index)
-    for t in b["trades"] + ([b["open"]] if b["open"] else []): lato[t["entry"]:(t.get("exit") or lato.index[-1])] = 1 if t["side"] == "long" else -1
+    r = {a: K.fase(g).simulate(x, A0, lev=lev) for a, x in FF.items()}; e = {a: v["equity"].dropna() for a, v in r.items()}; b = r["BTC"]
+    lato = U.verso(b["trades"] + ([b["open"]] if b["open"] else []), e["BTC"].index)
     return e, lato, r
 
 

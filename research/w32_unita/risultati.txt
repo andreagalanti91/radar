@@ -16,31 +16,34 @@ Altcoin con abbastanza storia e liquidità almeno una volta: 450 serie
 
 2. OPZIONI + W3.2 nello stesso conto, 10.000 $ dal 2021 al 21/12/2026
   W3.2 com'è                                     72236 $  CAGR  39.3%  calo  -20.2%  Sharpe  1.34  CAGR/calo  1.95 
-  W3.2 + opzioni 5%                             161315 $  CAGR  59.3%  calo  -22.0%  Sharpe  1.47  CAGR/calo  2.69 | 14 opzioni, in guadagno 11
-    senza le 2 migliori (n. [23, 21])           115310 $  CAGR  50.6%  calo  -22.0%  Sharpe  1.44  CAGR/calo   2.3 
-    senza quella di dicembre 2026               134664 $  CAGR  54.6%  calo  -22.0%  Sharpe  1.47  CAGR/calo  2.48 
-    premio 2,5%                                 107431 $  CAGR  48.9%  calo  -21.1%  Sharpe  1.43  CAGR/calo  2.32 
-    premio 10%                                  357289 $  CAGR  82.1%  calo  -24.1%  Sharpe  1.47  CAGR/calo  3.41 
+  W3.2 + opzioni 5%                             158644 $  CAGR  58.9%  calo  -21.7%  Sharpe  1.49  CAGR/calo  2.71 | 14 opzioni, in guadagno 11
+    senza le 2 migliori (n. [23, 21])           113443 $  CAGR  50.2%  calo  -21.7%  Sharpe  1.44  CAGR/calo  2.31 
+    senza quella di dicembre 2026               133978 $  CAGR  54.5%  calo  -21.7%  Sharpe  1.49  CAGR/calo  2.51 
+    premio 2,5%                                 106459 $  CAGR  48.6%  calo  -20.9%  Sharpe  1.44  CAGR/calo  2.32 
+    premio 10%                                  348177 $  CAGR  81.3%  calo  -23.5%  Sharpe   1.5  CAGR/calo  3.46 
     solo opzioni BTC, 5% per volta               37792 $  CAGR  25.0%  calo  -10.5%  Sharpe   1.3  CAGR/calo  2.38 
+    esiti dal singolo scambio vero (b0r)        150487 $  CAGR  57.5%  calo  -22.9%  Sharpe  1.46  CAGR/calo  2.52 
+    premi pagati il 15% in più                  132858 $  CAGR  54.2%  calo  -21.9%  Sharpe  1.41  CAGR/calo  2.48 
+  Operazioni W3.2 dal 2021: {'BTC': (14, np.int64(12)), 'ETH': (15, np.int64(8))} (totale con aperta, chiuse in guadagno)
     W3.2 con leva 1.1 (confronto)                85260 $  CAGR  43.2%  calo  -21.8%  Sharpe  1.35  CAGR/calo  1.99 
     W3.2 con leva 1.2 (confronto)                99845 $  CAGR  47.0%  calo  -23.3%  Sharpe  1.35  CAGR/calo  2.02 
-  CAGR/calo W3.2 → con opzioni: 2021–23 (2.23, 2.92)  2024–26 (1.81, 2.78)
+  CAGR/calo W3.2 → con opzioni: 2021–23 (2.23, 2.91)  2024–26 (1.81, 2.82)
   OPZIONI: conviene unirle
     n. 10 2021-02-01 → 2021-02-22  premio 250 $  utile +1290 $
-    n. 11 2021-08-02 → 2021-08-27  premio 447 $  utile +484 $
-    n. 12 2021-10-04 → 2021-10-29  premio 488 $  utile +1001 $
-    n. 13 2022-01-03 → 2022-01-28  premio 637 $  utile +1257 $
-    n. 14 2022-08-15 → 2022-09-30  premio 701 $  utile +724 $
-    n. 15 2023-01-23 → 2023-02-24  premio 791 $  utile -365 $
-    n. 16 2023-10-23 → 2023-11-24  premio 869 $  utile +2602 $
-    n. 17 2024-02-12 → 2024-03-11  premio 1353 $  utile +5826 $
-    n. 18 2024-09-23 → 2024-10-25  premio 2219 $  utile -241 $
-    n. 19 2025-04-28 → 2025-05-30  premio 2845 $  utile +3025 $
-    n. 20 2025-12-01 → 2025-12-26  premio 3302 $  utile -2285 $
-    n. 21 2026-05-25 → 2026-06-26  premio 3544 $  utile +16616 $
-    n. 22 2026-08-24 → 2026-09-25  premio 4506 $  utile +2221 $
-    n. 23 2026-11-16 → 2026-12-11  premio 4412 $  utile +24840 $
+    n. 11 2021-08-02 → 2021-08-27  premio 438 $  utile +475 $
+    n. 12 2021-10-04 → 2021-10-29  premio 480 $  utile +984 $
+    n. 13 2022-01-03 → 2022-01-28  premio 624 $  utile +1232 $
+    n. 14 2022-08-15 → 2022-09-30  premio 692 $  utile +715 $
+    n. 15 2023-01-23 → 2023-02-24  premio 783 $  utile -361 $
+    n. 16 2023-10-23 → 2023-11-24  premio 863 $  utile +2584 $
+    n. 17 2024-02-12 → 2024-03-11  premio 1324 $  utile +5702 $
+    n. 18 2024-09-23 → 2024-10-25  premio 2141 $  utile -233 $
+    n. 19 2025-04-28 → 2025-05-30  premio 2755 $  utile +2929 $
+    n. 20 2025-12-01 → 2025-12-26  premio 3197 $  utile -2213 $
+    n. 21 2026-05-25 → 2026-06-26  premio 3448 $  utile +16167 $
+    n. 22 2026-08-24 → 2026-09-25  premio 4444 $  utile +2190 $
+    n. 23 2026-11-16 → 2026-12-11  premio 4381 $  utile +24666 $
 
-3. Anno per anno: W3.2 {2021: 98, 2022: 7, 2023: 35, 2024: 72, 2025: 8, 2026: 36} · con opzioni {2021: 130, 2022: 18, 2023: 45, 2024: 97, 2025: 7, 2026: 95}
+3. Anno per anno: W3.2 {2021: 98, 2022: 7, 2023: 35, 2024: 72, 2025: 8, 2026: 36} · con opzioni {2021: 127, 2022: 18, 2023: 44, 2024: 96, 2025: 7, 2026: 96}
 
 4. UNIONE FINALE: W3.2 + opzioni · nessuna altcoin

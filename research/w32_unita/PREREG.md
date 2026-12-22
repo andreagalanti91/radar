@@ -39,3 +39,8 @@ S3 e S4 combinano cose già viste: un PASSA sarebbe comunque da confermare. **Pr
 Nella prima esecuzione (nucleo 72.236 $, con opzioni 161.315 $) il conto ingrandiva ogni giorno la posizione di W3.2 con gli utili dell'opzione: nella realtà la quantità è ferma. Ora il capitale di W3.2 si fissa
 ai suoi ingressi (test `test_quantita_ferma`). Il finale atteso è **più basso**. Criteri invariati; parte altcoin invariata. Aggiunte due righe descrittive: esiti dal singolo scambio vero (`b0r_prezzi_veri.csv`)
 e premi del 15% più cari.
+
+## Deviazione 2 (22/12/2026, dopo la revisione indipendente, prima di rieseguire)
+Errore trovato dal revisore: il cancello considerava BTC in posizione anche nel giorno in cui W3.2 esce all'apertura (uscite ema e distribuzione) e ammetteva altcoin fuori regola (5 in S2, 8 in S3). Corretto
+con `verso` e `test_verso`. Criteri invariati. Il revisore ha già visto che S2 corretta migliora (38.173 $, p 0,049 prima di Holm): il risultato si legge sapendolo. Limite dichiarato: i long altcoin usano il
+motore di W3.2 com'è, cioè senza funding (li favorisce un poco).

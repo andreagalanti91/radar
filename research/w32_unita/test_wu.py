@@ -30,6 +30,11 @@ class T(unittest.TestCase):
         x = dict(serie="A", lato=1, entra=ix[2], fine=ix[4], expo=1, aperta=False, extra=0.0, eq=eq, e0=1.0, pnl=.5, i=0)
         c = U.conto_alt([x], ix); np.testing.assert_allclose(c, [1, 1, 1 + .1 / 3, 1 + .2 / 3, 1 + .5 / 3] + [1 + .5 / 3] * 3)
 
+    def test_verso(self):
+        ix = pd.date_range("2024-01-01", periods=10); d = lambda i: str(ix[i].date())  # noqa: E731
+        v = U.verso([dict(entry=d(1), exit=d(3), side="long", reason="ema"), dict(entry=d(5), exit=d(7), side="short", reason="trail"), dict(entry=d(9), side="long")], ix)
+        self.assertEqual(v.tolist(), [0, 1, 1, 0, 0, -1, -1, -1, 0, 1])
+
     def test_requisiti(self):
         n, k = 200, 25; cal = pd.date_range("2024-01-01", periods=n); s = [f"M{i:02d}USDT" for i in range(k)]; A = np.ones((n, k))
         M = dict(cal=cal, serie=pd.Index(s), O=100 * A, C=100 * A, F=0 * A, S=np.tile(np.arange(k, dtype=float), (n, 1)), liq=1e9 * A, vol=.05 * A, eta=300 * A, fok=7 * A); M["liq"][:, 24] = 1e6

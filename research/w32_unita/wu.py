@@ -60,6 +60,16 @@ def conto_opzioni(rw: pd.Series, close: pd.Series, ops: list[dict], quota: float
 
 
 # ---------------------------------------------------------------- altcoin
+def verso(trades: list[dict], ix: pd.DatetimeIndex) -> pd.Series:
+    """Verso di W3.2 all'apertura di ogni giorno. DEVIAZIONE 2: se esce all'apertura (ema, dist) quel giorno è già fuori."""
+    v = pd.Series(0, ix)
+    for t in trades:
+        g = pd.Timestamp(t.get("exit") or ix[-1])
+        if t.get("reason") in ("ema", "dist"): g -= pd.Timedelta(days=1)
+        v[pd.Timestamp(t["entry"]):g] = 1 if t["side"] == "long" else -1
+    return v
+
+
 def moneta(f: pd.DataFrame, g: int) -> tuple[list[dict], pd.Series] | None:
     """W3.2 con chiusura nel giorno g su una serie (colonne open, high, low, close, funding, pf14z): operazioni ed equity del conto."""
     f = f[f["close"].notna()]
