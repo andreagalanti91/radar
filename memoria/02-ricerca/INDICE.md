@@ -56,3 +56,4 @@ Conclusione generale: dal 2021 solo il trend settimanale (W3) regge; tutto il re
 | Prime 50 altcoin × 13 strategie + selezione annuale (flussi, indicatori, W3.2, trend) | no: 0/14; trend 28 giorni vicino ma fragile e con 564 operazioni l'anno; le coppie buone non persistono; solo TRX regge con W3.2 | 163 | research/alt50 |
 | Dwell block a 15 minuti su BTC/ETH (rottura, flip, ritorno, falsa rottura, flusso, W3.2, swing) | no: 0/7, uguale a blocchi a caso | 164 | research/dwell_block |
 | Rotazione BTC-oro, opzioni BTC vendute, short prima degli sblocchi di token (12 varianti) | no: 0/12; ipotesi: oro nella parte ferma di W3.2 (p 0,17); sblocchi coperti con BTC 34% l'anno ma calo −39,5% e 2026 in perdita, solo carta | 165 | research/tre_nuove |
+| Modello che impara a quali strategie dare capitale (4 modelli × 2 gruppi) | no: 0/8, peggio o pari alle parti uguali e sotto W3.2; servono anni per riconoscere una strategia buona | 166 | research/modello_apprendimento |

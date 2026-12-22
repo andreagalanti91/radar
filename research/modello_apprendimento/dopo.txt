@@ -1,0 +1,23 @@
+Strategia buona con Sharpe 1.3 fra 22, % di casi in cui è riconosciuta
+               1 anno  2 anni  3 anni  5 anni  10 anni
+L1 prima            6      30      41      58       60
+L2 fra le tre      56      57      55      58       55
+L3 prima           27      36      50      68       86
+L4 prima            4      10       9      11       13
+Strategia buona con Sharpe 2.0 fra 22, % di casi in cui è riconosciuta
+               1 anno  2 anni  3 anni  5 anni  10 anni
+L1 prima            8      53      72      88       92
+L2 fra le tre      77      80      79      80       80
+L3 prima           42      63      77      90       98
+L4 prima            4      20      18      24       31
+anni di risultati per distinguere da zero (5% a una coda, potenza 80%) {0.5: 24.7, 0.8: 9.7, 1.0: 6.2, 1.3: 3.7, 2.0: 1.5}
+  parti uguali · archivio intero                    27 17507 $ CAGR 12.1% calo -4.0% Sharpe 1.43
+  parti uguali · senza W3.2, opzioni e sblocchi     20 12796 $ CAGR 5.2% calo -6.9% Sharpe 0.66
+  parti uguali · solo le 11 di alt50                11 10882 $ CAGR 1.7% calo -15.0% Sharpe 0.23
+  parti uguali · W3.2 BTC + ETH                     2 31117 $ CAGR 26.0% calo -18.5% Sharpe 0.99
+  parti uguali · W3.2 + sblocchi C2                 3 44125 $ CAGR 35.3% calo -16.6% Sharpe 1.58
+  parti uguali · W3.2 + C2 + A1                     4 44821 $ CAGR 35.8% calo -11.3% Sharpe 1.65
+  parti uguali · W3.2 + solo opzioni + C2 + A1      5 39138 $ CAGR 32.1% calo -8.7% Sharpe 1.73
+correlazione media fra le strategie dell'archivio 0.09
+G1: classifica di un anno contro classifica dell'anno dopo, correlazione media +0.08 (finestre 10, positive 6) [0.3, 0.21, -0.22, 0.11, 0.11, 0.35, -0.06, -0.18, 0.18, -0.02]
+G2: classifica di un anno contro classifica dell'anno dopo, correlazione media +0.23 (finestre 8, positive 7) [0.1, 0.12, -0.03, 0.24, 0.56, 0.31, 0.37, 0.2]

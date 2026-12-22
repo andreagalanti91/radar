@@ -1,0 +1,43 @@
+
+== G1: 22 strategie, 308 settimane dal 2021-01-10
+  W3.2          {'finale': 62319, 'cagr': np.float64(36.3), 'dd': np.float64(-18.1), 'sharpe': 1.28, 'mar': np.float64(2.01)}
+  parti uguali  {'finale': 19334, 'cagr': np.float64(11.8), 'dd': np.float64(-22.5), 'sharpe': 0.72, 'mar': np.float64(0.53)}
+  strategie: migliori {'Trend 28 giorni ETH': 72892, 'Trend 28 giorni BTC': 69136, 'Flusso + trend + BTC BTC': 33852, 'Flusso perp BTC': 24068} | in perdita 5 su 22
+  L1 {'finale': 17832, 'cagr': np.float64(10.3), 'dd': np.float64(-26.4), 'sharpe': 0.57, 'mar': np.float64(0.39)} | caso p 0.999 | metà [(0.58, 0.73), (0.58, 0.72)] | vicini [(0.65, np.float64(0.45)), (0.44, np.float64(0.26))] | senza la migliore (0.52, np.float64(0.33)) contro (0.67, np.float64(0.46))
+     criteri {1: False, 2: np.False_, 3: False, 4: None, 5: False, 6: False} | investito 1.0 giro 1.1/anno | pesi medi {'Trend 28 giorni BTC': 0.06, 'MACD settimanale BTC': 0.06, 'Flusso perp BTC': 0.06, 'Trend 28 giorni ETH': 0.05}
+  L2 {'finale': 10162, 'cagr': np.float64(0.3), 'dd': np.float64(-62.4), 'sharpe': 0.21, 'mar': np.float64(0.0)} | caso p 0.788 | metà [(0.21, 0.73), (0.24, 0.72)] | vicini [(0.03, np.float64(-0.09)), (0.46, np.float64(0.28))] | senza la migliore (0.16, np.float64(-0.01)) contro (0.67, np.float64(0.46))
+     criteri {1: False, 2: np.False_, 3: False, 4: None, 5: False, 6: False} | investito 1.0 giro 8.3/anno | pesi medi {'Trend 28 giorni ETH': 0.14, 'Trend 28 giorni BTC': 0.13, 'MACD settimanale BTC': 0.12, 'Flusso + trend + BTC BTC': 0.11}
+  L3 {'finale': 25369, 'cagr': np.float64(17.1), 'dd': np.float64(-28.9), 'sharpe': 0.75, 'mar': np.float64(0.59)} | caso p 0.227 | metà [(0.84, 0.73), (0.65, 0.72)] | vicini [(0.75, np.float64(0.59)), (0.75, np.float64(0.59))] | senza la migliore (0.7, np.float64(0.52)) contro (0.67, np.float64(0.46))
+     criteri {1: np.True_, 2: np.False_, 3: False, 4: None, 5: np.True_, 6: np.True_} | investito 1.0 giro 0.6/anno | pesi medi {'Flusso perp BTC': 0.13, 'Trend 28 giorni BTC': 0.1, 'Funding estremo BTC': 0.1, 'Flusso + trend + BTC BTC': 0.09}
+  L4 {'finale': 11394, 'cagr': np.float64(2.2), 'dd': np.float64(-35.2), 'sharpe': 0.21, 'mar': np.float64(0.06)} | caso p 0.875 | metà [(0.06, 0.73), (0.35, 0.72)] | vicini [(0.21, np.float64(0.06)), (0.25, np.float64(0.09))] | senza la migliore (0.19, np.float64(0.05)) contro (0.67, np.float64(0.46))
+     criteri {1: False, 2: np.False_, 3: False, 4: None, 5: False, 6: False} | investito 1.0 giro 15.5/anno | pesi medi {'RSI contrario ETH': 0.11, 'Accumulo/distribuzione BTC': 0.09, 'RSI contrario BTC': 0.07, 'Accumulo/distribuzione ETH': 0.07}
+
+== G2: 27 strategie, 256 settimane dal 2022-01-09
+  W3.2          {'finale': 31462, 'cagr': np.float64(26.3), 'dd': np.float64(-18.1), 'sharpe': 0.99, 'mar': np.float64(1.45)}
+  parti uguali  {'finale': 17507, 'cagr': np.float64(12.1), 'dd': np.float64(-4.0), 'sharpe': 1.43, 'mar': np.float64(3.0)}
+  strategie: migliori {'C2': 58630, 'W3.2 BTC': 44151, 'A1': 38778, 'C4': 31552} | in perdita 8 su 27
+  L1 {'finale': 16383, 'cagr': np.float64(10.6), 'dd': np.float64(-6.1), 'sharpe': 1.11, 'mar': np.float64(1.73)} | caso p 0.919 | metà [(0.94, 1.1), (1.21, 1.62)] | vicini [(1.29, np.float64(2.72)), (0.68, np.float64(0.72))] | senza la migliore (1.0, np.float64(1.61)) contro (1.31, np.float64(2.55))
+     criteri {1: False, 2: np.False_, 3: False, 4: None, 5: False, 6: False} | investito 1.0 giro 1.3/anno | pesi medi {'B4': 0.12, 'C2': 0.05, 'Due motori, libro': 0.05, 'B2': 0.04}
+  L2 {'finale': 16153, 'cagr': np.float64(10.3), 'dd': np.float64(-17.5), 'sharpe': 0.62, 'mar': np.float64(0.59)} | caso p 0.505 | metà [(0.82, 1.1), (0.51, 1.62)] | vicini [(0.46, np.float64(0.35)), (0.85, np.float64(0.9))] | senza la migliore (0.21, np.float64(0.11)) contro (1.31, np.float64(2.55))
+     criteri {1: False, 2: np.False_, 3: False, 4: None, 5: False, 6: False} | investito 1.0 giro 7.1/anno | pesi medi {'B4': 0.24, 'B2': 0.12, 'Due motori, libro': 0.11, 'C2': 0.1}
+  L3 {'finale': 15167, 'cagr': np.float64(8.9), 'dd': np.float64(-3.0), 'sharpe': 1.43, 'mar': np.float64(3.0)} | caso p 0.077 | metà [(1.24, 1.1), (1.55, 1.62)] | vicini [(1.43, np.float64(3.0)), (1.43, np.float64(3.0))] | senza la migliore (1.29, np.float64(2.6)) contro (1.31, np.float64(2.55))
+     criteri {1: False, 2: np.False_, 3: False, 4: None, 5: False, 6: False} | investito 1.0 giro 0.6/anno | pesi medi {'B4': 0.39, 'B2': 0.11, 'Solo opzioni': 0.07, 'alt50 Funding estremo': 0.06}
+  L4 {'finale': 14277, 'cagr': np.float64(7.5), 'dd': np.float64(-8.2), 'sharpe': 0.77, 'mar': np.float64(0.92)} | caso p 0.336 | metà [(0.62, 1.1), (0.86, 1.62)] | vicini [(0.78, np.float64(0.95)), (0.78, np.float64(0.95))] | senza la migliore (0.71, np.float64(0.81)) contro (1.31, np.float64(2.55))
+     criteri {1: False, 2: np.False_, 3: False, 4: None, 5: False, 6: False} | investito 1.0 giro 13.7/anno | pesi medi {'B4': 0.23, 'B2': 0.11, 'alt50 Funding estremo': 0.08, 'alt50 RSI contrario': 0.04}
+
+Esiti:
+  G1 L1: Holm 1, mancati [1, 2, 3, 4, 5, 6] → no
+  G1 L2: Holm 1, mancati [1, 2, 3, 4, 5, 6] → no
+  G1 L3: Holm 1, mancati [2, 3, 4] → no
+  G1 L4: Holm 1, mancati [1, 2, 3, 4, 5, 6] → no
+  G2 L1: Holm 1, mancati [1, 2, 3, 4, 5, 6] → no
+  G2 L2: Holm 1, mancati [1, 2, 3, 4, 5, 6] → no
+  G2 L3: Holm 0.615, mancati [1, 2, 3, 4, 5, 6] → no
+  G2 L4: Holm 1, mancati [1, 2, 3, 4, 5, 6] → no
+
+Quanto serve per riconoscere una strategia buona (Sharpe 1,3) fra 22:
+    1 anno  2 anni  3 anni  5 anni  10 anni
+L1     100      28      42      59       57
+L2      55      57      59      59       56
+L3      25      36      47      64       86
+L4       4      10      11      10       14

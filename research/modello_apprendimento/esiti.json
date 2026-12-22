@@ -1,0 +1,666 @@
+{
+ "G1 L1": {
+  "num": {
+   "finale": 17832,
+   "cagr": 10.3,
+   "dd": -26.4,
+   "sharpe": 0.57,
+   "mar": 0.39
+  },
+  "uguali": {
+   "finale": 19334,
+   "cagr": 11.8,
+   "dd": -22.5,
+   "sharpe": 0.72,
+   "mar": 0.53
+  },
+  "w32": {
+   "finale": 62319,
+   "cagr": 36.3,
+   "dd": -18.1,
+   "sharpe": 1.28,
+   "mar": 2.01
+  },
+  "p": 0.999000999000999,
+  "meta": [
+   [
+    0.58,
+    0.73
+   ],
+   [
+    0.58,
+    0.72
+   ]
+  ],
+  "vicini": [
+   {
+    "finale": 18723,
+    "cagr": 11.2,
+    "dd": -24.7,
+    "sharpe": 0.65,
+    "mar": 0.45
+   },
+   {
+    "finale": 15716,
+    "cagr": 8.0,
+    "dd": -31.0,
+    "sharpe": 0.44,
+    "mar": 0.26
+   }
+  ],
+  "senza": {
+   "finale": 16311,
+   "cagr": 8.6,
+   "dd": -26.2,
+   "sharpe": 0.52,
+   "mar": 0.33
+  },
+  "senza_uguali": {
+   "finale": 17791,
+   "cagr": 10.3,
+   "dd": -22.3,
+   "sharpe": 0.67,
+   "mar": 0.46
+  },
+  "criteri": {
+   "1": false,
+   "2": false,
+   "3": false,
+   "4": false,
+   "5": false,
+   "6": false
+  },
+  "pesi": {
+   "Trend 28 giorni BTC": 0.063,
+   "MACD settimanale BTC": 0.057,
+   "Flusso perp BTC": 0.057,
+   "Trend 28 giorni ETH": 0.054,
+   "Flusso + trend + BTC BTC": 0.054
+  },
+  "investito": 1.0,
+  "giro": 1.1,
+  "p_holm": 1,
+  "esito": "no"
+ },
+ "G1 L2": {
+  "num": {
+   "finale": 10162,
+   "cagr": 0.3,
+   "dd": -62.4,
+   "sharpe": 0.21,
+   "mar": 0.0
+  },
+  "uguali": {
+   "finale": 19334,
+   "cagr": 11.8,
+   "dd": -22.5,
+   "sharpe": 0.72,
+   "mar": 0.53
+  },
+  "w32": {
+   "finale": 62319,
+   "cagr": 36.3,
+   "dd": -18.1,
+   "sharpe": 1.28,
+   "mar": 2.01
+  },
+  "p": 0.7882117882117882,
+  "meta": [
+   [
+    0.21,
+    0.73
+   ],
+   [
+    0.24,
+    0.72
+   ]
+  ],
+  "vicini": [
+   {
+    "finale": 6744,
+    "cagr": -6.5,
+    "dd": -71.1,
+    "sharpe": 0.03,
+    "mar": -0.09
+   },
+   {
+    "finale": 17523,
+    "cagr": 10.0,
+    "dd": -35.5,
+    "sharpe": 0.46,
+    "mar": 0.28
+   }
+  ],
+  "senza": {
+   "finale": 9612,
+   "cagr": -0.7,
+   "dd": -52.8,
+   "sharpe": 0.16,
+   "mar": -0.01
+  },
+  "senza_uguali": {
+   "finale": 17791,
+   "cagr": 10.3,
+   "dd": -22.3,
+   "sharpe": 0.67,
+   "mar": 0.46
+  },
+  "criteri": {
+   "1": false,
+   "2": false,
+   "3": false,
+   "4": false,
+   "5": false,
+   "6": false
+  },
+  "pesi": {
+   "Trend 28 giorni ETH": 0.135,
+   "Trend 28 giorni BTC": 0.133,
+   "MACD settimanale BTC": 0.116,
+   "Flusso + trend + BTC BTC": 0.108,
+   "Flusso perp BTC": 0.085
+  },
+  "investito": 1.0,
+  "giro": 8.3,
+  "p_holm": 1,
+  "esito": "no"
+ },
+ "G1 L3": {
+  "num": {
+   "finale": 25369,
+   "cagr": 17.1,
+   "dd": -28.9,
+   "sharpe": 0.75,
+   "mar": 0.59
+  },
+  "uguali": {
+   "finale": 19334,
+   "cagr": 11.8,
+   "dd": -22.5,
+   "sharpe": 0.72,
+   "mar": 0.53
+  },
+  "w32": {
+   "finale": 62319,
+   "cagr": 36.3,
+   "dd": -18.1,
+   "sharpe": 1.28,
+   "mar": 2.01
+  },
+  "p": 0.22677322677322678,
+  "meta": [
+   [
+    0.84,
+    0.73
+   ],
+   [
+    0.65,
+    0.72
+   ]
+  ],
+  "vicini": [
+   {
+    "finale": 25369,
+    "cagr": 17.1,
+    "dd": -28.9,
+    "sharpe": 0.75,
+    "mar": 0.59
+   },
+   {
+    "finale": 25369,
+    "cagr": 17.1,
+    "dd": -28.9,
+    "sharpe": 0.75,
+    "mar": 0.59
+   }
+  ],
+  "senza": {
+   "finale": 22717,
+   "cagr": 14.9,
+   "dd": -28.9,
+   "sharpe": 0.7,
+   "mar": 0.52
+  },
+  "senza_uguali": {
+   "finale": 17791,
+   "cagr": 10.3,
+   "dd": -22.3,
+   "sharpe": 0.67,
+   "mar": 0.46
+  },
+  "criteri": {
+   "1": true,
+   "2": false,
+   "3": false,
+   "4": false,
+   "5": true,
+   "6": true
+  },
+  "pesi": {
+   "Flusso perp BTC": 0.129,
+   "Trend 28 giorni BTC": 0.103,
+   "Funding estremo BTC": 0.102,
+   "Flusso + trend + BTC BTC": 0.091,
+   "MACD settimanale BTC": 0.085
+  },
+  "investito": 1.0,
+  "giro": 0.6,
+  "p_holm": 1,
+  "esito": "no"
+ },
+ "G1 L4": {
+  "num": {
+   "finale": 11394,
+   "cagr": 2.2,
+   "dd": -35.2,
+   "sharpe": 0.21,
+   "mar": 0.06
+  },
+  "uguali": {
+   "finale": 19334,
+   "cagr": 11.8,
+   "dd": -22.5,
+   "sharpe": 0.72,
+   "mar": 0.53
+  },
+  "w32": {
+   "finale": 62319,
+   "cagr": 36.3,
+   "dd": -18.1,
+   "sharpe": 1.28,
+   "mar": 2.01
+  },
+  "p": 0.8751248751248751,
+  "meta": [
+   [
+    0.06,
+    0.73
+   ],
+   [
+    0.35,
+    0.72
+   ]
+  ],
+  "vicini": [
+   {
+    "finale": 11405,
+    "cagr": 2.3,
+    "dd": -34.8,
+    "sharpe": 0.21,
+    "mar": 0.06
+   },
+   {
+    "finale": 11865,
+    "cagr": 2.9,
+    "dd": -34.1,
+    "sharpe": 0.25,
+    "mar": 0.09
+   }
+  ],
+  "senza": {
+   "finale": 11080,
+   "cagr": 1.8,
+   "dd": -36.7,
+   "sharpe": 0.19,
+   "mar": 0.05
+  },
+  "senza_uguali": {
+   "finale": 17791,
+   "cagr": 10.3,
+   "dd": -22.3,
+   "sharpe": 0.67,
+   "mar": 0.46
+  },
+  "criteri": {
+   "1": false,
+   "2": false,
+   "3": false,
+   "4": false,
+   "5": false,
+   "6": false
+  },
+  "pesi": {
+   "RSI contrario ETH": 0.108,
+   "Accumulo/distribuzione BTC": 0.092,
+   "RSI contrario BTC": 0.073,
+   "Accumulo/distribuzione ETH": 0.07,
+   "Funding estremo ETH": 0.068
+  },
+  "investito": 1.0,
+  "giro": 15.5,
+  "p_holm": 1,
+  "esito": "no"
+ },
+ "G2 L1": {
+  "num": {
+   "finale": 16383,
+   "cagr": 10.6,
+   "dd": -6.1,
+   "sharpe": 1.11,
+   "mar": 1.73
+  },
+  "uguali": {
+   "finale": 17507,
+   "cagr": 12.1,
+   "dd": -4.0,
+   "sharpe": 1.43,
+   "mar": 3.0
+  },
+  "w32": {
+   "finale": 31462,
+   "cagr": 26.3,
+   "dd": -18.1,
+   "sharpe": 0.99,
+   "mar": 1.45
+  },
+  "p": 0.919080919080919,
+  "meta": [
+   [
+    0.94,
+    1.1
+   ],
+   [
+    1.21,
+    1.62
+   ]
+  ],
+  "vicini": [
+   {
+    "finale": 17504,
+    "cagr": 12.1,
+    "dd": -4.4,
+    "sharpe": 1.29,
+    "mar": 2.72
+   },
+   {
+    "finale": 13376,
+    "cagr": 6.1,
+    "dd": -8.5,
+    "sharpe": 0.68,
+    "mar": 0.72
+   }
+  ],
+  "senza": {
+   "finale": 15211,
+   "cagr": 8.9,
+   "dd": -5.5,
+   "sharpe": 1.0,
+   "mar": 1.61
+  },
+  "senza_uguali": {
+   "finale": 16500,
+   "cagr": 10.7,
+   "dd": -4.2,
+   "sharpe": 1.31,
+   "mar": 2.55
+  },
+  "criteri": {
+   "1": false,
+   "2": false,
+   "3": false,
+   "4": false,
+   "5": false,
+   "6": false
+  },
+  "pesi": {
+   "B4": 0.115,
+   "C2": 0.054,
+   "Due motori, libro": 0.047,
+   "B2": 0.043,
+   "A2": 0.042
+  },
+  "investito": 1.0,
+  "giro": 1.3,
+  "p_holm": 1,
+  "esito": "no"
+ },
+ "G2 L2": {
+  "num": {
+   "finale": 16153,
+   "cagr": 10.3,
+   "dd": -17.5,
+   "sharpe": 0.62,
+   "mar": 0.59
+  },
+  "uguali": {
+   "finale": 17507,
+   "cagr": 12.1,
+   "dd": -4.0,
+   "sharpe": 1.43,
+   "mar": 3.0
+  },
+  "w32": {
+   "finale": 31462,
+   "cagr": 26.3,
+   "dd": -18.1,
+   "sharpe": 0.99,
+   "mar": 1.45
+  },
+  "p": 0.5054945054945055,
+  "meta": [
+   [
+    0.82,
+    1.1
+   ],
+   [
+    0.51,
+    1.62
+   ]
+  ],
+  "vicini": [
+   {
+    "finale": 14067,
+    "cagr": 7.2,
+    "dd": -20.8,
+    "sharpe": 0.46,
+    "mar": 0.35
+   },
+   {
+    "finale": 19929,
+    "cagr": 15.1,
+    "dd": -16.8,
+    "sharpe": 0.85,
+    "mar": 0.9
+   }
+  ],
+  "senza": {
+   "finale": 11132,
+   "cagr": 2.2,
+   "dd": -20.9,
+   "sharpe": 0.21,
+   "mar": 0.11
+  },
+  "senza_uguali": {
+   "finale": 16500,
+   "cagr": 10.7,
+   "dd": -4.2,
+   "sharpe": 1.31,
+   "mar": 2.55
+  },
+  "criteri": {
+   "1": false,
+   "2": false,
+   "3": false,
+   "4": false,
+   "5": false,
+   "6": false
+  },
+  "pesi": {
+   "B4": 0.241,
+   "B2": 0.122,
+   "Due motori, libro": 0.109,
+   "C2": 0.102,
+   "A3": 0.069
+  },
+  "investito": 1.0,
+  "giro": 7.1,
+  "p_holm": 1,
+  "esito": "no"
+ },
+ "G2 L3": {
+  "num": {
+   "finale": 15167,
+   "cagr": 8.9,
+   "dd": -3.0,
+   "sharpe": 1.43,
+   "mar": 3.0
+  },
+  "uguali": {
+   "finale": 17507,
+   "cagr": 12.1,
+   "dd": -4.0,
+   "sharpe": 1.43,
+   "mar": 3.0
+  },
+  "w32": {
+   "finale": 31462,
+   "cagr": 26.3,
+   "dd": -18.1,
+   "sharpe": 0.99,
+   "mar": 1.45
+  },
+  "p": 0.07692307692307693,
+  "meta": [
+   [
+    1.24,
+    1.1
+   ],
+   [
+    1.55,
+    1.62
+   ]
+  ],
+  "vicini": [
+   {
+    "finale": 15167,
+    "cagr": 8.9,
+    "dd": -3.0,
+    "sharpe": 1.43,
+    "mar": 3.0
+   },
+   {
+    "finale": 15167,
+    "cagr": 8.9,
+    "dd": -3.0,
+    "sharpe": 1.43,
+    "mar": 3.0
+   }
+  ],
+  "senza": {
+   "finale": 14579,
+   "cagr": 8.0,
+   "dd": -3.1,
+   "sharpe": 1.29,
+   "mar": 2.6
+  },
+  "senza_uguali": {
+   "finale": 16500,
+   "cagr": 10.7,
+   "dd": -4.2,
+   "sharpe": 1.31,
+   "mar": 2.55
+  },
+  "criteri": {
+   "1": false,
+   "2": false,
+   "3": false,
+   "4": false,
+   "5": false,
+   "6": false
+  },
+  "pesi": {
+   "B4": 0.39,
+   "B2": 0.107,
+   "Solo opzioni": 0.072,
+   "alt50 Funding estremo": 0.057,
+   "Due motori, libro": 0.044
+  },
+  "investito": 1.0,
+  "giro": 0.6,
+  "p_holm": 0.615,
+  "esito": "no"
+ },
+ "G2 L4": {
+  "num": {
+   "finale": 14277,
+   "cagr": 7.5,
+   "dd": -8.2,
+   "sharpe": 0.77,
+   "mar": 0.92
+  },
+  "uguali": {
+   "finale": 17507,
+   "cagr": 12.1,
+   "dd": -4.0,
+   "sharpe": 1.43,
+   "mar": 3.0
+  },
+  "w32": {
+   "finale": 31462,
+   "cagr": 26.3,
+   "dd": -18.1,
+   "sharpe": 0.99,
+   "mar": 1.45
+  },
+  "p": 0.3356643356643357,
+  "meta": [
+   [
+    0.62,
+    1.1
+   ],
+   [
+    0.86,
+    1.62
+   ]
+  ],
+  "vicini": [
+   {
+    "finale": 14369,
+    "cagr": 7.7,
+    "dd": -8.1,
+    "sharpe": 0.78,
+    "mar": 0.95
+   },
+   {
+    "finale": 14364,
+    "cagr": 7.7,
+    "dd": -8.1,
+    "sharpe": 0.78,
+    "mar": 0.95
+   }
+  ],
+  "senza": {
+   "finale": 13735,
+   "cagr": 6.7,
+   "dd": -8.2,
+   "sharpe": 0.71,
+   "mar": 0.81
+  },
+  "senza_uguali": {
+   "finale": 16500,
+   "cagr": 10.7,
+   "dd": -4.2,
+   "sharpe": 1.31,
+   "mar": 2.55
+  },
+  "criteri": {
+   "1": false,
+   "2": false,
+   "3": false,
+   "4": false,
+   "5": false,
+   "6": false
+  },
+  "pesi": {
+   "B4": 0.233,
+   "B2": 0.11,
+   "alt50 Funding estremo": 0.077,
+   "alt50 RSI contrario": 0.041,
+   "alt50 Accumulo/distribuzione": 0.037
+  },
+  "investito": 1.0,
+  "giro": 13.7,
+  "p_holm": 1,
+  "esito": "no"
+ }
+}
