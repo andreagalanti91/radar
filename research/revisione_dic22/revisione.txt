@@ -1,0 +1,54 @@
+Dati fino al 2026-12-21
+
+A. Numeri di oggi
+  BTC dal 2018                                   292812 $  CAGR  45.7%  DD  -37.3%  MAR  1.23  chiusi 22  WR 77%
+  BTC dal 2021                                   102310 $  CAGR  47.6%  DD  -21.1%  MAR  2.25  chiusi 13  WR 92%
+  dati riscritti dopo il 24/11: giorni con pf14z diverso > 0,01: 0 · chiusure diverse: 0
+
+B. Da dove viene il guadagno: motivo d'uscita e anni
+              count       sum  quota
+side  reason                        
+long  dist        8  2.305258   74.0
+      ema         3 -0.033024   -1.0
+      trail       5  0.624197   20.0
+short ema         4  0.005508    0.0
+      trail       2  0.209763    7.0
+  giorni con funding a 7 giorni > 0,0009 (soglia dell'uscita per distribuzione), per anno: {2019: 0, 2020: 59, 2021: 124, 2022: 0, 2023: 2, 2024: 23, 2025: 0, 2026: 0}
+  massimo annuo del funding a 7 giorni ×10^4: {2019: 0.0, 2020: 27.5, 2021: 38.4, 2022: 3.0, 2023: 10.2, 2024: 16.5, 2025: 3.0, 2026: 2.8}
+  ultima uscita per distribuzione: 2024-03-11
+
+  sensibilità della soglia di distribuzione (long)
+    soglia 0.0005  dal 2018  292968 DD -36.6  | dal 2021  103445 DD -21.6
+    soglia 0.0006  dal 2018  309948 DD -36.6  | dal 2021  109441 DD -21.6
+    soglia 0.0007  dal 2018  316454 DD -37.3  | dal 2021  110572 DD -21.1
+    soglia 0.0008  dal 2018  316454 DD -37.3  | dal 2021  110572 DD -21.1
+    soglia 0.0009  dal 2018  292812 DD -37.3  | dal 2021  102310 DD -21.1
+    soglia 0.001   dal 2018  289170 DD -37.3  | dal 2021  102310 DD -21.1
+    soglia 0.0011  dal 2018  269739 DD -37.3  | dal 2021   95435 DD -21.1
+    soglia 0.0012  dal 2018  227425 DD -37.3  | dal 2021   80465 DD -21.7
+    soglia 0.0015  dal 2018  214000 DD -37.3  | dal 2021   71525 DD -21.7
+    soglia mai     dal 2018  153563 DD -45.4  | dal 2021   60182 DD -24.6
+
+C. Quanto è BTC e quanto è abilità (rendimenti settimanali, errore standard a blocchi di 13 settimane)
+  2018–20: alfa +24.6 punti l'anno ± 21.7 (t 1.14), beta 0.12, n 154
+  2021–23: alfa +41.1 punti l'anno ± 15.3 (t 2.69), beta 0.19, n 155
+  2024–26: alfa +41.4 punti l'anno ± 17.9 (t 2.31), beta 0.11, n 154
+  2018–26: alfa +38.2 punti l'anno ± 11.7 (t 3.28), beta 0.16, n 467
+  stesse posizioni spostate nel tempo (rotazione circolare, 1073 spostamenti): quota che fa almeno come W3.2 = 0.007 · moltiplicatore lordo W3.2 52.7, mediana spostate 0.68
+
+D. Le 7 chiusure settimanali (stesse regole, settimana che finisce in un giorno diverso)
+  dal 2018: {'MON': (246621, -38.8), 'TUE': (218060, -35.0), 'WED': (204755, -39.1), 'THU': (98261, -55.9), 'FRI': (132362, -49.0), 'SAT': (203648, -35.3), 'SUN': (292812, -37.3)} · mediana 204755 · DD peggiore -55.9
+  dal 2021: {'MON': (81488, -27.5), 'TUE': (63290, -25.2), 'WED': (49377, -28.9), 'THU': (51011, -39.4), 'FRI': (86436, -25.5), 'SAT': (90397, -25.8), 'SUN': (102310, -21.1)} · mediana 81488 · DD peggiore -39.4
+
+E. Uscita e ingresso opposto nella stessa domenica (oggi: una settimana d'attesa)
+  occasione: short → long alla chiusura 2022-03-27
+
+F. BTC ed ETH insieme (capitali separati uguali)
+  ETH dal 2021                                    42162 $  CAGR  27.3%  DD  -27.5%  MAR  0.99  chiusi 14  WR 57%
+  insieme: {'finale': 72236, 'cagr': 39.3, 'dd': -20.2, 'mar': 1.95}
+  correlazione settimanale 0.37; quando sono entrambi in posizione 0.58 (126 settimane)
+
+G. Ultimi risultati: rendimento per operazione, prima e dopo la fine delle uscite per distribuzione
+  prima: 17 operazioni, media 19.4 % · dopo: 5 operazioni, media 11.1 %
+  dal 2024-03-12: W3.2 {'finale': 21529, 'cagr': 31.8, 'dd': -21.1, 'mar': 1.51} · BTC {'finale': 6305, 'cagr': -15.3, 'dd': -65.4, 'mar': -0.23}
+  dal 2025-01-01: W3.2 {'finale': 14922, 'cagr': 22.5, 'dd': -21.1, 'mar': 1.07} · BTC {'finale': 4762, 'cagr': -31.4, 'dd': -65.4, 'mar': -0.48}

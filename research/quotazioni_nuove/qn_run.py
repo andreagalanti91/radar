@@ -140,7 +140,7 @@ def fase2() -> None:
         for W, S, k in zip(q["W"], SS, range(7)):
             pk = {c: v.set_axis(v.index - pd.Timedelta(days=k)) for c, v in pn.items()}
             e, mn = L.giornaliera(W, S, pk, L.corri(W, S)["costi"]); eqs.append(e.set_axis(e.index + pd.Timedelta(days=k))); mins.append(mn.set_axis(mn.index + pd.Timedelta(days=k)))
-        e = pd.concat(eqs, axis=1).ffill().mean(axis=1)[y.index[0]:]; e = e / e.iloc[0]
+        e = pd.concat(eqs, axis=1, sort=True).ffill().mean(axis=1)[y.index[0]:]; e = e / e.iloc[0]
         met = T.metriche(e); sett[f"{n} equity"] = e.reindex(y.index)
         cr = {"1 Holm ≤ 0,05 sull'alfa netta": corr[n] <= .05,
               "2 alfa netta > 0 in S, P e D, con t ≥ 1 in D": all(g(n, "netto", c) > 0 for c in CAMP) and g(n, "netto", "D dal 10/02/2025", "t") >= 1,
