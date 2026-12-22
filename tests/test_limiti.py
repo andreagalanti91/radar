@@ -135,7 +135,7 @@ class TestAvviso(unittest.TestCase):
 
     def test_aggancio_nel_giro(self):
         src = (ROOT / "radar" / "cli.py").read_text()
-        self.assertRegex(src, r'_soft\("allarme strategia", lambda: _im\("\.allarme", __package__\)\.update\(\{"BTC": wcur, "ETH": ecur\}, st, journal\.load\(\)\)\)')
+        self.assertRegex(src, r'_soft_salute\(salute, "allarme strategia non calcolato", "allarme strategia", lambda: _im\("\.allarme", __package__\)\.update\(\{"BTC": wcur, "ETH": ecur\}, st, journal\.load\(\)\)\)')
         self.assertIn('("limiti", limiti_out)', src)
         self.assertTrue(callable(cli._soft))
 

@@ -1,6 +1,6 @@
 # Revisione critica di W3.2 · 22/12/2026
 Dati al 21/12/2026. Diagnosi con `revisione.py` (uscita: `revisione.txt`); percorso dal vivo esaminato da un revisore separato, punti A3–A5 ricontrollati dalla sessione.
-**Nessuna modifica applicata a `radar/`**: tutto qui è da decidere con l'utente.
+**A3, A4 e A5 corretti sul ramo il 22/12/2026** su richiesta dell'utente (sezione D), non ancora pubblicati. Il resto è da decidere con l'utente.
 
 ## A. Difetti
 | # | Difetto | Gravità | Prova |
@@ -23,3 +23,17 @@ Dati al 21/12/2026. Diagnosi con `revisione.py` (uscita: `revisione.txt`); perco
 ## C. Attesa onesta
 Finché il funding resta ai livelli del 2025–26, il riferimento per W3.2 su BTC dal 2021 è circa **60.000 $** su 10.000 $, non 102.000 $; il calo da mettere in conto è −25%, fino a −39% nel
 giorno di chiusura peggiore. Abbassare la soglia per farla scattare di nuovo **non è verificabile**: dopo marzo 2024 ci sono 3 long chiusi.
+
+## D. Correzioni A3, A4, A5 (22/12/2026, sul ramo, non pubblicate)
+Segnali, uscite, stop e storico di W3.2 **non cambiano**: `evaluate` e curva del capitale di BTC ed ETH identici prima e dopo (impronta uguale). Test: `tests/test_avvisi_dal_vivo.py`,
+rossi prima e verdi dopo; suite completa verde. I numeri di riga citati nella tabella A sono quelli di prima della correzione.
+
+- **A3.** Invio degli avvisi e controllo dello stop sono isolati: se uno si rompe l'altro gira. L'errore si dice subito su Telegram, una volta al giorno, e toglie «Sistema ok»; vale anche per
+  un singolo messaggio che non si compone. Allarme strategia e controlli di coerenza rotti compaiono nella riga di salute del riepilogo, senza messaggi in più.
+- **A4.** Per gli short il controllo orario legge anche il perpetuo OKX. Se il livello lo tocca solo il perpetuo arriva «Stop toccato sul perpetuo: controlla l'ordine»: l'ordine può essere
+  scattato, ma per W3.2 la posizione resta aperta. Dal 2021, sui massimi giornalieri dei futures Binance: 1 caso su 10 short (BTC 1 su 5, ETH 0 su 5). OKX non raggiungibile = solo spot,
+  detto nel riepilogo. Il messaggio d'ingresso short consiglia di attivare lo stop sul prezzo indice o mark: è un ragionamento (più vicini allo spot), non un risultato misurato; il 14/01/2023
+  anche il mark (21.361) superò lo stop.
+- **A5.** L'uscita retroattiva della posizione che l'utente aveva in corso si comunica anche oltre i 7 giorni, e resta in sospeso finché Telegram non conferma. Il messaggio della posizione
+  nuova avverte di non raddoppiare, o di chiudere prima quella vecchia se il lato è opposto. Primo avvio, stato perso e uscite già annunciate restano silenziosi.
+- **Limite noto.** «Stop vicino» (`radar/avvisi_mercato.py`) guarda ancora il solo spot: può arrivare anche dopo un tocco del solo perpetuo.

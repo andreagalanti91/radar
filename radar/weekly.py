@@ -412,6 +412,7 @@ def _norm_state(prev: dict) -> dict:
             "trail_notified": prev.get("trail_notified"),
             "trail_sig": prev.get("trail_sig", prev.get("signal_date") if old else None),
             "dist_week": prev.get("dist_week"), "side": prev.get("side"),
+            "late_exit": list(prev.get("late_exit", [])),   # uscite retroattive ancora da confermare (pending_events, passo 2)
             "restore_pending": bool(prev.get("restore_pending"))}
 
 
@@ -508,7 +509,11 @@ def pending_events(cur: dict, prev: dict | None, lost: bool | None = None) -> tu
                    "why": ("la posizione resta aperta: la chiusura settimanale non conferma più l'uscita"
                            if k == pe else "la posizione non risulta più nello storico ricalcolato"),
                    "mark": [("set", "pending_exit", None), ("remove", "exit_announced", pe)]})
-    # 2. uscite eseguite (dallo storico, con il prezzo reale di uscita e il risultato)
+    # 2. uscite eseguite (dallo storico, con il prezzo reale di uscita e il risultato). Oltre RECENT_DAYS si registrano senza
+    # messaggio, tranne quella della posizione che l'utente aveva in corso all'ultimo giro e di cui non sa nulla (dati rivisti o
+    # giri saltati, difetto A5): resta in "late_exit" finché Telegram non conferma, perché dopo questo giro lo stato parla già
+    # della posizione nuova
+    in_corso = _pos_key(prev)
     known = set(st["notified"]) | set(st["entered"]) | set(st["exit_announced"])
     for t in trades:
         s = t["signal"]
@@ -517,15 +522,20 @@ def pending_events(cur: dict, prev: dict | None, lost: bool | None = None) -> tu
         mark = [("add", "exit_done", s), ("add", "exit_announced", s)] + \
                ([("set", "pending_exit", None)] if st.get("pending_exit") == s else [])
         if _recent(t["exit"], cur["date"]):
-            ev.append({"type": "w_exit", "trade": t, "w": cur, "mark": mark})
+            ev.append({"type": "w_exit", "trade": t, "w": cur, "mark": mark + [("remove", "late_exit", s)]})
+        elif s in st["late_exit"] or (s == in_corso and s not in st["exit_announced"]):
+            if s not in st["late_exit"]:
+                st["late_exit"].append(s)
+            ev.append({"type": "w_exit", "trade": t, "w": cur, "tardi": True, "mark": mark + [("remove", "late_exit", s)]})
         else:
             apply_marks(st, {"mark": mark})
+    prec = next((e["trade"] for e in ev if e.get("tardi")), None)   # posizione forse ancora aperta dall'utente
     # 3. uscita decisa per la prossima apertura
     if status == "uscita" and k not in st["exit_announced"] and k not in st["exit_done"]:
         ev.append({"type": "w_exit_next", "w": cur, "mark": [("add", "exit_announced", k), ("set", "pending_exit", k)]})
     # 4. segnale nuovo (ingresso all'apertura di lunedì)
     if status == "segnale" and k not in st["notified"]:
-        ev.append({"type": "w_signal", "w": cur, "mark": [
+        ev.append({"type": "w_signal", "w": cur, "prec": prec, "mark": [
             ("add", "notified", k), ("set", "pending_signal", k), ("set", "trail_notified", cur["plan"]["stop"]),
             ("set", "trail_sig", k), ("set", "dist_week", None), ("set", "side", cur.get("side"))]})
     # 5. ingressi eseguiti di segnali annunciati
@@ -540,7 +550,7 @@ def pending_events(cur: dict, prev: dict | None, lost: bool | None = None) -> tu
             apply_marks(st, {"mark": mark})
     # 6. posizione aperta mai annunciata (giri saltati durante il segnale): segnale "già in posizione"
     if not first and status in ("aperto", "uscita") and k not in st["notified"]:
-        ev.append({"type": "w_signal", "w": cur, "mark": [
+        ev.append({"type": "w_signal", "w": cur, "prec": prec, "mark": [
             ("add", "notified", k), ("add", "entered", k), ("set", "trail_notified", cur.get("trail")),
             ("set", "trail_sig", k), ("set", "dist_week", None), ("set", "side", cur.get("side"))]})
     # 7. trailing (W3, a cricchetto): avviso quando il livello migliora di almeno lo 0,5% del prezzo
@@ -571,10 +581,10 @@ def diff_events(cur: dict, prev: dict | None, lost: bool | None = None) -> tuple
     return ev, st
 
 
-def send_events(cur: dict, prev: dict | None, send, lost: bool | None = None) -> tuple[list[dict], dict]:
+def send_events(cur: dict, prev: dict | None, send, lost: bool | None = None, errori: list | None = None) -> tuple[list[dict], dict]:
     """Invia gli eventi uno per uno (send(text) -> message_id/True se riuscito, False/None se no) e marca nello
     stato solo quelli riusciti. Restituisce (eventi inviati, stato da salvare). Un errore di formattazione o di
-    rete su un evento non blocca gli altri."""
+    rete su un evento non blocca gli altri: il tipo dell'evento va in `errori` (salute, cli.weekly_alerts)."""
     ev, st = pending_events(cur, prev, lost)
     sent = []
     for e in ev:
@@ -582,6 +592,8 @@ def send_events(cur: dict, prev: dict | None, send, lost: bool | None = None) ->
             ok = send(format_event(e))
         except Exception as x:  # noqa: BLE001
             print(f"[weekly] evento {e['type']} non inviato: {x!r}")
+            if errori is not None:
+                errori.append(e["type"])
             ok = False
         if ok:
             apply_marks(st, e)
@@ -706,6 +718,16 @@ def _state_plain(w: dict | None) -> str:
     return "nessuna posizione"
 
 
+def _prec_line(prec: dict | None, w: dict) -> str | None:
+    """Uscita comunicata in ritardo e posizione nuova di W3.2: chi ha ancora la vecchia non deve raddoppiare."""
+    if not prec or w.get("status") not in ("segnale", "aperto", "uscita"):
+        return None
+    dal = tg.dm(prec["entry"])
+    if prec["side"] == w.get("side"):
+        return f"⚠️ <b>Se hai ancora {tg.art(prec['side'])} dal {dal}, non aprire una seconda posizione.</b>"
+    return f"⚠️ <b>Se hai ancora aperta la posizione dal {dal}, chiudi prima {tg.art(prec['side'])}.</b>"
+
+
 def format_event(ev: dict) -> str:
     t, w = ev["type"], ev["w"]
     a = asset_of(w)
@@ -721,6 +743,7 @@ def format_event(ev: dict) -> str:
         bd = _band(p)
         return M(
             H(ic, a, f"Nuovo {S}: entra lunedì all'apertura"),
+            _prec_line(ev.get("prec"), w),
             f"Entrata: a mercato {_exec_time(w['signal_date'])}",
             _amount(p, a, f"al prezzo di domenica ({usd(p['entry_est'])})"),
             f"Quantità: ricalcola al prezzo a cui entri: {usd(p['notional'])} ÷ prezzo",
@@ -736,6 +759,9 @@ def format_event(ev: dict) -> str:
                        "L'avviso «Stop toccato» del controllo orario resta come riserva: l'ordine sull'exchange scatta da solo.",
                        f"<b>Perché</b>: chiusura settimanale del {dm(w['signal_date'])} a {usd(w['price'])}, tendenza "
                        f"{'rialzista' if L else 'ribassista'}, flusso dei futures {tg.sig(w['flow'])}.",
+                       ("<b>Attivazione dello stop</b>: se l'exchange fa scegliere, usa il prezzo indice o il mark, non l'ultimo "
+                        "prezzo: lo stop è calcolato sullo spot e il perpetuo può superarlo da solo.")
+                       if p.get("market") == "perp" else None,
                        _mkt(p["market"], p["expo"]),
                        _exit_rules(side, p.get("trail_dist"), p.get("ema21")),
                        "Uscita automatica = 2,5 volte la volatilità media settimanale (ATR) dalla miglior chiusura.",
@@ -745,6 +771,7 @@ def format_event(ev: dict) -> str:
     if t == "w_signal":   # posizione aperta mai annunciata (giri saltati durante il segnale)
         return M(
             H(ic, a, f"{S} già aperto dal {dm(w['entry'])} (segnale in ritardo)"),
+            _prec_line(ev.get("prec"), w),
             f"Entrata {gdm(w['entry'])} a <b>{usd(w['entry_px'])}</b> · ora {usd(w['price'])}",
             f"Risultato: {tg.money_cap(w['capital'], w['pnl_pct'])}",
             f"{_exit_icon(w)} Uscita automatica: <b>{usd(w['trail'])}</b>",
@@ -853,6 +880,10 @@ def format_event(ev: dict) -> str:
             f"Entrata {gdm(x['entry'])} a {usd(x['entry_px'])} · {pc(x['move_pct'])} sul prezzo",
             f"Risultato: {tg.money_cap(cap, x['pnl_pct'])} del capitale" if cap
             else f"Risultato: <b>{pc(x['pnl_pct'])}</b> del capitale",
+            (f"Uscita registrata in ritardo: risale a più di {RECENT_DAYS} giorni fa e la vedi ora perché i dati sono stati "
+             f"rivisti o alcuni giri sono saltati. Prezzo ora {usd(w['price'])}.") if ev.get("tardi") else None,
+            "Se sei ancora in posizione valuta di chiudere." if ev.get("tardi") and w.get("status") == "nessuno" else None,
+            _prec_line(x, w) if ev.get("tardi") else None,
             "Ora nessuna posizione: si attende il prossimo segnale." if w.get("status") == "nessuno" else None,
             foot)
 
@@ -926,12 +957,15 @@ def stop_check_line(a: str, fonte: str, h: pd.DataFrame, level: float, hit: bool
     return f"[intraday] {a} stop controllato: fonte {fonte}, ultima ora {ora}, livello {_usd(level)[1:]}, {esito}"
 
 
-def check_intraday(cur: dict, already: list[str], h: pd.DataFrame | None = None,
-                   told: float | None = None) -> tuple[list[dict], list[str]]:
+def check_intraday(cur: dict, already: list[str], h: pd.DataFrame | None = None, told: float | None = None,
+                   hp: pd.DataFrame | None = None) -> tuple[list[dict], list[str]]:
     """Ogni ora: lo stop è stato toccato sulle candele orarie dopo l'ultima chiusura giornaliera? Livello controllato =
     il più protettivo tra quello del modello (trailing W3 o stop iniziale del segnale) e l'ultimo comunicato
     all'utente (`told`): l'allerta non arriva mai dopo il livello che l'utente conosce. Un'allerta per livello.
-    `h` = candele orarie (test). Le chiavi restituite vanno salvate solo se l'invio riesce."""
+    Short: l'ordine di stop sta sul perpetuo, quindi si guarda anche il suo massimo orario (`hp`, difetto A4). Se il livello
+    lo tocca solo il perpetuo parte un avviso diverso (chiave "WP:"): l'ordine può essere scattato, ma W3.2 calcola sullo spot
+    e non è uscito; un tocco successivo dello spot si avvisa come sempre. Senza `hp` vale il solo spot.
+    `h` = candele orarie spot (test: con `h` dato non si scarica nulla). Le chiavi restituite vanno salvate solo se l'invio riesce."""
     # "uscita": decisa alla chiusura di domenica ed eseguita all'apertura di lunedì; le ore controllate partono da lunedì
     # 00:00, cioè dopo l'uscita: nessuno stop da sorvegliare (B1, caso del 16/01/2023).
     if cur["status"] == "aperto":
@@ -945,10 +979,12 @@ def check_intraday(cur: dict, already: list[str], h: pd.DataFrame | None = None,
     fonte = "fornite dal chiamante"
     if h is None:
         from .data import ASSETS
-        from .intraday import ESITI, hourly_since
+        from .intraday import ESITI, hourly_since, perp_since
         sym = ASSETS[a]["symbol"]
         h = hourly_since(pd.Timestamp(cur["date"]) + pd.Timedelta(days=1), sym)
         fonte = ((ESITI.get(sym) or {}).get("fonte") or "n.d.").lower()
+        if sg < 0 and hp is None and h is not None and not h.empty:
+            hp = perp_since(pd.Timestamp(cur["date"]) + pd.Timedelta(days=1), ASSETS[a]["okx"])
     if h is None or h.empty:
         return [], already
     if cur["status"] == "segnale" and cur["plan"].get("trail_dist") is not None:
@@ -959,6 +995,12 @@ def check_intraday(cur: dict, already: list[str], h: pd.DataFrame | None = None,
     hit = float(h["low"].min()) <= level if sg > 0 else float(h["high"].max()) >= level
     key = f"W:{cur['signal_date']}:{level:.0f}" if a == "BTC" else f"W:{a}:{cur['signal_date']}:{level:.0f}"
     print(stop_check_line(a, fonte, h, level, hit, key in already))
+    solo_perp = False
+    if sg < 0 and not hit and hp is not None and not hp.empty:
+        solo_perp = hit = float(hp["high"].max()) >= level
+        if solo_perp:
+            key = "WP" + key[1:]
+            print(f"[intraday] {a} stop toccato solo sul perpetuo: massimo {_usd(float(hp['high'].max()))[1:]}")
     if not hit or key in already:
         return [], already
     if told is None:
@@ -968,7 +1010,8 @@ def check_intraday(cur: dict, already: list[str], h: pd.DataFrame | None = None,
     else:
         which = "comunicato" if level == told else "modello"
     return ([{"level": level, "model": model, "told": told, "which": which, "side": cur["side"], "asset": a,
-              "last": float(h["close"].iloc[-1]), "time": datetime.now(timezone.utc).strftime("%H:%M UTC")}],
+              "last": float((hp if solo_perp else h)["close"].iloc[-1]), "time": datetime.now(timezone.utc).strftime("%H:%M UTC")}
+             | ({"max_perp": float(hp["high"].max()), "max_spot": float(h["high"].max())} if solo_perp else {})],
             (list(already) + [key])[-30:])
 
 
@@ -982,6 +1025,17 @@ def format_intraday(events: list[dict], w: dict | None = None) -> str:
     elif e.get("told") is not None and e.get("which") == "modello":
         why = f"Livello = quello del modello (l'ultimo comunicato era {tg.usd(e['told'])})."
     res = exit_at(w, e["level"]) if w and asset_of(w) == a and w.get("side") == e["side"] else None
+    if e.get("max_perp"):
+        return tg.msg(
+            tg.head("🛑", a, "Stop toccato sul perpetuo: controlla l'ordine"),
+            f"Livello <b>{tg.usd(e['level'])}</b> · massimo del perpetuo {tg.usd(e['max_perp'])} (OKX), dello spot {tg.usd(e['max_spot'])}",
+            f"Perpetuo ora {tg.usd(e['last'])} ({e['time']})",
+            "Se l'ordine di stop è scattato sei fuori: scrivi /uscito &lt;prezzo&gt;.",
+            f"Se non è scattato, per W3.2 {tg.art(e['side'])} resta aperto: tieni lo stop dov'è.",
+            f"Risultato a questo livello: {tg.money(*res)}" if res else None,
+            tg.details("W3.2 calcola stop e uscite sul prezzo spot, che non ha toccato il livello. Il perpetuo del tuo exchange "
+                       "può differire da quello di OKX.", why),
+            tg.foot())
     return tg.msg(
         tg.head("🛑", a, f"Stop toccato: chiudi {tg.art(e['side'])}"),
         f"Livello <b>{tg.usd(e['level'])}</b> · prezzo ora {tg.usd(e['last'])} ({e['time']})",
