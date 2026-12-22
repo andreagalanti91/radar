@@ -357,7 +357,8 @@ class NelBrowser(unittest.TestCase):
         self.assertIn("inversione", r[1][1])
         self.assertIn("Ultima mossa: apre uno short su BTC, oggi", pg.inner_text("#sgMov"))
         pg.click("#sgTab_ord")
-        self.assertNotIn("110.000", pg.inner_text("#sgOrd"))             # ordine 101 sparito, 104 nuovo
+        # ordine 101 sparito, 104 nuovo: gli ordini sono una lettura a parte, possono allinearsi un giro dopo le esecuzioni
+        pg.wait_for_function("!document.getElementById('sgOrd').innerText.includes('110.000')", timeout=10000)
         self.assertEqual({c[2] for c in mock.calls if c[2]}, {A3})        # nessun altro indirizzo interrogato
         self.assertEqual(errs, [])
         ctx.close()
