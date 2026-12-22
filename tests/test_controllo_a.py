@@ -932,14 +932,14 @@ class Revisione(Pagina):
         """C3 · M2 (A11): con W3.2 chiusa, in uscita o di lato diverso la riga restava "in uso, con capitale · short +8,1% · al 29/11"."""
         _, R = self.riga_sc("sc", None)
         for t in ("BTC", "ETH"):
-            self.assertIn("in uso, con capitale", R[t])
+            self.assertIn("segnale W3.2 aperto", R[t])
         pg, R = self.riga_sc("scn", None)                                             # BTC: W3.2 senza posizione · ETH: esce lunedì
         self.assertNotIn("in uso", R["BTC"])
         self.assertIn("W3.2 senza posizione", R["BTC"])
         self.assertIn("+8,1%", R["BTC"])                                              # resta la riga dello Scanner, con la sua data
         self.assertIn("al 29/11", R["BTC"])
-        self.assertIn("in uso, esce lunedì", R["ETH"])
-        self.assertNotIn("con capitale", R["ETH"])
+        self.assertIn("W3.2, esce lunedì", R["ETH"])
+        self.assertNotIn("segnale W3.2 aperto", R["ETH"])
         self.assertIn("+24,0%", R["ETH"])
         self.assertIn("al 03/12", R["ETH"])
         self.a_posto(pg)

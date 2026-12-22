@@ -1,0 +1,80 @@
+esame_w32 · configurazioni provate prima di W3.2 (commit 50c4a050, 22/11/2026 14:48 UTC), con la fonte di ogni conteggio
+
+A01 31/10       W1 famiglie settimanali classiche                                             33    33  RESEARCH.md riga 1180
+A02 31/10       W2 composita (regime + EMA21 + flusso + distribuzione)                        30    30  RESEARCH.md riga 1184
+A03 31/10       W3-spot: long in spot, 0,6x, volatilità costante                               3     3  RESEARCH.md riga 1150 · contate dal testo (1x, 0,6x, vol. costante)
+A04 31/10       W5 tetto di rischio (R25 su tutti, solo short, NS2…)                           3     8  RESEARCH.md riga 105 · numero non dichiarato: stima dal testo
+A05 01/11       DSR di W2 su 31 configurazioni                                                 0    31  RESEARCH.md riga 995 · in gran parte le stesse 30 di A02
+A06 01/11       F1: filtro MACD dei trend vecchi                                              54    54  RESEARCH.md riga 887
+A07 11/11       Sfida a W2: flusso a 1/3/7/28 giorni × 7 giorni di chiusura                    4    28  research/sfida_w3/PREREG.md riga 11 · 4 flussi sulla domenica, 28 con i 7 giorni
+A08 11/11       Sfida a W2: confronto finale (tranche, cricchetto, tetto)                      4     8  research/sfida_w3/confronto.csv 8 righe
+A09 11/11       Migliorie M1–M10 (cricchetto e tetto sui long vengono da qui)                 10    14  RESEARCH.md riga 1629 · 14 righe nel README dello studio
+A10 18–19/11    Griglia di rischio 5–25% × stop × TP                                           5    30  research/p2_nuovi/griglia_G.csv 30 righe · 5 livelli di rischio sulla scelta finale
+B01 31/10       TA1 analisi tecnica codificata                                                34    34  RESEARCH.md riga 1143
+B02 31/10       W4 portafogli e freno                                                          5     5  RESEARCH.md riga 1131
+B03 31/10       W2 range come filtro                                                           6     6  RESEARCH.md riga 1094
+B04 31/10       W2 rientro dopo trailing                                                       4     4  RESEARCH.md riga 1108
+B05 31/10       TA2 pattern + W6                                                              12    14  RESEARCH.md riga 1075
+B06 31/10       W2 piramide sui long                                                           2     2  RESEARCH.md riga 1067
+B07 31/10       W2 piramide filtrata                                                           1     3  RESEARCH.md riga 1061
+B08 31/10       W2 size asimmetrica                                                            2     2  RESEARCH.md riga 1054
+B09 01/11       W2 ingresso DCA                                                               12    12  RESEARCH.md riga 1039
+B10 01/11       W2 niente short dopo capitolazione                                             1     3  RESEARCH.md riga 1014
+B11 01/11       W2 uscite protettive                                                          11    11  RESEARCH.md riga 963
+B12 01/11       W2 size a rischio B1–B4                                                        4     4  RESEARCH.md riga 967
+B13 01/11       W2 modello di rischio come overlay                                             1     2  RESEARCH.md riga 972
+B14 01/11       W2 rimedi R1–R3                                                                3     4  RESEARCH.md riga 953
+B15 01/11       Mappa delle regole W2                                                        649   649  RESEARCH.md riga 919
+B16 01/11       Linea blu CM Ultimate MA                                                      60    92  RESEARCH.md riga 904 · più 32 configurazioni di ritest
+B17 01/11       Superficie MACD + RSI settimanale (da qui i parametri 8/21/5)                  1  2232  RESEARCH.md riga 910 · 1 = la sola regola proposta
+B18 01/11       Portafoglio W2 + MACD                                                         18    18  RESEARCH.md riga 893
+B19 01/11       Confronto rapido MACD e SMA                                                   10    11  RESEARCH.md riga 885
+B20 01/11       MACD 12/26/9 all'incrocio                                                     17    17  RESEARCH.md riga 875
+B21 01/11       Ichimoku                                                                      24    24  RESEARCH.md riga 854
+B22 01/11       Ichimoku approfondito e come filtro                                           12    20  RESEARCH.md riga 844 · 4 regole × 3 parametri, più i filtri di W2
+B23 01/11       Volumi multi-exchange, premio Coinbase                                         3     8  RESEARCH.md riga 835 · numero non dichiarato: stima
+B24 01/11       Uscita sul crollo                                                             18    21  RESEARCH.md riga 804 · più 3 soglie assolute
+B25 03/11       PMO e Zeiierman Trend Pressure                                                10    16  research/indicatori_tv/risultati_dal2021.csv 16 righe
+B26 03/11       Liquidazioni e OI: d2 e altre regole                                           6    12  RESEARCH.md riga 402 · numero non dichiarato: stima dal testo
+B27 03/11       Uscite parziali C e B′                                                         2     2  RESEARCH.md riga 381
+B28 04/11       S/R con volume al tocco                                                       28    28  RESEARCH.md riga 344
+B29 05/11       MACD long/short sugli incroci (solo BTC)                                      16    46  research/macd_flip/vicini_z.csv 63 righe · 9 + 7 regole, più 9 + 21 vicini: un terzo dei file, il resto è ETH/SOL
+B30 07/11       Short dedicati S1–S7 e D1                                                      8    15  RESEARCH.md riga 319 · da sole e unite ai long di W2
+B31 11/11       Robustezza: vicini                                                            57    57  research/w2_robustezza/s4_vicini.csv 57 righe
+B32 11/11       Robustezza: griglia del walk-forward                                           0    54  research/w2_robustezza/README.md riga 94 · in parte già in B31
+B33 11/11       Analisi tecnica settimanale/mensile                                            8    15  RESEARCH.md riga 1630
+B34 11/11       Nuova strategia volumi + S/R                                                  40   121  research/nuova_strategia/esplorativo_griglia.csv 40 righe · più 81 vicini
+B35 11/11       Censimento dei 15 indicatori                                                  25    50  research/censimento/censimento.csv 25 righe · da soli e come filtro di W2
+B36 12/11       Perdita del 2026: tre regole                                                   9     9  research/perdita_2026/risultati.csv 10 righe · 10 righe meno la base
+B37 13/11       Zeiierman cicli 1–2                                                           24    48  RESEARCH.md riga 753 · «~48 prove» nel testo
+B38 13/11       Fasce di liquidazione su W3                                                    8     8  research/liq_fasce/q2_varianti.csv 30 righe · (30 righe / 3 periodi) − W3 − buy & hold
+B39 13/11       Squeeze delle liquidazioni                                                     5    47  research/liq_squeeze/vicini.csv 42 righe · L1–L3, S1, W3 con DCA, più i vicini
+B40 15/11       Swing di 2–3 giorni                                                           32   168  research/notte_1511/n2/configurazioni.csv 32 righe · più 136 vicini
+B41 15/11       Altri 6 giorni di decisione                                                    6     6  RESEARCH.md riga 719
+B42 18/11       Rischio a 5/10/15% (dirompente)                                                0     3  research/dirompente/README.md riga 4 · già in A10
+B43 18–19/11    Parte 2: opzioni, dimensione, rotazione, piramide (senza la griglia di ris    21    21  RESEARCH.md riga 694 · 51 − 30 di A10
+B44 22/11       Ingressi e uscite di W3.1                                                     14    21  research/ingressi_uscite/varianti.csv 15 righe · 15 righe meno la base, più i 7 giorni
+B45 22/11       Solo prezzo ed EMA200D/VIX su BTC                                              4     7  research/multi_asset/btc.csv 14 righe
+B46 22/11       Swing su S/R settimanali                                                     405   405  research/swing_sr/griglia.csv 405 righe
+C01 30/10       Indicatori: condizioni e incroci                                             224   224  RESEARCH.md riga 38 · 59 + 165, statistiche
+C02 30/10       Strategia giornaliera v1: iterazioni 1–8                                      40    60  RESEARCH.md riga 1856 · non tutte dichiarate: stima
+C03 30/10       Geometria DCA a 4 ore                                                       5760  5760  RESEARCH.md riga 1355
+C04 30/10       H2 e conferma a 4 ore (giri 11–12)                                            24    60  RESEARCH.md riga 1318
+C05 30–31/10    Giri notturni su H2/v2                                                       115   130  RESEARCH.md riga 200 · 15+24+20+20+12+9+7+8
+C06 31/10–01/11 v2: tranche, pesi, modelli, setup                                             40    60  RESEARCH.md riga 1209 · non tutte dichiarate: stima
+C07 31/10       v2 su altri asset                                                              9     9  RESEARCH.md riga 1203
+C08 03–12/11    W2/W3 su altri asset (top 50, 20 indici, ETH, SOL, top 10)                    70    79  RESEARCH.md riga 373
+C09 05/11       Intraday su 49 crypto                                                         56  1344  RESEARCH.md riga 282 · 56 × 24
+C10 09/11       Intraday 2                                                                  2700  2700  RESEARCH.md riga 314
+C11 04/11       Argento e Brent                                                               16    42  RESEARCH.md riga 365
+C12 15/11       Celle di probabilità a 7–30 giorni                                          5790  5790  RESEARCH.md riga 727 · statistiche, non strategie
+C13 18/11       Market maker                                                                  18    18  RESEARCH.md riga 708
+C14 22/11       Multi-asset solo prezzo                                                       57   415  RESEARCH.md riga 680 · 415 dichiarate nel PREREG
+C15 22/11       Swing S/R su 15 asset                                                          0  4050  research/swing_sr_multi/griglia.csv 4050 righe · stesse 270 regole su 15 asset, non BTC
+D01 22/11 →     Dopo W3.2: EMA/SMA multi-intervallo                                         4017  4017  RESEARCH.md riga 585 · non contano per la scelta
+D02 01/12       Dopo W3.2: timeframe                                                         896   896  RESEARCH.md riga 478
+D03 23/11 → 21/12 Dopo W3.2: varianti preregistrate degli studi 109–153                        400   700  RESEARCH.md riga 1555 · ordine di grandezza, non ricostruito voce per voce
+
+A catena diretta 146–239 · B regole e varianti su BTC a orizzonte settimanale/giornaliero 1638–4357 · C altre regole, altri asset, statistiche 14919–20741
+BASSO 146 · CENTRALE 1784 · ALTO 25337 (dopo W3.2, non contate: circa 5313)
+fonti non trovate: 0 su 74

@@ -1,0 +1,12 @@
+MERCATI FINTI (nessun dato reale). Quota di prove con p ≤ α, una coda.
+P2 (solo prezzo) senza effetto, 400 universi: α 0,05 → 0.060; α 0,0125 → 0.020; alfa medio +0.25; deviazione vera dell'alfa 6.90, ES mediano 6.59
+P3 (solo prezzo) senza effetto, 400 universi: α 0,05 → 0.050; α 0,0125 → 0.010; alfa medio +0.07; deviazione vera dell'alfa 6.70, ES mediano 6.57
+P3 con effetto vero, 150 universi: alfa medio +13.1 punti l'anno, ES mediano 6.6 → potenza 0.61 a α 0,05 (MDE teorico 16.7); 0.35 a α 0,0125 (MDE 21.0)
+P3 con effetto vero, 150 universi: alfa medio +25.5 punti l'anno, ES mediano 6.6 → potenza 0.98 a α 0,05 (MDE teorico 16.7); 0.93 a α 0,0125 (MDE 21.0)
+P3 con effetto vero, 150 universi: alfa medio +38.0 punti l'anno, ES mediano 6.6 → potenza 1.00 a α 0,05 (MDE teorico 16.7); 1.00 a α 0,0125 (MDE 21.0)
+P1 sempre attiva, premio medio vero = pareggio con la liquidità, emivita del funding 45 giorni, 400 mercati: α 0,05 → 0.068; α 0,0125 → 0.022; alfa medio -0.27; deviazione vera 1.75, ES mediano 1.34
+   stesse serie, sole ultime 152 settimane (il campione primario di P1): α 0,05 → 0.068; α 0,0125 → 0.018
+   regola sugli stessi mercati (può guadagnare davvero: il funding finto è persistente): eccesso medio +1.71, p ≤ 0,05 0.58
+P1 sempre attiva, premio medio vero = pareggio con la liquidità, emivita del funding 120 giorni, 400 mercati: α 0,05 → 0.117; α 0,0125 → 0.043; alfa medio -0.23; deviazione vera 2.76, ES mediano 1.71
+   stesse serie, sole ultime 152 settimane (il campione primario di P1): α 0,05 → 0.115; α 0,0125 → 0.043
+   regola sugli stessi mercati (può guadagnare davvero: il funding finto è persistente): eccesso medio +2.27, p ≤ 0,05 0.58

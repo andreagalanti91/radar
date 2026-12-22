@@ -16,7 +16,7 @@ from tests.test_scanner_posizioni import REPORT
 ROOT = Path(__file__).resolve().parents[1]
 T = (ROOT / "radar" / "dashboard_template.html").read_text()
 V = T[T.index('<div class="view" id="v-scanner"'):T.index("<!-- ============ GRAFICO")]
-SCHEDE = {"settimana": ("scSum", "scEnt", "scIng", "scEsp"), "monete": ("scPos",),
+SCHEDE = {"settimana": ("scSum", "scFlu", "scEnt", "scIng", "scEsp"), "monete": ("scPos",),
           "risultati": ("scSeg", "scRic", "scReg"), "guida": ("scHow", "scLegC", "scApp", "scFon")}
 
 

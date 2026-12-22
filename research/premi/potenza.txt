@@ -1,0 +1,23 @@
+Vantaggio minimo rilevabile (MDE), punti % l'anno sul capitale, una coda, potenza 80%.
+α 0,05 = ultimo passo di Holm; α 0,0125 = primo passo (4 test). P2 e P3 al lordo dei costi (stesso ES del netto).
+P2: rotazione 1.01 a settimana, rho del placebo 0.685
+P3: rotazione 0.98 a settimana, rho del placebo 0.707
+test                     campione   sett.     ES  MDE α0,05  MDE α0,0125
+P2                       tutto        331   5.87      14.88        18.68
+P2                       S 2020–23    179   8.94      23.13        29.41
+P2                       P 2024–26    152   5.75      15.00        19.18
+P3                       tutto        331   5.84      14.81        18.59
+P3                       S 2020–23    179   9.02      23.34        29.67
+P3                       P 2024–26    152   5.79      15.10        19.31
+P1 BTC regola            tutto        356   2.97       8.48        11.57
+P1 BTC regola            S 2020–23    204   4.44      14.80        22.90
+P1 BTC regola            P 2024–26    152   0.92       3.05         4.72
+P1 BTC sempre attiva     tutto        356   3.06       8.76        11.95
+P1 BTC sempre attiva     S 2020–23    204   4.50      15.01        23.22
+P1 BTC sempre attiva     P 2024–26    152   1.17       3.90         6.03
+P1 ETH regola            tutto        356   4.16      11.89        16.22
+P1 ETH regola            S 2020–23    204   6.39      21.28        32.93
+P1 ETH regola            P 2024–26    152   1.01       3.37         5.21
+P1 ETH sempre attiva     tutto        356   4.29      12.26        16.73
+P1 ETH sempre attiva     S 2020–23    204   6.54      21.79        33.71
+P1 ETH sempre attiva     P 2024–26    152   1.50       4.99         7.72

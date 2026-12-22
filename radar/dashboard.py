@@ -313,7 +313,7 @@ def split(report: dict, liq_on: bool = False) -> tuple[dict, dict[str, str]]:
     if gf.exists():
         files[gf.name] = gf.read_text(encoding="utf-8")
         r["_gxf"] = f"{gf.name}?v={hashlib.sha1(files[gf.name].encode()).hexdigest()[:10]}"
-    for k in ("scanner", "trx_carta", "scommesse", "emergenti_carta"):
+    for k in ("scanner", "trx_carta", "scommesse", "emergenti_carta", "flussi"):
         if k in r:
             lazy["scanner"][k] = r.pop(k)
     for key in ("weekly", "weekly_eth"):
