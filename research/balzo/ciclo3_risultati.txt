@@ -1,0 +1,52 @@
+COMPROMESSO in prova, media di 4 monete e 2 versi
+        mese  copertura  solo_giallo  solo_rosso  prosegue  torna  gia_fatto      n
+tetto                                                                             
+1       0.8        4.3          3.0         2.7      45.0   54.2        7.0   24.0
+2       1.8       10.0          9.1         2.7      49.6   47.7        4.9   52.1
+4       3.6       25.8         23.9         6.7      46.9   42.3        3.9  107.5
+8       8.0       51.7         49.5        13.3      42.2   38.8        3.0  236.2
+16     17.1       81.2         79.0        24.1      36.2   34.8        2.3  508.9
+
+tetto 8 (giallo) e 2 (rosso), per moneta
+   m verso  tetto  mese  copertura  solo_giallo  solo_rosso  prosegue  torna  gia_fatto   n
+BTC    su      8   8.8       49.0         46.9        13.3      45.0   34.2        1.9 260
+BTC   giù      8   9.0       53.7         53.7         6.5      43.6   36.8        1.8 266
+ETH    su      8   8.1       57.9         51.3        18.4      37.9   38.3        2.6 240
+ETH   giù      8   8.5       54.5         54.5        10.1      45.5   39.1        2.7 253
+SOL    su      8   7.0       51.2         45.1        17.1      44.5   36.4        3.1 209
+SOL   giù      8   8.4       59.1         59.1        11.8      47.0   37.3        2.9 249
+ZEC    su      8   7.9       47.1         44.2        16.3      39.6   40.4        4.4 235
+ZEC   giù      8   6.0       41.3         41.3        12.7      34.8   47.8        4.7 178
+/tmp/claude-0/s/531790966300/scratchpad/balzo/lib/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+
+3a · chi prosegue: addestramento 1022, prova 1530, AUC 0.524 (90%: 0.492–0.555), p 0.108
+pesi {'V': np.float64(0.19), 'z': np.float64(-0.21), 'z3': np.float64(-0.1), 'q': np.float64(0.1), 'qs': np.float64(0.1), 'doi': np.float64(0.02), 'doi1': np.float64(-0.01), 'fund': np.float64(0.01), 'dav': np.float64(0.08), 'die': np.float64(0.01), 'sq': np.float64(0.03), 'est': np.float64(0.03), 'altre': np.float64(-0.04), 'btc4h': np.float64(-0.11), 'd': np.float64(0.03)}
+         n  prosegue  torna  netto_seguendo  netto_contro
+terzo                                                    
+basso  630     43.49  43.65           -0.23         -0.13
+medio  629     41.49  37.20           -0.16         -0.18
+alto   629     42.61  34.66           -0.06         -0.31
+
+una variabile alla volta, in prova: prosegue / (prosegue + torna) nel terzo basso, medio, alto
+V      52% 51% 54% | sviluppo 44% 47% 53%
+z      52% 55% 51% | sviluppo 47% 51% 48%
+z3     54% 54% 50% | sviluppo 46% 48% 51%
+q      51% 53% 54% | sviluppo 49% 46% 49%
+qs     48% 57% 53% | sviluppo 50% 46% 48%
+doi    50% 54% 54% | sviluppo 51% 45% 49%
+doi1   50% 54% 54% | sviluppo 49% 46% 51%
+fund   51% 55% 52% | sviluppo 48% 48% 50%
+dav    51% 49% 57% | sviluppo 50% 48% 47%
+die    50% 58% 49% | sviluppo 50% 45% 50%
+sq     55% 54% 49% | sviluppo 48% 47% 50%
+est    58% 51% 49% | sviluppo 50% 44% 51%
+altre  53% – 52% | sviluppo 49% nan% 46%
+btc4h  49% 53% 55% | sviluppo 52% 44% 49%
+
+3b · volume insolito a prezzo fermo: quota con un balzo entro 4 ore, contro minuti di pari volatilità
+   m    n  mese  su  giu  su_pari  giu_pari  su_se_comprano  giu_se_vendono
+BTC 1255  17.5 3.7  5.3      0.9       1.0             4.5             6.1
+ETH 1163  16.2 3.1  5.1      0.8       1.3             4.1             5.6
+SOL  672   9.4 3.7  6.4      1.0       1.3             4.5             6.7
+ZEC  787  11.0 3.0  4.8      1.0       1.2             3.9             5.4
