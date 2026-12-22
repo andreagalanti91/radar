@@ -1,5 +1,5 @@
-"""Vista Oggi come dashboard (03/12/2026, sistema di componenti k-; prima la variante V2 del 26/11): riepilogo in testa, cinque schede
-in ordine fisso (posizioni · pre-analisi e prossima decisione · 30 giorni · mercato · oggi), "Dettagli ›" in ognuna, frasi e barre per
+"""Vista Oggi come dashboard (22/12/2026, utente: via pre-analisi e 30 giorni, che stanno solo in Posizioni): riepilogo in testa, tre schede
+in ordine fisso (posizioni · mercato · oggi), "Dettagli ›" in ognuna, frasi e barre per
 short aperto, long aperto, nessuna posizione, uscita imminente e dati mancanti (eseguite con node sulle funzioni vere del modello),
 numeri uguali a quelli di Posizioni (radar/weekly.exits_block)."""
 import json
@@ -40,8 +40,7 @@ def pos(d: dict, status="aperto", entry="2026-11-16", **kw) -> dict:
             "uscite": weekly.exits_block(**{k: d[k] for k in BTC})}
 
 
-QUESTIONS = ["Come vanno le posizioni?", "Pre-analisi · prossima decisione", "Dove può andare BTC in 30 giorni?",
-             "Il mercato è con noi?", "Cosa succede oggi?"]
+QUESTIONS = ["Come vanno le posizioni?", "Il mercato è con noi?", "Cosa succede oggi?"]
 
 
 class Struttura(unittest.TestCase):
@@ -49,14 +48,14 @@ class Struttura(unittest.TestCase):
         o = oggi()
         h = re.findall(r'<h2 class="k-h qH" id="\w+">([^<]+)</h2>', o)
         self.assertEqual(h, QUESTIONS)
-        self.assertEqual(o.count('<section class="k-card q"'), 5)
+        self.assertEqual(o.count('<section class="k-card q"'), 3)
         self.assertLess(o.index('id="kSum"'), o.index('id="qPos"'))                # riga-riepilogo in testa
-        for x in ('id="qExit"', 'id="qExitB"', 'id="qExitM"', 'id="qPreM"', "Cosa dice la pre-analisi?", "Quando escono?"):
+        for x in ('id="qExit"', 'id="qExitB"', 'id="qExitM"', 'id="qPreM"', 'id="qPre"', 'id="qCone"', "Cosa dice la pre-analisi?", "Quando escono?"):
             self.assertNotIn(x, o)                                                 # uscite e pre-analisi in una sola scheda
 
     def test_dettagli_in_ogni_scheda(self):
         secs = oggi().split('<section class="k-card q"')[1:]
-        dest = ['href="#posizioni"', 'id="kPreM"', 'id="kConeM"', 'id="qMpM"', 'href="#notizie"']
+        dest = ['href="#posizioni"', 'id="qMpM"', 'href="#notizie"']
         for s, d in zip(secs, dest):
             m = re.search(r'<(a|button)[^>]*class="k-more qMore"[^>]*>Dettagli<svg', s)
             self.assertTrue(m, s[:120])
@@ -82,14 +81,20 @@ class Struttura(unittest.TestCase):
         self.assertIn('const KL = { favore: ["fav", "+", "a favore"], neutro: ["neu", "=", "neutro"], contro: ["con", "−", "contro"] };', T)
         self.assertIn(".mpDot.favore{background:var(--tint)} .mpDot.contro{background:var(--orange)}", T)
 
-    def test_pre_analisi_spostata_in_oggi(self):
-        self.assertNotIn('id="pvCard"', oggi())
+    def test_pre_analisi_e_30_giorni_solo_in_posizioni(self):   # 22/12/2026 (utente)
         p = cut('<div class="view" id="v-posizioni"', '<div class="view" id="v-opzioni"')
-        self.assertIn('id="pvCard"', p)                                           # in Posizioni resta un rimando
-        self.assertIn('el.innerHTML = `<button type="button" class="k-row" id="pvGo">', T)   # una riga: "Cosa succede domenica?"
-        self.assertIn("Cosa succede domenica?", T)
-        self.assertIn("«Pre-analisi · prossima decisione»", T)
-        self.assertIn('$("qPre").scrollIntoView', T)
+        h = re.findall(r'<h2 class="k-h qH" id="\w+">([^<]+)</h2>', p)
+        self.assertEqual(h, ["Pre-analisi · prossima decisione", "Dove può andare BTC in 30 giorni?"])
+        for x in ('id="qPre"', 'id="qCone"', 'id="kPreM"', 'id="kConeM"'):
+            self.assertIn(x, p)
+            self.assertNotIn(x, oggi())
+        self.assertNotIn("pvCard", T)                                              # il vecchio rimando a Oggi non serve più
+
+    def test_mercato_a_colpo_d_occhio(self):   # 22/12/2026: arco e sei tessere toccabili con grafico, poco testo
+        self.assertIn('id="kMpL"', T)
+        self.assertIn("const arco = () =>", T)
+        for w in ("Ciclo", "Dollaro", "Opzioni", "Paura", "Fed", "Futures"):
+            self.assertIn(f'"{w}"', T)
 
     def test_parole_al_posto_delle_sigle(self):
         o = cut("// ---- Oggi · funzioni comuni", "function qPreSheet() {")

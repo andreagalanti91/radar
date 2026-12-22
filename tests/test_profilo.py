@@ -262,7 +262,7 @@ class NelBrowser(unittest.TestCase):
         ctx.close()
         ctx, pg = self.pagina("off/index.html#notizie", init="try{localStorage.setItem('radarStart','wallet')}catch(e){}")
         pg.wait_for_timeout(300)
-        self.assertEqual(pg.evaluate("location.hash"), "#notizie")               # l'indirizzo esplicito vince
+        self.assertEqual(pg.evaluate("location.hash"), "#notizie/eventi")        # l'indirizzo esplicito vince
         ctx.close()
 
     def test_simulatore_alias_e_selettore(self):
@@ -296,13 +296,10 @@ class NelBrowser(unittest.TestCase):
               const tb = t.getBoundingClientRect(), ab = a.getBoundingClientRect();
               return { sw: t.scrollWidth, cw: t.clientWidth, x: t.scrollLeft, cls: t.className, inView: ab.left >= tb.left - 1 && ab.right <= tb.right + 1,
                        labels: [...t.querySelectorAll('a')].filter(x => !x.hidden).map(x => [x.textContent.trim(), x.offsetWidth, x.offsetHeight, x.scrollWidth <= x.clientWidth]) }; }""")
-            self.assertGreater(r["sw"], r["cw"])                                   # c'è altro da scorrere
-            self.assertTrue(r["inView"])                                           # voce attiva (Notizie, l'ultima) portata in vista
-            self.assertGreater(r["x"], 0)
-            self.assertIn("fl", r["cls"])                                          # sfumatura sul bordo sinistro
-            self.assertEqual([x[0] for x in r["labels"]], ["Oggi", "Posizioni", "Wallet", "Wallet seguiti", "Opzioni", "Scanner", "Grafico", "Simulatore", "Notizie"])   # Wallet seguiti dal 05/12/2026
+            self.assertTrue(r["inView"])                                           # voce attiva in vista (7 voci dal 22/12/2026)
+            self.assertEqual([x[0] for x in r["labels"]], ["Oggi", "Posizioni", "Opzioni", "Scanner", "Grafico", "Notizie", "Altro"])
             for name, wd, ht, fits in r["labels"]:
-                self.assertGreaterEqual(wd, 64, name)
+                self.assertGreaterEqual(wd, 44, name)
                 self.assertGreaterEqual(ht, 44, name)
                 self.assertTrue(fits, name)                                        # etichetta intera, non tagliata
             self.assertEqual(self.errs, [])

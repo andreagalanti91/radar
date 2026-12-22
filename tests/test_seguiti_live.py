@@ -1,10 +1,10 @@
-"""Wallet seguiti in tempo reale (20/12/2026): l'utente chiedeva «check real time per vedere movimenti»; la pagina si aggiornava una volta
-all'ora (radar/seguiti.py nel workflow). Ora, con la vista #seguiti aperta e la scheda visibile, radar/pages/seguiti.js interroga l'API
-pubblica di Hyperliquid dal browser (clearinghouseState e frontendOpenOrders ogni 20 s, userFillsByTime ogni 60 s), aggiorna posizioni e
-ordini con le etichette di azione e mostra i «Movimenti» (esecuzioni, cambi di posizione, ordini nuovi o cancellati).
+"""CopyTrading (Wallet 3) in tempo reale (20/12/2026, solo Wallet 3 dal 22/12/2026): con la vista #seguiti aperta e la scheda visibile
+radar/pages/seguiti.js interroga l'API pubblica di Hyperliquid dal browser (clearinghouseState e frontendOpenOrders ogni 20 s,
+userFillsByTime ogni 60 s o quando una posizione cambia) e unisce le esecuzioni nuove alle operazioni del file orario, senza doppioni.
 
-Due parti: funzioni pure con node (traduzione di `dir`, movimenti, azioni degli ordini uguali a radar/seguiti.py su molti casi) e pagina
-vera in Chromium con l'API simulata (risposte che cambiano fra un giro e l'altro, intervalli ridotti con window.__sgLiveTest)."""
+Due parti: funzioni pure con node (`unisci`: apre, aumenta, riduce, chiude, inversione, stesse operazioni di radar/seguiti.py su molti
+casi; `movimenti`: le righe della lista; azioni degli ordini uguali a Python) e pagina vera in Chromium con l'API simulata (risposte che
+cambiano fra un giro e l'altro, intervalli ridotti con window.__sgLiveTest)."""
 import json
 import random
 import shutil
@@ -23,7 +23,8 @@ from radar import seguiti as S
 ROOT = Path(__file__).resolve().parents[1]
 JS = (ROOT / "radar" / "pages" / "seguiti.js").read_text()
 NODE = shutil.which("node")
-A1, A2, A3 = "0x2fcb6898d5a0623de19c3691904927685014c4d8", "0x1271bf72a18549ee6d2ea3ab7e5dd4ae1c4eb05f", "0x21eaaee21905a7b9fbbb093caba2ee27fc1e9352"
+A3 = "0x21eaaee21905a7b9fbbb093caba2ee27fc1e9352"
+T0 = 1_797_000_000_000
 PORTE_OCCUPATE = {8127, 8471, 8555, 8613, 8765, 8766, 9123} | set(range(8790, 8991))
 
 
@@ -42,20 +43,81 @@ def node(codice: str):
     return json.loads(r.stdout)
 
 
+def fill(tid, t, coin, side, sz, start, px, dir_, pnl=0, fee=0, oid=None):
+    return {"tid": tid, "oid": oid or tid, "time": t, "coin": coin, "px": str(px), "sz": str(sz), "side": side, "dir": dir_, "startPosition": str(start),
+            "closedPnl": str(pnl), "fee": str(fee), "feeToken": "USDC"}
+
+
+def op_aperta(moneta, lato, q, px, t, realizzato=0.0, commissioni=0.0, funding=0.0):
+    """Operazione aperta come la scrive radar/seguiti.py (una sola esecuzione d'apertura)."""
+    return {"id": f"{moneta}|{t}", "moneta": moneta, "dex": "", "lato": lato, "stato": "aperta", "inizio_visibile": True, "aperta_il": S._iso(t), "chiusa_il": None,
+            "durata_ore": None, "n_aggiunte": 0, "n_riduzioni": 0, "max_usd": q * px, "prezzo_ingresso": px, "prezzo_uscita": None, "realizzato": realizzato,
+            "commissioni": commissioni, "funding": funding, "netto": realizzato - commissioni + funding, "netto_pct": 0.0, "residuo": q if lato == "long" else -q,
+            "eventi": [[t // 1000, "a", q, px]]}
+
+
 @unittest.skipUnless(NODE, "node non disponibile")
 class FunzioniPure(unittest.TestCase):
-    def test_traduzione_di_dir(self):
-        casi = [("Open Long", "0", "1", "B", "apre_long"), ("Open Long", "2.5", "1", "B", "aumenta_long"),
-                ("Open Short", "0.0", "3", "A", "apre_short"), ("Open Short", "-3", "3", "A", "aumenta_short"),
-                ("Close Long", "5", "2", "A", "riduce_long"), ("Close Long", "5", "5", "A", "chiude_long"),
-                ("Close Short", "-4", "1", "B", "riduce_short"), ("Close Short", "-4", "4", "B", "chiude_short"),
-                ("Long > Short", "2", "5", "A", "chiude_long_apre_short"), ("Short > Long", "-2", "5", "B", "chiude_short_apre_long"),
-                ("Buy", "0", "10", "B", "compra_spot"), ("Sell", "10", "10", "A", "vende_spot"),
-                ("Auto-Deleveraging", "3", "3", "A", "chiude_long"), ("Settlement", "-2", "1", "B", "riduce_short")]
-        out = node(f"console.log(JSON.stringify({json.dumps(casi)}.map(c => dirAz(c[0], c[1], c[2], c[3]))));")
+    def test_apre_aumenta_riduce_chiude(self):
+        casi = [("Open Long", "0", "1", "B", ["apre_long"]), ("Open Long", "2.5", "1", "B", ["aumenta_long"]),
+                ("Open Short", "0.0", "3", "A", ["apre_short"]), ("Open Short", "-3", "3", "A", ["aumenta_short"]),
+                ("Close Long", "5", "2", "A", ["riduce_long"]), ("Close Long", "5", "5", "A", ["chiude_long"]),
+                ("Close Short", "-4", "1", "B", ["riduce_short"]), ("Close Short", "-4", "4", "B", ["chiude_short"]),
+                ("Long > Short", "2", "5", "A", ["apre_short", "chiude_long"]), ("Short > Long", "-2", "5", "B", ["apre_long", "chiude_short"]),
+                ("Buy", "0", "10", "B", []), ("Sell", "10", "10", "A", []),                                  # a pronti: non sono long né short
+                ("Auto-Deleveraging", "3", "3", "A", ["chiude_long"]), ("Settlement", "-2", "1", "B", ["riduce_short"])]
+        F = [[{"tid": 1, "oid": 1, "time": T0, "coin": "BTC", "px": "100", "sz": q, "side": s, "dir": d, "startPosition": p}] for d, p, q, s, _ in casi]
+        out = node(f"console.log(JSON.stringify({json.dumps(F)}.map(f => movimenti(unisci([], f, 0)).map(m => m.az))));")
         self.assertEqual(out, [c[4] for c in casi])
-        for c in casi:   # ogni azione ha l'etichetta in italiano
-            self.assertRegex(JS, rf"\b{c[4]}: \[\"")
+        for a in {a for c in casi for a in c[4]}:   # ogni azione ha l'etichetta in italiano
+            self.assertRegex(JS, rf"\b{a}: \[\"")
+
+    def test_inversione_due_righe_e_risultato(self):
+        base = [op_aperta("BTC", "long", 10, 100.0, T0 - 5 * 3600_000, realizzato=50.0, commissioni=5.0, funding=-15.0)]   # netto 30
+        f = [fill(1, T0, "BTC", "A", 12, 10, 110, "Long > Short", pnl=100, fee=12)]
+        out = node(f"const o = unisci({json.dumps(base)}, {json.dumps(f)}, {T0 - 1});\nconsole.log(JSON.stringify(movimenti(o).map(m => [m.az, m.q, m.v, m.res ?? null, !!m.inv, m.t])));")
+        self.assertEqual(out[0], ["apre_short", 2, 220, None, True, T0])
+        self.assertEqual(out[1], ["chiude_long", 10, 1100, 30 + 100 - 10, True, T0])    # risultato di tutta l'operazione, commissione in proporzione
+        self.assertEqual([m[0] for m in out[2:]], ["apre_long"])
+
+    def test_storia_e_dal_vivo_senza_doppioni(self):
+        base = [op_aperta("BTC", "long", 1, 100.0, T0 - 3600_000)]
+        nuovi = [fill(2, T0 + 5000, "BTC", "B", 1, 1, 101, "Open Long", oid=7), fill(3, T0 + 6000, "BTC", "B", 2, 2, 104, "Open Long", oid=7)]
+        F = [fill(1, T0 - 3600_000, "BTC", "B", 1, 0, 100, "Open Long")] + nuovi + nuovi     # la prima è già nel file, le altre arrivano due volte
+        out = node(f"""const b = {json.dumps(base)}, o = unisci(b, {json.dumps(F)}, {T0});
+console.log(JSON.stringify({{ m: movimenti(o).map(m => [m.az, m.vivo, m.su || 0, m.v]), n: o.length, ev: o[0].eventi.length, base: b[0].eventi.length, agg: o[0].n_aggiunte, res: o[0].residuo, max: o[0].max_usd }}));""")
+        self.assertEqual(out, {"m": [["aumenta_long", True, 1, 309], ["apre_long", False, 0, 100]], "n": 1, "ev": 2, "base": 1, "agg": 1, "res": 4, "max": 416})
+
+    def test_stesse_operazioni_di_python(self):
+        """Tratto di esecuzioni a caso (aumenti, riduzioni, chiusure, inversioni): il file fermo a metà + `unisci` = ricostruzione completa."""
+        rnd = random.Random(20261222)
+        chiavi = ("id", "moneta", "lato", "stato", "aperta_il", "chiusa_il", "n_aggiunte", "n_riduzioni", "inizio_visibile")
+        casi, attesi = [], []
+        for _ in range(60):
+            F, pos = [], {"BTC": 0, "xyz:GOLD": 0}
+            for k in range(rnd.randint(4, 40)):
+                c = rnd.choice(list(pos))
+                d = rnd.choice([-5, -3, -2, 2, 3, 5, -pos[c] or 4])
+                F.append(fill(k + 1, T0 + k * 61_000, c, "B" if d > 0 else "A", abs(d), pos[c], 100 + rnd.randint(-9, 9), "x", pnl=rnd.randint(-50, 50), fee=1))
+                pos[c] += d
+            py = lambda L: json.loads(json.dumps(S.ricostruisci([S.normalizza(x) for x in L])))
+            m = len(F) // 2
+            casi.append([py(F[:m]), F, F[m - 1]["time"]])
+            attesi.append(py(F))
+        js = node(f"console.log(JSON.stringify({json.dumps(casi)}.map(([b, f, t]) => unisci(b, f, t))));")
+        for a, b in zip(attesi, js):
+            a, b = [sorted(L, key=lambda o: (o["aperta_il"], o["id"])) for L in (a, b)]
+            self.assertEqual([[o[k] for k in chiavi] for o in a], [[o[k] for k in chiavi] for o in b])
+            for x, y in zip(a, b):
+                for k in ("netto", "max_usd", "residuo", "prezzo_ingresso", "prezzo_uscita"):
+                    self.assertAlmostEqual(x[k] or 0, y[k] or 0, delta=.02, msg=(x["id"], k))
+
+    def test_righe_minori_raggruppate_e_polvere_fuori(self):
+        o = op_aperta("ETH", "short", 1, 3000.0, T0)
+        o["eventi"] += [[T0 // 1000 + 60 * i, k, 1, 3000.0] for i, k in enumerate("++-+", 1)]
+        p = dict(op_aperta("SOL", "long", 1, 10.0, T0), polvere=True)
+        out = node(f"console.log(JSON.stringify(movimenti({json.dumps([o, p])}).map(m => [m.az, !!m.minore, m.su || 0, m.giu || 0, m.vsu || 0])));")
+        self.assertEqual(out, [["aumenta_short", True, 3, 1, 9000], ["apre_short", False, 0, 0, 0]])
 
     def test_azioni_ordini_uguali_a_python(self):
         rnd = random.Random(20261220)
@@ -93,40 +155,16 @@ class FunzioniPure(unittest.TestCase):
         for k in ("moneta", "lato", "monete", "valore", "ingresso", "prezzo_liq", "non_realizzato", "leva", "margine_usato"):
             self.assertEqual(a[k], b[k], k)
 
-    def test_esecuzioni_unite_e_ordine_cancellato_che_era_eseguito(self):
-        f = lambda tid, t, sz, start, oid=7, d="Open Long": {"tid": tid, "time": t, "coin": "BTC", "px": "100", "sz": sz, "side": "B", "dir": d,
-                                                            "startPosition": start, "oid": oid, "closedPnl": "0", "fee": "0.1"}
-        out = node(f"""const mov = [{{ k: "ord-", a: "x", oids: [9, 5], n: 2 }}], visti = new Set();
-const n1 = addFills(mov, {json.dumps([f(1, 1000, "1", "0"), f(2, 2000, "2", "1")])}, "x", 0, visti);
-const n2 = addFills(mov, {json.dumps([f(2, 2000, "2", "1"), f(3, 9e5, "1", "3", 9, "Close Long")])}, "x", 5e5, visti);
-console.log(JSON.stringify({{ n1, n2, mov }}));""")
-        self.assertEqual((out["n1"], out["n2"]), (2, 1))                     # la ripetuta (tid 2) non conta
-        fills = [m for m in out["mov"] if m["k"] == "fill"]
-        self.assertEqual([(m["az"], m["q"], m["arr"]) for m in fills], [("apre_long", 3, 0), ("riduce_long", 1, 5e5)])
-        self.assertEqual([m["oids"] for m in out["mov"] if m["k"] == "ord-"], [[5]])   # l'oid 9 è stato eseguito: non era cancellato
-
-    def test_movimenti_di_posizione_e_ordini(self):
-        out = node("""const P0 = { BTC: { monete: 10, valore: 1e6 }, ETH: { monete: -5, valore: 15000 }, SOL: { monete: 100, valore: 15000 }, DOGE: { monete: 1000, valore: 100 } };
-const P1 = { BTC: { monete: 12, valore: 1.2e6 }, ETH: { monete: 3, valore: 9000 }, SOL: { monete: 103, valore: 15400 }, AVAX: { monete: -2, valore: 60 } };
-const o = (oid, m, az) => ({ oid, moneta: m, azione: az, lato: "vende", tipo: "limite", prezzo: 100 + oid, quantita: 1, valore: 10, distanza_pct: 2 });
-const O0 = new Map([[1, o(1, "BTC", "riduce_long")], [2, o(2, "BTC", "riduce_long")], [3, o(3, "ETH", "aumenta_short")]]);
-const O1 = new Map([[1, o(1, "BTC", "riduce_long")]].concat([10, 11, 12, 13].map(k => [k, o(k, "APE", "apre_short")]), [[20, o(20, "ETH", "chiude_long")]]));
-console.log(JSON.stringify({ p: posMov(P0, P1, "x", 1), o: ordMov(O0, O1, "x", 1, new Set([3])) }));""")
-        p = {m["moneta"]: (m["az"], m["pct"] and round(m["pct"])) for m in out["p"]}
-        self.assertEqual(p, {"BTC": ("aumenta_long", 20), "ETH": ("chiude_short_apre_long", None), "DOGE": ("chiude_long", None), "AVAX": ("apre_short", None)})
-        o = sorted((m["k"], m["moneta"], m["n"], m["az"]) for m in out["o"])
-        self.assertEqual(o, [("ord+", "APE", 4, "apre_short"), ("ord+", "ETH", 1, "chiude_long"), ("ord-", "BTC", 1, "riduce_long")])   # oid 3 eseguito
-
 
 class MockHL:
-    """API di Hyperliquid simulata: `fase` 0 = stato iniziale, 1 = esecuzione nuova (BTC Open Long, startPosition 10), long BTC da 10 a
-    12 monete, ordine 101 sparito, ordine 104 nuovo; `err` = codice HTTP di ogni risposta (es. 500 o 429)."""
+    """API di Hyperliquid simulata: `fase` 0 = stato iniziale, 1 = inversione su BTC (long da 10 → short da 2), ordine 101 sparito, ordine
+    104 nuovo; `err` = codice HTTP di ogni risposta (es. 500 o 429)."""
 
     def __init__(self):
         self.fase, self.err, self.calls, self.t0 = 0, None, [], int(time.time() * 1000)
 
     def risposta(self, b: dict):
-        u, t, d = b.get("user"), b["type"], b.get("dex", "")
+        t, d = b["type"], b.get("dex", "")
         if t == "perpDexs":
             return [None, {"name": "xyz"}]
         if t == "allMids":
@@ -134,13 +172,13 @@ class MockHL:
         if t == "clearinghouseState":
             if d:
                 return {"marginSummary": {"accountValue": "0"}, "assetPositions": []}
-            P = ([("BTC", 12 if self.fase else 10, 99000), ("ETH", -50, 3100)] if u == A1 else [("SOL", 100, 140)])
+            P = [("BTC", -2 if self.fase else 10, 99000), ("ETH", -50, 3100)]
             return {"marginSummary": {"accountValue": "1000000"}, "assetPositions": [{"position": {
-                "coin": c, "szi": str(q), "entryPx": str(e), "positionValue": str(abs(q) * {"BTC": 100000, "ETH": 3000, "SOL": 150}[c]),
-                "unrealizedPnl": str(q * ({"BTC": 100000, "ETH": 3000, "SOL": 150}[c] - e)), "liquidationPx": None,
+                "coin": c, "szi": str(q), "entryPx": str(e), "positionValue": str(abs(q) * {"BTC": 100000, "ETH": 3000}[c]),
+                "unrealizedPnl": str(q * ({"BTC": 100000, "ETH": 3000}[c] - e)), "liquidationPx": None,
                 "leverage": {"type": "cross", "value": 5}, "marginUsed": "1000"}} for c, q, e in P]}
         if t == "frontendOpenOrders":
-            if d or u != A1:
+            if d:
                 return []
             o = lambda oid, c, s, px, sz, **k: dict({"coin": c, "side": s, "limitPx": str(px), "sz": str(sz), "origSz": str(sz), "oid": oid,
                                                      "timestamp": self.t0, "orderType": "Limit", "reduceOnly": False, "isTrigger": False}, **k)
@@ -150,14 +188,11 @@ class MockHL:
                 L = L[1:] + [o(104, "ETH", "A", 3500, 10)]
             return L
         if t == "userFillsByTime":
-            if u != A1:
-                return []
-            F = [{"tid": 1, "time": self.t0 - 2 * 3600e3, "coin": "ETH", "px": "3100", "sz": "50", "side": "A", "dir": "Open Short",
-                  "startPosition": "0", "oid": 50, "closedPnl": "0", "fee": "1"}]
+            F = [fill(1, self.t0 - 2 * 3600_000, "ETH", "A", 50, 0, 3100, "Open Short", fee=1),           # dopo il file orario: solo dal vivo
+                 fill(2, self.t0 - 73 * 3600_000, "BTC", "B", 10, 0, 99000, "Open Long", fee=2)]          # già nel file: l'API la ripete comunque
             if self.fase:
-                F.append({"tid": 900, "time": self.t_fill, "coin": "BTC", "px": "100500", "sz": "2", "side": "B", "dir": "Open Long",
-                          "startPosition": "10", "oid": 77, "closedPnl": "0", "fee": "2"})
-            return [f for f in F if f["time"] >= b.get("startTime", 0)]
+                F.append(fill(900, self.t_fill, "BTC", "A", 12, 10, 100500, "Long > Short", pnl=15000, fee=12, oid=77))
+            return F
         return {}
 
     def __call__(self, route):
@@ -174,6 +209,19 @@ class MockHL:
     def avanti(self):
         self.t_fill = int(time.time() * 1000)
         self.fase = 1
+
+
+def documento(ora: int) -> dict:
+    """Documento di Wallet 3 scritto un'ora fa: un long BTC aperto da tre giorni e un long ETH chiuso in guadagno, nient'altro."""
+    t = ora - 72 * 3600_000
+    ch = dict(op_aperta("ETH", "long", 10, 3000.0, t - 48 * 3600_000), stato="chiusa", chiusa_il=S._iso(t - 24 * 3600_000), durata_ore=24.0, residuo=0.0, netto=1000.0,
+              netto_pct=3.33, prezzo_uscita=3100.0)
+    ch["eventi"].append([(t - 24 * 3600_000) // 1000, "c", 10, 3100.0])
+    ap = dict(op_aperta("BTC", "long", 10, 99000.0, t, commissioni=2.0, funding=-98.0), netto_con_aperto=9900.0)
+    P = {"moneta": "BTC", "dex": "", "lato": "long", "monete": 10.0, "valore": 1e6, "ingresso": 99000.0, "prezzo_liq": None, "non_realizzato": 10000.0, "leva": 5}
+    return {"indirizzo": A3, "nome": "Wallet 3", "aggiornato_ms": ora - 3600_000, "aggiornato_il": S._iso(ora - 3600_000), "copertura_dal": ch["aperta_il"], "copertura_al": S._iso(t),
+            "conto": {"valore_totale": 2e6, "esposizione": 1e6, "non_realizzato": 10000.0, "per_dex": [{"dex": ""}]}, "posizioni": [P], "ordini": [], "prezzi": {"BTC": 100000.0},
+            "operazioni": {"chiuse": [ch], "aperte": [ap]}, "serie": {"conto": [["2026-12-01", 1.9e6, 0], ["2026-12-02", 2e6, 1e5]]}, "quadratura": {}}
 
 
 def report_sintetico() -> dict:
@@ -234,8 +282,12 @@ class NelBrowser(unittest.TestCase):
         except ImportError:
             raise unittest.SkipTest("playwright non installato")
         cls.tmp = tempfile.TemporaryDirectory()
-        sito(Path(cls.tmp.name))
-        cls.httpd = server(Path(cls.tmp.name))
+        dati = Path(cls.tmp.name) / "dati"
+        dati.mkdir()
+        (dati / f"{A3}.json").write_text(json.dumps(documento(int(time.time() * 1000))))
+        (Path(cls.tmp.name) / "sito").mkdir()
+        sito(Path(cls.tmp.name) / "sito", dati_pub=dati)
+        cls.httpd = server(Path(cls.tmp.name) / "sito")
         cls.url = f"http://127.0.0.1:{cls.httpd.server_address[1]}/index.html?demo=1#seguiti"
         try:
             cls.pw = sync_playwright().start()
@@ -267,39 +319,56 @@ class NelBrowser(unittest.TestCase):
     def live(self, pg):
         return pg.evaluate("document.getElementById('v-seguiti').dataset.live")
 
+    def righe(self, pg):
+        return pg.eval_on_selector_all("#sgMov .sg-mv", "R => R.map(r => [r.dataset.az, r.innerText.replace(/\\s+/g, ' '), r.classList.contains('nw')])")
+
     def test_movimenti_dal_vivo(self):
         pg, mock, errs, ctx = self.apri()
         pg.wait_for_function("document.getElementById('v-seguiti').dataset.live === 'on'", timeout=10000)
         self.assertRegex(pg.inner_text("#sgLive"), r"In tempo reale · aggiornato \d\d:\d\d:\d\d")
-        mov = pg.inner_text("#sgMov")
-        self.assertIn("Apre short", mov)                               # esecuzione delle ultime 24 ore (storia)
-        self.assertEqual(pg.locator("#sgMov .sg-mv.nw").count(), 0)    # la storia non lampeggia
-        # posizioni e ordini della scheda: dati dal vivo, etichette di azione con la stessa sequenza di radar/seguiti.py
-        pg.wait_for_function("document.querySelector('#sgHead') && document.querySelector('#sgHead').innerText.includes('stima dal vivo')", timeout=10000)
+        # storia + tempo reale: lo short ETH arriva dal vivo, il long BTC è già nel file e l'API lo ripete: una riga sola
+        r = self.righe(pg)
+        self.assertEqual([x[0] for x in r], ["apre_short", "apre_long", "chiude_long", "apre_long"])
+        self.assertIn("dal vivo", r[0][1])
+        self.assertFalse(any(x[2] for x in r))                          # niente lampeggia al primo caricamento
+        self.assertRegex(r[2][1], r"Chiude long ETH .*\+\$1\.000 guadagno")
+        self.assertIn("stima dal vivo", pg.inner_text("#sgHead"))
+        pg.click("#sgTab_pos")
         self.assertIn("2 posizioni", pg.inner_text("#sgPos"))
-        # scheda Ordini (21/12/2026: schede-tabella al posto del popup): ogni scala si apre sugli ordini uno per uno
-        pg.click("#sgTabs [data-tab='ord']")
-        ordH = pg.inner_text("#sgOrd")
-        self.assertIn("3 ordini", ordH)
-        sh = ordH
-        for k in pg.eval_on_selector_all("#sgOrd [data-xp='ord']", "B => B.map(b => b.dataset.xk)"):
-            pg.click(f"#sgOrd [data-xp='ord'][data-xk='{k}']")
+        self.assertIn("dal vivo", pg.inner_text("#sgPos"))
+        pg.click("#sgTab_ord")                                           # ordini con la stessa sequenza di radar/seguiti.py
+        self.assertIn("3 ordini", pg.inner_text("#sgOrd"))
+        sh = ""
+        for m in ("BTC", "ETH"):
+            pg.click(f"#sgOrd [data-xo='{m}']")
             sh += pg.inner_text("#sgOrd")
-        for t in ("Riduce long", "Chiude long", "Stop loss", "Chiude short", "dal vivo"):
+        for t in ("Riduce long", "Chiude long", "Stop loss", "Chiude short", "Se sale", "Se scende", "dal vivo"):
             self.assertIn(t, sh)
-        pg.click("#sgTabs [data-tab='pos']")
+        self.assertIn("110.000", sh)
+        pg.click("#sgTab_mov")
+        mock.avanti()                                                    # inversione: due righe nuove, evidenziate
+        pg.wait_for_function("document.querySelectorAll('#sgMov .sg-mv').length === 6", timeout=10000)
+        r = self.righe(pg)
+        self.assertEqual([x[0] for x in r], ["apre_short", "chiude_long", "apre_short", "apre_long", "chiude_long", "apre_long"])
+        self.assertTrue(r[0][2] and r[1][2] and not r[2][2], r[:3])
+        self.assertRegex(r[0][1], r"Apre short BTC .*\$201\.000 valore")
+        self.assertRegex(r[1][1], r"Chiude long BTC .*\+\$14\.890 guadagno")   # −100 fino al file + 15.000 − 10 di commissione
+        self.assertIn("inversione", r[0][1])
+        self.assertIn("inversione", r[1][1])
+        self.assertIn("Ultima mossa: apre uno short su BTC, oggi", pg.inner_text("#sgMov"))
+        pg.click("#sgTab_ord")
+        self.assertNotIn("110.000", pg.inner_text("#sgOrd"))             # ordine 101 sparito, 104 nuovo
+        self.assertEqual({c[2] for c in mock.calls if c[2]}, {A3})        # nessun altro indirizzo interrogato
+        self.assertEqual(errs, [])
+        ctx.close()
+
+    def test_il_fuoco_resta_durante_gli_aggiornamenti(self):
+        pg, mock, errs, ctx = self.apri()
+        pg.wait_for_function("document.getElementById('v-seguiti').dataset.live === 'on'", timeout=10000)
+        pg.focus("#sgMov [data-tutti]")
         mock.avanti()
-        pg.wait_for_function("document.querySelector('#sgMov').innerText.includes('Aumenta long') && document.querySelector('#sgMov').innerText.includes('ordine cancellato')"
-                             " && document.querySelector('#sgMov').innerText.includes('eseguito')", timeout=10000)
-        righe = pg.eval_on_selector_all("#sgMov .sg-mv", "R => R.map(r => [r.dataset.k, r.innerText.replace(/\\s+/g, ' '), r.classList.contains('nw')])")
-        k = {}
-        for kind, txt, nw in righe:
-            k.setdefault(kind, []).append((txt, nw))
-        self.assertTrue(any("BTC" in t and "Aumenta long" in t and "acquisto 2 a 100.500" in t and nw for t, nw in k["fill"]), k["fill"])
-        self.assertTrue(any("BTC" in t and "da 10 a 12" in t and "+20%" in t for t, _ in k["pos"]), k.get("pos"))
-        self.assertTrue(any("BTC" in t and "110.000" in t and "Riduce long" in t for t, _ in k["ord-"]), k.get("ord-"))
-        self.assertTrue(any("ETH" in t and "Aumenta short" in t for t, _ in k["ord+"]), k.get("ord+"))
-        pg.wait_for_function("document.querySelector('#sgPos').innerText.includes('$1,20 M')", timeout=5000)   # valore dal vivo del long da 12
+        pg.wait_for_function("document.querySelectorAll('#sgMov .sg-mv').length === 6", timeout=10000)
+        self.assertEqual(pg.evaluate("document.activeElement.dataset.f"), "tutti")
         self.assertEqual(errs, [])
         ctx.close()
 
@@ -370,8 +439,9 @@ class NelBrowser(unittest.TestCase):
         sw.click()
         self.assertEqual(self.live(pg), "off")
         self.assertEqual(sw.get_attribute("aria-checked"), "false")
-        self.assertRegex(pg.inner_text("#sgLive"), r"Dati dell'ultimo giro orario delle \d\d:\d\d")
-        self.assertIn("Tempo reale spento", pg.inner_text("#sgMov"))
+        self.assertRegex(pg.inner_text("#sgLive"), r"Dati del \d\d/\d\d/\d\d alle \d\d:\d\d, aggiornati ogni ora")
+        self.assertEqual([x[0] for x in self.righe(pg)], ["apre_long", "chiude_long", "apre_long"])   # la storia resta, la riga dal vivo no
+        self.assertIn("aggiornato il", pg.inner_text("#sgHead"))
         pg.wait_for_timeout(800)
         n0 = len(mock.calls)
         pg.wait_for_timeout(1500)
@@ -397,11 +467,10 @@ class NelBrowser(unittest.TestCase):
         P = {"clearinghouseState": 2, "allMids": 2, "perpDexs": 20, "frontendOpenOrders": 20, "userFillsByTime": 20}
         self.assertEqual(peso, sum(P[t] for t in tipi))
         self.assertLess(peso, 600)
-        self.assertEqual(tipi.count("userFillsByTime"), 3)
+        self.assertEqual(tipi.count("userFillsByTime"), 1)
         self.assertEqual(tipi.count("perpDexs"), 1)
-        # ordini solo sui dex attivi: il principale per tutti, più quelli dove il file orario del wallet aperto ha ordini (es. xyz)
-        self.assertLessEqual(tipi.count("frontendOpenOrders"), 6)
-        self.assertEqual(tipi.count("clearinghouseState"), 6)              # scoperta: 2 dex (principale e xyz) × 3 wallet
+        self.assertEqual(tipi.count("frontendOpenOrders"), 1)             # ordini solo sui dex attivi: qui il principale
+        self.assertEqual(tipi.count("clearinghouseState"), 2)              # scoperta: principale e xyz
         n = len(mock.calls)
         pg.wait_for_timeout(3000)
         self.assertEqual(len(mock.calls), n)                              # nessun giro prima dei 20 s

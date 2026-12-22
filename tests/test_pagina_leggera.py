@@ -93,7 +93,7 @@ class FileSecondari(unittest.TestCase):
         self.assertNotIn("serie", self.R["livelli"])
         for key in ("weekly", "weekly_eth"):
             self.assertFalse({"eq_dates", "eq1", "eq2"} & set(self.R[key]["history"]))
-            self.assertTrue(all(len(v) == 5 for v in self.R[key]["chart"].values()))
+            self.assertTrue(all(len(v) <= (60 if k in ("c", "d") else 5) for k, v in self.R[key]["chart"].items()))   # c e d: grafico della posizione (22/12/2026)
         self.assertLess(self.out.stat().st_size, SOGLIA_INDEX)
         self.assertLess(len(json.dumps(self.R)), 40_000)               # i dati rimasti nella pagina sono pochi
 
@@ -415,10 +415,10 @@ class CodiceAParteNelBrowser(unittest.TestCase):
 
     def test_skeleton_scanner(self):
         pg, rilascia = self.apri_trattenuto("scanner", ("scanner.json", "scanner.js"))
-        pg.wait_for_selector("#scSumB .sk", timeout=15000)
+        pg.wait_for_selector("#scEntB .sk", timeout=15000)
         self.assertEqual(pg.get_attribute("#v-scanner", "aria-busy"), "true")
         self.assertIn("Caricamento dello Scanner", pg.text_content("#lzScan"))
-        corpi = ("scSumB", "scEntB", "scIngB")                                                 # scheda Settimana, quella in vista
+        corpi = ("scEntB", "scUscB", "scMovB")                                                 # scheda Movimenti, quella in vista
         h_sk = pg.evaluate("ids => ids.map(i => document.getElementById(i).getBoundingClientRect().height)", corpi)
         self.assertTrue(all(h > 100 for h in h_sk), h_sk)                                       # ogni card ha già la sua forma
         warn = pg.evaluate("document.getElementById('scWarn').getBoundingClientRect().top")

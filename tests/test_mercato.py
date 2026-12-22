@@ -154,13 +154,14 @@ class SchedaOggi(unittest.TestCase):
     J = T[T.index("(function renderMercato()"):T.index("// Oggi: riassunto coerente")]
 
     def test_scheda_con_conteggio_e_sei_righe(self):
-        self.assertIn('$("cxCard").innerHTML = `<p class="k-ans">${side ? esc(verdict) : esc(ans)}', self.J)   # stesso posto della scheda Contesto
+        self.assertIn('<p class="k-ans">${side ? esc(verdict) : esc(ans)}', self.J)   # 22/12/2026: accanto all'arco dei semafori
         self.assertIn("ans = qMpAns(side, c)", self.J)                                        # frase con il conteggio
         self.assertIn('${x.contro || 0} contro</span> ${verso(s)}', self.J)                 # "… 2 contro lo short" (pannello)
         self.assertIn('"nessuna posizione aperta"', self.J)
-        self.assertIn('<div class="k-lights" id="kMpL">${items.map(i => `<button type="button" data-k="${esc(i.key)}" aria-haspopup="dialog"', self.J)   # una luce per semaforo
+        self.assertIn('<div class="mpT" id="kMpL">${items.map(tile).join("")}</div>', self.J)   # una tessera con grafico per semaforo
+        self.assertIn('return `<button type="button" data-k="${esc(i.key)}" aria-haspopup="dialog"', self.J)
         self.assertIn('${kLight(i.stato, null, true)}', self.J)
-        self.assertIn('title="usato dalla strategia"', self.J)
+        self.assertIn('title="l\'unico dato che la strategia usa"', self.J)
         self.assertNotIn("--green", self.J)                                                   # verde/rosso solo per profitto/perdita
         self.assertNotIn("--red", self.J)
         for k in ("onchain", "dollaro", "opex", "vix", "fed", "flusso"):                     # valore breve per ognuno dei sei
@@ -171,9 +172,9 @@ class SchedaOggi(unittest.TestCase):
     def test_pannello_regole_eth_e_contesto(self):
         self.assertIn('$("qMpM").onclick = () => openSheet("Il mercato è con noi? · perché ogni semaforo", body)', self.J)
         self.assertIn('Regola: ${esc(i.regola || "")}', self.J)
-        self.assertIn('Oggi ${COL[i.stato] || "neutro"}', self.J)                            # perché oggi a favore/neutro/contro
+        self.assertIn("i.perche", self.J)                                                    # perché oggi a favore/neutro/contro
         self.assertIn("Diversi da BTC:", self.J)                                              # semafori di ETH se diversi
-        self.assertIn('sec("Contesto di mercato e politica economica", ctxPanel(ctxC))', self.J)
+        self.assertIn("Contesto di mercato e politica economica: dettagli e fonti", self.J)
         P = self.T[self.T.index("const ctxPanel = C =>"):self.T.index("const MP = R.mercato")]
         for x in ("C.details", "o.value", "C.warn", "C.note", "C.source", "C.updated_utc"):   # nessuna informazione del Contesto tolta
             self.assertIn(x, P)

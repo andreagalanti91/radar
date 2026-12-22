@@ -123,7 +123,7 @@ class NelBrowser(unittest.TestCase):
                 self.assertGreaterEqual(len(pairs), 3, (w, v))                       # la misura vede davvero i blocchi
                 low = [p for p in pairs if p[4] < 8]
                 self.assertEqual(low, [], (w, v))
-                if v == "oggi":                                                   # frase-risposta della pre-analisi staccata dai riquadri
+                if v == "posizioni":                                              # frase-risposta della pre-analisi staccata dai riquadri
                     gaps = {(p[2], p[3]): p[4] for p in pairs if p[1] == "div#pvQ"}
                     self.assertGreaterEqual(gaps[("div.kWhen", "p.k-ans")], 12)
                     self.assertGreaterEqual(gaps[("p.k-ans", "div.kXs")], 12)

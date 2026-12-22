@@ -149,12 +149,12 @@ class Pagina(unittest.TestCase):
             c["exp"] = (datetime.fromisoformat(c["exp"]) + shift).isoformat()
         cut = lambda a, b: T[T.index(a):T.index(b)]  # noqa: E731
         style = cut("<style>", "</style>") + "</style>"
-        sec = cut('<section class="k-card" id="sxSec"', '<section class="k-card" id="anSec"')
+        sec = cut('<div class="sh">Opzioni su Bitcoin', '<section class="k-card" id="opReg"')
         sheet = next(l for l in T.splitlines() if '<dialog class="dlg" id="sheet"' in l)
         js = "\n".join([
             "const $ = id => document.getElementById(id);",
             cut("// Pannello generico: openSheet", "// telefono: sposta blocchi"),
-            cut("const nfIT = window.nfIT", "const nfS = "), cut("const pct = ", "const css = "),
+            cut("const nfIT = window.nfIT", "const nfS = "), cut("const usd = ", "const css = "),
             next(l for l in T.splitlines() if l.startswith("const escS = ")),
             "const OPZIONI_ON = true; window.openOpexPanel = () => { window.__opened = 1; };",
             "const R = " + json.dumps({"opex": r}) + ";",
@@ -176,12 +176,15 @@ class Pagina(unittest.TestCase):
             pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.goto(page.as_uri())
             pg.wait_for_selector("#sxSec", state="visible", timeout=5000)
-            # in vista: solo la più vicina (25/12, trimestrale) con il movimento atteso e la barra basso · oggi · alto
-            txt = pg.inner_text("#sxList")
-            self.assertIn("trimestrale", txt)
-            self.assertIn("Movimento atteso entro ven ", txt)                       # date spostate a partire da oggi
+            self.assertEqual(errs, [])
+            # in vista (22/12/2026): numeri chiave della scadenza più vicina, ventaglio, contratti per prezzo d'esercizio, tabella delle scadenze
+            kpi, txt = pg.inner_text("#opKpi"), pg.inner_text("#sxList")
+            self.assertIn("trimestrale", kpi)
+            self.assertIn("entro ven ", kpi)                                        # date spostate a partire da oggi
             self.assertIn("Dice quanto, non dove.", txt)
-            self.assertEqual(pg.evaluate("document.querySelectorAll('#sxList .k-bar .lb').length"), 3)
+            self.assertEqual(pg.evaluate("document.querySelectorAll('#sxList .kFn svg').length"), 1)
+            self.assertEqual(pg.evaluate("document.querySelectorAll('#opKpi .k-stat').length"), 4)
+            self.assertGreaterEqual(pg.evaluate("document.querySelectorAll('#calXB .r').length"), 3)
             self.assertFalse(pg.evaluate("document.documentElement.scrollWidth > innerWidth"))
             self.assertGreaterEqual(pg.query_selector("#sxMore").bounding_box()["height"], 44)
             # popup: tutte le scadenze grandi (2: 25/12 e 29/01, ≥ 1 mld $), la più vicina aperta, definizioni, pannello OPEX completo

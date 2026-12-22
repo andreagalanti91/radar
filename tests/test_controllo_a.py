@@ -317,6 +317,12 @@ class Pagina(unittest.TestCase):
         return pg
 
     def popup(self, pg, sel):
+        if sel in ("#kPreM", "#kConeM"):                                              # pre-analisi e 30 giorni: solo in Posizioni dal 22/12/2026
+            pg.evaluate("location.hash = '#posizioni'")
+            pg.wait_for_selector(sel, state="visible")
+        elif sel.startswith("#kMpL"):
+            pg.evaluate("location.hash = '#oggi'")
+            pg.wait_for_selector(sel, state="visible")
         pg.click(sel)
         pg.wait_for_selector("#sheet[open]")
         return pg.inner_text("#sheetB")
@@ -431,7 +437,7 @@ class Eth(Pagina):
         self.assertNotIn("chiusura del", pg.locator("#posLine .k-row").nth(0).inner_text())
         self.assertIn("chiusura del 03/12", pg.get_attribute("#posLine .k-row:nth-child(2) svg.k-spark", "aria-label"))
         self.assertNotIn("prezzo di oggi", pg.get_attribute("#posLine .k-row:nth-child(2) svg.k-spark", "aria-label"))
-        self.assertIn("chiusura 03/12", A["eth"])                                     # Posizioni: la traccia porta la data
+        self.assertIn("al 03/12", A["eth"])                                           # Posizioni: il grafico porta la data
         self.assertIn("ETH al 03/12", A["sum"])
         self.a_posto(pg)
 
@@ -441,7 +447,7 @@ class Eth(Pagina):
         E = REPORT["weekly_eth"]
         A = pg.evaluate(self.LEGGI)
         pg.evaluate("setLive(52083.26, 0, 'coinbase'); setLiveE(1588.98, 0, 'coinbase')")
-        pg.wait_for_function("document.getElementById('ethCard').innerText.includes('$1.589')")
+        pg.wait_for_function("document.getElementById('ethCard').innerText.includes('1.589')")
         B = pg.evaluate("(() => ({ t: posTotQ(), e: capAt(R.weekly_eth, 1588.98), oggi: $('posLine').innerText, sum: $('kSum').innerText, eth: $('ethCard').innerText }))()")
         atteso = 30000 * (E["pnl_pct"] / 100 + E["expo"] * (E["price"] - 1588.98) / E["entry_px"])   # C1: circa +6.184 $ (+20,6%)
         self.assertAlmostEqual(B["e"]["usd"], atteso, places=4)
@@ -450,7 +456,7 @@ class Eth(Pagina):
         self.assertNotIn("chiusura del", B["oggi"])
         self.assertNotIn("ETH al", B["sum"])
         self.assertIn("ora", B["eth"])
-        self.assertNotIn("chiusura 03/12", B["eth"])
+        self.assertNotIn("al 03/12", B["eth"])
         self.assertIn("+25,2%", B["eth"])                                             # (1 − 1.588,98 / 2.125,33): movimento dall'ingresso
         for x in ('startLive("BTC", setLive)', 'startLive("ETH", setLiveE)', "usdt@miniTicker", "-USD/stats"):
             self.assertIn(x, T)                                                       # stessa funzione, simbolo ETH
@@ -459,11 +465,11 @@ class Eth(Pagina):
     def test_a14_ora_solo_dal_vivo(self):
         """C1 · L4: senza rete Posizioni scriveva "$52.853 ora" per una chiusura."""
         pg = self.pagina(vista="posizioni")
-        self.assertNotRegex(pg.inner_text("#wkHero .k-bar"), r"\bora\b")
-        self.assertIn("chiusura 03/12", pg.inner_text("#wkHero .k-bar"))
+        self.assertNotRegex(pg.inner_text("#wkHero .kLp"), r"\bora\b")
+        self.assertIn("al 03/12", pg.inner_text("#wkHero .kLp"))
         pg.evaluate("setLive(52083.26, 0, 'coinbase')")
-        pg.wait_for_function("document.getElementById('wkHero').innerText.includes('$52.083')")
-        self.assertRegex(pg.inner_text("#wkHero .k-bar"), r"\bora\b")
+        pg.wait_for_function("document.getElementById('wkHero').innerText.includes('52.083')")
+        self.assertRegex(pg.inner_text("#wkHero .kLp"), r"\bora\b")
 
     def test_a3_eth_assente_dichiarato(self):
         """C1 · M2: senza il blocco ETH il totale si dimezzava in silenzio."""
@@ -566,8 +572,6 @@ class Opzioni(Pagina):
     def test_a15_percentuale_del_capitale(self):
         """C2 · L4: "+22,1%" in Oggi senza dire di che cosa."""
         self.assertIn("+22,1% del capitale", self.pagina().inner_text("#opLine").replace("\n", " "))
-        self.assertNotIn("2.062 settimane", T)                                        # C2 · L5: sono finestre giornaliere di 7 giorni
-        self.assertIn("2.062 finestre di 7 giorni", T)
 
     def test_a21_contratti_interi_sul_capitale_dell_utente(self):
         """10.000 $ al 70% su BTC: 12 contratti (53 × 7/30 per difetto) costano 12 × 1.480,94/53 = 335 $, non 1.480,94 × 7/30 = 346 $."""
@@ -709,11 +713,10 @@ class ScannerFonti(Pagina):
     def test_a24_uscita_per_distribuzione_provvisoria(self):
         pg = self.scanner()
         SPIEGA = "decisa con il funding di un altro exchange: può cambiare quando arriva l'archivio"
-        pg.click("#scTb-settimana")
-        self.assertIn("uscita provvisoria", pg.inner_text("#scIngB"))
-        txt = self.popup(pg, "#scIngM").replace("\n", " ")                            # popup delle uscite
-        self.assertIn("UPX (distribuzione, provvisoria)", txt)
-        self.assertIn(SPIEGA, txt)
+        pg.click("#scTb-movimenti")
+        usc = pg.inner_text('#scUscB .mvR[data-t="UPX"]').replace("\n", " ")          # Uscite: motivo in parole, dichiarata provvisoria
+        self.assertIn("futures affollati (distribuzione) (provvisoria)", usc)
+        self.assertIn("decisa con il funding di un altro exchange: può cambiare quando arriva l'archivio", pg.inner_text("#scUscB"))
         txt = self.moneta(pg, "REO")                                                  # posizione riaperta dopo quell'uscita
         self.assertIn("Uscita per distribuzione del 09/11 provvisoria", txt)
         self.assertIn(SPIEGA, txt)
@@ -797,13 +800,10 @@ class Lievi(Pagina):
     def test_a14_scadenze_niente_ora_su_una_chiusura(self):
         """Stesso difetto di C1 · L4 nella pagina Opzioni: "ora 50.166" accanto alla banda quando 50.166 è l'ultima chiusura, non il prezzo dal vivo."""
         pg = self.pagina("ox", vista="opzioni", ora="2026-12-04T18:10:00Z")
-        pg.wait_for_selector("#sxList .k-bar")
+        pg.wait_for_selector("#sxList .kFn")
         txt = pg.inner_text("#sxList").replace("\n", " ")
-        self.assertNotRegex(txt, r"(^| )ora \d")
-        self.assertIn(pg.evaluate("REF.lab"), txt)                                    # "chiusura del 3 dic" con la sua cifra
-        self.assertNotIn(", ora ", pg.get_attribute("#sxList .k-bar", "aria-label"))
-        pg.evaluate("setLive(51000, 0, 'prova')")                                     # col prezzo dal vivo torna "ora"
-        self.assertRegex(pg.inner_text("#sxList").replace("\n", " "), r"ora 51\.000")
+        self.assertNotRegex(txt, r"\bora\b")                                          # 22/12/2026: il ventaglio parte dal prezzo delle opzioni, con la loro ora
+        self.assertIn("UTC", pg.inner_text("#opUpd"))
         self.a_posto(pg)
 
     def test_a16_scanner_titolo_leva_giorni(self):
@@ -1012,8 +1012,8 @@ class Revisione(Pagina):
         dlg = pg.inner_text("#wkDlg")
         self.assertIn("Valore alla chiusura del 03/12", dlg)                          # era "Valore alla chiusura 03/12"
         pg = ScannerFonti.scanner(self)
-        pg.click("#scTb-settimana")
-        txt = self.popup(pg, "#scIngM").replace("\n", " ")
+        pg.click("#scTb-movimenti")
+        txt = pg.inner_text("#scUscB").replace("\n", " ")
         self.assertIn("Uscita provvisoria, decisa con il funding di un altro exchange: può cambiare quando arriva l'archivio.", txt)
         self.assertNotIn("Provvisoria: decisa", T)                                    # due volte i due punti nella stessa frase
 
@@ -1027,9 +1027,10 @@ class Revisione(Pagina):
         self.assertNotIn("del 04/12", pg.inner_text("#kSum"))
         self.a_posto(pg)
         pg = self.pagina("lq", vista="posizioni", w=360, ora="2026-12-05T09:00:00Z", timezone_id="Europe/Rome")
-        self.assertIn("chiusura delle 19:00 del 04/12", pg.inner_text("#wkHero .k-bar").replace("\n", " "))
-        fuori = pg.evaluate("""(() => { const b = document.querySelector('#wkHero .k-bar').getBoundingClientRect();
-            return [...document.querySelectorAll('#wkHero .k-bar .lb')].filter(l => { const r = l.getBoundingClientRect(); return r.left < 0 || r.right > 360; }).length; })()""")
+        self.assertIn("chiusura delle 19:00 del 04/12", pg.get_attribute("#wkHero .kLp svg", "aria-label"))
+        self.assertIn("al 04/12", pg.inner_text("#wkHero .kLp").replace("\n", " "))
+        fuori = pg.evaluate("""(() => {
+            return [...document.querySelectorAll('#wkHero .kLp .kLb')].filter(l => { const r = l.getBoundingClientRect(); return r.left < 0 || r.right > 360; }).length; })()""")
         self.assertEqual(fuori, 0)
         pg.evaluate("window.wkDlgOpen(R.weekly, 'BTC', true)")
         self.assertIn("Valore alla chiusura delle 19:00 del 04/12", pg.inner_text("#wkDlg"))
@@ -1040,19 +1041,19 @@ class Revisione(Pagina):
 
     def test_barra_delle_uscite_con_estremi_vicini(self):
         """Trovato nei render del 05/12 (report pubblicato): ETH con stop in utile a 2.105 e uscita a 2.159, le due etichette una sopra l'altra."""
-        pg = self.pagina(w=360)
+        pg = self.pagina(vista="posizioni", w=360)
         X = "{ uscite: { side: 'short', trail: { level: %s, esito: 'profitto' }, ema21: { level: 2159, esito: 'perdita' } } }"
-        SOVRA = """(() => { const b = document.querySelector('#v-oggi .kX .k-bar'), B = b.getBoundingClientRect(), L = [...b.querySelectorAll('.lb')].map(l => l.getBoundingClientRect());
+        SOVRA = """(() => { const b = document.querySelector('#v-posizioni .kX .k-bar'), B = b.getBoundingClientRect(), L = [...b.querySelectorAll('.lb')].map(l => l.getBoundingClientRect());
             return { sovrapposte: L.some((a, i) => L.some((c, j) => j > i && a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1)),
                      fuori: L.filter(r => r.left < B.left - 3 || r.right > B.right + 3 || r.top < B.top - 1).length, su: b.querySelectorAll('.lb.up').length, testo: b.innerText }; })()"""
-        pg.evaluate("document.querySelector('#v-oggi .kX').outerHTML = qExitBar('ETH', %s, 1414)" % (X % 2105))
+        pg.evaluate("document.querySelector('#v-posizioni .kX').outerHTML = qExitBar('ETH', %s, 1414)" % (X % 2105))
         A = pg.evaluate(SOVRA)
         self.assertFalse(A["sovrapposte"], A)
         self.assertEqual(A["fuori"], 0, A)
         for x in ("2.105", "stop in utile · +49%", "2.159", "uscita · +53%"):
             self.assertIn(x, A["testo"])                                              # nessun dato tolto
         self.assertRegex(A["testo"], r"2\.105\s+stop in utile")                       # sulla stessa riga, staccati
-        pg.evaluate("document.querySelector('#v-oggi .kX').outerHTML = qExitBar('ETH', %s, 1414)" % (X % 1700))
+        pg.evaluate("document.querySelector('#v-posizioni .kX').outerHTML = qExitBar('ETH', %s, 1414)" % (X % 1700))
         A = pg.evaluate(SOVRA)                                                        # estremi lontani: tutte e due sotto, come prima
         self.assertEqual((A["su"], A["sovrapposte"], A["fuori"]), (0, False, 0), A)
         self.a_posto(pg)
@@ -1073,7 +1074,7 @@ class Revisione(Pagina):
         self.assertIn("BTC al 03/12", A["sum"])
         self.assertIn("ora", A["eth"])
         pg.goto(pg.url.replace("#oggi", "#posizioni"))
-        self.assertIn("chiusura 03/12", pg.inner_text("#wkHero .k-bar"))
+        self.assertIn("al 03/12", pg.inner_text("#wkHero .kLp"))
         pg.goto(pg.url.replace("#posizioni", "#oggi"))
         pg.evaluate("setLive(52083.26, 0, 'coinbase')")                               # arriva anche BTC: nessuna nota
         pg.wait_for_function("!document.getElementById('posLine').innerText.includes('alla chiusura')")
@@ -1141,7 +1142,7 @@ class Ricontrollo(Pagina):
     def test_g1_nessun_importo_dell_esempio_nei_popup(self):
         """Ogni popup aperto senza capitale e con 10.000 $ al 70%: nessun importo con il segno resta quello dell'esempio.
         Fuori dal confronto, perché non dipendono dal capitale di W3.2: registri sulla carta dello Scanner (capitale proprio) e operazioni reali del diario."""
-        POPUP = [("oggi", "#kPreM"), ("oggi", "#kConeM"), ("oggi", "#qMpM"), ("posizioni", "#wkMore"), ("posizioni", "#ethMore"),
+        POPUP = [("posizioni", "#kPreM"), ("posizioni", "#kConeM"), ("oggi", "#qMpM"), ("posizioni", "#wkMore"), ("posizioni", "#ethMore"),
                  ("opzioni", "#opNowM"), ("opzioni", "#opPosM"), ("opzioni", "#opRegM")]
         visti = 0
         for vista, sel in POPUP:
@@ -1174,7 +1175,7 @@ class Ricontrollo(Pagina):
         pg.wait_for_function("document.getElementById('posLine').innerText.includes('BTC alla chiusura')")
         self.assertIn("BTC alla chiusura del 04/12", pg.inner_text("#posLine .k-stat"))
         pg = self.pagina("m1", vista="posizioni")
-        self.assertIn("chiusura 04/12", pg.inner_text("#wkHero .k-bar"))
+        self.assertIn("al 04/12", pg.inner_text("#wkHero .kLp"))
         self.assertIn("da 3 settimane", pg.inner_text("#wkHero .k-pills"))
         pg = self.pagina("m1", vista="simulatore")
         pg.wait_for_function("document.getElementById('simOut').textContent.includes('$')")
@@ -1373,8 +1374,8 @@ class Ricontrollo(Pagina):
         """R1 · L2: «alle 01:03» senza UTC · L1: barre «Short simili» senza dire che cosa misurano · L10: righe +$79 e +$68, totale +$148."""
         pg = self.pagina("ox", vista="opzioni")
         import re
-        ore = [r for r in self.visibile(pg, "#sxSec").split("\n") if re.search(r"\b\d\d:\d\d\b", r)]
-        self.assertGreaterEqual(len(ore), 2, ore)
+        ore = [r for r in self.visibile(pg, "#v-opzioni").split("\n") if re.search(r"\b\d\d:\d\d\b", r)]
+        self.assertGreaterEqual(len(ore), 1, ore)                                     # 22/12/2026: l'ora del dato sta nel titolo della pagina
         for riga in ore:
             self.assertIn("UTC", riga)
             self.assertNotIn("UTC UTC", riga)

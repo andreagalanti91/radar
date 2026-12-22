@@ -109,8 +109,10 @@ class TestTemplate(unittest.TestCase):
         # Posizioni (03/12/2026): nelle card di BTC (prezzo live) ed ETH due righe-semaforo sulle uscite; le due colonne con i $ nel popup
         card = block("(function renderPosizioni()", "// ---- Opzioni (pagina a sé)")
         self.assertIn("exitRows(X, px)", card)
-        self.assertIn("Stop automatico a ${usd(tLv)}", card)
-        self.assertIn('Esce se domenica chiude ${L ? "sotto" : "sopra"} ${usd(eLv)}', card)
+        self.assertIn("Quando si esce? Basta una delle tre", card)                # 22/12/2026: tre strade con quanto manca e il risultato se scatta
+        self.assertIn('r("Stop automatico", usd(tLv)', card)
+        self.assertIn('r(`Domenica chiude ${L ? "sotto" : "sopra"}`, usd(eLv)', card)
+        self.assertIn('r("Futures affollati", `${nd} su 2`', card)
         self.assertIn('body("BTC", W, r.px)', card)                        # ridisegno col prezzo live
         self.assertIn('body("ETH", E, REFE.px)', card)                     # 04/12 (A2): ETH col prezzo dal vivo come BTC, altrimenti la chiusura
         self.assertIn("qxHtml(X.uscite, px)", T)                          # popup #wkDlg, BTC ed ETH

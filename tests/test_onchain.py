@@ -190,11 +190,10 @@ class TestFrase(unittest.TestCase):
 
 class TestScheda(unittest.TestCase):
     def test_scheda_nel_template(self):
-        # Posizioni (03/12/2026): una sola card "Il contesto aiuta la posizione?" con tre semafori; il Ciclo on-chain apre il suo pannello
+        # 22/12/2026: i semafori vivono nelle tessere di «Il mercato è con noi?» (Oggi); in Posizioni resta l'aggancio nascosto che apre i pannelli
         p = T[T.index('id="v-posizioni"'):T.index('id="v-opzioni"')]
-        self.assertIn('id="ctxCard"', p)
-        self.assertIn('<div class="k-lights ctxL" id="ctxL"></div>', p)
-        self.assertIn("solo contesto: W3.2 non cambia", p)
+        self.assertNotIn('id="ctxCard"', T)
+        self.assertRegex(p, r'<div[^>]*id="ctxL"[^>]*hidden')
         for x in ('id="ocSec"', 'id="ocBox"', 'id="ocCard"'):
             self.assertNotIn(x, T)
         self.assertIn("function renderOnchain", T)
@@ -228,7 +227,7 @@ class TestScheda(unittest.TestCase):
         cut = lambda a, b: T[T.index(a):T.index(b)]  # noqa: E731
         style = cut("<style>", "</style>") + "</style>"
         sheet = next(l for l in T.splitlines() if '<dialog class="dlg" id="sheet"' in l)
-        ctx = cut('<section class="section k-card" id="ctxCard"', '<div class="psPv" id="pvCard"')
+        ctx = '<section class="section k-card" id="ctxCard"><div class="k-lights ctxL" id="ctxL"></div></section>'
         mp = {"assets": {"BTC": {"lato": "short", "items": [{"key": "onchain", "stato": "contro"}]}}}
         js = "\n".join([
             "const $ = id => document.getElementById(id);",

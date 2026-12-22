@@ -44,9 +44,9 @@ def _jwt(role: str) -> str:
 
 class Markup(unittest.TestCase):
     def test_voce_di_menu_wallet(self):
-        for nav in (r'<nav aria-label="Sezioni">(.*?)</nav>', r'<nav class="tabbar" aria-label="Sezioni">(.*?)</nav>'):
-            box = re.search(nav, T, re.S).group(1)
-            self.assertIn('<a href="#wallet" data-v="wallet"><svg><use href="#i-wal"/></svg>Wallet</a>', box)
+        box = re.search(r'<nav aria-label="Sezioni">(.*?)</nav>', T, re.S).group(1)
+        self.assertIn('<a href="#wallet" data-v="wallet"><svg><use href="#i-wal"/></svg>Wallet</a>', box)      # desktop: sotto Altro (22/12/2026)
+        self.assertIn('<a class="k-card altC" href="#wallet">', T)                                               # telefono: scheda nella pagina Altro
         self.assertIn('<div class="view" id="v-wallet" hidden>', PAGE)
         self.assertIn('"wallet"', re.search(r"const VIEWS = \[([^\]]*)\]", T).group(1))
         self.assertIn('const PAGE_OF = Object.assign({ wallet: "wallet", profilo: "profilo" }', T)
@@ -214,7 +214,7 @@ class NelBrowser(unittest.TestCase):
         pg.wait_for_selector("#waGate h2", timeout=5000)
         self.assertEqual(pg.inner_text("#waGate h2"), "Wallet non ancora configurato")
         self.assertTrue(pg.is_hidden("#waApp"))
-        self.assertEqual(pg.get_attribute('.tabbar a[data-v="wallet"]', "aria-current"), "page")
+        self.assertEqual(pg.get_attribute('.tabbar a[data-v="altro"]', "aria-current"), "page")
         self.assertEqual(self.errs, [])
         pg.close()
 

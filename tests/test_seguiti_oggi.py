@@ -1,7 +1,6 @@
 """Wallet seguiti, analisi del Wallet 1 (0x2fcb…) del 05/12/2026: l'analisi scritta era ferma al 04/12 e il popup Metodo diceva
 «oggi l'esposizione è 97.886 $» mentre dal 05/12 il wallet ha un long BTC da ~1,6 M$. Ora l'analisi è rigenerata e non contiene più
-frasi con valori «di oggi»: la frase «Oggi» (esposizione, posizione maggiore, ordini in attesa) la calcola la pagina dai dati correnti
-del wallet (radar/pages/seguiti.js, oggiFrase), nel punto indicato da "sintesi_oggi"."""
+frasi con valori «di oggi». Dal 22/12/2026 la pagina (CopyTrading) mostra solo Wallet 3 e non legge più l'analisi del Wallet 1."""
 import json
 import re
 import shutil
@@ -36,32 +35,6 @@ class Analisi(unittest.TestCase):
         self.assertRegex(a["aggiornato_il"], r"^\d{4}-\d{2}-\d{2}T")
         self.assertLessEqual(a["aggiornato_il"][:10], d["aggiornato_il"][:10])
         self.assertNotIn("97.886", json.dumps(a, ensure_ascii=False))
-
-
-@unittest.skipUnless(NODE, "node non disponibile")
-class FraseOggi(unittest.TestCase):
-    def test_frase_calcolata_dai_dati_correnti(self):
-        i, j = JS.index("const E = t =>"), JS.index("// ---- grafici")
-        k0, k1 = JS.index("function oggiFrase(d, X)"), JS.index("const srcNote = d =>")
-        stub = "const nfIT = (x, d = 0) => Number(x).toLocaleString('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d });\n"
-        d = json.loads(W1_FISSO.read_text())
-        a = json.loads(AN.read_text())
-        js = (stub + JS[i:j] + JS[k0:k1] + f"\nconst d = {json.dumps(d)}; d._analisi = {json.dumps(a)};\nconst X = derive(d);\n"
-              "console.log(JSON.stringify({ oggi: oggiFrase(d, X), F: frasi(d, X), pos: d._analisi.sintesi_oggi }));")
-        with tempfile.TemporaryDirectory() as t:
-            p = Path(t) / "x.js"
-            p.write_text(js)
-            r = subprocess.run([NODE, str(p)], capture_output=True, text=True, timeout=60)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        o = json.loads(r.stdout)
-        esp = d["conto"]["esposizione"]
-        self.assertIn(f"esposizione ${esp / 1e6:.2f} M".replace(".", ","), o["oggi"])    # $1,77 M il 05/12, non $97.886
-        self.assertIn(f"{len(d['ordini'])} ordini", o["oggi"])
-        big = max(d["posizioni"], key=lambda p: abs(p["valore"]))
-        self.assertIn(f"{big['lato']} su {big['moneta']}", o["oggi"])
-        self.assertEqual(o["F"][o["pos"]], o["oggi"])                                        # al posto indicato dall'analisi
-        self.assertEqual(len(o["F"]), len(a["sintesi"]) + 1)
-        self.assertNotRegex(" ".join(o["F"]), r"97\.886")
 
 
 class RitocchiSezione(unittest.TestCase):
@@ -114,8 +87,3 @@ class TestiMinori(unittest.TestCase):
         corpo = JS[i:JS.index("\n}\n", i)]
         self.assertIn("m.netto < 0", corpo)
         self.assertIn("nessun mese in perdita", corpo)
-
-    def test_metodo_dichiara_il_totale_dell_analisi(self):
-        i = JS.index("function sMetodo(d, X)")
-        corpo = JS[i:JS.index("\n}\n", i)]
-        self.assertIn("sulle operazioni dell'analisi del", corpo)

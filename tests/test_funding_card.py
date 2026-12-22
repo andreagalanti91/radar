@@ -16,9 +16,9 @@ FC = F.build(tf.FIX, now="2026-12-03 08:03", verbose=False)
 ARGS = {"attiva": ("short", -0.00012, -0.00012, 0.5), "vicina": ("short", -0.00009, -0.00009, 0.5), "lontana": ("short", 0.00005, 0.00005, 0.5),
         "si avvicina": ("short", -0.00004, -0.00008, -0.5), "si allontana": ("short", -0.000085, -0.00005, -0.5),
         "stabile": ("short", -0.00006, -0.00006, -0.5)}
-FRASI = {"attiva": "La regola di distribuzione scatterebbe domenica.", "vicina": "La regola di distribuzione è vicina.",
-         "lontana": "La regola di distribuzione è lontana.", "si avvicina": "La regola di distribuzione si sta avvicinando.",
-         "si allontana": "La regola di distribuzione si sta allontanando.", "stabile": "La regola di distribuzione è a metà strada, ferma."}
+# 22/12/2026 (utente: «non comprendo mai bene il funding e i flussi»): due interruttori acceso/spento e la conseguenza, niente più frasi sugli stati
+FRASI = {"attiva": "Domenica 06/12 si uscirebbe dallo short", "vicina": "1 su 2: lo short resta aperto", "lontana": "1 su 2: lo short resta aperto",
+         "si avvicina": "0 su 2: lo short resta aperto", "si allontana": "0 su 2: lo short resta aperto", "stabile": "0 su 2: lo short resta aperto"}
 
 
 def stato(nome):
@@ -56,12 +56,10 @@ class ConDati(Browser):
         ctx, pg = self.apri()
         self.assertTrue(pg.is_visible("#fsCard"))
         t = self.card(pg)
-        for s in ("Funding e flussi dei futures", "dati alle 08:03 UTC del 03/12", "la regola legge domenica 06/12 a fine giornata",
-                  "La regola di distribuzione è lontana.", "Per uscire dallo short servono funding medio 7 giorni sotto −0,030% al giorno e flussi in acquisto.",
-                  "al giorno · ora +0,018%", "soglia −0,030%", "domenica ≈ +0,016%", "domenica ≈ −0,05σ", "+0,0049%", "47% acquisti", "53% vendite a mercato",
-                  "Ultime 24 ore: stima del funding di domenica +0,015% → +0,016% al giorno; stima del flusso −0,10σ → −0,05σ.",
-                  "solo contesto: non cambia le regole di W3.2",
-                  "Stima per domenica: funding lontano dalla soglia, flussi non dal lato della regola."):
+        for s in ("Sui futures sono in troppi dalla nostra parte?", "funding e flussi dei futures", "dati del 03/12, 08:03 UTC",
+                  "1 · Affollamento spenta 2 · Spinta contraria spenta", "0 su 2: lo short resta aperto", "I long pagano gli short",
+                  "Con 10.000 $ in short incassi circa 1,8", "$ al giorno", "Si accende sotto −0,030% al giorno", "Stima per domenica: +0,016%",
+                  "oggi: 47% acquisti", "53% vendite", "Stima per domenica: −0,05σ", "è la terza strada d'uscita di W3.2"):
             self.assertIn(s, t)
         self.assertNotIn("Ora: funding", t)          # verifica del sito 05/12: l'esito è sulla stima per domenica, non sul valore di ora
         self.assertEqual(self.errs, [])
@@ -71,9 +69,9 @@ class ConDati(Browser):
         ctx, pg = self.apri()
         pg.click('#fsCard .seg button[data-k="ETH"]')
         t = self.card(pg)
-        self.assertIn("domenica ≈ +0,021%", t)
-        self.assertIn("ultimo orario –", t)                       # ultimo_campione_orario None
-        self.assertIn("Futures oggi finora – dato non disponibile", t)   # oggi_parziale_coinalyze None
+        self.assertIn("Stima per domenica: +0,021%", t)
+        self.assertNotIn("% acquisti", t)                         # oggi_parziale_coinalyze None: niente barra acquisti/vendite inventata
+        self.assertIn("rispetto alla norma di 6 mesi", t)
         self.assertNotIn("NaN", t)
         self.assertNotIn("null", t)
         self.assertEqual(self.errs, [])
@@ -118,7 +116,7 @@ class Codice(unittest.TestCase):
     def test_solo_contesto_nessun_avviso(self):
         tpl = (ROOT / "radar" / "dashboard_template.html").read_text()
         self.assertIn('id="fsCard"', tpl)
-        self.assertIn("solo contesto: non cambia le regole di W3.2", tpl)
+        self.assertIn("è la terza strada d'uscita di W3.2", tpl)
         self.assertNotIn("funding_ctx", (ROOT / "radar" / "telegram.py").read_text())
 
 
