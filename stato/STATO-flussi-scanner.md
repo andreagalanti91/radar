@@ -1,0 +1,15 @@
+# STATO — Flussi e deflussi nello Scanner
+
+**Stato:** IN CORSO
+
+## Prompt originale
+Tweet di TraderSZ su NEAR («grandi operatori scaricano lo spot») → «Analisi flussi e deflussi nelle principali top 200 crypto. Ogni quante ore conviene fare un check?
+Esiste un modo a basso impatto? Quanto effort richiede? Analizza tweet e dimmi strategia da seguire» → «No Lo scanner deve seguire anche flussi e deflussi. Creiamo
+strategia dietro.»
+
+## Step
+1. [ ] research/flussi_spot: PREREG, fase 2 una volta, lezione
+2. [ ] radar/flussi.py: una lettura al giorno dentro il giro esistente; dati nello Scanner con l'etichetta che rispecchia l'esito
+3. [ ] Interfaccia (scheda o blocco nello Scanner), etichetta «in uso, con capitale» da correggere
+4. [ ] Suite, render 400/1280, pubblicazione, verifica
+Fermi per scelta dell'utente («Stop tutto», 21/12): esame W3.2, lotti Tiingo.
