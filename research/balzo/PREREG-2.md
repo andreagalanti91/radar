@@ -1,0 +1,19 @@
+# Sentinella · taratura dell'allarme, fissata prima dei risultati (22/12/2026, 22:50 UTC)
+L'utente chiede: «monitorare l'order book per vedere quando il prezzo sale in maniera così repentina e, tramite un alert, segnalarmi un volume insolito a ribasso o in eccesso». Quindi: un allarme veloce, nei due versi, su BTC, ETH, SOL, ZEC. **L'allarme informa: non è un segnale d'ingresso** (quello lo decide PREREG.md, B).
+
+## Misure a ogni minuto chiuso (perp Binance nello storico; dal vivo Binance spot + OKX perp)
+Finestra di 3 minuti. V = volume diviso la mediana dei 7 giorni prima (stessa finestra). Z = rendimento / (σ a 1 minuto di 7 giorni × √3). Q = quota di acquisti a mercato.
+- **Volume insolito con direzione:** V ≥ v, |Z| ≥ z, Q ≥ 55% (su) o ≤ 45% (giù).
+- **Volume insolito fermo:** V ≥ v ma |Z| < 2: qualcuno assorbe. Solo descritto.
+Episodio: gli allarmi dello stesso verso entro 4 ore contano una volta.
+
+## Taratura: solo sulla frequenza, solo sullo sviluppo (2021 → 06/2024)
+z = 5 fisso. Per moneta si sceglie il v più basso (griglia 3, 5, 8, 12, 20, 30) che dà in media **al massimo 8 episodi al mese** per verso (livello giallo) e quello che ne dà **al massimo 2** (livello rosso). Se nemmeno 30 basta, si alza z a 7, 10, 14. Non si guarda il rendimento.
+
+## Misure sulla prova (07/2024 → 21/12/2026) e sul 22/12/2026
+1. **Copertura:** «balzo» = movimento ≥ 1,5 volte la σ giornaliera di 30 giorni in 4 ore, verso l'alto o il basso. Quota dei balzi preceduti o accompagnati da un allarme prima che metà del movimento fosse fatta.
+2. **Precisione:** quota degli allarmi dopo cui, entro 4 ore, il prezzo fa un altro 0,5 σ giornaliera nel verso prima di tornare indietro di 0,5 σ. Confronto con minuti a caso (stessa moneta).
+3. **Ritardo** dal minimo (o massimo) dell'ora prima, in minuti e in quota di movimento già fatto.
+4. **Book** (BTC, ETH, SOL, ZEC dal 2023): alla partenza, profondità ±1% contro la mediana di 7 giorni e squilibrio; gli allarmi con il lato davanti sottile (sotto la mediana) proseguono di più? Una sola ipotesi per verso, Holm su 2, ricampionamento per settimane.
+5. **Open interest** in calo o in salita all'allarme: chi prosegue di più? Come sopra, Holm su 2.
+Utile se la precisione supera il caso di ≥ 5 punti con p < 0,05 e la copertura è ≥ 50%. In ogni caso i numeri veri vanno scritti nel messaggio.
