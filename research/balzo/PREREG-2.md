@@ -46,3 +46,8 @@ Book a ±1% e ±5% ogni 5 minuti, BTC ETH SOL ZEC, dal 2023 (sviluppo fino al 30
 **Un segnale del book entra nel motore** se in prova alza la probabilità di balzo ≥ 2 volte a pari volatilità, con ≤ 8 avvisi al mese per moneta; il verso si scrive nel messaggio solo se passa Holm.
 
 **Controllo aggiunto dopo il ciclo 7 (23:03 UTC, dichiarato: non era previsto).** «Pari volatilità» usava le ultime 24 ore. Si ripete abbinando la volatilità dell'**ultima ora** (e quella delle 24 ore), per il book svuotato e per il volume insolito a prezzo fermo; poi i due insieme. Un preavviso resta nel motore solo se in prova vale ancora ≥ 2 volte.
+
+**Esito del ciclo 7:** nessuna misura del book indica il verso (Holm 0,37–0,43; 0,79–1). I due preavvisi, a pari volatilità dell'ultima ora, valgono 1,2 volte (volume fermo) e 1,6 (book svuotato): sotto 2, non si mandano.
+
+# Ciclo 8 (22/12, 23:06 UTC) · allarme contro una posizione W3.2 aperta: conviene uscire?
+Operazioni BTC di W3.2 dal 2021 (`research/w32_ufficiale/tab_operazioni_2021.csv`, più lo short aperto dal 16/11/2026, tenuto a parte). Allarmi del motore (soglie storiche del ciclo 6) nel verso contrario alla posizione. Si misura il rendimento **della posizione** dall'allarme a 24 ore, 72 ore e all'uscita vera, contro minuti a caso della stessa operazione. Uscire conviene solo se la media fino all'uscita è < 0 con p < 0,05 (ricampionando le operazioni) in entrambe le metà del periodo. È un controllo su W3.2, non una modifica.
