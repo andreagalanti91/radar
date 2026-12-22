@@ -1,0 +1,221 @@
+"""Sentinella dei volumi insoliti (radar/sentinella.py): misure, soglie, pause, messaggio, fonti che mancano. Nessuna rete."""
+import json
+import math
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import numpy as np
+
+from radar import sentinella as S
+
+T0 = 1_790_000_040_000 // 60_000 * 60_000
+SG = {"su": {"giallo": 24, "rosso": 70}, "giù": {"giallo": 24, "rosso": 70}, "fermo": 10}
+STORIA = {"giallo": {"prosegue": 42, "torna": 39}, "rosso": {"prosegue": 45, "torna": 51}, "fermo": {"balzo": 9, "norma": 2}}
+SIGMA = .025
+
+
+def serie(n=10_300, spinta=0.0, volte=1.0, su=5, seme=1):
+    """Candele calme (0,01% al minuto, 1 M$); negli ultimi `su` minuti `spinta` (log, totale) e volume × `volte`."""
+    r = np.random.default_rng(seme).normal(0, 1e-4, n)
+    r[-su:] = spinta / su
+    v = np.full(n, 1e6)
+    v[-su:] *= volte
+    return np.column_stack([T0 + np.arange(n) * 60_000 - (n - 1) * 60_000, 45_000 * np.exp(np.cumsum(r)), v]).astype(float)
+
+
+class Finta:
+    """Rete finta: BTC balza, il resto è calmo; `rotte` = funzioni che danno errore."""
+    def __init__(self, spinta=.02, volte=30, q=.7, rotte=(), su=5):
+        self.k = {"BTC": serie(spinta=spinta, volte=volte, su=su), "ZEC": serie(seme=2)}
+        self.q, self.rotte = q, rotte
+
+    def _v(self, n):
+        if n in self.rotte:
+            raise RuntimeError("giù")
+
+    def candele(self, a, prima=None):
+        self._v("candele")
+        k = self.k[a]
+        return (k[k[:, 0] < prima][-100:] if prima else k[-300:]).tolist()
+
+    def taker(self, a):
+        self._v("taker")
+        return {int(t): (self.q * 1e6, 1e6) for t in self.k[a][-16:, 0]}
+
+    def sigma(self, a):
+        self._v("sigma")
+        return SIGMA
+
+    def book(self, a):
+        self._v("book")
+        return {"mid": 45_000, "bid": 20e6, "ask": 10e6}
+
+    def oi(self, a):
+        self._v("oi")
+        return 31_000.0
+
+    def liq(self, a, lato, da):
+        self._v("liq")
+        return 2.5e6
+
+
+def sentinella(rete, stato=None, risposta=True):
+    msg = []
+    s = S.Sentinella({"monete": {"BTC": SG, "ZEC": SG}, "storia": STORIA}, rete, stato, lambda t, **k: (msg.append((t, k)), risposta)[1], lambda *a, **k: None)
+    s.k = {a: {x[0]: x for x in k.tolist()} for a, k in rete.k.items()}
+    return s, msg
+
+
+class Misure(unittest.TestCase):
+    def test_misura_senza_la_finestra_nella_base(self):
+        k = serie(spinta=.02, volte=30)
+        t = {int(x): (7.0, 10.0) for x in k[-16:, 0]}
+        m = S.misura(k, SIGMA, t)
+        self.assertAlmostEqual(m["V5"], 30, places=6)
+        self.assertAlmostEqual(m["V15"], (10 + 150) / 15, places=6)
+        self.assertAlmostEqual(m["q5"], .7)
+        self.assertAlmostEqual(m["z5"], .02 / (SIGMA * math.sqrt(5 / 1440)), places=6)
+        self.assertAlmostEqual(S.punteggio(m), m["z5"] * math.sqrt(30), places=5)
+        self.assertAlmostEqual(m["r60"], math.log(k[-1, 1] / k[-61, 1]))
+
+    def test_buco_storia_corta_o_niente_volatilita(self):
+        k = serie(spinta=.02, volte=30)
+        self.assertIsNone(S.misura(np.delete(k, -9, 0), SIGMA))
+        self.assertIsNone(S.misura(k[-3000:], SIGMA))
+        self.assertIsNone(S.misura(k, None))
+        self.assertIsNone(S.misura(k, SIGMA)["q5"])                         # senza lo spot l'avviso resta, manca solo chi spinge
+
+    def test_candela_in_corso_non_gonfia_il_volume(self):
+        k = serie()
+        k[-1, 2] = 1e5
+        self.assertLess(S.misura(k, SIGMA)["V5"], 1)
+
+    def test_livelli_e_verso(self):
+        def m(**x):
+            return {"V5": 1, "z5": 0, "V15": 1, "z15": 0, **x}
+        for x, atteso in ((m(V5=25, z5=16), (1, "rosso", 5)), (m(V5=25, z5=-16, V15=30), (-1, "rosso", 5)), (m(V5=16, z5=-6), (-1, "giallo", 5)), (m(V15=10, z15=-.5), (0, "fermo", 15)),
+                          (m(V5=16, z5=5.9), None), (m(V5=1.9, z5=40), None), (m(V5=900, z5=1.4), None), (m(V15=30, z15=1.2), None), (None, None)):
+            self.assertEqual(S.livello(x, SG), atteso)
+
+    def test_fasce(self):
+        f = S.fasce([["100", "1"], ["99.5", "2"], ["90", "9"]], [["100.2", "1"], ["120", "9"]], .5, 1)
+        self.assertAlmostEqual(f["bid"], (100 + 199) * .5)
+        self.assertAlmostEqual(f["ask"], 50.1)
+
+
+class Pause(unittest.TestCase):
+    def m(self, z=8, V=16):
+        return {"V5": V, "z5": z, "V15": 1, "z15": 5}
+
+    def test_una_volta_ogni_quattro_ore_dallultimo_visto(self):
+        st, h = {}, 3_600_000
+        self.assertTrue(S.decide(st, "BTC", self.m(), SG, 10 * h))
+        self.assertIsNone(S.decide(st, "BTC", self.m(), SG, 13 * h))
+        self.assertIsNone(S.decide(st, "BTC", self.m(), SG, 16 * h))      # visto alle 13: alle 16 sono 3 ore
+        self.assertTrue(S.decide(st, "BTC", self.m(), SG, 20 * h))
+
+    def test_da_giallo_a_rosso_e_verso_opposto(self):
+        st, h = {}, 3_600_000
+        S.decide(st, "BTC", self.m(), SG, 10 * h)
+        self.assertTrue(S.decide(st, "BTC", self.m(30), SG, 10 * h + 60_000)["sale"])
+        self.assertIsNone(S.decide(st, "BTC", self.m(30), SG, 10 * h + 120_000))
+        self.assertEqual(S.decide(st, "BTC", self.m(-8), SG, 10 * h + 180_000)["d"], -1)
+        self.assertTrue(S.decide(st, "ZEC", self.m(), SG, 10 * h + 180_000))
+
+    def test_fermo_tace_dopo_un_movimento(self):
+        f, h, st = {"V5": 9, "z5": .2, "V15": 20, "z15": .1}, 3_600_000, {}
+        self.assertEqual(S.decide(st, "BTC", f, SG, 10 * h)["liv"], "fermo")
+        self.assertTrue(S.decide(st, "BTC", self.m(), SG, 11 * h))        # poi parte: l'avviso con il verso arriva
+        self.assertIsNone(S.decide({"episodi": {"BTC-": {"t": 10 * h, "liv": "giallo"}}}, "BTC", f, SG, 13 * h))
+
+
+class Giro(unittest.TestCase):
+    def test_strappo_messaggio_completo(self):
+        st = {"book": {"BTC": [[T0 - i * 300_000, 20e6, 30e6] for i in range(50, 0, -1)]}, "oi": {"BTC": [[T0 - 15 * 60_000, 32_000.0]]}, "partenze": {"ZEC+": T0 - 35 * 60_000}}
+        s, msg = sentinella(Finta(), st)
+        self.assertEqual([(x["a"], x["d"], x["liv"]) for x in s.passo(T0)], [("BTC", 1, "rosso")])
+        t, k = msg[0]
+        for x in ("🟢 <b>BTC: strappo in salita, volume insolito</b>", "+2,0% in 5 minuti", "30 volte il normale", "comprano nel 70%", "$20,0M in acquisto (nella norma)", "$10,0M in vendita (metà del normale o meno)",
+                  "Posizioni aperte: −3,1% in 15 minuti: gli short stanno chiudendo", "Liquidati short: $2,5M", "ZEC 35 minuti prima", "prosegue nel 45% dei casi e torna indietro nel 51%", "non un ingresso"):
+            self.assertIn(x, t)
+        self.assertFalse(k["disable_notification"])
+        self.assertEqual(s.passo(T0 + 20_000), [])
+
+    def test_discesa_silenziosa(self):
+        s, msg = sentinella(Finta(-.012, 9, .3))
+        self.assertEqual(s.passo(T0)[0]["liv"], "giallo")
+        self.assertIn("🔴 <b>BTC: movimento improvviso in discesa, volume insolito</b>", msg[0][0])
+        self.assertIn("vendono nel 70%", msg[0][0])
+        self.assertIn("Liquidati long", msg[0][0])
+        self.assertTrue(msg[0][1]["disable_notification"])
+
+    def test_volume_insolito_a_prezzo_fermo(self):
+        s, msg = sentinella(Finta(0, 12, .6, su=15))
+        self.assertEqual((s.passo(T0)[0]["liv"], len(msg)), ("fermo", 1))
+        self.assertIn("🟡 <b>BTC: volume insolito, prezzo ancora fermo</b>", msg[0][0])
+        self.assertIn("nel 9% dei casi (di solito 2%). Il verso non si sa", msg[0][0])
+
+    def test_avvisa_solo_le_monete_scelte(self):
+        with mock.patch.dict("os.environ", {"RADAR_SENTINELLA_MONETE": "zec"}):
+            s, msg = sentinella(Finta())
+            self.assertEqual((s.passo(T0), msg), ([], []))
+            self.assertIn("BTC+", s.st["partenze"])                        # però sa che BTC è partito
+            s.k["ZEC"] = s.k["BTC"]
+            s.rete.k["ZEC"] = s.rete.k["BTC"]
+            s.passo(T0 + 120_000)
+            self.assertIn("Già partite: BTC 2 minuti prima", msg[0][0])
+
+    def test_calma_nessun_avviso(self):
+        s, msg = sentinella(Finta(0, 1, .5))
+        self.assertEqual((s.passo(T0), msg), ([], []))
+
+    def test_fonti_mancanti(self):
+        s, msg = sentinella(Finta(rotte=("book", "oi", "liq", "taker")))
+        self.assertEqual(len(s.passo(T0)), 1)                              # avvisa con ciò che ha
+        for x in ("Book", "Posizioni", "Liquidati", "A mercato"):
+            self.assertNotIn(x, msg[0][0])
+        for r in ("candele", "sigma"):                                     # senza prezzi o volatilità: silenzio
+            s, msg = sentinella(Finta(rotte=(r,)))
+            self.assertEqual((s.passo(T0), msg), ([], []))
+
+    def test_dati_vecchi(self):
+        s, _ = sentinella(Finta())
+        self.assertEqual(s.passo(T0 + 10 * 60_000), [])
+
+    def test_ciclo_salva_stato_e_registro(self):
+        ora = [T0 / 1000]
+        with tempfile.TemporaryDirectory() as d:
+            sg = Path(d) / "soglie.json"
+            sg.write_text(json.dumps({"monete": {"BTC": SG, "ZEC": SG}}))
+            with mock.patch.object(S, "SOGLIE_FILE", sg), mock.patch("builtins.print"):
+                S.ciclo(1, Path(d) / "s", True, Finta(), lambda x: ora.__setitem__(0, ora[0] + (x if x > 1 else 0)), lambda: ora[0])
+            self.assertEqual(len((Path(d) / "s" / "eventi.jsonl").read_text().splitlines()), 1)
+            self.assertIn("episodi", json.loads((Path(d) / "s" / "stato.json").read_text()))
+
+    def test_storia_riprende_dalle_candele_salvate(self):
+        r = Finta()
+        r.k["BTC"] = serie(10_600)
+        r.n, vera = 0, r.candele
+        r.candele = lambda a, prima=None: (setattr(r, "n", r.n + 1), vera(a, prima))[1]
+        s, _ = sentinella(r)
+        k = r.k["BTC"].tolist()
+        for prima, massimo in ((None, 200), (k[-S.BASE_MIN - 245:-30], 2), (k[-5000:-30], 200), (k[-S.BASE_MIN - 245:-3000] + k[-2990:-30], 200)):   # corta o con un buco: si rilegge tutto
+            r.n = 0
+            s.dorme = lambda x: None
+            s.storia("BTC", T0, prima)
+            self.assertLessEqual(r.n, massimo)
+            self.assertTrue(massimo == 2 or r.n > 90)
+            q = s._serie("BTC")
+            self.assertTrue((np.diff(q[-S.BASE_MIN:, 0]) == 60_000).all())
+            self.assertEqual(q[-1].tolist(), k[-1])
+
+    def test_interruttore(self):
+        with mock.patch.dict("os.environ", {"RADAR_SENTINELLA": "0"}), mock.patch("builtins.print"), tempfile.TemporaryDirectory() as d:
+            self.assertEqual(S.ciclo(1, Path(d) / "s", True, None), 0)
+            self.assertFalse((Path(d) / "s").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

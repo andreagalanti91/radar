@@ -1,0 +1,44 @@
+{
+ "avvisa": [
+  "BTC",
+  "ZEC"
+ ],
+ "monete": {
+  "BTC": {
+   "su": {
+    "giallo": 32.8,
+    "rosso": 61.1
+   },
+   "giù": {
+    "giallo": 33.5,
+    "rosso": 73.5
+   },
+   "fermo": 12
+  },
+  "ZEC": {
+   "su": {
+    "giallo": 24.8,
+    "rosso": 56.8
+   },
+   "giù": {
+    "giallo": 26.4,
+    "rosso": 69.9
+   },
+   "fermo": 10
+  }
+ },
+ "storia": {
+  "giallo": {
+   "prosegue": 40,
+   "torna": 37
+  },
+  "rosso": {
+   "prosegue": 47,
+   "torna": 45
+  },
+  "fermo": {
+   "balzo": 11,
+   "norma": 3
+  }
+ }
+}

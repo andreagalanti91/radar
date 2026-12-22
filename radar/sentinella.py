@@ -1,8 +1,13 @@
-"""Sentinella: volumi insoliti in salita e in discesa, minuto per minuto, su BTC, ETH, SOL e ZEC (research/balzo, PREREG-2.md).
-Ogni ~20 secondi legge scambi, book, posizioni aperte e liquidazioni. Avvisa quando in 3 minuti il volume è molte volte il normale, il prezzo si muove molto e gli scambi a mercato vanno nello
-stesso verso. È un AVVISO, non un segnale d'ingresso: W3.2, posizioni e ordini non cambiano.
-Fonti pubbliche: OKX (perp: prezzo, volume, book, open interest, liquidazioni), data-api.binance.vision (spot: acquisti a mercato, book).
-Uso: python -m radar.sentinella ciclo --minuti 320 [--stato CARTELLA] [--prova]    (--prova: scrive il messaggio nel log, non lo invia)
+"""Sentinella: volumi insoliti e movimenti improvvisi, in salita e in discesa, su BTC, ETH, SOL e ZEC (studio in research/balzo).
+Ogni ~20 secondi legge prezzi, scambi, book, posizioni aperte e liquidazioni e manda due tipi di avviso:
+- 🟢/🔴  movimento improvviso con volume insolito, a 5 minuti: punteggio = movimento × √volume. Movimento = rendimento diviso
+         (σ giornaliera di 30 giorni × √(5/1440)); volume = quante volte la mediana di 7 giorni. Due soglie: normale e «strappo».
+- 🟡     volume insolito a prezzo fermo (15 minuti): nello storico un balzo nelle 4 ore dopo arriva circa 3-4 volte più spesso del
+         solito, in salita o in discesa (il verso non si sa).
+Soglie in radar/sentinella_soglie.json, tarate solo sulla frequenza. Sono AVVISI, non ingressi: nello studio né seguire né
+contrastare il balzo rende dopo i costi. W3.2, posizioni e ordini non cambiano.
+Fonti pubbliche: OKX (perp: prezzo, volume, book, open interest, liquidazioni), data-api.binance.vision (spot: acquisti a mercato).
+Uso: python -m radar.sentinella ciclo --minuti 320 [--stato CARTELLA] [--prova]    (--prova: messaggio nel log, nessun invio)
 """
 from __future__ import annotations
 
@@ -21,41 +26,48 @@ from . import telegram as tg
 
 OKX, BIN = "https://www.okx.com/api/v5/", "https://data-api.binance.vision/api/v3/"
 MIN_MS, BASE_MIN, PASSO_S = 60_000, 10_080, 20
-QUOTA, PAUSA_MS = 0.55, 4 * 3_600_000                    # acquisti a mercato ≥ 55% (o ≤ 45%); stesso verso: un avviso ogni 4 ore
+FINESTRE = (5, 15)
+Z_MIN, VOL_MIN, FERMO_Z = 1.5, 2.0, 1.0                  # sotto non è un movimento, non è un volume insolito; «fermo» = movimento < 1
+PAUSA_MS = 4 * 3_600_000                                 # stesso avviso: di nuovo solo dopo 4 ore senza vederlo
 BOOK_BASE, BOOK_OGNI_MS, BOOK_MIN = 2016, 5 * MIN_MS, 36  # normale del book: mediana dei campioni a 5 minuti, almeno 3 ore
-SOGLIE_FILE = Path(__file__).resolve().parents[1] / "research" / "balzo" / "soglie.json"
+SOGLIE_FILE = Path(__file__).with_name("sentinella_soglie.json")
 SPENTI = ("0", "no", "off", "false")
 
 
 # ---------------------------------------------------------------- misure (pure)
-def misura(k: np.ndarray, taker: tuple[float, float] | None) -> dict | None:
-    """k = candele al minuto [inizio ms, chiusura, volume $] ordinate, l'ultima può essere in corso. taker = (acquisti a mercato $, totale $) degli stessi 3 minuti.
-    La finestra è l'ultima candela più le due prima: con la candela in corso il volume è sottostimato, mai gonfiato."""
-    if len(k) < 7000 or k[-1, 0] - k[-4, 0] != 3 * MIN_MS:
+def misura(k: np.ndarray, sg: float | None, taker: dict[int, tuple[float, float]] | None = None) -> dict | None:
+    """k = candele al minuto [inizio ms, chiusura, volume $] ordinate; l'ultima può essere in corso: così il volume è sottostimato,
+    mai gonfiato. sg = σ giornaliera. taker = {inizio ms: (acquisti a mercato $, totale $)}. None se manca storia o c'è un buco."""
+    if not sg or len(k) < 7000 or k[-1, 0] - k[-61, 0] != 60 * MIN_MS:
         return None
     lc, v = np.log(k[:, 1]), k[:, 2]
-    r = np.diff(lc)[:-3][-BASE_MIN:]
-    p = v[:-3][-BASE_MIN:]
-    p = p[len(p) % 3:].reshape(-1, 3).sum(1)
-    s, med = float(np.std(r, ddof=1)), float(np.median(p))
-    if not (s > 0 and med > 0):
-        return None
-    q = taker[0] / taker[1] if taker and taker[1] > 0 else None
-    r3 = float(lc[-1] - lc[-4])
-    return {"px": float(k[-1, 1]), "V": float(v[-3:].sum() / med), "Z": r3 / (s * 3 ** .5), "Q": q, "vol3": float(v[-3:].sum()), "r3": r3, "r15": float(lc[-1] - lc[-16]), "r60": float(lc[-1] - lc[-61])}
+    m = {"px": float(k[-1, 1]), "r60": float(lc[-1] - lc[-61]), "sg": sg}
+    for w in FINESTRE:
+        p = v[:-w][-BASE_MIN:]
+        p = p[len(p) % w:].reshape(-1, w).sum(1)
+        med, r = float(np.median(p)), float(lc[-1] - lc[-1 - w])
+        if med <= 0:
+            return None
+        t = [taker[x] for x in (int(y) for y in k[-w:, 0]) if x in taker] if taker else []
+        tot = sum(x[1] for x in t)
+        m |= {f"V{w}": float(v[-w:].sum() / med), f"vol{w}": float(v[-w:].sum()), f"r{w}": r, f"z{w}": r / (sg * math.sqrt(w / 1440)), f"q{w}": sum(x[0] for x in t) / tot if tot > 0 and len(t) >= 2 else None}
+    return m
 
 
-def livello(m: dict | None, sg: dict) -> tuple[int, str] | None:
-    """(verso, 'rosso'|'giallo') o None. sg = {'su': {'giallo': [v, z], 'rosso': [v, z]}, 'giù': …}"""
-    if not m or m["Q"] is None:
+def punteggio(m: dict) -> float:
+    return abs(m["z5"]) * math.sqrt(m["V5"]) if abs(m["z5"]) >= Z_MIN and m["V5"] >= VOL_MIN else 0.0
+
+
+def livello(m: dict | None, sg: dict) -> tuple[int, str, int] | None:
+    """(verso, avviso, minuti della finestra) o None. sg = {'su': {'giallo': S, 'rosso': S}, 'giù': …, 'fermo': V}."""
+    if not m:
         return None
-    d = 1 if m["Z"] > 0 else -1
-    if (m["Q"] < QUOTA) if d > 0 else (m["Q"] > 1 - QUOTA):
-        return None
+    s, d = punteggio(m), 1 if m["z5"] > 0 else -1
     for liv in ("rosso", "giallo"):
-        v, z = sg["su" if d > 0 else "giù"][liv]
-        if m["V"] >= v and abs(m["Z"]) >= z:
-            return d, liv
+        if s >= sg["su" if d > 0 else "giù"][liv]:
+            return d, liv, 5
+    if m["V15"] >= sg["fermo"] and abs(m["z15"]) < FERMO_Z:
+        return 0, "fermo", 15
     return None
 
 
@@ -67,18 +79,22 @@ def fasce(bids: list, asks: list, mult: float = 1.0, pct: float = 1.0) -> dict:
 
 
 def decide(st: dict, a: str, m: dict | None, sg: dict, ora: int) -> dict | None:
-    """Evento da avvisare. Stesso verso: silenzio finché passano 4 ore dall'ultimo allarme VISTO, salvo il passaggio da giallo a rosso."""
+    """Evento da avvisare. Stesso avviso: silenzio finché passano 4 ore dall'ultima volta VISTO, salvo il passaggio da giallo a rosso.
+    «Fermo» tace anche se nelle 4 ore prima c'è stato un movimento: quel volume è già spiegato."""
     e = livello(m, sg)
     if not e:
         return None
-    d, liv = e
-    c = st.setdefault("episodi", {}).setdefault(f"{a}{'+' if d > 0 else '-'}", {"t": 0, "liv": None})
+    d, liv, w = e
+    ep = st.setdefault("episodi", {})
+    if d == 0 and any(ora - ep.get(a + x, {"t": 0})["t"] < PAUSA_MS for x in "+-"):
+        return None
+    c = ep.setdefault(a + "-0+"[d + 1], {"t": 0, "liv": None})
     nuovo = ora - c["t"] >= PAUSA_MS
     sale = not nuovo and c["liv"] == "giallo" and liv == "rosso"
     c["t"] = ora
     if nuovo or sale:
         c["liv"] = liv
-        return {"a": a, "d": d, "liv": liv, "t": ora, "sale": sale, **m}
+        return {"a": a, "d": d, "liv": liv, "w": w, "t": ora, "sale": sale, **m}
     return None
 
 
@@ -109,28 +125,36 @@ def _px(x: float) -> str:
     return tg.usd(x) if x >= 1000 else tg.usd_c(x) if x < 100 else f"${x:.1f}".replace(".", ",")
 
 
-def messaggio(e: dict, ctx: dict, sg: dict) -> str:
-    su = e["d"] > 0
-    q = e["Q"] if su else 1 - e["Q"]
-    L = [f"{'🟢' if su else '🔴'} <b>{e['a']}: volume insolito in {'salita' if su else 'discesa'}{' · forte' if e['liv'] == 'rosso' else ''}</b>",
-         f"Prezzo: {_px(e['px'])} · {_pc(e['r3'])} in 3 minuti, {_pc(e['r60'])} in un'ora",
-         f"Volume: {e['V']:.0f} volte il normale ({_m(e['vol3'])} sul perp OKX)",
-         f"{'Acquisti' if su else 'Vendite'} a mercato: {100 * q:.0f}% degli scambi spot"]
-    b = ctx.get("book")
+def _strato(x: float | None) -> str:
+    return "" if x is None else " (metà del normale o meno)" if x <= .5 else " (più sottile del normale)" if x < .85 else " (nella norma)" if x < 1.2 else " (più spesso del normale)"
+
+
+def messaggio(e: dict, ctx: dict, storia: dict | None = None) -> str:
+    """Testo Telegram. storia = {'su': %, 'giù': %, …} dello studio per quell'avviso (sentinella_soglie.json, «storia»)."""
+    d, w, q, b = e["d"], e["w"], e[f"q{e['w']}"], ctx.get("book")
+    if d == 0:
+        L = [f"🟡 <b>{e['a']}: volume insolito, prezzo ancora fermo</b>", f"Prezzo: {_px(e['px'])} · {_pc(e['r15'])} in 15 minuti"]
+    else:
+        L = [f"{'🟢' if d > 0 else '🔴'} <b>{e['a']}: {'strappo' if e['liv'] == 'rosso' else 'movimento improvviso'} in {'salita' if d > 0 else 'discesa'}, volume insolito</b>",
+             f"Prezzo: {_px(e['px'])} · {_pc(e[f'r{w}'])} in {w} minuti, {_pc(e['r60'])} in un'ora"]
+    L.append(f"Volume: {e[f'V{w}']:.0f} volte il normale ({_m(e[f'vol{w}'])} in {w} minuti, perp OKX)")
+    if q is not None:
+        c = q >= .5
+        L.append(f"A mercato: {'comprano' if c else 'vendono'} nel {100 * (q if c else 1 - q):.0f}% degli scambi (spot Binance)")
     if b:
-        x, usd = (b.get("xa"), b["ask"]) if su else (b.get("xb"), b["bid"])
-        nota = "" if x is None else " · metà del normale o meno" if x <= .5 else " · più sottile del normale" if x < .85 else " · nella norma" if x < 1.2 else " · più spesso del normale"
-        L.append(f"Book: {_m(usd)} in {'vendita' if su else 'acquisto'} entro l'1%{nota}")
+        L.append(f"Book entro l'1%: {_m(b['bid'])} in acquisto{_strato(b.get('xb'))}, {_m(b['ask'])} in vendita{_strato(b.get('xa'))}")
     if ctx.get("doi") is not None:
         o = ctx["doi"]
-        L.append(f"Posizioni aperte: {_pc(math.log1p(o))} in 15 minuti" + (f" ({'gli short' if su else 'i long'} stanno chiudendo)" if o < -.003 else " (entrano posizioni nuove)" if o > .003 else ""))
+        chi = "" if abs(o) <= .003 else ": entrano posizioni nuove" if o > 0 else ": si chiudono posizioni" if d == 0 else f": {'gli short' if d > 0 else 'i long'} stanno chiudendo"
+        L.append(f"Posizioni aperte: {_pc(math.log1p(o))} in 15 minuti{chi}")
     if ctx.get("liq"):
-        L.append(f"Liquidati {'short' if su else 'long'}: {_m(ctx['liq'])} in 15 minuti su OKX")
+        L.append(f"Liquidati {'short' if d > 0 else 'long'}: {_m(ctx['liq'])} in 15 minuti su OKX")
     if ctx.get("altre"):
         L.append("Già partite: " + ", ".join(ctx["altre"]))
-    s = (sg.get("storia") or {}).get(e["liv"])
-    if s:
-        L.append(f"<i>Nel passato ha proseguito nel {s['si']}% dei casi (a caso: {s['caso']}%). È un avviso, non un ingresso.</i>")
+    if storia and d == 0:
+        L.append(f"<i>Nello storico un balzo entro 4 ore segue nel {storia['balzo']}% dei casi (di solito {storia['norma']}%). Il verso non si sa.</i>")
+    elif storia:
+        L.append(f"<i>Nello storico prosegue nel {storia['prosegue']}% dei casi e torna indietro nel {storia['torna']}%. È un avviso, non un ingresso.</i>")
     return "\n".join(L)
 
 
@@ -161,7 +185,14 @@ class Rete:
         return sorted([int(x[0]), float(x[4]), float(x[7])] for x in self.j(OKX + ("market/history-candles" if prima else "market/candles"), **q))
 
     def taker(self, a: str) -> dict[int, tuple[float, float]]:
-        return {int(x[0]): (float(x[10]), float(x[7])) for x in self.j(BIN + "klines", symbol=a + "USDT", interval="1m", limit=6)}
+        return {int(x[0]): (float(x[10]), float(x[7])) for x in self.j(BIN + "klines", symbol=a + "USDT", interval="1m", limit=16)}
+
+    def sigma(self, a: str) -> float:
+        """Deviazione standard degli ultimi 30 rendimenti giornalieri chiusi (00:00 UTC)."""
+        c = [float(x[4]) for x in self.j(OKX + "market/candles", instId=f"{a}-USDT-SWAP", bar="1Dutc", limit=40) if x[8] == "1"][:31]
+        if len(c) < 31:
+            raise ValueError("storia giornaliera corta")
+        return float(np.std(np.diff(np.log(c)), ddof=1))
 
     def book(self, a: str) -> dict:
         d = self.j(OKX + "market/books-full", instId=f"{a}-USDT-SWAP", sz=5000)[0]
@@ -177,20 +208,27 @@ class Rete:
 
 # ---------------------------------------------------------------- giro
 class Sentinella:
-    def __init__(self, soglie: dict, rete=None, stato: dict | None = None, invia=None, log=print):
+    def __init__(self, soglie: dict, rete=None, stato: dict | None = None, invia=None, log=print, dorme=time.sleep):
         self.sg, self.rete, self.st, self.invia, self.log, self.k, self.eventi = soglie, rete or Rete(), stato if stato is not None else {}, invia or tg.send, log, {}, []
         self.err: dict[str, int] = {}
+        self.sig: dict[str, tuple[int, float]] = {}      # moneta -> (giorno UTC, σ)
+        self.dorme = dorme
+        x = os.environ.get("RADAR_SENTINELLA_MONETE") or ",".join(soglie.get("avvisa") or soglie["monete"])
+        self.avvisa = [y.strip().upper() for y in x.split(",")]   # le altre si leggono solo per dire chi è partito prima
 
-    def storia(self, a: str, ora: int) -> None:
-        """7 giorni di candele al minuto: 101 richieste, solo all'avvio."""
+    def storia(self, a: str, ora: int, prima: list | None = None) -> None:
+        """7 giorni di candele al minuto: ~100 richieste al primo avvio, poi solo quelle che mancano rispetto a `prima` (candele salvate)."""
         d = {x[0]: x for x in self.rete.candele(a)}
-        while min(d) > ora - (BASE_MIN + 240) * MIN_MS:
+        da = ora - (BASE_MIN + 240) * MIN_MS
+        if prima and prima[0][0] <= da and all(y[0] - x[0] == MIN_MS for x, y in zip(prima, prima[1:])):
+            da = prima[-1][0] - 2 * MIN_MS                # le ultime salvate potevano essere in corso: si rileggono
+        while min(d) > da:
             q = self.rete.candele(a, min(d))
             if not q:
                 break
             d |= {x[0]: x for x in q}
-            time.sleep(.11)
-        self.k[a] = d
+            self.dorme(.11)
+        self.k[a] = {x[0]: x for x in prima or [] if x[0] > ora - (BASE_MIN + 260) * MIN_MS} | d
 
     def _serie(self, a: str) -> np.ndarray:
         d = self.k[a]
@@ -217,9 +255,10 @@ class Sentinella:
         k = self._serie(a)
         if ora - k[-1, 0] > 3 * MIN_MS:
             return None                                  # dati vecchi: nessun avviso
-        t = self._prova(f"scambi {a}", self.rete.taker, a)
-        w = [t[x] for x in (int(y) for y in k[-3:, 0]) if t and x in t]
-        m = misura(k, (sum(x[0] for x in w), sum(x[1] for x in w)) if w else None)
+        g = ora // 86_400_000
+        if self.sig.get(a, (0, 0))[0] != g and (v := self._prova(f"volatilità {a}", self.rete.sigma, a)):
+            self.sig[a] = (g, v)
+        m = misura(k, self.sig.get(a, (0, None))[1], self._prova(f"scambi {a}", self.rete.taker, a))
         b = book_norma(self.st, a, self._prova(f"book {a}", self.rete.book, a), ora)
         o = self._prova(f"posizioni {a}", self.rete.oi, a)
         h = self.st.setdefault("oi", {}).setdefault(a, [])
@@ -240,17 +279,19 @@ class Sentinella:
             e = decide(self.st, a, r["m"], self.sg["monete"][a], ora) if r else None
             if not e:
                 continue
-            seg = "+" if e["d"] > 0 else "-"
-            altre = [f"{x} {round((ora - v['t0']) / MIN_MS)} minuti prima" for x in self.sg["monete"] if x != a and (v := self.st.get("partenze", {}).get(x + seg)) and MIN_MS <= ora - v["t0"] <= 2 * 3_600_000]
-            self.st.setdefault("partenze", {}).setdefault(a + seg, {"t0": ora})
+            seg, d = "-0+"[e["d"] + 1], e["d"]
+            pa = self.st.setdefault("partenze", {})
+            altre = [f"{x} {round((ora - pa[x + seg]) / MIN_MS)} minuti prima" for x in self.sg["monete"] if d and x != a and x + seg in pa and MIN_MS <= ora - pa[x + seg] <= 2 * 3_600_000]
             if not e["sale"]:
-                self.st["partenze"][a + seg] = {"t0": ora}
-            liq = self._prova(f"liquidazioni {a}", self.rete.liq, a, "short" if e["d"] > 0 else "long", ora - 15 * MIN_MS)
-            testo = messaggio(e, {**r, "liq": liq, "altre": altre}, self.sg["monete"][a]["su" if e["d"] > 0 else "giù"])
+                pa[a + seg] = ora
+            if a not in self.avvisa:
+                continue
+            liq = self._prova(f"liquidazioni {a}", self.rete.liq, a, "short" if d > 0 else "long", ora - 15 * MIN_MS) if d else None
+            testo = messaggio(e, {**r, "liq": liq, "altre": altre}, (self.sg.get("storia") or {}).get(e["liv"]))
             ok = bool(self.invia(testo, disable_notification=e["liv"] != "rosso"))
-            b = r["book"] or {}
-            self.log(f"[sentinella] {a} {'su' if e['d'] > 0 else 'giù'} {e['liv']} V {e['V']:.1f} Z {e['Z']:.1f} Q {e['Q']:.2f} · inviato {ok}")
-            out.append({"t": ora, "a": a, "d": e["d"], "liv": e["liv"], "px": e["px"], "V": round(e["V"], 2), "Z": round(e["Z"], 2), "Q": round(e["Q"], 3), "doi": r["doi"], "xb": b.get("xb"), "xa": b.get("xa"), "liq": liq, "inviato": ok})
+            b, w = r["book"] or {}, e["w"]
+            self.log(f"[sentinella] {a} {e['liv']} {seg} V {e[f'V{w}']:.1f} z {e[f'z{w}']:.1f} · inviato {ok}")
+            out.append({"t": ora, "a": a, "d": d, "liv": e["liv"], "px": e["px"], "V": round(e[f"V{w}"], 2), "z": round(e[f"z{w}"], 2), "q": e[f"q{w}"], "doi": r["doi"], "xb": b.get("xb"), "xa": b.get("xa"), "liq": liq, "inviato": ok})
         self.eventi += out
         return out
 
@@ -262,20 +303,24 @@ def scrivi(p: Path, d) -> None:
     os.replace(t, p)
 
 
+def _leggi(p: Path) -> dict:
+    try:
+        return json.loads(p.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
 def ciclo(minuti: float, cart: Path, prova: bool = False, rete=None, dorme=time.sleep, adesso=time.time) -> int:
     if os.environ.get("RADAR_SENTINELLA", "1").strip().lower() in SPENTI:
         print("[sentinella] spenta (RADAR_SENTINELLA)")
         return 0
-    f, reg = cart / "stato.json", cart / "eventi.jsonl"
-    try:
-        st = json.loads(f.read_text())
-    except (OSError, ValueError):
-        st = {}
-    s = Sentinella(json.loads(SOGLIE_FILE.read_text()), rete, st, (lambda t, **k: print("--- messaggio di prova\n" + t) or True) if prova else None)
+    f, fk, reg = cart / "stato.json", cart / "candele.json", cart / "eventi.jsonl"
+    st, vecchie = _leggi(f), _leggi(fk)
+    s = Sentinella(json.loads(SOGLIE_FILE.read_text()), rete, st, (lambda t, **k: print("--- messaggio di prova\n" + t) or True) if prova else None, dorme=dorme)
     fine, ora = adesso() + minuti * 60, int(adesso() * 1000)
     for a in s.sg["monete"]:
         for n in range(3):
-            if s._prova(f"storia {a}", lambda: (s.storia(a, ora), True)[1]):
+            if s._prova(f"storia {a}", lambda: (s.storia(a, ora, vecchie.get(a)), True)[1]):
                 break
             dorme(5)
         s.k.setdefault(a, {})
@@ -291,6 +336,8 @@ def ciclo(minuti: float, cart: Path, prova: bool = False, rete=None, dorme=time.
             vuoti += 1
             print(f"[sentinella] giro non riuscito: {type(e).__name__}: {e}")
         scrivi(f, st)
+        if n % 30 == 0:
+            scrivi(fk, {a: [s.k[a][x] for x in sorted(s.k[a])] for a in s.k})
         n += 1
         if n % 90 == 0:
             print(f"[sentinella] viva: {n} giri, {len(s.eventi)} avvisi, {vuoti} giri falliti, fonti ferme {sorted(s.err)}", flush=True)
