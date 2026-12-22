@@ -202,8 +202,8 @@ class NelBrowser(unittest.TestCase):
         pg, errs, ctx = self.apri()
         self.assertEqual(pg.inner_text("#v-seguiti h1"), "CopyTrading")
         t = pg.inner_text("#v-seguiti")
-        self.assertIn("Wallet 3", t)                                                         # il trader resta identificato con l'indirizzo
-        for x in ("Wallet 1", "Wallet 2", "Wallet seguiti", "Confronto", "Proposte", "Ancora valido"):
+        self.assertIn("Wallet seguito", t)                                                   # il trader resta identificato con l'indirizzo
+        for x in ("Wallet 1", "Wallet 2", "Wallet 3", "Wallet seguiti", "Confronto", "Proposte", "Ancora valido"):
             self.assertNotIn(x, t)
         dati = sorted({u.split("/seguiti/")[1].split("?")[0] for u in self.chieste if "/seguiti/" in u})
         self.assertEqual(dati, sorted(["elenco.json", "copia_carta.json", f"{W3}.json"]))

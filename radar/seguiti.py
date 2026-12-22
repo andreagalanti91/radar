@@ -1066,7 +1066,7 @@ def aggiorna_elenco(esiti: dict, data_dir: Path = DIR) -> bool:
 
 def seguito(voce: dict) -> bool:
     """False per una voce con "seguito": false in elenco.json (22/12/2026: solo Wallet 3 è seguito): i dati si raccolgono ancora,
-    ma niente avvisi Telegram, proposte e Notizie."""
+    ma niente avvisi, proposte e Notizie."""
     return (voce or {}).get("seguito") is not False
 
 
