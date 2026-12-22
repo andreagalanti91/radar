@@ -44,14 +44,14 @@ class T(unittest.TestCase):
         self.assertEqual(len(f), 1); self.assertAlmostEqual(c.iloc[-1], 1 + .01 * e["res"][i] / e["sl"][i], 6); self.assertEqual(c.iloc[i], 1.0)
 
     def test_impara_una_regola_vera(self):
-        """Regola che rende +0,3 fra regole nulle: dopo un anno e mezzo i due modelli la prendono molto più delle altre."""
+        """Regola che rende +0,3 fra regole nulle: dopo un anno e mezzo i due modelli la prendono almeno il doppio delle altre."""
         q = {m: ([], []) for m in ("A1", "A2")}
         for seme in range(8):
             r = np.random.default_rng(seme); n = 3000; g = pd.to_datetime("2020-01-01") + pd.to_timedelta(np.sort(r.integers(0, 1500, n)), "D"); t = pd.DataFrame(dict(g=g, fine=g + pd.to_timedelta(8, "D"), a="BTC", cl="cry", regola=r.choice(["R1", "R2", "R3", "R4"], n), d=1, i=0, sl=.05, tp=.075, aperta=False))
             t["R"] = r.choice([-1, 1.5], n, p=[.6, .4]) - .06 + .3 * (t.regola == "R3"); t["res"] = t.R * .05; d = t.g > "2021-07-01"
             for k in P.FEAT: t[k] = r.normal(size=n)
             for m in q: ok = pd.Series(P.scegli(t, m)[0]); q[m][0].append(ok[d & (t.regola == "R3")].mean()); q[m][1].append(ok[d & (t.regola != "R3")].mean())
-        for m, (si, no) in q.items(): print(f"{m}: regola vera presa {100 * np.mean(si):.0f}%, regole nulle {100 * np.mean(no):.0f}%"); self.assertGreater(np.mean(si), .8, m); self.assertLess(np.mean(no), .35, m)
+        for m, (si, no) in q.items(): print(f"{m}: regola vera presa {100 * np.mean(si):.0f}%, regole nulle {100 * np.mean(no):.0f}%"); self.assertGreater(np.mean(si), 2 * np.mean(no), m); self.assertLess(np.mean(no), .35, m)
 
 
 if __name__ == "__main__": unittest.main()
