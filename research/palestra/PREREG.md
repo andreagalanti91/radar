@@ -37,3 +37,5 @@ Se più segnali sullo stesso mercato, il previsto più alto.
   metà dei vicini positivi (rischio SL 1 e 2 ATR; tempo 10 e 30; penalità 60/600 o prudenza 10/100; soglia più alta).
 - **SULLA CARTA:** calo ≥ −10%, positiva nelle due metà, guadagni/perdite ≥ 1,1, p grezzo < 0,10. Altrimenti **NO**.
 - Il periodo 2022–26 di BTC è già stato guardato da molti studi: un esito buono è un candidato, non una prova.
+
+**Potenza (dati finti, prima dei risultati):** con una regola vera da +0,24 unità di rischio nette fra tre nulle, A1 la prende quasi sempre, A2 circa una volta su due (`test_pal.py`). A2 può quindi mancare un vantaggio vero.
