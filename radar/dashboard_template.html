@@ -1520,6 +1520,7 @@ sulle uscite) e la card del contesto con tre semafori; il resto (perché, condiz
 </dialog>
 </div>
 <section class="section k-card" id="cuCard" aria-labelledby="cuH" hidden></section>
+<section class="section k-card" id="fdCard" aria-labelledby="fdH" hidden></section>
 <section class="section k-card fsCard" id="fsCard" aria-labelledby="fsH" hidden></section>
 <div class="psNext">
 <section class="k-card q" id="qPre" aria-labelledby="qPreH"><header><h2 class="k-h qH" id="qPreH">Pre-analisi · prossima decisione</h2>
@@ -3974,6 +3975,21 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
       kNote("Quasi tutto il vantaggio viene dalle opzioni, e buona parte da due sole. È uno studio sul passato, non una promessa: il calo vero può essere più grande.")) +
     kSec("Verifiche", `<div class="k-list">${C.valutazioni.map(v => kRow(null, dIt(v.data), e(v.cosa), `<span><small>${v.giorni > 0 ? `fra ${v.giorni} giorni` : "da fare"}</small></span>`)).join("")}</div>`) + `</div>`;
   $("cuM").onclick = () => kSheet("Conto unico sulla carta", html); B.hidden = false;
+})();
+// ---- Posizioni · "Registro di fiducia" (report.fiducia, radar/fiducia.py): probabilità che il vantaggio di ogni strategia sia vero. Solo lettura
+(function renderFiducia() {
+  const F = R.fiducia, B = $("fdCard"); if (!F || !(F.strategie || []).length) return;
+  const e = escS, S = F.strategie, dIt = d => dmyQ(d + "T00:00:00Z"), cls = x => x > 0 ? "pos" : x < 0 ? "neg" : "", mx = Math.max(...S.map(x => x.peso)), male = x => x.stato === "fuori" || x.stato === "sotto";
+  const ST = { raccolta: x => `giudizio dal ${dIt(x.giudizio)}`, linea: () => "in linea con le attese", sopra: () => "meglio del previsto", sotto: () => `<b class="neg">peggio del previsto</b>`, fuori: () => `<b class="neg">fuori dai limiti del test</b>` };
+  const st = x => x.ritardo ? `dati fermi al ${dIt(x.fino)}` : ST[x.stato](x), wk = n => n === 1 ? "1 settimana" : `${n} settimane`;
+  const row = x => kRow(null, e(x.n), `${x.sett ? `${wk(x.sett)} dal vivo: <span class="${cls(x.pct)}">${pct(x.pct, 1)}</span>` : "appena partita"} · ${st(x)}`, `<span><b>${x.fid}%</b><small>${x.fid === x.fid0 ? "come all'avvio" : `all'avvio ${x.fid0}%`}</small></span>`);
+  B.innerHTML = `<header><h2 class="k-h" id="fdH">Registro di fiducia</h2><button type="button" class="k-more" id="fdM" aria-haspopup="dialog">Dettagli<svg aria-hidden="true"><use href="#i-chev"/></svg></button></header>` +
+    kNote(`Quanto è probabile che il vantaggio di ogni strategia sia vero e non fortuna. ${mx < 50 ? `Per ora conta soprattutto il test sul passato: i risultati dal vivo pesano al massimo il ${mx}%.` : `I risultati dal vivo pesano fino al ${mx}%.`}`) +
+    `<div class="k-list">${S.map(row).join("")}</div>` + (S.some(male) ? `<p class="opLate"><svg aria-hidden="true"><use href="#i-warn"/></svg><b>Da rivedere: ${S.filter(male).map(x => e(x.n)).join(", ")}</b></p>` : "") +
+    `<div class="k-pills">${kPill("Solo dati · decidi tu")}</div>`;
+  const html = `<div class="kSheet">` + kSec("Da dove viene il numero", `<div class="scroll"><table class="grid opT"><tr><th>Strategia</th><th>All'avvio</th><th>Ora</th><th>Peso dal vivo</th></tr>${S.map(x => `<tr><td>${e(x.n)}</td><td>${x.fid0}%</td><td>${x.fid}%</td><td>${x.peso}%</td></tr>`).join("")}</table></div>` +
+      kNote("Il conto unico contiene W3.2: i loro numeri si muovono insieme.")) + kSec("Come funziona", `<ol class="opRules">${F.regole.map(r => `<li>${e(r)}</li>`).join("")}</ol>`) + kSec("", kNote(`Ultima settimana registrata: ${dIt(F.aggiornato)}.`)) + `</div>`;
+  $("fdM").onclick = () => kSheet("Registro di fiducia", html); B.hidden = false;
 })();
 /*@fine:brevi*/
 // ---- pre-analisi della prossima chiusura settimanale (report.preview, radar/preview.py): stima con i dati di oggi,
