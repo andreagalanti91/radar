@@ -126,6 +126,11 @@ def _px(x: float) -> str:
     return tg.usd(x) if x >= 1000 else tg.usd_c(x) if x < 100 else f"${x:.1f}".replace(".", ",")
 
 
+def _nel(x: float) -> str:
+    n = f"{x:.0f}"
+    return f"{'nell' + chr(39) if n[0] == '8' or n == '11' else 'nel '}{n}%"
+
+
 def _strato(x: float | None) -> str:
     return "" if x is None else " (metà del normale o meno)" if x <= .5 else " (più sottile del normale)" if x < .85 else " (nella norma)" if x < 1.2 else " (più spesso del normale)"
 
@@ -141,7 +146,7 @@ def messaggio(e: dict, ctx: dict, storia: dict | None = None) -> str:
     L.append(f"Volume: {e[f'V{w}']:.0f} volte il normale ({_m(e[f'vol{w}'])} in {w} minuti, perp OKX)")
     if q is not None:
         c = q >= .5
-        L.append(f"A mercato: {'comprano' if c else 'vendono'} nel {100 * (q if c else 1 - q):.0f}% degli scambi (spot Binance)")
+        L.append(f"A mercato: {'comprano' if c else 'vendono'} {_nel(100 * (q if c else 1 - q))} degli scambi (spot Binance)")
     if b:
         L.append(f"Book entro l'1%: {_m(b['bid'])} in acquisto{_strato(b.get('xb'))}, {_m(b['ask'])} in vendita{_strato(b.get('xa'))}")
     if ctx.get("doi") is not None:
@@ -153,9 +158,9 @@ def messaggio(e: dict, ctx: dict, storia: dict | None = None) -> str:
     if ctx.get("altre"):
         L.append("Già partite: " + ", ".join(ctx["altre"]))
     if storia and d == 0:
-        L.append(f"<i>Nello storico un balzo entro 4 ore segue nel {storia['balzo']}% dei casi; con il mercato agitato allo stesso modo nel {storia['norma']}%. Il verso non si sa.</i>")
+        L.append(f"<i>Nello storico un balzo entro 4 ore segue {_nel(storia['balzo'])} dei casi; con il mercato agitato allo stesso modo {_nel(storia['norma'])}. Il verso non si sa.</i>")
     elif storia:
-        L.append(f"<i>Nello storico fa parte di un grande movimento nel {storia['grande']}% dei casi; da qui prosegue nel {storia['prosegue']}%, torna indietro nel {storia['torna']}%. È un avviso, non un ingresso.</i>")
+        L.append(f"<i>Nello storico fa parte di un grande movimento {_nel(storia['grande'])} dei casi; da qui prosegue {_nel(storia['prosegue'])}, torna indietro {_nel(storia['torna'])}. È un avviso, non un ingresso.</i>")
     return "\n".join(L)
 
 

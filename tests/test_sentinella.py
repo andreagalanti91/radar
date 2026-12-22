@@ -175,6 +175,9 @@ class Giro(unittest.TestCase):
             s.passo(T0 + 120_000)
             self.assertIn("Già partite: BTC 2 minuti prima", msg[0][0])
 
+    def test_articolo_davanti_alle_percentuali(self):
+        self.assertEqual([S._nel(x) for x in (8, 11, 80.4, 69, 18, 1)], ["nell'8%", "nell'11%", "nell'80%", "nel 69%", "nel 18%", "nel 1%"])
+
     def test_calma_nessun_avviso(self):
         s, msg = sentinella(Finta(0, 1, .5))
         self.assertEqual((s.passo(T0), msg), ([], []))
