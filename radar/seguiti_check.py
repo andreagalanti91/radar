@@ -487,7 +487,7 @@ def messaggio(doc: dict, cambi: list[str], nuove: list[str], avvisati: dict) -> 
             righe.append(f"Proposte per {T.esc(nome)}: {cand}")
     det.append("Nessuna sostituzione automatica: decidi tu. Contesto, mai segnale per W3.2.")
     icona = "⚠️" if npv else "ℹ️"
-    return T.msg(T.head(icona, None, titolo), *righe, T.details(*det), T.foot("seguiti", "Wallet seguiti"))
+    return T.msg(T.head(icona, None, titolo), *righe, T.details(*det), T.foot("seguiti", "CopyTrading"))
 
 
 # ------------------------------------------------------------------ file e rete

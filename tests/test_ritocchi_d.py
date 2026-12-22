@@ -78,7 +78,8 @@ def confronta(old, new, f: pd.DataFrame, asset: str, giorni: list, test=None) ->
         eo, so = old.diff_events(co, so, lost)
         en, sn = new.diff_events(cn, sn, lost)
         if test:
-            test.assertEqual(so, sn, f"stato degli avvisi diverso {asset} {d.date()}")
+            test.assertEqual(sn.get("late_exit", []), [])   # campo nuovo del 22/12/2026 (difetto A5: uscite retroattive da confermare): vuoto nei giri normali
+            test.assertEqual(so, {k: v for k, v in sn.items() if k != "late_exit" or k in so}, f"stato degli avvisi diverso {asset} {d.date()}")
         to, tn = [e["type"] for e in eo], [e["type"] for e in en]
         out["giri"] += 1
         out["messaggi_old"] += len(eo)

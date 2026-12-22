@@ -284,11 +284,12 @@ class TestPagina(unittest.TestCase):
 
     def test_uscita_provvisoria_del_trade_precedente(self):
         pg = self.pagina(w=400)
-        pg.click('#scEnt .scRowB[data-t="ATOM"]')
+        pg.click("#scTb-monete")                                                  # lista unica delle monete
+        pg.click('#scPosB .scRowB[data-t="ATOM"]')
         pg.wait_for_selector("#sheet[open]")
         self.assertNotIn("Uscita per distribuzione del 07/12", pg.inner_text("#sheetB"))   # 07/12 è prima dell'ingresso del 14/12
         pg.evaluate("closeSheet()")
-        pg.click('#scEnt .scRowB[data-t="DOT"]')
+        pg.click('#scPosB .scRowB[data-t="DOT"]')
         pg.wait_for_selector("#sheet[open]")
         self.assertIn("Uscita per distribuzione del 14/12 provvisoria", pg.inner_text("#sheetB"))  # riga senza posizione: resta
         self.assertEqual(self.errs, [])

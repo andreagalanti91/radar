@@ -22,7 +22,7 @@ def oggi() -> str:
 
 class Componenti(unittest.TestCase):
     def test_classi_nel_css(self):
-        for c in (".k-card{", ".k-stat{", ".k-stats{", ".k-pill{", ".k-light{", ".k-lights{", ".k-spark{", ".k-bar{", ".k-ring{",
+        for c in (".k-card{", ".k-stat{", ".k-stats{", ".k-pill{", ".k-light{", ".k-spark{", ".k-bar{", ".k-ring{",
                   ".k-pbar{", ".k-list{", ".k-row{", ".k-more{", ".k-det{", ".k-sec{", ".k-x{", ".k-legend{"):
             self.assertIn(c, CSS_K, c)
         # selettore a schede unico (03/12/2026): .seg al posto di .k-seg, che non esiste più
@@ -60,7 +60,8 @@ class Oggi(unittest.TestCase):
 
     def test_scheda_unita_uscite_e_pre_analisi(self):
         o = oggi()
-        self.assertIn('<h2 class="k-h qH" id="qPreH">Pre-analisi · prossima decisione</h2>', o)
+        self.assertIn('<h2 class="k-h qH" id="qPreH">Pre-analisi · prossima decisione</h2>', T)   # in Posizioni dal 22/12/2026
+        self.assertNotIn('id="qPreH"', o)
         self.assertNotIn("Quando escono?", o)
         self.assertNotIn("Cosa dice la pre-analisi?", o)
         card = T[T.index("const qPreHtml = px => {"):T.index("function qPreSheet() {")]
@@ -71,13 +72,12 @@ class Oggi(unittest.TestCase):
 
     def test_mercato_luci_con_popup(self):
         js = T[T.index("(function renderMercato()"):T.index("// Oggi · riga-riepilogo")]
-        self.assertIn('<div class="k-lights" id="kMpL">', js)
+        self.assertIn('<div class="mpT" id="kMpL">', js)
         self.assertIn('$("kMpL").addEventListener("click"', js)
         for k in ("onchain", "dollaro", "opex", "vix", "fed", "flusso"):
             self.assertRegex(js, rf"\n    {k}: \(\) => \{{", k)          # un grafico (o indicatore sulle soglie) per ogni luce
-        self.assertIn("kSpark(v, { w: 320, h: 96", js)                  # MVRV: serie del report
-        self.assertIn("kSpark(S.c, { w: 320, h: 96", js)                # dollaro: serie del report
-        self.assertIn("nessuna serie storica nel report", js)           # VIX e flusso: solo valore di oggi rispetto alle soglie
+        self.assertGreaterEqual(js.count("kLine({"), 4)                 # ciclo, dollaro, VIX e futures: grafico con le soglie (22/12/2026)
+        self.assertIn("nessuna serie storica nel report", js)           # senza serie: valore di oggi rispetto alle soglie
 
 
 class NelBrowser(unittest.TestCase):
@@ -134,14 +134,16 @@ class NelBrowser(unittest.TestCase):
         for w in (360, 400, 1280):
             pg, errs = self.page(w)
             self.assertEqual(pg.evaluate("document.querySelectorAll('#kSum .k-stat').length"), 4)
-            self.assertEqual(pg.evaluate("document.querySelectorAll('#pvQ .kX').length"), 2)            # barre BTC ed ETH
-            self.assertEqual(pg.evaluate("document.querySelectorAll('#pvQ .kPL .k-row').length"), 2)    # voci a semaforo (senza storico)
             self.assertEqual(pg.evaluate("document.querySelectorAll('#kMpL button').length"), 6)
             self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth"), w)
             small = pg.evaluate("""[...document.querySelectorAll('#v-oggi button, #v-oggi a')].filter(e => e.offsetParent)
                 .map(e => e.getBoundingClientRect()).filter(r => r.height < 43.5 || r.width < 43.5).length""")
             self.assertEqual(small, 0)                                                                  # tocchi ≥ 44 px
             # popup della pre-analisi: aria-modal, focus sulla X, switcher BTC | ETH, Tab resta dentro, Esc chiude, focus restituito
+            pg.evaluate("location.hash = '#posizioni'")                                                 # la pre-analisi sta in Posizioni
+            pg.wait_for_function("!document.getElementById('v-posizioni').hidden")
+            self.assertEqual(pg.evaluate("document.querySelectorAll('#pvQ .kX').length"), 2)            # barre BTC ed ETH
+            self.assertEqual(pg.evaluate("document.querySelectorAll('#pvQ .kPL .k-row').length"), 2)    # voci a semaforo (senza storico)
             pg.click("#kPreM")
             pg.wait_for_timeout(150)
             self.assertTrue(pg.evaluate("$('sheet').open"))
@@ -164,6 +166,8 @@ class NelBrowser(unittest.TestCase):
             self.assertFalse(pg.evaluate("$('sheet').open"))
             self.assertEqual(pg.evaluate("document.activeElement.id"), "kPreM")
             # una luce del mercato: popup con stato, frase e regola; tocco fuori chiude
+            pg.evaluate("location.hash = '#oggi'")
+            pg.wait_for_function("!document.getElementById('v-oggi').hidden")
             pg.click("#kMpL button[data-k=onchain]")
             pg.wait_for_timeout(150)
             self.assertTrue(pg.evaluate("$('sheet').open"))

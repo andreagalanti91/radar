@@ -13,7 +13,7 @@
 // i livelli dwell»): fasce dell'1% dove il prezzo è rimasto in lista almeno 20 giorni dal 2020. Linee intere tenui (sottili, senza tratteggio: allineato faceva righe verticali) su tutta
 // l'area delle candele, 3 classi per giorni (20–39, 40–79, ≥ 80), solo nell'intervallo visibile, senza etichetta: il mirino le descrive.
 // Mappa, non segnale: la nota della lezione 140 sta sotto il grafico quando sono accesi e nel pannello della legenda.
-// WALLET SEGUITI (21/12/2026): interruttore «Wallet seguiti» nella riga dei filtri, spento all'avvio; acceso, marcatori blu sulle candele
+// COPYTRADING (21/12/2026, rinominato e limitato al Wallet 3 il 22/12): interruttore «CopyTrading» nella riga dei filtri, spento all'avvio; acceso, marcatori blu sulle candele
 // dove il wallet scelto (predefinito Wallet 3) ha mosso la sua posizione BTC: ▲/▼ entrata long/short, ■ aggiunta, ● riduzione o uscita.
 // Dati: eventi delle operazioni BTC in seguiti/<indirizzo>.json (giro orario di radar/seguiti.py), scaricati solo all'accensione. Mirino
 // su una candela con movimenti: riquadro con i dettagli. Scelta (acceso, wallet) in localStorage radarGxWallet (try/catch). Contesto, non segnale.
@@ -152,26 +152,26 @@
   if ($("gxLegBtn")) $("gxLegBtn").onclick = () => sheetNodes("Legenda del grafico", [$("gxLeg"), box]);
   const hovEl = document.createElement("div"); hovEl.className = "gxHov"; hovEl.hidden = true; ($("gxLabs") || leg).parentNode.appendChild(hovEl);
   let cs = null, mine = [];
-  // ---- Wallet seguiti sul grafico: interruttore nella riga dei filtri, riga sotto il grafico con la scelta del wallet e lo stato
+  // ---- CopyTrading sul grafico (solo Wallet 3, 22/12/2026): interruttore nella riga dei filtri, riga sotto il grafico con lo stato
   const W3 = "0x21eaaee21905a7b9fbbb093caba2ee27fc1e9352", KWS = "radarGxWallet", TFS = { "15m": 900, "1h": 3600, "4h": 14400, "1d": 86400, "1w": 604800, "1m": 2678400 };
-  let ws = { on: false, w: W3 }; try { const j = JSON.parse(localStorage.getItem(KWS) || "null"); if (j && typeof j === "object") ws = { on: j.on === true, w: /^0x[0-9a-f]{40}$/.test(j.w) ? j.w : W3 }; } catch (_) {}
+  let ws = { on: false, w: W3 }; try { const j = JSON.parse(localStorage.getItem(KWS) || "null"); if (j && typeof j === "object") ws = { on: j.on === true, w: W3 }; } catch (_) {}
   const WS = { list: null, doc: {}, err: "", busy: false, ev: [], mk: [] };
   const wsSave = () => { try { localStorage.setItem(KWS, JSON.stringify(ws)); } catch (_) {} };
   const wsName = () => ((WS.list || []).find(w => w.indirizzo === ws.w) || {}).nome || "Wallet 3";
   const wsTag = () => wsName().replace(/^Wallet\s*/, "W");
   const wb = document.createElement("button"); wb.type = "button"; wb.className = "gxWsB"; wb.id = "gxWsSw"; wb.setAttribute("aria-describedby", "gxWsN");
-  wb.innerHTML = `<i class="ws" aria-hidden="true"></i>Wallet seguiti`; wb.title = "Entrate, aggiunte e uscite BTC di un wallet seguito (contesto, non segnale)";
+  wb.innerHTML = `<i class="ws" aria-hidden="true"></i>CopyTrading`; wb.title = "Entrate, aggiunte e uscite BTC del Wallet 3 (contesto, non segnale)";
   const wn = document.createElement("div"); wn.className = "gxWsN"; wn.id = "gxWsN";
   const wsGet = async u => { const r = await fetch("seguiti/" + u, { cache: "no-cache" }); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); };
   const wsDraw = () => {
     wb.setAttribute("aria-pressed", String(ws.on)); wn.hidden = !ws.on; if (!ws.on) return;
-    const L = (WS.list || []).filter(w => w && /^0x[0-9a-f]{40}$/.test(w.indirizzo)), d = WS.doc[ws.w], nE = WS.ev.length, nV = WS.mk.reduce((s, m) => s + m.ev.length, 0);
+    const d = WS.doc[ws.w], nE = WS.ev.length, nV = WS.mk.reduce((s, m) => s + m.ev.length, 0);
     const stato = WS.err ? `Dati del wallet non disponibili (${esc(WS.err)}).` : WS.busy || !d ? "Caricamento dei movimenti…"
       : !nE ? `${esc(wsName())} non ha operazioni BTC visibili.` : `${nE} movimenti BTC dal ${esc(new Date(WS.ev[0].t * 1e3).toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", year: "2-digit", timeZone: "UTC" }))}${nV < nE ? `, ${nV} in queste candele` : ""}; dati del ${esc(String(d.aggiornato_il || "").slice(8, 10) + "/" + String(d.aggiornato_il || "").slice(5, 7) + " " + String(d.aggiornato_il || "").slice(11, 16))} UTC. Contesto, non segnale.`;
-    wn.innerHTML = (L.length > 1 ? `<label>Wallet <select id="gxWsSel">${L.map(w => `<option value="${esc(w.indirizzo)}"${w.indirizzo === ws.w ? " selected" : ""}>${esc(w.nome || w.indirizzo.slice(0, 8))}</option>`).join("")}</select></label>` : `<b>${esc(wsName())}</b>`) + `<span>${stato}</span>`; };
+    wn.innerHTML = `<b>${esc(wsName())}</b>` + `<span>${stato}</span>`; };
   const wsLoad = async () => {
     if (!ws.on) return; WS.err = ""; WS.busy = true; wsDraw();
-    try { if (!WS.list) WS.list = await wsGet("elenco.json");
+    try { if (!WS.list) WS.list = (await wsGet("elenco.json")).filter(w => w && w.indirizzo === W3);
       if (!WS.list.some(w => w.indirizzo === ws.w) && WS.list.length) ws.w = WS.list[0].indirizzo;
       if (!WS.doc[ws.w]) WS.doc[ws.w] = await wsGet(ws.w + ".json");
       WS.ev = wsEv(WS.doc[ws.w], "BTC"); }
@@ -181,7 +181,6 @@
   if (wrap) wrap.parentNode.insertBefore(wn, dwNote.nextSibling);
   wb.addEventListener("click", e => { e.stopPropagation(); ws.on = !ws.on; wsSave(); hovEl.hidden = true;
     if (ws.on) wsLoad(); else { WS.ev = []; wsDraw(); if (window.gxMk) gxMk(); if (window.gxRe) gxRe(); } });
-  wn.addEventListener("change", e => { if (e.target.id !== "gxWsSel") return; ws.w = e.target.value; wsSave(); WS.ev = []; wsLoad(); });
   // marcatori per il template (markers()): entrata ▲ long sotto la candela / ▼ short sopra, aggiunta ■ dalla stessa parte, riduzione o uscita ● dall'altra
   const mk = ({ tf, bars }) => { WS.mk = []; if (!ws.on || !WS.ev.length || !bars || !bars.length) { wsDraw(); return []; }
     WS.mk = wsMk(WS.ev, bars.map(b => b.time), TFS[tf] || 86400); wsDraw();

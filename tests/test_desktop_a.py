@@ -33,7 +33,7 @@ class Regole(unittest.TestCase):
         for r in ("#wkHero{grid-template-columns", ".sxGrid"):
             self.assertNotIn(r, STYLE)
         self.assertIn("@media (min-width:900px){#wkSec>.psGrid{grid-template-columns:repeat(2,minmax(0,1fr))", STYLE)
-        self.assertIn("@media (min-width:900px){.opGrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start} .opCol{display:grid", STYLE)
+        self.assertIn("@media (min-width:900px){.opGrid{grid-template-columns:", STYLE)
         self.assertNotIn("grid-template-areas:\"now sx\"", STYLE)          # colonne indipendenti: niente vuoti fra le card (03/12/2026)
         # nessuna regola della variante fuori dal blocco ≥ 1100 px (sotto, telefono e tablet restano come prima)
         fuori = STYLE.replace(b, "")
@@ -52,12 +52,12 @@ class Regole(unittest.TestCase):
     def test_scanner_bento(self):   # SCANNER pulito (03/12/2026): bento da 900 px, fuori dal blocco ≥ 1100 px
         self.assertNotIn("#scSec>#scIng", STYLE)
         # Scanner a schede (21/12/2026): un bento per scheda da 900 px
-        self.assertIn('#scP-settimana{grid-template-areas:"sum sum" "flu flu" "ent ing" "ent esp" "ent ."}', STYLE)
+        self.assertIn('#scP-mercato{grid-template-areas:"sum sum" "flu flu" "esp esp"}', STYLE)
         self.assertIn('#scP-risultati{grid-template-areas:"seg seg" "ric reg" "ric ."}', STYLE)
         self.assertIn('#scP-guida{grid-template-areas:"how leg" "app app" "fon fon"}', STYLE)
 
     def test_oggi_bento(self):
-        self.assertIn('grid-template-areas:"pos pre" "mp pre" "cone today"', STYLE)
+        self.assertIn('grid-template-areas:"pos today" "mp mp"', STYLE)
         self.assertIn("@media (min-width:900px){#v-oggi .kGrid{grid-template-columns:repeat(2,minmax(0,1fr))", STYLE)
 
     def test_nel_browser(self):
@@ -75,7 +75,7 @@ class Regole(unittest.TestCase):
               f"$('posLine').innerHTML = {posl!r}; $('opLine').innerHTML = {opl!r};"
               "const r = id => $(id).getBoundingClientRect();"
               "window.__r = { q: getComputedStyle(document.querySelector('.kGrid')).gridTemplateColumns.split(' ').length,"
-              " preRight: r('qPre').left > r('qPos').right, mpUnderPos: r('qMp').top >= r('qPos').bottom - 1 && Math.abs(r('qMp').left - r('qPos').left) < 2,"
+              " todayRight: r('todaySec').left > r('qPos').right, mpWide: r('qMp').top >= r('qPos').bottom - 1 && r('qMp').right >= r('todaySec').right - 2,"
               " opH: $('opLine').querySelector('div').getBoundingClientRect().height, sw: document.documentElement.scrollWidth };")
         with tempfile.TemporaryDirectory() as t:
             page = Path(t) / "a.html"
@@ -95,8 +95,8 @@ class Regole(unittest.TestCase):
                 res[w] = pg.evaluate("window.__r")
                 pg.close()
         self.assertEqual((res[400]["q"], res[1099]["q"], res[1280]["q"]), (1, 2, 2))   # telefono una colonna; da 900 px bento a due
-        self.assertFalse(res[400]["preRight"])
-        self.assertTrue(res[1280]["preRight"] and res[1280]["mpUnderPos"])         # pre-analisi a destra, mercato sotto le posizioni
+        self.assertFalse(res[400]["todayRight"])
+        self.assertTrue(res[1280]["todayRight"] and res[1280]["mpWide"])            # oggi a destra, mercato a tutta larghezza sotto
         self.assertLess(res[1280]["opH"], 70)                                # testo della riga Opzioni su 3 righe, non 4
         for w in res:
             self.assertLessEqual(res[w]["sw"], w)

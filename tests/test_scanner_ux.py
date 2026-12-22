@@ -16,7 +16,7 @@ from tests.test_scanner_posizioni import REPORT
 ROOT = Path(__file__).resolve().parents[1]
 T = (ROOT / "radar" / "dashboard_template.html").read_text()
 V = T[T.index('<div class="view" id="v-scanner"'):T.index("<!-- ============ GRAFICO")]
-SCHEDE = {"settimana": ("scSum", "scFlu", "scEnt", "scIng", "scEsp"), "monete": ("scPos",),
+SCHEDE = {"movimenti": ("scEnt", "scUsc", "scMov"), "monete": ("scPos",), "mercato": ("scSum", "scFlu", "scEsp"),   # 22/12/2026
           "risultati": ("scSeg", "scRic", "scReg"), "guida": ("scHow", "scLegC", "scApp", "scFon")}
 
 
@@ -27,12 +27,12 @@ def pannello(k: str) -> str:
 
 
 class Markup(unittest.TestCase):
-    def test_tablist_con_quattro_schede(self):
+    def test_tablist_con_cinque_schede(self):
         self.assertEqual(V.count('role="tablist"'), 1)
         tabs = re.findall(r'<button type="button" role="tab" id="scTb-(\w+)" data-tab="(\w+)" aria-controls="scP-(\w+)" aria-selected="(true|false)"', V)
         self.assertEqual([t[0] for t in tabs], list(SCHEDE))
         self.assertTrue(all(a == b == c for a, b, c, _ in tabs))
-        self.assertEqual([t[3] for t in tabs], ["true", "false", "false", "false"])        # Settimana predefinita
+        self.assertEqual([t[3] for t in tabs], ["true"] + ["false"] * 4)                    # Movimenti predefinita
         for k in SCHEDE:
             self.assertRegex(V, rf'role="tabpanel" id="scP-{k}" aria-labelledby="scTb-{k}" tabindex="0"')
         self.assertIn('class="seg scTabs"', V)                                             # frecce, Home e Fine dal componente .seg
@@ -45,7 +45,7 @@ class Markup(unittest.TestCase):
                 self.assertIn(f'id="{i}"', P, (k, i))
         for vecchio in ('id="scEvid"', 'id="scAll"', '<template id="scLeg">'):
             self.assertNotIn(vecchio, T)                                                    # fuse nella lista unica / nella Guida
-        testata = V[:V.index('id="scP-settimana"')]
+        testata = V[:V.index('id="scP-movimenti"')]
         for x in ('id="scTit"', 'id="scSub"', 'id="scInfoB"', 'id="scWarn"', "Solo informativa"):
             self.assertIn(x, testata)                                                       # sempre in vista, fuori dalle schede
         self.assertIn('aria-label="Come leggere lo Scanner"', testata)
@@ -110,20 +110,20 @@ class NelBrowser(unittest.TestCase):
     def test_schede_tastiera_memoria_e_link(self):
         ctx = self.b.new_context(viewport={"width": 360, "height": 800})
         pg = self.pagina(ctx=ctx)
-        self.assertEqual(self.attiva(pg), ["settimana"])
-        self.assertEqual(self.visibili(pg), ["scP-settimana"])
-        self.assertEqual(pg.evaluate("location.hash"), "#scanner/settimana")
-        pg.focus("#scTb-settimana")
+        self.assertEqual(self.attiva(pg), ["movimenti"])
+        self.assertEqual(self.visibili(pg), ["scP-movimenti"])
+        self.assertEqual(pg.evaluate("location.hash"), "#scanner/movimenti")
+        pg.focus("#scTb-movimenti")
         pg.keyboard.press("ArrowRight")                                                  # frecce: scheda dopo, fuoco compreso
         self.assertEqual(self.attiva(pg), ["monete"])
         self.assertEqual(pg.evaluate("document.activeElement.id"), "scTb-monete")
-        self.assertEqual(pg.evaluate("[...document.querySelectorAll('#scTabs [role=tab]')].map(b => b.tabIndex)"), [-1, 0, -1, -1])
+        self.assertEqual(pg.evaluate("[...document.querySelectorAll('#scTabs [role=tab]')].map(b => b.tabIndex)"), [-1, 0, -1, -1, -1])
         pg.keyboard.press("End")
         self.assertEqual(self.attiva(pg), ["guida"])
         self.assertEqual(self.visibili(pg), ["scP-guida"])
         self.assertEqual(pg.evaluate("location.hash"), "#scanner/guida")
         pg.keyboard.press("ArrowRight")                                                  # dall'ultima torna alla prima
-        self.assertEqual(self.attiva(pg), ["settimana"])
+        self.assertEqual(self.attiva(pg), ["movimenti"])
         pg.click("#scTb-risultati")
         self.assertEqual(pg.evaluate("localStorage.getItem('radar.scanner.scheda')"), "risultati")
         pg.close()
@@ -136,6 +136,11 @@ class NelBrowser(unittest.TestCase):
         pg.wait_for_function("!document.getElementById('v-scanner').hidden")
         self.assertEqual(self.attiva(pg), ["monete"])
         pg.close()
+        ctx2 = self.b.new_context(viewport={"width": 360, "height": 800})
+        pg = self.pagina(ctx=ctx2, h="#scanner/settimana")                               # vecchio indirizzo: porta a Movimenti
+        self.assertEqual(self.attiva(pg), ["movimenti"])
+        self.assertEqual(pg.evaluate("location.hash"), "#scanner/movimenti")
+        ctx2.close()
         pg = self.pagina(ctx=ctx, h="#scanner/guida")                                    # link diretto a pagina nuova
         self.assertEqual(self.attiva(pg), ["guida"])
         pg.evaluate("location.hash = '#scanner/sconosciuta'")                            # scheda inesistente: resta quella in uso

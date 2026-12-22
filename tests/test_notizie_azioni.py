@@ -41,9 +41,8 @@ class Testo(unittest.TestCase):
         self.assertIn('Bitcoin · <span id="pairTag">BTC/USDT</span>', T)       # BTC come asset resta
 
     def test_sezione_e_collegamenti(self):
-        self.assertIn('<div class="section" id="eaSec" hidden>', T)
-        v = T[T.index('<div class="view" id="v-notizie"'):T.index('<div class="section" id="agSec">')]
-        self.assertIn('id="eaSec"', v)                                            # in testa alla pagina Notizie
+        v = T[T.index('id="nwP-azioni"'):T.index('id="nwP-crypto"')]
+        self.assertIn('<div class="section" id="eaSec">', v)                      # scheda Azioni (22/12/2026)
         self.assertIn("renderAzioni(); renderToday();", T)                       # ridisegnata con le notizie
         self.assertIn("R.eventi_azioni = j.eventi_azioni;", T)                   # e al ricaricamento di news.json ogni 10 minuti
         self.assertIn("+ eaToday() +", T[T.index("function renderToday()"):])
@@ -87,7 +86,7 @@ class NelBrowser(unittest.TestCase):
         cls.srv.server_close()
         cls.tmp.cleanup()
 
-    def apri(self, sito, vista="notizie", w=400):
+    def apri(self, sito, vista="notizie/azioni", w=400):
         pg = self.b.new_page(viewport={"width": w, "height": 860})
         pg.clock.set_fixed_time(ORA)   # Date.now fermo, i timer della pagina girano
         self.err = []
@@ -147,11 +146,10 @@ class NelBrowser(unittest.TestCase):
         self.assertEqual(self.err, [])
         pg.close()
 
-    def test_senza_dati_niente_sezione(self):
+    def test_senza_dati_stato_vuoto(self):
         pg = self.apri("senza")
-        self.assertTrue(pg.evaluate("document.getElementById('eaSec').hidden"))
-        self.assertFalse(pg.is_visible("#eaSec"))
-        self.assertTrue(pg.is_visible("#agSec"))
+        self.assertTrue(pg.is_visible("#eaNo .kEm"))                              # stato vuoto dichiarato, niente card a metà
+        self.assertFalse(pg.is_visible("#eaSi"))
         pg.evaluate("location.hash = '#oggi'")
         pg.wait_for_timeout(200)
         self.assertNotIn("azioni", pg.inner_text("#todayN"))
@@ -162,7 +160,7 @@ class NelBrowser(unittest.TestCase):
         pg = self.apri("con")                                                     # news.json scaricato aprendo Notizie
         pg.evaluate("location.hash = '#oggi'")
         pg.wait_for_timeout(200)
-        r = pg.query_selector("#todayN a.k-row[href='#notizie']")
+        r = pg.query_selector("#todayN a.k-row[href='#notizie/azioni']")
         self.assertIsNotNone(r)
         self.assertIn("ANT entra nel Nasdaq-100", r.inner_text())
         self.assertIn("Wallet 2: posizione short", r.inner_text())

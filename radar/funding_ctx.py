@@ -236,8 +236,21 @@ def _compute(asset, side, now, feats, pays, daily_raw, live, cz_flow_today) -> d
                    "ultimo_pf14z_giorno": str(pf.index[-1].date()), "oggi_parziale_coinalyze": _f(cz_flow_today)},
         "esito": {"funding_ok": bool(fok), "flusso_ok": bool(flok), "progresso_funding": _f(prog),
                   "progresso_24h_prima": _f(prog24), "frase": frase, "testo": STATI[frase]},
+        "storia": storia(ffun, lf, D),
         "controlli": controlli,
     }
+
+
+STORIA_GIORNI = 60          # giorni mostrati nel grafico della card (Posizioni): solo disegno
+
+
+def storia(funding: pd.Series, flusso: pd.Series, oggi: pd.Timestamp, n: int = STORIA_GIORNI) -> dict:
+    """Serie giornaliere per il grafico (22/12/2026): stesse definizioni di W3.2, fund7 = media 7 giorni del funding giornaliero,
+    flusso = live_flow. Ultimi `n` giorni chiusi; None dove manca il dato."""
+    f7 = funding.fillna(0).rolling(7).mean()
+    f7 = f7[f7.index < oggi].iloc[-n:]
+    return {"d": [str(t.date()) for t in f7.index], "fund7": [None if _f(v) is None else round(_f(v), 7) for v in f7],
+            "flusso": [None if _f(flusso.get(t)) is None else round(_f(flusso.get(t)), 3) for t in f7.index]}
 
 
 # ------------------------------------------------------------------------------------------------ lettura dei file di data/

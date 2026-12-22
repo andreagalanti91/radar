@@ -205,7 +205,21 @@ def build(report: dict, data_dir: Path | None = None, now: datetime | None = Non
             out["assets"][a] = x
     if data_dir is not None and out["assets"]:
         log(Path(data_dir), out)
+        v = vix_serie(Path(data_dir))
+        if v:
+            out["vix_serie"] = v
     return out
+
+
+def vix_serie(data_dir: Path, n: int = 120) -> dict | None:
+    """Ultime `n` chiusure del VIX da data/macro.csv (22/12/2026): solo per il mini-grafico di Oggi. None se mancano."""
+    try:
+        with open(data_dir / "macro.csv", encoding="utf-8") as fh:
+            righe = {r["date"]: float(r["close"]) for r in csv.DictReader(fh) if r.get("key") == "vix" and r.get("close")}
+    except (OSError, ValueError, KeyError):
+        return None
+    d = sorted(righe)[-n:]
+    return {"d": d, "v": [righe[k] for k in d]} if len(d) >= 2 else None
 
 
 COLS = ["data", "asset", "lato", "prezzo"] + [k for k, _, _ in SEMAFORI] + ["favore", "neutri", "contro"]

@@ -114,7 +114,7 @@ class Pagina(_Base):
 
     def test_scheda_flussi(self):
         for w in (360, 1280):
-            pg = self.pagina(w=w)
+            pg = self.pagina(w=w, h="#scanner/mercato")
             t = pg.inner_text("#scFlu")
             for x in ("Prevalgono le vendite", "−97,4 M$", "Più vendute", "Più comprate", "non segnale", "12 monete su 13"):
                 self.assertIn(x, t)

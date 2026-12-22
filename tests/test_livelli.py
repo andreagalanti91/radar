@@ -343,7 +343,8 @@ class Dashboard(unittest.TestCase):
         self.assertIn("volatilità, non dalla direzione", blk)          # diciture brevi in Oggi, complete nel Grafico
         self.assertIn("L.nota_prob", blk)
         self.assertEqual(self.T.count('id="cnCard"'), 1)
-        self.assertLess(self.T.index('id="cnCard"'), self.T.index('id="cxCard"'))
+        pos = self.T.index('<div class="view" id="v-posizioni"')
+        self.assertTrue(pos < self.T.index('id="cnCard"') < self.T.index('<div class="view" id="v-opzioni"'))   # solo in Posizioni dal 22/12/2026
         self.assertIn("LightweightCharts.createChart", blk)            # grafico con i livelli: sezione Grafico
         self.assertNotIn("new Chart(", self.T)                         # niente Chart.js
 

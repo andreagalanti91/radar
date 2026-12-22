@@ -39,10 +39,12 @@ class Struttura(unittest.TestCase):
     def test_posizioni(self):
         p = view("posizioni")
         self.assertLess(p.index('id="wkHero"'), p.index('id="ethCard"'))
-        self.assertLess(p.index('id="ethCard"'), p.index('id="ctxCard"'))
-        self.assertLess(p.index('id="ctxCard"'), p.index('id="pvCard"'))          # rimando a Oggi in fondo, una riga
+        # 22/12/2026 (utente): funding e flussi, poi pre-analisi e 30 giorni; via il contesto (sta in Oggi) e il rimando
+        ids = ['id="ethCard"', 'id="fsCard"', 'id="qPre"', 'id="qCone"', 'id="brSec"']
+        self.assertEqual([p.index(i) for i in ids], sorted(p.index(i) for i in ids))
+        for x in ('id="ctxCard"', 'id="pvCard"'):
+            self.assertNotIn(x, p)
         self.assertIn('<div class="psGrid">', p)
-        self.assertIn("solo contesto: W3.2 non cambia", p)
         for x in ('id="ocSec"', 'id="dxSec"', 'id="oxSec"', 'id="wkKv"'):
             self.assertNotIn(x, p)
         # popup snellito in 4 sezioni
@@ -50,7 +52,7 @@ class Struttura(unittest.TestCase):
         self.assertEqual(re.findall(r'<section class="k-sec"><h3[^>]*>([^<]+)</h3>', d), ["Perché è aperta", "Quando esce", "Condizioni d'ingresso long", "Storico"])
         self.assertIn("window.wkDlgOpen = (X, tag, live) =>", T)                   # usato anche da Oggi: nome invariato
         js = cut("(function renderPosizioni()", "// ---- Opzioni (pagina a sé)")
-        for x in ('"uscita lunedì"', "del capitale`", "kBar(", "kLight(sT", "kLight(sE", "Stop automatico a", "controllato ogni ora",
+        for x in ('"uscita lunedì"', "del capitale`", "kLine(", "Basta una delle tre", "Stop automatico", "Futures affollati", "controllato ogni ora",
                   "media a 21 settimane", "window.onRef(r =>", "prezzo: ${pct(m, 1)} dall'ingresso", "B = v && capBig(v)", "window.wkCondN"):
             self.assertIn(x.replace('"uscita lunedì"', "uscita lunedì"), js)
         for w in ("trailing", "Trailing", "EMA"):                                   # niente gergo in vista
@@ -58,11 +60,13 @@ class Struttura(unittest.TestCase):
 
     def test_opzioni(self):
         v = view("opzioni")
-        for x in ('id="opSec"', 'id="opPos"', 'id="sxSec"', 'id="anSec"', 'id="opReg"'):
+        for x in ('id="opSec"', 'id="opPos"', 'id="opKpi"', 'id="sxSec"', 'id="oiSec"', 'id="calX"', 'id="opReg"'):
             self.assertIn(x, v)
         self.assertIn("Sulla carta · nessun ordine viene inviato", v)              # avvertenze sempre in vista
         self.assertIn("Sulla carta · solo contesto · non è consulenza.", v)
-        js = cut("(function renderOpzioni() {", "// ---- Opzioni · \"Le opzioni prevedono BTC?\"")
+        for x in ("Le opzioni prevedono BTC?", "renderAnalisi", 'id="anSec"'):    # tolta il 22/12/2026 su richiesta dell'utente
+            self.assertNotIn(x, T)
+        js = cut("(function renderOpzioni() {", "(function renderScadenze() {")
         self.assertIn("Puoi perdere tutto il premio", js)
         self.assertIn('<p class="opLate">', js)                                    # prezzi non aggiornati: riga rossa in vista
         self.assertIn('kStat("Perdita massima", px(am(P.spesa, P))', js)
@@ -129,20 +133,20 @@ class NelBrowser(unittest.TestCase):
             pg, errs = self.page(w, "posizioni")
             for c in ("#wkHero", "#ethCard"):                                       # stesso componente per BTC ed ETH
                 self.assertEqual(pg.evaluate(f"document.querySelectorAll('{c} .k-stat.xl').length"), 1, c)
-                self.assertEqual(pg.evaluate(f"document.querySelectorAll('{c} .k-bar .lb').length") >= 2, True, c)
-                self.assertEqual(pg.evaluate(f"document.querySelectorAll('{c} .psExit .k-row .k-light').length"), 2, c)
+                self.assertEqual(pg.evaluate(f"document.querySelectorAll('{c} .kLp svg').length") >= 1, True, c)   # grafico del prezzo dall'ingresso
+                self.assertEqual(pg.evaluate(f"document.querySelectorAll('{c} .psExit .r').length"), 3, c)       # stop, domenica, futures affollati
                 self.assertTrue(pg.evaluate(f"document.querySelector('{c} .k-pills').offsetHeight > 0"), c)   # pillole visibili anche su telefono
             self.assertIn("del capitale", pg.inner_text("#wkHero .k-pills"))         # esposizione parziale in vista
             self.assertNotIn("capitale ETH", pg.inner_text("#ethCard .k-pills"))   # 03/12: in Posizioni solo la posizione della strategia, niente capitale
             self.assertIn("Dall'ingresso a", pg.inner_text("#ethCard"))
             # report sintetico senza serie on-chain/dollaro/OPEX: niente semafori e card del contesto nascosta (i semafori: test_onchain,
             # test_dollaro, test_opex)
-            self.assertEqual(pg.evaluate("document.querySelectorAll('#ctxL button').length"), 0)
-            self.assertTrue(pg.evaluate("document.getElementById('ctxCard').hidden"))
+            self.assertFalse(pg.is_visible("#ctxL"))
+            self.assertEqual(pg.evaluate("document.querySelectorAll('#qPre, #qCone').length"), 2)
             self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth"), w)
             self.assertEqual(self.small(pg, "posizioni"), 0)
             # etichette della traccia senza sovrapposizioni
-            ov = pg.evaluate("""[...document.querySelectorAll('.wkHero .k-bar')].some(b => { const L = [...b.querySelectorAll('.lb')].map(l => l.getBoundingClientRect());
+            ov = pg.evaluate("""[...document.querySelectorAll('.wkHero .kLp')].some(b => { const L = [...b.querySelectorAll('.kLb')].map(l => l.getBoundingClientRect());
                 return L.some((a, i) => L.some((c, j) => j > i && a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1)); })""")
             self.assertFalse(ov)
             pg.click("#wkMore")
@@ -166,20 +170,19 @@ class NelBrowser(unittest.TestCase):
     def test_opzioni(self):
         for w in (360, 400, 1280):
             pg, errs = self.page(w, "opzioni")
-            for s in ("#opSec", "#opPos", "#anSec", "#opReg"):
+            for s in ("#opSec", "#opPos", "#sxSec", "#oiSec", "#calX", "#opReg"):
                 self.assertTrue(pg.evaluate(f"!document.querySelector('{s}').hidden"), s)
-            top = pg.evaluate("Object.fromEntries(['opSec', 'opPos', 'anSec', 'opReg'].map(i => { const r = $(i).getBoundingClientRect(); return [i, [r.top, r.bottom]]; }))")
-            if w < 900:                                                          # telefono: 1 · 2 · 4 · 5 una sotto l'altra
-                self.assertTrue(top["opSec"][1] <= top["opPos"][0] <= top["anSec"][0] <= top["opReg"][0], top)
-            else:                                                                # colonne indipendenti: registro subito sotto l'opzione
-                self.assertLessEqual(top["opReg"][0] - top["opPos"][1], 17, top)
+            top = pg.evaluate("Object.fromEntries(['opSec', 'opPos', 'sxSec', 'opReg'].map(i => { const r = $(i).getBoundingClientRect(); return [i, [r.top, r.bottom]]; }))")
+            if w < 900:                                                          # telefono: una sotto l'altra
+                self.assertTrue(top["opSec"][1] <= top["opPos"][0] <= top["sxSec"][0] <= top["opReg"][0], top)
             self.assertIn("TIENI", pg.inner_text("#opNow"))
             self.assertIn("Sulla carta · nessun ordine viene inviato", pg.inner_text("#opSec"))
             self.assertIn("Puoi perdere tutto il premio", pg.inner_text("#opPos"))
             self.assertIn("+$3.167", pg.inner_text("#opPos"))
             self.assertIn("Perdita massima", pg.inner_text("#opPos"))
-            self.assertEqual(pg.evaluate("document.querySelectorAll('#anGrid .anR').length"), 4)
-            self.assertEqual(pg.evaluate("document.querySelectorAll('#v-opzioni table').length"), 0)   # tabelle nei popup
+            # report senza OPEX: stati vuoti dichiarati, niente numeri inventati (22/12/2026)
+            for s in ("#sxList", "#oiB", "#calXB"):
+                self.assertEqual(pg.evaluate(f"document.querySelectorAll('{s} .kEm').length"), 1, s)
             self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth"), w)
             self.assertEqual(self.small(pg, "opzioni"), 0)
             pg.click("#opNowM")

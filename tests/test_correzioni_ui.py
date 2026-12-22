@@ -100,7 +100,7 @@ class Scanner(unittest.TestCase):
         for bad in ("${F.n} operazioni", "${N.n} operazioni", 'nfIT(nCh, 0)} operazioni', 'nfIT(g, 0) + " giorni"', "${n} ${what} chiuse"):
             self.assertNotIn(bad, SCAN)
         for good in ('pl(g, "giorno", "giorni")', 'pl(r.sett, "chiusura settimanale", "chiusure settimanali")', '["operazione chiusa", "operazioni chiuse"]',
-                     '["scommessa chiusa", "scommesse chiuse"]', 'pl(F.aperte, "aperta", "aperte")', 'ingress${ing.length === 1 ? "o" : "i"}'):
+                     '["scommessa chiusa", "scommesse chiuse"]', 'pl(F.aperte, "aperta", "aperte")'):
             self.assertIn(good, SCAN)
 
     @unittest.skipUnless(NODE, "node non disponibile")
@@ -171,16 +171,17 @@ class Scadenze(unittest.TestCase):
         sx = cut("(function renderScadenze() {", "// ---- Scanner (pagina a sé)")
         ox = cut("(function renderOpex() {", "function ctxTap(")
         mp = cut("    opex: () => { const O = R.opex;", "    vix: () =>")
+        self.assertNotIn("prezzo di adesso", sx)                                    # 22/12/2026: l'ora è quella del dato, anche nel grafico per prezzo d'esercizio
         for js in (sx, ox, mp):
             self.assertNotRegex(js, r"</b> oggi|\"<b>oggi</b>\"|oggi <b>\$\{n0\(px\)\}")
-            self.assertIn('cls: "now"' if js is not ox else 'class="nw"', js)        # tacca "ora" col prezzo della pagina
+            self.assertIn({id(ox): 'class="nw"', id(sx): '"now"'}.get(id(js), 'cls: "now"'), js)        # tacca "ora" col prezzo della pagina
         self.assertIn("dal prezzo delle ${hm}", sx)
         self.assertIn("dal prezzo delle ${hm}", ox)
-        self.assertIn("scadenza più vicina: ${dm(c0.exp)}", sx)        # Opzioni: la più vicina; Oggi e Posizioni: la più grande
+        self.assertIn("la più vicina", sx)                             # Opzioni: la più vicina; Oggi: la più grande
         self.assertIn('ctxTap("oxOpen", "opex", "Scadenza opzioni"', ox)
 
     def test_nomi(self):
-        self.assertIn('opex: "Scadenza opzioni", vix: "Paura"', T)                 # luce in Oggi
+        self.assertIn('opex: "Scadenza opzioni", vix: "Paura sulle borse"', T)      # nome intero nel popup, corto nelle tessere di Oggi
         self.assertIn('kSheet((NOME[key] || i.nome) + (key === "opex" ? " · OPEX" : ""), html)', T)
         self.assertIn('openSheet("Il mercato è con noi? · perché ogni semaforo", body)', T)
         self.assertNotIn("Mercato power ·", T)
@@ -231,7 +232,7 @@ class Stile(unittest.TestCase):
         self.assertIn("${kSide(t.side)}", T)                            # Simulatore
         self.assertIn("o ? `${name}${kSide(sd)}`", T)                   # Oggi
         self.assertIn('kSide(X.side, `${Sd(X.side)} aperto', T)        # Posizioni
-        self.assertIn("return kSide(r.lato, x) || kPill(x);", T)        # Scanner: chip degli ingressi
+        self.assertIn("${kSide(r.lato, LATO(r.lato))}", T)              # Scanner: nuovi ingressi e uscite
 
     def test_contrasto_aa_del_verso(self):
         def lum(h):

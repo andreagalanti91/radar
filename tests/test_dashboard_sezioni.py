@@ -1,4 +1,4 @@
-"""Struttura delle sezioni (radar/dashboard_template.html): menu a 6 voci nel markup (Scanner dal 25/11; Opzioni aggiunta dal JS con OPZIONI_ON, di nuovo attiva dal 27/11) uguale su telefono e desktop, Book e "Come funziona"
+"""Struttura delle sezioni (radar/dashboard_template.html): menu a 7 voci (22/12/2026: Oggi, Posizioni, Opzioni, Scanner, Grafico, Notizie, Altro; in Altro Wallet, CopyTrading e Simulatore) uguale su telefono e desktop, Book e "Come funziona"
 fuori dal menu, vecchi indirizzi reindirizzati, Liquidazioni pagina a sé, card di Oggi con le diciture obbligatorie. Niente rete."""
 import re
 import tempfile
@@ -9,7 +9,8 @@ from radar.dashboard import render
 
 ROOT = Path(__file__).resolve().parents[1]
 T = (ROOT / "radar" / "dashboard_template.html").read_text()
-MENU = [("oggi", "Oggi"), ("posizioni", "Posizioni"), ("wallet", "Wallet"), ("scanner", "Scanner"), ("grafico", "Grafico"), ("simulatore", "Simulatore"), ("notizie", "Notizie")]   # Simulatore (era Movimenti) dal 03/12/2026   # Liquidazioni fuori dal menu dal 24/11 (LIQ_ON); Wallet (posizioni reali) dal 27/11/2026
+MENU = [("oggi", "Oggi"), ("posizioni", "Posizioni"), ("opzioni", "Opzioni"), ("scanner", "Scanner"), ("grafico", "Grafico"), ("notizie", "Notizie"), ("altro", "Altro")]   # 22/12/2026 (utente)
+ALTRO = [("wallet", "Wallet"), ("seguiti", "CopyTrading"), ("simulatore", "Simulatore")]   # dentro Altro; «CopyTrading» era «Wallet seguiti»
 CORTE = {"Liquidazioni": "Liquid."}   # etichette accorciate nella barra in basso del telefono
 
 
@@ -19,13 +20,13 @@ def _nav(src, pat):
 
 
 class TestMenu(unittest.TestCase):
-    def test_sei_voci_stesso_ordine(self):
-        for pat, short in ((r'<aside class="side">.*?<nav aria-label="Sezioni">(.*?)</nav>', {}), (r'<nav class="tabbar" aria-label="Sezioni">(.*?)</nav>', CORTE)):
+    def test_sette_voci_stesso_ordine(self):
+        for pat, short, extra in ((r'<aside class="side">.*?<nav aria-label="Sezioni">(.*?)</nav>', {}, ALTRO), (r'<nav class="tabbar" aria-label="Sezioni">(.*?)</nav>', CORTE, [])):
             box, links = _nav(T, pat)
-            self.assertEqual([(h, t) for h, v, t in links], [(h, short.get(t, t)) for h, t in MENU])
+            self.assertEqual([(h, t) for h, v, t in links], [(h, short.get(t, t)) for h, t in MENU + extra])   # sul desktop le tre sezioni di Altro stanno sotto la voce
             self.assertTrue(all(h == v for h, v, _ in links))
-            self.assertEqual(box.count("<a "), 7)
-            for w in ("Book", "Come funziona", "Storico", "#book", "#metodo", "Liquid", "#liquidazioni", "Opzioni", "#opzioni"):
+            self.assertEqual(box.count("<a "), len(MENU + extra))
+            for w in ("Book", "Come funziona", "Storico", "#book", "#metodo", "Liquid", "#liquidazioni", "Wallet seguiti"):
                 self.assertNotIn(w, box)
         self.assertNotIn("Navigazione", T)
         # barra in basso a scorrimento (27/11/2026): voci a larghezza naturale, etichette intere, scroll-snap, nessuna colonna fissa
@@ -35,7 +36,7 @@ class TestMenu(unittest.TestCase):
         for w in ("display:flex", "overflow-x:auto", "scroll-snap-type:x", "scrollbar-width:none", "mask-image"):
             self.assertIn(w, tbs)
         a = re.search(r"\.tabbar a\{[^}]*\}", T).group(0)
-        self.assertIn("min-width:70px", a)
+        self.assertIn("min-width:44px", a)                                       # 22/12/2026: sette voci tutte in vista anche a 360 px
         self.assertIn("min-height:52px", a)
         self.assertIn("white-space:nowrap", a)
         self.assertNotIn("font-size:.62rem", T)                                  # niente etichette rimpicciolite
@@ -43,9 +44,15 @@ class TestMenu(unittest.TestCase):
         self.assertIn("tabCenter(route._n++ > 0);", T)                            # voce attiva al centro a ogni cambio di vista
         self.assertNotIn('href="#profilo"', re.search(r'<nav class="tabbar" aria-label="Sezioni">(.*?)</nav>', T, re.S).group(1))
 
+    def test_altro(self):   # 22/12/2026: tre schede; dentro le sezioni la voce Altro resta accesa e c'è il ritorno
+        v = T[T.index('<div class="view" id="v-altro"'):]
+        v = v[:v.index('<div class="view"', 10)]
+        self.assertEqual(re.findall(r'<a class="k-card altC" href="#(\w+)">.*?<b>([^<]+)</b>', v), ALTRO)
+        self.assertNotIn("Wallet seguiti", T)
+
     def test_ogni_voce_ha_la_sua_pagina_e_icona(self):
         pages = "".join(f.read_text() for f in (ROOT / "radar" / "pages").glob("*.html"))
-        for v, _ in MENU + [("liquidazioni", ""), ("opzioni", "")]:
+        for v, _ in MENU + ALTRO + [("liquidazioni", "")]:
             self.assertIn(f'<div class="view" id="v-{v}"', T + pages)
         for ico in re.findall(r'<use href="#([\w-]+)"/>', T):
             self.assertIn(f'<symbol id="{ico}"', T)
@@ -61,7 +68,7 @@ class TestMenu(unittest.TestCase):
         self.assertIn('liquidazioni: LIQ_ON ? "liquidazioni" : "grafico"', alias)   # #liquidazioni porta a Grafico finché LIQ_ON = false
         self.assertIn('history.replaceState(null, "", "#" + ok)', T)            # l'indirizzo vecchio viene riscritto
         views = re.search(r"const VIEWS = \[([^\]]*)\]", T).group(1)
-        self.assertEqual(re.findall(r'"(\w+)"', views), ["oggi", "posizioni", "wallet", "scanner", "grafico", "simulatore", "notizie", "metodo", "profilo"])   # Profilo dal 27/11/2026: dall'avatar, fuori dalla barra
+        self.assertEqual(re.findall(r'"(\w+)"', views), ["oggi", "posizioni", "wallet", "scanner", "grafico", "simulatore", "notizie", "altro", "metodo", "profilo"])   # Profilo dal 27/11/2026: dall'avatar, fuori dalla barra
         self.assertIn('.concat(OPZIONI_ON ? ["opzioni"] : [], LIQ_ON ? ["liquidazioni"] : [], BOOK_ON ? ["book"] : [], SEG_ON ? ["seguiti"] : [])', T)   # Wallet seguiti dal 05/12/2026; Breve tolta il 14/12/2026
         self.assertIn('breve: "posizioni"', alias)                               # #breve: registro delle operazioni brevi in Posizioni
         self.assertIn('opzioni: OPZIONI_ON ? "opzioni" : "oggi"', alias)            # #opzioni porta a Oggi finché OPZIONI_ON = false
@@ -71,10 +78,7 @@ class TestMenu(unittest.TestCase):
         self.assertLess(T.index("const OPZIONI_ON = true;"), T.index("(function renderOpzioni()"))   # dichiarata prima dell'uso
         self.assertIn('const L = $("opLine"); if (!L || !OPZIONI_ON) return;', T)  # riga in Oggi solo con il flag
         self.assertIn('<div class="view" id="v-opzioni" hidden>', T)
-        self.assertNotIn('href="#opzioni" data-v="opzioni"', T.split("<script")[0])   # voce aggiunta dal JS, prima di Scanner
-        self.assertIn('[OPZIONI_ON, "opzioni", "opz", "Opzioni", "scanner"]', T)   # 04/12/2026: un ciclo solo per le tre voci riaccendibili
-        self.assertIn("if (on && viewEl(v))", T)
-        self.assertIn("/* 8 voci (Opzioni nel menu dal 27/11, OPZIONI_ON): etichette intere, la barra scorre */", T)
+        self.assertEqual(T.count('<a href="#opzioni" data-v="opzioni">'), 2)   # nel markup dal 22/12/2026, menu e barra
 
     def test_book_spento_ma_presente(self):
         self.assertIn("const BOOK_ON = false;", T)                              # una riga per riaccenderlo
@@ -103,18 +107,18 @@ class TestStruttura(unittest.TestCase):
 
     def test_oggi(self):
         o = self._view("oggi")
-        # dashboard (03/12): riepilogo · posizioni · pre-analisi e prossima decisione · 30 giorni · mercato · notizie (tests/test_oggi_schede.py)
-        ids = ('id="kSum"', 'id="posLine"', 'id="pvQ"', 'id="cnCard"', 'id="cxCard"', 'id="todayN"')
+        # dashboard (22/12): riepilogo · posizioni · mercato · notizie; pre-analisi e 30 giorni solo in Posizioni (tests/test_oggi_schede.py)
+        ids = ('id="kSum"', 'id="posLine"', 'id="cxCard"', 'id="todayN"')
         for i in ids:
             self.assertIn(i, o)
         for a, b in zip(ids, ids[1:]):
             self.assertLess(o.index(a), o.index(b))
-        for i in ('id="wkHero"', 'id="pvCard"', 'id="wkChart"', 'id="lvCard"'):
+        for i in ('id="wkHero"', 'id="pvQ"', 'id="cnCard"', 'id="wkChart"', 'id="lvCard"'):
             self.assertNotIn(i, o)
 
     def test_posizioni_grafico_simulatore(self):
         p, g, m = self._view("posizioni"), self._view("grafico"), self._view("simulatore")
-        for i in ('id="wkHero"', 'id="ethCard"', 'id="pvCard"', 'id="wkDlg"'):
+        for i in ('id="wkHero"', 'id="ethCard"', 'id="fsCard"', 'id="pvQ"', 'id="cnCard"', 'id="wkDlg"'):
             self.assertIn(i, p)
         for i in ('id="gxCard"', 'id="gxTf"', 'id="gxSw"', 'id="gxChart"', 'id="gxTbl"'):
             self.assertIn(i, g)
@@ -161,7 +165,7 @@ class TestStruttura(unittest.TestCase):
         self.assertIn('<p class="cxNote">${esc(C.note)}</p>', T)
         # con report.mercato la scheda diventa "Mercato power" (tests/test_mercato.py) e il Contesto passa nel suo pannello
         self.assertIn("if (!rows.length || MP) return;", T)
-        self.assertIn('${ctxC ? sec("Contesto di mercato e politica economica", ctxPanel(ctxC)) : ""}', T)
+        self.assertIn('<summary>Contesto di mercato e politica economica: dettagli e fonti</summary><div class="k-detB">${ctxPanel(ctxC)}</div>', T)
         from radar import cone, context
         self.assertTrue(context.NOTE.startswith("Contesto, non segnale"))
         self.assertIn("Probabilità calcolate dalla volatilità attuale, non dalla direzione", Path(cone.__file__).read_text())
