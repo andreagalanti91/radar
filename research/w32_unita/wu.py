@@ -39,19 +39,23 @@ def operazioni_opzioni() -> list[dict]:
     return out
 
 
-def conto_opzioni(rw: pd.Series, close: pd.Series, ops: list[dict], quota: float = 0.05) -> tuple[pd.Series, list[dict]]:
-    """Conto BTC: W3.2 sul (1 − quota) del conto più un'opzione a ogni segnale, premio = quota del conto all'ingresso."""
-    ix = rw.index; b = np.ones(len(ix)); cassa, viva, esiti = 1.0, None, []; da = {o["entra"]: o for o in ops}; prima = 1.0
+def conto_opzioni(rw: pd.Series, close: pd.Series, ops: list[dict], quota: float = 0.05, ingressi=()) -> tuple[pd.Series, list[dict]]:
+    """Conto BTC: W3.2 sul (1 − quota) del conto più un'opzione a ogni segnale, premio = quota del conto all'ingresso.
+    DEVIAZIONE 1: il capitale di W3.2 si fissa agli `ingressi` di W3.2 e poi segue solo i propri rendimenti; utili e perdite
+    dell'opzione entrano nella posizione di W3.2 soltanto all'ingresso successivo."""
+    ix = rw.index; b = np.ones(len(ix)); viva, esiti = None, []; da = {o["entra"]: o for o in ops}; ing = set(pd.to_datetime(list(ingressi)))
+    prima, w = 1.0, 1.0 - quota; fermo = quota                                # conto = w (W3.2) + fermo (liquidità) + opzione
     for i, g in enumerate(ix):
-        cassa += prima * (1 - quota) * rw.iloc[i]
+        if g in ing: val = prima - w - fermo; w = (1 - quota) * prima; fermo = prima - w - val
+        w *= 1 + rw.iloc[i]
         if g in da:
-            o = da[g]; viva = dict(o, premio=quota * prima, v0=bs(o["tipo"], close.shift(1).get(g, close[g]), o["k"], (o["scad"] - g).days / 365, o["iv"])); cassa -= viva["premio"]
+            o = da[g]; viva = dict(o, premio=quota * prima, v0=bs(o["tipo"], close.shift(1).get(g, close[g]), o["k"], (o["scad"] - g).days / 365, o["iv"])); fermo -= viva["premio"]
         val = 0.0
         if viva:
             if g >= viva["fine"]:
-                cassa += viva["premio"] * viva["mult"]; esiti.append(dict(n=viva["n"], entra=viva["entra"], fine=g, premio=viva["premio"], utile=viva["premio"] * (viva["mult"] - 1))); viva = None
+                fermo += viva["premio"] * viva["mult"]; esiti.append(dict(n=viva["n"], entra=viva["entra"], fine=g, premio=viva["premio"], utile=viva["premio"] * (viva["mult"] - 1))); viva = None
             else: val = viva["premio"] * bs(viva["tipo"], close[g], viva["k"], (viva["scad"] - g).days / 365, viva["iv"]) / viva["v0"]
-        prima = b[i] = cassa + val
+        prima = b[i] = w + fermo + val
     return pd.Series(b, ix), esiti
 
 

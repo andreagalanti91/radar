@@ -16,6 +16,12 @@ class T(unittest.TestCase):
         b, e = U.conto_opzioni(z, c, o, .05); self.assertAlmostEqual(b.iloc[-1], 1.10); self.assertAlmostEqual(b.iloc[1], 1.0); self.assertAlmostEqual(b.iloc[2], 1.0, 9); self.assertLess(b.iloc[5], 1.0); self.assertAlmostEqual(e[0]["utile"], .10)
         self.assertAlmostEqual(U.conto_opzioni(z + .01, c, [], 0.0)[0].iloc[-1], 1.01 ** 10)
 
+    def test_quantita_ferma(self):
+        ix = pd.date_range("2024-01-01", periods=10); z = pd.Series(0.0, ix); z.iloc[2:8] = .10; c = pd.Series(100.0, ix)
+        o = [dict(n=1, entra=ix[2], fine=ix[4], scad=ix[4], k=100.0, tipo="C", iv=.5, mult=21.0)]       # l'opzione raddoppia il conto a metà operazione
+        b, _ = U.conto_opzioni(z, c, o, .05, [ix[2]]); self.assertAlmostEqual(b.iloc[-1], .95 * 1.1 ** 6 + .05 * 21)   # W3.2 non si ingrandisce
+        z.iloc[9] = .10; b2, _ = U.conto_opzioni(z, c, o, .05, [ix[2], ix[9]]); self.assertAlmostEqual(b2.iloc[-1], b.iloc[-1] * (1 + .95 * .10))
+
     def test_operazione_di_dicembre(self):
         o = U.operazioni_opzioni(); self.assertEqual([x["n"] for x in o], list(range(10, 24))); self.assertAlmostEqual(1480.94 * (o[-1]["mult"] - 1), 8338.62, 2)
 

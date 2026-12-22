@@ -62,10 +62,14 @@ def main():
     pd.DataFrame(tab).to_csv(HERE / "operazioni_alt.csv", index=False)
 
     p("\n2. OPZIONI + W3.2 nello stesso conto, 10.000 $ dal 2021 al 21/12/2026"); ops = U.operazioni_opzioni(); rw = e["BTC"].pct_change().fillna(0); cl = FF["BTC"]["close"]; et = e["ETH"].reindex(ix) / e["ETH"].iloc[0]
-    con = lambda o, q=.05: (lambda z: ((z[0] + et) / 2, z[1]))(U.conto_opzioni(rw, cl, o, q))  # noqa: E731
+    ing = [t["entry"] for t in det["BTC"]["trades"] + ([det["BTC"]["open"]] if det["BTC"]["open"] else [])]
+    con = lambda o, q=.05: (lambda z: ((z[0] + et) / 2, z[1]))(U.conto_opzioni(rw, cl, o, q, ing))  # noqa: E731
     base, esi = con(ops); best = sorted(esi, key=lambda x: -x["utile"])[:2]; nb = [x["n"] for x in best]
     a = riga("W3.2 com'è", core); b = riga("W3.2 + opzioni 5%", base, f"| {len(esi)} opzioni, in guadagno {sum(x['utile'] > 0 for x in esi)}"); sb = riga(f"  senza le 2 migliori (n. {nb})", con([o for o in ops if o["n"] not in nb])[0]); riga("  senza quella di dicembre 2026", con([o for o in ops if o["n"] != 23])[0])
     riga("  premio 2,5%", con(ops, .025)[0]); riga("  premio 10%", con(ops, .10)[0]); solo = U.conto_opzioni(rw * 0, cl, ops, .05)[0]; riga("  solo opzioni BTC, 5% per volta", solo)
+    ver = pd.read_csv(HERE.parent / "opzioni_studio/b0r_prezzi_veri.csv").set_index("entra"); alt = [dict(o, mult=float(ver["mult_veri"][str(o["entra"].date())])) if o["n"] != 23 else o for o in ops]
+    riga("  esiti dal singolo scambio vero (b0r)", con(alt)[0]); riga("  premi pagati il 15% in più", con([dict(o, mult=o["mult"] / 1.15) for o in ops])[0])
+    p("  Operazioni W3.2 dal 2021:", {a_: (len(v["trades"]) + bool(v["open"]), sum(t["pnl"] > 0 for t in v["trades"])) for a_, v in det.items()}, "(totale con aperta, chiuse in guadagno)")
     for l_ in (1.1, 1.2): x = nucleo(6, l_)[0]; riga(f"  W3.2 con leva {l_} (confronto)", (x["BTC"] + x["ETH"].reindex(ix)) / 2)
     m = [(K.num(core[i:j])["mar"], K.num(base[i:j])["mar"]) for i, j in (("2021", "2023"), ("2024", "2026"))]; p("  CAGR/calo W3.2 → con opzioni: 2021–23", m[0], " 2024–26", m[1])
     okop = all(y > x for x, y in m) and sb["finale"] >= .95 * a["finale"]; p("  OPZIONI:", "conviene unirle" if okop else "non conviene secondo i criteri")

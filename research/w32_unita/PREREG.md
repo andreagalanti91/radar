@@ -34,3 +34,8 @@ Dati già visti in `opzioni_studio` (niente batte le 7 regole): qui **non è una
 ## Già noto e attesa
 Lezioni 110, 111, 123, 131, 157: W3.2 non si trasferisce alle altcoin, il cancello riduce i cali, i long sulle piccole perdono. Il flusso fra monete ha informazione (156, 161), ma su questi stessi dati.
 S3 e S4 combinano cose già viste: un PASSA sarebbe comunque da confermare. **Probabilità attesa: 10–15% per la migliore altcoin, ~65% che le opzioni convengano.** Le operazioni saranno poche: potenza bassa.
+
+## Deviazione 1 (22/12/2026, dopo la prima esecuzione, prima di rieseguire)
+Nella prima esecuzione (nucleo 72.236 $, con opzioni 161.315 $) il conto ingrandiva ogni giorno la posizione di W3.2 con gli utili dell'opzione: nella realtà la quantità è ferma. Ora il capitale di W3.2 si fissa
+ai suoi ingressi (test `test_quantita_ferma`). Il finale atteso è **più basso**. Criteri invariati; parte altcoin invariata. Aggiunte due righe descrittive: esiti dal singolo scambio vero (`b0r_prezzi_veri.csv`)
+e premi del 15% più cari.
