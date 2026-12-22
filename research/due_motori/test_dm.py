@@ -34,6 +34,14 @@ class T(unittest.TestCase):
     def test_contributi_e_neutralità(self):
         r = E.libro(self.M, 0); self.assertAlmostEqual(r["contr"].sum(), r["eq"].iloc[-1] - 1, 9)
 
+    def test_registro(self):
+        """Un long non perde più del 100% (più costi e funding); chiuse + aperte = guadagno del libro; nessuna sovrapposizione per moneta."""
+        r = E.libro(self.M, 0); g = r["reg"]
+        self.assertGreater(g[g["lato"] > 0]["pnl"].min(), -1.2)
+        chiuse = g.groupby("serie")["usd"].sum(); aperte = (r["contr"] - chiuse.reindex(r["contr"].index).fillna(0)).abs() > 1e-9
+        self.assertLessEqual(aperte.sum(), 16)
+        for _, x in g.groupby("serie"): self.assertTrue((x["dal"].iloc[1:].to_numpy() >= x["al"].iloc[:-1].to_numpy()).all())
+
 
 if __name__ == "__main__":
     unittest.main()

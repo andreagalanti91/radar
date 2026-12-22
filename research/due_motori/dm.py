@@ -58,13 +58,18 @@ def libro(M: dict, g: int, d: D = D(), mult: float = 1.0, senza: np.ndarray | No
     cal, O, C, F = M["cal"], M["O"], M["C"], M["F"]
     N, K = O.shape; q = np.zeros(K); ult = np.full(K, np.nan); cassa = 1.0
     eq, eo, ordini, rot, contr = np.ones(N), np.ones(N), np.zeros(N), np.zeros(N), np.zeros(K)
-    dow = cal.dayofweek.to_numpy(); u = L.U(n_min=2, quota=0.5)
+    dow = cal.dayofweek.to_numpy(); u = L.U(n_min=2, quota=0.5); reg, ap = [], {}      # registro delle posizioni chiuse e aperte
+
+    def chiudi(x, i, resta=0.0):      # resta: valore della posizione opposta aperta nello stesso ordine (non è perdita di quella chiusa)
+        a = ap.pop(x); reg.append(dict(serie=M["serie"][x], lato=a[1], dal=cal[a[0]], al=cal[i], pnl=(contr[x] + resta - a[2]) / a[3], val=a[3] / a[4], usd=contr[x] + resta - a[2]))
+
     for i in range(2, N):
         v = np.flatnonzero(q)
         via = v[~np.isfinite(O[i, v])]                                                        # delistata: ultimo prezzo, slittamento 1%
         if len(via):
             c = np.abs(q[via]) * ult[via] * (L.COMM + L.SLIP_DELIST) * mult
             cassa += (q[via] * ult[via] - c).sum(); contr[via] += q[via] * ult[via] - c; q[via] = 0; ordini[i] += len(via)
+            for x in via: chiudi(x, i)
         v = np.flatnonzero(q); e = cassa + (q[v] * O[i, v]).sum(); eo[i] = e
         if dow[i] == g:
             j = i - 2; amm = ammesse(M, j, d)
@@ -76,15 +81,19 @@ def libro(M: dict, g: int, d: D = D(), mult: float = 1.0, senza: np.ndarray | No
             nuovo = np.where(w != 0, w * e / np.where(np.isfinite(O[i]), O[i], 1.0), 0.0)
             with np.errstate(all="ignore"): r = q / nuovo
             fermo = (q != 0) & (nuovo != 0) & (r > 1 - d.fascia) & (r < 1 / max(1 - d.fascia, 1e-9)) if d.fascia > 0 else np.zeros(K, bool)
-            nuovo = np.where(fermo, q, nuovo); dq = nuovo - q; m = np.flatnonzero(dq)
+            nuovo = np.where(fermo, q, nuovo); dq = nuovo - q; m = np.flatnonzero(dq); vecchio, c0 = q, contr.copy()
             va = np.abs(dq[m]) * O[i, m]; c = va * (L.COMM + L.slip(M["liq"][j, m])) * mult
             cassa -= (dq[m] * O[i, m]).sum() + c.sum(); contr[m] -= dq[m] * O[i, m] + c; q = nuovo
             ordini[i] += len(m); rot[i] = va.sum() / e
+            for x in m:
+                if vecchio[x] * nuovo[x] > 0 and abs(nuovo[x]) > abs(vecchio[x]): a = ap[x]; ap[x] = (*a[:3], a[3] + abs(dq[x]) * O[i, x], a[4])   # aggiunta: conta nel capitale messo
+                if vecchio[x] and vecchio[x] * nuovo[x] <= 0: chiudi(x, i, nuovo[x] * O[i, x])
+                if nuovo[x] and vecchio[x] * nuovo[x] <= 0: ap[x] = (i, int(np.sign(nuovo[x])), contr[x] + nuovo[x] * O[i, x] if vecchio[x] else c0[x], abs(nuovo[x]) * O[i, x], e)
         v = np.flatnonzero(q)
         fu = q[v] * O[i, v] * F[i, v]; cassa -= fu.sum(); contr[v] -= fu
         ult[v] = C[i, v]; eq[i] = cassa + (q[v] * C[i, v]).sum()
     contr[v] += q[v] * ult[v]
-    return dict(eq=pd.Series(eq, cal), eo=pd.Series(eo, cal), ordini=pd.Series(ordini, cal), rot=pd.Series(rot, cal), contr=pd.Series(contr, M["serie"]))
+    return dict(eq=pd.Series(eq, cal), eo=pd.Series(eo, cal), ordini=pd.Series(ordini, cal), rot=pd.Series(rot, cal), contr=pd.Series(contr, M["serie"]), reg=pd.DataFrame(reg))
 
 
 def fattori(M: dict, d: D, btc: pd.DataFrame) -> pd.DataFrame:
