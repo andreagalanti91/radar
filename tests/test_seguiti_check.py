@@ -457,7 +457,7 @@ class RicercaCandidati(unittest.TestCase):
 
 
 class Pagina(unittest.TestCase):
-    """Pagina Wallet seguiti: validita.json pubblicato se c'è, etichetta per wallet e sezione «Proposte»."""
+    """Pagina Wallet seguiti: validita.json pubblicato se c'è (lo usa il controllo giornaliero, non la pagina)."""
 
     def test_pubblicazione_facoltativa(self):
         from radar.dashboard import pubblica_seguiti
@@ -473,12 +473,8 @@ class Pagina(unittest.TestCase):
             pubblica_seguiti(site, dati)
             self.assertTrue((site / "seguiti" / "validita.json").exists())
         js = (root / "radar" / "pages" / "seguiti.js").read_text()
-        self.assertIn('get("validita.json").catch(() => null)', js)     # senza il file la pagina resta com'era
-        self.assertIn("${vList(w.indirizzo)}", js)
-        self.assertIn('root.querySelector("#sgProp").innerHTML = propHtml()', js)
-        self.assertIn("Nessuna sostituzione automatica: decidi tu.", js)
-        css = (root / "radar" / "pages" / "seguiti.css").read_text()
-        self.assertIn('#v-seguiti[data-open="1"] #sgProp{display:none}', css)
+        for t in ("validita", "sgProp", "propHtml", "vList"):          # dal 22/12/2026 la pagina mostra solo Wallet 3, senza stato né proposte
+            self.assertNotIn(t, js, t)
 
 
 class Workflow(unittest.TestCase):

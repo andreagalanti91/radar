@@ -309,7 +309,7 @@ class TestVeloce(unittest.TestCase):
         self.assertIn("BTC: nuovi acquisti limite 35.053–79.111 per <b>$4,91M</b> (43 ordini): "
                       "se eseguiti chiude lo short e va long ~70 BTC", t)
         self.assertIn("SOL: apre LONG <b>$62.500</b>", t)
-        self.assertEqual(righe[-1], '<a href="https://andreagalanti91.github.io/radar/#seguiti">Apri la pagina · Wallet seguiti</a>')
+        self.assertEqual(righe[-1], '<a href="https://andreagalanti91.github.io/radar/#seguiti">Apri la pagina · CopyTrading</a>')
 
     def test_un_messaggio_ogni_3_minuti_con_accumulo(self):
         self.api.pos = {"BTC": (-10.0, 45_000, 45_000)}

@@ -546,7 +546,7 @@ class Browser(unittest.TestCase):
             for live in (False, True):
                 if live:
                     pg.evaluate("setLive(52083.26, 0, 'coinbase'); setLiveE(1588.98, 0, 'coinbase')")
-                    pg.wait_for_function("!R.weekly_eth || document.getElementById('ethCard').innerText.includes('$1.589')")
+                    pg.wait_for_function("!R.weekly_eth || document.getElementById('ethCard').innerText.includes('1.589')")
                 A = pg.evaluate(Q)
                 self.assertEqual(A["o"], A["p"], f"{nome}, live={live}")
                 for d in A["d"]:

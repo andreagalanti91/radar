@@ -266,7 +266,7 @@ def messaggio(nome: str, eventi: list[dict], foto: dict, doc: dict, dal_ms: int 
     det = [f"Fotografia delle {t:%H:%M} UTC del {t:%d/%m}, API pubblica di Hyperliquid; confronto con il giro precedente.",
            "Avviso su posizioni nuove, chiuse o girate sopra il 25% del conto o 1 M$, e su BTC/ETH che cambiano lato.",
            "Solo osservazione: mai un segnale per W3.2, mai un ordine reale."]
-    return T.msg(T.head("👛", None, titolo), *righe, T.details(*det), T.foot("seguiti", "Wallet seguiti"))
+    return T.msg(T.head("👛", None, titolo), *righe, T.details(*det), T.foot("seguiti", "CopyTrading"))
 
 
 # ------------------------------------------------------------------ giro
@@ -602,7 +602,7 @@ def messaggio_veloce(nome: str, eventi: list[dict], ora_ms: int, copiato: bool =
         righe.append("Copia sulla carta: si allinea al prossimo giro orario.")
     righe.append(T.details("API pubblica di Hyperliquid, controllo ogni ~90 s; confronto con l'ultimo avviso. "
                            "Solo osservazione: mai un segnale per W3.2, mai un ordine reale."))
-    righe.append(f'<a href="{PAGINA}">Apri la pagina · Wallet seguiti</a>')
+    righe.append(f'<a href="{PAGINA}">Apri la pagina · CopyTrading</a>')
     return T.msg(*righe)
 
 

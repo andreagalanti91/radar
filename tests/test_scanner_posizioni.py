@@ -58,7 +58,7 @@ class Markup(unittest.TestCase):
     def test_blocco_e_codice(self):
         v = T[T.index('<div class="view" id="v-scanner"'):T.index("<!-- ============ GRAFICO")]
         self.assertIn('id="scPosB"', v)
-        self.assertLess(v.index('id="scIng"'), v.index('id="scPos"'))
+        self.assertLess(v.index('id="scMov"'), v.index('id="scPos"'))
         self.assertLess(v.index('id="scPos"'), v.index('id="scReg"'))
         js = T[T.index("function renderScanner()"):T.index("// ---- Scommesse sulla carta")]
         self.assertNotIn("VAR", js)                       # solo la variante 1: niente ramo delle tessere
@@ -153,7 +153,7 @@ class NelBrowser(unittest.TestCase):
 
     def test_riepilogo_semafori_avviso(self):
         pg = self.pagina(400)
-        pg.click("#scTb-settimana")                                   # riepilogo nella scheda Settimana
+        pg.click("#scTb-mercato")                                     # riepilogo nella scheda Mercato (22/12/2026)
         s = " ".join(pg.inner_text("#scSum").split())
         self.assertIn("Long 2", s)
         self.assertIn("+15,0%", s)                                    # media dei long aperti (10 e 20)

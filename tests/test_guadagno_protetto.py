@@ -57,7 +57,7 @@ class Browser(tc.Browser):
                 pg.inner_text("#wkHero").replace("\n", " "), pg.inner_text("#ethCard").replace("\n", " "))
 
     def stop_usd(self, pg, card):   # importo della riga «Stop automatico» della scheda
-        return pg.locator(f"#{card} .psExit .k-row").first.locator(".rv b").inner_text()
+        return pg.locator(f"#{card} .psExit .r").first.locator(".z b").inner_text()
 
 
 class ShortInGuadagno(Browser):
@@ -66,8 +66,8 @@ class ShortInGuadagno(Browser):
         oggi, btc, eth = self.leggi(pg)
         self.assertIn("Guadagno protetto allo stop: BTC +3,4% (+$1.001) · ETH +1,0% (+$232).", oggi)   # (65.285,70 − 63.052,38)/65.285,70 = 3,42%
         self.assertIn("Vale se lo stop scatta al livello, escluso lo slittamento; importo al netto delle commissioni stimate.", oggi)
-        self.assertIn("Guadagno protetto allo stop di $63.052: +3,4% (+$1.001) · vale se lo stop scatta al livello, escluso lo slittamento; importo al netto delle commissioni stimate.", btc)
-        self.assertIn("Guadagno protetto allo stop di $2.105: +1,0% (+$232) · vale se lo stop scatta al livello, escluso lo slittamento; importo al netto delle commissioni stimate.", eth)
+        self.assertIn("Guadagno protetto allo stop di $63.052: +3,4% (+$1.001) · commissioni comprese, slittamento escluso.", btc)
+        self.assertIn("Guadagno protetto allo stop di $2.105: +1,0% (+$232) · commissioni comprese, slittamento escluso.", eth)
         self.assertEqual((self.stop_usd(pg, "wkHero"), self.stop_usd(pg, "ethCard")), ("+$1.001", "+$232"))   # stesso importo di «Stop automatico»
         self.assertNotIn("Perdita massima", oggi + btc + eth)
         self.assertEqual(self.errs, [])
@@ -80,8 +80,8 @@ class ShortInGuadagno(Browser):
         sb, se = tc.usd(1001 * 7000 / 30000), tc.usd(232 * 3000 / 30000)                       # $234, $23: × capitale dell'utente / del report
         self.assertEqual((self.stop_usd(pg, "wkHero"), self.stop_usd(pg, "ethCard")), ("+" + sb, "+" + se))
         self.assertIn(f"BTC +3,4% (+{sb}) · ETH +1,0% (+{se})", oggi)
-        self.assertIn(f"+3,4% (+{sb}) · vale se lo stop scatta al livello, escluso lo slittamento; importo al netto delle commissioni stimate", btc)
-        self.assertIn(f"+1,0% (+{se}) · vale se lo stop scatta al livello, escluso lo slittamento; importo al netto delle commissioni stimate", eth)
+        self.assertIn(f"+3,4% (+{sb}) · commissioni comprese, slittamento escluso", btc)
+        self.assertIn(f"+1,0% (+{se}) · commissioni comprese, slittamento escluso", eth)
         self.assertEqual(self.errs, [])
         ctx.close()
 
@@ -108,7 +108,7 @@ class SenzaImportoDelServer(Browser):
         oggi, btc, eth = self.leggi(pg)
         self.assertIn("Guadagno protetto allo stop: BTC +3,4% · ETH +1,0%. Vale se lo stop scatta al livello, esclusi slittamento e commissioni.", oggi)
         self.assertNotIn("$", oggi)
-        self.assertIn("Guadagno protetto allo stop di $63.052: +3,4% · vale se lo stop scatta al livello, esclusi slittamento e commissioni.", btc)
+        self.assertIn("Guadagno protetto allo stop di $63.052: +3,4% · slittamento e commissioni esclusi.", btc)
         self.assertEqual(self.errs, [])
         ctx.close()
 
@@ -120,7 +120,7 @@ class SenzaImportoDelServer(Browser):
         ub = W["notional"] * 7000 / 30000 * (65285.7 - 63052.38) / 65285.7                 # % × esposizione × capitale dell'utente / del report
         ue = E["notional"] * 3000 / 30000 * (2125.33 - 2104.95) / 2125.33
         self.assertIn(f"BTC +3,4% (+{tc.usd(ub)}) · ETH +1,0% (+{tc.usd(ue)}). Vale se lo stop scatta al livello, esclusi slittamento e commissioni.", oggi)
-        self.assertIn(f"+3,4% (+{tc.usd(ub)}) · vale se lo stop scatta al livello, esclusi slittamento e commissioni.", btc)
+        self.assertIn(f"+3,4% (+{tc.usd(ub)}) · slittamento e commissioni esclusi.", btc)
         self.assertEqual(self.errs, [])
         ctx.close()
 

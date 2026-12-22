@@ -1,13 +1,13 @@
-"""Wallet seguiti a schede-tabella (21/12/2026). Richiesta dell'utente, con lo screenshot di un terminale Hyperliquid: «In formato tabella
-è più capibile. Ho bisogno che sia ancora più chiaro di così. Operazioni attuali, operazioni future, e altro.»
+"""Pagina CopyTrading, solo Wallet 3 (22/12/2026). Richiesta dell'utente: «manteniamo solo wallet 3 […] Togli elementi superflui. Capire
+bene quando apre short chiude short, apre long chiude long», pagine «più visive con grafici e meno testuali».
 
 Si prova, nel browser vero (Chromium, Playwright) e senza rete, la pagina radar/pages/seguiti.js costruita da radar.dashboard.render:
-- elenco: tabella di confronto (confronto.json) e matrice di correlazione;
-- dettaglio: testata (rendimento ponderato, calo massimo, da quando lo seguiamo, leva ora → se tutti gli ordini, lato rispetto a W3.2) e
-  schede-tabella Posizioni · Ordini · Chiuse · Esecuzioni · Capitale · Rendimento · Copia sulla carta · Metodo in un tablist accessibile,
-  scheda ricordata in localStorage; tabelle ordinabili (aria-sort), righe espandibili, filtro per moneta, pagine;
-- a 400 px ogni riga diventa una riga-scheda (intestazione nascosta, menu «Ordina per») e la pagina non scorre in orizzontale;
-- documenti vecchi senza le chiavi nuove: la scheda si disegna lo stesso;
+- solo Wallet 3: nessuna richiesta ai file degli altri wallet, a validita.json o confronto.json;
+- testata (valore, risultato, long contro short), schede Movimenti · Posizioni · Ordini in un tablist accessibile, scelta ricordata;
+- Movimenti: apre/chiude long/short con parola e lato giusti, risultato sulle chiusure, inversione = due righe, filtri, aumenti e
+  riduzioni nascosti all'inizio, grafico delle operazioni nel tempo; dettaglio nel popup;
+- Posizioni ordinabili (aria-sort), Ordini in scala con il dettaglio, Approfondimenti richiusi con la copia sulla carta;
+- a 360 e 400 px nessuno scorrimento orizzontale; documento vecchio o mancante: stati vuoti chiari, mai «undefined»;
 - grafico: marcatori dei movimenti BTC di un wallet seguito (radar/pages/grafico_famiglie.js, wsEv/wsMk con node; interruttore nel browser).
 Dati: i documenti di data/seguiti/ con le chiavi nuove calcolate da radar.seguiti_metriche e una copia sulla carta di radar.copia_carta."""
 import copy
@@ -155,14 +155,18 @@ class NelBrowser(unittest.TestCase):
         cls.httpd.server_close()
         cls.tmp.cleanup()
 
-    def apri(self, q="&sgw=3&w=1", w=1280, ctx=None, hash_="#seguiti", pagina="index.html"):
+    def apri(self, q="", w=1280, ctx=None, hash_="#seguiti", pagina="index.html", doc=None):
         ctx = ctx or self.b.new_context(viewport={"width": w, "height": 900})
         ctx.add_init_script("try { if (!sessionStorage.getItem('x')) { localStorage.setItem('radarSg.live', '0'); sessionStorage.setItem('x', '1'); } } catch (_) {}")
         pg = ctx.new_page()
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
         port = self.httpd.server_address[1]
+        self.chieste = []
+        pg.on("request", lambda r: self.chieste.append(r.url))
         pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{port}/") else r.abort())
+        if doc is not None:                                      # documento di Wallet 3 sostituito ({} = assente)
+            pg.route(f"**/seguiti/{W3}.json", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(doc)) if doc else r.fulfill(status=404, body=""))
         pg.goto(self.url.replace("index.html", pagina) + q + hash_)
         if hash_ == "#seguiti":
             pg.wait_for_function("document.getElementById('v-seguiti').dataset.ready === '1'", timeout=20000)
@@ -172,48 +176,161 @@ class NelBrowser(unittest.TestCase):
         pg.click(f"#sgTabs [data-tab='{k}']")
         pg.wait_for_function(f"document.querySelector('#sgTab_{k}').getAttribute('aria-selected') === 'true'", timeout=5000)
 
+    def ops(self):
+        o = self.docs[W3]["operazioni"]
+        return [x for x in o["chiuse"] + o["aperte"] if not x.get("polvere")]
+
+    def attesi(self):
+        """Aperture e chiusure attese dalla storia, dalla più recente: (secondi, 1 = apre, azione, moneta, risultato delle chiusure)."""
+        from datetime import datetime
+        sec = lambda x: int(datetime.fromisoformat(x.replace("Z", "+00:00")).timestamp())
+        L = []
+        for o in self.ops():
+            for t, k, *_ in o["eventi"]:
+                if k == "a":
+                    L.append((t, 1, "apre_" + o["lato"], o["moneta"], None))
+                elif k == "c":
+                    L.append((sec(o["chiusa_il"]), 0, "chiude_" + o["lato"], o["moneta"], o["netto"]))
+        return sorted(L, key=lambda x: (-x[0], -x[1]))
+
+    def tutte(self, pg):
+        while pg.locator("#sgMov [data-piu]").count():
+            pg.click("#sgMov [data-piu]")
+        return pg.eval_on_selector_all("#sgMov .sg-mv", "R => R.map(r => ({ az: r.dataset.az, t: r.innerText.replace(/\\s+/g, ' '), res: (r.querySelector('.r b') || {}).className || '', pill: (r.querySelector('.sg-az') || {}).className, svg: r.querySelectorAll('.sg-az svg').length }))")
+
+    def test_solo_wallet_3(self):
+        pg, errs, ctx = self.apri()
+        self.assertEqual(pg.inner_text("#v-seguiti h1"), "CopyTrading")
+        t = pg.inner_text("#v-seguiti")
+        self.assertIn("Wallet 3", t)                                                         # il trader resta identificato con l'indirizzo
+        for x in ("Wallet 1", "Wallet 2", "Wallet seguiti", "Confronto", "Proposte", "Ancora valido"):
+            self.assertNotIn(x, t)
+        dati = sorted({u.split("/seguiti/")[1].split("?")[0] for u in self.chieste if "/seguiti/" in u})
+        self.assertEqual(dati, sorted(["elenco.json", "copia_carta.json", f"{W3}.json"]))
+        self.assertFalse([u for u in self.chieste if W1 in u or W2 in u])
+        self.assertEqual(errs, [])
+        ctx.close()
+
     def test_testata(self):
         pg, errs, ctx = self.apri()
-        h = pg.inner_text("#sgHead")
-        R = self.docs[W3]["rendimento"]
-        for t in ("Rendimento ponderato", "Calo massimo", "Da quando lo seguiamo", "Leva", "Rispetto a W3.2", "Stesso lato di W3.2", "aggiornato il"):
+        h, d = pg.inner_text("#sgHead"), self.docs[W3]
+        for t in ("Valore del conto", "Risultato", "Da quando lo seguiamo", "Posizioni aperte", "Ancora in corso", "aggiornato il"):
             self.assertIn(t, h)
-        self.assertIn(f"{R['twr'] * 100:+.1f}%".replace(".", ",").replace("-", "−"), h)
-        self.assertIn("→", pg.inner_text("#sgHead .sg-st .k-stat:last-child"))          # leva ora → se tutti gli ordini
-        tip = pg.get_attribute("#sgHead .sg-w32 .i", "title")
-        self.assertIn("stesso lato 24 giorni", tip)
-        self.assertIn("lato opposto 136", tip)
+        L, Sh = [sum(p["valore"] for p in d["posizioni"] if p["lato"] == x) for x in ("long", "short")]
+        q = pg.eval_on_selector_all("#sgHead .sg-exB i", "B => B.map(b => [b.className, b.getBoundingClientRect().width])")
+        self.assertEqual([x[0] for x in q], [c for c, v in (("l", L), ("s", Sh)) if v])
+        if L and Sh:
+            self.assertAlmostEqual(q[0][1] / (q[0][1] + q[1][1]), L / (L + Sh), delta=.02)      # barra in proporzione
         self.assertEqual(errs, [])
         ctx.close()
 
     def test_schede_tablist_e_scelta_ricordata(self):
         pg, errs, ctx = self.apri()
         tabs = pg.eval_on_selector_all("#sgTabs [role=tab]", "B => B.map(b => [b.dataset.tab, b.getAttribute('aria-selected'), b.getAttribute('aria-controls')])")
-        self.assertEqual([t[0] for t in tabs], ["pos", "ord", "chiuse", "ese", "cap", "rend", "copia", "met"])
+        self.assertEqual([t[0] for t in tabs], ["mov", "pos", "ord"])
         self.assertEqual(tabs[0][1:], ["true", "sgTabP"])
         self.assertEqual(pg.get_attribute("#sgTabP", "role"), "tabpanel")
-        attesi = {"pos": "#sgPos", "ord": "#sgOrd", "chiuse": "#sgChi", "ese": "#sgEse", "cap": "#sgFlu", "rend": "#sgRend", "copia": "#sgCopia", "met": "#sgMet"}
-        for k, sel in attesi.items():
+        for k, sel in {"mov": "#sgMov", "pos": "#sgPos", "ord": "#sgOrd"}.items():
             self.tab(pg, k)
             self.assertEqual(pg.locator(f"#sgTabP {sel}").count(), 1, k)
             self.assertEqual(pg.get_attribute("#sgTabP", "aria-labelledby"), f"sgTab_{k}")
             self.assertEqual(pg.evaluate("localStorage.getItem('radarSg.tab')"), k)
-        self.tab(pg, "chiuse")
+        self.tab(pg, "pos")
         pg.reload()
         pg.wait_for_function("document.getElementById('sgTabP')", timeout=20000)
-        self.assertEqual(pg.get_attribute("#sgTab_chiuse", "aria-selected"), "true")       # ricordata
-        pg.focus("#sgTab_chiuse")
+        self.assertEqual(pg.get_attribute("#sgTab_pos", "aria-selected"), "true")          # ricordata
+        pg.focus("#sgTab_pos")
         pg.keyboard.press("ArrowRight")                                                     # frecce del tablist
-        self.assertEqual(pg.get_attribute("#sgTab_ese", "aria-selected"), "true")
+        self.assertEqual(pg.get_attribute("#sgTab_ord", "aria-selected"), "true")
+        pg.evaluate("localStorage.setItem('radarSg.tab', 'chiuse')")                        # scheda tolta: si torna ai Movimenti
+        pg.reload()
+        pg.wait_for_function("document.getElementById('sgTabP')", timeout=20000)
+        self.assertEqual(pg.get_attribute("#sgTab_mov", "aria-selected"), "true")
         self.assertEqual(errs, [])
         ctx.close()
 
-    def test_posizioni_ordinabili_ed_espandibili(self):
+    def test_movimenti_quattro_azioni_e_risultato(self):
+        pg, errs, ctx = self.apri()
+        A, R = self.attesi(), self.tutte(pg)
+        self.assertEqual([r["az"] for r in R], [a[2] for a in A])                            # stessa sequenza, dal più recente, solo aperture e chiusure
+        parole = {"apre_long": ("Apre long", "l o"), "chiude_long": ("Chiude long", "l c"), "apre_short": ("Apre short", "s o"), "chiude_short": ("Chiude short", "s c")}
+        for r, a in zip(R, A):
+            testo, forma = parole[a[2]]
+            self.assertTrue(r["t"].startswith(testo), r["t"])
+            self.assertEqual((r["pill"], r["svg"]), (f"sg-az {forma}", 1))
+            if a[4] is None:
+                self.assertIn("valore", r["t"])
+                self.assertEqual(r["res"], "")                                               # un'apertura non è né guadagno né perdita
+            elif 1 <= abs(a[4]) < 1e6:
+                n = f"{int(abs(a[4]) + .5):,}".replace(",", ".")
+                self.assertIn(f"{'+' if a[4] > 0 else '−'}${n}", r["t"])
+                self.assertIn("guadagno" if a[4] > 0 else "perdita", r["t"])
+                self.assertEqual(r["res"], "pos" if a[4] > 0 else "neg")                     # anche una chiusura di short in utile è un guadagno
+        self.assertTrue(any(a[2] == "chiude_short" and a[4] > 1 for a in A))
+        self.assertEqual(errs, [])
+        ctx.close()
+
+    def test_inversione_due_righe(self):
+        A = self.attesi()
+        inv = [(x, y) for x, y in zip(A, A[1:]) if x[0] == y[0] and x[3] == y[3]]
+        self.assertTrue(inv)                                                                 # casi veri nei dati
+        pg, errs, ctx = self.apri()
+        R = [r for r in self.tutte(pg) if "inversione" in r["t"]]
+        self.assertEqual(len(R), 2 * len(inv))
+        for x, y in zip(R[::2], R[1::2]):
+            self.assertIn((x["az"], y["az"]), {("apre_long", "chiude_short"), ("apre_short", "chiude_long")})
+        self.assertEqual(errs, [])
+        ctx.close()
+
+    def test_filtri_dei_movimenti(self):
+        pg, errs, ctx = self.apri()
+        self.assertEqual(pg.locator("#sgMov .sg-mv.mi").count(), 0)                          # aumenti e riduzioni nascosti all'inizio
+        pg.click("#sgMov [data-tutti]")
+        self.assertEqual(pg.get_attribute("#sgMov [data-tutti]", "aria-checked"), "true")
+        self.assertEqual(pg.evaluate("document.activeElement.dataset.f"), "tutti")           # il fuoco resta sull'interruttore
+        self.tutte(pg)
+        self.assertGreater(pg.locator("#sgMov .sg-mv.mi").count(), 0)
+        pg.click("#sgMov [data-az4='chiude_short']")
+        self.assertEqual(pg.get_attribute("#sgMov [data-az4='chiude_short']", "aria-pressed"), "true")
+        R = self.tutte(pg)
+        self.assertEqual({r["az"] for r in R}, {"chiude_short"})
+        self.assertEqual(len(R), sum(a[2] == "chiude_short" for a in self.attesi()))
+        pg.click("#sgMov .sg-txt[data-az4='']")
+        self.assertEqual(pg.locator("#sgMov .sg-q[aria-pressed='true']").count(), 0)
+        self.assertEqual(errs, [])
+        ctx.close()
+
+    def test_operazioni_nel_tempo(self):
+        pg, errs, ctx = self.apri()
+        pg.click("#sgPer [data-per='0']")
+        O = self.ops()
+        self.assertEqual(pg.locator("#sgGan .gr").count(), len({o["moneta"] for o in O}))     # una riga per moneta
+        for l in ("long", "short"):
+            self.assertEqual(pg.locator(f"#sgGan .gr i.{l[0]}").count(), sum(o["lato"] == l for o in O))
+        ap = pg.eval_on_selector_all("#sgGan .gr i.ap", "B => B.map(b => Math.round(b.parentNode.getBoundingClientRect().right - b.getBoundingClientRect().right))")
+        self.assertEqual(len(ap), sum(o["stato"] == "aperta" for o in O))
+        self.assertTrue(all(abs(x) <= 2 for x in ap), ap)                                    # le aperte arrivano a oggi
+        alt = pg.get_attribute("#sgGan .sg-gt", "aria-label")
+        self.assertIn("ancora aperto", alt)
+        self.assertIn("BTC:", alt)
+        self.assertEqual(errs, [])
+        ctx.close()
+
+    def test_dettaglio_di_un_operazione(self):
+        pg, errs, ctx = self.apri()
+        pg.locator("#sgMov .sg-mv[data-az^='chiude']").first.click()
+        t = pg.inner_text("#sheet")
+        for x in ("Risultato", "Ingresso medio", "Posizione massima", "Prezzo di ogni movimento"):
+            self.assertIn(x, t)
+        self.assertEqual(errs, [])
+        ctx.close()
+
+    def test_posizioni_ordinabili(self):
         pg, errs, ctx = self.apri()
         self.tab(pg, "pos")
         P = self.docs[W3]["posizioni"]
         self.assertEqual(pg.locator("#sgPos tbody tr").count(), len(P))
-        self.assertIn("Totale", pg.inner_text("#sgPos tfoot"))
+        self.assertEqual(pg.eval_on_selector_all("#sgPos thead th:not(.p-m)", "T => T.map(t => t.textContent.trim())"), ["Moneta", "Valore", "Ingresso", "Prezzo ora", "Risultato", "Ordine più vicino"])
         self.assertEqual(pg.get_attribute("#sgPos th:has(button[data-sk='val'])", "aria-sort"), "descending")   # ordine iniziale: valore
         pg.click("#sgPos th button[data-sk='pnl']")
         self.assertEqual(pg.get_attribute("#sgPos th:has(button[data-sk='pnl'])", "aria-sort"), "descending")
@@ -225,136 +342,96 @@ class NelBrowser(unittest.TestCase):
             self.assertAlmostEqual(a, b, delta=1)
         pg.click("#sgPos th button[data-sk='pnl']")
         self.assertEqual(pg.get_attribute("#sgPos th:has(button[data-sk='pnl'])", "aria-sort"), "ascending")
-        b = pg.locator("#sgPos .sg-xb").first
-        b.click()
-        self.assertEqual(pg.locator("#sgPos .sg-subR").count(), 1)
-        self.assertIn("Ingresso medio", pg.inner_text("#sgPos .sg-subR"))
+        pg.locator("#sgPos .sg-xb").first.click()
+        self.assertIn("ancora aperta", pg.inner_text("#sheet"))
+        self.assertEqual(errs, [])
+        ctx.close()
+
+    def test_ordini_in_scala_con_effetto(self):
+        pg, errs, ctx = self.apri()
+        self.tab(pg, "ord")
+        O = self.docs[W3]["ordini"]
+        self.assertEqual(pg.locator("#sgOrd .sg-om").count(), len({o["moneta"] for o in O}))
+        self.assertIn(f"{len(O)} ordini", pg.inner_text("#sgOrd"))
+        self.assertEqual(pg.locator("#sgOrd .sg-sc i:not(.now)").count(), len(O))            # una tacca per ordine
+        m = pg.eval_on_selector("#sgOrd [data-xo]", "b => b.dataset.xo")
+        pg.locator("#sgOrd [data-xo]").first.click()
+        self.assertEqual(pg.locator("#sgOrd .sg-ol li").count(), sum(o["moneta"] == m for o in O))
         self.assertEqual(pg.evaluate("document.activeElement.getAttribute('aria-expanded')"), "true")   # il fuoco resta sul pulsante
         self.assertEqual(errs, [])
         ctx.close()
 
-    def test_ordini_in_scale_con_effetto(self):
+    def test_approfondimenti_richiusi_con_la_copia(self):
         pg, errs, ctx = self.apri()
-        self.tab(pg, "ord")
-        d = self.docs[W3]
-        scale = {(o["moneta"], o["distanza_pct"] >= 0) for o in d["ordini"]}
-        self.assertEqual(pg.locator("#sgOrd tbody tr").count(), len(scale))
-        txt = pg.inner_text("#sgOrd")
-        self.assertIn(f"{len(d['ordini'])} ordini", txt)
-        self.assertIn("dopo:", txt)
-        gira = [m for m, s in d["scenario_ordini"]["monete"].items() for k in ("se_scende", "se_sale") if (s.get(k) or {}).get("gira")]
-        if gira:
-            self.assertIn("gira a", txt)
-        k0 = pg.eval_on_selector("#sgOrd [data-xp='ord']", "b => b.dataset.xk")
-        m0, v0 = k0.split("|")
-        n = sum(1 for o in d["ordini"] if o["moneta"] == m0 and (o["distanza_pct"] >= 0) == (v0 == "su"))
-        pg.click("#sgOrd [data-xp='ord']")
-        self.assertEqual(pg.locator("#sgOrd .sg-subR .sg-oR").count(), n)                   # gli ordini uno per uno, con l'azione
-        self.assertGreater(pg.locator("#sgOrd .sg-subR .sg-az").count(), 0)
-        self.assertEqual(errs, [])
-        ctx.close()
-
-    def test_chiuse_filtro_e_pagine(self):
-        pg, errs, ctx = self.apri()
-        self.tab(pg, "chiuse")
-        ch = [o for o in self.docs[W3]["operazioni"]["chiuse"] if not o.get("polvere")]
-        self.assertIn(f"1–20 di {len(ch)}", pg.inner_text("#sgChi .sg-pgr"))
-        pg.click("#sgChi [data-pg='chiuse']:not([disabled])")
-        self.assertIn(f"21–40 di {len(ch)}", pg.inner_text("#sgChi .sg-pgr"))
-        m = max({o["moneta"] for o in ch}, key=lambda c: sum(o["moneta"] == c for o in ch))
-        pg.select_option("#sgChi select[data-fm='chiuse']", m)
-        n = sum(o["moneta"] == m for o in ch)
-        self.assertEqual(pg.locator("#sgChi tbody tr").count(), min(20, n))
-        self.assertIn(f"{n} {'operazione chiusa' if n == 1 else 'operazioni chiuse'}", pg.inner_text("#sgChi .k-ans"))
-        self.assertEqual(errs, [])
-        ctx.close()
-
-    def test_esecuzioni_dagli_eventi(self):
-        pg, errs, ctx = self.apri()
-        self.tab(pg, "ese")
-        ops = [o for o in self.docs[W3]["operazioni"]["chiuse"] + self.docs[W3]["operazioni"]["aperte"] if not o.get("polvere")]
-        n = sum(len(o.get("eventi") or []) for o in ops)
-        self.assertIn(f"{n} movimenti", pg.inner_text("#sgEse .k-ans"))
-        self.assertEqual(pg.locator("#sgEse tbody tr").count(), 25)                          # pagine da 25
-        ult = max(e[0] for o in ops for e in o.get("eventi") or [])
-        from datetime import datetime, timezone
-        self.assertIn(datetime.fromtimestamp(ult, timezone.utc).strftime("%d/%m/%y %H:%M"), pg.inner_text("#sgEse tbody tr:first-child"))
-        for t in ("Posizione prima", "Prezzo", "Valore", "PnL"):
-            self.assertIn(t, pg.inner_text("#sgEse thead"))
-        self.assertEqual(errs, [])
-        ctx.close()
-
-    def test_rendimento_capitale_metodo(self):
-        pg, errs, ctx = self.apri()
-        self.tab(pg, "rend")
-        t = pg.inner_text("#sgTabP")
-        for x in ("Indice del rendimento", "Mese per mese", "Qualità delle operazioni", "contando le perdenti ancora aperte", "Profit factor", "Come va il conto"):
+        self.assertIsNone(pg.get_attribute("#sgAppr", "open"))
+        self.assertIn("copia sulla carta", pg.inner_text("#sgAppr summary"))                 # visibile anche da chiusa
+        pg.click("#sgAppr summary")
+        t = pg.inner_text("#sgAppr")
+        for x in ("Rendimento del conto", "mese per mese", "Solo sulla carta.", "Valore della copia", "Differenza dal wallet", "Criteri per pensare al reale", "In corso",
+                  "Come opera e cosa non si vede"):
             self.assertIn(x, t)
-        self.tab(pg, "cap")
-        self.assertGreater(pg.locator("#sgFlu tbody tr").count(), 0)
-        self.tab(pg, "met")
-        self.assertIn("Il suo metodo in breve", pg.inner_text("#sgTabP"))
         self.assertEqual(errs, [])
         ctx.close()
 
-    def test_copia_solo_carta_e_solo_per_i_wallet_copiati(self):
-        pg, errs, ctx = self.apri()
-        self.tab(pg, "copia")
-        t = pg.inner_text("#sgCopia")
-        for x in ("Solo sulla carta.", "Equity della copia", "Scarto dal wallet", "Copertura", "Criteri per pensare al reale", "Durata", "In corso"):
-            self.assertIn(x, t)
-        ctx.close()
-        pg, errs2, ctx = self.apri("&sgw=2&w=1")
-        self.assertEqual(pg.locator("#sgTab_copia").count(), 0)                              # Wallet 2 non è copiato
-        self.assertEqual(errs + errs2, [])
-        ctx.close()
+    def test_documento_vecchio_vuoto_o_assente(self):
+        vecchio = {k: v for k, v in self.docs[W3].items() if k not in ("rendimento", "qualita", "scenario_ordini", "w32")}
+        vuoto = dict(vecchio, posizioni=[], ordini=[], prezzi={}, serie={}, quadratura={}, operazioni={"chiuse": [], "aperte": []},
+                     conto=dict(vecchio["conto"], esposizione=0, non_realizzato=0))
+        attesi = {"vecchio": (vecchio, ["Rendimento non ancora calcolato"]), "vuoto": (vuoto, ["Nessuna posizione aperta", "Nessun ordine in attesa", "Nessuna operazione visibile", "Storia del conto non ancora disponibile"]),
+                  "assente": ({}, ["Dati di CopyTrading non arrivati", "Riprova"])}
+        for nome, (doc, frasi) in attesi.items():
+            pg, errs, ctx = self.apri(doc=doc)
+            t = pg.inner_text("#v-seguiti")
+            if doc:
+                for k in ("pos", "ord", "mov"):
+                    self.tab(pg, k)
+                    t += pg.inner_text("#v-seguiti")
+                pg.click("#sgAppr summary")
+                t += pg.inner_text("#sgAppr")
+            for f in frasi:
+                self.assertIn(f, t, nome)
+            self.assertNotRegex(t, r"undefined|NaN|\bnull\b|Infinity|\[object", nome)
+            self.assertEqual(errs, [], nome)
+            ctx.close()
 
-    def test_elenco_con_confronto_e_correlazione(self):
-        pg, errs, ctx = self.apri("&vista=elenco")
-        self.assertEqual(pg.locator("#sgCmpC tbody tr").count(), 2)                          # confronto.json: Wallet 2 e 3
-        self.assertEqual(pg.locator("#sgCmpC .sg-cor [role=cell]").count(), 4)               # 2 wallet (BTC solo con le chiusure)
-        pg.click("#sgCmpC th button[data-sk='dd']")
-        self.assertIn(pg.get_attribute("#sgCmpC th:has(button[data-sk='dd'])", "aria-sort"), ("ascending", "descending"))
-        pg.click(f"#sgCmpC [data-w='{W3}']")
-        pg.wait_for_function("document.getElementById('sgHead')", timeout=10000)
-        self.assertIn("Wallet 3", pg.inner_text("#sgHead"))
-        self.assertEqual(errs, [])
-        ctx.close()
+    def test_telefono_senza_scorrimento(self):
+        for w in (360, 400):
+            pg, errs, ctx = self.apri(w=w)
+            for k in ("pos", "ord", "mov"):
+                self.tab(pg, k)
+                if k == "mov":
+                    pg.click("#sgMov [data-tutti]")
+                    pg.click("#sgPer [data-per='0']")
+                if k == "ord":
+                    pg.locator("#sgOrd [data-xo]").first.click()
+                sw, cw = pg.evaluate("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
+                self.assertLessEqual(sw, cw, (w, k))
+                piccoli = pg.eval_on_selector_all("#v-seguiti :is(button, summary)", "B => B.filter(b => b.offsetParent && b.getBoundingClientRect().height < 43.5).map(b => b.outerHTML.slice(0, 80))")
+                self.assertEqual(piccoli, [], (w, k))                                        # bersagli da 44 px
+            x = pg.evaluate("""() => { const B = [...document.querySelectorAll("#sgGan .gx div span")].map(e => e.getBoundingClientRect()).sort((a, b) => a.left - b.left);
+              return [B.length > 1, B.slice(1).filter((b, i) => b.left < B[i].right + 2).length]; }""")
+            self.assertEqual(x, [True, 0])                                                   # date del grafico senza sovrapposizioni
+            pg.click("#sgAppr summary")
+            self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth"), w)
+            self.assertEqual(errs, [])
+            ctx.close()
 
-    def test_documento_vecchio_senza_chiavi_nuove(self):
-        pg, errs, ctx = self.apri("&sgw=1&w=1")
-        h = pg.inner_text("#sgHead")
-        self.assertIn("Risultato visibile", h)                                               # testata di ripiego
-        self.assertNotIn("Rispetto a W3.2", h)
-        for k in ("ord", "rend"):
-            self.tab(pg, k)
-        self.assertIn("non ancora calcolato", pg.inner_text("#sgTabP"))
-        self.assertEqual(errs, [])
-        ctx.close()
-
-    def test_telefono_righe_scheda_senza_scorrimento(self):
-        ctx = self.b.new_context(viewport={"width": 400, "height": 860})
-        pg, errs, ctx = self.apri(w=400, ctx=ctx)
-        for k in ("pos", "ord", "chiuse", "ese", "cap", "rend", "copia", "met"):
-            self.tab(pg, k)
-            sw, cw = pg.evaluate("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
-            self.assertLessEqual(sw, cw, k)
-            if pg.locator("#sgTabP .sg-tab").count():
-                self.assertEqual(pg.eval_on_selector("#sgTabP .sg-tab thead", "e => getComputedStyle(e).display"), "none", k)
-                self.assertEqual(pg.eval_on_selector("#sgTabP .sg-tab tbody tr", "e => getComputedStyle(e).display"), "flex", k)
-                if pg.locator("#sgTabP .sg-tab tbody td.p-m").count():
-                    self.assertEqual(pg.eval_on_selector("#sgTabP .sg-tab tbody td.p-m", "e => getComputedStyle(e).display"), "block", k)
-        self.tab(pg, "ord")
-        pg.click("#sgOrd [data-xp='ord']")                                                   # riga aperta: gli ordini vanno a capo
-        sw, cw = pg.evaluate("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
-        self.assertLessEqual(sw, cw)
-        self.tab(pg, "chiuse")
-        self.assertTrue(pg.is_visible("#sgChi select[data-sosel='chiuse']"))                 # ordine dal menu
-        pg.select_option("#sgChi select[data-sosel='chiuse']", "pnl|desc")
-        v = pg.eval_on_selector_all("#sgChi tbody tr .p-key b", "B => B.map(b => b.textContent)")
-        self.assertTrue(v[0].startswith("+"), v[:3])
-        self.assertEqual(errs, [])
-        ctx.close()
+    def test_contrasto_chiaro_e_scuro(self):
+        for tema in ("light", "dark"):
+            pg, errs, ctx = self.apri()
+            pg.evaluate(f"document.documentElement.dataset.theme = '{tema}'")
+            pg.click("#sgMov [data-tutti]")
+            pg.wait_for_timeout(500)
+            bassi = pg.evaluate("""() => { const c = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+              const rgb = L => { L.forEach(x => { c.fillStyle = x; c.fillRect(0, 0, 1, 1); }); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+              const lum = p => { const f = p.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; }, out = [];
+              document.querySelectorAll("#v-seguiti :is(.sg-az, .sg-lt, .pos, .neg, .d, .e, .n, .iv, .vv, .sg-gg, .k-note, .tx, code)").forEach(e => { if (!e.offsetParent || !e.textContent.trim()) return;
+                const B = []; for (let n = e; n && n !== document; n = n.parentElement) B.unshift(getComputedStyle(n).backgroundColor);
+                const f = lum(rgb([...B, getComputedStyle(e).color])), b = lum(rgb(B)), k = (Math.max(f, b) + .05) / (Math.min(f, b) + .05); if (k < 4.5) out.push(e.className + " " + k.toFixed(2)); });
+              return [...new Set(out)]; }""")
+            self.assertEqual(bassi, [], tema)
+            self.assertEqual(errs, [])
+            ctx.close()
 
     def test_grafico_interruttore_wallet(self):
         pg, errs, ctx = self.apri("", hash_="#grafico", pagina="g/index.html")

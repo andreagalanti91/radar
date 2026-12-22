@@ -29,7 +29,9 @@ class Menu(unittest.TestCase):
     def test_voce_di_menu_e_vista(self):
         self.assertRegex(T, r"(?m)^const SEG_ON = true;")
         self.assertIn('SEG_ON ? ["seguiti"] : []', T)                                  # in VIEWS: #seguiti raggiungibile
-        self.assertIn('[SEG_ON, "seguiti", "seg", "Wallet seguiti", "scanner"]', T)    # voce nel menu laterale e nella barra in basso
+        self.assertIn('<a href="#seguiti" data-v="seguiti"><svg><use href="#i-seg"/></svg>CopyTrading</a>', T)   # menu laterale, sotto Altro (22/12/2026)
+        self.assertIn('<a class="k-card altC" href="#seguiti">', T)                    # telefono: scheda nella pagina Altro
+        self.assertNotIn("Wallet seguiti", T)
         self.assertIn('<div class="view" id="v-seguiti" hidden></div>', T)
         self.assertIn('<symbol id="i-seg" ', T)
         r = T[T.index("function route() {"):T.index("window.addEventListener(\"hashchange\"")]
@@ -106,10 +108,11 @@ class ChiaviLetteDalJS(unittest.TestCase):
     RIEP = ["valore_conto", "risultato_visibile", "n_posizioni", "n_ordini", "serie_valore"]
 
     def test_chiavi_nel_codice(self):
-        for k in self.CONTO + self.FLUSSI + self.RIEP + ["prezzo_ora", "distanza_pct", "chiusura_forzata", "polvere", "n_polvere",
-                                                         "netto_con_aperto", "volume_portfolio_perp", "volume_esecuzioni", "prezzi", "sottoclasse"]:
+        for k in ["valore_totale", "esposizione", "non_realizzato", "copertura_al", "eventi", "prezzo_ora", "distanza_pct", "chiusura_forzata",
+                  "polvere", "netto_con_aperto", "ricostruito_con_aperto", "prezzi", "dal_seguito", "vinte_corretta", "indice"]:
             self.assertRegex(JS, rf"\b{k}\b", k)
-        for vecchia in ("scala_ordini", "prezzi.json", "esposizione_per_mese", "osservazioni", "[testo dall'analisi]", "In arrivo"):
+        for vecchia in ("scala_ordini", "prezzi.json", "esposizione_per_mese", "osservazioni", "[testo dall'analisi]", "In arrivo",
+                        "validita.json", "confronto.json", "_analisi", "sottoclasse", "n_polvere"):   # parti tolte il 22/12/2026
             self.assertNotIn(vecchia, JS, vecchia)
 
     def test_chiavi_nei_dati(self):
@@ -142,6 +145,26 @@ class ChiaviLetteDalJS(unittest.TestCase):
         for k in ("comportamenti", "limiti", "confronto_w32", "aggiornato_il"):
             self.assertIn(k, a)
         self.assertTrue({"rapporto_guadagno_perdita_medi", "calo_massimo_periodo_coperto"} <= set(a["numeri"]))
+
+
+class SoloWallet3(unittest.TestCase):
+    """22/12/2026: «manteniamo solo wallet 3», sezione rinominata «CopyTrading». La pagina conosce un solo indirizzo e non ha più elenco,
+    confronto, validità, proposte."""
+
+    def test_un_solo_indirizzo_nel_codice(self):
+        self.assertEqual(set(re.findall(r"0x[0-9a-fA-F]{40}", JS)), {TRE[2]})
+        self.assertIn(f'const WALLET = "{TRE[2]}";', JS)
+        self.assertIn('const TITOLO = "CopyTrading";', JS)
+        self.assertNotRegex(JS, r"user: (?!a\b)")                     # tempo reale: a = WALLET, nessun altro
+        self.assertIn("a = WALLET, d = S.d", JS)
+        self.assertEqual(sorted(re.findall(r"(?<![.\w])get\(([^)]*)\)", JS)), sorted(['WALLET + ".json"', '"elenco.json"', '"copia_carta.json"']))
+
+    def test_quattro_azioni_e_colori_separati(self):
+        css = (ROOT / "radar" / "pages" / "seguiti.css").read_text()
+        self.assertIn('const QUATTRO = ["apre_long", "chiude_long", "apre_short", "chiude_short"];', JS)
+        lati = "".join(re.findall(r"--sg[LS]:[^;}]+", css))
+        self.assertIn("--tint", lati)
+        self.assertNotRegex(lati, r"--(green|red)")                    # verde e rosso solo per guadagno e perdita
 
 
 class DatiDeiTreWallet(unittest.TestCase):
@@ -218,7 +241,8 @@ class Testi(unittest.TestCase):
         resto = JS[:i] + JS[j:]
         for parola in ("compra ora", "vendi", "consigli", "segnale di", "copia"):
             self.assertNotRegex(resto.lower(), rf"\b{parola}\b", parola)
-        self.assertIn("aprirebbe uno short", JS)    # condizionale: cosa farebbe l'ordine se il prezzo ci arriva, mai "farà"
+        for t in ("Se sale", "Se scende", "Scattano solo se il prezzo ci arriva"):   # ordini: condizionale, mai "farà"
+            self.assertIn(t, JS)
         self.assertNotRegex(JS, r"\bfarà [a-z]")
 
 

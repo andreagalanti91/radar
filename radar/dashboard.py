@@ -274,7 +274,8 @@ LAZY_FILES = {"grafico": "grafico.json", "scanner": "scanner.json", "movimenti":
 RESTO = ("equity", "trades", "series", "scout", "orderbook",   # non letti dalla pagina (scout: pagina Wallet in pausa)
          "stats", "liqsources", "uscite_carta")   # 07/12/2026: nessuna vista li legge (uscite_carta: registro sulla carta, fuori dal tool)
 LIQMAP_KEEP = ("price", "sources", "as_of", "ts")   # liqmap: Oggi legge solo prezzo e fonti (REF); il resto serve solo a Liquidazioni (spenta)
-CHART_KEEP = 5   # weekly[_eth].chart: la pagina legge solo l'ultima chiusura e la SMA 40 di 4 settimane fa (condsHtml)
+CHART_KEEP = 5   # weekly[_eth].chart: la pagina legge l'ultima chiusura e la SMA 40 di 4 settimane fa (condsHtml)…
+CHART_POS = 60   # …e le chiusure con la data per il grafico della posizione (22/12/2026)
 
 
 def _is_noi(n: dict) -> bool:
@@ -323,7 +324,7 @@ def split(report: dict, liq_on: bool = False) -> tuple[dict, dict[str, str]]:
         W = r[key] = dict(W)
         if isinstance(W.get("chart"), dict):
             resto.setdefault(key, {})["chart"] = W["chart"]
-            W["chart"] = {k: v[-CHART_KEEP:] if isinstance(v, list) else v for k, v in W["chart"].items()}
+            W["chart"] = {k: v[-(CHART_POS if k in ("c", "d") else CHART_KEEP):] if isinstance(v, list) else v for k, v in W["chart"].items()}
         H = W.get("history")
         if isinstance(H, dict):
             H = W["history"] = dict(H)
