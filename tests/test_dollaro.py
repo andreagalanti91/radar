@@ -331,7 +331,7 @@ class TestScheda(unittest.TestCase):
             "const R = " + json.dumps({"dollaro": r, "weekly": {"status": "flat"},
                                        "mercato": {"assets": {"BTC": {"lato": "short", "items": [{"key": "dollaro", "stato": "neutro"}]}}}}) + ";",
             cut("(function renderDollaro()", "// ---- Oggi: riga di stato delle posizioni")])
-        ctx = '<section class="section k-card" id="ctxCard"><div class="k-lights ctxL" id="ctxL"></div></section>'
+        ctx = '<section class="section k-card" id="ctxCard"><div class="mpT" id="ctxL"></div></section>'
         page = Path(tmp.name) / "dx.html"
         page.write_text(f'<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
                         f'{style}</head><body>{ctx}{sheet}<script>{js}</script></body></html>')

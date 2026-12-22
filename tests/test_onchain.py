@@ -227,7 +227,7 @@ class TestScheda(unittest.TestCase):
         cut = lambda a, b: T[T.index(a):T.index(b)]  # noqa: E731
         style = cut("<style>", "</style>") + "</style>"
         sheet = next(l for l in T.splitlines() if '<dialog class="dlg" id="sheet"' in l)
-        ctx = '<section class="section k-card" id="ctxCard"><div class="k-lights ctxL" id="ctxL"></div></section>'
+        ctx = '<section class="section k-card" id="ctxCard"><div class="mpT" id="ctxL"></div></section>'
         mp = {"assets": {"BTC": {"lato": "short", "items": [{"key": "onchain", "stato": "contro"}]}}}
         js = "\n".join([
             "const $ = id => document.getElementById(id);",

@@ -22,7 +22,7 @@ def oggi() -> str:
 
 class Componenti(unittest.TestCase):
     def test_classi_nel_css(self):
-        for c in (".k-card{", ".k-stat{", ".k-stats{", ".k-pill{", ".k-light{", ".k-lights{", ".k-spark{", ".k-bar{", ".k-ring{",
+        for c in (".k-card{", ".k-stat{", ".k-stats{", ".k-pill{", ".k-light{", ".k-spark{", ".k-bar{", ".k-ring{",
                   ".k-pbar{", ".k-list{", ".k-row{", ".k-more{", ".k-det{", ".k-sec{", ".k-x{", ".k-legend{"):
             self.assertIn(c, CSS_K, c)
         # selettore a schede unico (03/12/2026): .seg al posto di .k-seg, che non esiste più

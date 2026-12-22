@@ -79,7 +79,6 @@ class Struttura(unittest.TestCase):
         # semafori: blu/arancio/grigio con simbolo; verde e rosso restano per profitto e perdita
         self.assertIn(".k-light.fav{background:var(--tint);color:#fff} .k-light.con{background:var(--orange)", css)
         self.assertIn('const KL = { favore: ["fav", "+", "a favore"], neutro: ["neu", "=", "neutro"], contro: ["con", "−", "contro"] };', T)
-        self.assertIn(".mpDot.favore{background:var(--tint)} .mpDot.contro{background:var(--orange)}", T)
 
     def test_pre_analisi_e_30_giorni_solo_in_posizioni(self):   # 22/12/2026 (utente)
         p = cut('<div class="view" id="v-posizioni"', '<div class="view" id="v-opzioni"')

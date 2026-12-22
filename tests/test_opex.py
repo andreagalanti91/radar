@@ -257,7 +257,7 @@ class TestScheda(unittest.TestCase):
             next(l for l in T.splitlines() if l.startswith("const escS = ")),
             "const R = " + json.dumps({"opex": r, "weekly": {"status": "flat"}}) + ";",   # niente report.mercato: semaforo neutro
             cut("(function renderOpex()", "// ---- Oggi: riga di stato delle posizioni")])
-        ctx = '<section class="section k-card" id="ctxCard"><div class="k-lights ctxL" id="ctxL"></div></section>'
+        ctx = '<section class="section k-card" id="ctxCard"><div class="mpT" id="ctxL"></div></section>'
         page = Path(tmp.name) / "ox.html"
         page.write_text(f'<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
                         f'{style}</head><body>{ctx}{sheet}<script>{js}</script></body></html>')
