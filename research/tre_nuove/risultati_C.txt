@@ -1,0 +1,42 @@
+Studio degli eventi (contro BTC, log): 229 sblocchi liquidi, 69 monete
+  m30_0    media -14.93%  mediana -14.17%  in calo 74%  t per moneta -3.95
+  m7_0     media  -5.89%  mediana  -4.79%  in calo 66%  t per moneta -3.18
+  p0_14    media  -4.19%  mediana  -5.39%  in calo 60%  t per moneta -1.98
+  altre30  media -10.01%  mediana  -9.02%  in calo 78%  t per moneta -7.55
+  extra    media  -4.92%  mediana  -6.58%  in calo 64%  t per moneta -1.45
+
+C1: sola      28808 $  CAGR  19.6%  calo  -57.7%  Sharpe  0.61  C/D  0.34 | 172 op. (29/anno), vinte 57% | senza 2 migliori 28163 $ | caso p 0.110
+    21–23     14429 $  CAGR  13.0%  calo  -36.4%  Sharpe  0.55  C/D  0.36
+    24–26     19964 $  CAGR  26.8%  calo  -57.7%  Sharpe  0.69  C/D  0.46
+    insieme  141036 $  CAGR  56.5%  calo  -24.8%  Sharpe  1.56  C/D  2.28
+    W3.2      62500 $  CAGR  36.3%  calo  -20.2%  Sharpe  1.31  C/D   1.8
+    vicini (CAGR sola, calo, CAGR insieme, passa) [(np.float64(4.6), np.float64(-69.4), np.float64(49.4), False), (np.float64(32.0), np.float64(-58.2), np.float64(61.9), False), (np.float64(7.6), np.float64(-56.8), np.float64(48.2), False), (np.float64(31.6), np.float64(-58.7), np.float64(64.2), False)]
+    criteri {1: False, 2: True, 3: True, 4: None, 5: True, 6: True, 7: False}
+    caso: mediana 9510 $; stop 51 su 172
+
+C2: sola      57190 $  CAGR  34.3%  calo  -39.5%  Sharpe  0.94  C/D  0.87 | 172 op. (29/anno), vinte 62% | senza 2 migliori 48770 $ | caso p 0.048
+    21–23     15692 $  CAGR  16.2%  calo  -19.5%  Sharpe  0.74  C/D  0.83
+    24–26     36445 $  CAGR  55.8%  calo  -39.5%  Sharpe  1.13  C/D  1.41
+    insieme  173758 $  CAGR  62.1%  calo  -24.4%  Sharpe  1.71  C/D  2.54
+    W3.2      62500 $  CAGR  36.3%  calo  -20.2%  Sharpe  1.31  C/D   1.8
+    vicini (CAGR sola, calo, CAGR insieme, passa) [(np.float64(20.3), np.float64(-71.6), np.float64(55.0), False), (np.float64(46.0), np.float64(-33.6), np.float64(67.6), False), (np.float64(22.0), np.float64(-52.7), np.float64(54.8), False), (np.float64(45.2), np.float64(-47.0), np.float64(68.8), False)]
+    criteri {1: False, 2: True, 3: True, 4: None, 5: True, 6: True, 7: False}
+    caso: mediana 14271 $; stop 51 su 172
+
+C3: sola      23430 $  CAGR  15.5%  calo  -41.4%  Sharpe  0.56  C/D  0.37 | 180 op. (30/anno), vinte 54% | senza 2 migliori 18367 $ | caso p 0.070
+    21–23      7299 $  CAGR -10.0%  calo  -36.8%  Sharpe -0.29  C/D -0.27
+    24–26     32098 $  CAGR  49.2%  calo  -39.7%  Sharpe  1.02  C/D  1.24
+    insieme  114110 $  CAGR  51.0%  calo  -25.3%  Sharpe  1.47  C/D  2.01
+    W3.2      62500 $  CAGR  36.3%  calo  -20.2%  Sharpe  1.31  C/D   1.8
+    vicini (CAGR sola, calo, CAGR insieme, passa) [(np.float64(11.9), np.float64(-67.7), np.float64(49.2), False), (np.float64(11.4), np.float64(-54.2), np.float64(46.3), False), (np.float64(43.0), np.float64(-48.4), np.float64(66.9), False), (np.float64(18.6), np.float64(-54.7), np.float64(52.8), False)]
+    criteri {1: False, 2: False, 3: True, 4: None, 5: True, 6: True, 7: False}
+    caso: mediana 8820 $; stop 69 su 180
+
+C4: sola      34052 $  CAGR  23.0%  calo  -33.2%  Sharpe  0.76  C/D  0.69 | 88 op. (15/anno), vinte 62% | senza 2 migliori 28723 $ | caso p 0.052
+    21–23     14188 $  CAGR  12.4%  calo  -19.5%  Sharpe  0.63  C/D  0.64
+    24–26     24000 $  CAGR  35.0%  calo  -33.2%  Sharpe  0.89  C/D  1.05
+    insieme  128119 $  CAGR  54.0%  calo  -22.1%  Sharpe  1.54  C/D  2.44
+    W3.2      62500 $  CAGR  36.3%  calo  -20.2%  Sharpe  1.31  C/D   1.8
+    vicini (CAGR sola, calo, CAGR insieme, passa) [(np.float64(5.6), np.float64(-58.9), np.float64(43.4), False), (np.float64(27.5), np.float64(-30.0), np.float64(55.6), True), (np.float64(4.4), np.float64(-47.8), np.float64(41.5), False), (np.float64(17.1), np.float64(-45.1), np.float64(49.2), False)]
+    criteri {1: False, 2: True, 3: True, 4: None, 5: True, 6: True, 7: False}
+    caso: mediana 14018 $; stop 21 su 88

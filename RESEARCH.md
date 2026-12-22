@@ -1576,6 +1576,8 @@ contro dati ruotati dice che il dato conta, non che la variante batte la regola 
 
 **Lezione 164** (22/12/2026; research/dwell_block, PREREG 0203833, Holm m = 7, nessuna deviazione): «dwell block» (zona a 15 minuti con permanenza alta e volatilità compressa) su BTC ed ETH: 0/7. Prima dei costi R circa 0, uguale a blocchi messi a caso; dopo i costi −0,03/−0,34R. Né flusso né verso di W3.2 aiutano. Il termine non ha una definizione pubblica. Famiglia della permanenza chiusa (lezioni 140, 149, 150, 164).
 
+**Lezione 165** (22/12/2026; research/tre_nuove, PREREG 6ecce3c, Holm m = 12, nessuna deviazione): rotazione BTC-oro, opzioni BTC vendute a rischio fisso, short sui perpetui 30 giorni prima degli sblocchi ≥5%: 0/12 valide. Rotazione: rende (44,4% l'anno) ma cala −52%. Oro nella parte ferma di W3.2: 82,0k contro 62,5k, ipotesi, è la salita dell'oro e non la scelta dei tempi (p 0,17). Opzioni vendute: condor in perdita, niente premio dopo i costi. Sblocchi coperti con BTC: 57,2k, 34,3% l'anno, calo −39,5%, 2026 a −25%; il segnale cresce con regolarità entrando prima e batte le stesse monete in altre date (p 0,007, controllo successivo): da provare solo sulla carta. Si impara: gran parte del calo prima degli sblocchi è il calo generale delle altcoin contro BTC (−10 su −15 punti), quindi il confronto va sempre fatto con altre monete nelle stesse date.
+
 ## Memoria dell'algoritmo principale · W2 + MACD (aggiornata 05/11/2026) — LEGGERE PER PRIMA
 Unica strategia del tool e dei segnali reali dal 05/11/2026 (decisione dell'utente: "il settimanale con grandi quantità di denaro
 e poco rischio funziona molto di più"). Tutto il resto (v2 giornaliera, intraday, materie prime) è spento o rimosso. Le sezioni

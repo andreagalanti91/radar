@@ -1,0 +1,42 @@
+
+A1: sola      87747 $  CAGR  44.4%  calo  -52.5%  Sharpe  1.09  C/D  0.85 | 44 op. (7/anno), vinte 41% | senza 2 migliori 30445 $ | caso p 0.001
+    21–23     33011 $  CAGR  49.0%  calo  -52.5%  Sharpe  1.08  C/D  0.93
+    24–26     26581 $  CAGR  39.8%  calo  -29.7%  Sharpe  1.13  C/D  1.34
+    insieme   72797 $  CAGR  39.9%  calo  -20.9%  Sharpe  1.38  C/D  1.91
+    W3.2      62500 $  CAGR  36.3%  calo  -20.2%  Sharpe  1.31  C/D   1.8
+    vicini (CAGR sola, calo, CAGR insieme, passa) [(np.float64(41.1), np.float64(-48.0), np.float64(38.7), False), (np.float64(28.4), np.float64(-45.7), np.float64(35.0), False)]
+    criteri {1: False, 2: True, 3: True, 4: None, 5: True, 6: np.True_, 7: False}
+    2012–18 mai visto dalla fonte: 16938349 $  CAGR 189.3%  calo  -72.6%  Sharpe  1.77  C/D  2.61
+
+A2: sola      58447 $  CAGR  34.8%  calo  -51.7%  Sharpe  0.99  C/D  0.67 | 147 op. (25/anno), vinte 54% | senza 2 migliori 21536 $ | caso p 0.009
+    21–23     20992 $  CAGR  28.1%  calo  -51.7%  Sharpe   0.8  C/D  0.54
+    24–26     27842 $  CAGR  42.1%  calo  -22.8%  Sharpe  1.25  C/D  1.85
+    insieme   63983 $  CAGR  36.9%  calo  -22.1%  Sharpe  1.33  C/D  1.67
+    W3.2      62500 $  CAGR  36.3%  calo  -20.2%  Sharpe  1.31  C/D   1.8
+    vicini (CAGR sola, calo, CAGR insieme, passa) [(np.float64(33.6), np.float64(-52.1), np.float64(36.6), False), (np.float64(33.5), np.float64(-47.9), np.float64(36.6), False)]
+    criteri {1: False, 2: True, 3: True, 4: None, 5: False, 6: np.True_, 7: False}
+    2012–18 mai visto dalla fonte: 10806347 $  CAGR 171.3%  calo  -70.4%  Sharpe  1.75  C/D  2.43
+
+A3: sola      42219 $  CAGR  27.6%  calo  -42.9%  Sharpe  0.99  C/D  0.64 | 179 op. (30/anno), vinte 56% | senza 2 migliori 27062 $ | caso p 0.023
+    21–23     16472 $  CAGR  18.1%  calo  -42.9%  Sharpe  0.73  C/D  0.42
+    24–26     25630 $  CAGR  38.1%  calo  -22.6%  Sharpe  1.25  C/D  1.68
+    insieme   58106 $  CAGR  34.7%  calo  -18.3%  Sharpe  1.37  C/D  1.89
+    W3.2      62500 $  CAGR  36.3%  calo  -20.2%  Sharpe  1.31  C/D   1.8
+    vicini (CAGR sola, calo, CAGR insieme, passa) [(np.float64(24.2), np.float64(-46.0), np.float64(33.6), False), (np.float64(26.1), np.float64(-39.5), np.float64(34.3), False)]
+    criteri {1: False, 2: True, 3: True, 4: None, 5: False, 6: np.True_, 7: False}
+    2012–18 mai visto dalla fonte: 1633317 $  CAGR 107.1%  calo  -40.7%  Sharpe  2.11  C/D  2.63
+  rif. 2021–2026 BTC fermo        20280 $  CAGR  12.7%  calo  -76.7%  Sharpe  0.49  C/D  0.17
+  rif. 2021–2026 oro fermo        18622 $  CAGR  11.1%  calo  -34.9%  Sharpe  0.66  C/D  0.32
+  rif. 2021–2026 50/50 mensile    23999 $  CAGR  16.2%  calo  -44.2%  Sharpe  3.46  C/D  0.37
+  rif. 2012–2018 BTC fermo      6963757 $  CAGR 154.8%  calo  -84.5%  Sharpe   1.5  C/D  1.83
+  rif. 2012–2018 oro fermo         7977 $  CAGR  -3.2%  calo  -42.1%  Sharpe -0.14  C/D -0.08
+  rif. 2012–2018 50/50 mensile   610826 $  CAGR  81.2%  calo  -51.1%  Sharpe  4.88  C/D  1.59
+
+A4: sola      81982 $  CAGR  42.8%  calo  -20.8%  Sharpe  1.42  C/D  2.06 | 100 op. (17/anno), vinte 34% | senza 2 migliori 11604 $ | caso p 0.166
+    21–23     26270 $  CAGR  38.1%  calo  -20.8%  Sharpe  1.35  C/D  1.83
+    24–26     31207 $  CAGR  47.7%  calo  -18.7%  Sharpe   1.5  C/D  2.56
+    insieme   81982 $  CAGR  42.8%  calo  -20.8%  Sharpe  1.42  C/D  2.06
+    W3.2      62500 $  CAGR  36.3%  calo  -20.2%  Sharpe  1.31  C/D   1.8
+    vicini (CAGR sola, calo, CAGR insieme, passa) [(np.float64(42.5), np.float64(-18.3), np.float64(42.5), True), (np.float64(42.6), np.float64(-21.9), np.float64(42.6), True)]
+    criteri {1: True, 2: True, 3: True, 4: None, 5: True, 6: np.True_, 7: True}
+    parte ferma media {'BTC': 0.48, 'ETH': 0.67} | oro sempre nella parte ferma:   90073 $  CAGR  45.0%  calo  -22.5%  Sharpe  1.46  C/D   2.0

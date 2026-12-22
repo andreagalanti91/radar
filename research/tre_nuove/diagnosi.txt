@@ -1,0 +1,39 @@
+C2   57190 $  CAGR  34.3%  calo  -39.5%  Sharpe  0.94  C/D  0.87 172 op.
+per anno {2021: (14, np.float64(4.9)), 2022: (12, np.float64(7.5)), 2023: (24, np.float64(40.0)), 2024: (41, np.float64(80.1)), 2025: (49, np.float64(87.5)), 2026: (32, np.float64(-10.1))}
+monete 58 | migliori {'CYBERUSDT': 17.3, 'SUIUSDT': 18.9, 'GUNUSDT': 22.5, 'ALTUSDT': 26.4, 'USUALUSDT': 31.8, 'STRKUSDT': 33.5} | peggiori {'AGTUSDT': -17.4, 'BBUSDT': -12.4, 'HUSDT': -12.3, 'APTUSDT': -12.0, 'MAVUSDT': -8.6, 'APRUSDT': -8.4}
+motivi {'size': {'data': 121, 'stop': 51}, 'mean': {'data': 0.164, 'stop': -0.224}}
+senza le 5 monete migliori   24986 $  CAGR  16.8%  calo  -45.6%  Sharpe  0.62  C/D  0.37
+  costo doppio                   50480 $  CAGR  31.5%  calo  -42.1%  Sharpe  0.89  C/D  0.75 172 op. | con W3.2  163372 $  CAGR  60.4%  calo  -24.7%  Sharpe  1.67  C/D  2.44
+  entra 1 giorno dopo            50679 $  CAGR  31.6%  calo  -43.2%  Sharpe  0.91  C/D  0.73 171 op. | con W3.2  161716 $  CAGR  60.1%  calo  -30.0%  Sharpe  1.67  C/D   2.0
+  entra 3 giorni dopo            15014 $  CAGR   7.1%  calo  -51.5%  Sharpe  0.37  C/D  0.14 178 op. | con W3.2   88907 $  CAGR  44.7%  calo  -24.3%  Sharpe  1.36  C/D  1.84
+  stop 20%                       39723 $  CAGR  26.3%  calo  -50.1%  Sharpe  0.84  C/D  0.52 180 op. | con W3.2  140254 $  CAGR  56.3%  calo  -28.2%  Sharpe  1.63  C/D   2.0
+  stop 50%                      106022 $  CAGR  49.1%  calo  -39.8%  Sharpe   1.1  C/D  1.23 167 op. | con W3.2  249853 $  CAGR  72.4%  calo  -17.7%  Sharpe  1.84  C/D  4.08
+  volume ≥30 M$                 103377 $  CAGR  48.5%  calo  -26.3%  Sharpe  1.36  C/D  1.84 130 op. | con W3.2  223552 $  CAGR  69.2%  calo  -18.3%  Sharpe  1.92  C/D  3.79
+  8 posti                        38774 $  CAGR  25.8%  calo  -25.0%  Sharpe  1.01  C/D  1.03 217 op. | con W3.2  133690 $  CAGR  55.1%  calo  -21.2%  Sharpe  1.74  C/D   2.6
+  primo sblocco della moneta     26125 $  CAGR  17.6%  calo  -24.7%  Sharpe   1.0  C/D  0.71 42 op. | con W3.2  104557 $  CAGR  48.7%  calo  -20.5%  Sharpe   1.6  C/D  2.38
+  senza funding                  56177 $  CAGR  33.9%  calo  -38.0%  Sharpe  0.94  C/D  0.89
+stesse monete, date lontane dagli sblocchi: mediana 14963 $, media per op. 2.32% contro 4.88%; p 0.007; op. 128
+riscontro operazione per operazione: scarto massimo 1.9e-16
+calo peggiore il 2026-09-29
+correlazione settimanale con W3.2 -0.16
+  dal 2021: W3.2   62500 $  CAGR  36.3%  calo  -20.2%  Sharpe  1.31  C/D   1.8 | con metà C2  173758 $  CAGR  62.1%  calo  -24.4%  Sharpe  1.71  C/D  2.54
+  dal 2023: W3.2   29420 $  CAGR  31.8%  calo  -20.2%  Sharpe  1.11  C/D  1.57 | con metà C2   77217 $  CAGR  68.6%  calo  -24.4%  Sharpe  1.71  C/D  2.81
+  dal 2024: W3.2   21834 $  CAGR  30.7%  calo  -20.2%  Sharpe  1.13  C/D  1.52 | con metà C2   47741 $  CAGR  71.0%  calo  -24.4%  Sharpe  1.77  C/D  2.91
+  dal 2025: W3.2   12589 $  CAGR  12.8%  calo  -20.2%  Sharpe  0.58  C/D  0.63 | con metà C2   18725 $  CAGR  38.9%  calo  -24.4%  Sharpe  1.15  C/D  1.59
+anno per anno: W3.2, C2, insieme {2021: (np.float64(98.1), np.float64(-2.2), np.float64(97.1)), 2022: (np.float64(7.4), np.float64(13.5), np.float64(14.3)), 2023: (np.float64(34.9), np.float64(41.4), np.float64(62.7)), 2024: (np.float64(71.6), np.float64(105.0), np.float64(153.4)), 2025: (np.float64(7.7), np.float64(137.3), np.float64(78.4)), 2026: (np.float64(17.9), np.float64(-25.1), np.float64(4.8))}
+oro da solo: sempre / solo sopra 12 settimane
+  2005–2011   34701 $  CAGR  19.5%  calo  -29.4%  Sharpe  0.93  C/D  0.66 |   19575 $  CAGR  10.1%  calo  -30.7%  Sharpe  0.64  C/D  0.33
+  2012–2018    7977 $  CAGR  -3.2%  calo  -42.1%  Sharpe -0.14  C/D -0.08 |    8526 $  CAGR  -2.3%  calo  -34.0%  Sharpe  -0.2  C/D -0.07
+  2019–2022   13991 $  CAGR   8.8%  calo  -22.0%  Sharpe  0.63  C/D   0.4 |   11763 $  CAGR   4.1%  calo  -18.0%  Sharpe   0.4  C/D  0.23
+  2023–2026   19580 $  CAGR  18.7%  calo  -34.9%  Sharpe  0.94  C/D  0.54 |   18703 $  CAGR  17.4%  calo  -19.8%  Sharpe  0.99  C/D  0.88
+  A4 base                                   81982 $  CAGR  42.8%  calo  -20.8%  Sharpe  1.42  C/D  2.06
+  A4 oro tokenizzato 0,15% per lato         79185 $  CAGR  41.9%  calo  -21.1%  Sharpe   1.4  C/D  1.99
+  A4 perpetuo: 0,07% e funding 8% annuo     69692 $  CAGR  38.9%  calo  -22.5%  Sharpe  1.32  C/D  1.73
+  A4 perpetuo, funding 15%                  60870 $  CAGR  35.7%  calo  -23.9%  Sharpe  1.24  C/D  1.49
+  A4 vende/compra 1 giorno dopo             75262 $  CAGR  40.7%  calo  -21.1%  Sharpe  1.37  C/D  1.93
+  A4 anno per anno (W3.2, con oro) {2021: (np.float64(98.1), np.float64(87.7)), 2022: (np.float64(7.4), np.float64(2.9)), 2023: (np.float64(34.9), np.float64(33.5)), 2024: (np.float64(71.6), np.float64(91.7)), 2025: (np.float64(7.7), np.float64(28.4)), 2026: (np.float64(17.9), np.float64(24.8))}
+prossimi sblocchi ≥5% (volume al 30/11, M$)
+   serie       data     q     vm
+ONDOUSDT 2027-01-17 0.189 48.074
+ APRUSDT 2027-01-22 0.100 16.540
+GRAMUSDT 2027-02-22 0.336 20.811
