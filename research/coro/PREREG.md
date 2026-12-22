@@ -42,3 +42,9 @@ dimensione dei giorni (solo parametri) e solo giorni; leva 1,25 e 1,5 con calo a
 ## Limiti
 La famiglia è centrata su valori scelti in passato su BTC (stesso vantaggio per R, quindi il confronto è alla pari, i livelli assoluti no). 2021–26 è visto in decine di studi.
 Lo stop sulla chiusura espone a crolli dentro la giornata: si riporta il giorno peggiore.
+
+## Deviazione 1 (dopo la prima esecuzione, committata prima di rieseguire)
+Esito della prima esecuzione: RESPINTA, 0 criteri su 5. Un controllo successivo ha mostrato che il conto riporta il **peso** all'obiettivo mentre W3.2 tiene ferma la
+**quantità**: con le stesse operazioni di W3.2 dava 59.520 $ invece di 72.236 $ (tutto da tre short lunghi). Il confronto era quindi sfavorevole al coro.
+Si riesegue una volta con `--deriva`: si ordina solo quando l'obiettivo cambia di almeno 0,10 rispetto all'ultimo eseguito. Stessi criteri, niente altro cambia.
+La correzione nasce dopo aver visto i risultati: se così passasse, il verdetto sarebbe al massimo «ipotesi», non PASSA.

@@ -60,6 +60,16 @@ class T(unittest.TestCase):
         t["B"] = [0, 0, -1.0, -1.0]
         self.assertLessEqual(K.conto(t, f, True, costi=0)["lordo"].max(), 1 + 1e-9)
 
+    def test_deriva_ridà_il_tool(self):
+        """Con quantità ferme il conto rifà l'equity di W3.2 dalle sue operazioni (BTC ed ETH, conti separati)."""
+        import run
+        K.DERIVA = True
+        try:
+            fine = min(x.index[-1] for x in self.f.values()); f = {a: x[:fine] for a, x in self.f.items()}
+            t, z = run.da_operazioni(f, "2021-01-01"); e = K.conto(t, f, False, banda=0.01, forzate=z)["eq"]
+            self.assertLess(abs(e.iloc[-1] / run.rif(6, f, "2021-01-01").iloc[-1] - 1), 0.01)
+        finally: K.DERIVA = False
+
     def test_stop_forzato(self):
         ix, p = self._p([100, 100, 100], [100, 80, 80])
         t = pd.DataFrame({"A": [1.0, 0.0, 0.0]}, index=ix)

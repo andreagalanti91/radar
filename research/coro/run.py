@@ -85,6 +85,8 @@ def alt():
 
 
 def main():
+    suf = ""
+    if "--deriva" in sys.argv: K.DERIVA, suf = True, "_deriva"; p("DEVIAZIONE 1: quantità ferme fra un cambio di obiettivo e l'altro")
     f = {"BTC": build_features(load_all()), "ETH": build_features(load_asset("ETH"))}
     f = {a: x[x["close"].notna()] for a, x in f.items()}
     fine = min(x.index[-1] for x in f.values()); f = {a: x[:fine] for a, x in f.items()}
@@ -102,7 +104,7 @@ def main():
     ex = lambda c: f" ordini/anno {c['ordini'] / anni:.0f}  esposizione media {100 * c['lordo'].mean():.0f}%  giorno peggiore {100 * c['eq'].pct_change().min():.1f}%"  # noqa: E731
     riga("C2 · coro, conto condiviso (CANDIDATO)", c2["eq"], ex(c2)); riga("C1 · coro, conti separati", c1["eq"], ex(c1))
     riga("C3 · W3.2 domenica, conto condiviso", c3["eq"], ex(c3))
-    pd.DataFrame({"C2": c2["eq"], "C1": c1["eq"], "C3": c3["eq"], **{f"R_{K.GIORNI[g]}": R[g] for g in R}, "voto_BTC": T["BTC"], "voto_ETH": T["ETH"]}).round(5).to_csv(HERE / "curve.csv")
+    pd.DataFrame({"C2": c2["eq"], "C1": c1["eq"], "C3": c3["eq"], **{f"R_{K.GIORNI[g]}": R[g] for g in R}, "voto_BTC": T["BTC"], "voto_ETH": T["ETH"]}).round(5).to_csv(HERE / f"curve{suf}.csv")
 
     S = pd.DataFrame({"C2": K.sett(c2["eq"]), "C1": K.sett(c1["eq"]), "C3": K.sett(c3["eq"])} | {f"R{g}": K.sett(R[g]) for g in R})["2021-01-04":]
     Rn = [f"R{g}" for g in range(7)]; sh = lambda d: pd.Series(K.sharpe(d.to_numpy()), d.columns)  # noqa: E731
@@ -132,7 +134,7 @@ def main():
     dif = lambda q: (q.reshape(len(q), -1, 8)[:, :, 0] - q.reshape(len(q), -1, 8)[:, :, 1:].mean(2))  # noqa: E731
     v0 = sharpe_pesato(np.ones((1, len(sett_))), X); d0 = dif(v0)[0]; bb = dif(sharpe_pesato(blocchi(len(sett_), 2000), X)).mean(1)
     pa = float(np.mean(bb - bb.mean() >= d0.mean())); q0 = v0.reshape(-1, 8)
-    pd.DataFrame(q0, index=list(A), columns=["coro", *[f"R_{g}" for g in K.GIORNI]]).round(3).to_csv(HERE / "alt.csv")
+    pd.DataFrame(q0, index=list(A), columns=["coro", *[f"R_{g}" for g in K.GIORNI]]).round(3).to_csv(HERE / f"alt{suf}.csv")
     p(f"  altcoin: {len(A)} monete · Sharpe medio coro {q0[:, 0].mean():.2f}, R {q0[:, 1:].mean():.2f} · differenza {d0.mean():+.3f} ± {bb.std():.3f}, p {pa:.4f}, positiva nel {100 * (d0 > 0).mean():.0f}% delle monete")
     esito["5 meccanismo sulle altcoin"] = bool(d0.mean() > 0 and pa < 0.05)
     p("\n3. ESITO"); [p(f"  {k}: {'sì' if v else 'NO'}") for k, v in esito.items()]
@@ -162,7 +164,7 @@ def main():
             z = np.cumprod(1 + r[np.array(q[:len(r)])]); dds.append((z / np.maximum.accumulate(z) - 1).min())
         riga(f"C2 leva {l}", c["eq"], f" calo atteso mediano {100 * np.median(dds):.0f}%, 1 caso su 20 oltre {100 * np.percentile(dds, 5):.0f}%")
     p("  Voto di oggi:", {a: round(float(T[a].iloc[-1]), 2) for a in T}, "· pesi nel conto", {a: round(float(x / max(1, T.iloc[-1].abs().sum())), 2) for a, x in T.iloc[-1].items()})
-    (HERE / "risultati.txt").write_text("\n".join(out) + "\n")
+    (HERE / f"risultati{suf}.txt").write_text("\n".join(out) + "\n")
 
 
 if __name__ == "__main__":

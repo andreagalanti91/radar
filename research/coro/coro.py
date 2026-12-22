@@ -126,6 +126,7 @@ def conto(T: pd.DataFrame, f: dict[str, pd.DataFrame], condiviso: bool, banda: f
         cassa, conti = np.full(len(A), 1 / len(A)), [[j] for j in range(len(A))]
     else:
         cassa, conti = np.array([1.0]), [list(range(len(A)))]
+    fatto = np.zeros(len(A))                      # ultimo obiettivo eseguito (serve solo con DERIVA)
     q, eq, ordini, lordo = np.zeros(len(A)), np.zeros(len(idx)), 0, np.zeros(len(idx))
 
     def scambia(k, j, dq, px):
@@ -143,10 +144,10 @@ def conto(T: pd.DataFrame, f: dict[str, pd.DataFrame], condiviso: bool, banda: f
             s = np.abs(x).sum()
             if s > leva: x *= leva / s
             cur = np.array([q[j] * P[A[j]]["open"][i] / e for j in js])
-            fare = (np.abs(x - cur) >= banda) | ((x == 0) & (cur != 0)) | (x * cur < 0)
+            fare = (np.abs(x - (np.where(cur != 0, fatto[js], 0.0) if DERIVA else cur)) >= banda) | ((x == 0) & (cur != 0)) | (x * cur < 0)
             if fare.any() and np.where(fare, np.abs(x), np.abs(cur)).sum() > leva + 1e-9: fare = np.abs(x - cur) > 1e-6   # mai oltre il tetto
             for j, xx, d in sorted(zip(js, x, fare), key=lambda z: abs(z[1])):          # prima le riduzioni
-                if d: scambia(k, j, xx * e / P[A[j]]["open"][i] - q[j], P[A[j]]["open"][i])
+                if d: scambia(k, j, xx * e / P[A[j]]["open"][i] - q[j], P[A[j]]["open"][i]); fatto[j] = xx
             for j in js:
                 px = (forzate or {}).get((A[j], idx[i]))
                 if px is not None and q[j]: scambia(k, j, -q[j], px)
@@ -154,6 +155,9 @@ def conto(T: pd.DataFrame, f: dict[str, pd.DataFrame], condiviso: bool, banda: f
         eq[i] = cassa.sum() + sum(q[j] * P[A[j]]["close"][i] for j in range(len(A)))
         lordo[i] = sum(abs(q[j]) * P[A[j]]["close"][i] for j in range(len(A))) / eq[i]
     return dict(eq=pd.Series(eq, idx), ordini=ordini, lordo=pd.Series(lordo, idx))
+
+
+DERIVA = False      # deviazione 1: True = quantità ferme (come W3.2), si ordina solo quando cambia l'obiettivo
 
 
 def fase(g: int) -> types.ModuleType:
