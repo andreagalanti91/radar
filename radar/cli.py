@@ -640,7 +640,10 @@ def daily() -> None:
     # auto-apprendimento controllato (radar/apprendimento.py): registro unico in avanti, revisione settimanale dei candidati
     # preregistrati, deriva dai limiti del backtest. Solo dati: nessun avviso, nessuna proposta applicata, W3.2 non cambia
     report["apprendimento"] = _soft("apprendimento", lambda: mod("apprendimento").giro(report, DATA_DIR, now))
-    for k in ("levels", "liqmap", "orderbook", "preview", "cone", "livelli", "livelli_famiglie", "opzioni", "trx_carta", "conto_unico", "scanner", "scommesse", "emergenti_carta", "apprendimento", "mercato", "opex", "onchain", "dollaro"):
+    # registro di fiducia (radar/fiducia.py, research/fiducia/REGOLE.md): quanto è probabile che il vantaggio di ogni strategia sia vero.
+    # Solo dati, una riga per settimana: nessun ordine, nessun avviso, W3.2 non cambia
+    report["fiducia"] = _soft("registro di fiducia", lambda: mod("fiducia").giro(report, DATA_DIR, now))
+    for k in ("levels", "liqmap", "orderbook", "preview", "cone", "livelli", "livelli_famiglie", "opzioni", "trx_carta", "conto_unico", "scanner", "scommesse", "emergenti_carta", "apprendimento", "fiducia", "mercato", "opex", "onchain", "dollaro"):
         if report.get(k) is None:
             report.pop(k, None)
     # v2: solo stato e storico per la dashboard (messaggi Telegram di v2 eliminati il 25/11/2026; il calcolo degli eventi, mai

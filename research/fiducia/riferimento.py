@@ -25,7 +25,8 @@ rg = np.random.default_rng(7); Z = rg.normal(size=(40000, 156)).cumsum(1) / np.s
 D = np.arange(1, 157) / 52.18
 for q in (0, -.5, -1, -2): z = Z + (q - .65) * np.sqrt(D); print(f"  atteso 0,65, vero {q}: segnalata entro 1/2/3 anni", [round(100 * float((z[:, 25:n].min(1) <= -so).mean())) for n in (52, 104, 156)], "%")
 # controllo del metodo: partenza su primi anni, poi tre anni veri
-import run as R  # noqa: E402
+import importlib.util as iu  # noqa: E402
+sp = iu.spec_from_file_location('ma_run', H.parent / 'modello_apprendimento/run.py'); R = iu.module_from_spec(sp); sp.loader.exec_module(R)  # tre cartelle hanno un run.py
 G, _, _ = R.gruppi(); righe = []
 for g, (Q, da) in G.items():
     p, v = Q[:"2023-11-30"], Q["2023-12-01":]
