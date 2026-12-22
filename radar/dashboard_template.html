@@ -1519,6 +1519,7 @@ sulle uscite) e la card del contesto con tre semafori; il resto (perché, condiz
 </div>
 </dialog>
 </div>
+<section class="section k-card" id="cuCard" aria-labelledby="cuH" hidden></section>
 <section class="section k-card fsCard" id="fsCard" aria-labelledby="fsH" hidden></section>
 <div class="psNext">
 <section class="k-card q" id="qPre" aria-labelledby="qPreH"><header><h2 class="k-h qH" id="qPreH">Pre-analisi · prossima decisione</h2>
@@ -3949,6 +3950,30 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
   window.brHide = () => { on = false; if (jTimer) { clearInterval(jTimer); jTimer = null; } };
   document.addEventListener("visibilitychange", () => { if (on && !document.hidden && Date.now() - JR.try > 6e4) jPull(); });
   onRef(() => { if (on) regLive(); });   // prezzo dal websocket: al massimo ogni 5 s
+})();
+// ---- Posizioni · "Conto unico" sulla carta (report.conto_unico, radar/conto_unico.py): W3.2 + opzioni + un sesto a TRX. Importi del conto
+// di carta da 10.000 $, mai riproporzionati al capitale dell'utente. Sta in brevi.js: scaricato aprendo Posizioni (peso della pagina)
+(function renderConto() {
+  const C = R.conto_unico, B = $("cuCard"); if (!C || !C.parti) return;
+  const e = escS, cls = x => x > 0 ? "pos" : x < 0 ? "neg" : "", sg = x => (x > 0 ? "+" : "") + usd(x), dIt = d => dmyQ(d + "T00:00:00Z"), I = C.righe, F = C.rif, avv = C.giorni === 0;
+  const parti = C.parti.map(p => kRow(null, `${e(p.n)} ${kSide(p.verso)}`, p.nota ? e(p.nota) : p.verso ? null : "fuori dal mercato",
+    p.v || p.ris ? `<span><b>${usd(p.v)}</b><small class="${cls(p.ris)}">${sg(p.ris)}</small></span>` : `<span><b>–</b></span>`)).join("");
+  const mov = C.movimenti.slice().reverse().map(m => kRow(null, `${e(m.c)} · ${e(m.t)}`, dIt(m.d) + (m.px != null ? ` · a ${nfIT(m.px, m.px < 10 ? 4 : 0)} $` : ""),
+    m.pct != null ? `<span><b class="${cls(m.pct)}">${pct(m.pct, 1)}</b></span>` : m.ris != null ? `<span><b class="${cls(m.ris)}">${sg(m.ris)}</b></span>` : m.usd != null ? `<span><b>${usd(m.usd)}</b></span>` : null)).join("");
+  B.innerHTML = `<header><h2 class="k-h" id="cuH">Conto unico: W3.2, opzioni e TRX</h2><button type="button" class="k-more" id="cuM" aria-haspopup="dialog">Dettagli<svg aria-hidden="true"><use href="#i-chev"/></svg></button></header>` +
+    kStat("Valore", usd(C.valore), avv ? `parte da ${usd(C.capitale)}` : `<span class="${cls(C.ris)}">${sg(C.ris)} (${pct(C.pct, 1)})</span> dal ${dIt(C.avvio)}`, "", "xl") +
+    `<div class="opS3">${kStat("Solo W3.2", usd(C.w32), avv ? "" : `<span class="${cls(C.w32_pct)}">${pct(C.w32_pct, 1)}</span>`)}${kStat("Calo massimo", pct(C.calo, 1), `W3.2 ${pct(C.w32_calo, 1)}`)}${kStat("Aggiornato al", dIt(C.fino).slice(0, 5), "chiusura del giorno")}</div>` +
+    (I.length > 2 ? kLine({ v: I.map(r => r[1]), v2: I.map(r => r[2]), d: I.map(r => r[0]), h: 170, fmt: x => nfIT(x, 0), last: "conto", last2: "W3.2", label: "Valore del conto unico e di W3.2 da sola" }) +
+      `<div class="k-legend"><span><i class="sa"></i>conto unico</span><span><i class="sb"></i>solo W3.2</span></div>` : "") +
+    `<div class="k-list">${parti}</div>` + (C.ritardo ? `<p class="opLate"><svg aria-hidden="true"><use href="#i-warn"/></svg><b>Dati fermi al ${dIt(C.fino)}</b></p>` : "") +
+    (C.rivedere ? `<p class="opLate"><svg aria-hidden="true"><use href="#i-warn"/></svg><b>Calo oltre il 30%: conto da rivedere</b></p>` : "") +
+    `<div class="k-pills">${kPill(`<svg aria-hidden="true"><use href="#i-warn"/></svg>Sulla carta · nessun ordine viene inviato`, "warn")}</div>`;
+  const html = `<div class="kSheet">` + kSec("Movimenti", mov ? `<div class="k-list">${mov}</div>` : kNote("Nessun movimento dall'avvio. Le posizioni già aperte sono entrate al prezzo del " + dIt(C.avvio) + ".")) +
+    kSec("Regole", `<ol class="opRules">${C.regole.map(r => `<li>${e(r)}</li>`).join("")}</ol>`) +
+    kSec("Nel test sul passato", `<div class="scroll"><table class="grid opT"><tr><th>Dal ${dIt(F.dal)} al ${dIt(F.al)}</th><th>Da 10.000 $</th><th>Calo massimo</th></tr><tr><td>Conto unico</td><td>${usd(F.finale)}</td><td>${pct(F.calo, 1)}</td></tr><tr><td>Solo W3.2</td><td>${usd(F.w32_finale)}</td><td>${pct(F.w32_calo, 1)}</td></tr></table></div>` +
+      kNote("Quasi tutto il vantaggio viene dalle opzioni, e buona parte da due sole. È uno studio sul passato, non una promessa: il calo vero può essere più grande.")) +
+    kSec("Verifiche", `<div class="k-list">${C.valutazioni.map(v => kRow(null, dIt(v.data), e(v.cosa), `<span><small>${v.giorni > 0 ? `fra ${v.giorni} giorni` : "da fare"}</small></span>`)).join("")}</div>`) + `</div>`;
+  $("cuM").onclick = () => kSheet("Conto unico sulla carta", html); B.hidden = false;
 })();
 /*@fine:brevi*/
 // ---- pre-analisi della prossima chiusura settimanale (report.preview, radar/preview.py): stima con i dati di oggi,
