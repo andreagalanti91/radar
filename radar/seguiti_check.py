@@ -432,7 +432,7 @@ def proponi(righe: list[dict], sostituito: str, profilo: dict, m_sost: dict | No
 
 def serve_proposta(w: dict, proposte: list[dict], oggi: str) -> bool:
     """Una proposta nuova serve se il wallet è «non più valido» e non ha una proposta attiva (meno di 7 giorni)."""
-    if w.get("stato") != NON_VALIDO:
+    if w.get("stato") != NON_VALIDO or not SG.seguito(w):
         return False
     t = datetime.strptime(oggi, "%Y-%m-%d")
     return not any(p.get("per") == w.get("indirizzo") and (t - datetime.strptime(p["giorno"], "%Y-%m-%d")).days < PROPOSTA_GIORNI
@@ -447,9 +447,11 @@ def da_avvisare(doc: dict, prec: dict | None, ora_ms: int) -> dict:
     tg = prec.get("telegram") or {}
     avvisati = tg.get("stati_avvisati") or {a: w.get("stato") for a, w in (prec.get("wallet") or {}).items()}
     gia = set(tg.get("proposte_avvisate") or [])
-    cambi = [a for a, w in doc["wallet"].items()
+    ws = {a: w for a, w in doc["wallet"].items() if SG.seguito(w)}   # i non seguiti restano nel file, senza avvisi
+    muti = set(doc["wallet"]) - set(ws)
+    cambi = [a for a, w in ws.items()
              if (a in avvisati and w.get("stato") != avvisati[a]) or (a not in avvisati and w.get("stato") != VALIDO)]
-    nuove = [p["id"] for p in doc.get("proposte") or [] if p["id"] not in gia]
+    nuove = [p["id"] for p in doc.get("proposte") or [] if p["id"] not in gia and p.get("per") not in muti]
     if not cambi and not nuove:
         return {"invia": False, "perche": "nessun cambio", "cambi": [], "proposte": []}
     oggi = giorno_roma(ora_ms)
@@ -465,7 +467,7 @@ def messaggio(doc: dict, cambi: list[str], nuove: list[str], avvisati: dict) -> 
     from . import telegram as T
     ws = doc["wallet"]
     npv = [a for a in cambi if ws[a]["stato"] == NON_VALIDO]
-    titolo = ("Wallet seguiti · " + (f"{len(npv)} non più valid{'o' if len(npv) == 1 else 'i'}" if npv else "cambio di stato")
+    titolo = ("CopyTrading · " + (f"{len(npv)} non più valid{'o' if len(npv) == 1 else 'i'}" if npv else "cambio di stato")
               + (" · proposte di sostituzione" if nuove else ""))
     righe = []
     for a in cambi:
@@ -641,7 +643,7 @@ def controlla(data_dir: Path = DIR, ora_ms: int | None = None, api=None, cerca_r
                 m = misura(doc, fills, ora_ms, leve)
                 conds = condizioni(m, profilo)
         w = aggiorna_wallet(pw.get(a), oggi, m, conds)
-        w.update(indirizzo=a, nome=v.get("nome") or a[:6], profilo=profilo, aggiornato_dati=(doc or {}).get("aggiornato_il"))
+        w.update(indirizzo=a, nome=v.get("nome") or a[:6], seguito=SG.seguito(v), profilo=profilo, aggiornato_dati=(doc or {}).get("aggiornato_il"))
         out_w[a] = w
     proposte = [p for p in (prec or {}).get("proposte") or [] if p.get("per") in seguiti
                 and (datetime.strptime(oggi, "%Y-%m-%d") - datetime.strptime(p["giorno"], "%Y-%m-%d")).days < PROPOSTA_GIORNI]

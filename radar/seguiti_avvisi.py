@@ -18,6 +18,7 @@ Regole anti-rumore
 - Fra 23 e 07 (Europe/Rome) il messaggio parte senza suono (disable_notification).
 - Interruttore RADAR_SEGUITI_AVVISI (predefinito "1"; "0" spegne): spento, la fotografia si aggiorna comunque, così
   riaccendendo non arrivano movimenti vecchi.
+- Voci con "seguito": false in elenco.json (Wallet 1 e 2 dal 22/12/2026): solo fotografia, nessun invio.
 - MAI messaggi d'errore su Telegram (scelta dell'utente): gli errori vanno solo nel log; nessuna eccezione esce dal modulo.
 
 Se il wallet è copiato sulla carta (radar/copia_carta.py) il messaggio ha una riga «Copia sulla carta: …» con quello che la
@@ -43,6 +44,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
+
+from .seguiti import seguito
 
 ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / "data" / "seguiti"
@@ -290,7 +293,7 @@ def esegui(data_dir: Path = DIR, ora_ms: int | None = None, invia=None, env=None
                 a = str((v or {}).get("indirizzo", "")).lower()
                 if not a:
                     continue
-                _uno(st, a, v, data_dir, ora_ms, on and a not in veloci, invia, copie.get(a), log,
+                _uno(st, a, v, data_dir, ora_ms, on and a not in veloci and seguito(v), invia, copie.get(a), log,
                      veloce=a in veloci)
             except Exception as e:  # noqa: BLE001
                 log(f"[seguiti_avvisi] {str(v)[:20]}: errore {type(e).__name__}: {e}")
@@ -339,7 +342,7 @@ def _uno(st: dict, a: str, voce: dict, data_dir: Path, ora_ms: int, on: bool, in
         st["wallet"][a] = {"nome": nome, **foto}
         return
     if not on:
-        log(f"[seguiti_avvisi] {nome}: {len(eventi)} movimenti, avvisi spenti (RADAR_SEGUITI_AVVISI=0)")
+        log(f"[seguiti_avvisi] {nome}: {len(eventi)} movimenti, avvisi spenti (RADAR_SEGUITI_AVVISI=0 o \"seguito\": false)")
         st["registro"].append({"il": _iso(ora_ms), "wallet": a, "esito": "spento", "eventi": eventi})
         st["wallet"][a] = {"nome": nome, **foto}
         return
@@ -628,8 +631,10 @@ def esegui_veloce(data_dir: Path = DIR, ora_ms: int | None = None, post=None, in
         if not wallet:
             return st
         on = acceso(env)
-        nomi = {str(v.get("indirizzo", "")).lower(): v.get("nome") for v in (leggi_json(Path(data_dir) / "elenco.json", []) or [])
-                if isinstance(v, dict)}
+        voci = [v for v in (leggi_json(Path(data_dir) / "elenco.json", []) or []) if isinstance(v, dict)]
+        nomi = {str(v.get("indirizzo", "")).lower(): v.get("nome") for v in voci}
+        spenti = {str(v.get("indirizzo", "")).lower() for v in voci if not seguito(v)}
+        wallet = [a for a in wallet if a not in spenti]
         copiati = set()
         try:
             from .copia_carta import parametri

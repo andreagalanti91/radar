@@ -44,5 +44,9 @@
 - [x] Test aggiornati e nuovi (tests/test_ux_dicembre.py), render a 360/400/1280 px chiaro e scuro
 - [x] Pubblicazione e verifica sul sito (22/12/2026, commit 89def02b, 1.902 prove verdi, 11 pagine a 400 e 1280 px senza errori)
 
+## Risposte dell'utente (22/12/2026)
+- «Si mantieni solo wallet 3 -> Rename -> Wallet seguito»: Wallet 3 si chiama «Wallet seguito»; Wallet 1 e 2 hanno `"seguito": false` in `data/seguiti/elenco.json` (niente avvisi Telegram, controllo giornaliero, proposte e Notizie; i dati si raccolgono ancora). La pagina resta CopyTrading. Test: `tests/test_wallet_seguito.py`.
+- «Si ok per i colori»: long blu, short arancione nella pagina CopyTrading.
+
 ## Prossima azione
-Nessuna. In attesa dell'utente: tenere o spegnere gli avvisi Telegram di Wallet 1 e 2; colori long/short nella pagina CopyTrading.
+Nessuna.

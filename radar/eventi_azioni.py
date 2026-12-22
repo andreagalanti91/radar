@@ -702,6 +702,8 @@ def leggi_seguiti(data_dir: Path) -> list[dict]:
         return []
     out = []
     for w in elenco:
+        if w.get("seguito") is False:   # Wallet 1 e 2 dal 22/12/2026: raccolti ma non mostrati
+            continue
         try:
             d = json.loads((base / f"{w['indirizzo']}.json").read_text())
         except (OSError, ValueError, KeyError):
