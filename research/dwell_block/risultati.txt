@@ -1,0 +1,13 @@
+BTC: 1433 blocchi dal 2021, larghezza mediana 1.10%
+ETH: 1348 blocchi dal 2021, larghezza mediana 1.40%
+variante  finale  calo  operazioni  vinte      R    es  R_caso      p  R_21_23  R_24_26  R_BTC  R_ETH  senza5 mix_sharpe  mix_mar    c2    c3    c4  holm    c1    esito
+      V1    3142 -72.1        1607     35 -0.142 0.033  -0.112 0.8134   -0.186   -0.092 -0.180 -0.102  -237.6  1.22/1.28 1.64/1.8 False False False   1.0 False respinta
+      V2    5500 -48.1         809     36 -0.142 0.047  -0.120 0.6729   -0.185   -0.093 -0.172 -0.109  -124.5  1.24/1.28 1.66/1.8 False False False   1.0 False respinta
+      V3    3659 -66.5         998     34 -0.194 0.042  -0.140 0.9006   -0.231   -0.152 -0.219 -0.169  -204.0  1.23/1.28 1.64/1.8 False False False   1.0 False respinta
+      V4    1434 -85.8        1338     35 -0.344 0.040  -0.327 0.6761   -0.310   -0.378 -0.399 -0.281  -403.9  1.22/1.28 1.63/1.8 False False False   1.0 False respinta
+      V5    7070 -35.9         560     37 -0.117 0.057  -0.153 0.2541   -0.147   -0.088 -0.083 -0.149   -75.2  1.24/1.28 1.67/1.8 False False False   1.0 False respinta
+      V6    7043 -33.7         464     36 -0.143 0.060  -0.103 0.7401   -0.239   -0.032 -0.138 -0.151   -76.1  1.24/1.28 1.67/1.8 False False False   1.0 False respinta
+      V7    6748 -55.4         800     14 -0.034 0.133  -0.005 0.5735   -0.100    0.039 -0.045 -0.024  -155.9  1.25/1.28 1.67/1.8 False False False   1.0 False respinta
+W3.2 BTC+ETH stesso periodo: {'finale': 62500, 'cagr': 36.3, 'dd': -20.2, 'sharpe': 1.28, 'mar': 1.8}
+Tenere BTC {'finale': 20311, 'cagr': 12.7, 'dd': -76.7, 'sharpe': 0.45, 'mar': 0.17}
+Tenere ETH {'finale': 22814, 'cagr': 15.0, 'dd': -79.4, 'sharpe': 0.49, 'mar': 0.19}

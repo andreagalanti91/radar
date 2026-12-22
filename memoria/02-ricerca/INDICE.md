@@ -53,3 +53,5 @@ Conclusione generale: dal 2021 solo il trend settimanale (W3) regge; tutto il re
 | Coro: 189 varianti di W3.2 che votano (7 giorni × parametri), conto unico BTC+ETH | no: 0/5; diluisce W3.2, calo −41% | 160 | research/coro |
 | Due motori: W3.2 + long/short su altcoin (flusso, 8+8, ≥ 50 M$) sul capitale fermo | ipotesi: 4/5; rende di più ma calo medio peggiore, guadagno concentrato; accantonata dall'utente (troppa operatività sulle altcoin) | 161 | research/due_motori |
 | W3.2 unita: W3.2 + opzioni BTC 5% + al massimo 3 altcoin con requisiti | opzioni sì sulla carta (158,6k contro 72,2k, 2 operazioni fanno gran parte); altcoin no: 0/4 | 162 | research/w32_unita |
+| Prime 50 altcoin × 13 strategie + selezione annuale (flussi, indicatori, W3.2, trend) | no: 0/14; trend 28 giorni vicino ma fragile e con 564 operazioni l'anno; le coppie buone non persistono; solo TRX regge con W3.2 | 163 | research/alt50 |
+| Dwell block a 15 minuti su BTC/ETH (rottura, flip, ritorno, falsa rottura, flusso, W3.2, swing) | no: 0/7, uguale a blocchi a caso | 164 | research/dwell_block |
