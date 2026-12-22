@@ -990,10 +990,15 @@ table.grid.apT{font-size:.8125rem;white-space:normal}table.grid.apT th,table.gri
 .scCond span{font-size:.8125rem;padding:4px 9px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--label2)}
 .scCond span.ok{color:var(--green)}.scCond span.no{color:var(--red)}
 .scRules{margin:0;padding-left:20px;display:grid;gap:5px;font-size:.8125rem;line-height:1.45}
+#scFlu>header{flex-wrap:wrap}.scFluG{display:grid;gap:16px 28px;margin-top:14px}.scFluG h3{margin:0 0 4px;font-size:.875rem;font-weight:600}
+.scFluR{display:grid;grid-template-columns:5.5em minmax(0,1fr) 232px;gap:10px;align-items:center;width:100%;min-height:44px;padding:4px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--label);font:inherit;text-align:left;cursor:pointer}
+.scFluR b{overflow-wrap:anywhere}.scFluR .bar{height:6px;border-radius:3px;background:var(--raise);overflow:hidden}.scFluR .bar i{display:block;height:100%;border-radius:3px;background:var(--green)}.scFluR.out .bar i{background:var(--red)}
+.scFluR .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.scFluR .v small{display:block;color:var(--label2)}
+@media (max-width:520px){.scFluR{grid-template-columns:minmax(0,1fr) auto}.scFluR .bar{display:none}}
 table.grid.scOpT{font-size:.8125rem}table.grid.scOpT td small{display:block;color:var(--label2)}
 @media (min-width:900px){   /* bento delle schede dello Scanner da 900 px (telefono: una colonna) */
   #scP-settimana,#scP-risultati,#scP-guida{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
-  #scP-settimana{grid-template-areas:"sum sum" "ent ing" "ent esp" "ent ."}
+  #scP-settimana{grid-template-areas:"sum sum" "flu flu" "ent ing" "ent esp" "ent ."}#scFlu{grid-area:flu}.scFluG{grid-template-columns:repeat(2,minmax(0,1fr))}
   #scSum{grid-area:sum}#scEnt{grid-area:ent}#scIng{grid-area:ing}#scEsp{grid-area:esp}
   #scP-risultati{grid-template-areas:"seg seg" "ric reg" "ric ."}
   #scSeg{grid-area:seg}#scRic{grid-area:ric}#scReg{grid-area:reg}
@@ -1515,6 +1520,7 @@ Dettagli nei popup (#sheet). -->
 radar/scanner.py prezzi_ingressi; solo %), cosa è cambiato, esposizione delle posizioni aperte (stato di adesso, non un risultato passato) -->
 <div class="scPanel" role="tabpanel" id="scP-settimana" aria-labelledby="scTb-settimana" tabindex="0">
 <section class="k-card" id="scSum" aria-labelledby="scSumH"><header><h2 class="k-h" id="scSumH">Com'è messo il mercato crypto?</h2></header><div id="scSumB" data-sk="b72 b12 l l50 p3 s9"></div></section>
+<section class="k-card" id="scFlu" aria-labelledby="scFluH" hidden><header><h2 class="k-h" id="scFluH">Dove entra e dove esce il denaro?</h2><span class="k-pill" id="scFluP"></span></header><div id="scFluB"></div></section>
 <section class="k-card" id="scEnt" aria-labelledby="scEntH"><header><h2 class="k-h" id="scEntH">Entrate e uscite di questa settimana</h2><span class="k-pill" id="scEntP"></span></header><div id="scEntB" data-sk="l r6 r6"></div></section>
 <section class="k-card" id="scIng" aria-labelledby="scIngH"><header><h2 class="k-h" id="scIngH">Cosa è cambiato questa settimana?</h2>
 <button type="button" class="k-more" id="scIngM" aria-haspopup="dialog">Dettagli<svg aria-hidden="true"><use href="#i-chev"/></svg></button></header><div id="scIngB" data-sk="a b90 l l60 l"></div></section>
@@ -3175,7 +3181,7 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
   [["BTC", R.weekly], ["ETH", R.weekly_eth]].forEach(([t, X]) => { const r = byT[t]; if (!r) return; const o = isOpenX(X), inP = r.lato === "long" || r.lato === "short";
     r._w3 = !X ? "W3.2 non disponibile" : o ? "moneta di W3.2" : "W3.2 senza posizione";
     if (X && (o ? X.side !== r.lato : inP && !(X.status === "segnale" && X.side === r.lato && r.evento === "ingresso"))) r._div = `${o ? `W3.2 ${X.side} dal ${dSh(X.entry)}` : r._w3} · Scanner ${inP ? r.lato : r.lato ? "flat" : "senza dati"}`;
-    if (o && X.side === r.lato && X.price > 0 && X.trail > 0) Object.assign(r, { _uso: X.status === "uscita" ? "in uso, esce lunedì" : "in uso, con capitale", _al: X.date || R.date, _mv0: r.mv, ult: X.price, trail: X.trail,
+    if (o && X.side === r.lato && X.price > 0 && X.trail > 0) Object.assign(r, { _uso: X.status === "uscita" ? "W3.2, esce lunedì" : "segnale W3.2 aperto", _al: X.date || R.date, _mv0: r.mv, ult: X.price, trail: X.trail,
       mv: (X.side === "short" ? -1 : 1) * (X.price / X.entry_px - 1) * 100, sett: Math.max(1, Math.round((new Date(X.date || R.date) - new Date(X.entry)) / 6.048e8)), px_in: X.entry_px, ing: X.entry, du: Math.abs(X.trail / X.price - 1) * 100, lev_max: null, d_stop_in: null }); });
   const al = r => r._al || dom, alS = r => `<i>al ${dSh(al(r))}</i>`;
   // fonti (radar/scanner.py): ff = fonte del funding di fund7, ff_dal = da quando è provvisorio, ff_manc = giorni senza funding, ffg = giorni validi su 7,
@@ -3202,10 +3208,14 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
     if (!q) return `<div>Scheda dello studio: ${r.cl === "nuova" ? "moneta entrata nella top 200 dopo lo studio, nessuna scheda" : "non disponibile"}.</div>`;
     return `<div><b>Scheda dello studio</b> (W3.2 da sola dal ${dIt(q.da)}, solo descrittiva): criteri ${q.c}/5${q.f ? ` (manca ${e(q.f)})` : ""} · DD ${pct(q.dd, 1)} · WR ${q.wr == null ? "–" : nfIT(q.wr, 0) + "%"} · ${q.n} trade · p placebo ${q.p == null ? "–" : nfIT(q.p, 4)}` +
       (q4 ? ` · con il cancello di BTC ${q4.c}/5${q4.ok ? " (passa davvero)" : ""}` : "") + (r.cl === "breve" ? " · storia breve: solo descrittivo" : "") + `.</div>`; };
+  // flussi spot (R.flussi, radar/flussi.py, 22/12/2026): solo contesto, una fotografia al giorno
+  const FLU = R.flussi && Array.isArray(R.flussi.righe) ? R.flussi : null, fluDi = t => FLU && FLU.righe.find(x => x.t === t);
+  const usdK = x => { const a = Math.abs(x), s = x < 0 ? "−" : x > 0 ? "+" : ""; return s + (a >= 1e6 ? nfIT(a / 1e6, a >= 1e8 ? 0 : 1) + " M$" : a >= 1e3 ? nfIT(a / 1e3, 0) + " mila $" : nfIT(a, 0) + " $"); };
+  const fluRiga = t => { const x = fluDi(t); return x ? `<div>Flusso spot: <span class="${cz(x.n1)}">${usdK(x.n1)}</span> il ${dIt(FLU.giorno)}, <span class="${cz(x.n7)}">${usdK(x.n7)}</span> in 7 giorni (Binance). Contesto, non segnale.</div>` : ""; };
   const dettaglio = r => `<div class="dl">` + (r.lato == null ? `<div><b>Dati insufficienti:</b> ${e(r.nd || "")}.</div>` :
     `<div><b>${e(r.n || r.t)}</b> · ${r.lato === "flat" ? "nessuna posizione" : `${e(r.lato)} dal ${dIt(r.ing || r.sig)}${r.px_in ? ` a ${p5(r.px_in)}` : ""}`} · ultimo ${p5(r.ult)}` +
     (r.trail ? ` · trailing ${p5(r.trail)}` : "") + (r.mv != null ? ` · <span class="${cls(r.mv)}">${pct(r.mv, 1)}</span> dall'ingresso` : "") + `</div>` + condChips(r.cond)) +
-    (uPr(r) && `<div>${uPr(r)}</div>`) + scheda(r) + `<div>${cap1(operL(r))} · dati ${r.fo === "okx" ? `OKX (candele, volumi taker, funding${r.fq ? ` dal ${dIt(r.fq)}: prima le uscite per distribuzione non sono valutabili` : ""})` : r.lato == null ? "–" : "Binance (archivio pubblico)" + (r.ris ? `; chiusura di domenica da ${e(FN(r.ris))}, provvisoria` : "")}${r.rk ? ` · #${r.rk} per capitalizzazione` : ""}.</div></div>`;
+    (uPr(r) && `<div>${uPr(r)}</div>`) + fluRiga(r.t) + scheda(r) + `<div>${cap1(operL(r))} · dati ${r.fo === "okx" ? `OKX (candele, volumi taker, funding${r.fq ? ` dal ${dIt(r.fq)}: prima le uscite per distribuzione non sono valutabili` : ""})` : r.lato == null ? "–" : "Binance (archivio pubblico)" + (r.ris ? `; chiusura di domenica da ${e(FN(r.ris))}, provvisoria` : "")}${r.rk ? ` · #${r.rk} per capitalizzazione` : ""}.</div></div>`;
   const P = RW.filter(r => r.lato === "long" || r.lato === "short");
   const sgn = r => r.lato === "long" ? 1 : -1;
   const giorni = (d, a) => d ? Math.max(0, Math.round((Date.parse(a) - Date.parse(String(d).slice(0, 10))) / 864e5)) : null; // fino alla data del dato, non a oggi
@@ -3389,6 +3399,23 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
       `<div class="scStack" role="img" aria-label="Su ${n} monete: ${nl} long, ${ns} short, ${nf} flat, ${nd} con dati insufficienti">${seg(nl, "l")}${seg(ns, "s")}${seg(nf, "f")}${seg(nd, "n")}</div>` +
       `<div class="k-legend"><span><i class="l"></i>long</span><span><i class="s"></i>short</span><span><i class="f"></i>flat</span>${nd ? `<span><i class="n"></i>${nd} con dati insufficienti</span>` : ""}<span>su ${n} monete</span></div>` +
       `<div class="k-pills">${kPill(`Con BTC <b>${nB}/${P.length}</b>`, "tint")}${kPill(`Non verificati <b>${nV}</b>`, "warn")}</div>`; };
+
+  // ---- Flussi e deflussi (R.flussi, radar/flussi.py): totale, monete in uscita e classifiche; 1 o 7 giorni chiusi. Solo contesto (lezione 157)
+  let fluK = 1, fluTutti = false;
+  const drawFlu = () => { const C = $("scFlu"); C.hidden = !FLU || !FLU.righe.length; if (C.hidden) return;
+    const k = fluK, T = FLU.tot, n = "n" + k, v = "v" + k, L = FLU.righe.slice().sort((a, b) => a[n] - b[n]), giu = L.filter(x => x[n] < 0), su = L.filter(x => x[n] > 0).reverse(), q = fluTutti ? 20 : 5;
+    // barra = quota del volume (piena al 25%), non dollari: così BTC non schiaccia le altre
+    const riga = x => `<button type="button" class="scFluR${x[n] < 0 ? " out" : ""}" data-flu="${e(x.t)}"><b>${e(x.t)}</b><span class="bar" aria-hidden="true"><i style="width:${Math.max(3, Math.min(100, Math.abs(x[n]) / Math.max(x[v], 1) * 400)).toFixed(0)}%"></i></span><span class="v">${usdK(x[n])}<small>${pct(x[n] / Math.max(x[v], 1) * 100, 1)} del volume · prezzo ${pct(x["p" + k], 1)}</small></span></button>`;
+    $("scFluP").textContent = `Binance spot · ${k === 1 ? "giorno " : "7 giorni fino al "}${dIt(FLU.giorno)}`;
+    $("scFluB").innerHTML = `<div class="seg" role="radiogroup" aria-label="Periodo dei flussi">${[[1, "1 giorno"], [7, "7 giorni"]].map(([z, t]) => `<button type="button" role="radio" data-fluk="${z}" aria-checked="${z === k}">${t}</button>`).join("")}</div>` +
+      `<p class="k-ans">${T[n] < 0 ? "Prevalgono le vendite" : "Prevalgono gli acquisti"}: ${usdK(T[n])} netti, ${nfIT(T["fuori" + k], 0)} monete su ${nfIT(FLU.n, 0)} in uscita.</p>` +
+      `<div class="scFluG"><div><h3>Più vendute</h3>${giu.slice(0, q).map(riga).join("") || note("Nessuna moneta in uscita.")}</div><div><h3>Più comprate</h3>${su.slice(0, q).map(riga).join("") || note("Nessuna moneta in entrata.")}</div></div>` +
+      `<button type="button" class="k-more" data-flututti="1" aria-expanded="${fluTutti}">${fluTutti ? "Mostra meno" : "Mostra le prime 20"}</button>` + note(e(FLU.nota || "")); };
+  $("scFlu").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return;
+    if (b.dataset.fluk) { fluK = +b.dataset.fluk; drawFlu(); const a = $("scFluB").querySelector(`[data-fluk="${fluK}"]`); if (a) a.focus(); }
+    else if (b.dataset.flututti) { fluTutti = !fluTutti; drawFlu(); const a = $("scFluB").querySelector("[data-flututti]"); if (a) a.focus(); }
+    else if (b.dataset.flu) { const t = b.dataset.flu, r = RW.find(x => x.t === t);
+      kSheet(e(t), r ? dettaglio(r) : `<div class="dl">${fluRiga(t)}<div>Fra le più scambiate su Binance, ma fuori dalle monete seguite dallo Scanner.</div></div>`); } });
 
   // ---- Esposizione complessiva (S.esposizione, radar/scanner_registro.esposizione): solo informativa
   const drawEsp = () => { const E = S.esposizione, B = $("scEspB");
@@ -3654,7 +3681,7 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
     ["scSumB", "scEntB", "scPosB", "scFonB"].forEach(k => $(k).innerHTML = na); $("scEntP").textContent = ""; $("scEspB").innerHTML = ""; $("scIngB").innerHTML = ""; $("scIngM").hidden = true; $("scSub").textContent = "informativa";
     try { drawSeg(); drawRic(); } catch (err) { console.error("[segnali]", err); } return;
   }
-  drawEnt(); drawSum(); drawIng(); drawPos(); drawEsp(); drawFonti();
+  drawEnt(); drawSum(); drawFlu(); drawIng(); drawPos(); drawEsp(); drawFonti();
   try { drawSeg(); drawRic(); } catch (err) { console.error("[segnali]", err); $("scSegB").innerHTML = note("Registro dei segnali non leggibile in questo aggiornamento."); }
   $("scTit").textContent = `Scanner · ${nfIT(S.n || RW.length, 0)} monete della top 200`;
   $("scSub").textContent = `settimana chiusa il ${dIt(S.settimana)}`;

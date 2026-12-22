@@ -563,6 +563,9 @@ def daily() -> None:
     report["trx_carta"] = _soft("TRX sulla carta", lambda: mod("scanner").trx_giro(f, DATA_DIR))
     report["scanner"] = (_soft("scanner settimanale", lambda: mod("scanner").giro(f, DATA_DIR))
                          or _soft("scanner (ultimo salvato)", lambda: mod("scanner").ultimo(DATA_DIR)))
+    # flussi e deflussi spot delle monete dello Scanner (radar/flussi.py, richiesta dell'utente del 22/12/2026): una lettura al giorno,
+    # solo contesto (lezione 157), nessun effetto su W3.2 né avvisi
+    report["flussi"] = _soft("flussi spot delle crypto", lambda: mod("flussi").giro(report.get("scanner"), DATA_DIR))
     # registro "scommesse" sulla carta (radar/scommesse.py, research/w32_asset2/REGISTRO-SCOMMESSE.md): ingressi nuovi dello
     # scanner nel verso di BTC dal 29/11/2026, 100 $ fissi; aperte rivalutate una volta al giorno. Nessun ordine né avviso
     report["scommesse"] = _soft("scommesse sulla carta", lambda: mod("scommesse").giro(report.get("scanner"), DATA_DIR))
