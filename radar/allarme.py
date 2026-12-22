@@ -74,27 +74,28 @@ def format_alarm(asset: str, level: int, g: dict | None, lim: dict | None, rif=N
                   tg.foot())
 
 
-def _soft(label: str, fn):
+def _soft(label: str, fn, errori: list):
     try:
         return fn()
     except Exception as e:  # noqa: BLE001   un controllo rotto non ferma l'altro né il giro
         print(f"[allarme] {label} non calcolato: {e!r}")
+        errori.append(label)   # va nella riga di salute (cli.daily): senza, il riepilogo diceva «Sistema ok» (A3, 22/12/2026)
         return None, []
 
 
 def update(curs: dict, st: dict, journal: dict | None = None, send=None) -> dict:
     """curs = {"BTC": weekly.evaluate(...), "ETH": ...}. Restituisce {"guard": stato BTC, "guard_eth": stato ETH,
-    "limiti": {asset: stato per la pagina}} (None / assente se non calcolato), come i due aggiornamenti separati di prima."""
+    "limiti": {asset: stato per la pagina}, "errori": [controlli non riusciti]} (None / assente se non calcolato)."""
     if send is None:
         send = tg.send
-    out: dict = {"guard": None, "guard_eth": None, "limiti": {}}
+    out: dict = {"guard": None, "guard_eth": None, "limiti": {}, "errori": []}
     for a in ASSETS:
         w = (curs or {}).get(a)
         if not w:
             continue
         # il diario conta per l'avvio dal vivo di BTC (guard) e per le operazioni vere di ogni asset (limiti), come prima
-        g, new_g = _soft(f"soglie d'attenzione {a}", lambda: guard.check(w, st, journal if a == "BTC" else None, a))
-        lim, new_l = _soft(f"limiti del backtest {a}", lambda: limiti.check(w, a, st, journal))
+        g, new_g = _soft(f"soglie d'attenzione {a}", lambda: guard.check(w, st, journal if a == "BTC" else None, a), out["errori"])
+        lim, new_l = _soft(f"limiti del backtest {a}", lambda: limiti.check(w, a, st, journal), out["errori"])
         out[guard.state_key(a)] = g
         if lim:
             out["limiti"][a] = limiti.view(lim)
