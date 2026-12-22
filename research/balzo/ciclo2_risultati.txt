@@ -1,0 +1,65 @@
+
+SVILUPPO · giallo: le prime 8 su 270
+    liv     w  v   q   cop  peggio  mese
+giallo (30,)  0 0.0 0.518   0.328 7.999
+giallo  (5,)  0 0.0 0.510   0.412 7.996
+giallo (30,)  2 0.0 0.510   0.366 8.002
+giallo  (5,)  2 0.0 0.507   0.405 7.999
+giallo  (3,)  0 0.0 0.504   0.420 8.002
+giallo (15,)  2 0.0 0.503   0.389 7.999
+giallo  (5,)  3 0.0 0.503   0.405 8.005
+giallo (15,)  0 0.0 0.502   0.405 7.999
+solo prezzo, la migliore: (30,) 0.518 | solo 3 minuti, la migliore: 0 0.0 0.504
+
+SVILUPPO · rosso: le prime 8 su 270
+   liv    w  v    q   cop  peggio  mese
+rosso (3,)  0 0.00 0.222   0.168 1.997
+rosso (3,)  2 0.00 0.220   0.168 1.997
+rosso (3,)  3 0.00 0.220   0.168 1.997
+rosso (3,)  5 0.00 0.217   0.168 2.000
+rosso (3,)  8 0.00 0.214   0.175 2.003
+rosso (3,)  0 0.52 0.208   0.167 2.009
+rosso (3,) 12 0.00 0.207   0.153 1.997
+rosso (3,)  2 0.52 0.206   0.167 2.009
+solo prezzo, la migliore: (3,) 0.222 | solo 3 minuti, la migliore: 0 0.0 0.222
+
+PROVA
+        tipo   m verso    liv       z  mese  balzi  copertura  prosegue  torna  gia_fatto  dopo4h   n
+     scelta BTC    su giallo  [4.92]   8.2     98         47        46     34       1.93    0.10 245
+     scelta ETH    su giallo  [4.72]   7.7     76         51        39     38       2.66    0.23 229
+     scelta SOL    su giallo  [4.99]   6.8     82         44        44     36       3.09   -0.07 202
+     scelta ZEC    su giallo  [4.88]   7.3    104         41        43     39       4.52    0.26 217
+     scelta BTC   giù giallo  [4.85]   9.0    108         54        43     37       1.82    0.06 268
+     scelta ETH   giù giallo  [4.84]   8.5     99         54        45     39       2.73   -0.02 253
+     scelta SOL   giù giallo  [4.71]   8.0     93         58        47     37       2.88   -0.02 238
+     scelta ZEC   giù giallo  [5.18]   5.9     63         41        35     47       4.64   -0.75 175
+solo prezzo BTC    su giallo  [4.92]   8.2     98         47        46     34       1.93    0.10 245
+solo prezzo ETH    su giallo  [4.72]   7.7     76         51        39     38       2.66    0.23 229
+solo prezzo SOL    su giallo  [4.99]   6.8     82         44        44     36       3.09   -0.07 202
+solo prezzo ZEC    su giallo  [4.88]   7.3    104         41        43     39       4.52    0.26 217
+solo prezzo BTC   giù giallo  [4.85]   9.0    108         54        43     37       1.82    0.06 268
+solo prezzo ETH   giù giallo  [4.84]   8.5     99         54        45     39       2.73   -0.02 253
+solo prezzo SOL   giù giallo  [4.71]   8.0     93         58        47     37       2.88   -0.02 238
+solo prezzo ZEC   giù giallo  [5.18]   5.9     63         41        35     47       4.64   -0.75 175
+     scelta BTC    su  rosso [14.03]   1.6     98         14        47     47       2.32    0.28  49
+     scelta ETH    su  rosso [13.51]   1.7     76         18        51     37       2.76    0.72  51
+     scelta SOL    su  rosso [14.54]   1.1     82         15        50     47       3.72    1.09  34
+     scelta ZEC    su  rosso  [13.8]   2.0    104         16        31     59       5.70    0.96  59
+     scelta BTC   giù  rosso [16.06]   1.2    108          6        42     58       3.07   -0.41  36
+     scelta ETH   giù  rosso [14.36]   1.7     99         10        52     46       3.34    0.06  50
+     scelta SOL   giù  rosso [13.48]   1.4     93         12        50     48       3.47   -0.35  42
+     scelta ZEC   giù  rosso [16.08]   1.1     63         13        33     64       6.06   -1.76  33
+solo prezzo BTC    su  rosso [14.03]   1.6     98         14        47     47       2.32    0.28  49
+solo prezzo ETH    su  rosso [13.51]   1.7     76         18        51     37       2.76    0.72  51
+solo prezzo SOL    su  rosso [14.54]   1.1     82         15        50     47       3.72    1.09  34
+solo prezzo ZEC    su  rosso  [13.8]   2.0    104         16        31     59       5.70    0.96  59
+solo prezzo BTC   giù  rosso [16.06]   1.2    108          6        42     58       3.07   -0.41  36
+solo prezzo ETH   giù  rosso [14.36]   1.7     99         10        52     46       3.34    0.06  50
+solo prezzo SOL   giù  rosso [13.48]   1.4     93         12        50     48       3.47   -0.35  42
+solo prezzo ZEC   giù  rosso [16.08]   1.1     63         13        33     64       6.06   -1.76  33
+                    mese  copertura  prosegue  torna  gia_fatto  dopo4h
+liv    tipo                                                            
+giallo scelta       7.68      48.75     42.75  38.38       3.03   -0.03
+       solo prezzo  7.68      48.75     42.75  38.38       3.03   -0.03
+rosso  scelta       1.48      13.00     44.50  50.75       3.80    0.07
+       solo prezzo  1.48      13.00     44.50  50.75       3.80    0.07
