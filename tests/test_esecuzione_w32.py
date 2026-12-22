@@ -293,7 +293,8 @@ class TestLogStop(unittest.TestCase):
         def fake(start, symbol):
             intraday.ESITI[symbol] = {"ok": True, "fonte": "Binance", "nota": None}
             return h
-        with mock.patch.object(intraday, "hourly_since", side_effect=fake), mock.patch("builtins.print") as pr:
+        with mock.patch.object(intraday, "hourly_since", side_effect=fake), mock.patch("builtins.print") as pr, \
+                mock.patch.object(intraday, "perp_since", return_value=pd.DataFrame()):   # short: anche il perpetuo (A4)
             ev, _ = weekly.check_intraday(c, [])
         self.assertEqual(ev, [])
         righe = [a[0][0] for a in pr.call_args_list]

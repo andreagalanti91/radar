@@ -19,6 +19,10 @@ riga di salute «stop non sorvegliato»): {"ok", "fonte", "nota"}.
 Riuso delle candele degli avvisi di mercato (avvisi_mercato.hourly_giro) non possibile: il controllo dello stop gira prima
 degli avvisi nello stesso giro, e quelle candele contengono solo ore chiuse (qui serve anche l'ora in corso).
 
+Perpetuo (perp_since, difetto A4 del 22/12/2026): gli short di W3.2 hanno lo stop sul futures perpetuo, che può superare il
+livello quando lo spot non lo tocca (14/01/2023: stop 21.332,5, spot 21.258, perpetuo 21.544). Fonte OKX (BTC/ETH-USDT-SWAP,
+ultimo prezzo), raggiungibile dai runner come per i dati giornalieri; esito in ESITI[strumento]. Fonte giù = solo spot, come prima.
+
 Il controllo orario dei livelli di v2 (conferma, limit DCA, stop, take profit) e il suo messaggio Telegram, spenti dal
 12/11/2026, sono stati eliminati il 25/11/2026.
 """
@@ -31,6 +35,8 @@ import pandas as pd
 import requests
 
 KLINES = "https://data-api.binance.vision/api/v3/klines"
+OKX = "https://www.okx.com/api/v5/market/candles"   # comprende l'ora in corso (history-candles no)
+OKX_MAX = 300                # candele per chiamata a OKX
 COINBASE = "https://api.exchange.coinbase.com/products/{}/candles"
 TIMEOUT = 10                 # secondi per chiamata (prima 20 su un solo tentativo)
 ATTESA = 2.0                 # secondi fra i due tentativi su Binance
@@ -76,6 +82,15 @@ def _coinbase(symbol: str, t: pd.Timestamp, now: pd.Timestamp, get) -> pd.DataFr
     return d[~d.index.duplicated(keep="last")]
 
 
+def _okx(inst: str, t: pd.Timestamp, now: pd.Timestamp, get) -> pd.DataFrame:
+    """Candele del perpetuo [ts, open, high, low, close, …] dalla più recente. Oltre OKX_MAX ore _controllo le scarta."""
+    r = get(OKX, params={"instId": inst, "bar": "1H", "limit": OKX_MAX, "before": int(t.timestamp() * 1000) - 1}, timeout=TIMEOUT)
+    r.raise_for_status()
+    d = pd.DataFrame([list(x[:5]) for x in r.json().get("data") or []], columns=["t", "open", "high", "low", "close"])
+    d["t"] = pd.to_datetime(pd.to_numeric(d["t"]), unit="ms", utc=True)
+    return d.set_index("t").astype(float).sort_index()
+
+
 def _controllo(d: pd.DataFrame, t: pd.Timestamp, now: pd.Timestamp) -> str | None:
     """None se le candele sono utilizzabili, altrimenti il motivo (per il log)."""
     if d is None or d.empty:
@@ -89,6 +104,36 @@ def _controllo(d: pd.DataFrame, t: pd.Timestamp, now: pd.Timestamp) -> str | Non
     if eta > MAX_ETA_H + 1:      # indice = apertura: l'ora in corso ha età < 1
         return f"ultima candela {d.index[-1]:%d/%m %H:%M} UTC, vecchia di {eta:.1f} ore"
     return None
+
+
+def _utc(x) -> pd.Timestamp:
+    x = pd.Timestamp(x)
+    return x.tz_localize("UTC") if x.tzinfo is None else x.tz_convert("UTC")
+
+
+def perp_since(start, inst: str = "BTC-USDT-SWAP", get=None, now=None) -> pd.DataFrame:
+    """Candele orarie del perpetuo OKX da `start`, ora in corso compresa (due tentativi). DataFrame vuoto se la fonte non dà
+    candele valide (esito in ESITI[inst]). Mai eccezioni."""
+    get = get or requests.get
+    t, now = _utc(start), _utc(pd.Timestamp.now(tz="UTC") if now is None else now)
+    if t > now:
+        ESITI[inst] = {"ok": True, "fonte": None, "nota": "nessuna ora dopo la chiusura"}
+        return pd.DataFrame()
+    nota = None
+    for i in range(2):
+        if i:
+            _sleep(ATTESA)
+        try:
+            d = _okx(inst, t, now, get)
+            nota = _controllo(d, t, now)
+        except Exception as e:  # noqa: BLE001
+            nota = type(e).__name__
+        if not nota:
+            ESITI[inst] = {"ok": True, "fonte": "OKX", "nota": None}
+            return d
+        print(f"[intraday] {inst} OKX: {nota}")
+    ESITI[inst] = {"ok": False, "fonte": None, "nota": f"OKX: {nota}"}
+    return pd.DataFrame()
 
 
 def hourly_since(start, symbol: str = "BTCUSDT", get=None, now=None) -> pd.DataFrame:

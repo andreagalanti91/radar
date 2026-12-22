@@ -60,39 +60,68 @@ def state_key(asset: str = "BTC") -> str:
     return "weekly" if asset == "BTC" else f"weekly_{asset.lower()}"
 
 
-def weekly_alerts(cur: dict, st: dict, send=None, h=None) -> list[dict]:
+AVVISI_KO = "avvisi W3.2 "              # problemi del giro detti subito, una volta al giorno (heartbeat), come ETH_KO
+STOP_KO = "controllo dello stop di "
+
+
+def avvisi_ko_line(asset: str) -> str:
+    """Problema «avvisi di W3.2 in errore»: ingressi, uscite e livelli nuovi non partono."""
+    return f"{AVVISI_KO}{asset} in errore: ingressi e uscite di {asset} non inviati finché dura"
+
+
+def stop_ko_line(cur: dict | None, asset: str) -> str:
+    """Problema «controllo orario dello stop in errore», con la conseguenza solo se c'è uno stop da sorvegliare."""
+    return f"{STOP_KO}{asset} in errore" + (f": stop di {asset} non sorvegliato finché dura"
+                                            if (cur or {}).get("status") in ("aperto", "segnale") else "")
+
+
+def weekly_alerts(cur: dict, st: dict, send=None, h=None, problemi: list | None = None) -> list[dict]:
     """Eventi W3 + controllo orario dello stop dell'asset di `cur` (cur["asset"], BTC se assente). Ogni evento si marca in
     st["weekly"] (st["weekly_eth"] per ETH) SOLO se send() conferma (message_id o True); i falliti si ripropongono al giro
     dopo. Il controllo orario guarda il più protettivo tra lo stop del modello e l'ultimo comunicato. Restituisce gli eventi
-    inviati. Asset aggiunti dopo BTC: il primo giro conta come primo avvio (posizione "in corso"), dal secondo uno stato
+    inviati. Le due parti sono isolate: un errore negli eventi non ferma il controllo dello stop e viceversa; l'errore va nel
+    log e in `problemi` (messaggio di salute), mai solo nel log (difetto A3, research/revisione_dic22). Asset aggiunti dopo
+    BTC: il primo giro conta come primo avvio (posizione "in corso"), dal secondo uno stato
     mancante è uno stato perso (marker st["weekly_eth_since"])."""
     send = send or telegram.send
     a = weekly.asset_of(cur)
     k = state_key(a)
+    problemi = [] if problemi is None else problemi
     lost = None if a == "BTC" else bool(st.get(f"{k}_since"))
-    sent, st[k] = weekly.send_events(cur, st.get(k), send, lost=lost)
+    sent, ok, errori = [], False, []
+    try:
+        sent, st[k] = weekly.send_events(cur, st.get(k), send, lost=lost, errori=errori)
+        ok = True
+        if errori:   # un singolo messaggio che non si compone: gli altri sono partiti, questo si riprova
+            problemi.append(avvisi_ko_line(a))
+    except Exception as e:  # noqa: BLE001
+        print(f"[radar] eventi settimanali {a} non inviati: {e!r}")
+        problemi.append(avvisi_ko_line(a))
     if sent:   # ingresso/uscita inviati: «in attesa di conferma» (radar/conferme.py); un errore qui non tocca gli avvisi
         try:
             from . import conferme
             conferme.registra(st, sent, _now())
         except Exception as e:  # noqa: BLE001
             print(f"[radar] attesa di conferma {a} non registrata: {e!r}")
-    if a != "BTC":
+    if a != "BTC" and ok:   # con gli eventi in errore il primo avvio non è ancora avvenuto
         st.setdefault(f"{k}_since", cur["date"])
-    ik = f"{k}_intraday_keys"
-    keys = st.get(ik, [])
-    hev, new_keys = weekly.check_intraday(cur, keys, h, told=weekly.told_level(st[k], cur))
-    if hev:
-        if send(weekly.format_intraday(hev, cur)):
-            st[ik] = new_keys
-        else:
-            print(f"[radar] allerta stop W3 {a} non confermata da Telegram: si riprova al prossimo giro")
+    try:
+        ik = f"{k}_intraday_keys"
+        hev, new_keys = weekly.check_intraday(cur, st.get(ik, []), h, told=weekly.told_level(st.get(k), cur))
+        if hev:
+            if send(weekly.format_intraday(hev, cur)):
+                st[ik] = new_keys
+            else:
+                print(f"[radar] allerta stop W3 {a} non confermata da Telegram: si riprova al prossimo giro")
+    except Exception as e:  # noqa: BLE001
+        print(f"[radar] controllo orario dello stop {a} non riuscito: {e!r}")
+        problemi.append(stop_ko_line(cur, a))
     return sent
 
 
 def asset_round(asset: str, d: dict, st: dict, now: pd.Timestamp, errors: dict, send=None, fetch=None) -> dict | None:
     """W3.2 di un asset diverso da BTC (oggi ETH), dopo il giro di BTC e isolato da esso: dati (stesse fonti di BTC, cache in
-    data/), feature, valutazione e avvisi. Ritorna {"cur", "d", "stale"} o None se i dati mancano (errori in `errors` con il
+    data/), feature, valutazione e avvisi. Ritorna {"cur", "d", "f", "stale", "problemi"} o None se i dati mancano (errori in `errors` con il
     prefisso dell'asset: li segnala il messaggio di salute, cli.heartbeat). Un errore qui non ferma mai il giro di BTC."""
     fetch = fetch or update_asset
     da = fetch(asset, errors)
@@ -102,12 +131,10 @@ def asset_round(asset: str, d: dict, st: dict, now: pd.Timestamp, errors: dict, 
     f = build_features(da)
     cur = weekly.evaluate(f, asset=asset)
     stale = {cache_name(k, asset): v for k, v in stale_sources(da, now, names=ASSET_NEEDED).items()}
-    try:
-        sent = weekly_alerts(cur, st, send)
-        print(f"[radar] W3 {asset} {cur['status']} · eventi inviati: {[e['type'] for e in sent]}")
-    except Exception as e:  # noqa: BLE001
-        print(f"[radar] eventi settimanali {asset} non inviati: {e!r}")
-    return {"cur": cur, "d": da, "f": f, "stale": stale}
+    problemi: list[str] = []
+    sent = weekly_alerts(cur, st, send, problemi=problemi)
+    print(f"[radar] W3 {asset} {cur['status']} · eventi inviati: {[e['type'] for e in sent]}")
+    return {"cur": cur, "d": da, "f": f, "stale": stale, "problemi": problemi}
 
 
 def avvisi_mercato(st: dict, wcur: dict | None, f, ecur: dict | None, f_eth) -> dict | None:
@@ -207,6 +234,19 @@ def stop_orario_line(cur: dict | None) -> str | None:
     return None
 
 
+def stop_perp_line(cur: dict | None) -> str | None:
+    """Short aperto (o in ingresso) senza candele del perpetuo in questo giro: lo stop si controlla solo sullo spot, mentre
+    l'ordine sta sul perpetuo (A4). Solo nella riga di salute del riepilogo, nessun messaggio separato."""
+    if not cur or cur.get("status") not in ("aperto", "segnale") or cur.get("side") != "short":
+        return None
+    from .data import ASSETS
+    from .intraday import ESITI
+    a = weekly.asset_of(cur)
+    if (ESITI.get(ASSETS[a]["okx"]) or {}).get("ok") is False:
+        return f"futures di {a} non letti: stop dello short controllato solo sullo spot"
+    return None
+
+
 def eth_ko_line(st: dict | None) -> str:
     """Riga del problema «W3.2 ETH non calcolato» (w3_ko_line di ETH): la conseguenza sullo stop si scrive solo quando
     dall'ultimo stato salvato risulta uno stop da sorvegliare, cioè una posizione aperta o un ingresso in arrivo."""
@@ -228,7 +268,8 @@ def heartbeat(cur: dict | None, st: dict, now: pd.Timestamp, data_until: str, pr
     (st["source_alert"]) o con dati fermi da oltre STALE_HOURS ore (st["stale_alert"]): gli avvisi sulle fonti stanno solo qui.
     «W3.2 ETH non calcolato» si dice al primo giro in cui compare, a qualunque ora, una volta al giorno (st["eth_error_alert"]),
     come l'avviso di BTC (st["w3_error_alert"]); se è l'unico problema ed è già stato detto oggi, il controllo delle 07:00 non lo
-    ripete (ricontrollo del 05/12/2026, R3 · L1). Ogni marker si scrive solo se Telegram conferma."""
+    ripete (ricontrollo del 05/12/2026, R3 · L1). Stessa regola per gli avvisi di W3.2 o il controllo dello stop in errore
+    (AVVISI_KO, STOP_KO; difetto A3), riga per riga in st["avvisi_error_alert"]. Ogni marker si scrive solo se Telegram conferma."""
     send = send or telegram.send
     today = str(now.date())
     errors, stale = errors or {}, stale or {}
@@ -237,7 +278,10 @@ def heartbeat(cur: dict | None, st: dict, now: pd.Timestamp, data_until: str, pr
     src_due = bool(crit and st.get("source_alert") != today) or bool(stale and st.get("stale_alert") != today)
     eth_ko = any(str(p).startswith(ETH_KO) for p in problems or [])
     eth_said = eth_ko and st.get("eth_error_alert") == today
-    src_due = src_due or (eth_ko and not eth_said)
+    urgenti = [str(p) for p in problems or [] if str(p).startswith((AVVISI_KO, STOP_KO))]
+    detti = st.get("avvisi_error_alert") or {}
+    detti = list(detti.get("righe") or []) if detti.get("giorno") == today else []
+    src_due = src_due or (eth_ko and not eth_said) or any(p not in detti for p in urgenti)
     allp = source_lines(errors, stale) + list(problems or [])
     if not allp:   # tutto ok: nessun messaggio
         if due:
@@ -245,7 +289,7 @@ def heartbeat(cur: dict | None, st: dict, now: pd.Timestamp, data_until: str, pr
         return False
     elif not (due or src_due):
         return False
-    elif eth_said and len(allp) == 1 and not src_due:   # controllo delle 07 con il solo «ETH non calcolato» già detto oggi
+    elif not src_due and all(p in detti or (eth_said and str(p).startswith(ETH_KO)) for p in allp):   # 07:00, tutto già detto oggi
         st["heartbeat"] = today
         return False
     note = (f"Segnali calcolati sui dati fino al {telegram.dm(data_until)}: decisioni possibili in ritardo."
@@ -261,6 +305,8 @@ def heartbeat(cur: dict | None, st: dict, now: pd.Timestamp, data_until: str, pr
         st["stale_alert"] = today
     if eth_ko:
         st["eth_error_alert"] = today
+    if urgenti:
+        st["avvisi_error_alert"] = {"giorno": today, "righe": sorted(set(detti) | set(urgenti))}
     return True
 
 
@@ -335,6 +381,17 @@ def _soft(label: str, fn, *a, **k):
         return None
 
 
+def _soft_salute(righe: list, riga: str, label: str, fn):
+    """Come _soft, ma un controllo che si rompe lascia `riga` nella riga di salute del riepilogo (nessun messaggio in più):
+    un controllo fermo non può risultare «Sistema ok» (difetto A3, 22/12/2026)."""
+    try:
+        return fn()
+    except Exception as e:  # noqa: BLE001
+        print(f"[radar] {label} non disponibile: {e!r}")
+        righe.append(riga)
+        return None
+
+
 def diario_giro() -> int | None:
     """Comandi Telegram del diario nel giro completo. Un solo lettore alla volta (radar/journal.py, «Diario in tempo reale»):
     con la catena oraria di liqsnap.yml viva li legge il suo ciclo ogni ~90 s e qui si usa data/journal.json com'è (già
@@ -383,10 +440,11 @@ def daily() -> None:
             st["w3_error_alert"] = str(now.date())
     if wcur:
         try:
-            sent = weekly_alerts(wcur, st)
+            sent = weekly_alerts(wcur, st, problemi=problems)
             print(f"[radar] W3 {wcur['status']} · eventi inviati: {[e['type'] for e in sent]}")
-        except Exception as e:  # noqa: BLE001
-            print(f"[radar] eventi settimanali non inviati: {e!r}")
+        except Exception as e:  # noqa: BLE001   un errore di BTC non ferma mai il giro di ETH
+            print(f"[radar] avvisi settimanali BTC non riusciti: {e!r}")
+            problems += [avvisi_ko_line("BTC"), stop_ko_line(wcur, "BTC")]
         so = _soft("controllo delle candele orarie BTC", stop_orario_line, wcur)
         if so:
             problems.append(so)
@@ -399,6 +457,7 @@ def daily() -> None:
         print(f"[radar] {ETH_KO}: {e!r}")
     ecur = (eth or {}).get("cur")
     if eth:
+        problems += eth.get("problemi") or []
         so = _soft("controllo delle candele orarie ETH", stop_orario_line, ecur)
         if so:
             problems.append(so)
@@ -423,17 +482,19 @@ def daily() -> None:
     # allarme strategia (radar/allarme.py): un solo messaggio a due livelli, «attenzione» (soglie di radar/guard.py: −15% dal
     # massimo, 2 stop di fila) e «fuori dal backtest» (limiti storici di radar/limiti.py); un avviso per evento, marcatori
     # st["guard"], st["guard_eth"] e st["limiti"] solo a invio riuscito
-    al = _soft("allarme strategia", lambda: _im(".allarme", __package__).update({"BTC": wcur, "ETH": ecur}, st, journal.load())) or {}
+    salute: list[str] = [x for x in (_soft("candele del perpetuo", stop_perp_line, c) for c in (wcur, ecur)) if x]   # solo nel riepilogo
+    al = _soft_salute(salute, "allarme strategia non calcolato", "allarme strategia", lambda: _im(".allarme", __package__).update({"BTC": wcur, "ETH": ecur}, st, journal.load())) or {}
     guard_out, guard_eth, limiti_out = al.get("guard"), al.get("guard_eth"), al.get("limiti") or None
+    salute += [f"allarme strategia non calcolato ({x})" for x in al.get("errori") or []]
     # avviso VIX (condizione di mercato, non W3.2): controllo ogni 4 ore, avviso solo all'attraversamento di 30/15 con riarmo
     _soft("avviso VIX", lambda: _im(".vix", __package__).update(st, now))
     # controlli di coerenza orari (buchi nei dati, storico riscritto, decisione cambiata con i definitivi): solo avviso
     # i problemi di coerenza hanno già il loro avviso (una volta per evento): entrano nella riga di salute del riepilogo, non
     # nel messaggio di salute separato, che prima li ripeteva (stesso problema annunciato tre volte)
-    coh = _soft("controlli di coerenza", lambda: _im(".coherence", __package__).update(d, wcur, provlog_out, st))
+    coh = _soft_salute(salute, "controlli di coerenza di BTC non eseguiti", "controlli di coerenza", lambda: _im(".coherence", __package__).update(d, wcur, provlog_out, st))
     coh_problems = [x.split(" (")[0] for x in (coh or {}).get("problems", [])]
     if eth:
-        coh_eth = _soft("controlli di coerenza ETH", lambda: _im(".coherence", __package__).update(eth["d"], ecur, None, st, asset="ETH"))
+        coh_eth = _soft_salute(salute, "controlli di coerenza di ETH non eseguiti", "controlli di coerenza ETH", lambda: _im(".coherence", __package__).update(eth["d"], ecur, None, st, asset="ETH"))
         coh_problems += ["ETH " + x.split(" (")[0] for x in (coh_eth or {}).get("problems", [])]
     # salute: messaggio separato solo con problemi (fonti incluse); tutto ok = riga in fondo al riepilogo "Oggi"
     # data dei prezzi di W3.2 (la stessa di «Prezzi alla chiusura del …») e, a parte, le fonti ferme a un giorno prima (metrics
@@ -443,7 +504,7 @@ def daily() -> None:
     behind = behind_lines(dates, price_until)
     _soft("heartbeat", heartbeat, wcur, st, now, data_until, problems, others={"ETH": ecur}, errors=errors, stale=stale,
           price_until=price_until, behind=behind)
-    hl = _soft("riga di salute", health, price_until, problems + coh_problems, now, errors, stale, behind)
+    hl = _soft("riga di salute", health, price_until, problems + salute + coh_problems, now, errors, stale, behind)
     _save_state(st)
     # ---- v2, moduli accessori e dashboard: ognuno isolato
     _soft("liquidazioni", collect_liquidations)

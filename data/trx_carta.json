@@ -1,39 +1,60 @@
 {
  "inizio": "2026-11-25",
  "capitale": 10000.0,
- "operazioni": [],
+ "operazioni": [
+  {
+   "chiave": "short|2026-12-21",
+   "verso": "short",
+   "segnale": "2026-12-20",
+   "ingresso": "2026-12-21",
+   "prezzo_in": 0.27982,
+   "esposizione": 1.0,
+   "mercato": "perp",
+   "btc_al_segnale": -1,
+   "stato": "aperta",
+   "trailing": 0.32086,
+   "ultimo": 0.2778,
+   "pnl_pct": 0.64,
+   "motivo": "posizione aperta",
+   "capitale_prima": 10000.0,
+   "esito_usd": 64.0
+  }
+ ],
  "stato": {
-  "data": "2026-12-02",
-  "domenica": "2026-11-29",
-  "prezzo": 0.2914,
+  "data": "2026-12-21",
+  "domenica": "2026-12-20",
+  "prezzo": 0.2778,
   "cond": {
    "px_sma": -1,
    "ema20": -1,
-   "sma_dn": false,
+   "sma_dn": true,
    "ema21": -1,
-   "flow": 0.19,
+   "flow": -0.56,
    "f1": true,
    "macd": false,
    "eta": 0,
-   "regime": "neutro",
+   "regime": "short",
    "c_long": false,
-   "c_short": false,
-   "close": 0.2984,
-   "sma": 0.326565,
-   "ema21_v": 0.3226207322337872,
-   "fund7": -0.00025,
+   "c_short": true,
+   "close": 0.2802,
+   "sma": 0.3253725,
+   "ema21_v": 0.3105559112593523,
+   "fund7": 3.7e-05,
    "dist": {
     "long": false,
     "short": false
    }
   },
   "btc": "short",
-  "lato": "flat",
+  "lato": "short",
   "pending": null,
-  "perche": "nessuna condizione d'ingresso di TRX (regime neutro)"
+  "ingresso": "2026-12-21",
+  "prezzo_in": 0.27982,
+  "trailing": 0.32086,
+  "pnl_pct": 0.64
  },
- "dati_fino": "2026-12-02",
- "aggiornato": "2026-12-03T00:03+00:00",
- "capitale_ora": 10000.0,
+ "dati_fino": "2026-12-21",
+ "aggiornato": "2026-12-22T00:04+00:00",
+ "capitale_ora": 10064.0,
  "capitale_chiuse": 10000.0
 }

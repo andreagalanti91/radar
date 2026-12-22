@@ -7,7 +7,7 @@
   "prezzo_btc_in": 65285.7,
   "capitale": 30000.0,
   "quota": 0.05,
-  "stato": "aperta",
+  "stato": "scaduta",
   "id": "BTC-USD_UM-261211-65000-P",
   "tipo": "put",
   "strike": 65000.0,
@@ -19,6 +19,11 @@
   "contratti": 53,
   "btc": 0.53,
   "spesa": 1480.94,
-  "nota": "ricostruita: prezzo d'ingresso dall'apertura del 16/11 del contratto inverso BTC-USD-261211-65000-P su OKX (0,0425 BTC × 65.286 $); contratti e spesa ricalcolati sul capitale di W3.2 su BTC (30.000 $, quota 5% = 1.500 $)"
+  "nota": "ricostruita: prezzo d'ingresso dall'apertura del 16/11 del contratto inverso BTC-USD-261211-65000-P su OKX (0,0425 BTC × 65.286 $); contratti e spesa ricalcolati sul capitale di W3.2 su BTC (30.000 $, quota 5% = 1.500 $)",
+  "chiusa": "2026-12-11",
+  "prezzo_btc_out": 46463.23,
+  "incasso": 9819.56,
+  "risultato": 8338.62,
+  "risultato_pct": 27.8
  }
 ]
