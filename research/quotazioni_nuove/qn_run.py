@@ -44,6 +44,12 @@ def carica():
 def fetta(x, c): return PR.fetta(x, *CAMP[c])
 
 
+def intercetta(y, F) -> float:
+    """Intercetta OLS sulle sole settimane con fattori definiti (come pr_stat.alfa): a inizio 2020 non ci sono monete mature."""
+    X = np.column_stack([np.ones(len(y)), F.reindex(y.index).to_numpy(float)]); ok = np.isfinite(X).all(1)
+    return float(np.linalg.lstsq(X[ok], y.to_numpy(float)[ok], rcond=None)[0][0])
+
+
 def _init(SS, F): _G.update(SS=SS, F=F)
 
 
@@ -53,8 +59,7 @@ def _pl(a):
     y = y[q["attive"].reindex(y.index).fillna(False)]
     if statistica == "es":
         return [(T.alfa(fetta(y, c), _G["F"], LB, 400, z)["es"], T.alfa(fetta(y, c), _G["F"], LB, 50, z)["df"]) for c in CAMP]
-    X = np.column_stack([np.ones(len(y)), _G["F"].reindex(y.index).to_numpy(float)])
-    return float(np.linalg.lstsq(X, y.to_numpy(float), rcond=None)[0][0])
+    return intercetta(y, _G["F"])
 
 
 def in_parallelo(args):
@@ -125,7 +130,7 @@ def fase2() -> None:
     corr, _ = T.holm({n: g(n, "netto", "tutto", "p") for n in REGOLE})
     for n, r in REGOLE.items():
         q = Q[n]; att = q["attive"]; y = q["netto"][att]
-        X = np.column_stack([np.ones(len(y)), F.reindex(y.index).to_numpy(float)]); b0 = float(np.linalg.lstsq(X, y.to_numpy(float), rcond=None)[0][0])
+        b0 = intercetta(y, F)
         pl = np.array(in_parallelo([(n, k, "a") for k in range(N_PL)])); p_pl = (1 + (pl >= b0).sum()) / (N_PL + 1)
         vic = {}
         for nome, kw in VICINI.items():

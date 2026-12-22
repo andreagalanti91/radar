@@ -51,3 +51,8 @@ a settimana (serve un bot), disponibilità dei perp per un residente UE. Un solo
 
 ## 8. Descrittivo, dopo il verdetto
 Correlazione e unione con W3.2; versione con sole 20 monete. Non cambiano il verdetto.
+
+## Deviazioni
+1. 22/12, prima degli esiti: il primo lancio (d56b448) si è fermato con un errore numerico, senza stampare alcun risultato. Nelle prime settimane del 2020
+   non ci sono monete mature e il mercato di confronto è vuoto; `pr_stat.alfa` salta già quelle settimane, il calcolo del placebo no. Ora le salta anche lui.
+   Regole, criteri e dati invariati.
