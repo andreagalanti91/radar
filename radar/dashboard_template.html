@@ -727,13 +727,13 @@ body.noscroll{overflow:hidden}
 .cxT small{display:block;font-size:.76rem;line-height:1.4;color:var(--label2);margin-top:2px;font-variant-numeric:tabular-nums}
 @media (max-width:700px){.cxTiles{grid-template-columns:minmax(0,1fr);gap:8px}.cxT{padding:10px 12px;align-items:center}}
 /* Oggi · "Mercato power" (report.mercato, radar/mercato.py): conteggio a favore / neutri / contro la posizione BTC e una riga per semaforo, nessun punteggio unico; il tocco apre il pannello */
-.mpDot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--label3)}
-.mpDot.favore{background:var(--tint)} .mpDot.contro{background:var(--orange)}   /* verde/rosso restano per profitto/perdita */
-.mpDot.neutro{background:var(--label3)}
+
+   /* verde/rosso restano per profitto/perdita */
+
 .mpW3{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:999px;font:600 .66rem/1.3 var(--font);color:var(--tint);background:var(--tint-bg);white-space:nowrap;vertical-align:1px}
 /* pannello: una riga per semaforo con stato, motivo di oggi e regola */
 .mpP .row{align-items:flex-start;padding:12px 16px}
-.mpP .row .mpDot{margin-top:6px}
+
 .mpP .row .v{white-space:nowrap;padding-top:1px;font-weight:600}.mpP .row .v.favore{color:var(--green)}.mpP .row .v.contro{color:var(--red)}
 .mpP .row .k small.rule{color:var(--label3)}
 /* Statistiche W3.2 sul telefono: riassunto, anni a barre, trade come lista */
@@ -862,7 +862,7 @@ a.qP.qOp{color:var(--label);text-decoration:none}.qOp .opCt2{display:none;white-
 .brRegL .k-row>div:not(.rv)>b small{display:inline;font:500 .78rem var(--font);color:var(--label2);margin-left:4px}.brRegL .k-row>div:not(.rv)>small{font-variant-numeric:tabular-nums}
 .brMini{display:inline-flex;align-items:center;min-height:44px;margin:-6px 0;padding:0;background:none;border:0;cursor:pointer}   /* bersaglio da 44 px, pillola visibile più piccola */
 .brMini>span{font:600 .75rem var(--font);color:var(--tint);background:var(--raise);border:1px solid var(--line2);border-radius:999px;padding:4px 9px;white-space:nowrap}
-.gbFoot{margin:6px 0 0;font-size:.75rem;line-height:1.45;color:var(--label2)}
+
 #gbRulesB{margin:0}
 .scLeg{display:grid;gap:8px;margin:0}
 .scLeg div{display:flex;gap:8px;align-items:baseline;font-size:.8125rem;line-height:1.4;color:var(--label2);min-width:0}.scLeg dt{flex:0 0 auto;margin:0}.scLeg dd{margin:0;min-width:0}
@@ -919,7 +919,7 @@ a.qP.qOp{color:var(--label);text-decoration:none}.qOp .opCt2{display:none;white-
 .mvD{margin:0;padding:14px 2px 6px;font:650 .875rem var(--font);display:flex;justify-content:space-between;gap:10px}.mvD small{font:500 .8125rem var(--font);color:var(--label2)}
 .mvE{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:64px;padding:6px 9px;border-radius:999px;font:650 .8125rem/1 var(--font);background:var(--fill);color:var(--label)}.mvE.in{background:var(--tint-bg);color:var(--tint)}
 #scMovB .scRowB .t b{gap:8px}#scMovB .seg{justify-self:start}
-.scEntU .scRowB .rv small{justify-content:flex-end}
+
 /* esposizione complessiva e registro sulla carta dello scanner (09/12/2026, solo informativi) */
 #scEsp>header,#scSeg>header,#scRic>header{flex-wrap:wrap}
 .scEspS{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
@@ -1043,16 +1043,16 @@ table.grid.scOpT{font-size:.8125rem}table.grid.scOpT td small{display:block;colo
 .k-more{display:inline-flex;align-items:center;gap:2px;min-height:44px;min-width:44px;padding:0 4px 0 10px;margin-right:-8px;border:0;border-radius:12px;background:none;color:var(--tint);font:600 .875rem var(--font);text-decoration:none;white-space:nowrap;cursor:pointer}
 .k-more svg{width:16px;height:16px}
 /* k-act: azione piena (es. "Cerca fra tutte le monete") */
-.k-act{display:grid;grid-template-columns:20px minmax(0,1fr) 16px;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--tint);font:600 .9375rem var(--font);text-align:left;cursor:pointer}
-.k-act>svg{width:20px;height:20px}.k-act>svg:last-child{width:16px;height:16px;color:var(--label2)}.k-act small{display:block;font:500 .8125rem var(--font);color:var(--label2)}
-.k-act:hover{background:var(--tint-bg)}.k-act:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+
+
+
 .simDet{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 12px 0 4px}.simDet .k-note{margin:0}.simDet .k-more{flex:none}.k-more:hover{background:var(--tint-bg)}.k-more:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
 /* risposta in una frase (grande) e note */
 .k-ans{margin:0;font:650 1.25rem/1.3 var(--font);letter-spacing:-.02em;color:var(--label);text-wrap:pretty}.k-ans b{font-weight:750}
 .k-ans.sm{font-size:1.06rem;font-weight:600}
-.k-note{margin:0;font-size:.8125rem;line-height:1.45;color:var(--label2)}.fsHd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.fsSub{margin:-8px 0 0}
-.fsRow{display:grid;gap:6px;min-width:0}.fsRow>.t{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap}.fsRow>.t b{font:600 .9375rem var(--font)}.fsRow>.t span{font:500 .8125rem var(--font);color:var(--label2)}.fsRow .k-bar{height:84px}
-.fsSt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fsSt>.k-stat{background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:12px 14px}.fsSt .k-stat .v{font-size:1.15rem}
+.k-note{margin:0;font-size:.8125rem;line-height:1.45;color:var(--label2)}.fsHd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+
 .fsDet p{margin:0 0 8px;font-size:.875rem;line-height:1.5;color:var(--label2)}.fsDet table{border-collapse:collapse;font-size:.8125rem;width:100%}.fsDet td,.fsDet th{padding:5px 6px;border-top:1px solid var(--line);text-align:right}.fsDet td:first-child,.fsDet th:first-child{text-align:left}.protQ{margin:10px 0 0}#posLine .protQ{margin-top:-6px}.protQ b{color:var(--label)}.protQ b.pos{color:var(--green)}.protQ b.neg{color:var(--red)}.capL a{color:var(--tint);font-weight:600;text-decoration:none;white-space:nowrap;padding:14px 4px}
 .k-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .k-card .pos,#sheet .pos{color:var(--green)}.k-card .neg,#sheet .neg{color:var(--red)}
@@ -1077,12 +1077,11 @@ table.grid.scOpT{font-size:.8125rem}table.grid.scOpT td small{display:block;colo
 .k-light.fav{background:var(--tint);color:#fff} .k-light.con{background:var(--orange);color:#1a1205}.k-light.neu{background:var(--raise);color:var(--label2);box-shadow:inset 0 0 0 1px var(--line2)}
 .k-v{display:block;max-width:19em;font:600 .8125rem/1.35 var(--font);color:var(--label2);text-align:right;white-space:normal}.k-v.fav{color:var(--tint)}.k-v.con{color:var(--orange)}
 /* riga di luci (Mercato): sei pulsanti ≥ 44 px, etichetta corta sotto; sotto 380 px due righe da tre */
-.k-lights{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;margin:0 -6px}
-.k-lights button{position:relative;display:grid;justify-items:center;align-content:start;gap:7px;min-height:72px;min-width:0;padding:8px 0;border:0;border-radius:16px;background:none;color:var(--label);font:500 .8125rem/1.2 var(--font);cursor:pointer}
-.k-lights button:hover{background:var(--fill)}.k-lights button:focus-visible{outline:2px solid var(--tint);outline-offset:-2px}
-.k-lights .k-light{width:38px;height:38px;font-size:1.15rem}
-.k-lights .k-dot{position:absolute;top:6px;left:calc(50% + 14px);width:8px;height:8px;border-radius:50%;background:var(--tint);box-shadow:0 0 0 2px var(--card)}
-@media (max-width:379px){.k-lights{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:4px}}
+
+
+
+
+
 /* sparkline (SVG, linea + area tenue + ultimo punto in --mint) */
 .k-spark{display:block;width:72px;height:28px;overflow:visible}
 .k-spark .ln{fill:none;stroke:var(--tint);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
@@ -3205,7 +3204,7 @@ const OPZIONI_ON = true;
   const fan = fut.filter(c => c.mov_atteso_pct != null && days(c) <= DAYS).map(c => ({ x: days(c), lo: px * (1 - c.mov_atteso_pct / 100), hi: px * (1 + c.mov_atteso_pct / 100), l: dm(c.exp), t: `<b>${dm(c.exp)}</b> · ±${nfIT(c.mov_atteso_pct, 1)}% · ${n0(r100(px * (1 - c.mov_atteso_pct / 100)))} – ${n0(r100(px * (1 + c.mov_atteso_pct / 100)))} $` }));
   if (!fan.length || !px) vuoto("sxList", "Movimento atteso non disponibile");
   else $("sxList").innerHTML = (c0 && c0.mov_atteso_pct != null ? `<p class="k-ans">Fra ${n0(r100(px * (1 - c0.mov_atteso_pct / 100)))} e ${n0(r100(px * (1 + c0.mov_atteso_pct / 100)))} $ entro il ${dm(c0.exp)}</p>` : "") +
-    kFan({ rows: fan, p: px, pt: /\d/.test(hm) ? "alle " + hm.replace(" UTC", "") : "prezzo", h: 210, fmt: x => n0(r100(x)), label: `Movimento atteso di BTC: ${fan.map(r => `${r.l} fra ${n0(r100(r.lo))} e ${n0(r100(r.hi))} dollari`).join("; ")}` }) +
+    kFan({ rows: fan, p: px, pt: /^\d\d:/.test(hm) ? hm : /\d/.test(hm) ? "al " + hm.slice(0, 5) : "prezzo", h: 210, fmt: x => n0(r100(x)), label: `Movimento atteso di BTC: ${fan.map(r => `${r.l} fra ${n0(r100(r.lo))} e ${n0(r100(r.hi))} dollari`).join("; ")}` }) +
     kNote(`Circa 2 volte su 3 BTC resta nel ventaglio. Dice quanto, non dove.`);
   // open interest per strike
   const B = (X.bars || []).filter(b => b[1] + b[2] > 0), near = B.reduce((a, b) => !a || Math.abs(b[0] - px) < Math.abs(a[0] - px) ? b : a, null), tC = X.oi_call || 0, tP = X.oi_put || 0, pC = Math.round(tC / (tC + tP) * 100);
