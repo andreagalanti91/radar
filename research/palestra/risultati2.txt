@@ -1,0 +1,32 @@
+V1 altre altcoin 2022-26: n 1958, vinte 45%, media +0.46% = +0.066 R | caso -0.022 | p date 0.0007, p mesi 0.1952, intervallo 90% [-0.057  0.184] | monete 190, mesi 59, per anno {2022: {'size': 474, 'mean': 0.22}, 2023: {'size': 401, 'mean': 0.1}, 2024: {'size': 352, 'mean': 0.09}, 2025: {'size': 416, 'mean': -0.17}, 2026: {'size': 315, 'mean': 0.09}}
+V2 prima del 2022: n 86, vinte 56%, media +2.07% = +0.329 R | caso -0.010 | p date 0.003, p mesi 0.004, intervallo 90% [0.121 0.541] | monete 4, mesi 35, per anno {2018: {'size': 16, 'mean': 0.52}, 2019: {'size': 21, 'mean': 0.51}, 2020: {'size': 17, 'mean': 0.42}, 2021: {'size': 32, 'mean': 0.07}}
+Holm [0.1952 0.008 ] → IN PARTE
+
+Primo giro R3: n 164, vinte 54%, media +1.26% = +0.239 R | p date 0.0022, p mesi 0.0172, intervallo 90% [0.058 0.415]
+{'BTC': 'n 42, vinte 38%, media -0.78% = -0.131 R', 'ETH': 'n 40, vinte 55%, media +1.04% = +0.215 R', 'SOL': 'n 45, vinte 56%, media +2.39% = +0.330 R', 'TRX': 'n 37, vinte 68%, media +2.46% = +0.575 R'}
+{-1: 'n 74, vinte 54%, media +1.97% = +0.267 R', 1: 'n 90, vinte 53%, media +0.68% = +0.216 R'}
+{2022: 'n 34, vinte 59%, media +3.20% = +0.393 R', 2023: 'n 31, vinte 52%, media +0.52% = +0.253 R', 2024: 'n 34, vinte 59%, media +1.80% = +0.257 R', 2025: 'n 32, vinte 44%, media +0.19% = -0.013 R', 2026: 'n 33, vinte 55%, media +0.46% = +0.292 R'}
+  q10 n 111, vinte 57%, media +1.60% = +0.323 R
+  q30 n 217, vinte 54%, media +1.35% = +0.214 R
+  fin90 n 152, vinte 53%, media +1.17% = +0.219 R
+  fin180 n 166, vinte 54%, media +1.38% = +0.238 R
+  k1.5 n 233, vinte 52%, media +1.13% = +0.209 R
+  k2.5 n 83, vinte 58%, media +1.55% = +0.321 R
+  sl1 n 183, vinte 51%, media +0.81% = +0.213 R
+  sl2 n 157, vinte 50%, media +0.65% = +0.148 R
+  te10 n 167, vinte 53%, media +1.03% = +0.189 R
+  te30 n 160, vinte 54%, media +1.50% = +0.281 R
+  chiusura dopo n 156, vinte 49%, media +0.46% = +0.141 R
+  costi doppi n 164, vinte 52%, media +0.96% = +0.182 R
+  senza le 5 migliori n 159, vinte 52%, media +1.15% = +0.196 R
+
+W3.2 ridotta (0.48) {'finale': 19570, 'cagr': np.float64(14.5), 'calo': -10.0, 'sharpe': 1.09}
+R3 rischio 1.0% {'finale': 12483, 'cagr': np.float64(4.6), 'calo': -6.5, 'sharpe': 0.76}
+R3 rischio 1.5% {'finale': 12754, 'cagr': np.float64(5.0), 'calo': -8.4, 'sharpe': 0.66}
+R3 rischio 2.0% {'finale': 12893, 'cagr': np.float64(5.2), 'calo': -9.7, 'sharpe': 0.59}
+R3 rischio 3.0% {'finale': 14066, 'cagr': np.float64(7.1), 'calo': -13.1, 'sharpe': 0.63}
+metà e metà {'finale': 16821, 'cagr': np.float64(11.0), 'calo': -6.1, 'sharpe': 1.35} | riportata a −10% (×1.65) {'finale': 23168, 'cagr': np.float64(18.4), 'calo': -10.0, 'sharpe': 1.35} | correlazione mensile -0.17
+
+real	0m6.910s
+user	0m6.594s
+sys	0m0.386s
