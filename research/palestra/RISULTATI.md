@@ -5,7 +5,7 @@ Richiesta: strategie nuove con obiettivo 5–15% e stop ≤10% a operazione, cal
 - **I due modelli che imparano, su tre mercati: 0/6 passano** (Holm). Nessuno batte W3.2 portata allo stesso calo del 10%.
 - **Una regola su 18 regge: R3, «compressione e rottura»**, solo su crypto. Conferma parziale: bene prima del 2022, debole sulle altre altcoin.
 - **TradFi: niente.** 7 regole su 8 perdono in media; R10 (salto in apertura con volume) +0,05 R, Holm 0,187, non passa.
-- **Il ciclo giornaliero è costruito, sulla carta e non pubblicato** (`radar/palestra.py`).
+- **Il ciclo giornaliero è costruito e pubblicato il 22/12/2026, solo sulla carta** (`radar/palestra.py`).
 
 ## R3 in breve
 Le bande di Bollinger (20 giorni, 2 deviazioni) sono nel 20% più stretto degli ultimi 120 giorni; il giorno dopo la chiusura esce dalla banda alta (long) o bassa (short). Si entra all'apertura successiva. Stop 1,5×ATR fra 3 e 10%, obiettivo 1,5×stop fra 5 e 15%, uscita dopo 20 giorni.
