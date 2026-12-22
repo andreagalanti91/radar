@@ -8,3 +8,9 @@ Nel primo giro la pagella A1 (soglia 70%, regole divise per verso) ha perso: rin
 - **Decisione:** il ciclo dal vivo promuove e retrocede da solo se il conto dell'apprendimento è positivo e fa almeno metà del CAGR di R3 fissa, con almeno 3 vicini su 4 positivi. Altrimenti R3 resta fissa, e il ciclo
   aggiorna solo le pagelle e **propone** all'utente.
 - Limite: R3 è già stata scelta su questi anni; il confronto dice se il metodo ci sarebbe arrivato da solo e che cos'altro avrebbe promosso, non quanto renderà.
+
+## Esito e deviazione (22/12/2026, dopo i risultati)
+- Con il rischio del PREREG (1,5%) la decisione direbbe «sì»: 3,2% l'anno contro 5,0% di R3 fissa, 4 vicini su 4 positivi. Ma il calo è −12,1%, oltre il limite dell'utente; al rischio che lo rispetta (1%) rende 2,0% contro
+  4,6%, meno della metà: **criterio mancato**. Le due promozioni in più (R12 nel 2022, R6 nel 2023) hanno perso.
+- **Scelta, più severa di quella prevista:** nel ciclo dal vivo una regola è promossa da sola solo con probabilità ≥ 97,5% (vicino già in elenco: in passato avrebbe tenuto solo R3) e retrocessa sotto l'80%.
+  Rischio 1% a operazione. Il 95% è mostrato come «candidata».

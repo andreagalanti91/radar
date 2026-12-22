@@ -1,0 +1,34 @@
+p insieme non migliore di W3.2: 0.169 | metà del periodo: insieme [73.9, 33.1] W3.2 ridotta [44.4, 34.9]
+{
+ "palestra": {
+  "finale": 12483.0,
+  "cagr": 4.6,
+  "calo": -6.5,
+  "sharpe": 0.76
+ },
+ "w32_ridotta": {
+  "finale": 19570.0,
+  "cagr": 14.5,
+  "calo": -10.0,
+  "sharpe": 1.09
+ },
+ "insieme": {
+  "finale": 23168.0,
+  "cagr": 18.4,
+  "calo": -10.0,
+  "sharpe": 1.35
+ },
+ "quota_w32": 0.4,
+ "rischio_palestra": 1.27,
+ "p_insieme": 0.169,
+ "segnali": 164,
+ "r3": {
+  "n": 164,
+  "vinte": 54,
+  "media_vinta": 7.8,
+  "media_persa": -6.4,
+  "peggiore": -10.8
+ }
+}
+insieme per anno {Timestamp('2022-12-31 00:00:00'): 20.4, Timestamp('2023-12-31 00:00:00'): 20.0, Timestamp('2024-12-31 00:00:00'): 33.8, Timestamp('2025-12-31 00:00:00'): 3.3, Timestamp('2026-12-31 00:00:00'): 16.0} 
+palestra per anno {Timestamp('2022-12-31 00:00:00'): 12.9, Timestamp('2023-12-31 00:00:00'): 4.0, Timestamp('2024-12-31 00:00:00'): 5.6, Timestamp('2025-12-31 00:00:00'): -0.5, Timestamp('2026-12-31 00:00:00'): 1.2}
