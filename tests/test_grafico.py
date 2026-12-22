@@ -140,7 +140,7 @@ class Navigazione(unittest.TestCase):
         side = re.findall(r'data-v="(\w+)"', T[T.index('<nav aria-label="Sezioni">'):T.index("</nav>")])
         tab = re.findall(r'data-v="(\w+)"', T[T.index('<nav class="tabbar"'):T.index("</nav>", T.index('<nav class="tabbar"'))])
         self.assertEqual(tab, ["oggi", "posizioni", "opzioni", "scanner", "grafico", "notizie", "altro"])
-        self.assertEqual(side, tab + ["wallet", "seguiti", "simulatore"])
+        self.assertEqual(side, tab + ["wallet", "seguiti", "simulatore", "palestra"])
 
     def test_liquidazioni_spenta_e_reindirizzata(self):
         self.assertIn("const LIQ_ON = false;", T)
