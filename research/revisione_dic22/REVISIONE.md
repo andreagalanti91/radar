@@ -24,7 +24,7 @@ Dati al 21/12/2026. Diagnosi con `revisione.py` (uscita: `revisione.txt`); perco
 Finché il funding resta ai livelli del 2025–26, il riferimento per W3.2 su BTC dal 2021 è circa **60.000 $** su 10.000 $, non 102.000 $; il calo da mettere in conto è −25%, fino a −39% nel
 giorno di chiusura peggiore. Abbassare la soglia per farla scattare di nuovo **non è verificabile**: dopo marzo 2024 ci sono 3 long chiusi.
 
-## D. Correzioni A3, A4, A5 (22/12/2026, sul ramo, non pubblicate)
+## D. Correzioni A3, A4, A5 (22/12/2026, pubblicate alle 07:32 UTC)
 Segnali, uscite, stop e storico di W3.2 **non cambiano**: `evaluate` e curva del capitale di BTC ed ETH identici prima e dopo (impronta uguale). Test: `tests/test_avvisi_dal_vivo.py`,
 rossi prima e verdi dopo; suite completa verde. I numeri di riga citati nella tabella A sono quelli di prima della correzione.
 
@@ -37,3 +37,5 @@ rossi prima e verdi dopo; suite completa verde. I numeri di riga citati nella ta
 - **A5.** L'uscita retroattiva della posizione che l'utente aveva in corso si comunica anche oltre i 7 giorni, e resta in sospeso finché Telegram non conferma. Il messaggio della posizione
   nuova avverte di non raddoppiare, o di chiudere prima quella vecchia se il lato è opposto. Primo avvio, stato perso e uscite già annunciate restano silenziosi.
 - **Limite noto.** «Stop vicino» (`radar/avvisi_mercato.py`) guarda ancora il solo spot: può arrivare anche dopo un tocco del solo perpetuo.
+- **Pubblicazione.** Commit 066ed6b sul ramo del sito, giro 51000305263 riuscito: stop di BTC ed ETH controllati, nessun invio fallito; sito aggiornato (giro 07:29 UTC),
+  0 errori JS e 0 sforo a 400 e 1280 px sulla schermata d'accesso (le pagine interne richiedono l'accesso e il loro codice non è cambiato).
