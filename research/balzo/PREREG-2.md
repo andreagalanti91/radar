@@ -17,3 +17,6 @@ z = 5 fisso. Per moneta si sceglie il v più basso (griglia 3, 5, 8, 12, 20, 30)
 4. **Book** (BTC, ETH, SOL, ZEC dal 2023): alla partenza, profondità ±1% contro la mediana di 7 giorni e squilibrio; gli allarmi con il lato davanti sottile (sotto la mediana) proseguono di più? Una sola ipotesi per verso, Holm su 2, ricampionamento per settimane.
 5. **Open interest** in calo o in salita all'allarme: chi prosegue di più? Come sopra, Holm su 2.
 Utile se la precisione supera il caso di ≥ 5 punti con p < 0,05 e la copertura è ≥ 50%. In ogni caso i numeri veri vanno scritti nel messaggio.
+
+## Aggiunta (22/12, 22:40 UTC, prima di ogni risultato): la fonte dal vivo è diversa
+Dal vivo il volume viene dal perp **OKX** e gli acquisti a mercato dallo **spot Binance** (il perp Binance non è accessibile da qui). Quindi le soglie finali si ricontrollano sulla fonte vera: un anno di minuti OKX (22/12/2025 → 21/12/2026), 4 monete. Regola: se con le soglie tarate la frequenza sulla fonte dal vivo supera i tetti (8 e 2 al mese per verso), si alza v al primo gradino che li rispetta, guardando **solo la frequenza sui primi 6 mesi**; gli ultimi 6 mesi misurano copertura e precisione. Il 22/12 resta fuori: serve solo da prova finale.
