@@ -1,6 +1,6 @@
 # STATO · Menu nuovo e pagine «dashboard»
 
-**Stato:** IN CORSO
+**Stato:** COMPLETATO
 **Avviato:** 22/12/2026
 
 ## Prompt originale (per intero)
@@ -42,7 +42,7 @@
 - [x] Notizie
 - [x] CopyTrading (radar/pages/seguiti.js e .css)
 - [x] Test aggiornati e nuovi (tests/test_ux_dicembre.py), render a 360/400/1280 px chiaro e scuro
-- [ ] Pubblicazione e verifica sul sito
+- [x] Pubblicazione e verifica sul sito (22/12/2026, commit 89def02b, 1.902 prove verdi, 11 pagine a 400 e 1280 px senza errori)
 
 ## Prossima azione
-Controllo completo su copia unita al ramo di pubblicazione, poi deploy e verifica del sito.
+Nessuna. In attesa dell'utente: tenere o spegnere gli avvisi Telegram di Wallet 1 e 2; colori long/short nella pagina CopyTrading.
