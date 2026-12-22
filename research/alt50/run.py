@@ -24,7 +24,7 @@ def _una(s):
 
 def main():
     global FR, BTC, CAL
-    pn, _S, b = P.carica_ls(); M = E.matrici(pn); CAL = pn["open"].index; pf = E.L.pf14z(pn); BTC = b["close"].reindex(CAL).ffill(); ser = list(M["serie"]); ns = len(ser)
+    pn, _S, _b = P.carica_ls(); b = pd.read_csv(HERE.parent / "premi/cache/alt_1d.csv.gz", parse_dates=["data"]); b = b[(b["serie"] == "BTCUSDT") & (b["data"] >= "2020-01-01")].set_index("data"); M = E.matrici(pn); CAL = pn["open"].index; pf = E.L.pf14z(pn); BTC = b["close"].reindex(CAL).ffill(); ser = list(M["serie"]); ns = len(ser)
     i0, im, i1 = (CAL.get_loc(pd.Timestamp(x)) for x in (A0, MET, A1)); T_ = len(CAL)
     with np.errstate(invalid="ignore"): amm = (M["eta"] >= 120) & (M["vol"] > 0) & (M["fok"] >= 6) & np.isfinite(M["liq"])
     top = np.zeros((T_, ns), bool)
