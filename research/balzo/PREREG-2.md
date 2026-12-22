@@ -1,4 +1,4 @@
-# Sentinella · taratura dell'allarme, fissata prima dei risultati (22/12/2026, 22:50 UTC)
+# Sentinella · taratura dell'allarme, fissata prima dei risultati (22/12/2026, 22:34 UTC)
 L'utente chiede: «monitorare l'order book per vedere quando il prezzo sale in maniera così repentina e, tramite un alert, segnalarmi un volume insolito a ribasso o in eccesso». Quindi: un allarme veloce, nei due versi, su BTC, ETH, SOL, ZEC. **L'allarme informa: non è un segnale d'ingresso** (quello lo decide PREREG.md, B).
 
 ## Misure a ogni minuto chiuso (perp Binance nello storico; dal vivo Binance spot + OKX perp)
@@ -18,5 +18,10 @@ z = 5 fisso. Per moneta si sceglie il v più basso (griglia 3, 5, 8, 12, 20, 30)
 5. **Open interest** in calo o in salita all'allarme: chi prosegue di più? Come sopra, Holm su 2.
 Utile se la precisione supera il caso di ≥ 5 punti con p < 0,05 e la copertura è ≥ 50%. In ogni caso i numeri veri vanno scritti nel messaggio.
 
-## Aggiunta (22/12, 22:40 UTC, prima di ogni risultato): la fonte dal vivo è diversa
+## Aggiunta (22/12, 22:36 UTC, prima di ogni risultato): la fonte dal vivo è diversa
 Dal vivo il volume viene dal perp **OKX** e gli acquisti a mercato dallo **spot Binance** (il perp Binance non è accessibile da qui). Quindi le soglie finali si ricontrollano sulla fonte vera: un anno di minuti OKX (22/12/2025 → 21/12/2026), 4 monete. Regola: se con le soglie tarate la frequenza sulla fonte dal vivo supera i tetti (8 e 2 al mese per verso), si alza v al primo gradino che li rispetta, guardando **solo la frequenza sui primi 6 mesi**; gli ultimi 6 mesi misurano copertura e precisione. Il 22/12 resta fuori: serve solo da prova finale.
+
+# Ciclo 2 (22/12, 22:42 UTC) · scritto dopo il ciclo 1, prima dei risultati del ciclo 2
+**Cosa si è visto nel ciclo 1** (`sentinella_risultati.txt`): copertura 13–34% dei balzi (chiesto 50%): non basta. E un errore di disegno mio: la precisione era confrontata con minuti a caso, ma dopo un allarme la volatilità è più alta, quindi «prosegue» sale comunque. Il confronto giusto è **prosegue contro torna indietro** (stesse ±0,5 σ): 50% = nessuna indicazione di verso.
+**Ricerca, solo sullo sviluppo (2021 → 06/2024), 4 monete e 2 versi insieme, una sola scelta per tutte:** finestra w ∈ {3, 5, 15, 30, 60} minuti o due finestre insieme (tetto diviso a metà); volume V_w ≥ v ∈ {0 = solo prezzo, 2, 3, 5, 8, 12}; quota a mercato ≥ q ∈ {0 = libera, 52%, 55%}. Il movimento minimo z (in σ giornaliere × √(w/1440)) si ricava per moneta e verso dalla frequenza: 8 episodi al mese (giallo), 2 (rosso). Vince la combinazione con la **copertura media più alta a parità di allarmi**.
+**Prova (07/2024 →):** copertura, movimento già fatto, prosegue/torna indietro, episodi al mese. Si riportano anche «solo prezzo» e la versione del ciclo 1, per dire se volume e acquisti a mercato servono davvero. Promossa se la copertura in prova supera quella del ciclo 1 su almeno 6 delle 8 coppie moneta/verso.
