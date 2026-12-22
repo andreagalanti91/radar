@@ -52,12 +52,13 @@ def scegli(s: np.ndarray, amm: np.ndarray, prima: np.ndarray, d: D) -> np.ndarra
     return out
 
 
-def libro(M: dict, g: int, d: D = D(), mult: float = 1.0, senza: np.ndarray | None = None) -> dict:
+def libro(M: dict, g: int, d: D = D(), mult: float = 1.0, senza: np.ndarray | None = None, storia: bool = False) -> dict:
     """Una tranche che decide ogni settimana ed esegue all'apertura del giorno g (0 = lunedì) con i dati fino a due giorni prima, come P3.
     Capitale 1, +50% / −50%. Equity a chiusura (eq) e all'apertura prima degli ordini (eo), ordini e rotazione per giorno."""
     cal, O, C, F = M["cal"], M["O"], M["C"], M["F"]
     N, K = O.shape; q = np.zeros(K); ult = np.full(K, np.nan); cassa = 1.0
     eq, eo, ordini, rot, contr = np.ones(N), np.ones(N), np.zeros(N), np.zeros(N), np.zeros(K)
+    pl = np.zeros((N, K)) if storia else None                                                 # guadagno cumulato per moneta a ogni chiusura
     dow = cal.dayofweek.to_numpy(); u = L.U(n_min=2, quota=0.5); reg, ap = [], {}      # registro delle posizioni chiuse e aperte
 
     def chiudi(x, i, resta=0.0):      # resta: valore della posizione opposta aperta nello stesso ordine (non è perdita di quella chiusa)
@@ -92,8 +93,10 @@ def libro(M: dict, g: int, d: D = D(), mult: float = 1.0, senza: np.ndarray | No
         v = np.flatnonzero(q)
         fu = q[v] * O[i, v] * F[i, v]; cassa -= fu.sum(); contr[v] -= fu
         ult[v] = C[i, v]; eq[i] = cassa + (q[v] * C[i, v]).sum()
+        if storia: pl[i] = contr; pl[i, v] += q[v] * C[i, v]
     contr[v] += q[v] * ult[v]
-    return dict(eq=pd.Series(eq, cal), eo=pd.Series(eo, cal), ordini=pd.Series(ordini, cal), rot=pd.Series(rot, cal), contr=pd.Series(contr, M["serie"]), reg=pd.DataFrame(reg))
+    return dict(eq=pd.Series(eq, cal), eo=pd.Series(eo, cal), ordini=pd.Series(ordini, cal), rot=pd.Series(rot, cal), contr=pd.Series(contr, M["serie"]), reg=pd.DataFrame(reg), pl=pl,
+                aperte=pd.DataFrame([dict(serie=M["serie"][x], lato=a[1], dal=cal[a[0]], val=a[3] / a[4], usd=contr[x] - a[2]) for x, a in ap.items()]))
 
 
 def fattori(M: dict, d: D, btc: pd.DataFrame) -> pd.DataFrame:
