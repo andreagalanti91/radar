@@ -155,7 +155,7 @@ def messaggio(e: dict, ctx: dict, storia: dict | None = None) -> str:
     if storia and d == 0:
         L.append(f"<i>Nello storico un balzo entro 4 ore segue nel {storia['balzo']}% dei casi; con il mercato agitato allo stesso modo nel {storia['norma']}%. Il verso non si sa.</i>")
     elif storia:
-        L.append(f"<i>Nello storico prosegue nel {storia['prosegue']}% dei casi e torna indietro nel {storia['torna']}%. È un avviso, non un ingresso.</i>")
+        L.append(f"<i>Nello storico fa parte di un grande movimento nel {storia['grande']}% dei casi; da qui prosegue nel {storia['prosegue']}%, torna indietro nel {storia['torna']}%. È un avviso, non un ingresso.</i>")
     return "\n".join(L)
 
 

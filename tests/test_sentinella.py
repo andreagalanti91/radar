@@ -16,7 +16,7 @@ from radar import sentinella as S
 
 T0 = 1_790_000_040_000 // 60_000 * 60_000
 SG = {"su": {"giallo": 24, "rosso": 70}, "giù": {"giallo": 24, "rosso": 70}, "fermo": 10}
-STORIA = {"giallo": {"prosegue": 42, "torna": 39}, "rosso": {"prosegue": 45, "torna": 51}, "fermo": {"balzo": 9, "norma": 2}}
+STORIA = {"giallo": {"prosegue": 42, "torna": 39, "grande": 25}, "rosso": {"prosegue": 45, "torna": 51, "grande": 46}, "fermo": {"balzo": 9, "norma": 2}}
 SIGMA = .025
 
 
@@ -142,7 +142,7 @@ class Giro(unittest.TestCase):
         self.assertEqual([(x["a"], x["d"], x["liv"]) for x in s.passo(T0)], [("BTC", 1, "rosso")])
         t, k = msg[0]
         for x in ("🟢 <b>BTC: strappo in salita, volume insolito</b>", "+2,0% in 5 minuti", "30 volte il normale", "comprano nel 70%", "$20,0M in acquisto (nella norma)", "$10,0M in vendita (metà del normale o meno)",
-                  "Posizioni aperte: −3,1% in 15 minuti: gli short stanno chiudendo", "Liquidati short: $2,5M", "ZEC 35 minuti prima", "prosegue nel 45% dei casi e torna indietro nel 51%", "non un ingresso"):
+                  "Posizioni aperte: −3,1% in 15 minuti: gli short stanno chiudendo", "Liquidati short: $2,5M", "ZEC 35 minuti prima", "grande movimento nel 46% dei casi; da qui prosegue nel 45%, torna indietro nel 51%", "non un ingresso"):
             self.assertIn(x, t)
         self.assertFalse(k["disable_notification"])
         self.assertEqual(s.passo(T0 + 20_000), [])
