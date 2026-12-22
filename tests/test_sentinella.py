@@ -1,7 +1,11 @@
 """Sentinella dei volumi insoliti (radar/sentinella.py): misure, soglie, pause, messaggio, fonti che mancano. Nessuna rete."""
 import json
 import math
+import os
+import subprocess
 import tempfile
+import textwrap
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -153,9 +157,13 @@ class Giro(unittest.TestCase):
 
     def test_volume_insolito_a_prezzo_fermo(self):
         s, msg = sentinella(Finta(0, 12, .6, su=15))
-        self.assertEqual((s.passo(T0)[0]["liv"], len(msg)), ("fermo", 1))
+        e = s.passo(T0)[0]
+        self.assertEqual((e["liv"], e["inviato"], msg), ("fermo", False, []))     # si registra, non si manda
+        with mock.patch.dict("os.environ", {"RADAR_SENTINELLA_FERMO": "1"}):
+            s, msg = sentinella(Finta(0, 12, .6, su=15))
+            self.assertTrue(s.passo(T0)[0]["inviato"])
         self.assertIn("🟡 <b>BTC: volume insolito, prezzo ancora fermo</b>", msg[0][0])
-        self.assertIn("nel 9% dei casi (di solito 2%). Il verso non si sa", msg[0][0])
+        self.assertIn("nel 9% dei casi; con il mercato agitato allo stesso modo nel 2%", msg[0][0])
 
     def test_avvisa_solo_le_monete_scelte(self):
         with mock.patch.dict("os.environ", {"RADAR_SENTINELLA_MONETE": "zec"}):
@@ -191,8 +199,32 @@ class Giro(unittest.TestCase):
             sg.write_text(json.dumps({"monete": {"BTC": SG, "ZEC": SG}}))
             with mock.patch.object(S, "SOGLIE_FILE", sg), mock.patch("builtins.print"):
                 S.ciclo(1, Path(d) / "s", True, Finta(), lambda x: ora.__setitem__(0, ora[0] + (x if x > 1 else 0)), lambda: ora[0])
-            self.assertEqual(len((Path(d) / "s" / "eventi.jsonl").read_text().splitlines()), 1)
-            self.assertIn("episodi", json.loads((Path(d) / "s" / "stato.json").read_text()))
+            st = json.loads((Path(d) / "s" / "stato.json").read_text())
+            self.assertIn("episodi", st)
+            self.assertEqual(len(st["attesa"]), 1)                         # si scrive nel registro solo con l'esito, dopo 4 ore
+            self.assertFalse((Path(d) / "s" / "eventi.jsonl").exists())
+
+    def test_esito_dopo_quattro_ore(self):
+        s, _ = sentinella(Finta())
+        e = s.passo(T0)[0]
+        self.assertEqual(s.esiti(T0 + 3 * 3_600_000), [])
+        for i in range(1, 245):                                            # sale fino a +2% dopo 2 ore, poi scende a −3%
+            s.k["BTC"][T0 + i * 60_000] = [T0 + i * 60_000, e["px"] * math.exp(.02 * i / 120 if i <= 120 else .02 - .05 * (i - 120) / 120), 1e6]
+        x = s.esiti(T0 + 4 * 3_600_000 + 120_000)
+        self.assertEqual((len(x), x[0]["esito"], s.st["attesa"]), (1, 1, []))
+        self.assertAlmostEqual(x[0]["r1h"], .01, places=4)
+        self.assertAlmostEqual(x[0]["r4h"], -.03, places=4)
+        self.assertAlmostEqual(x[0]["max"], .02, places=4)
+
+    def test_registro_aggiunge_solo_i_nuovi(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch("builtins.print"):
+            d = Path(d)
+            r = [{"a": "BTC", "d": 1, "t": i} for i in range(3)]
+            (d / "eventi.jsonl").write_text("".join(json.dumps(x) + "\n" for x in r[:2]))
+            S.registro(d, d / "reg.jsonl")
+            (d / "eventi.jsonl").write_text("".join(json.dumps(x) + "\n" for x in r[1:]))     # cache ripartita: il vecchio resta
+            S.registro(d, d / "reg.jsonl")
+            self.assertEqual([json.loads(x) for x in (d / "reg.jsonl").read_text().splitlines()], r)
 
     def test_storia_riprende_dalle_candele_salvate(self):
         r = Finta()
@@ -215,6 +247,36 @@ class Giro(unittest.TestCase):
         with mock.patch.dict("os.environ", {"RADAR_SENTINELLA": "0"}), mock.patch("builtins.print"), tempfile.TemporaryDirectory() as d:
             self.assertEqual(S.ciclo(1, Path(d) / "s", True, None), 0)
             self.assertFalse((Path(d) / "s").exists())
+
+
+class Catena(unittest.TestCase):
+    """Il pezzo di liqsnap.yml: processo a parte, riparte se cade, si chiude con il passo senza cambiarne l'esito."""
+    def _corri(self, finto, coda, **env):
+        y = (Path(__file__).resolve().parents[1] / ".github/workflows/liqsnap.yml").read_text()
+        pezzo = textwrap.dedent(y[y.index("          sentinella() {"):y.index("          # ora dell'ultimo passaggio del diario non bloccato")]).replace("sleep 30", "sleep 0.2")
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "python").write_text("#!/bin/bash\necho giro >> " + d + "/giri\necho $$ > " + d + "/pid\n" + finto + "\n")
+            (Path(d) / "python").chmod(0o755)
+            r = subprocess.run(["bash", "-e", "-c", "end=$(( $(date +%s) + 9000 ))\n" + pezzo + coda], env={"PATH": d + ":" + os.environ["PATH"], "SENTINELLA_DIR": d, "RADAR_SENTINELLA": "1", **env}, capture_output=True, text=True, timeout=20)
+            giri = len((Path(d) / "giri").read_text().split()) if (Path(d) / "giri").exists() else 0
+            vivo = 0
+            for _ in range(20 if giri else 0):                            # il segnale può arrivare un attimo dopo; uno zombie è già chiuso
+                s = subprocess.run(["ps", "-o", "stat=", "-p", (Path(d) / "pid").read_text().strip()], capture_output=True, text=True).stdout.strip()
+                vivo = bool(s) and not s.startswith("Z")
+                if not vivo:
+                    break
+                time.sleep(.1)
+        return r.returncode, giri, vivo
+
+    def test_si_chiude_con_il_passo(self):
+        self.assertEqual(self._corri("exec sleep 60", "sleep 0.5\nexit 0"), (0, 1, False))
+        self.assertEqual(self._corri("exec sleep 60", "sleep 0.5\nexit 1"), (1, 1, False))
+
+    def test_riparte_se_cade_e_si_spegne(self):
+        c, giri, _ = self._corri("exit 3", "sleep 1.5\nexit 0")
+        self.assertEqual(c, 0)
+        self.assertGreater(giri, 2)
+        self.assertEqual(self._corri("exit 0", "sleep 0.5\nexit 0", RADAR_SENTINELLA="0"), (0, 0, 0))
 
 
 if __name__ == "__main__":

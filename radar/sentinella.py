@@ -1,13 +1,14 @@
 """Sentinella: volumi insoliti e movimenti improvvisi, in salita e in discesa, su BTC, ETH, SOL e ZEC (studio in research/balzo).
-Ogni ~20 secondi legge prezzi, scambi, book, posizioni aperte e liquidazioni e manda due tipi di avviso:
+Ogni ~20 secondi legge prezzi, scambi, book, posizioni aperte e liquidazioni.
 - 🟢/🔴  movimento improvviso con volume insolito, a 5 minuti: punteggio = movimento × √volume. Movimento = rendimento diviso
          (σ giornaliera di 30 giorni × √(5/1440)); volume = quante volte la mediana di 7 giorni. Due soglie: normale e «strappo».
-- 🟡     volume insolito a prezzo fermo (15 minuti): nello storico un balzo nelle 4 ore dopo arriva circa 3-4 volte più spesso del
-         solito, in salita o in discesa (il verso non si sa).
+- 🟡     volume insolito a prezzo fermo (15 minuti): si registra ma NON si manda, salvo RADAR_SENTINELLA_FERMO=1. Nello storico un
+         balzo segue più spesso del solito, ma poco più che in ogni altro momento altrettanto agitato (1,2 volte): non è un preavviso.
 Soglie in radar/sentinella_soglie.json, tarate solo sulla frequenza. Sono AVVISI, non ingressi: nello studio né seguire né
 contrastare il balzo rende dopo i costi. W3.2, posizioni e ordini non cambiano.
 Fonti pubbliche: OKX (perp: prezzo, volume, book, open interest, liquidazioni), data-api.binance.vision (spot: acquisti a mercato).
 Uso: python -m radar.sentinella ciclo --minuti 320 [--stato CARTELLA] [--prova]    (--prova: messaggio nel log, nessun invio)
+     python -m radar.sentinella registro [--stato CARTELLA]                          (eventi conclusi → data/sentinella.jsonl)
 """
 from __future__ import annotations
 
@@ -152,7 +153,7 @@ def messaggio(e: dict, ctx: dict, storia: dict | None = None) -> str:
     if ctx.get("altre"):
         L.append("Già partite: " + ", ".join(ctx["altre"]))
     if storia and d == 0:
-        L.append(f"<i>Nello storico un balzo entro 4 ore segue nel {storia['balzo']}% dei casi (di solito {storia['norma']}%). Il verso non si sa.</i>")
+        L.append(f"<i>Nello storico un balzo entro 4 ore segue nel {storia['balzo']}% dei casi; con il mercato agitato allo stesso modo nel {storia['norma']}%. Il verso non si sa.</i>")
     elif storia:
         L.append(f"<i>Nello storico prosegue nel {storia['prosegue']}% dei casi e torna indietro nel {storia['torna']}%. È un avviso, non un ingresso.</i>")
     return "\n".join(L)
@@ -213,6 +214,7 @@ class Sentinella:
         self.err: dict[str, int] = {}
         self.sig: dict[str, tuple[int, float]] = {}      # moneta -> (giorno UTC, σ)
         self.dorme = dorme
+        self.fermo = os.environ.get("RADAR_SENTINELLA_FERMO", "").strip() == "1"
         x = os.environ.get("RADAR_SENTINELLA_MONETE") or ",".join(soglie.get("avvisa") or soglie["monete"])
         self.avvisa = [y.strip().upper() for y in x.split(",")]   # le altre si leggono solo per dire chi è partito prima
 
@@ -288,11 +290,31 @@ class Sentinella:
                 continue
             liq = self._prova(f"liquidazioni {a}", self.rete.liq, a, "short" if d > 0 else "long", ora - 15 * MIN_MS) if d else None
             testo = messaggio(e, {**r, "liq": liq, "altre": altre}, (self.sg.get("storia") or {}).get(e["liv"]))
-            ok = bool(self.invia(testo, disable_notification=e["liv"] != "rosso"))
+            ok = bool((d or self.fermo) and self.invia(testo, disable_notification=e["liv"] != "rosso"))
             b, w = r["book"] or {}, e["w"]
             self.log(f"[sentinella] {a} {e['liv']} {seg} V {e[f'V{w}']:.1f} z {e[f'z{w}']:.1f} · inviato {ok}")
-            out.append({"t": ora, "a": a, "d": d, "liv": e["liv"], "px": e["px"], "V": round(e[f"V{w}"], 2), "z": round(e[f"z{w}"], 2), "q": e[f"q{w}"], "doi": r["doi"], "xb": b.get("xb"), "xa": b.get("xa"), "liq": liq, "inviato": ok})
+            out.append({"t": ora, "a": a, "d": d, "liv": e["liv"], "px": e["px"], "sg": round(e["sg"], 5), "V": round(e[f"V{w}"], 2), "z": round(e[f"z{w}"], 2), "q": e[f"q{w}"], "doi": r["doi"], "xb": b.get("xb"), "xa": b.get("xa"), "liq": liq, "inviato": ok})
         self.eventi += out
+        self.st["attesa"] = self.st.get("attesa", []) + out
+        return out
+
+    def esiti(self, ora: int) -> list[dict]:
+        """Eventi di almeno 4 ore fa con ciò che è successo dopo, dalle candele già in memoria: rendimento a 1 e 4 ore, massimo e
+        minimo, se ha proseguito (+1), è tornato indietro (−1) o nessuno dei due (0) di mezza σ giornaliera. Una sola volta."""
+        out, resta = [], []
+        for e in self.st.get("attesa", []):
+            if ora - e["t"] < PAUSA_MS + 2 * MIN_MS:
+                resta.append(e)
+                continue
+            d, t = self.k.get(e["a"], {}), e["t"] // MIN_MS * MIN_MS
+            r = [math.log(d[t + i * MIN_MS][1] / e["px"]) for i in range(1, 241) if t + i * MIN_MS in d]
+            if len(r) == 240:
+                v = np.array(r) * (e["d"] or 1)
+                su, giu = np.flatnonzero(v >= e["sg"] / 2), np.flatnonzero(v <= -e["sg"] / 2)
+                x, y = su[0] if len(su) else 999, giu[0] if len(giu) else 999
+                e = e | {"r1h": round(r[59], 5), "r4h": round(r[239], 5), "max": round(max(r), 5), "min": round(min(r), 5), "esito": 0 if x == y else 1 if x < y else -1}
+            out.append(e)
+        self.st["attesa"] = resta
         return out
 
 
@@ -328,10 +350,11 @@ def ciclo(minuti: float, cart: Path, prova: bool = False, rete=None, dorme=time.
     while adesso() < fine:
         t = adesso()
         try:
-            for e in s.passo(int(t * 1000)):
+            s.passo(int(t * 1000))
+            if fatti := s.esiti(int(t * 1000)):
                 cart.mkdir(parents=True, exist_ok=True)
                 with reg.open("a") as h:
-                    h.write(json.dumps(e, ensure_ascii=False) + "\n")
+                    h.writelines(json.dumps(e, ensure_ascii=False) + "\n" for e in fatti)
         except Exception as e:  # noqa: BLE001 — il ciclo non si ferma per un giro storto
             vuoti += 1
             print(f"[sentinella] giro non riuscito: {type(e).__name__}: {e}")
@@ -345,14 +368,31 @@ def ciclo(minuti: float, cart: Path, prova: bool = False, rete=None, dorme=time.
     return 0
 
 
+def registro(cart: Path, dst: Path) -> int:
+    """Aggiunge al registro del repository gli eventi conclusi che non ha ancora. Solo aggiunte: niente si riscrive."""
+    def righe(p: Path) -> list[dict]:
+        try:
+            return [json.loads(x) for x in p.read_text().splitlines() if x.strip()]
+        except (OSError, ValueError):
+            return []
+    ha = {(x["a"], x["d"], x["t"]) for x in righe(dst)}
+    nuovi = [x for x in righe(cart / "eventi.jsonl") if (x["a"], x["d"], x["t"]) not in ha]
+    if nuovi:
+        with dst.open("a") as h:
+            h.writelines(json.dumps(x, ensure_ascii=False) + "\n" for x in nuovi)
+    print(f"[sentinella] registro: {len(nuovi)} eventi nuovi")
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser()
-    p.add_argument("cosa", choices=["ciclo"])
+    p.add_argument("cosa", choices=["ciclo", "registro"])
     p.add_argument("--minuti", type=float, default=320)
     p.add_argument("--stato", default="data/sentinella")
     p.add_argument("--prova", action="store_true")
+    p.add_argument("--registro", default="data/sentinella.jsonl")
     a = p.parse_args(argv)
-    return ciclo(a.minuti, Path(a.stato), a.prova)
+    return registro(Path(a.stato), Path(a.registro)) if a.cosa == "registro" else ciclo(a.minuti, Path(a.stato), a.prova)
 
 
 if __name__ == "__main__":

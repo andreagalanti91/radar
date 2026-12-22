@@ -49,6 +49,15 @@ jobs:
           path: ${{ runner.temp }}/seguiti_veloci
           key: radar-avvisi-veloci-${{ github.run_id }}
           restore-keys: radar-avvisi-veloci-
+      - name: Stato della sentinella dei volumi insoliti
+        # radar/sentinella.py (22/12/2026): candele di 7 giorni, book e avvisi già mandati passano da un giro al successivo con la
+        # cache, come gli avvisi veloci; senza cache il primo avvio rilegge le candele (~3 minuti)
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/sentinella
+          key: radar-sentinella-${{ github.run_id }}
+          restore-keys: radar-sentinella-
       - name: Una fotografia all'ora per ~5 ore (e avvio orario di daily.yml)
         # limite di tempo più basso di quello del job: il ciclo finisce da solo entro 320 minuti più l'ultima fotografia e il
         # suo push; se un comando resta bloccato (git, gh) il passo risulta FALLITO e non annullato, così partono il riavvio
@@ -67,12 +76,26 @@ jobs:
           RADAR_SEGUITI_AVVISI: ${{ vars.RADAR_SEGUITI_AVVISI || '1' }}
           RADAR_AVVISI_VELOCI: ${{ vars.RADAR_AVVISI_VELOCI }}
           RADAR_AVVISI_VELOCI_STATO: ${{ runner.temp }}/seguiti_veloci/avvisi_veloci.json
+          # sentinella dei volumi insoliti: interruttore ("0" spegne) e monete avvisate (vuoto = quelle di sentinella_soglie.json)
+          RADAR_SENTINELLA: ${{ vars.RADAR_SENTINELLA || '1' }}
+          RADAR_SENTINELLA_MONETE: ${{ vars.RADAR_SENTINELLA_MONETE }}
+          SENTINELLA_DIR: ${{ runner.temp }}/sentinella
         run: |
           git config user.name "radar-bot"
           git config user.email "radar-bot@users.noreply.github.com"
           # al massimo 320 minuti anche se la variabile è più alta: fotografia + push + riavvio entro il timeout di 350
           [ "$LOOP_MIN" -le 320 ] 2>/dev/null || LOOP_MIN=320
           end=$(( $(date +%s) + LOOP_MIN * 60 ))
+          # sentinella (radar/sentinella.py): processo a parte, ogni ~20 s, fino alla fine del ciclo; se cade riparte dopo 30 s e non
+          # ferma mai la catena. All'uscita del passo si chiude: un processo orfano terrebbe aperto il passo
+          sentinella() {
+            while [ "$RADAR_SENTINELLA" != "0" ] && [ $(( end - $(date +%s) )) -gt 120 ]; do
+              python -u -m radar.sentinella ciclo --minuti $(( (end - $(date +%s)) / 60 )) --stato "$SENTINELLA_DIR" || echo "sentinella: caduta (codice $?), riparte fra 30 s"
+              sleep 30
+            done
+          }
+          sentinella & SENT=$!
+          trap 'kill "$SENT" $(pgrep -P "$SENT") 2>/dev/null || true' EXIT
           # ora dell'ultimo passaggio del diario non bloccato (python -m radar.journal poll la aggiorna, controllo la legge)
           export RADAR_DIARIO_OK="${RUNNER_TEMP:-/tmp}/diario_ok"
           date +%s > "$RADAR_DIARIO_OK"
@@ -110,7 +133,10 @@ jobs:
             python -m radar.liqsnap sync || echo "allineamento non riuscito: si continua"
             # una fotografia per ora: se il giro completo del radar l'ha già salvata, il comando esce subito
             timeout 600 python -m radar.liqsnap || echo "fotografia non riuscita (si riprova all'ora successiva)"
+            # eventi conclusi della sentinella, con l'esito dopo 4 ore: solo aggiunte
+            timeout 30 python -m radar.sentinella registro --stato "$SENTINELLA_DIR" || echo "registro della sentinella non riuscito"
             git add data/liqsnap data/hl_accounts.json
+            [ ! -f data/sentinella.jsonl ] || git add data/sentinella.jsonl
             if ! git diff --cached --quiet; then
               git commit -q -m "data: livelli on-chain $(date -u +%FT%H:%M)"
               for i in 1 2 3 4 5; do
@@ -143,6 +169,13 @@ jobs:
         with:
           path: ${{ runner.temp }}/seguiti_veloci
           key: radar-avvisi-veloci-${{ github.run_id }}
+      - name: Salva lo stato della sentinella
+        if: success() || failure()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/sentinella
+          key: radar-sentinella-${{ github.run_id }}
       - name: Riavvio della catena
         # non dopo un annullamento manuale (per fermare la catena vedi il commento in cima: gh workflow disable)
         if: success() || failure()
