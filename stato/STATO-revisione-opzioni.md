@@ -9,3 +9,11 @@ Richiesta: ciclo di revisione, riferimento Deribit metrics/options. **Fase 1 (le
 Poi: anteprima → ok → test, suite, render 400/1280 → pubblicazione → verifica.
 
 Collegati: quants.md (Lezione 170, 0/5) e Popeye (Lezione 171, 0/10, ipotesi P5 a 4 ore: sulla carta solo se l'utente lo chiede).
+
+## 23/12/2026 · anteprima della nuova sezione (non pubblicata)
+- Fatto sul ramo di lavoro: `radar/opzioni_mercato.py` (Deribit, BTC ed ETH a ogni giro: costo, scambi 24 ore, tutte le scadenze), «contratto
+  pronto» call/put con tabella ±5/±10% in `radar/opzioni.py` (`pronto`, `mosse`), pagina rifatta, `tests/test_opzioni_mercato.py` (verdi).
+- Scelte dichiarate: ETH solo da leggere, contratti OKX, % sul conto intero (60.000 $). Le 7 regole, il registro e W3.2 non cambiano.
+- Prima di pubblicare (dopo l'ok): adeguare i 13 test della pagina vecchia (test_opzioni, test_opzioni_scadenze, test_posizioni_opzioni,
+  test_correzioni_ui, test_controllo_a, test_pagina_leggera), portare il mercato in un file a parte per il peso della pagina, suite completa,
+  render, pubblicazione, verifica sul sito.
