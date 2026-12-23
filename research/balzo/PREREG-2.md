@@ -56,3 +56,7 @@ Operazioni BTC di W3.2 dal 2021 (`research/w32_ufficiale/tab_operazioni_2021.csv
 Lo studio valuta a minuto chiuso, il motore ogni 20 secondi con l'ultima candela in corso. Dati a 1 secondo dello spot Binance (BTC e ZEC, 09–11/2026), stesse formule e soglie; si contano gli episodi nei due modi. Se quelli ogni 20 secondi superano di oltre il 15% quelli a minuto chiuso, le soglie si alzano dello stesso fattore necessario a pareggiare.
 
 **Esito (00:35 UTC):** 79 episodi ogni 20 secondi contro 74 a minuto chiuso (+7%), strappi 16 contro 14: soglie invariate (`ogni20.txt`).
+
+# Ciclo 9 (23/12, 02:33 UTC) · convalida dell'allarme su monete mai usate per tararlo
+La versione finale (finestra 5 minuti, radice del volume, σ a 30 giorni) è stata scelta su BTC, ETH, SOL e ZEC sapendo del 22/12. La riprovo identica su 28 monete che non hanno mai toccato l'allarme: le 20 di ciclo 4 e le 8 rimaste delle 12. Soglia di ogni moneta e verso tarata sullo sviluppo (fino al 2023, 8 avvisi al mese il giallo, 2 il rosso), misura dal 2024.
+**Confermata** se nella media delle 28 (giallo): copertura ≥ 40%, non più di 10 avvisi al mese, avvisi dentro un vero balzo ≥ 20%. Confronto: stessi avvisi spostati a caso nel tempo (20 spostamenti). Prosegue contro torna indietro: solo riportato, con intervallo ricampionando i mesi; un vantaggio qui sarebbe un'ipotesi, non una strategia. Nessuna modifica alle soglie, qualunque sia l'esito.
