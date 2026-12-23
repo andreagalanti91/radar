@@ -614,6 +614,9 @@ def daily() -> None:
     # funding perp) a favore/neutro/contro la posizione aperta di BTC ed ETH, registro data/mercato_power.csv. Nessun punteggio unico,
     # nessun avviso: non entra in W3.2 (decide W3.2)
     report["mercato"] = _soft("mercato power", lambda: mod("mercato").build(report, DATA_DIR))
+    # mercato delle opzioni BTC ed ETH da Deribit (radar/opzioni_mercato.py, pagina Opzioni): costo, scambi 24 ore, tutte le scadenze.
+    # Solo informazioni: nessun segnale, nessun avviso
+    report["opzioni_mercato"] = _soft("mercato delle opzioni", lambda: mod("opzioni_mercato").giro(DATA_DIR))
     # opzioni su BTC "sulla carta" con i segnali di W3.2 (radar/opzioni.py, pagina Opzioni): catena OKX, registro
     # data/opzioni_carta.json, archivio data/opzioni/. Legge solo W3.2, non invia ordini; OKX giù = ultimo dato, giro intatto
     report["opzioni"] = _soft("opzioni su carta", lambda: mod("opzioni").giro(wcur, DATA_DIR)) if wcur else None
@@ -650,7 +653,7 @@ def daily() -> None:
     # palestra giornaliera sulla carta (radar/palestra.py, research/palestra): dieci regole con TP ≤ 15% e SL ≤ 10% che imparano ogni
     # giorno; operano solo le titolari, in un conto di carta a parte. Nessun ordine, nessun avviso, W3.2 non cambia
     report["palestra"] = _soft("palestra giornaliera", lambda: mod("palestra").giro(report, DATA_DIR, now))
-    for k in ("levels", "liqmap", "orderbook", "preview", "cone", "livelli", "livelli_famiglie", "opzioni", "trx_carta", "conto_unico", "conto_opzioni", "scanner", "scommesse", "emergenti_carta", "apprendimento", "fiducia", "palestra", "mercato", "opex", "onchain", "dollaro"):
+    for k in ("levels", "liqmap", "orderbook", "preview", "cone", "livelli", "livelli_famiglie", "opzioni", "opzioni_mercato", "trx_carta", "conto_unico", "conto_opzioni", "scanner", "scommesse", "emergenti_carta", "apprendimento", "fiducia", "palestra", "mercato", "opex", "onchain", "dollaro"):
         if report.get(k) is None:
             report.pop(k, None)
     # v2: solo stato e storico per la dashboard (messaggi Telegram di v2 eliminati il 25/11/2026; il calcolo degli eventi, mai

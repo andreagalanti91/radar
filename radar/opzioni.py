@@ -269,6 +269,22 @@ def scenari(c: dict, dim: dict, capitale: float, mosse=(-0.30, -0.20, -0.10, 0.0
     return out
 
 
+def mosse(c: dict, dim: dict, capitale: float, adesso: datetime, denaro: float | None = None,
+          quote=(-0.10, -0.05, 0.0, 0.05, 0.10), giorni: int = 7) -> list[dict]:
+    """Se BTC fa ±5% o ±10%: risultato vendendo fra `giorni` giorni e tenendo fino alla scadenza. Il valore fra una settimana è una stima:
+    Black con la volatilità di oggi, ridotto della stessa differenza che c'è adesso fra valore teorico e denaro."""
+    cp, K, F, btc = (1 if c["tipo"] == "C" else -1), c["strike"], c.get("termine") or c["strike"], dim["btc"]
+    tau = (_exp(c) - adesso).total_seconds() / 86400
+    teo, vol = teorico(c, adesso), c.get("vol")
+    sconto = min(1.0, denaro / teo) if teo and denaro else 1.0
+    out = []
+    for m, x in zip(quote, scenari(c, dim, capitale, quote)):
+        s = F * (1 + m)
+        val = _netto_vendita(btc, black(s, K, (tau - giorni) / 365, vol, cp) * sconto, s) if vol and tau > giorni else None
+        out.append({"mossa_pct": x["mossa_pct"], "btc": x["btc"], "scadenza": x["risultato"], "presto": None if val is None else round(val - dim["spesa"])})
+    return out
+
+
 def descrivi(c: dict, adesso: datetime) -> dict:
     """Il contratto in forma leggibile."""
     e = _exp(c)
@@ -368,10 +384,13 @@ def build(w3: dict, catena: list[dict], registro: list[dict], adesso: datetime |
         if c is None or capitale <= 0:
             return None
         la, origine = stima_acquisto(catena, c, adesso)      # lo stesso prezzo che il registro userebbe
-        d = dimensiona(c, capitale, quota, lettera=la, denaro=stima_vendita(catena, c["id"], adesso)[0])
+        den = stima_vendita(catena, c["id"], adesso)[0]
+        d = dimensiona(c, capitale, quota, lettera=la, denaro=den)
         con = descrivi(c, adesso) | ({} if origine == "lettera" else {"lettera": la, "lettera_origine": origine})
-        return {"contratto": con, "quantita": d, "scenari": scenari(c, d, capitale)}
+        return {"contratto": con, "quantita": d, "scenari": scenari(c, d, capitale), "mosse": mosse(c, d, capitale, adesso, denaro=den)}
 
+    if catena:      # il contratto della regola per i due versi, sempre pronto da leggere (23/12/2026): non è un segnale
+        out["pronto"] = {v: proposta(v) for v in ("long", "short")}
     if st == "segnale":
         p = proposta(w3["side"])
         out.update(azione="compra", titolo=f"Segnale {w3['side']}: comprare una {'call' if w3['side'] == 'long' else 'put'} all'apertura di lunedì",

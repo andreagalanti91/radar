@@ -42,6 +42,7 @@ def report() -> dict:
         "scanner": {"settimana": "2026-11-22", "righe": [{"t": f"C{i}", "n": f"Coin {i}", "q": {"q1": {"wr": 50.0}}} for i in range(144)]},
         "trx_carta": {"nota": "sulla carta: nessun capitale, nessun ordine"}, "scommesse": {"righe": []},
         "news": news, "calendar": [{"name": "CPI", "date": "2026-11-27T13:30:00Z", "impact": "alto"}], "banks": [{"title": "FOMC", "date": "2026-12-09", "time": "20:00"}],
+        "opzioni_mercato": {"BTC": {"prezzo": 60000.0, "costo": {"stato": "care"}, "scadenze": [{"strike": [[i, 1, 1, 1, 1] for i in range(400)]}]}},
         "cone": {"i80": [52874.0, 75533.0]}, "context": {"rows": [{"label": "Mercato", "text": "ribasso"}]},
     }
 
@@ -187,7 +188,7 @@ class CodiceAParte(unittest.TestCase):
         return (self.d / name).read_text(encoding="utf-8")
 
     def test_file_con_impronta(self):
-        self.assertEqual(set(self.R["_js"]), {"scanner", "grafico", "brevi"})   # vista Breve tolta il 14/12/2026: registro e calcolatore delle operazioni brevi in Posizioni (brevi.js)
+        self.assertEqual(set(self.R["_js"]), {"scanner", "grafico", "brevi", "opzioni"})   # vista Breve tolta il 14/12/2026: registro e calcolatore delle operazioni brevi in Posizioni (brevi.js)
         self.assertEqual(set(self.R["_pg"]), {"wallet", "profilo"})
         for k, src in list(self.R["_js"].items()) + list(self.R["_pg"].items()):
             body = (self.d / f"{k}.js").read_bytes()
@@ -220,7 +221,7 @@ class CodiceAParte(unittest.TestCase):
     def test_parti_marcate_nel_template(self):
         from radar.dashboard import parti_a_parte
         out, files = parti_a_parte(T)
-        self.assertEqual(set(files), {"scanner", "grafico", "brevi"})
+        self.assertEqual(set(files), {"scanner", "grafico", "brevi", "opzioni"})
         self.assertEqual(T.count("/*@parte:"), T.count("/*@fine:"))
         self.assertNotIn("/*@parte:", out)
         tpl = "<style>\n.a{}\n/*@parte:x*/.b{color:red}/*@fine:x*/\n</style>\n<script>\n/*@parte:x*/function f(){}/*@fine:x*/\n</script>"

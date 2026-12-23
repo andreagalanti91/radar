@@ -295,7 +295,7 @@ def _secret_key(k: str) -> bool:
 # unisce in R. Ogni file è una "toppa" con la stessa forma del report: {"livelli": {"serie": ...}} si unisce in R.livelli.serie.
 # R._lazy = {pagina: "file.json?v=impronta"}: l'impronta del contenuto evita di unire un file vecchio rimasto in cache a una pagina
 # nuova. resto.json raccoglie ciò che la pagina non usa (resta pubblicato, nessuna pagina lo scarica).
-LAZY_FILES = {"grafico": "grafico.json", "scanner": "scanner.json", "movimenti": "movimenti.json", "notizie": "news.json"}
+LAZY_FILES = {"grafico": "grafico.json", "scanner": "scanner.json", "movimenti": "movimenti.json", "notizie": "news.json", "opzioni": "opzioni.json"}
 RESTO = ("equity", "trades", "series", "scout", "orderbook",   # non letti dalla pagina (scout: pagina Wallet in pausa)
          "stats", "liqsources", "uscite_carta")   # 07/12/2026: nessuna vista li legge (uscite_carta: registro sulla carta, fuori dal tool)
 LIQMAP_KEEP = ("price", "sources", "as_of", "ts")   # liqmap: Oggi legge solo prezzo e fonti (REF); il resto serve solo a Liquidazioni (spenta)
@@ -339,6 +339,10 @@ def split(report: dict, liq_on: bool = False) -> tuple[dict, dict[str, str]]:
     if gf.exists():
         files[gf.name] = gf.read_text(encoding="utf-8")
         r["_gxf"] = f"{gf.name}?v={hashlib.sha1(files[gf.name].encode()).hexdigest()[:10]}"
+    mk = r.pop("opzioni_mercato", None)   # mercato delle opzioni (radar/opzioni_mercato.py, 23/12/2026): serve solo alla pagina Opzioni
+    if mk:
+        lazy["opzioni"]["opzioni_mercato"] = mk
+        r["opz_costo"] = ((mk.get("BTC") or {}).get("costo") or {}).get("stato")   # «care»: una parola per il contratto pronto
     for k in ("scanner", "trx_carta", "scommesse", "emergenti_carta", "flussi"):
         if k in r:
             lazy["scanner"][k] = r.pop(k)

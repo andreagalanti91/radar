@@ -258,10 +258,10 @@ class TestPagina(unittest.TestCase):
     def test_pagina_e_riga_in_oggi(self):
         T = self.T
         self.assertIn('<div class="view" id="v-opzioni" hidden>', T)
-        self.assertIn("Operatività sulla carta: nessun ordine viene inviato.", T)
-        self.assertIn('<details class="opMore"><summary>Storico dal 2018 con i prezzi veri', T)   # chiuso di default
-        self.assertIn("non rende più di W3.2", T)
-        self.assertIn("si può perdere tutto il premio", T)
+        self.assertIn("Radar non invia ordini: compri e vendi tu", T)
+        self.assertIn('<details class="opMore"><summary>Dal 2018 con i prezzi veri', T)   # chiuso di default
+        self.assertNotIn("non rende più di W3.2", T)                                         # 23/12/2026: falso per W3.2 + opzioni BTC
+        self.assertIn("si può perdere tutta la spesa", T)
         for a in ("COMPRA", "TIENI", "VENDI", "FUORI", "ATTESA"):
             self.assertIn(f'"{a}"', T)
         i = T.index('<div class="view" id="v-oggi">')
