@@ -21,4 +21,5 @@ Richieste: capire il balzo, imparare, ricavarne una strategia, backtest su tutti
 - Il 22/12 lo scanner non avrebbe scritto: le altre monete erano a 35–50 su 134,6; BTC e ZEC li copre la sentinella.
 - Prezzi: `research/storico_prezzi/` (programmi e controlli), file mandati all'utente.
 - Orderflow: scambi OKX perp e Binance spot letti dal vivo per 60 s senza buchi; flusso continuo (WebSocket) raggiungibile per Binance spot e Coinbase da qui, OKX WebSocket no.
-**In attesa del sì** per pubblicare sentinella e scanner su Telegram.
+**23/12, sì dell'utente («scanner attivalo su BTC - ETH - SOL»):** allarme pubblicato sul ramo del sito, commit d1d01ab: avvisa solo BTC, ETH e SOL con le confluenze nel messaggio; ZEC solo registrato; scanner delle prime 50 spento (`RADAR_CONFLUENZE` = 0). La catena liqsnap avviata alle 04:21 UTC usa ancora il codice vecchio e si rinnova da sola verso le 09:11 UTC.
+**Prossimo passo:** verificare il primo giro nuovo (passo senza errori, `data/sentinella.jsonl`).
