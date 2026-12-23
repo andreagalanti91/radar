@@ -205,7 +205,7 @@ class NelBrowser(unittest.TestCase):
         """23/12/2026 («Si seguiamo»): selettore fra il trader seguito e il wallet solo osservato; nota, dati propri, scelta ricordata."""
         for w in (400, 1280):
             pg, errs, ctx = self.apri(w=w)
-            self.assertEqual(pg.eval_on_selector_all("#sgW button", "B => B.map(b => [b.innerText, b.getAttribute('aria-pressed')])"), [["Wallet seguito", "true"], ["Wallet osservato", "false"]])
+            self.assertEqual(pg.eval_on_selector_all("#sgW button", "B => B.map(b => [b.innerText, b.getAttribute('aria-pressed')])"), [["Seguito", "true"], ["Osservato", "false"], ["Devetronix", "false"]])
             self.assertNotIn("Solo da osservare", pg.inner_text("#v-seguiti"))
             pg.click(f"#sgW [data-w='{W4}']")
             pg.wait_for_function("document.querySelector('#sgHead') && document.querySelector('#sgChi').innerText.includes('0x99b8')", timeout=8000)
@@ -213,7 +213,8 @@ class NelBrowser(unittest.TestCase):
             self.assertIn("Solo da osservare", pg.inner_text("#sgChi"))
             sf = pg.eval_on_selector_all("#sgW button", "B => B.map(b => getComputedStyle(b).backgroundColor)")
             self.assertNotEqual(sf[0], sf[1])                          # la scelta si vede, non solo per i lettori di schermo
-            self.assertIn("29 su 29", pg.evaluate("document.querySelector('#sgAppr').textContent"))
+            ch = [o for o in self.docs[W4]["operazioni"]["chiuse"] if not o.get("polvere")]
+            self.assertIn(f"{sum(o['netto'] > 0 for o in ch)} su {len(ch)}", pg.evaluate("document.querySelector('#sgAppr').textContent"))
             self.assertEqual(pg.locator("#sgCopia").count(), 0)
             self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth"), w)
             pg.reload()
@@ -225,6 +226,41 @@ class NelBrowser(unittest.TestCase):
             self.assertEqual(errs, [])
             ctx.close()
 
+    def test_devetronix_pump_fun(self):
+        """23/12/2026 («pubblica nei wallet da seguire»): scheda propria, niente tempo reale né richieste a Hyperliquid, ritorno al wallet seguito."""
+        D = "QuANTFune1xdA7BR7Pcfq9HQN7GwRjobHQ51ek8TBcb"
+        doc = json.loads((DATI / f"{D}.json").read_text())
+        for w in (400, 1280):
+            pg, errs, ctx = self.apri(w=w)
+            pg.evaluate("localStorage.setItem('radarSg.live', '1')")
+            pg.click(f"#sgW [data-w='{D}']")
+            pg.wait_for_selector("#sgPump", timeout=8000)
+            n = len(self.chieste)
+            t = pg.inner_text("#v-seguiti")
+            for x in ("Devetronix", "Solo da osservare", "Guadagno stimato", "Da dove viene il guadagno", "aggiornati ogni ora"):
+                self.assertIn(x, t)
+            self.assertNotIn("Valore del conto", t)
+            tot = round(sum(g[4] for g in doc["giorni"]))
+            self.assertIn(f"+${tot:,}".replace(",", "."), t)
+            self.assertFalse(pg.is_visible("#sgLive .sg-sw"))
+            righe = lambda: pg.locator("#sgPl .sg-mvL li").count()
+            self.assertEqual(righe(), 12)
+            pg.click("#sgPl [data-piu]")
+            self.assertEqual(righe(), 32)
+            pg.click("#sgPv [data-pv='migliori']")
+            self.assertEqual(righe(), 12)
+            self.assertIn(doc["migliori"][0]["s"], pg.inner_text("#sgPl .sg-lis li"))
+            self.assertEqual(pg.get_attribute("#sgPv [data-pv='migliori']", "aria-checked"), "true")
+            self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth"), w)
+            self.assertTrue(pg.evaluate("[...document.querySelectorAll('#sgW button')].every(b => b.scrollWidth <= b.clientWidth)"))
+            pg.wait_for_timeout(300)
+            self.assertFalse([u for u in self.chieste[n:] if "hyperliquid" in u])
+            pg.click(f"#sgW [data-w='{W3}']")
+            pg.wait_for_selector("#sgHead", timeout=8000)
+            self.assertTrue(pg.is_visible("#sgLive .sg-sw"))
+            self.assertEqual(errs, [])
+            ctx.close()
+
     def test_solo_wallet_3(self):
         pg, errs, ctx = self.apri()
         self.assertEqual(pg.inner_text("#v-seguiti h1"), "CopyTrading")
@@ -233,7 +269,7 @@ class NelBrowser(unittest.TestCase):
         for x in ("Wallet 1", "Wallet 2", "Wallet 3", "Wallet seguiti", "Confronto", "Proposte", "Ancora valido"):
             self.assertNotIn(x, t)
         dati = sorted({u.split("/seguiti/")[1].split("?")[0] for u in self.chieste if "/seguiti/" in u})
-        self.assertEqual(dati, sorted(["elenco.json", "copia_carta.json", f"{W3}.json"]))
+        self.assertEqual(dati, sorted(["elenco.json", "copia_carta.json", "pump.json", f"{W3}.json"]))
         self.assertFalse([u for u in self.chieste if W1 in u or W2 in u])
         self.assertEqual(errs, [])
         ctx.close()

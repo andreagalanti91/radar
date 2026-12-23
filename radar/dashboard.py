@@ -177,6 +177,17 @@ def pubblica_seguiti(site: Path, dati: Path | None = None) -> str | None:
         for nome in ("validita.json", "confronto.json", "copia_carta.json"):
             if (dati / nome).is_file():
                 shutil.copy(dati / nome, cart / nome)
+        # trader di pump.fun (radar/pumpfun.py, 23/12/2026): elenco a parte, indirizzi Solana (maiuscole e minuscole contano)
+        pump = []
+        try:
+            for v in json.loads((dati / "pump.json").read_text(encoding="utf-8")):
+                a = str(v.get("indirizzo", ""))
+                if re.fullmatch(r"[1-9A-HJ-NP-Za-km-z]{32,44}", a) and (dati / f"{a}.json").is_file():
+                    shutil.copy(dati / f"{a}.json", cart / f"{a}.json")
+                    pump.append({k: x for k, x in v.items() if k != "utente"})
+        except (OSError, ValueError, AttributeError, TypeError) as e:
+            print(f"[dashboard] trader di pump.fun non pubblicati: {e!r}")
+        (cart / "pump.json").write_text(json.dumps(pump, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         body = (f"(function(){{var s=document.createElement('style');s.textContent={json.dumps(css.read_text(encoding='utf-8'))};"
                 f"document.head.appendChild(s);}})();\n" + js.read_text(encoding="utf-8"))
         (site / "seguiti.js").write_text(body, encoding="utf-8")
