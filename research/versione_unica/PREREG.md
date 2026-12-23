@@ -42,3 +42,8 @@ Quota fissa del conto (il resto fermo) che nel passato porta il calo a −10%, a
 
 ## Attesa
 40% che le opzioni ETH passino (tendenze di ETH meno pulite, short 2022 in perdita); 25% che una variante batta R2: riequilibrare toglie peso a BTC, che è stata la parte migliore. Le opzioni sono circa 14 per moneta: anche un «passa» resta una prova debole.
+
+## Deviazione 1 (23/12/2026, prima di qualunque unione e di qualunque conto sulle opzioni ETH)
+L'archivio pubblico degli scambi Deribit oggi parte da fine 2024 (anche per BTC): 5 ingressi ETH su 13 hanno lo scambio singolo. Visti finora solo quei 5 esiti (1,88 · 4,38 · 2,59 · 0,97 · 3,90 aperta e stimata). Per tutti si usano le **candele orarie Deribit del contratto**
+(`get_tradingview_chart_data`: prezzo in ETH di scambi avvenuti, con volume): chiusura della candela con volume più vicina alle 12:00 UTC, entro ±6 ore, poi ±24; in dollari con ETH/USDT Binance della stessa ora. Vale come «scambio vero» nel criterio 4.
+Controllo del metodo: le opzioni BTC dal 2021 di cui si conosce il premio vero devono uscire entro il 10% in mediana. Nel 08/03/2021 e nell'08/08/2022 non era quotata nessuna scadenza fra 20 e 50 giorni: niente opzione, come da regola.
