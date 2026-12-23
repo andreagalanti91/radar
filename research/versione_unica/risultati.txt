@@ -1,0 +1,33 @@
+== OPZIONI ETH DA SOLE (13, 5% a operazione)
+conto: tutto 16,352 · 2021–23 9,799 (5) · 2024–26 16,688 (8) · senza le 2 migliori 11,632 · vinte 7/13
+caso (scorrimento di 7 giorni, 298 posizioni): vero 0.0416, media 0.0035, p 0.060 · mult medio stimato con DVOL 1.83 contro vero 1.84
+criteri 1–4: [False, True, np.True_, True] → NON PASSA
+
+== CONTROLLO MOTORE: condiviso senza opzioni 193,950 (R1 = 175.007)
+
+== CONTI (10.000 $, 2021 → 21/12/2026)
+R0 W3.2                             72,236 $ ·  39.3%/anno · calo  -20.2% · r/c 1.94 | 2021–23 2.23 | 2024–26 1.80
+R1 conto condiviso                 175,007 $ ·  61.5%/anno · calo  -28.3% · r/c 2.17 | 2021–23 2.84 | 2024–26 1.65
+R2 W3.2 + opzioni BTC              158,644 $ ·  58.9%/anno · calo  -21.7% · r/c 2.71 | 2021–23 2.90 | 2024–26 2.81
+R3 conto unico con TRX             146,015 $ ·  56.7%/anno · calo  -20.4% · r/c 2.78 | 2021–23 3.00 | 2024–26 2.97
+U1 riequilibrato, opz. BTC+ETH     148,723 $ ·  57.2%/anno · calo  -23.7% · r/c 2.41 | 2021–23 2.46 | 2024–26 2.45
+U2 riequilibrato, opz. BTC         123,673 $ ·  52.4%/anno · calo  -21.6% · r/c 2.43 | 2021–23 3.00 | 2024–26 2.21
+U3 condiviso, opz. BTC+ETH         361,171 $ ·  82.3%/anno · calo  -31.0% · r/c 2.66 | 2021–23 2.96 | 2024–26 2.51
+
+== CRITERI DELLE VARIANTI
+R0 aperta un giorno dopo:    61,804 $ calo  -22.0% r/c 1.62
+U1 riequilibrato, opz. BTC+ETH [np.False_, np.True_, np.True_, np.True_] → NON PASSA 
+   senza le 2 opzioni migliori   120,089 $ calo  -23.7% r/c 2.17 · premi +15%   124,450 $ calo  -23.6% r/c 2.22 · un giorno dopo   129,763 $ calo  -25.8% r/c 2.08 · riduzioni per non usare leva 2
+U2 riequilibrato, opz. BTC [np.False_, np.True_, np.True_, np.True_] → NON PASSA 
+   senza le 2 opzioni migliori    99,332 $ calo  -21.6% r/c 2.18 · premi +15%   110,142 $ calo  -21.7% r/c 2.28 · un giorno dopo   101,200 $ calo  -23.1% r/c 2.05 · riduzioni per non usare leva 1
+U3 condiviso, opz. BTC+ETH [np.False_, np.True_, np.True_, np.False_] → NON PASSA 
+   senza le 2 opzioni migliori   294,634 $ calo  -31.0% r/c 2.46 · premi +15%   304,636 $ calo  -31.6% r/c 2.45 · un giorno dopo   299,520 $ calo  -30.9% r/c 2.48 · riduzioni per non usare leva 14
+
+== IMPORTO PER IL CALO DEL 10%
+R0 W3.2                          quota 45% →  25,655 $ · 17.1%/anno · calo -9.3% · nel 5% peggiore delle storie rimescolate -20.2%
+R1 conto condiviso               quota 30% →  25,904 $ · 17.3%/anno · calo -9.1% · nel 5% peggiore delle storie rimescolate -21.4%
+R2 W3.2 + opzioni BTC            quota 40% →  32,607 $ · 21.9%/anno · calo -8.9% · nel 5% peggiore delle storie rimescolate -17.4%
+R3 conto unico con TRX           quota 45% →  35,656 $ · 23.7%/anno · calo -9.3% · nel 5% peggiore delle storie rimescolate -17.4%
+U1 riequilibrato, opz. BTC+ETH   quota 40% →  31,925 $ · 21.5%/anno · calo -9.5% · nel 5% peggiore delle storie rimescolate -19.6%
+U2 riequilibrato, opz. BTC       quota 45% →  33,195 $ · 22.3%/anno · calo -10.0% · nel 5% peggiore delle storie rimescolate -20.0%
+U3 condiviso, opz. BTC+ETH       quota 30% →  32,898 $ · 22.1%/anno · calo -9.6% · nel 5% peggiore delle storie rimescolate -20.3%
