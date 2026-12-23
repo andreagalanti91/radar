@@ -1,15 +1,17 @@
 // ============ COPYTRADING, già «Wallet seguiti» (sezione #seguiti) ============
 // File a parte: radar/dashboard.py lo pubblica come site/seguiti.js (con il CSS di radar/pages/seguiti.css davanti) e il template lo
-// scarica alla prima apertura di #seguiti (sgLoad). Dal 22/12/2026 la pagina mostra solo Wallet 3 (richiesta dell'utente: «manteniamo solo
-// wallet 3 […] Capire bene quando apre short chiude short, apre long chiude long»). Dati letti da site/seguiti/: elenco.json (solo la voce
-// di WALLET), <WALLET>.json (radar/seguiti.py, ogni ora) e, se c'è, copia_carta.json (radar/copia_carta.py). Nessun file di altri wallet.
+// scarica alla prima apertura di #seguiti (sgLoad). Dal 23/12/2026 la pagina apre su Wallet 3 (PRIMO) e, con un selettore, mostra anche i
+// wallet solo osservati: voci di elenco.json con "seguito": false e "mostra": true (niente avvisi; "nota" = riga sotto il
+// selettore). WALLET è quello scelto, ricordato in localStorage radarSg.w. Prima, dal 22/12/2026, mostrava solo Wallet 3 (richiesta dell'utente: «manteniamo solo
+// wallet 3 […] Capire bene quando apre short chiude short, apre long chiude long»). Dati letti da site/seguiti/: elenco.json (le voci
+// mostrate), <WALLET>.json (radar/seguiti.py, ogni ora) e, se c'è, copia_carta.json (radar/copia_carta.py). Nessun file di altri wallet.
 // Pagina: testata (valore, risultato, long contro short) · schede Movimenti (lista e grafico delle operazioni nel tempo), Posizioni, Ordini ·
 // «Approfondimenti» richiusi (rendimento, simulazione sulla carta, metodo). Si descrive cosa fa il wallet: nessuna indicazione operativa.
 // Colori della pagina: long = --sgL (indaco), short = --sgS (arancio); verde e rosso solo per guadagno e perdita (seguiti.css).
 // Dipende dai componenti del template: kStat kPill kSide kRow kSheet nfIT, .seg .k-card .k-det.
 //
 // TEMPO REALE (20/12/2026). Con la vista #seguiti aperta e la scheda del browser visibile la pagina interroga direttamente l'API pubblica
-// di Hyperliquid (POST https://api.hyperliquid.xyz/info, CORS aperto, nessuna chiave), solo per WALLET.
+// di Hyperliquid (POST https://api.hyperliquid.xyz/info, CORS aperto, nessuna chiave), solo per il wallet mostrato (WALLET).
 //   ogni 20 s: clearinghouseState (peso 2) su ogni dex attivo e frontendOpenOrders (peso 20) sugli stessi; poi allMids (peso 2) per dex
 //   ogni 60 s, o subito se una posizione è cambiata: userFillsByTime (peso 20 + 1 ogni 20 esecuzioni) da dopo l'ultima esecuzione nota
 //   una volta: perpDexs (peso 20); ogni 10 minuti clearinghouseState su tutti i dex per scoprire dove il wallet è attivo (peso 2 × dex)
@@ -23,7 +25,8 @@
 // al primo ciclo riuscito si torna a 20 s. Scheda nascosta o altra vista: nessuna richiesta. Interruttore in alto, scelta in localStorage.
 // Nessun avviso Telegram: il tempo reale vive solo nella pagina aperta.
 (() => {
-const WALLET = "0x21eaaee21905a7b9fbbb093caba2ee27fc1e9352";   // Wallet 3: l'unico mostrato
+const PRIMO = "0x21eaaee21905a7b9fbbb093caba2ee27fc1e9352";   // Wallet 3: il trader seguito, sempre il primo
+let WALLET = PRIMO, WS = [];   // wallet mostrato · voci di elenco.json fra cui scegliere
 const TITOLO = "CopyTrading";   // nome della sezione (22/12/2026); l'hash resta #seguiti
 const BASE = "seguiti/";
 const root = document.getElementById("v-seguiti");
@@ -467,7 +470,7 @@ function bCopia() {
 // ---- fine copia sulla carta
 function apprHtml(d, X) {
   const r = (d.rendimento || {}).twr;
-  return `<details class="k-det sg-appr" id="sgAppr"><summary><span>Approfondimenti<small>${[r != null ? "rendimento " + fr(r, 0) : "", copiaRiga(), "metodo"].filter(Boolean).join(" · ")}</small></span></summary><div class="k-detB sg-grid">${bRend(d, X)}${bCopia()}${bMetodo(d, X)}</div></details>`;
+  return `<details class="k-det sg-appr" id="sgAppr"><summary><span>Approfondimenti<small>${[r != null ? "rendimento " + fr(r, 0) : "", copiaRiga(), "metodo"].filter(Boolean).join(" · ")}</small></span></summary><div class="k-detB sg-grid">${bRend(d, X)}${WALLET === PRIMO || copiaDi() ? bCopia() : ""}${bMetodo(d, X)}</div></details>`;
 }
 
 // ---- pagina: testata, schede (tablist; scelta ricordata in localStorage radarSg.tab), approfondimenti
@@ -496,13 +499,24 @@ function ridisegna() {
 }
 function aggiorna(d) { d._X = derive(d); d._M = movimenti(d._X.all, dmy); }
 async function carica() {
-  S.err = null; draw();
-  try { const d = await get(WALLET + ".json"); if (!d || !d.operazioni || !d.copertura_dal) throw new Error("il file del wallet non ha ancora operazioni"); d._h = { posizioni: d.posizioni, ordini: d.ordini, prezzi: d.prezzi, conto: d.conto, operazioni: d.operazioni }; aggiorna(d); S.d = d; }
-  catch (e) { S.err = e.message; }
+  const w = WALLET; S.err = null; draw();   // w: se intanto si sceglie un altro wallet, la risposta di prima si scarta
+  try { const d = await get(WALLET + ".json"); if (w !== WALLET) return; if (!d || !d.operazioni || !d.copertura_dal) throw new Error("il file del wallet non ha ancora operazioni"); d._h = { posizioni: d.posizioni, ordini: d.ordini, prezzi: d.prezzi, conto: d.conto, operazioni: d.operazioni }; aggiorna(d); S.d = d; }
+  catch (e) { if (w !== WALLET) return; S.err = e.message; }
   draw(); sveglia();
+}
+// ---- scelta del wallet: riga con nome e indirizzo, selettore (solo se ce n'è più di uno) e nota dei wallet solo osservati
+const voce = () => WS.find(x => x.indirizzo === WALLET);
+const chiHtml = () => { const w = voce(); return `<p class="k-note">${E(S.nome)} <code title="${E(WALLET)}">${short(WALLET)}</code> · Contesto, non segnale. Non è consulenza finanziaria.</p>` +
+  (w && w.nota ? `<p class="sg-warn">${ico("warn")}<span>${E(w.nota)}</span></p>` : ""); };
+const sceltaHtml = () => WS.length > 1 ? `<div class="seg sg-w" role="group" aria-label="Wallet mostrato" id="sgW">${WS.map(x => `<button type="button" data-w="${E(x.indirizzo)}" aria-pressed="${x.indirizzo === WALLET}">${E(x.nome)}</button>`).join("")}</div>` : "";
+function scegli(a) {
+  if (a === WALLET || !WS.some(x => x.indirizzo === a)) return; WALLET = a; try { localStorage.setItem("radarSg.w", a); } catch (_) {}
+  clearTimeout(LV.t); Object.assign(LV, nuovoLV()); Object.assign(S, { d: null, nome: voce().nome || "", az: null, tutti: false, n: 12, so: {}, xp: null });   // le risposte del wallet di prima si scartano (gen)
+  root.querySelectorAll("#sgW button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.w === a))); root.querySelector("#sgChi").innerHTML = chiHtml(); carica();
 }
 root.addEventListener("click", e => {
   const q = s => e.target.closest(s); let b;
+  if ((b = q("[data-w]"))) return scegli(b.dataset.w);
   if (q("[data-riprova]")) return void carica();
   if (q("[data-sw]")) { LV.on = !LV.on; try { localStorage.setItem("radarSg.live", LV.on ? "1" : "0"); } catch (_) {}
     if (!LV.on) { clearTimeout(LV.t); Object.assign(LV, nuovoLV()); orario(); ridisegna(); } return void sveglia(); }
@@ -607,10 +621,12 @@ new MutationObserver(sveglia).observe(root, { attributes: true, attributeFilter:
 { const g = document.getElementById("authGate"); if (g) new MutationObserver(sveglia).observe(g, { attributes: true, attributeFilter: ["hidden"] }); }
 
 (async () => {
-  const [el, CC] = await Promise.all([get("elenco.json"), get("copia_carta.json").catch(() => null)]), w = (Array.isArray(el) ? el : []).find(x => x && x.indirizzo === WALLET);
-  S.CC = CC && CC.copie ? CC : null; S.nome = (w && w.nome) || "Wallet seguito";
+  const [el, CC] = await Promise.all([get("elenco.json"), get("copia_carta.json").catch(() => null)]), tutti = (Array.isArray(el) ? el : []).filter(x => x && x.indirizzo && (x.indirizzo === PRIMO || x.mostra === true));
+  WS = tutti.sort((x, y) => (y.indirizzo === PRIMO) - (x.indirizzo === PRIMO));
+  try { const a = localStorage.getItem("radarSg.w"); if (WS.some(x => x.indirizzo === a)) WALLET = a; } catch (_) {}
+  const w = voce(); S.CC = CC && CC.copie ? CC : null; S.nome = (w && w.nome) || "Wallet seguito";
   const t = new URLSearchParams(location.search).get("tab"); if (CORPO[t]) S.tab = t;   // link diretto: ?tab=mov|pos|ord
-  root.innerHTML = `<div class="sg-top"><h1>${TITOLO}</h1><p class="k-note">${E(S.nome)} <code title="${WALLET}">${short(WALLET)}</code> · Contesto, non segnale. Non è consulenza finanziaria.</p></div>` +
+  root.innerHTML = `<div class="sg-top"><h1>${TITOLO}</h1>${sceltaHtml()}<div id="sgChi">${chiHtml()}</div></div>` +
     `<div class="sg-lv" id="sgLive"><i class="dot" aria-hidden="true"></i><span class="tx"></span><button type="button" class="sg-sw" role="switch" aria-checked="false" data-sw="1"><span class="tr" aria-hidden="true"><i></i></span><span class="lb">Tempo reale</span></button></div><div id="sgBody"></div>`;
   if (w) await carica(); else { root.querySelector("#sgBody").innerHTML = `<section class="k-card"><p class="k-ans sm">${E(S.nome)} non è più nell'elenco dei wallet raccolti: nessun dato da mostrare.</p></section>`; barra(); }
   root.dataset.ready = "1";

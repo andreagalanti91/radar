@@ -18,6 +18,7 @@ T = (ROOT / "radar" / "dashboard_template.html").read_text()
 JS = (ROOT / "radar" / "pages" / "seguiti.js").read_text()
 DATI = ROOT / "data" / "seguiti"
 TRE = ["0x2fcb6898d5a0623de19c3691904927685014c4d8", "0x1271bf72a18549ee6d2ea3ab7e5dd4ae1c4eb05f", "0x21eaaee21905a7b9fbbb093caba2ee27fc1e9352"]
+OSSERVATO = "0x99b807575a97d8bc68e758fea7ae311a828ec23b"   # 23/12/2026: mostrato in CopyTrading, senza avvisi
 SOGLIA_TEST = 480_000   # pagina del report sintetico di tests/test_pagina_leggera.py: 637.342 byte prima della sezione; 409.239 dal 07/12 (codice delle viste secondarie a parte), stessa soglia di SOGLIA_INDEX
 
 
@@ -73,7 +74,7 @@ class Pubblicazione(unittest.TestCase):
 
     def test_dati_dei_tre_wallet(self):
         pub = json.loads((self.site / "seguiti" / "elenco.json").read_text())
-        self.assertEqual([w["indirizzo"] for w in pub], TRE)
+        self.assertEqual([w["indirizzo"] for w in pub], TRE + [OSSERVATO])
         for w in pub:
             self.assertTrue((self.site / "seguiti" / f"{w['indirizzo']}.json").exists(), w["nome"])
             self.assertIn("riepilogo", w)
@@ -153,7 +154,8 @@ class SoloWallet3(unittest.TestCase):
 
     def test_un_solo_indirizzo_nel_codice(self):
         self.assertEqual(set(re.findall(r"0x[0-9a-fA-F]{40}", JS)), {TRE[2]})
-        self.assertIn(f'const WALLET = "{TRE[2]}";', JS)
+        self.assertIn(f'const PRIMO = "{TRE[2]}";', JS)                # 23/12/2026: gli altri mostrati arrivano da elenco.json (mostra)
+        self.assertIn("x.indirizzo === PRIMO || x.mostra === true", JS)
         self.assertIn('const TITOLO = "CopyTrading";', JS)
         self.assertNotRegex(JS, r"user: (?!a\b)")                     # tempo reale: a = WALLET, nessun altro
         self.assertIn("a = WALLET, d = S.d", JS)
@@ -170,7 +172,7 @@ class SoloWallet3(unittest.TestCase):
 class DatiDeiTreWallet(unittest.TestCase):
     def test_elenco(self):
         e = elenco()
-        self.assertEqual([w["indirizzo"] for w in e], TRE)
+        self.assertEqual([w["indirizzo"] for w in e], TRE + [OSSERVATO])
         self.assertEqual(e[0]["analisi"], "research/wallet_seguiti/analisi_2fcb.json")
         self.assertEqual(S.leggi_elenco(DATI), e)
 
