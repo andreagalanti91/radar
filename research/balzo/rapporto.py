@@ -19,7 +19,7 @@ def tab(h, R, num=()): return '<div class="sc"><table><thead><tr>' + "".join(f'<
 def dal_vivo():
     if not notte: return "<p>In corso.</p>"
     d = json.load(open(f"{notte}/riassunto.json")); s = f"<p>{html.escape(d['testo'])}</p>"
-    if d["eventi"]: s += tab(["Ora italiana", "Moneta", "Avviso", "Prezzo", "Volume", "Un'ora dopo", "4 ore dopo"], [[html.escape(str(y)) for y in x] for x in d["eventi"]], (3, 4, 5, 6))
+    if d["eventi"]: s += tab(["Ora", "Moneta", "Avviso", "Prezzo", "Volume", "+1 ora", "+4 ore"], [[html.escape(str(y)) for y in x] for x in d["eventi"]], (3, 4, 5, 6))
     return s
 
 
