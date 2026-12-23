@@ -78,7 +78,7 @@ class NelBrowser(_Base):
 
     def test_menu_altro(self):
         pg = self.apri("#altro", 400)
-        self.assertEqual(pg.evaluate("[...document.querySelectorAll('#v-altro a')].map(a => a.getAttribute('href'))"), ["#wallet", "#seguiti", "#simulatore", "#palestra"])
+        self.assertEqual(pg.evaluate("[...document.querySelectorAll('#v-altro a')].map(a => a.getAttribute('href'))"), ["#wallet", "#seguiti", "#simulatore", "#palestra", "#confronto"])
         self.assertTrue(pg.evaluate("[...document.querySelectorAll('.tabbar a')].every(a => { const r = a.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.height >= 44; })"))
         pg.evaluate("location.hash = '#simulatore'")
         pg.wait_for_function("!document.getElementById('v-simulatore').hidden")

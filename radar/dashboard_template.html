@@ -110,8 +110,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 }
 .side nav{display:grid;gap:4px}
 .cap{font:500 .76rem/1 var(--font);letter-spacing:0;color:var(--label3)}
-.side nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;color:var(--label2);text-decoration:none;font-weight:500;font-size:.92rem;transition:background .15s,color .15s}
-.side nav a svg{width:20px;height:20px}
+.side nav a,.side summary{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;color:var(--label2);text-decoration:none;font-weight:500;font-size:.92rem;transition:background .15s,color .15s}
+.side nav a svg,.side summary svg{width:20px;height:20px}
 .side nav a[aria-current="page"]{background:var(--tint-bg);color:var(--tint);font-weight:600}
 /* profilo in fondo alla sidebar: avatar con le iniziali + email */
 .side .me{margin-top:auto;display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 12px;border-radius:16px;background:var(--card2);border:1px solid var(--line);color:var(--label);text-decoration:none;min-width:0;transition:border-color .15s,background .15s}
@@ -283,8 +283,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 
 /* menu (22/12/2026): sette voci, tutte in vista anche a 360 px; Wallet, CopyTrading (prima Wallet 3) e Simulatore sotto «Altro» */
 .side .navSub{display:grid;gap:2px;margin:0 0 0 21px;padding-left:12px;border-left:1px solid var(--line)}
-.side .navSub a{padding:8px 10px;font-size:.86rem;min-height:40px}.side .navSub a svg{width:17px;height:17px}
-.side nav a.in{color:var(--tint);font-weight:600}
+.side .navSub a{padding:8px 4px 8px 10px;gap:9px;font-size:.86rem;letter-spacing:-.01em;min-height:40px}.side .navSub a svg{width:17px;height:17px}
+.side #navA.in summary{color:var(--tint);font-weight:600}.side summary+.navSub{margin-top:4px}.side summary::-webkit-details-marker{display:none}.side summary{list-style:none;cursor:pointer}.side summary .go{width:14px;height:14px;margin-left:auto;transition:transform .2s}.side [open] .go{transform:rotate(90deg)}
 .backA{display:inline-flex;align-items:center;gap:4px;justify-self:start;min-height:44px;margin:-8px 0 -14px;padding:0 10px 0 2px;color:var(--tint);font:600 .88rem var(--font);text-decoration:none}
 .backA svg{width:16px;height:16px;transform:rotate(180deg)}
 @media (min-width:900px){.backA{display:none}}
@@ -1258,6 +1258,7 @@ symbol>g:not([stroke]){fill:none;stroke:currentColor;stroke-width:1.7;stroke-lin
 <symbol id="i-graf" viewBox="0 0 24 24"><g><path d="M7 3.5v3M7 15.5v4M17 4.5v4M17 15.5v3"/><rect x="4.8" y="6.5" width="4.4" height="9" rx="1.4"/><rect x="14.8" y="8.5" width="4.4" height="7" rx="1.4"/></g></symbol>
 <symbol id="i-fed" viewBox="0 0 24 24"><g><path d="M4 9.5l8-5 8 5M4.5 19.5h15M6.5 10v7M10.2 10v7M13.8 10v7M17.5 10v7"/></g></symbol>
 <symbol id="i-opz" viewBox="0 0 24 24"><g><path d="M4 18.5h16"/><path d="M5 16.5c3.5 0 5-9 7-9s3.5 9 7 9"/><path d="M12 7.5V4"/></g></symbol>
+<symbol id="i-conf" viewBox="0 0 24 24"><g><path d="M4 4v16h16M8 15l3.5-4.5 3 2.5L20 6.5"/></g></symbol>
 <symbol id="i-altro" viewBox="0 0 24 24"><g><rect x="4" y="4" width="6.6" height="6.6" rx="2"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="2"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="2"/></g><circle cx="16.7" cy="16.7" r="2.6" fill="currentColor"/></symbol>
 <symbol id="i-seg" viewBox="0 0 24 24"><g><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></g></symbol>
 <symbol id="i-pal" viewBox="0 0 24 24"><g><rect x="4.6" y="6" width="4" height="12" rx="1.5"/><rect x="15.4" y="6" width="4" height="12" rx="1.5"/><path d="M8.6 12h6.8M2 10v4M22 10v4"/></g></symbol>
@@ -1455,13 +1456,14 @@ const AUTH_GATE = true; // interruttore del gate: false = tool aperto senza acce
 <a href="#scanner" data-v="scanner"><svg><use href="#i-scan"/></svg>Scanner</a>
 <a href="#grafico" data-v="grafico"><svg><use href="#i-graf"/></svg>Grafico</a>
 <a href="#notizie" data-v="notizie"><svg><use href="#i-news"/></svg>Notizie</a>
-<a href="#altro" data-v="altro"><svg><use href="#i-altro"/></svg>Altro</a>
+<details id="navA"><summary><svg><use href="#i-altro"/></svg>Altro<svg class="go"><use href="#i-chev"/></svg></summary>
 <div class="navSub" role="group" aria-label="Altro">
 <a href="#wallet" data-v="wallet"><svg><use href="#i-wal"/></svg>Wallet</a>
 <a href="#seguiti" data-v="seguiti"><svg><use href="#i-seg"/></svg>CopyTrading</a>
 <a href="#simulatore" data-v="simulatore"><svg><use href="#i-stat"/></svg>Simulatore</a>
 <a href="#palestra" data-v="palestra"><svg><use href="#i-pal"/></svg>Palestra</a>
-</div>
+<a href="#confronto" data-v="confronto"><svg><use href="#i-conf"/></svg>Confronto strategie</a>
+</div></details>
 </nav>
 <a class="me" href="#profilo" data-v="profilo" aria-label="Profilo e impostazioni"><span class="meAv" data-me-ini><svg aria-hidden="true"><use href="#i-user"/></svg></span><span class="meTx"><b>Profilo</b><small data-me-mail>impostazioni</small></span><svg aria-hidden="true"><use href="#i-chev"/></svg></a>
 </aside>
@@ -1807,6 +1809,7 @@ radar/apprendimento.py, solo lettura: nessuna regola cambia da sola), fonti dei 
 <a class="k-card altC" href="#seguiti"><span class="ic" aria-hidden="true"><svg><use href="#i-seg"/></svg></span><span class="t"><b>CopyTrading</b><small>Il trader seguito su Hyperliquid: quando apre e chiude long e short.</small></span><svg class="go" aria-hidden="true"><use href="#i-chev"/></svg></a>
 <a class="k-card altC" href="#simulatore"><span class="ic" aria-hidden="true"><svg><use href="#i-stat"/></svg></span><span class="t"><b>Simulatore</b><small>Lo storico di W3.2 dal 2021 su un importo a tua scelta.</small></span><svg class="go" aria-hidden="true"><use href="#i-chev"/></svg></a>
 <a class="k-card altC" href="#palestra"><span class="ic" aria-hidden="true"><svg><use href="#i-pal"/></svg></span><span class="t"><b>Palestra</b><small>Regole nuove che imparano ogni giorno, su un conto di carta.</small></span><svg class="go" aria-hidden="true"><use href="#i-chev"/></svg></a>
+<a class="k-card altC" href="#confronto"><span class="ic" aria-hidden="true"><svg><use href="#i-conf"/></svg></span><span class="t"><b>Confronto strategie</b><small>Tutte le strategie provate: profitti, cali e operazioni.</small></span><svg class="go" aria-hidden="true"><use href="#i-chev"/></svg></a>
 </div>
 </div>
 <!-- Palestra (22/12/2026): report.palestra, radar/palestra.py; codice nella parte «brevi» (brevi.js) -->
@@ -1814,6 +1817,9 @@ radar/apprendimento.py, solo lettura: nessuna regola cambia da sola), fonti dei 
 <div class="card lzBox" id="lzPal" role="status" data-sk="r4" hidden></div>
 <section class="section k-card" id="paCard" aria-labelledby="paH" hidden></section>
 </div>
+
+<!-- Confronto strategie (23/12/2026): voce di «Altro»; radar/pages/confronto.js e radar/confronto/, scaricati alla prima apertura -->
+<div class="view" id="v-confronto" hidden><div class="sh">Confronto strategie</div><section class="section k-card" id="cfB"></section></div>
 
 <div class="view" id="v-metodo" hidden>
 <div class="section">
@@ -5103,11 +5109,15 @@ const LIQ_ON = false;
 const SEG_ON = true;
 const sgLoad = () => { if (sgLoad.p) return; sgLoad.p = 1; const s = document.createElement("script"); s.src = R._seguiti || "seguiti.js";
   s.onerror = () => { sgLoad.p = 0; $("v-seguiti").innerHTML = '<p class="foot">Sezione non arrivata: connessione lenta o assente. <a href="#seguiti" onclick="sgLoad()">Riprova</a></p>'; }; document.head.appendChild(s); };
-const VIEWS = ["oggi", "posizioni", "wallet", "scanner", "grafico", "simulatore", "notizie", "altro", "palestra", "metodo", "profilo"].concat(OPZIONI_ON ? ["opzioni"] : [], LIQ_ON ? ["liquidazioni"] : [], BOOK_ON ? ["book"] : [], SEG_ON ? ["seguiti"] : []); // Wallet = posizioni reali (radar/pages/wallet.html); il vecchio Wallet Hyperliquid (radar/pages/hyperliquid.html) resta nel repo non raggiungibile
+// Confronto strategie (23/12/2026): voce di «Altro», codice e dati alla prima apertura; senza dati la voce non c'è
+const cfLoad = () => { const B = $("cfB"); if (cfLoad.p) return; cfLoad.p = 1; B.textContent = "Caricamento…"; lazyScript(R._confronto).catch(() => { cfLoad.p = 0;
+  B.innerHTML = `<p class="k-note">Il confronto non è arrivato.</p><button type="button" class="k-more">Riprova</button>`; B.lastChild.onclick = cfLoad; }); };
+if (!R._confronto) document.querySelectorAll("[href='#confronto']").forEach(a => a.remove());
+const VIEWS = ["oggi", "posizioni", "wallet", "scanner", "grafico", "simulatore", "notizie", "altro", "palestra", "metodo", "profilo"].concat(OPZIONI_ON ? ["opzioni"] : [], LIQ_ON ? ["liquidazioni"] : [], BOOK_ON ? ["book"] : [], SEG_ON ? ["seguiti"] : [], R._confronto ? ["confronto"] : []); // Wallet = posizioni reali (radar/pages/wallet.html); il vecchio Wallet Hyperliquid (radar/pages/hyperliquid.html) resta nel repo non raggiungibile
 const ALIAS = { movimenti: "simulatore", storico: "simulatore", statistiche: "simulatore", book: BOOK_ON ? "book" : "oggi", opzioni: OPZIONI_ON ? "opzioni" : "oggi", liquidazioni: LIQ_ON ? "liquidazioni" : "grafico", breve: "posizioni" }; // vecchi indirizzi (#breve: vista tolta il 14/12/2026, registro in Posizioni)
 const PAGE_OF = Object.assign({ wallet: "wallet", profilo: "profilo" }, LIQ_ON ? { liquidazioni: "liquidazioni" } : {}, BOOK_ON ? { book: "book" } : {}); // sezione → pagina di radar/pages (window.PAGES) da avviare e fermare con lei
 const viewEl = v => $("v-" + v) || (v === "book" ? $("book") : null); // la pagina Book può usare id "book" o "v-book"
-const ALTRO = ["wallet", "seguiti", "simulatore", "palestra"]; // voci di «Altro» (22/12/2026): accese loro nel menu laterale, «Altro» nella barra del telefono
+const ALTRO = ["wallet", "seguiti", "simulatore", "palestra", "confronto"]; // voci di «Altro» (22/12/2026): accese loro nel menu laterale, «Altro» nella barra del telefono
 (function () { // Liquidazioni o Book riaccesi: la voce torna nel menu, al suo posto
   [[LIQ_ON, "liquidazioni", "liq", "Liquidazioni", "notizie"], [BOOK_ON, "book", "book", "Book", "notizie"]].forEach(([on, v, ic, lab, pre]) => {
     if (on && viewEl(v)) document.querySelectorAll(".side nav, .tabbar").forEach(n => { const a = document.createElement("a"); a.href = "#" + v; a.dataset.v = v;
@@ -5135,6 +5145,7 @@ function route() {
   if (ok === "scanner" && window.scTab) window.scTab(sub);   // scheda dello Scanner (#scanner/<scheda>), anche a pagina già aperta
   if (ok === "simulatore") movData();
   if (ok === "notizie") { newsData(); nwTab(sub); }
+  if (ok === "confronto") cfLoad();
   if (ok === "seguiti") sgLoad();
   // Posizioni: registro delle operazioni brevi e calcolatore (brevi.js), scaricati alla prima apertura; il diario si rilegge solo con la vista aperta
   if (ok === "posizioni") { if (window.brShow) window.brShow(); else lazyView("brevi", "lzBrevi", "delle operazioni brevi", () => window.brShow && window.brShow()); } else if (window.brHide) window.brHide();
@@ -5142,9 +5153,9 @@ function route() {
   // pagine di radar/pages/*.html: si registrano in window.PAGES, avviate alla prima visita
   const pk = PAGE_OF[ok], PG = pk && (window.PAGES || {})[pk]; if (pk && !PG && R._pg && R._pg[pk]) pgView(pk, ok); if (PG) { try { if (!PG._done) { PG._done = true; PG.init && PG.init(); } PG.show && PG.show(); } catch (e) { console.error(e); } }
   Object.entries(window.PAGES || {}).forEach(([k, P]) => { if (k !== pk && P._done && P.hide) try { P.hide(); } catch (_) {} });
-  const inA = ALTRO.includes(ok); $("backA").hidden = !inA;
-  document.querySelectorAll("a[data-v]").forEach(a => { const v = a.dataset.v, tb = inA && v === "altro"; // dentro «Altro»: barra del telefono accesa su Altro, menu laterale sulla sotto-voce
-    v === ok || (tb && a.closest(".tabbar")) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); a.classList.toggle("in", tb && !!a.closest(".side")); });
+  const inA = ALTRO.includes(ok), nA = $("navA"); $("backA").hidden = !inA; if (inA) nA.open = true; nA.classList.toggle("in", inA || ok === "altro"); // menu «Altro»: chiuso, si apre al tocco o arrivando su una sua voce
+  document.querySelectorAll("a[data-v]").forEach(a => { const v = a.dataset.v, tb = inA && v === "altro"; // dentro «Altro»: sul telefono si accende Altro, nel menu laterale la sotto-voce
+    v === ok || (tb && a.closest(".tabbar")) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
   tabCenter(route._n++ > 0);
   setTimeout(() => { simChart && simChart.timeScale().fitContent(); detChart && detChart.timeScale().fitContent(); }, 60);
 }
