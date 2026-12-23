@@ -2,7 +2,7 @@
 #cfB{--cf0:#2f4cf0;--cf1:#c96a00;--cf2:#0ea47e;--cf3:#a3195b;gap:20px}
 [data-theme="dark"] #cfB,[data-theme="dark"] .cfS{--cf0:#7088ff;--cf1:#d9822b;--cf2:#1fae9a;--cf3:#b8468f}
 .cfS{--cf0:#2f4cf0;--cf1:#c96a00;--cf2:#0ea47e;--cf3:#a3195b}
-#cfB section,.cfS section{display:grid;gap:12px;min-width:0}
+#cfB section,.cfS section{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
 #cfB h3,.cfS h3{margin:0;font:650 1rem/1.3 var(--font);letter-spacing:-.015em}
 #cfB .cfHd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
 .cfK{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media (min-width:900px){.cfK{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -42,7 +42,7 @@
 .cfW thead th{background:var(--card2);color:var(--label2);font-weight:600}.cfW thead th.h{padding:0}
 .cfTb td{padding-left:9px;padding-right:9px}.cfW thead button{display:inline-flex;align-items:center;justify-content:flex-start;flex-direction:row-reverse;gap:4px;width:100%;min-height:44px;padding:0 9px;border:0;background:none;color:inherit;font:inherit;cursor:pointer}.cfW thead button:hover{color:var(--label)}
 .cfW thead [aria-sort] button{color:var(--tint)}.cfW thead button svg{width:10px;height:10px;opacity:0}.cfW thead [aria-sort] button svg{opacity:1}.cfW thead [aria-sort=descending] svg{transform:rotate(180deg)}
-.cfW .st{position:sticky;left:0;z-index:1;text-align:left;white-space:normal;box-shadow:1px 0 0 var(--line)}.cfW thead .st button{flex-direction:row}
+.cfW .st{position:sticky;left:0;z-index:1;text-align:left;white-space:normal;box-shadow:1px 0 0 var(--line)}#cfOp tr>:first-child{position:sticky;left:0;z-index:1;box-shadow:1px 0 0 var(--line)}@media (max-width:700px){#cfOp td:first-child{white-space:normal;min-width:104px}}.cfW thead .st button{flex-direction:row}
 .cfTb .st{min-width:166px}@media (min-width:900px){.cfTb .st{min-width:232px}}.cfTb td.st{padding:4px 8px 4px 0;white-space:normal}
 .cfN{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center}.cfN label{display:grid;place-items:center;height:44px;cursor:pointer}.cfN input{width:19px;height:19px;margin:0;accent-color:var(--c,var(--tint));cursor:pointer}
 .cfN button{display:grid;gap:1px;min-height:44px;align-content:center;padding:0;border:0;background:none;color:var(--label);font:600 .8125rem/1.3 var(--font);text-align:left;cursor:pointer}.cfN button:hover b{text-decoration:underline}.cfN button b{font-weight:600}.cfN small{font:500 .75rem/1.3 var(--font);color:var(--label2)}

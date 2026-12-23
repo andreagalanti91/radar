@@ -7,3 +7,4 @@ Richiesta: dashboard di confronto nel tool, dentro «Altro», menu «Altro» ric
 - [x] Difetto del vecchio Excel: ordinando il Riepilogo i numeri potevano spostarsi (riferimenti relativi). Corretto nel nuovo.
 - [x] Note di sviluppo tolte dalla pagina pubblicata (−4,7 KB): resta sotto il limite di 480 KB.
 - [x] Pubblicato il 23/12/2026 (ramo del sito e4eaad1, giro 51292616088). Verifica sui file pubblicati: 400 e 1280 px, chiaro e scuro, 0 errori; dati e 85 elenchi di operazioni identici a quelli approvati.
+- [x] 23/12: nella scheda la tabella delle operazioni allargava la finestra e non scorreva di lato; corretta, con colonna della moneta ferma. Prova con trascinamento a 360, 400 e 820 px.
