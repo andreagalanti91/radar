@@ -1,5 +1,5 @@
 """Conto unico sulla carta (radar/conto_unico.py, research/conto_unico/REGOLE.md): avvio, somma delle parti, opzione, passato mai riscritto,
-dati mancanti, e la scheda in Posizioni."""
+dati mancanti. Dal 23/12/2026 è solo un registro: la scheda in Posizioni è di radar/conto_opzioni.py."""
 import copy
 import json
 import tempfile
@@ -13,7 +13,6 @@ import pandas as pd
 from radar import conto_unico as C
 
 ROOT = Path(__file__).resolve().parents[1]
-T = (ROOT / "radar" / "dashboard_template.html").read_text()
 NOW = datetime(2026, 12, 23, 0, 5, tzinfo=timezone.utc)
 
 
@@ -171,74 +170,6 @@ class Giro(unittest.TestCase):
     def test_agganciato_dopo_opzioni_e_trx(self):
         s = (ROOT / "radar" / "cli.py").read_text(); i = s.index('report["conto_unico"]')
         self.assertGreater(i, s.index('report["trx_carta"]')); self.assertGreater(i, s.index('report["opzioni"]'))
-
-
-class Pagina(unittest.TestCase):
-    def test_scheda_in_posizioni(self):
-        v = T[T.index('<div class="view" id="v-posizioni"'):T.index('<div class="view" id="v-opzioni"')]
-        self.assertIn('id="cuCard"', v); self.assertIn("Sulla carta", T[T.index("function renderConto"):T.index("function renderConto") + 6000])
-
-
-def esempio():
-    """Conto dopo 40 giorni con un'opzione aperta e una chiusa: importi inventati, solo per la pagina."""
-    r = C._vuoto() | {"versi": {"btc": "long", "eth": "short", "trx": None}}
-    r["righe"] += [[str((pd.Timestamp("2026-12-21") + pd.Timedelta(days=i)).date()), 10000 + 18.6 * i * (1 if i < 20 else .8), 10000 + 9.0 * i] for i in range(1, 41)]
-    r["righe"][-1][1] = 10594.9
-    r.update(fino="2027-01-30", btc_w3=4300.0, btc_cassa=20.0, eth=4400.0, trx=1610.5, opz_utile=310.0,
-             opzione={"chiave": "x", "nome": "Call $50.000", "scala": 1, "spesa": 208.0, "valore": 264.4, "scadenza": "2027-02-26"},
-             movimenti=[{"d": "2026-12-28", "c": "BTC", "t": "chiude short", "px": 47000.0, "pct": 21.3}, {"d": "2026-12-28", "c": "Opzione", "t": "compra Call $50.000", "usd": -208.0},
-                        {"d": "2027-01-11", "c": "TRX", "t": "chiude short", "px": 0.2911, "pct": -4.1}, {"d": "2027-01-29", "c": "Opzione", "t": "scade Put $48.000", "ris": 310.0}])
-    return C.build(r, datetime(2027, 1, 31, 0, 5, tzinfo=timezone.utc))
-
-
-class NelBrowser(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        try:
-            from playwright.sync_api import sync_playwright
-        except ImportError:
-            raise unittest.SkipTest("playwright non installato")
-        import functools, http.server, threading
-        from radar.dashboard import render
-        from tests.test_scanner_posizioni import REPORT
-        cls.tmp = tempfile.TemporaryDirectory(); d = Path(cls.tmp.name)
-        zero = C.build(C._vuoto() | {"versi": {"btc": "short", "eth": "short", "trx": "short"}}, NOW)
-        for nome, x in (("pieno", esempio()), ("zero", zero), ("assente", None)):
-            rep = json.loads(json.dumps(REPORT))
-            if x: rep["conto_unico"] = x
-            (d / nome).mkdir(); render(rep, d / nome / "index.html")
-
-        class Q(http.server.SimpleHTTPRequestHandler):
-            def log_message(self, *a): pass
-        cls.srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Q, directory=cls.tmp.name))
-        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
-        cls.p = sync_playwright().start(); cls.b = cls.p.chromium.launch()
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.b.close(); cls.p.stop(); cls.srv.shutdown(); cls.srv.server_close(); cls.tmp.cleanup()
-
-    def apri(self, nome, w):
-        pg = self.b.new_page(viewport={"width": w, "height": 900}); er = []; pg.on("pageerror", lambda e: er.append(str(e)))
-        pg.route("**/*", lambda r: r.continue_() if "127.0.0.1" in r.request.url else r.abort())
-        pg.goto(f"http://127.0.0.1:{self.srv.server_port}/{nome}/index.html?demo=1#posizioni", wait_until="networkidle")
-        if nome != "assente": pg.wait_for_selector("#cuCard:not([hidden])", timeout=5000)
-        return pg, er
-
-    def test_pieno_e_popup(self):
-        for w in (400, 1280):
-            pg, er = self.apri("pieno", w); t = pg.inner_text("#cuCard")
-            for x in ("$10.595", "Solo W3.2", "Call $50.000, scadenza 26/02", "fuori dal mercato", "nessun ordine viene inviato"): self.assertIn(x, t)
-            self.assertEqual(pg.locator("#cuCard .kLn").count(), 1)
-            self.assertEqual(*pg.evaluate("[document.documentElement.scrollWidth, document.documentElement.clientWidth]"))
-            pg.click("#cuM"); pg.wait_for_selector("#sheetB .opRules"); t = pg.inner_text("#sheetB")
-            for x in ("chiude short", "+21,3%", "$146.015", "$72.236", "31/05/2027"): self.assertIn(x, t)
-            self.assertEqual(er, []); pg.close()
-
-    def test_giorno_zero_e_assente(self):
-        pg, er = self.apri("zero", 400); t = pg.inner_text("#cuCard")
-        self.assertIn("parte da $10.000", t); self.assertIn("nessuna aperta", t); self.assertEqual(pg.locator("#cuCard .kLn").count(), 0); pg.close()
-        pg, er2 = self.apri("assente", 400); self.assertFalse(pg.is_visible("#cuCard")); self.assertEqual(er + er2, []); pg.close()
 
 
 if __name__ == "__main__":

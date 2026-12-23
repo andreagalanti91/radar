@@ -41,6 +41,12 @@ class Dati(unittest.TestCase):
         self.assertAlmostEqual(S["due_7"]["P"]["tutto"][10], 36.3, places=1)   # finisce il 30/11: W3.2 contata fino a quel giorno
         self.assertIsNone(S["pal_tradfi_A0"]["P"]["tutto"][10])                # dal 2013: W3.2 non copre il periodo
 
+    def test_strategia_in_uso(self):
+        """23/12/2026: l'utente opera con W3.2 + opzioni BTC; ogni strategia ha 60.000 $ suoi e si legge in percentuale."""
+        self.assertEqual({s["id"] for s in J["S"] if s["g"] == "In uso"}, {"w32", "w32_opzioni"})
+        js = (ROOT / "radar" / "pages" / "confronto.js").read_text()
+        self.assertIn("CAP = 6e4", js); self.assertNotIn("$10.000", js); self.assertNotIn("$10.000", json.dumps(J))
+
     def test_periodi_solo_se_coperti(self):
         self.assertIsNotNone(S["R3"]["P"]["2022"])
         for s in J["S"]:
@@ -168,7 +174,8 @@ class NelBrowser(_Base):
         pg.click("#cfV")
         pg.wait_for_selector("#cfLn .cfL.no")                     # qui niente rete: senza libreria dei grafici restano i numeri
         self.assertEqual(pg.locator(".cfCm thead th").count(), 5)
-        self.assertIn("$158.644", pg.inner_text(".cfCm"))
+        self.assertIn("+1.486%", pg.inner_text(".cfCm"))                 # percentuali, capitale 60.000 $ per strategia
+        self.assertIn("+$891.864", pg.inner_text(".cfCm"))
         for _ in range(4):
             pg.locator("[data-via]").first.click()
         self.assertIn("Scegli le strategie da confrontare", pg.inner_text("#cfCf"))
@@ -180,8 +187,8 @@ class NelBrowser(_Base):
         pg.click('[data-id="w32_opzioni"]')
         pg.wait_for_selector("#cfOp table")
         self.assertIn("Operazioni (43)", pg.inner_text("#sheetB"))
-        pg.click('#cfOp [data-k="7"]')
-        self.assertIn("+$25.282", pg.locator("#cfOp tbody tr").first.inner_text())
+        pg.click('#cfOp [data-k="8"]')
+        self.assertIn("+$151.6", pg.locator("#cfOp tbody tr").first.inner_text())
         with pg.expect_download() as dl:
             pg.click("#cfOc")
         self.assertEqual(len(Path(dl.value.path()).read_text(encoding="utf-8-sig").splitlines()), 44)

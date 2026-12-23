@@ -61,7 +61,7 @@ def _opzioni(reg: dict, registro: list[dict], pos: dict | None, giorno: str) -> 
     """Porta nel conto acquisti, valore e incassi del registro opzioni fino a `giorno`. Contano solo gli ingressi dopo l'avvio."""
     for r in registro:
         k = r.get("chiave")
-        if not r.get("spesa") or r["entra"] <= AVVIO or r["entra"] > giorno or r["entra"] not in reg["ingressi"]:
+        if not r.get("spesa") or r["entra"] <= reg["avvio"] or r["entra"] > giorno or r["entra"] not in reg["ingressi"]:
             continue
         nome = f"{'Call' if r['tipo'] == 'call' else 'Put'} ${r['strike']:,.0f}".replace(",", ".")
         if k not in reg["opz_viste"] and reg["opzione"]:

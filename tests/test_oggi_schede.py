@@ -131,9 +131,9 @@ console.log(JSON.stringify({{ pos: strip(qPosHtml().split('<div class="k-list">'
         o = self.run_case(R, BTC["price"], mp={"side": "short", "c": {"favore": 1, "neutro": 3, "contro": 2}})
         # 30.000 $ × 7,23% = 2.169 $ (BTC) + 4.971 $ (ETH) = 7.140 $ su 60.000 $: gli stessi numeri del report e di Posizioni;
         # 04/12 (A2): senza il prezzo dal vivo di ETH il totale dichiara la data della chiusura usata
-        self.assertEqual(o["pos"], "Risultato in tutto +$7.140 +11,9% sul capitale · ETH alla chiusura del 25/11")
-        self.assertIn("Bitcoin Short dal 16/11 · ingresso $65.286 +$2.169 +7,2%", o["pos_html"])   # verso nella pillola unica (k-side)
-        self.assertIn("Ethereum Short dal 09/11 · ingresso $2.125 · alla chiusura del 25/11 +$4.971 +16,6%", o["pos_html"])
+        self.assertEqual(o["pos"], "Risultato in tutto +11,9% +$7.140 sul capitale · ETH alla chiusura del 25/11")
+        self.assertIn("Bitcoin Short dal 16/11 · ingresso $65.286 +7,2% +$2.169", o["pos_html"])   # verso nella pillola unica (k-side)
+        self.assertIn("Ethereum Short dal 09/11 · ingresso $2.125 · alla chiusura del 25/11 +16,6% +$4.971", o["pos_html"])
         self.assertEqual(o["exit"], "Non prima di domenica 29/11, a meno che BTC salga del 25% e tocchi lo stop mobile.")
         u = R["weekly"]["uscite"]
         self.assertEqual((round(u["ema21"]["usd"]), round(u["trail"]["usd"])), (-4051, -4718))
@@ -151,7 +151,7 @@ console.log(JSON.stringify({{ pos: strip(qPosHtml().split('<div class="k-list">'
         L = dict(BTC, side="long", entry_px=55000.0, price=60458.01, best=61000.0, trail=50000.0, ema21=56500.0, pnl_pct=9.5, flow=0.8)
         R = {"weekly": pos(L), "weekly_eth": {"status": "flat", "side": None, "week": "2026-11-22"}}
         o = self.run_case(R, L["price"], mp={"side": "long", "c": {"favore": 2, "neutro": 3, "contro": 1}})
-        self.assertEqual(o["pos"], "Risultato della posizione aperta +$2.850 +9,5% sul capitale")
+        self.assertEqual(o["pos"], "Risultato della posizione aperta +9,5% +$2.850 sul capitale")
         self.assertIn("Ethereum · nessuna posizione prossima decisione domenica 29/11", o["pos_html"])
         self.assertEqual(o["exit"], "Non prima di domenica 29/11, a meno che BTC scenda del 17% e tocchi lo stop mobile.")
         self.assertEqual(o["bars"], ["BTC $60.458 50.000 stop · −17% 56.500 in utile · −7%"])   # la media a 21 settimane è sopra l'ingresso
@@ -207,7 +207,7 @@ console.log(JSON.stringify({{ pos: strip(qPosHtml().split('<div class="k-list">'
         R = {"weekly": dict(pos(BTC), uscite=None)}
         o = self.run_case(R, 60458.0)
         self.assertEqual(o["exit"], "Uscite non disponibili per BTC: vedi i Dettagli.")
-        self.assertEqual(o["pos"], "Risultato della posizione aperta +$2.169 +7,2% sul capitale · ETH non compreso")   # risultato dal report (pnl_pct); 04/12 (A3): ETH mancante dichiarato
+        self.assertEqual(o["pos"], "Risultato della posizione aperta +7,2% +$2.169 sul capitale · ETH non compreso")   # risultato dal report (pnl_pct); 04/12 (A3): ETH mancante dichiarato
         self.assertEqual(o["bars"], [])
 
     def test_frasi_senza_consigli(self):

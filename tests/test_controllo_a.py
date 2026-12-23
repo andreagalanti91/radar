@@ -492,7 +492,7 @@ class Eth(Pagina):
         self.assertNotIn("100,0%", eth)
         self.assertNotIn("24.390", eth)
         self.assertIn("prezzo dal vivo non disponibile", eth)                        # revisione · L4: il dato della chiusura resta, dichiarato
-        self.assertEqual(pg.inner_text("#ethCard .k-stat .v").strip(), "+$5.892")     # 05/12: il numero di Oggi (pnl_pct del report)
+        self.assertEqual(pg.inner_text("#ethCard .k-stat .v").strip(), "+19,6%")     # 05/12: il numero di Oggi (pnl_pct del report)
         self.assertIn("prezzo: +24,0% dall'ingresso", eth)
         pg.evaluate("window.wkDlgOpen(R.weekly_eth, 'ETH', false)")
         dlg = pg.inner_text("#wkDlg")
@@ -986,7 +986,7 @@ class Revisione(Pagina):
         eth = pg.inner_text("#ethCard").replace("\n", " ")
         self.assertIn("alla chiusura del 03/12", eth)
         self.assertIn("prezzo dal vivo non disponibile", eth)
-        self.assertEqual(pg.inner_text("#ethCard .k-stat .v").strip(), "+$5.892")     # 05/12: stesso numero grande di Oggi
+        self.assertEqual(pg.inner_text("#ethCard .k-stat .v").strip(), "+19,6%")     # 05/12: stesso numero grande di Oggi
         self.assertIn("prezzo: +24,0% dall'ingresso", eth)                            # move_pct del report: lo stesso dato della chiusura
         self.a_posto(pg)
 
@@ -1222,7 +1222,7 @@ class Ricontrollo(Pagina):
         con due sul totale. Una sola base: tutto il capitale in strategia (dell'utente, oppure BTC + ETH dell'esempio)."""
         import re
         num = lambda t: float(re.search(r"([+−])\$([\d.]+)", t).group(0).replace("−", "-").replace("+", "").replace("$", "").replace(".", ""))
-        perc = lambda t: float(re.search(r"([+−][\d,]+)% sul capitale", t).group(1).replace("−", "-").replace(",", "."))
+        perc = lambda t: float(re.search(r"([+−][\d,]+)%(?:\s*[+−]\$[\d.]+)?\s+sul capitale", t).group(1).replace("−", "-").replace(",", "."))
         for var, n in (("ethflat", 1), ("on", 2)):
             for cap, tot in ((None, 60000), (10000, 10000)):                           # esempio: 30.000 $ per asset
                 with self.subTest(var=var, cap=cap):
