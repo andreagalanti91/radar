@@ -13,3 +13,5 @@ Soglie di 1–6: il valore superato nello 0,5% dei minuti dello sviluppo delle 1
 **13b · preavviso a prezzo fermo.** Movimento a 15 e 60 minuti sotto 1 (in valore assoluto) e almeno k anomalie fra 2, 3, 4, 5 (in un verso qualsiasi), 6, 9; k = 2, 3, 4. Balzo (1,5 σ, qualunque verso) entro 4 ore, contro minuti della stessa moneta con pari volatilità dell'ultima ora e delle 24 ore. **Si manda** solo se in prova sulle nuove vale almeno 2 volte il confronto, con almeno 50 casi e intervallo sopra 1,5.
 
 **Frequenza.** Gli avvisi nello stesso verso entro 30 minuti fanno un solo messaggio con l'elenco delle monete. Obiettivo: non più di 2 messaggi al giorno in media per tutte e 50. Nessuna strategia: è un avviso, non un ingresso.
+
+**Deviazione dichiarata prima dei risultati (23/12):** LIT esclusa: su Binance il simbolo LITUSDT è appartenuto a Litentry fino al 2025, oggi è un'altra moneta.
