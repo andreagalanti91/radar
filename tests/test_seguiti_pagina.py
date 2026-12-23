@@ -159,7 +159,7 @@ class SoloWallet3(unittest.TestCase):
         self.assertIn('const TITOLO = "CopyTrading";', JS)
         self.assertNotRegex(JS, r"user: (?!a\b)")                     # tempo reale: a = WALLET, nessun altro
         self.assertIn("a = WALLET, d = S.d", JS)
-        self.assertEqual(sorted(re.findall(r"(?<![.\w])get\(([^)]*)\)", JS)), sorted(['WALLET + ".json"', '"elenco.json"', '"copia_carta.json"']))
+        self.assertEqual(sorted(re.findall(r"(?<![.\w])get\(([^)]*)\)", JS)), sorted(['WALLET + ".json"', '"elenco.json"', '"copia_carta.json"', '"pump.json"']))
 
     def test_quattro_azioni_e_colori_separati(self):
         css = (ROOT / "radar" / "pages" / "seguiti.css").read_text()
