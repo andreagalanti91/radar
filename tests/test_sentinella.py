@@ -246,6 +246,53 @@ class Giro(unittest.TestCase):
             self.assertTrue((np.diff(q[-S.BASE_MIN:, 0]) == 60_000).all())
             self.assertEqual(q[-1].tolist(), k[-1])
 
+    def _avvio(self, guasti, vecchie=None):
+        """Avvio con la storia che fallisce `guasti` volte: (messaggi, candele di BTC salvate, testo del log)."""
+        r, ora, n, log = Finta(), [T0 / 1000], [0], []
+        vera = r.candele
+
+        def candele(a, prima=None):
+            if prima:
+                n[0] += 1
+                if n[0] <= guasti:
+                    raise ConnectionError("rete giù")
+            return vera(a, prima)
+        r.candele = candele
+        with tempfile.TemporaryDirectory() as d:
+            sg, c = Path(d) / "soglie.json", Path(d) / "s"
+            sg.write_text(json.dumps({"monete": {"BTC": SG, "ZEC": SG}}))
+            if vecchie:
+                S.scrivi(c / "candele.json", vecchie)
+            with mock.patch.object(S, "SOGLIE_FILE", sg), mock.patch("builtins.print", lambda *x, **k: log.append(" ".join(map(str, x)))):
+                S.ciclo(2.5, c, True, r, lambda x: ora.__setitem__(0, ora[0] + (x if x > 5 else 0)), lambda: ora[0])
+            k = json.loads((c / "candele.json").read_text())["BTC"]
+        return [x for x in log if x.startswith("--- messaggio")], k, "\n".join(log)
+
+    def test_un_intoppo_durante_la_storia_non_la_fa_ricominciare(self):
+        s, _ = sentinella(r := Finta())
+        vera, n = r.candele, [0]
+
+        def candele(a, prima=None):
+            n[0] += 1
+            if n[0] in (40, 80, 81):
+                raise ConnectionError("rete giù")
+            return vera(a, prima)
+        r.candele, s.dorme = candele, lambda x: None
+        s.storia("BTC", T0)
+        self.assertLess(n[0], 120)
+        self.assertGreater(len(s.k["BTC"]), S.BASE_MIN)
+
+    def test_storia_non_riuscita_allavvio_si_riprova_e_si_dice(self):
+        msg, _, log = self._avvio(20)                                      # tutti i tentativi dell'avvio falliti, poi la rete torna
+        self.assertEqual(len(msg), 1)
+        self.assertIn("BTC senza storia", log)
+        self.assertIn("BTC di nuovo coperta", log)
+
+    def test_storia_non_riuscita_non_perde_le_candele_salvate(self):
+        k = Finta().k["BTC"].tolist()[-S.BASE_MIN - 100:-400]              # corte: va riletta tutta la storia, e la rete non torna
+        _, dopo, _ = self._avvio(10 ** 9, {"BTC": k})
+        self.assertGreater(len(dopo), len(k))
+
     def test_interruttore(self):
         with mock.patch.dict("os.environ", {"RADAR_SENTINELLA": "0"}), mock.patch("builtins.print"), tempfile.TemporaryDirectory() as d:
             self.assertEqual(S.ciclo(1, Path(d) / "s", True, None), 0)

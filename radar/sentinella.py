@@ -29,6 +29,7 @@ OKX, BIN = "https://www.okx.com/api/v5/", "https://data-api.binance.vision/api/v
 MIN_MS, BASE_MIN, PASSO_S = 60_000, 10_080, 20
 FINESTRE = (5, 15)
 Z_MIN, VOL_MIN, FERMO_Z = 1.5, 2.0, 1.0                  # sotto non è un movimento, non è un volume insolito; «fermo» = movimento < 1
+RIPROVA_GIRI = 3                                         # storia non riuscita all'avvio: si riprova ogni minuto
 PAUSA_MS = 4 * 3_600_000                                 # stesso avviso: di nuovo solo dopo 4 ore senza vederlo
 BOOK_BASE, BOOK_OGNI_MS, BOOK_MIN = 2016, 5 * MIN_MS, 36  # normale del book: mediana dei campioni a 5 minuti, almeno 3 ore
 SOGLIE_FILE = Path(__file__).with_name("sentinella_soglie.json")
@@ -230,7 +231,14 @@ class Sentinella:
         if prima and prima[0][0] <= da and all(y[0] - x[0] == MIN_MS for x, y in zip(prima, prima[1:])):
             da = prima[-1][0] - 2 * MIN_MS                # le ultime salvate potevano essere in corso: si rileggono
         while min(d) > da:
-            q = self.rete.candele(a, min(d))
+            for n in range(3):                            # un intoppo di rete non fa ricominciare da capo le ~100 richieste
+                try:
+                    q = self.rete.candele(a, min(d))
+                    break
+                except Exception:  # noqa: BLE001
+                    if n == 2:
+                        raise
+                    self.dorme(1)
             if not q:
                 break
             d |= {x[0]: x for x in q}
@@ -345,15 +353,30 @@ def ciclo(minuti: float, cart: Path, prova: bool = False, rete=None, dorme=time.
     st, vecchie = _leggi(f), _leggi(fk)
     s = Sentinella(json.loads(SOGLIE_FILE.read_text()), rete, st, (lambda t, **k: print("--- messaggio di prova\n" + t) or True) if prova else None, dorme=dorme)
     fine, ora = adesso() + minuti * 60, int(adesso() * 1000)
+    cieche = set()                                       # monete senza la settimana di candele: non possono dare avvisi
+
+    def leggi_storia(a: str, t: int, volte: int) -> None:
+        for n in range(volte):
+            if s._prova(f"storia {a}", lambda: (s.storia(a, t, vecchie.get(a)), True)[1]):
+                if a in cieche:
+                    print(f"[sentinella] {a} di nuovo coperta", flush=True)
+                    cieche.discard(a)
+                return
+            if n < volte - 1:
+                dorme(5)
+        if a not in cieche:
+            print(f"[sentinella] {a} senza storia completa: si riprova ogni minuto", flush=True)
+        cieche.add(a)
+        s.k.setdefault(a, {x[0]: x for x in vecchie.get(a) or []})     # quelle salvate restano: non si riscrive la cache con poche candele
+
     for a in s.sg["monete"]:
-        for n in range(3):
-            if s._prova(f"storia {a}", lambda: (s.storia(a, ora, vecchie.get(a)), True)[1]):
-                break
-            dorme(5)
-        s.k.setdefault(a, {})
+        leggi_storia(a, ora, 3)
     n = vuoti = 0
     while adesso() < fine:
         t = adesso()
+        if n and n % RIPROVA_GIRI == 0:
+            for a in sorted(cieche):
+                leggi_storia(a, int(t * 1000), 1)
         try:
             s.passo(int(t * 1000))
             if fatti := s.esiti(int(t * 1000)):
@@ -368,7 +391,7 @@ def ciclo(minuti: float, cart: Path, prova: bool = False, rete=None, dorme=time.
             scrivi(fk, {a: [s.k[a][x] for x in sorted(s.k[a])] for a in s.k})
         n += 1
         if n % 90 == 0:
-            print(f"[sentinella] viva: {n} giri, {len(s.eventi)} avvisi, {vuoti} giri falliti, fonti ferme {sorted(s.err)}", flush=True)
+            print(f"[sentinella] viva: {n} giri, {len(s.eventi)} avvisi, {vuoti} giri falliti, fonti ferme {sorted(s.err)}{f', SENZA STORIA {sorted(cieche)}' if cieche else ''}", flush=True)
         dorme(max(0.0, PASSO_S - (adesso() - t)))
     return 0
 
