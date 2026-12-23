@@ -188,6 +188,21 @@ class NelBrowser(_Base):
         self.assertEqual(self.errs, [])
         pg.close()
 
+    def test_tabella_della_scheda_scorre_di_lato(self):
+        """23/12/2026: la tabella allargava la scheda e veniva tagliata dalla finestra: niente da scorrere."""
+        for w in (360, 400, 820):
+            pg = self.apri(w=w)
+            pg.click('[data-id="conto_unico"]')
+            pg.wait_for_selector("#cfOp table")
+            r = pg.evaluate("""() => { const c = document.querySelector('#cfOp .cfW'), d = document.querySelector('#sheet'), t = c.querySelector('tbody td');
+              const x = t.getBoundingClientRect().left; c.scrollLeft = 300;
+              return { corsa: c.scrollWidth - c.clientWidth, a: c.scrollLeft, sforo: d.scrollWidth - d.clientWidth, ferma: Math.abs(t.getBoundingClientRect().left - x) } }""")
+            self.assertGreater(r["corsa"], 300, w)
+            self.assertEqual((r["a"], r["sforo"]), (300, 0), w)
+            self.assertLessEqual(r["ferma"], 1, w)
+            if w < 700:                                           # la colonna fissa non copre lo schermo
+                self.assertLess(pg.locator("#cfOp tbody td").first.bounding_box()["width"], w * .36, w)
+
     def test_dati_non_arrivati(self):
         pg = self.b.new_context(viewport={"width": 400, "height": 860}).new_page()
         pg.route("**/*", lambda r: r.continue_() if "127.0.0.1" in r.request.url and "confronto.json" not in r.request.url else r.abort())
