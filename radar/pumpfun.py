@@ -21,6 +21,7 @@ from pathlib import Path
 DIR = Path(__file__).resolve().parents[1] / "data" / "seguiti"
 ELENCO = "pump.json"
 API = "https://frontend-api-v3.pump.fun/user-trades/"
+UA = {"User-Agent": "RadarSignal/1.0", "Accept": "application/json"}   # identità onesta, come il resto del progetto
 C_ACQ, C_VEN = .0143, .0121
 RESIDUO = .5             # $: sotto, l'operazione è chiusa
 ABBANDONO = 7 * 86400    # s: moneta ferma da tanto, contata come persa
@@ -137,7 +138,7 @@ def scarica(utente: str, cursore: str | None = None) -> dict:
     u = f"{API}{urllib.parse.quote(utente)}?limit=200" + (f"&cursor={urllib.parse.quote(cursore, safe='')}" if cursore else "")
     for k in range(3):
         try:
-            with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"}), timeout=15) as r:
+            with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=15) as r:
                 return json.load(r)
         except Exception as e:  # noqa: BLE001
             if k == 2 or getattr(e, "code", None) in (401, 403):   # rifiuto del sito: non si insiste

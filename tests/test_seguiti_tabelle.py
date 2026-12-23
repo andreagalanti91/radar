@@ -213,7 +213,8 @@ class NelBrowser(unittest.TestCase):
             self.assertIn("Solo da osservare", pg.inner_text("#sgChi"))
             sf = pg.eval_on_selector_all("#sgW button", "B => B.map(b => getComputedStyle(b).backgroundColor)")
             self.assertNotEqual(sf[0], sf[1])                          # la scelta si vede, non solo per i lettori di schermo
-            self.assertIn("29 su 29", pg.evaluate("document.querySelector('#sgAppr').textContent"))
+            ch = [o for o in self.docs[W4]["operazioni"]["chiuse"] if not o.get("polvere")]
+            self.assertIn(f"{sum(o['netto'] > 0 for o in ch)} su {len(ch)}", pg.evaluate("document.querySelector('#sgAppr').textContent"))
             self.assertEqual(pg.locator("#sgCopia").count(), 0)
             self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth"), w)
             pg.reload()
