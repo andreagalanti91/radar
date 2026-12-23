@@ -1569,6 +1569,7 @@ sulle uscite) e la card del contesto con tre semafori; il resto (perché, condiz
 </div>
 <div class="sh opMkH"><span>Il mercato delle opzioni</span><span id="opMk"></span></div>
 <p class="k-note opMkN" id="opMkN"></p>
+<div class="card lzBox" id="lzOpz" role="status" data-sk="p4 r4" hidden></div>
 <div class="k-stats" id="opKpi" aria-label="Riepilogo delle opzioni" hidden></div>
 <div class="opGrid">
 <section class="k-card" id="ivSec" aria-labelledby="ivH"><header><h2 class="k-h" id="ivH">Le opzioni sono care?</h2></header>
@@ -3161,25 +3162,25 @@ const OPZIONI_ON = true;
     $("opRegB").innerHTML += kNote(`Ultima: ${nome(u)}, ${e(u.stato)} ${/-(08|11)$/.test(u.chiusa || "") ? "l'" : "il "}${dIt(u.chiusa).slice(0, 5).replace(/^0/, "")} · ${z0(u) ? NO1 : `<b class="${cls(u.risultato)}">${q == null ? "" : pct(q, 1) + " del conto"}</b> (${sg(am(u.risultato, u))} su ${px(am(u.spesa, u))} spesi)`}`); }
   // passato: le opzioni chiuse con i prezzi veri di Deribit, effetto sul conto (metà BTC, quindi la metà della percentuale sul capitale BTC)
   const S = (O.storico || []).filter(x => /^\d{4}-/.test(x.esce)), RF = ((R.conto_opzioni || {}).rif || {}).righe || [], q2 = x => x.opzione_pct / 2;
-  const win = S.filter(x => x.opzione_pct > 0).length, best = S.reduce((a, x) => !a || x.opzione_pct > a.opzione_pct ? x : a, null), worst = S.reduce((a, x) => !a || x.opzione_pct < a.opzione_pct ? x : a, null);
+  const win = S.filter(x => x.opzione_pct > 0).length, nAp = (O.storico || []).length - S.length, best = S.reduce((a, x) => !a || x.opzione_pct > a.opzione_pct ? x : a, null), worst = S.reduce((a, x) => !a || x.opzione_pct < a.opzione_pct ? x : a, null);
   const cHtml = RF.length > 1 ? `<table class="opIf"><tr><th>Test dal 2021</th><th>Rendimento l'anno</th><th>Calo massimo</th></tr>${RF.map((r, i) => `<tr><td>${i ? e(r.n) : `<b>${e(r.n)}</b>`}</td><td><b class="${cls(r.anno)}">${pct(r.anno, 1)}</b></td><td>${pct(r.calo, 1)}</td></tr>`).join("")}</table>` : "";
   $("opRegB").innerHTML += cHtml;
   if (S.length > 3) { let a = 0; const v = [0].concat(S.map(x => a += q2(x)));
     $("opRegB").innerHTML += `<div class="k-lh"><span>Effetto delle opzioni sul conto, dal 2018</span><span>${S.length} chiuse · ${win} in utile</span></div>` +
       kLine({ v, d: [S[0].entra].concat(S.map(x => x.esce)), fd: d => d ? kDm(d) + "/" + d.slice(2, 4) : "", h: 170, fmt: x => pct(x, 0), last: "in tutto", refs: [{ v: 0, t: "pari", cls: "soft" }], label: "Somma degli effetti delle opzioni sul conto dal 2018, in percentuale" }) +
       kNote(`Somma semplice, un'opzione dopo l'altra. La migliore <b class="pos">${pct(q2(best), 1)}</b>, la peggiore <b class="neg">${pct(q2(worst), 1)}</b> del conto. Test sul passato con prezzi veri, non una promessa.`); }
-  const stor = S.length ? `<details class="opMore"><summary>Le ${S.length} opzioni chiuse dal 2018, con i prezzi veri</summary>` +
-      kNote(`Percentuali sul conto intero: l'opzione usa il 5% della metà BTC. In utile ${win} su ${S.length}.`) +
+  const stor = S.length ? `<details class="opMore"><summary>Dal 2018 con i prezzi veri: ${S.length} ${S.length === 1 ? "opzione chiusa" : "opzioni chiuse"}</summary>` +
+      kNote(`Percentuali sul conto intero: l'opzione usa il 5% della metà BTC. In utile ${win} su ${S.length}.${nAp ? " L'operazione ancora aperta non è in questo storico: è nel registro, con il suo contratto e i prezzi di adesso." : ""}`) +
       tbl(["#", "Verso", "Entra", "Esce", "Contratto", "Giorni", "Volatilità", "Effetto sul conto"], S.map(x => { const t = /-(\d+)-([CP])$/.exec(x.contratto) || [];
         return `<tr><td>${e(x.n)}</td><td>${e(x.verso)}</td><td>${dIt(x.entra)}</td><td>${dIt(x.esce)}</td><td>${t[1] ? `${t[2] === "C" ? "Call" : "Put"} ${px(+t[1])}` : e(x.contratto)}</td><td>${e(x.giorni)}</td><td>${e(x.vol_pct)}%</td><td class="${cls(x.opzione_pct)}">${pct(q2(x), 1)}</td></tr>`; })) +
       kNote("Ricerca su dati storici con i prezzi di Deribit, non una raccomandazione.") + `</details>` : "";
   // ---- il contratto della regola, pronto per i due versi: non è un segnale
-  const PR = O.pronto || {}, HP = !Q && (PR.long || PR.short), drawP = v => { const X = PR[v] || PR.long || PR.short, c = X.contratto, q = X.quantita, t = c.tipo, z = z0(q), C = ((R.opzioni_mercato || {}).BTC || {}).costo;
+  const PR = O.pronto || {}, HP = !Q && (PR.long || PR.short), drawP = v => { const X = PR[v] || PR.long || PR.short, c = X.contratto, q = X.quantita, t = c.tipo, z = z0(q);
     const cel = x => x == null ? "–" : `<b class="${cls(x)}">${pct(pT(x, q), 1)}</b><small>${sg(am(x, q))}</small>`;
     $("opProB").innerHTML = kSeg([["long", "Call · se sale"], ["short", "Put · se scende"]], v, "Tipo di opzione") + `<p class="k-ans">${kName(c)} · scadenza ${dIt(c.scadenza).slice(0, 5)}</p>` +
       (z || !k ? kNote(`<b>${k ? "Capitale insufficiente per un contratto." : NOCAP}</b>`) : `<div class="opS3">${kStat("Costo e perdita massima", pct(-pT(q.spesa, q), 1).replace("−", "").replace("-", ""), `del conto · ${px(am(q.spesa, q))}`)}${kStat("In pari alla scadenza", px(q.pareggio), `BTC ${pct(q.pareggio_pct, 1)}`)}${kStat("Contratti", nfIT(nc(q), 0), `${nb(q)} BTC · OKX`)}</div>` +
       `<table class="opIf"><tr><th>Se BTC fa</th><th>vendi fra 7 giorni</th><th>tieni fino al ${dIt(c.scadenza).slice(0, 5)}</th></tr>${(X.mosse || []).map(m => `<tr><td><b>${m.mossa_pct ? pct(m.mossa_pct, 0) : "fermo"}</b><small>${px(m.btc)}</small></td><td>${cel(m.presto)}</td><td>${cel(m.scadenza)}</td></tr>`).join("")}</table>`) +
-      kNote(`Percentuali sul conto di ${px(tot2)}. Fra 7 giorni è una stima, con la volatilità di oggi${C && C.stato === "care" ? ": oggi è alta, se scende l'opzione vale meno" : ""}.`) +
+      kNote(`Percentuali sul conto di ${px(tot2)}. Fra 7 giorni è una stima, con la volatilità di oggi${R.opz_costo === "care" ? ": oggi è alta, se scende l'opzione vale meno" : ""}.`) +
       `<div class="k-pills">${kPill("Non è un segnale: si compra solo quando entra W3.2", "warn")}</div>`;
     kSegBind($("opProB"), drawP);
     $("opProM").onclick = () => kSheet(`${kName(c)} · il contratto pronto`, `<div class="kSheet">` + kSec("Il contratto", list([row("Nome su OKX", e(c.id)), row("Scadenza", dIt(c.scadenza), `${nfIT(c.giorni, 0)} giorni · ore ${e(c.scadenza_ora_utc)} UTC`),
@@ -3212,10 +3213,11 @@ const OPZIONI_ON = true;
   L.hidden = false;
 })();
 
+/*@parte:opzioni*/
 // ---- Opzioni · il mercato (23/12/2026, revisione della sezione): report.opzioni_mercato (radar/opzioni_mercato.py, Deribit, a ogni giro), BTC
 // o ETH con un tocco. Costo delle opzioni, movimento atteso, contratti aperti e scambi per prezzo d'esercizio, scadenze. Informazioni, non segnali:
-// contratti aperti e scambi non dicono chi compra e chi vende, quindi niente «prevale chi punta al rialzo».
-(function renderScadenze() {
+// In un file a parte (opzioni.js + opzioni.json), scaricati alla prima apertura della pagina (lazyView in route). Contratti aperti e scambi non dicono chi compra e chi vende, quindi niente «prevale chi punta al rialzo».
+window.opMercato = function renderScadenze() {
   const MK = R.opzioni_mercato, sec = $("sxSec"); if (!sec || !OPZIONI_ON) return;
   const vuoto = (id, t) => { $(id).innerHTML = kEmpty("opz", t, "La fonte non ha risposto: torna con il prossimo aggiornamento."); };
   const A = ["BTC", "ETH"].filter(m => MK && MK[m] && (MK[m].scadenze || []).length);
@@ -3248,7 +3250,7 @@ const OPZIONI_ON = true;
     const fan = F.filter(c => c.atteso_pct != null && days(c) <= 120).map(c => { const [lo, hi] = fascia(c); return { x: days(c), lo, hi, l: dm(c.exp), t: `<b>${dm(c.exp)}</b> · ±${nfIT(c.atteso_pct, 1)}% · ${n0(lo)} – ${n0(hi)} $` }; });
     if (!fan.length) vuoto("sxList", "Movimento atteso non disponibile");
     else $("sxList").innerHTML = (c30 ? `<p class="k-ans">Fra ${n0(fascia(c30)[0])} e ${n0(fascia(c30)[1])} $ entro il ${dm(c30.exp)}</p>` : "") +
-      kFan({ rows: fan, p: px, pt: hm, h: 210, fmt: x => n0(rd(x)), label: `Movimento atteso di ${cur}: ${fan.map(r => `${r.l} fra ${n0(r.lo)} e ${n0(r.hi)} dollari`).join("; ")}` }) + kNote("Circa 2 volte su 3 il prezzo resta nel ventaglio. Dice quanto, non dove.");
+      kFan({ rows: fan, p: px, pt: hm + " UTC", h: 210, fmt: x => n0(rd(x)), label: `Movimento atteso di ${cur}: ${fan.map(r => `${r.l} fra ${n0(r.lo)} e ${n0(r.hi)} dollari`).join("; ")}` }) + kNote("Circa 2 volte su 3 il prezzo resta nel ventaglio. Dice quanto, non dove.");
     // 3 · concentrazione per prezzo d'esercizio: ogni scadenza, contratti aperti o scambi delle 24 ore
     const conc = () => { const c = F.find(x => x.exp === sel) || big, v = modo === "vol" ? 3 : 1, dentro = x => x != null && x >= px * .45 && x <= px * 2 ? x : px;
       const lo = Math.min(px * .85, dentro(c.muro_put), dentro(c.dolore)) * .98, hi = Math.max(px * 1.15, dentro(c.muro_call), dentro(c.dolore)) * 1.02;
@@ -3289,7 +3291,8 @@ const OPZIONI_ON = true;
     $("sxMore").hidden = false; $("sxMore").onclick = () => { const B = kSheet(`Scadenze delle opzioni su ${cur}`, html), o = B.querySelector("[data-opex]"); if (o) o.onclick = () => { closeSheet(); setTimeout(() => window.openOpexPanel(), 50); }; };
   };
   draw();
-})();
+};
+/*@fine:opzioni*/
 
 /*@parte:scanner*/
 // ---- Scanner (pagina a sé) · SCANNER pulito (03/12/2026, componenti k-): report.scanner, trx_carta, scommesse, emergenti_carta. Solo
@@ -5194,6 +5197,7 @@ function route() {
   if (ok === "seguiti") sgLoad();
   // Posizioni: registro delle operazioni brevi e calcolatore (brevi.js), scaricati alla prima apertura; il diario si rilegge solo con la vista aperta
   if (ok === "posizioni") { if (window.brShow) window.brShow(); else lazyView("brevi", "lzBrevi", "delle operazioni brevi", () => window.brShow && window.brShow()); } else if (window.brHide) window.brHide();
+  if (ok === "opzioni") lazyView("opzioni", "lzOpz", "del mercato delle opzioni", () => window.opMercato && window.opMercato());
   if (ok === "palestra") lazyView("brevi", "lzPal", "della palestra", () => {});   // renderPalestra parte all'arrivo di brevi.js
   // pagine di radar/pages/*.html: si registrano in window.PAGES, avviate alla prima visita
   const pk = PAGE_OF[ok], PG = pk && (window.PAGES || {})[pk]; if (pk && !PG && R._pg && R._pg[pk]) pgView(pk, ok); if (PG) { try { if (!PG._done) { PG._done = true; PG.init && PG.init(); } PG.show && PG.show(); } catch (e) { console.error(e); } }

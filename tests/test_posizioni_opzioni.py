@@ -62,11 +62,11 @@ class Struttura(unittest.TestCase):
         v = view("opzioni")
         for x in ('id="opSec"', 'id="opPos"', 'id="opKpi"', 'id="sxSec"', 'id="oiSec"', 'id="calX"', 'id="opReg"'):
             self.assertIn(x, v)
-        self.assertIn("Sulla carta · nessun ordine viene inviato", v)              # avvertenze sempre in vista
-        self.assertIn("Sulla carta · solo contesto · non è consulenza.", v)
+        self.assertIn("Radar non invia ordini: compri e vendi tu", v)              # avvertenze sempre in vista
+        self.assertIn("Informazioni, non segnali · non è consulenza.", v)
         for x in ("Le opzioni prevedono BTC?", "renderAnalisi", 'id="anSec"'):    # tolta il 22/12/2026 su richiesta dell'utente
             self.assertNotIn(x, T)
-        js = cut("(function renderOpzioni() {", "(function renderScadenze() {")
+        js = cut("(function renderOpzioni() {", "/*@parte:opzioni*/")
         self.assertIn("Puoi perdere tutto il premio", js)
         self.assertIn('<p class="opLate">', js)                                    # prezzi non aggiornati: riga rossa in vista
         self.assertIn('kStat("Perdita massima", px(am(P.spesa, P))', js)
@@ -174,23 +174,23 @@ class NelBrowser(unittest.TestCase):
                 self.assertTrue(pg.evaluate(f"!document.querySelector('{s}').hidden"), s)
             top = pg.evaluate("Object.fromEntries(['opSec', 'opPos', 'sxSec', 'opReg'].map(i => { const r = $(i).getBoundingClientRect(); return [i, [r.top, r.bottom]]; }))")
             if w < 900:                                                          # telefono: una sotto l'altra
-                self.assertTrue(top["opSec"][1] <= top["opPos"][0] <= top["sxSec"][0] <= top["opReg"][0], top)
+                self.assertTrue(top["opSec"][1] <= top["opPos"][0] <= top["opReg"][0] <= top["sxSec"][0], top)
             self.assertIn("TIENI", pg.inner_text("#opNow"))
-            self.assertIn("Sulla carta · nessun ordine viene inviato", pg.inner_text("#opSec"))
+            self.assertIn("Radar non invia ordini: compri e vendi tu", pg.inner_text("#opSec"))
             self.assertIn("Puoi perdere tutto il premio", pg.inner_text("#opPos"))
             self.assertIn("+$3.167", pg.inner_text("#opPos"))
             self.assertIn("Perdita massima", pg.inner_text("#opPos"))
             # report senza OPEX: stati vuoti dichiarati, niente numeri inventati (22/12/2026)
-            for s in ("#sxList", "#oiB", "#calXB"):
+            for s in ("#ivB", "#sxList", "#oiB", "#trB", "#calXB"):
                 self.assertEqual(pg.evaluate(f"document.querySelectorAll('{s} .kEm').length"), 1, s)
             self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth"), w)
             self.assertEqual(self.small(pg, "opzioni"), 0)
             pg.click("#opNowM")
-            self.assertIn("Operatività sulla carta: nessun ordine viene inviato.", pg.inner_text("#sheetB"))
-            self.assertIn("si può perdere tutto il premio", pg.inner_text("#sheetB"))
+            self.assertIn("Radar non invia ordini: compri e vendi tu", pg.inner_text("#sheetB"))
+            self.assertIn("si può perdere tutta la spesa", pg.inner_text("#sheetB"))
             pg.keyboard.press("Escape")
             pg.click("#opRegM")
-            self.assertIn("Storico dal 2018 con i prezzi veri", pg.inner_text("#sheetB"))
+            self.assertIn("Dal 2018 con i prezzi veri", pg.inner_text("#sheetB"))
             self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth"), w)
             pg.keyboard.press("Escape")
             pg.click("#opPosM")

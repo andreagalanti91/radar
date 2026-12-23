@@ -168,16 +168,15 @@ class Scadenze(unittest.TestCase):
                                                   "scadenza trimestrale: 25/12", "al dato delle opzioni"])
 
     def test_mai_oggi_per_il_prezzo_delle_opzioni(self):
-        sx = cut("(function renderScadenze() {", "// ---- Scanner (pagina a sé)")
+        sx = cut("/*@parte:opzioni*/", "/*@fine:opzioni*/")
         ox = cut("(function renderOpex() {", "function ctxTap(")
         mp = cut("    opex: () => { const O = R.opex;", "    vix: () =>")
         self.assertNotIn("prezzo di adesso", sx)                                    # 22/12/2026: l'ora è quella del dato, anche nel grafico per prezzo d'esercizio
         for js in (sx, ox, mp):
             self.assertNotRegex(js, r"</b> oggi|\"<b>oggi</b>\"|oggi <b>\$\{n0\(px\)\}")
             self.assertIn({id(ox): 'class="nw"', id(sx): '"now"'}.get(id(js), 'cls: "now"'), js)        # tacca "ora" col prezzo della pagina
-        self.assertIn("dal prezzo delle ${hm}", sx)
+        self.assertIn("dati Deribit delle ${hm} UTC", sx)                         # 23/12/2026: l'ora una volta sola, in testa al mercato
         self.assertIn("dal prezzo delle ${hm}", ox)
-        self.assertIn("la più vicina", sx)                             # Opzioni: la più vicina; Oggi: la più grande
         self.assertIn('ctxTap("oxOpen", "opex", "Scadenza opzioni"', ox)
 
     def test_nomi(self):
