@@ -94,8 +94,7 @@ def messaggio(E: list[dict], storia: dict, seguito: bool = False, solo: bool = T
     else:
         L = [f"{pal} <b>{n} monete in {verso} insieme</b>"]
     for e in sorted(E, key=lambda x: -x["p"])[:8]:
-        si = [x for x, y in zip(NOMI, e["A"]) if y]
-        no = sum(y is None for y in e["A"])
+        si = [x for x in e["A"] if x]
         if n > 1 or seguito:
             L.append(f"<b>{e['a']}</b> {S._px(e['px'])} · {S._pc(e['r5'])} in 5 minuti · volume {e['V5']:.0f} volte · {len(si)} confluenze")
         else:
@@ -104,7 +103,7 @@ def messaggio(E: list[dict], storia: dict, seguito: bool = False, solo: bool = T
                 L.append(f"Book entro l'1%: {S._m(e['book']['bid'])} in acquisto, {S._m(e['book']['ask'])} in vendita")
             if e.get("doi") is not None:
                 L.append(f"Posizioni aperte: {S._pc(math.log1p(e['doi']))} in 15 minuti")
-            L.append(f"Confluenze: {len(si)} su {9 - no}" + (f" ({no} senza dati)" if no else "") + (f" · {', '.join(si)}" if si else ""))
+            L.append(riga(e["A"]))
     if n > 8:
         L.append(f"e altre {n - 8}")
     if not seguito:
@@ -188,6 +187,41 @@ def scegli(top: list[dict], ok: set[str], px: dict[str, float]) -> list[str]:
         if a in ok and a not in FUORI and a not in L and px.get(a) and x.get("current_price") and abs(px[a] / x["current_price"] - 1) <= .05:
             L.append(a)
     return L[:N_MONETE]
+
+
+class Contatore:
+    """Le nove anomalie per un avviso della sentinella (BTC, ETH, SOL). «Compagnia» resta senza dati: chiede altre 3 monete su 50.
+    Ogni fonte che manca vale None: il conteggio informa, non decide."""
+    def __init__(self, rete=None):
+        self.rete = rete or Rete()
+
+    def __call__(self, a: str, d: int, m: dict, k: np.ndarray, ora: int) -> list[bool | None]:
+        sg = json.loads(CONF_FILE.read_text())["soglie"]
+
+        def sicuro(f, *q):
+            try:
+                return f(*q)
+            except Exception:  # noqa: BLE001
+                return None
+        with ThreadPoolExecutor(4) as ex:
+            f5, fs, fo, ff = (ex.submit(sicuro, *q) for q in ((self.rete.candele, a, "5m", None, 300), (self.rete.spot, a, ora), (self.rete.storia_oi, a, ora), (self.rete.tutti_funding,)))
+        g = [x for x in f5.result() or [] if ora - 86_400_000 - M5 <= x[0] and x[0] + M5 <= ora - M5]
+        v = k[:-60, 2][-10_080:]
+        med = float(np.median(v[len(v) % 60:].reshape(-1, 60).sum(1)))
+        zoi = oi_anomalo(h, ora)[1] if (h := fo.result()) else None
+        q = {**m, "V60": float(k[-60:, 2].sum()) / med if med > 0 else 0.0, "su24": bool(g) and m["px"] > max(x[3] for x in g), "giu24": bool(g) and m["px"] < min(x[4] for x in g)}
+        A = accese(q, d, sg, fs.result(), zoi, 0, (ff.result() or {}).get(a))
+        A[7] = None
+        if len(g) < 280:
+            A[6] = None
+        return A
+
+
+def riga(A: list[bool | None]) -> str:
+    """«Confluenze: 5 su 8 (1 senza dati) · prezzo, …». La compagnia che manca per scelta non si conta fra i dati assenti."""
+    si, no = [x for x, y in zip(NOMI, A) if y], sum(y is None for i, y in enumerate(A) if i != 7)
+    tot = sum(y is not None for y in A)
+    return f"Confluenze: {len(si)} su {tot}" + (f" ({no} senza dati)" if no else "") + (f" · {', '.join(si)}" if si else "")
 
 
 # ---------------------------------------------------------------- giro

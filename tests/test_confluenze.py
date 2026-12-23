@@ -126,6 +126,27 @@ class Misure(unittest.TestCase):
         self.assertEqual(sum(x is None for x in A), 4)
 
 
+class Conteggio(unittest.TestCase):
+    """Le confluenze contate per la sentinella, che ha solo le sue candele al minuto."""
+    def _k(self, r):
+        return np.array(sorted({x[0]: x[:3] for i in range(80) for x in r.candele("AAA", "1m", r.ora // MIN * MIN + MIN - i * 100 * MIN)}.values()), float)
+
+    def test_conta(self):
+        r = Finta(spinte={"AAA": (T0, .06, 60)})
+        r.ora = T0 + 4 * MIN + 50_000
+        k = self._k(r)
+        A = C.Contatore(r)("AAA", 1, {"z5": 25, "V5": 60, "px": k[-1, 1]}, k, r.ora)
+        self.assertEqual([None if x is None else bool(x) for x in A], [True, True, False, True, True, False, True, None, False])
+
+    def test_fonti_mancanti(self):
+        r = Finta(spinte={"AAA": (T0, .06, 60)})
+        r.ora = T0 + 4 * MIN + 50_000
+        k = self._k(r)
+        r.rotte = {"candele", "spot", "storia_oi", "funding"}
+        A = C.Contatore(r)("AAA", 1, {"z5": 25, "V5": 60, "px": k[-1, 1]}, k, r.ora)
+        self.assertEqual(A, [True, True, False, None, None, None, None, None, None])
+
+
 class Elenco(unittest.TestCase):
     def test_prezzo_diverso_stablecoin_e_doppioni(self):
         top = [{"symbol": s, "current_price": p} for s, p in (("btc", 100), ("usdc", 1), ("lit", 2), ("eth", 10), ("eth", 10), ("nova", 3))]

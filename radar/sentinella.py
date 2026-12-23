@@ -158,6 +158,8 @@ def messaggio(e: dict, ctx: dict, storia: dict | None = None) -> str:
         L.append(f"Liquidati {'short' if d > 0 else 'long'}: {_m(ctx['liq'])} in 15 minuti su OKX")
     if ctx.get("altre"):
         L.append("Già partite: " + ", ".join(ctx["altre"]))
+    if ctx.get("confluenze"):
+        L.append(ctx["confluenze"])
     if storia and d == 0:
         L.append(f"<i>Nello storico un balzo entro 4 ore segue {_nel(storia['balzo'])} dei casi; con il mercato agitato allo stesso modo {_nel(storia['norma'])}. Il verso non si sa.</i>")
     elif storia:
@@ -220,6 +222,7 @@ class Sentinella:
         self.err: dict[str, int] = {}
         self.sig: dict[str, tuple[int, float]] = {}      # moneta -> (giorno UTC, σ)
         self.dorme = dorme
+        self.conta = None                                # radar.confluenze.Contatore: quante anomalie sono accese insieme (solo nel messaggio)
         self.fermo = os.environ.get("RADAR_SENTINELLA_FERMO", "").strip() == "1"
         x = os.environ.get("RADAR_SENTINELLA_MONETE") or ",".join(soglie.get("avvisa") or soglie["monete"])
         self.avvisa = [y.strip().upper() for y in x.split(",")]   # le altre si leggono solo per dire chi è partito prima
@@ -286,6 +289,11 @@ class Sentinella:
                 del h[:-25]
         return {"m": m, "book": b, "doi": doi}
 
+    def _confluenze(self, a: str, d: int, e: dict, ora: int) -> tuple[str, list]:
+        from . import confluenze as C                    # qui: confluenze importa questo modulo
+        A = [None if x is None else bool(x) for x in self.conta(a, d, e, self._serie(a), ora)]
+        return C.riga(A), A
+
     def passo(self, ora: int) -> list[dict]:
         out = []
         with ThreadPoolExecutor(4) as ex:
@@ -302,11 +310,12 @@ class Sentinella:
             if a not in self.avvisa:
                 continue
             liq = self._prova(f"liquidazioni {a}", self.rete.liq, a, "short" if d > 0 else "long", ora - 15 * MIN_MS) if d else None
-            testo = messaggio(e, {**r, "liq": liq, "altre": altre}, (self.sg.get("storia") or {}).get(e["liv"]))
+            conf = self._prova(f"confluenze {a}", self._confluenze, a, d, e, ora) if d and self.conta else None
+            testo = messaggio(e, {**r, "liq": liq, "altre": altre, "confluenze": conf and conf[0]}, (self.sg.get("storia") or {}).get(e["liv"]))
             ok = bool((d or self.fermo) and self.invia(testo, disable_notification=e["liv"] != "rosso"))
             b, w = r["book"] or {}, e["w"]
             self.log(f"[sentinella] {a} {e['liv']} {seg} V {e[f'V{w}']:.1f} z {e[f'z{w}']:.1f} · inviato {ok}")
-            out.append({"t": ora, "a": a, "d": d, "liv": e["liv"], "px": e["px"], "sg": round(e["sg"], 5), "V": round(e[f"V{w}"], 2), "z": round(e[f"z{w}"], 2), "q": e[f"q{w}"], "doi": r["doi"], "xb": b.get("xb"), "xa": b.get("xa"), "liq": liq, "inviato": ok})
+            out.append({"t": ora, "a": a, "d": d, "liv": e["liv"], "px": e["px"], "sg": round(e["sg"], 5), "V": round(e[f"V{w}"], 2), "z": round(e[f"z{w}"], 2), "q": e[f"q{w}"], "doi": r["doi"], "xb": b.get("xb"), "xa": b.get("xa"), "liq": liq, "conf": conf and conf[1], "inviato": ok})
         self.eventi += out
         self.st["attesa"] = self.st.get("attesa", []) + out
         return out
@@ -352,6 +361,9 @@ def ciclo(minuti: float, cart: Path, prova: bool = False, rete=None, dorme=time.
     f, fk, reg = cart / "stato.json", cart / "candele.json", cart / "eventi.jsonl"
     st, vecchie = _leggi(f), _leggi(fk)
     s = Sentinella(json.loads(SOGLIE_FILE.read_text()), rete, st, (lambda t, **k: print("--- messaggio di prova\n" + t) or True) if prova else None, dorme=dorme)
+    if rete is None:
+        from .confluenze import Contatore
+        s.conta = Contatore()
     fine, ora = adesso() + minuti * 60, int(adesso() * 1000)
     cieche = set()                                       # monete senza la settimana di candele: non possono dare avvisi
 

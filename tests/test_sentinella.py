@@ -175,6 +175,22 @@ class Giro(unittest.TestCase):
             s.passo(T0 + 120_000)
             self.assertIn("Già partite: BTC 2 minuti prima", msg[0][0])
 
+    def test_confluenze_nel_messaggio(self):
+        s, msg = sentinella(Finta())
+        s.conta = lambda a, d, m, k, ora: [True, True, None, True, False, None, True, None, False]
+        s.passo(T0)
+        self.assertIn("Confluenze: 4 su 6 (2 senza dati) · prezzo, volume a 5 minuti, volume spot, rottura delle 24 ore", msg[0][0])
+        s, msg = sentinella(Finta())
+        s.conta = lambda *q: 1 / 0                                         # il conteggio non deve mai fermare l'avviso
+        s.passo(T0)
+        self.assertEqual(len(msg), 1)
+        self.assertNotIn("Confluenze", msg[0][0])
+
+    def test_attivo_su_btc_eth_sol(self):
+        sg = json.loads(S.SOGLIE_FILE.read_text())                         # scelta dell'utente del 23/12/2026
+        with mock.patch.dict("os.environ", {"RADAR_SENTINELLA_MONETE": ""}):
+            self.assertEqual(S.Sentinella(sg, Finta()).avvisa, ["BTC", "ETH", "SOL"])
+
     def test_articolo_davanti_alle_percentuali(self):
         self.assertEqual([S._nel(x) for x in (8, 11, 80.4, 69, 18, 1)], ["nell'8%", "nell'11%", "nell'80%", "nel 69%", "nel 18%", "nel 1%"])
 
