@@ -47,6 +47,8 @@ Punteggio = movimento a 5 minuti (in unità di volatilità giornaliera) × √(v
 | La stessa cosa con il solo prezzo a 30 minuti (nessun volume) | 49,5% |
 
 Metà dei balzi sfugge o arriva tardi: chi sale piano non fa scattare un allarme a 5 minuti. Il volume **non** migliora la copertura; serve a spiegare l'avviso.
+**Lettura ogni 20 secondi** invece che a minuto chiuso: +7% di avvisi (BTC e ZEC, 09–11/2026), soglie invariate.
+
 **Limiti.** La versione finale è scelta a mano (ciclo 6) sapendo già com'era andato il 22/12: quel giorno non la convalida. Le soglie sono ricontrollate su un anno di OKX, la fonte dal vivo. Il messaggio usa il book OKX, lo studio quello di Binance. Dicembre non ha funding nell'archivio mensile. Gli orari scritti nei PREREG sono approssimati al minuto: fanno fede i commit.
 
 File: `PREREG.md`, `PREREG-2.md` (sentinella, cicli 1–3 e 6–8), `PREREG-3.md` (cicli 4 e 5), `*_risultati.txt`, `regole.txt`, `previsione.txt`. Riprodurre: `scarica` dall'archivio Binance, poi `run.py`, `run_c.py`, `ciclo*.py`, `fonte_viva.py`, `rivivi.py`.

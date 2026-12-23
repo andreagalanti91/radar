@@ -51,3 +51,8 @@ Book a ±1% e ±5% ogni 5 minuti, BTC ETH SOL ZEC, dal 2023 (sviluppo fino al 30
 
 # Ciclo 8 (22/12, 23:06 UTC) · allarme contro una posizione W3.2 aperta: conviene uscire?
 Operazioni BTC di W3.2 dal 2021 (`research/w32_ufficiale/tab_operazioni_2021.csv`, più lo short aperto dal 16/11/2026, tenuto a parte). Allarmi del motore (soglie storiche del ciclo 6) nel verso contrario alla posizione. Si misura il rendimento **della posizione** dall'allarme a 24 ore, 72 ore e all'uscita vera, contro minuti a caso della stessa operazione. Uscire conviene solo se la media fino all'uscita è < 0 con p < 0,05 (ricampionando le operazioni) in entrambe le metà del periodo. È un controllo su W3.2, non una modifica.
+
+# Verifica del motore (23/12, 00:36 UTC) · leggere ogni 20 secondi cambia la frequenza?
+Lo studio valuta a minuto chiuso, il motore ogni 20 secondi con l'ultima candela in corso. Dati a 1 secondo dello spot Binance (BTC e ZEC, 09–11/2026), stesse formule e soglie; si contano gli episodi nei due modi. Se quelli ogni 20 secondi superano di oltre il 15% quelli a minuto chiuso, le soglie si alzano dello stesso fattore necessario a pareggiare.
+
+**Esito (00:35 UTC):** 79 episodi ogni 20 secondi contro 74 a minuto chiuso (+7%), strappi 16 contro 14: soglie invariate (`ogni20.txt`).
