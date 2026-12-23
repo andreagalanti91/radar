@@ -1,5 +1,5 @@
 # Balzo del 22/12/2026 · risultati
-**In breve.** Il balzo è partito da una notizia: prima non c'erano volumi, posizioni o book insoliti. Otto cicli di studio (12 monete dal 2021, 20 monete nuove, spot 2018–2020, book dal 2023) dicono che questi movimenti **si possono vedere in fretta, non prevedere né sfruttare**. Nessuna strategia passa. Il prodotto utile è la sentinella (`radar/sentinella.py`), che il 22/12 avrebbe avvisato 4 minuti dopo la partenza.
+**In breve.** Il balzo è partito da una notizia: prima non c'erano volumi, posizioni o book insoliti. Undici cicli di studio (12 monete dal 2021, 20 monete nuove, spot 2018–2020, book dal 2023) dicono che questi movimenti **si possono vedere in fretta, non prevedere né sfruttare**. Nessuna strategia passa; un solo indizio resta da seguire sulla carta (strappo in salita, 4 ore). Il prodotto utile è la sentinella (`radar/sentinella.py`), che il 22/12 avrebbe avvisato 4 minuti dopo la partenza.
 
 ## Cronaca (UTC; in Italia un'ora in più)
 | Ora | Fatto |
@@ -48,6 +48,10 @@ Punteggio = movimento a 5 minuti (in unità di volatilità giornaliera) × √(v
 
 Metà dei balzi sfugge o arriva tardi: chi sale piano non fa scattare un allarme a 5 minuti. Il volume **non** migliora la copertura; serve a spiegare l'avviso.
 **Lettura ogni 20 secondi** invece che a minuto chiuso: +7% di avvisi (BTC e ZEC, 09–11/2026), soglie invariate.
+
+**Convalida su 28 monete mai usate per tarare l'allarme (ciclo 9):** confermata. Balzi visti in tempo 43,3% (avvisi a caso 3,0%), 7,4 avvisi al mese per moneta e verso, 24,9% dentro un vero balzo.
+
+**Comprare lo strappo in salita e tenere 4 ore (cicli 10 e 11):** l'unico indizio della notte, non una strategia. Netto medio +0,75% su 28 monete fino a giugno 2024 e +0,80% su BTC, ETH, SOL, ZEC (p < 0,001), contro −0,1% di acquisti a caso. Ma nel 2018–2020 p 0,060, su BTC da solo p 0,23 e con stop, rischio 1% e 3 posizioni al massimo resta +0,8% l'anno (p 0,096, calo −8,9%). Si segue sulla carta: la sentinella registra il rendimento a 4 ore di ogni avviso.
 
 **Limiti.** La versione finale è scelta a mano (ciclo 6) sapendo già com'era andato il 22/12: quel giorno non la convalida. Le soglie sono ricontrollate su un anno di OKX, la fonte dal vivo. Il messaggio usa il book OKX, lo studio quello di Binance. Dicembre non ha funding nell'archivio mensile. Gli orari scritti nei PREREG sono approssimati al minuto: fanno fede i commit.
 

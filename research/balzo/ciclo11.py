@@ -1,17 +1,17 @@
 """Ciclo 11 (PREREG-2.md): prova di resistenza dello strappo in salita, 4 ore."""
 import numpy as np, pandas as pd, bal as B, ciclo2 as C, ciclo4 as C4, ciclo6 as C6, ciclo9 as C9
 from concurrent.futures import ProcessPoolExecutor as PP
-CAR = B.carica
+TAG = B.TAGLIO
 
 
 def uno(a):
     m, g = a; B.COSTO.setdefault(m, .0012); C.W = (5,)
-    if g == "C": D, F, da, fine = C4.dati((m, "C")); B.carica = lambda x: D
-    else: D = C9.carica(m); F = B.fund(m); B.carica = lambda x: D
+    if g == "C": D, F, da, fine = C4.dati((m, "C")); B.carica = lambda x: D; B.TAGLIO = D["i"][-3000] + B.MIN
+    else: B.TAGLIO = TAG; D = C9.carica(m); F = B.fund(m); B.carica = lambda x: D
     P = C.dati(m); i = P["i"]
     if g == "C": x0 = max(int(np.flatnonzero(np.isfinite(P["sg"]))[0]) + 10080, i.get_indexer([da], method="bfill")[0]); t = f = len(i) - 1500
     else: x0, t, f = P["a"], P["t"], P["f"]
-    S = C6.punti(P, 5, .5, 30, 1); y = C6.tara(S, x0, t, 2); o = []; rg = np.random.default_rng(abs(hash(m)) % 1000 if False else sum(map(ord, m))); lc = P["lc"]; E = [C.primi(np.flatnonzero(S[x0:t] >= y) + x0)] + ([C.primi(np.flatnonzero(S[t:f] >= y) + t)] if f > t else [])
+    S = C6.punti(P, 5, .5, 30, 1); y = C6.tara(S, x0, t, 2); o = []; rg = np.random.default_rng(sum(map(ord, m))); lc = P["lc"]; E = [C.primi(np.flatnonzero(S[x0:t] >= y) + x0)] + ([C.primi(np.flatnonzero(S[t:f] >= y) + t)] if f > t else [])
     for x in np.concatenate(E):
         t0 = i[x] ; q = {}
         for n, r in (("r1", 1), ("r5", 5)): fu = F[1][(F[0] > (t0 + r * B.MIN).to_datetime64()) & (F[0] <= (t0 + (r + 240) * B.MIN).to_datetime64())].sum(); q[n] = np.exp(lc[x + r + 240] - lc[x + r]) - 1 - fu - 2 * B.COSTO[m]
