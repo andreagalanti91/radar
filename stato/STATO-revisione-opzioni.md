@@ -16,3 +16,4 @@ Collegati: quants.md (Lezione 170, 0/5) e Popeye (Lezione 171, 0/10, ipotesi P5 
 - Scelte dichiarate: ETH solo da leggere, contratti OKX, % sul conto intero (60.000 $). Le 7 regole, il registro e W3.2 non cambiano.
 - Ok dell'utente il 23/12 («Pubblica Opzioni»). Mercato in un file a parte (`opzioni.js`, `opzioni.json`), test adeguati, suite completa verde
   (2.043), render 400/1280 px chiaro e scuro senza errori. Pubblicata sul ramo del sito con 4e419ad, giro 51320339127.
+- Verificata sul sito il 23/12 alle 11:27 UTC: giro riuscito, dati nuovi, BTC/ETH, scadenze e popup a 400 e 1280 px senza errori. Lavoro chiuso.
