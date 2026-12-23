@@ -66,3 +66,13 @@ La versione finale (finestra 5 minuti, radice del volume, σ a 30 giorni) è sta
 # Ciclo 10 (23/12, 02:33 UTC) · comprare lo strappo in salita e tenere 4 ore
 Ipotesi nata dal ciclo 9 (28 monete dal 2024: +0,154 σ in 4 ore dopo il rosso in salita, uno di quattro confronti guardati). Quei dati non valgono come prova. Regola: compra alla chiusura del minuto dopo l'avviso rosso in salita, esci dopo 240 minuti, nessuno stop; costi 0,15% andata e ritorno, funding escluso (sfavorevole ai long: se passa, si aggiunge). Prove: **A** le 28 monete fino al 2023 (l'esito non è mai stato guardato lì; la soglia è tarata sul numero di avvisi, non sul guadagno); **B** BTC, ETH, SOL, ZEC su tutto il periodo.
 **Passa** solo se il netto medio è > 0 con p < 0,05 (ricampionando i mesi) sia in A sia in B, e resta > 0 a costi doppi. Altrimenti chiusa: nessuna variante di durata, stop o soglia.
+
+**Esito ciclo 10 (02:32 UTC): passa.** A netto +0,83% (2.353 operazioni, p < 0,001), B +0,81% (571, p < 0,001), a costi doppi +0,68% e +0,66%. Su BTC da solo no (+0,17%, p 0,21). Correzione di date nei cicli 9 e 10: il taglio sviluppo/prova è il **1° luglio 2024**, non la fine del 2023.
+
+# Ciclo 11 (23/12, 02:40 UTC) · prova di resistenza dello strappo in salita
+B1 («rincorri il balzo», stop stretto pari alla spinta, 24 ore) era bocciata: prima di credere a questa cerco errori e fragilità. Regola identica al ciclo 10. Costi dello studio (0,16% o 0,24% andata e ritorno) e funding vero. **Resiste** solo se tutte:
+1. **C**, spot 2018–2020 di 8 monete, mai usato per questa idea: netto > 0, p < 0,05 (soglia tarata lì sul solo numero di avvisi, 2 al mese; funding assente);
+2. A e B netto > 0 e p < 0,05 coi costi pieni; 3. con 5 minuti di ritardo netto > 0 in A, B e C; 4. senza l'1% di operazioni migliori netto > 0 in A e B;
+5. meglio di acquisti a caso sulla stessa moneta entro ±30 giorni (200 estrazioni), p < 0,05 in A e B; 6. netto > 0 in almeno 5 anni su 6 (2021–2026, tutte le monete);
+7. forma operabile coi limiti dell'utente (stop 1 σ giornaliera, massimo 10%; obiettivo 15%; 4 ore; rischio 1%, 3 posizioni al massimo) su BTC, ETH, SOL, ZEC: R medio > 0 con p < 0,05 e calo ≤ 10%.
+Se cade solo la 7 è un'informazione da mettere nell'avviso, non una strategia. Se passa tutto è **candidata da seguire sulla carta**, non attiva: l'idea nasce comunque da dati già molto guardati.
