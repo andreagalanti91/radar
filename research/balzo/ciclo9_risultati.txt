@@ -1,0 +1,20 @@
+monete 28 escluse []
+        mese  copertura  a_caso  resta  veri  prosegue  torna
+liv                                                          
+giallo   7.4       43.3     3.0   62.6  24.9      42.2   36.9
+rosso    1.8       14.9     0.7   56.2  44.8      45.7   45.4
+                        mese  copertura  a_caso  resta  veri  prosegue  torna
+liv    gr        verso                                                       
+giallo 20 nuove  giù     7.6       44.4     3.1   61.5  24.4      41.9   36.7
+                 su      7.4       43.2     3.2   65.3  23.4      41.1   38.0
+       8 rimaste giù     7.0       40.9     2.7   60.3  29.1      44.7   37.6
+                 su      7.1       43.0     2.7   61.4  25.9      43.3   33.8
+rosso  20 nuove  giù     1.9       15.3     0.8   56.1  44.9      44.1   46.4
+                 su      1.9       16.4     0.7   59.7  41.8      47.9   44.0
+       8 rimaste giù     1.6       10.3     0.7   50.8  49.2      41.4   50.9
+                 su      1.7       15.1     0.4   53.0  47.9      48.0   40.9
+copertura giallo per moneta: min, mediana, max [28.0, 42.0, 58.0]
+giallo su: n 6081, prosegue meno torna +4.7 punti [+0.1, +9.4], dopo 4 ore +0.027 σ [-0.022, +0.073]
+giallo giù: n 6178, prosegue meno torna +5.2 punti [+0.4, +10.1], dopo 4 ore -0.006 σ [-0.064, +0.059]
+rosso su: n 1517, prosegue meno torna +4.7 punti [-3.3, +13.3], dopo 4 ore +0.154 σ [+0.047, +0.264]
+rosso giù: n 1484, prosegue meno torna -3.4 punti [-13.5, +7.0], dopo 4 ore +0.008 σ [-0.174, +0.227]

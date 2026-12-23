@@ -57,6 +57,12 @@ Lo studio valuta a minuto chiuso, il motore ogni 20 secondi con l'ultima candela
 
 **Esito (00:35 UTC):** 79 episodi ogni 20 secondi contro 74 a minuto chiuso (+7%), strappi 16 contro 14: soglie invariate (`ogni20.txt`).
 
-# Ciclo 9 (23/12, 02:33 UTC) · convalida dell'allarme su monete mai usate per tararlo
+# Ciclo 9 (23/12, 02:30 UTC) · convalida dell'allarme su monete mai usate per tararlo
 La versione finale (finestra 5 minuti, radice del volume, σ a 30 giorni) è stata scelta su BTC, ETH, SOL e ZEC sapendo del 22/12. La riprovo identica su 28 monete che non hanno mai toccato l'allarme: le 20 di ciclo 4 e le 8 rimaste delle 12. Soglia di ogni moneta e verso tarata sullo sviluppo (fino al 2023, 8 avvisi al mese il giallo, 2 il rosso), misura dal 2024.
 **Confermata** se nella media delle 28 (giallo): copertura ≥ 40%, non più di 10 avvisi al mese, avvisi dentro un vero balzo ≥ 20%. Confronto: stessi avvisi spostati a caso nel tempo (20 spostamenti). Prosegue contro torna indietro: solo riportato, con intervallo ricampionando i mesi; un vantaggio qui sarebbe un'ipotesi, non una strategia. Nessuna modifica alle soglie, qualunque sia l'esito.
+
+**Esito ciclo 9 (02:31 UTC): confermata.** Copertura 43,3% (avvisi a caso 3,0%), 7,4 avvisi al mese, 24,9% dentro un vero balzo; peggiore moneta 28%. Prosegue 42%, torna indietro 37%.
+
+# Ciclo 10 (23/12, 02:33 UTC) · comprare lo strappo in salita e tenere 4 ore
+Ipotesi nata dal ciclo 9 (28 monete dal 2024: +0,154 σ in 4 ore dopo il rosso in salita, uno di quattro confronti guardati). Quei dati non valgono come prova. Regola: compra alla chiusura del minuto dopo l'avviso rosso in salita, esci dopo 240 minuti, nessuno stop; costi 0,15% andata e ritorno, funding escluso (sfavorevole ai long: se passa, si aggiunge). Prove: **A** le 28 monete fino al 2023 (l'esito non è mai stato guardato lì; la soglia è tarata sul numero di avvisi, non sul guadagno); **B** BTC, ETH, SOL, ZEC su tutto il periodo.
+**Passa** solo se il netto medio è > 0 con p < 0,05 (ricampionando i mesi) sia in A sia in B, e resta > 0 a costi doppi. Altrimenti chiusa: nessuna variante di durata, stop o soglia.
