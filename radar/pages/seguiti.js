@@ -2,7 +2,7 @@
 // File a parte: radar/dashboard.py lo pubblica come site/seguiti.js (con il CSS di radar/pages/seguiti.css davanti) e il template lo
 // scarica alla prima apertura di #seguiti (sgLoad). Dal 23/12/2026 la pagina apre su Wallet 3 (PRIMO) e, con un selettore, mostra anche i
 // wallet solo osservati: voci di elenco.json con "seguito": false e "mostra": true (niente avvisi; "nota" = riga sotto il
-// selettore) e i trader di pump.fun di pump.json (tipo "pump", radar/pumpfun.py: scheda propria). WALLET è quello scelto, ricordato in localStorage radarSg.w. Prima, dal 22/12/2026, mostrava solo Wallet 3 (richiesta dell'utente: «manteniamo solo
+// selettore). WALLET è quello scelto, ricordato in localStorage radarSg.w. Prima, dal 22/12/2026, mostrava solo Wallet 3 (richiesta dell'utente: «manteniamo solo
 // wallet 3 […] Capire bene quando apre short chiude short, apre long chiude long»). Dati letti da site/seguiti/: elenco.json (le voci
 // mostrate), <WALLET>.json (radar/seguiti.py, ogni ora) e, se c'è, copia_carta.json (radar/copia_carta.py). Nessun file di altri wallet.
 // Pagina: testata (valore, risultato, long contro short) · schede Movimenti (lista e grafico delle operazioni nel tempo), Posizioni, Ordini ·
@@ -468,35 +468,6 @@ function bCopia() {
     `<p class="k-note">Copia la posizione in proporzione al conto, solo sulle monete principali e senza mai superare il proprio capitale.</p>`);
 }
 // ---- fine copia sulla carta
-// ---- trader di pump.fun (radar/pumpfun.py, 23/12/2026): stessa sezione, dati e scheda propri; aggiornati ogni ora, niente tempo reale
-const isP = d => !!d && d.tipo === "pump";
-const durP = s => s < 60 ? Math.round(s) + " secondi" : s < 3600 ? pl(Math.round(s / 60), "minuto", "minuti") : s < 172800 ? pl(Math.round(s / 3600), "ora", "ore") : Math.round(s / 86400) + " giorni";
-const PV = [["ultime", "Ultime", "le più recenti"], ["grandi", "Raddoppi", "le ultime che hanno almeno raddoppiato"], ["migliori", "Migliori", "le più redditizie dal 14/09"]];
-function pRow(o, conData) {
-  const r = o.sp ? (o.inc / o.sp - 1) * 100 : null, [w, k] = RES(o.u);
-  return `<li><div class="sg-mv"><span class="a"><b>${E(o.s || short(o.m))}</b></span><span class="r"><b class="${k}">${usdS(o.u)}</b><small>${w} ${pcF(r)}</small></span><span class="d">${conData ? dmy(o.a * 1e3) + " · " : ""}<time>${hm(o.a * 1e3)}</time> · tenuta ${durP(o.a - o.da)} · spesi ${usdC(o.sp)}, incassati ${usdC(o.inc)}</span></div></li>`;
-}
-function pLista(d) {
-  const v = PV.find(x => x[0] === S.pv) || PV[0], L = d[v[0]] || [], m = v[0] === "migliori"; let g = null, h = "";
-  L.slice(0, S.n).forEach(o => { const k = m ? "" : giornoT(o.a * 1e3); if (k !== g) { h += `${g != null ? "</ul>" : ""}${k ? `<h3 class="sg-gg">${k}</h3>` : ""}<ul class="sg-mvL">`; g = k; } h += pRow(o, m); });
-  return (h ? h + "</ul>" : `<p class="k-ans sm">Nessuna operazione.</p>`) + (L.length > S.n ? `<button type="button" class="sg-txt" data-piu="1" data-f="piu">Mostra altre ${Math.min(20, L.length - S.n)}</button>` : "");
-}
-function pumpHtml(d) {
-  const G = d.giorni || [], net = g => g[4], tot = sum(G, net), F = d.fasce || {}, D = d.durate || {}, nCh = sum(Object.values(F), x => x[0]), ora = Date.parse(d.aggiornato_il);
-  const da = n => sum(G.filter(g => Date.parse(g[0] + "T00:00:00Z") > ora - n * 864e5), net);
-  let c = 0, mx = 0, calo = 0; const pts = G.map(g => { c += net(g); mx = Math.max(mx, c); calo = Math.min(calo, c - mx); return [Date.parse(g[0] + "T00:00:00Z"), c]; });
-  const mm = []; G.forEach(g => { const k = g[0].slice(0, 7), m = mm[mm.length - 1]; if (m && m.k === k) m.netto += net(g); else mm.push({ k, netto: net(g) }); });
-  const riga = (t, x, sub) => `<div class="sg-pf"><span><b>${t}</b><small>${pl(x[0], "operazione", "operazioni")} · ${nfIT(pct(x[0], nCh), x[0] / nCh < .1 ? 1 : 0)}%${sub || ""}</small></span><b class="${cls(x[1])}">${usdS(x[1])}</b></div>`;
-  const nOggi = G.length ? G[G.length - 1] : null, seg = `<div class="seg" id="sgPv" role="radiogroup" aria-label="Operazioni mostrate">${PV.map(([k, t, a]) => `<button type="button" data-pv="${k}" data-f="pv|${k}" title="${a}" aria-checked="${(S.pv || "ultime") === k}">${t}</button>`).join("")}</div>`;
-  return `<section class="k-card sg-card" id="sgPump" aria-label="${E(S.nome)}, riepilogo"><div class="sg-hero"><div class="sg-chB">${kStat("Guadagno stimato", usdS(tot), `dal ${dmy(d.dal)}, tolti i costi`, cls(tot), "xl")}${pts.length > 1 ? lineChart(pts, { zero: true, fmt: usdS, label: `Guadagno accumulato dal ${dmy(pts[0][0])}: ora ${usdS(tot)}` }) : ""}</div>` +
-    `<div class="sg-hR"><div class="sg-st">${kStat("Ultimi 7 giorni", usdS(da(7)), "", cls(da(7)))}${kStat("Ultimi 30 giorni", usdS(da(30)), "", cls(da(30)))}${kStat("Giorni in guadagno", `${G.filter(g => net(g) > 0).length} su ${G.length}`)}${kStat("Calo più forte", usdS(calo), "dal punto più alto", cls(calo))}</div>` +
-    `<p class="k-note">${nOggi ? `${nfIT(nOggi[1])} acquisti e vendite il ${dm(nOggi[0])}. ` : ""}Ora ha ${pl(d.n_aperte || 0, "moneta aperta", "monete aperte")}, ${usdC(sum(d.aperte || [], x => x.sp))} spesi.${d.profilo ? ` <a href="${E(d.profilo)}" target="_blank" rel="noopener noreferrer">Vedi il profilo su pump.fun</a>` : ""}</p></div></div></section>` +
-    `<div class="sg-grid">${card("sgPl", "Cosa compra e vende", `${seg}<div class="sg-lis">${pLista(d)}</div><p class="k-note">Una riga per ogni operazione chiusa, dal primo acquisto all'ultima vendita. Ora italiana.</p>`)}` +
-    `<div class="sg-grid sg-uno">${card("sgPf", "Da dove viene il guadagno", riga("In perdita", F.perdita || [0, 0]) + riga("In guadagno, meno del doppio", F.sotto_doppio || [0, 0]) + riga("Dal doppio in su", F.doppio || [0, 0]) +
-      `<div class="sg-sub"><h3 class="sg-h3">Per quanto tempo tiene la moneta</h3>${riga("Fino a 3 minuti e mezzo", D["3m"] || [0, 0])}${riga("Da 3 minuti e mezzo a 15 minuti", D["15m"] || [0, 0])}${riga("Da 15 minuti a 1 ora", D["1h"] || [0, 0])}${riga("Oltre 1 ora", D.oltre || [0, 0])}</div>`)}` +
-    `${mm.length ? card("sgPm", "Mese per mese", monthBars(mm)) : ""}` +
-    card("sgPn", "Cosa non si vede", `<ul class="sg-lim"><li>I costi sono una stima: ${nfIT(d.costi_stimati.acquisti * 100, 2)}% su ogni acquisto e ${nfIT(d.costi_stimati.vendite * 100, 2)}% su ogni vendita.</li><li>Altri ${usdC(d.vendite_senza_acquisto)} vengono da vendite di cui non si vede l'acquisto: non sono contati.</li><li>I giorni sono quelli dell'ora UTC.</li><li>Si vede solo questo wallet su Solana, non altri che può avere.</li></ul>`) + `</div></div>`;
-}
 function apprHtml(d, X) {
   const r = (d.rendimento || {}).twr;
   return `<details class="k-det sg-appr" id="sgAppr"><summary><span>Approfondimenti<small>${[r != null ? "rendimento " + fr(r, 0) : "", copiaRiga(), "metodo"].filter(Boolean).join(" · ")}</small></span></summary><div class="k-detB sg-grid">${bRend(d, X)}${WALLET === PRIMO || copiaDi() ? bCopia() : ""}${bMetodo(d, X)}</div></details>`;
@@ -511,21 +482,15 @@ const tabsHtml = d => `<div class="seg sg-tabs" role="tablist" aria-label="Sched
 function draw() {
   const B = root.querySelector("#sgBody"), d = S.d; if (!B) return;
   if (!d) { B.innerHTML = S.err ? `<section class="k-card"><p class="k-ans sm">Dati di ${TITOLO} non arrivati.</p><p class="k-note">${E(S.err)}</p><button type="button" class="sg-txt" data-riprova="1">Riprova</button></section>` : `<p class="k-note">Caricamento…</p>`; return barra(); }
-  if (isP(d)) { B.innerHTML = pumpHtml(d); return barra(); }
   B.innerHTML = `${bHead(d, d._X)}${tabsHtml(d)}<div class="sg-grid" role="tabpanel" id="sgTabP"></div>${apprHtml(d, d._X)}`; drawTab(); barra();
 }
 // ridisegna il pannello della scheda solo se è cambiato, restituendo il fuoco al controllo che lo aveva (data-f)
 function drawTab() {
-  const d = S.d; if (isP(d)) return ridisegnaP(d); const p = root.querySelector("#sgTabP"); if (!d || !p) return;
+  const d = S.d, p = root.querySelector("#sgTabP"); if (!d || !p) return;
   const h = CORPO[S.tab](d, d._X); p.setAttribute("aria-labelledby", "sgTab_" + S.tab); if (p._h === h) return;
   const a = document.activeElement, f = p.contains(a) && a.dataset.f, tw = p.querySelector(".sg-tw"), sx = tw ? tw.scrollLeft : 0; p.innerHTML = p._h = h;
   if (sx && p.querySelector(".sg-tw")) p.querySelector(".sg-tw").scrollLeft = sx;
   if (f != null) { const e = p.querySelector(`[data-f="${CSS.escape(f)}"]`); if (e) e.focus({ preventScroll: true }); }
-}
-function ridisegnaP(d) {   // solo lista e selettore delle operazioni; il fuoco torna al controllo che lo aveva (data-f)
-  const a = document.activeElement, f = a && a.dataset && a.dataset.f, L = root.querySelector("#sgPl .sg-lis"); if (!L) return;
-  L.innerHTML = pLista(d); root.querySelectorAll("#sgPv button").forEach(b => b.setAttribute("aria-checked", String(b.dataset.pv === (S.pv || "ultime"))));
-  const e = f && root.querySelector(`[data-f="${CSS.escape(f)}"]`); if (e) e.focus({ preventScroll: true });
 }
 // aggiorna ciò che cambia con il tempo reale
 function ridisegna() {
@@ -535,7 +500,7 @@ function ridisegna() {
 function aggiorna(d) { d._X = derive(d); d._M = movimenti(d._X.all, dmy); }
 async function carica() {
   const w = WALLET; S.err = null; draw();   // w: se intanto si sceglie un altro wallet, la risposta di prima si scarta
-  try { const d = await get(WALLET + ".json"); if (w !== WALLET) return; if (isP(d)) { d.profilo = (voce() || {}).profilo; S.d = d; draw(); return sveglia(); } if (!d || !d.operazioni || !d.copertura_dal) throw new Error("il file del wallet non ha ancora operazioni"); d._h = { posizioni: d.posizioni, ordini: d.ordini, prezzi: d.prezzi, conto: d.conto, operazioni: d.operazioni }; aggiorna(d); S.d = d; }
+  try { const d = await get(WALLET + ".json"); if (w !== WALLET) return; if (!d || !d.operazioni || !d.copertura_dal) throw new Error("il file del wallet non ha ancora operazioni"); d._h = { posizioni: d.posizioni, ordini: d.ordini, prezzi: d.prezzi, conto: d.conto, operazioni: d.operazioni }; aggiorna(d); S.d = d; }
   catch (e) { if (w !== WALLET) return; S.err = e.message; }
   draw(); sveglia();
 }
@@ -543,7 +508,7 @@ async function carica() {
 const voce = () => WS.find(x => x.indirizzo === WALLET);
 const chiHtml = () => { const w = voce(); return `<p class="k-note">${E(S.nome)} <code title="${E(WALLET)}">${short(WALLET)}</code> · Contesto, non segnale. Non è consulenza finanziaria.</p>` +
   (w && w.nota ? `<p class="sg-warn">${ico("warn")}<span>${E(w.nota)}</span></p>` : ""); };
-const sceltaHtml = () => WS.length > 1 ? `<div class="seg sg-w" role="group" aria-label="Wallet mostrato" id="sgW">${WS.map(x => `<button type="button" data-w="${E(x.indirizzo)}" aria-pressed="${x.indirizzo === WALLET}">${E(x.breve || x.nome)}</button>`).join("")}</div>` : "";
+const sceltaHtml = () => WS.length > 1 ? `<div class="seg sg-w" role="group" aria-label="Wallet mostrato" id="sgW">${WS.map(x => `<button type="button" data-w="${E(x.indirizzo)}" aria-pressed="${x.indirizzo === WALLET}">${E(x.nome)}</button>`).join("")}</div>` : "";
 function scegli(a) {
   if (a === WALLET || !WS.some(x => x.indirizzo === a)) return; WALLET = a; try { localStorage.setItem("radarSg.w", a); } catch (_) {}
   clearTimeout(LV.t); Object.assign(LV, nuovoLV()); Object.assign(S, { d: null, nome: voce().nome || "", az: null, tutti: false, n: 12, so: {}, xp: null });   // le risposte del wallet di prima si scartano (gen)
@@ -562,7 +527,6 @@ root.addEventListener("click", e => {
   if ((b = q("[data-az4]"))) { const k = b.dataset.az4 || null; S.az = S.az === k ? null : k; S.n = 12; return drawTab(); }
   if (q("[data-tutti]")) { S.tutti = !S.tutti; S.n = 12; return drawTab(); }
   if (q("[data-piu]")) { S.n += 20; return drawTab(); }
-  if ((b = q("[data-pv]"))) { S.pv = b.dataset.pv; S.n = 12; return drawTab(); }
   if ((b = q("[data-per]"))) { S.per = b.dataset.per; return drawTab(); }
   if ((b = q("[data-xo]"))) { S.xp = S.xp === b.dataset.xo ? null : b.dataset.xo; return drawTab(); }
   if ((b = q("[data-so]"))) { const { so: id, sk: k, sd } = b.dataset, o = S.so[id] || {}; S.so[id] = { k, d: o.k === k ? (o.d === "asc" ? "desc" : "asc") : sd }; drawTab(); }
@@ -621,7 +585,7 @@ function vivo() {
 function orario() { const d = S.d; if (d) { Object.assign(d, d._h, { _live: null, _delta: 0 }); aggiorna(d); } }   // tempo reale spento: si torna al file orario
 // niente richieste dietro la schermata di accesso (#authGate visibile: non autenticati o sessione scaduta; verifica sul sito del 20/12)
 const gateAperto = () => { const g = document.getElementById("authGate"); return !!(g && !g.hidden); };
-const attivo = () => LV.on && !root.hidden && !gateAperto() && document.visibilityState === "visible" && !!S.d && !isP(S.d);
+const attivo = () => LV.on && !root.hidden && !gateAperto() && document.visibilityState === "visible" && !!S.d;
 function pianifica(ms) { clearTimeout(LV.t); LV.t = setTimeout(giro, Math.max(0, ms)); }
 async function giro() {
   LV.t = null; if (!attivo() || LV.busy) return barra();
@@ -640,7 +604,7 @@ function sveglia() {
 // barra in alto: punto verde «In tempo reale · aggiornato hh:mm:ss», pausa con l'ora del nuovo tentativo, o data del file orario
 function statoBarra() {
   const h = S.d ? `Dati del ${dmy(S.d.aggiornato_il)} alle ${hm(S.d.aggiornato_il)}` : "Dati non ancora arrivati";
-  if (!LV.on || isP(S.d)) return ["off", S.d ? h + ", aggiornati ogni ora" : h];
+  if (!LV.on) return ["off", S.d ? h + ", aggiornati ogni ora" : h];
   if (!S.d) return ["wait", h];
   if (LV.err) return ["err", `Tempo reale in pausa, riprovo alle ${hm(LV.next)}. ${LV.ok ? `Ultimi dati delle ${hm(LV.ok)}` : h}`];
   if (document.visibilityState !== "visible") return ["hid", "Tempo reale in pausa: scheda non visibile"];
@@ -650,14 +614,14 @@ function statoBarra() {
 function barra() {
   const b = root.querySelector("#sgLive"); if (!b) return;
   const [k, t] = statoBarra(), tx = b.querySelector(".tx"); b.dataset.st = root.dataset.live = k; if (tx.textContent !== t) tx.textContent = t;
-  const sw = b.querySelector(".sg-sw"); sw.setAttribute("aria-checked", String(LV.on)); sw.hidden = isP(S.d) || (voce() || {}).tipo === "pump";
+  b.querySelector(".sg-sw").setAttribute("aria-checked", String(LV.on));
 }
 document.addEventListener("visibilitychange", sveglia);
 new MutationObserver(sveglia).observe(root, { attributes: true, attributeFilter: ["hidden"] });
 { const g = document.getElementById("authGate"); if (g) new MutationObserver(sveglia).observe(g, { attributes: true, attributeFilter: ["hidden"] }); }
 
 (async () => {
-  const [el, CC, PU] = await Promise.all([get("elenco.json"), get("copia_carta.json").catch(() => null), get("pump.json").catch(() => null)]), tutti = (Array.isArray(el) ? el : []).concat(Array.isArray(PU) ? PU : []).filter(x => x && x.indirizzo && (x.indirizzo === PRIMO || x.mostra === true));
+  const [el, CC] = await Promise.all([get("elenco.json"), get("copia_carta.json").catch(() => null)]), tutti = (Array.isArray(el) ? el : []).filter(x => x && x.indirizzo && (x.indirizzo === PRIMO || x.mostra === true));
   WS = tutti.sort((x, y) => (y.indirizzo === PRIMO) - (x.indirizzo === PRIMO));
   try { const a = localStorage.getItem("radarSg.w"); if (WS.some(x => x.indirizzo === a)) WALLET = a; } catch (_) {}
   const w = voce(); S.CC = CC && CC.copie ? CC : null; S.nome = (w && w.nome) || "Wallet seguito";
