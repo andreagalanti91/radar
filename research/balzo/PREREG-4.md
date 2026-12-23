@@ -15,3 +15,11 @@ Soglie di 1–6: il valore superato nello 0,5% dei minuti dello sviluppo delle 1
 **Frequenza.** Gli avvisi nello stesso verso entro 30 minuti fanno un solo messaggio con l'elenco delle monete. Obiettivo: non più di 2 messaggi al giorno in media per tutte e 50. Nessuna strategia: è un avviso, non un ingresso.
 
 **Deviazione dichiarata prima dei risultati (23/12):** LIT esclusa: su Binance il simbolo LITUSDT è appartenuto a Litentry fino al 2025, oggi è un'altra moneta.
+
+**Esito 13a (08:05 UTC): le confluenze non fanno scattare l'avviso.** Alla stessa taratura (0,5 al mese) gli avvisi dentro un vero balzo sono 51% con N e 62% con P: −10,6 punti [−19,0; −1,7], e meno balzi visti. La quota non cresce con N in prova: nel messaggio le confluenze si elencano, senza percentuale.
+**Esito 13b: passa la regola con almeno 4 anomalie** sulle nuove: 362 casi, 18,8% contro 9,1%, 2,07 volte [1,67; 2,49]. Sulle 12 vecchie no (53 casi, 1,08 volte).
+
+**Controllo aggiunto dopo l'esito (dichiarato: non era previsto).** Il confronto usava 20 fasce di volatilità dell'ultima ora: nella più alta gli eventi possono stare in cima. Si ripete su ogni evento con k = 4 prendendo i 100 minuti più vicini della stessa moneta per volatilità dell'ultima ora e delle 24 ore, distanti almeno 1 giorno dall'evento, anch'essi a prezzo fermo. Il preavviso si manda solo se sulle nuove resta ≥ 2 volte con intervallo sopra 1,5; fra 1,5 e 2 si registra soltanto.
+
+**Esito del controllo (08:15 UTC):** nuove 1,72 volte [1,36; 2,14], recenti 1,70 [0,90; 2,52], vecchie 1,07. Sotto 2: il preavviso a prezzo fermo **si registra ma non si manda**. Non dice il verso (sale nel 46% dei casi).
+**Scelta per lo scanner:** fa scattare P con soglia unica per tutte, taratura «1 al mese» (134,6): sulle nuove 57% dentro un vero balzo, circa 1,4 messaggi al giorno per tutte le monete dopo il raggruppamento.

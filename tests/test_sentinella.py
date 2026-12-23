@@ -307,7 +307,7 @@ class Catena(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             (Path(d) / "python").write_text("#!/bin/bash\necho giro >> " + d + "/giri\necho $$ > " + d + "/pid\n" + finto + "\n")
             (Path(d) / "python").chmod(0o755)
-            r = subprocess.run(["bash", "-e", "-c", "end=$(( $(date +%s) + 9000 ))\n" + pezzo + coda], env={"PATH": d + ":" + os.environ["PATH"], "SENTINELLA_DIR": d, "RADAR_SENTINELLA": "1", **env}, capture_output=True, text=True, timeout=20)
+            r = subprocess.run(["bash", "-e", "-c", "end=$(( $(date +%s) + 9000 ))\n" + pezzo + coda], env={"PATH": d + ":" + os.environ["PATH"], "SENTINELLA_DIR": d, "RADAR_SENTINELLA": "1", "RADAR_CONFLUENZE": "0", **env}, capture_output=True, text=True, timeout=20)
             giri = len((Path(d) / "giri").read_text().split()) if (Path(d) / "giri").exists() else 0
             vivo = 0
             for _ in range(20 if giri else 0):                            # il segnale può arrivare un attimo dopo; uno zombie è già chiuso
@@ -327,6 +327,10 @@ class Catena(unittest.TestCase):
         self.assertEqual(c, 0)
         self.assertGreater(giri, 2)
         self.assertEqual(self._corri("exit 0", "sleep 0.5\nexit 0", RADAR_SENTINELLA="0"), (0, 0, 0))
+
+    def test_lo_scanner_gira_accanto_con_il_suo_interruttore(self):
+        self.assertEqual(self._corri('echo "$3 $4 $5 $6 $7" >&2; exec sleep 60', "sleep 0.5\nexit 0", RADAR_CONFLUENZE="1")[:2], (0, 2))
+        self.assertEqual(self._corri("exec sleep 60", "sleep 0.5\nexit 0", RADAR_SENTINELLA="0", RADAR_CONFLUENZE="1"), (0, 1, False))
 
 
 if __name__ == "__main__":

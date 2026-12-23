@@ -57,6 +57,8 @@ Metà dei balzi sfugge o arriva tardi: chi sale piano non fa scattare un allarme
 
 **Le discese lente non fanno scattare l'allarme:** nella notte ZEC è sceso da 835 a 702 $ in meno di 8 ore senza superare il 62% della soglia. È voluto: misura i movimenti a 5 minuti.
 
+**Confluenze anomale e prime 50 (ciclo 13, 57 monete, 28 mai usate per tarare):** nove anomalie insieme (prezzo, volume a 5 minuti e a un'ora, volume e flusso spot, posizioni aperte, rottura delle 24 ore, altre monete, funding). A parità di avvisi, scegliere per numero di confluenze è peggio del punteggio movimento × √volume: 51% dentro un vero balzo contro 62% (−10,6 punti [−19,0; −1,7]). A prezzo fermo, 4 anomalie insieme danno un balzo entro 4 ore nel 18,8% dei casi contro 10,9% di minuti altrettanto agitati (1,72 volte [1,36; 2,14]): sotto la soglia di 2 fissata prima, si registra e non si manda. Su BTC, ETH e le altre 10 grandi nessun vantaggio (1,07). Prodotto: `radar/confluenze.py`.
+
 **Limiti.** La versione finale è scelta a mano (ciclo 6) sapendo già com'era andato il 22/12: quel giorno non la convalida. Le soglie sono ricontrollate su un anno di OKX, la fonte dal vivo. Il messaggio usa il book OKX, lo studio quello di Binance. Dicembre non ha funding nell'archivio mensile. Gli orari scritti nei PREREG sono approssimati al minuto: fanno fede i commit.
 
 File: `PREREG.md`, `PREREG-2.md` (sentinella, cicli 1–3 e 6–12), `PREREG-3.md` (cicli 4 e 5), `*_risultati.txt`, `regole.txt`, `previsione.txt`. Riprodurre: `scarica` dall'archivio Binance, poi `run.py`, `run_c.py`, `ciclo*.py`, `fonte_viva.py`, `rivivi.py`.

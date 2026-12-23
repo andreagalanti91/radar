@@ -14,3 +14,11 @@ Richieste: capire il balzo, imparare, ricavarne una strategia, backtest su tutti
 **Da fare:** (a) FATTO 23:19 UTC: soglie di ETH e SOL tarate; (b) cicli 00:30, 02:30, 04:30: controllare la prova dal vivo e l'esito degli avvisi, correggere difetti veri; nessuna nuova strategia sugli stessi dati senza un'ipotesi nuova scritta prima (già 8 cicli: più prove = più falsi positivi); (c) 06:20: scrivere `viva/riassunto.json` = {"testo": …, "eventi": [[ora italiana, moneta, avviso, prezzo, volume, 1 h, 4 h]]}, poi `python rapporto.py USCITA.html CARTELLA_viva`, foto 400/1280 (`scratchpad/balzo/foto.js`), invio all'utente e domanda: pubblicare la sentinella?
 
 **CONSEGNATO (06:15 UTC del 23/12):** rapporto finale `research/balzo/rapporto_balzo_2026-12-23.html`, inviato all'utente. Notte: 0 avvisi, 2.364 letture del book, ciclo 12 confermato sulla notte completa. **In attesa del sì dell'utente** per pubblicare la sentinella (BTC e ZEC, circa un avviso al giorno) su Telegram: prima di farlo suite completa sul ramo del sito, `liqsnap.yml`, verifica del primo giro della catena.
+
+**23/12, richiesta «alert su confluenze anomale, scanner top 50» e «prezzi 1h/4h/1d dal 2018, orderflow in tempo reale»:**
+- Ciclo 13 (`PREREG-4.md`, `ciclo13*.py`): fa scattare il punteggio (soglia unica 134,6), le confluenze si elencano; preavviso a prezzo fermo solo registrato.
+- `radar/confluenze.py` + `confluenze.json` + 18 test; aggancio in `liqsnap.yml` accanto alla sentinella (`RADAR_CONFLUENZE`, `RADAR_CONFLUENZE_TACE`). **NON pubblicato.** Suite 1.749 verde. Attesi ~1,4 messaggi al giorno (59% dei giorni) + la sentinella su BTC e ZEC ~1.
+- Il 22/12 lo scanner non avrebbe scritto: le altre monete erano a 35–50 su 134,6; BTC e ZEC li copre la sentinella.
+- Prezzi: `research/storico_prezzi/` (programmi e controlli), file mandati all'utente.
+- Orderflow: scambi OKX perp e Binance spot letti dal vivo per 60 s senza buchi; flusso continuo (WebSocket) raggiungibile per Binance spot e Coinbase da qui, OKX WebSocket no.
+**In attesa del sì** per pubblicare sentinella e scanner su Telegram.

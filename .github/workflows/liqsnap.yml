@@ -79,6 +79,9 @@ jobs:
           # sentinella dei volumi insoliti: interruttore ("0" spegne) e monete avvisate (vuoto = quelle di sentinella_soglie.json)
           RADAR_SENTINELLA: ${{ vars.RADAR_SENTINELLA || '1' }}
           RADAR_SENTINELLA_MONETE: ${{ vars.RADAR_SENTINELLA_MONETE }}
+          # scanner delle prime 50 (radar/confluenze.py): interruttore e monete che non avvisa (vuoto = BTC e ZEC, già della sentinella)
+          RADAR_CONFLUENZE: ${{ vars.RADAR_CONFLUENZE || '1' }}
+          RADAR_CONFLUENZE_TACE: ${{ vars.RADAR_CONFLUENZE_TACE }}
           SENTINELLA_DIR: ${{ runner.temp }}/sentinella
         run: |
           git config user.name "radar-bot"
@@ -86,16 +89,17 @@ jobs:
           # al massimo 320 minuti anche se la variabile è più alta: fotografia + push + riavvio entro il timeout di 350
           [ "$LOOP_MIN" -le 320 ] 2>/dev/null || LOOP_MIN=320
           end=$(( $(date +%s) + LOOP_MIN * 60 ))
-          # sentinella (radar/sentinella.py): processo a parte, ogni ~20 s, fino alla fine del ciclo; se cade riparte dopo 30 s e non
-          # ferma mai la catena. All'uscita del passo si chiude: un processo orfano terrebbe aperto il passo
+          # sentinella (radar/sentinella.py, ogni ~20 s) e scanner delle prime 50 (radar/confluenze.py, ogni minuto): processi a parte
+          # fino alla fine del ciclo; se uno cade riparte dopo 30 s e non ferma mai la catena. All'uscita del passo si chiude: un processo orfano terrebbe aperto il passo
           sentinella() {
-            while [ "$RADAR_SENTINELLA" != "0" ] && [ $(( end - $(date +%s) )) -gt 120 ]; do
-              python -u -m radar.sentinella ciclo --minuti $(( (end - $(date +%s)) / 60 )) --stato "$SENTINELLA_DIR" || echo "sentinella: caduta (codice $?), riparte fra 30 s"
+            while [ "$2" != "0" ] && [ $(( end - $(date +%s) )) -gt 120 ]; do
+              python -u -m "radar.$1" ciclo --minuti $(( (end - $(date +%s)) / 60 )) --stato "$3" || echo "$1: caduta (codice $?), riparte fra 30 s"
               sleep 30
             done
           }
-          sentinella & SENT=$!
-          trap 'kill "$SENT" $(pgrep -P "$SENT") 2>/dev/null || true' EXIT
+          sentinella sentinella "$RADAR_SENTINELLA" "$SENTINELLA_DIR" & SENT=$!
+          sentinella confluenze "$RADAR_CONFLUENZE" "$SENTINELLA_DIR/confluenze" & CONF=$!
+          trap 'kill "$SENT" "$CONF" $(pgrep -P "$SENT") $(pgrep -P "$CONF") 2>/dev/null || true' EXIT
           # ora dell'ultimo passaggio del diario non bloccato (python -m radar.journal poll la aggiorna, controllo la legge)
           export RADAR_DIARIO_OK="${RUNNER_TEMP:-/tmp}/diario_ok"
           date +%s > "$RADAR_DIARIO_OK"
@@ -136,7 +140,8 @@ jobs:
             # eventi conclusi della sentinella, con l'esito dopo 4 ore: solo aggiunte
             timeout 30 python -m radar.sentinella registro --stato "$SENTINELLA_DIR" || echo "registro della sentinella non riuscito"
             git add data/liqsnap data/hl_accounts.json
-            [ ! -f data/sentinella.jsonl ] || git add data/sentinella.jsonl
+            timeout 30 python -m radar.confluenze registro --stato "$SENTINELLA_DIR/confluenze" || echo "registro dello scanner non riuscito"
+            for f in data/sentinella.jsonl data/confluenze.jsonl; do [ ! -f "$f" ] || git add "$f"; done
             if ! git diff --cached --quiet; then
               git commit -q -m "data: livelli on-chain $(date -u +%FT%H:%M)"
               for i in 1 2 3 4 5; do
