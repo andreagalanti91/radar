@@ -32,3 +32,8 @@ Conto: 60.000 $ letto in %, rischio 1% a operazione, senza leva (posizione ≤ m
 3. Vicini positivi 4 su 4 dal 2021: perni 8 e 18, conto degli obiettivi tutto a metà range, tutto al bordo opposto.
 4. Conto dal 2021: rendimento annuo ≥ calo massimo, calo massimo ≤ 10%.
 Se passa solo una regola con pochi casi è un'ipotesi da seguire sulla carta. **Attesa:** 10% che ne passi una; P3 o P4 le più probabili, ma con pochi casi.
+
+## Addendum 1 (23/12/2026, dopo i risultati di BTC ed ETH e prima di scaricare altre monete)
+0 regole su 10 passano. P5 a 4 ore è l'unica positiva ovunque (128 operazioni dal 2021, +0,21 R, p 0,013, Holm 0,120) e manca di poco il criterio del conto (5,1%/anno contro calo 5,2%). **Una sola prova di conferma, su dati mai usati:** la stessa P5 a 4 ore senza ritocchi su SOL, XRP, BNB, ADA, DOGE, LINK, LTC, AVAX, TRX, DOT (spot Binance, dal 2021). Serve a capire se la regola è vera, non a operare altcoin.
+**Conferma se:** media in R > 0 con p ≤ 0,05 contro le ore casuali, e almeno 7 monete su 10 positive. Altrimenti è archiviata come non valida. **Attesa:** 35%.
+Descrittivi su BTC ed ETH, senza valore di prova: anni, prime 3 operazioni, ingresso una candela dopo, costi doppi, long e short, rischio 2%, unione con W3.2 + opzioni BTC.

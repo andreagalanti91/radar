@@ -1,0 +1,22 @@
+P1 1h · dal 2021 1352 op (225/anno) · vinte 28% · R medio -0.09 (lordo +0.07) · BTC -0.09 ETH -0.09 · 2018–20 -0.01 · 21–23 -0.06 · 24–26 -0.13 · stop mediano 1.3% · conto -13.9%/anno calo -69.5% · a caso -0.15 p 0.648 · vicini {'perni 8': -0.03, 'perni 18': -0.04, 'tutto a metà range': 0.01, 'tutto al bordo opposto': -0.13}
+P2 1h · dal 2021 1345 op (224/anno) · vinte 37% · R medio -0.06 (lordo +0.06) · BTC -0.11 ETH -0.02 · 2018–20 -0.04 · 21–23 -0.01 · 24–26 -0.11 · stop mediano 1.9% · conto -5.2%/anno calo -34.3% · a caso -0.13 p 0.472 · vicini {'perni 8': -0.13, 'perni 18': -0.13, 'tutto a metà range': -0.05, 'tutto al bordo opposto': -0.08}
+P3 1h · dal 2021  571 op (95/anno) · vinte 30% · R medio +0.00 (lordo +0.13) · BTC -0.00 ETH +0.00 · 2018–20 -0.20 · 21–23 +0.18 · 24–26 -0.18 · stop mediano 1.8% · conto +1.8%/anno calo -31.8% · a caso -0.12 p 0.066 · vicini {'perni 8': 0.01, 'perni 18': 0.02, 'tutto a metà range': -0.01, 'tutto al bordo opposto': 0.03}
+P4 1h · dal 2021  166 op (28/anno) · vinte 32% · R medio +0.13 (lordo +0.28) · BTC +0.11 ETH +0.16 · 2018–20 -0.15 · 21–23 +0.11 · 24–26 +0.15 · stop mediano 1.6% · conto +2.5%/anno calo -10.6% · a caso -0.17 p 0.030 · vicini {'perni 8': 0.19, 'perni 18': 0.11, 'tutto a metà range': 0.12, 'tutto al bordo opposto': 0.19}
+P5 1h · dal 2021  790 op (132/anno) · vinte 37% · R medio -0.01 (lordo +0.13) · BTC -0.11 ETH +0.07 · 2018–20 +0.01 · 21–23 +0.05 · 24–26 -0.08 · stop mediano 1.6% · conto +1.5%/anno calo -36.1% · a caso -0.12 p 0.003 · vicini {'perni 8': -0.03, 'perni 18': -0.07, 'tutto a metà range': -0.01, 'tutto al bordo opposto': -0.02}
+P1 4h · dal 2021  404 op (67/anno) · vinte 29% · R medio +0.06 (lordo +0.17) · BTC +0.13 ETH +0.00 · 2018–20 -0.23 · 21–23 -0.02 · 24–26 +0.14 · stop mediano 2.3% · conto +2.9%/anno calo -20.4% · a caso -0.11 p 0.047 · vicini {'perni 8': 0.12, 'perni 18': 0.02, 'tutto a metà range': 0.01, 'tutto al bordo opposto': 0.08}
+P2 4h · dal 2021  374 op (62/anno) · vinte 39% · R medio +0.06 (lordo +0.13) · BTC -0.03 ETH +0.16 · 2018–20 -0.01 · 21–23 +0.14 · 24–26 -0.02 · stop mediano 3.2% · conto +3.1%/anno calo -15.7% · a caso -0.08 p 0.050 · vicini {'perni 8': 0.04, 'perni 18': 0.19, 'tutto a metà range': -0.02, 'tutto al bordo opposto': 0.1}
+P3 4h · dal 2021  127 op (21/anno) · vinte 24% · R medio -0.15 (lordo -0.07) · BTC -0.17 ETH -0.13 · 2018–20 -0.43 · 21–23 -0.54 · 24–26 +0.13 · stop mediano 3.3% · conto -3.6%/anno calo -28.7% · a caso -0.11 p 0.561 · vicini {'perni 8': -0.14, 'perni 18': -0.26, 'tutto a metà range': -0.2, 'tutto al bordo opposto': -0.11}
+P4 4h · dal 2021   34 op (6/anno) · vinte 29% · R medio -0.22 (lordo -0.13) · BTC -0.84 ETH +0.27 · 2018–20 -0.57 · 21–23 -0.15 · 24–26 -0.24 · stop mediano 3.1% · conto -1.0%/anno calo -7.1% · a caso -0.01 p 0.728 · vicini {'perni 8': -0.17, 'perni 18': -0.23, 'tutto a metà range': -0.3, 'tutto al bordo opposto': -0.2}
+P5 4h · dal 2021  128 op (21/anno) · vinte 48% · R medio +0.21 (lordo +0.29) · BTC +0.01 ETH +0.40 · 2018–20 +0.29 · 21–23 +0.24 · 24–26 +0.18 · stop mediano 3.0% · conto +5.1%/anno calo -5.2% · a caso -0.08 p 0.013 · vicini {'perni 8': 0.07, 'perni 18': 0.42, 'tutto a metà range': 0.15, 'tutto al bordo opposto': 0.29}
+
+VERDETTI (guadagno ovunque, vicini, conto · Holm m = 10)
+P1 1h [False, False, np.False_] p 0.648 Holm 1.000 → NON PASSA
+P2 1h [False, False, np.False_] p 0.472 Holm 1.000 → NON PASSA
+P3 1h [False, False, np.False_] p 0.066 Holm 0.332 → NON PASSA
+P4 1h [False, True, np.False_] p 0.030 Holm 0.239 → NON PASSA
+P5 1h [False, False, np.False_] p 0.003 Holm 0.033 → NON PASSA
+P1 4h [False, True, np.False_] p 0.047 Holm 0.326 → NON PASSA
+P2 4h [False, False, np.False_] p 0.050 Holm 0.326 → NON PASSA
+P3 4h [False, False, np.False_] p 0.561 Holm 1.000 → NON PASSA
+P4 4h [False, False, np.False_] p 0.728 Holm 1.000 → NON PASSA
+P5 4h [True, True, np.False_] p 0.013 Holm 0.120 → NON PASSA
