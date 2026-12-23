@@ -87,3 +87,5 @@ Il ciclo 7 usava il book ogni 5 minuti: qui guardo se una lettura più fitta ind
 
 # Difetto trovato e corretto (23/12, 04:40 UTC) · moneta cieca dopo un avvio con la rete ferma
 Se all'avvio la settimana di candele non si scaricava per 3 tentativi, la moneta non poteva dare avvisi fino al riavvio (fino a 5 ore) e il registro non lo diceva. Ora ogni richiesta si ripete, la storia mancante si riprova ogni minuto, il registro scrive «SENZA STORIA» e le candele salvate restano. 3 test nuovi.
+
+**Ciclo 12, notte completa (06:07 UTC, stesso programma, 2.364 letture):** esito identico, p Holm 1 in tutte e 8 le prove, correlazioni fra −0,02 e +0,06, rendimento nel verso al massimo +0,047%. Massimo del punteggio invariato (35% BTC, 62% ZEC).

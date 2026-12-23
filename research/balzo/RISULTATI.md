@@ -53,9 +53,9 @@ Metà dei balzi sfugge o arriva tardi: chi sale piano non fa scattare un allarme
 
 **Comprare lo strappo in salita e tenere 4 ore (cicli 10 e 11):** l'unico indizio della notte, non una strategia. Netto medio +0,75% su 28 monete fino a giugno 2024 e +0,80% su BTC, ETH, SOL, ZEC (p < 0,001), contro −0,1% di acquisti a caso. Ma nel 2018–2020 p 0,060, su BTC da solo p 0,23 e con stop, rischio 1% e 3 posizioni al massimo resta +0,8% l'anno (p 0,096, calo −8,9%). Si segue sulla carta: la sentinella registra il rendimento a 4 ore di ogni avviso.
 
-**Order book ogni 10 secondi, raccolto dal vivo (ciclo 12):** BTC e ZEC, 1.783 letture in una notte. Lo squilibrio fra acquisti e vendite in attesa non indica il verso a 1 o 5 minuti (correlazioni fra −0,02 e +0,07, p Holm 1).
+**Order book ogni 10 secondi, raccolto dal vivo (ciclo 12):** BTC e ZEC, 2.364 letture in una notte. Lo squilibrio fra acquisti e vendite in attesa non indica il verso a 1 o 5 minuti (correlazioni fra −0,02 e +0,06, p Holm 1).
 
-**Le discese lente non fanno scattare l'allarme:** nella notte ZEC è sceso da 835 a 715 $ in circa 5 ore senza superare il 62% della soglia. È voluto: misura i movimenti a 5 minuti.
+**Le discese lente non fanno scattare l'allarme:** nella notte ZEC è sceso da 835 a 702 $ in meno di 8 ore senza superare il 62% della soglia. È voluto: misura i movimenti a 5 minuti.
 
 **Limiti.** La versione finale è scelta a mano (ciclo 6) sapendo già com'era andato il 22/12: quel giorno non la convalida. Le soglie sono ricontrollate su un anno di OKX, la fonte dal vivo. Il messaggio usa il book OKX, lo studio quello di Binance. Dicembre non ha funding nell'archivio mensile. Gli orari scritti nei PREREG sono approssimati al minuto: fanno fede i commit.
 
