@@ -17,7 +17,7 @@ Richieste: capire il balzo, imparare, ricavarne una strategia, backtest su tutti
 
 **23/12, richiesta «alert su confluenze anomale, scanner top 50» e «prezzi 1h/4h/1d dal 2018, orderflow in tempo reale»:**
 - Ciclo 13 (`PREREG-4.md`, `ciclo13*.py`): fa scattare il punteggio (soglia unica 134,6), le confluenze si elencano; preavviso a prezzo fermo solo registrato.
-- `radar/confluenze.py` + `confluenze.json` + 18 test; aggancio in `liqsnap.yml` accanto alla sentinella (`RADAR_CONFLUENZE`, `RADAR_CONFLUENZE_TACE`). **NON pubblicato.** Suite 1.749 verde. Attesi ~1,4 messaggi al giorno (59% dei giorni) + la sentinella su BTC e ZEC ~1.
+- `radar/confluenze.py` + `confluenze.json` + 19 test; aggancio in `liqsnap.yml` accanto alla sentinella (`RADAR_CONFLUENZE`, `RADAR_CONFLUENZE_TACE`). **NON pubblicato.** Suite 1.749 verde (poi corretto l'avvio lento, rieseguiti i 19 test dello scanner: rifare la suite prima di pubblicare). Prova dal vivo senza invio dalle 07:53 UTC del 23/12: 50 monete su 50 con dati. Attesi ~1,4 messaggi al giorno (59% dei giorni) + la sentinella su BTC e ZEC ~1.
 - Il 22/12 lo scanner non avrebbe scritto: le altre monete erano a 35–50 su 134,6; BTC e ZEC li copre la sentinella.
 - Prezzi: `research/storico_prezzi/` (programmi e controlli), file mandati all'utente.
 - Orderflow: scambi OKX perp e Binance spot letti dal vivo per 60 s senza buchi; flusso continuo (WebSocket) raggiungibile per Binance spot e Coinbase da qui, OKX WebSocket no.

@@ -256,8 +256,8 @@ class Scanner:
                 self.cieche.pop(a, None) if manca is None else self.cieche.__setitem__(a, manca)
         self._tutte(una)
         H = self.st.setdefault("oi", {})
-        corte = [a for a in self.monete if len(H.get(a, [])) < MIN_OI and a not in self.oi_chieste]
-        if corte:                                                # una volta per avvio: senza, l'anomalia resta «senza dati» per 3 giorni e mezzo
+        corte = [a for a in self.monete if len(H.get(a, [])) < MIN_OI and a not in self.oi_chieste][:4]
+        if corte:                                                # poche per giro, una volta per avvio: non devono ritardare gli avvisi
             self.oi_chieste |= set(corte)
             with ThreadPoolExecutor(4) as ex:
                 for a, h in zip(corte, ex.map(lambda a: self._prova(f"storia posizioni {a}", self.rete.storia_oi, a, ora), corte)):

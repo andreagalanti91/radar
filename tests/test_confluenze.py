@@ -210,6 +210,17 @@ class Giro(unittest.TestCase):
         self.assertGreaterEqual(prime, 7 * len(r.m))
         self.assertEqual(sum(x[1] == "5m" for x in r.chieste), len(r.m))
 
+    def test_la_storia_delle_posizioni_non_ritarda_gli_avvisi(self):
+        r = Finta(monete=[f"M{i}" for i in range(12)])
+        s, _ = scanner(r)
+        vera, chieste = r.storia_oi, []
+        r.storia_oi = lambda a, ora: (chieste.append(a), vera(a, ora))[1]
+        gira(s, r, T0, 1)
+        self.assertLessEqual(len(chieste), 4)                           # poche per giro, non tutte prima del primo sguardo ai prezzi
+        gira(s, r, T0 + MIN, 4)
+        self.assertEqual(sorted(chieste), sorted(r.m))
+        self.assertGreater(min(len(x) for x in s.st["oi"].values()), C.MIN_OI)
+
     def test_esito_dopo_quattro_ore(self):
         r = Finta(spinte={"AAA": (T0, .06, 60)})
         s, _ = scanner(r)
