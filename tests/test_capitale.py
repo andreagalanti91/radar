@@ -492,8 +492,8 @@ class Browser(unittest.TestCase):
         mv = (1 - PX_E / E["entry_px"]) * 100                                            # short: movimento dall'ingresso
         self.assertGreater(mv, 0)
         # 05/12/2026: in Posizioni l'importo è quello di Oggi (capAt, stesso prezzo), non più esposizione × movimento
-        self.assertIn("Dall'ingresso a " + usd(E["entry_px"]) + "+" + usd(B["e"]["usd"]) + "+", B["eth"])   # numero grande = Oggi
-        self.assertIn("Dall'ingresso a " + usd(W["entry_px"]) + "+" + usd(B["b"]["usd"]) + "+", B["btc"])
+        self.assertIn("Dall'ingresso a " + usd(E["entry_px"]) + f"{B['e']['pct']:+.1f}%".replace(".", ",") + "+" + usd(B["e"]["usd"]), B["eth"])   # numero grande = Oggi: la % (23/12/2026), sotto i $
+        self.assertIn("Dall'ingresso a " + usd(W["entry_px"]) + f"{B['b']['pct']:+.1f}%".replace(".", ",") + "+" + usd(B["b"]["usd"]), B["btc"])
         self.assertIn("+" + usd(B["b"]["usd"]), B["oggi"])                                # stesso numero nelle due schede
         self.assertNotIn("sull'esposizione", B["eth"] + B["btc"])
         # Opzioni sul capitale BTC (7.000 $): contratti per difetto (53 × 7/30 = 12,4 → 12) e importi = 12 × importo per contratto

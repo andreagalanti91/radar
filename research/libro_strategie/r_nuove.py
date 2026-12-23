@@ -37,7 +37,7 @@ for a, r in R.RR.items():
         j = i
         while j + 1 < len(q) and d_[j + 1]: j += 1
         ap = j == len(q) - 1; out.append(op(f"Oro (conto {a})", 1, q.index[i] - N.G, None if ap else q.index[j], float(P.oro[q.index[i] - N.G]), float(P.oro[q.index[j]]), float(q.iloc[i] * pr.iloc[i] * K0), float(do.iloc[i:j + 1].sum() + (do.iloc[j + 1] if not ap else 0)), "ancora aperta" if ap else "oro sotto il valore di 12 settimane prima, o capitale tornato a W3.2")); i = j + 1
-salva("A4", "W3.2 + oro nella parte ferma", G, "W3.2 invariata; i soldi che W3.2 non usa comprano oro quando l'oro è sopra il valore di 12 settimane prima.", tot * K0, out, ES["A4"]["sola"]["finale"], 60, nota="Gran parte del merito è della salita dell'oro nel 2023–26: tenere sempre l'oro avrebbe fatto 90.073 $.")
+salva("A4", "W3.2 + oro nella parte ferma", G, "W3.2 invariata; i soldi che W3.2 non usa comprano oro quando l'oro è sopra il valore di 12 settimane prima.", tot * K0, out, ES["A4"]["sola"]["finale"], 60, nota="Gran parte del merito è della salita dell'oro nel 2023–26: tenere sempre l'oro avrebbe reso +801% in tutto.")
 # C
 src = inspect.getsource(N.short_sblocchi); v0 = 'peso=(u - p["c0"]) / p["cap"], motivo=mot)'; assert src.count(v0) == 1
 src = src.replace(v0, 'peso=(u - p["c0"]) / p["cap"], motivo=mot, usd=u - p["c0"], n=p["n"], pin=p["px"], pout=px)').replace("return pd.Series(eq, ix)[da:a], es", 'return pd.Series(eq, ix)[da:a], es, [dict(serie=p["s"], entra=ix[p["i"]], usd=p["m"] - p["c0"], n=p["n"], pin=p["px"], pout=C[i1, p["j"]]) for p in pos]'); ns = dict(N.__dict__); exec(src, ns)

@@ -2,5 +2,8 @@
 Richiesta: «Procedi e se tutto "passa" sostituisci strategie nel tool. Operiamo con la migliore» (sue scelte: conto condiviso e W3.2 + opzioni BTC).
 - [x] PREREG, prezzi veri delle opzioni ETH, motore con 6 test, conti e controlli: `research/versione_unica/RISULTATI.md`.
 - [x] Esito: 0/3 varianti passano. La migliore resta W3.2 + opzioni BTC 5%. Tool non modificato: la condizione non si è verificata.
-- [ ] Decisione dell'utente: mettere W3.2 + opzioni BTC come strategia operativa nel tool (al posto del conto unico con TRX) e con quale quota del conto (40% = calo storico −8,9%).
-Già nel tool: segnali W3.2 BTC ed ETH e regole delle opzioni BTC sul capitale dell'utente. Mancano: scheda del conto senza TRX, 95% a W3.2 su BTC, quota del conto.
+- [x] Utente (23/12): ogni strategia ha un capitale suo di 60.000 $, si legge in %. Quindi capitale pieno, niente quota 40%.
+- [x] Pronto, non pubblicato: `radar/conto_opzioni.py` (registro `data/conto_opzioni.json`, nasce al primo giro dal giorno chiuso più recente), scheda in Posizioni al posto del conto unico con TRX (che resta solo come registro), Confronto strategie in % su 60.000 $, % in primo piano in Oggi e Posizioni.
+- [x] Suite completa verde, test col browser compresi (playwright per Python 1.63.0 in una cartella di prova); render 400/1280 chiaro e scuro.
+- [ ] Ok dell'utente sulla preview, poi pubblicazione sul ramo del sito (solo `radar tests`), giro e verifica sul sito.
+Da ricordare: a capitale pieno nel test il calo massimo è −21,7%, sotto il −10% per il 26% dei giorni.

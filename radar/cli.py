@@ -626,6 +626,10 @@ def daily() -> None:
     # 21/12/2026; una riga per giorno chiuso, mai riscritta. Legge i registri appena aggiornati; nessun ordine né avviso, W3.2 non cambia
     report["conto_unico"] = _soft("conto unico sulla carta", lambda: mod("conto_unico").giro(
         f, (eth or {}).get("f"), DATA_DIR, now, (report.get("opzioni") or {}).get("posizione")))
+    # W3.2 + opzioni BTC (radar/conto_opzioni.py, scelta dell'utente del 23/12/2026): la strategia su cui opera, conto suo da 60.000 $ letto
+    # in %. Prende il posto del conto unico in Posizioni; quello continua solo come registro (data/conto_unico.json, letto da fiducia)
+    report["conto_opzioni"] = _soft("W3.2 + opzioni BTC", lambda: mod("conto_opzioni").giro(
+        f, (eth or {}).get("f"), DATA_DIR, now, (report.get("opzioni") or {}).get("posizione")))
     report["scanner"] = (_soft("scanner settimanale", lambda: mod("scanner").giro(f, DATA_DIR))
                          or _soft("scanner (ultimo salvato)", lambda: mod("scanner").ultimo(DATA_DIR)))
     # flussi e deflussi spot delle monete dello Scanner (radar/flussi.py, richiesta dell'utente del 22/12/2026): una lettura al giorno,
@@ -646,7 +650,7 @@ def daily() -> None:
     # palestra giornaliera sulla carta (radar/palestra.py, research/palestra): dieci regole con TP ≤ 15% e SL ≤ 10% che imparano ogni
     # giorno; operano solo le titolari, in un conto di carta a parte. Nessun ordine, nessun avviso, W3.2 non cambia
     report["palestra"] = _soft("palestra giornaliera", lambda: mod("palestra").giro(report, DATA_DIR, now))
-    for k in ("levels", "liqmap", "orderbook", "preview", "cone", "livelli", "livelli_famiglie", "opzioni", "trx_carta", "conto_unico", "scanner", "scommesse", "emergenti_carta", "apprendimento", "fiducia", "palestra", "mercato", "opex", "onchain", "dollaro"):
+    for k in ("levels", "liqmap", "orderbook", "preview", "cone", "livelli", "livelli_famiglie", "opzioni", "trx_carta", "conto_unico", "conto_opzioni", "scanner", "scommesse", "emergenti_carta", "apprendimento", "fiducia", "palestra", "mercato", "opex", "onchain", "dollaro"):
         if report.get(k) is None:
             report.pop(k, None)
     # v2: solo stato e storico per la dashboard (messaggi Telegram di v2 eliminati il 25/11/2026; il calcolo degli eventi, mai

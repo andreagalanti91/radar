@@ -22,7 +22,7 @@ def ops_w32(a, r, eq, quota, close):
 
 q = ops_w32("BTC", rb, E1["BTC"], .5, fb.close) + ops_w32("ETH", re_, E1["ETH"], .5, fe.close)
 RW = "Una decisione a settimana, la domenica. Compra quando il prezzo è sopra la media a 40 settimane, la tendenza sale e il flusso è positivo; vende allo scoperto nel caso opposto. Esce se rompe la media a 21 settimane, se scatta lo stop a 2,5 ATR che segue il prezzo o se il mercato è surriscaldato. Metà conto su BTC, metà su ETH."
-salva("w32", "W3.2 (in uso sul sito)", "W3.2", RW, (E1["BTC"] + E1["ETH"]) / 2 * K0, q, 72236)
+salva("w32", "W3.2 da sola", "W3.2", RW, (E1["BTC"] + E1["ETH"]) / 2 * K0, q, 72236)
 for a, r in (("BTC", rb), ("ETH", re_)): salva(f"w32_{a.lower()}", f"W3.2 solo {a}", "W3.2", f"La stessa W3.2 con tutto il conto su {a}.", E1[a] * K0, ops_w32(a, r, E1[a], 1., FF[a].close))
 # opzioni: come wu.conto_opzioni, tenendo separati i pezzi
 RO = "W3.2 com'è, più un'opzione BTC comprata a ogni segnale di W3.2 su BTC (call se compra, put se vende). Si spende il 5% del conto BTC: è il massimo che si può perdere su quell'opzione."
@@ -56,7 +56,7 @@ def ops_opz(es, quota):
     return out
 
 
-salva("w32_opzioni", "W3.2 + opzioni BTC 5%", "W3.2", RO, (bO + E1["ETH"]) / 2 * K0, ops_btc_opz(.5) + ops_w32("ETH", re_, E1["ETH"], .5, fe.close), 158644, nota="14 opzioni in tutto; due sole operazioni fanno 40.800 $ dei 55.400 $ guadagnati con le opzioni.")
+salva("w32_opzioni", "W3.2 + opzioni BTC 5% (in uso)", "W3.2", RO, (bO + E1["ETH"]) / 2 * K0, ops_btc_opz(.5) + ops_w32("ETH", re_, E1["ETH"], .5, fe.close), 158644, nota="14 opzioni in tutto; due sole hanno dato il 73% del guadagno fatto con le opzioni.")
 so, eso = U.conto_opzioni(r0 * 0, fb["close"], OPZ, .05)
 salva("solo_opzioni", "Solo opzioni BTC, 5% per volta", "W3.2", "Solo le opzioni BTC sui segnali di W3.2, senza la posizione sul prezzo. Premio pari al 5% del conto ogni volta.", so * K0, ops_opz(eso, 1.), 37792)
 # TRX e conto unico
@@ -67,4 +67,4 @@ salva("trx", "TRX con filtro BTC", "W3.2", RT, X * K0, qt(1.))
 salva("w32_trx", "W3.2 + un sesto a TRX", "W3.2", "Cinque sesti a W3.2 su BTC ed ETH, un sesto a TRX con filtro BTC.", (5 / 12 * (E1["BTC"] + E1["ETH"]) + X / 6) * K0, ops_w32("BTC", rb, E1["BTC"], 5 / 12, fb.close) + ops_w32("ETH", re_, E1["ETH"], 5 / 12, fe.close) + qt(1 / 6), 74009)
 import json
 att = json.loads((RIC / "conto_unico/riferimento.json").read_text())["Conto unico"]["finale"]
-salva("conto_unico", "Conto unico (W3.2 + opzioni + TRX)", "W3.2", "Cinque dodicesimi a BTC con le opzioni, cinque dodicesimi a ETH, un sesto a TRX. È quello pubblicato in Posizioni, sulla carta.", (5 / 12 * (bO + E1["ETH"]) + X / 6) * K0, ops_btc_opz(5 / 12) + ops_w32("ETH", re_, E1["ETH"], 5 / 12, fe.close) + qt(1 / 6), att)
+salva("conto_unico", "Conto unico (W3.2 + opzioni + TRX)", "W3.2", "Cinque dodicesimi a BTC con le opzioni, cinque dodicesimi a ETH, un sesto a TRX.", (5 / 12 * (bO + E1["ETH"]) + X / 6) * K0, ops_btc_opz(5 / 12) + ops_w32("ETH", re_, E1["ETH"], 5 / 12, fe.close) + qt(1 / 6), att)
