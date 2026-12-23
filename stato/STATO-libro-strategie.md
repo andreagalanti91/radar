@@ -4,3 +4,4 @@ Richiesta: report di ogni strategia con operazioni, profitti, drawdown e prestaz
 - [x] Due Excel (12 e 6 MB, non in git): formule senza errori, 101 righe su 101 uguali ai conti Python, 85 pagine su 85 con somma operazioni = profitto.
 - [x] Correzione: A1–A3 (rotazioni BTC-oro) avevano un saldo pubblicato poco più basso del vero (mancava il primo giorno).
 - Regola di comunicazione: distinguere sempre «chiude in utile» da «supera le prove contro il caso».
+- Excel sostituiti da `Confronto_strategie.xlsx` e `Operazioni_complete.xlsx`: vedi `STATO-confronto-strategie.md`.

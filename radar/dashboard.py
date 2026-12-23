@@ -21,6 +21,8 @@ BRAND = ROOT / "brand"
 SEGUITI_DATI = ROOT / "data" / "seguiti"
 SEGUITI_ANALISI = ROOT / "research" / "wallet_seguiti"   # analisi descrittive scritte (campo "analisi" di elenco.json)
 WALLET_CONFIG = Path(__file__).with_name("wallet_config.json")   # Wallet reale: URL Supabase e chiave pubblica (supabase_config)
+NOTE_HTML = re.compile(r"^<!--(?!__).*?-->\n?", re.S | re.M)   # commenti a inizio riga; resta il segnaposto delle pagine
+CONFRONTO_DATI = Path(__file__).with_name("confronto")   # Confronto strategie: dati fissi (research/libro_strategie/sito.py)
 MANIFEST = {
     "name": "RadarSignal", "short_name": "RadarSignal",
     "description": "Segnali e analisi su crypto e mercati", "start_url": "./#oggi", "display": "standalone",
@@ -86,8 +88,12 @@ def render(report: dict, out: Path | None = None, standalone: bool = True) -> Pa
     sg = pubblica_seguiti(out.parent)
     if sg:
         report["_seguiti"] = sg
+    cf = pubblica_confronto(out.parent)
+    if cf:
+        report["_confronto"], report["_confronto_dati"] = cf
     sb = json_in_script(supabase_config())
     tpl, codice = parti_a_parte(tpl)   # codice di Scanner e Grafico (marcatori /*@parte:…*/ nel template)
+    tpl = NOTE_HTML.sub("", tpl)       # note di sviluppo del template: ~5 KB che chi legge non vede
     report["_js"] = {}
     for k, body in codice.items():
         files[f"{k}.js"] = body
@@ -115,6 +121,25 @@ def render(report: dict, out: Path | None = None, standalone: bool = True) -> Pa
             shutil.copy(BRAND / name, out.parent / name)
         (out.parent / "manifest.webmanifest").write_text(json.dumps(MANIFEST, indent=1))
     return out
+
+
+def pubblica_confronto(site: Path) -> tuple[str, dict] | None:
+    """Confronto strategie (voce di «Altro», 23/12/2026): site/confronto.js (CSS e JS di radar/pages/confronto.*) e site/confronto/
+    (radar/confronto/, dati fissi da research/libro_strategie/sito.py). Ritorna ("confronto.js?v=impronta", {"v": impronta dei dati})
+    o None se manca qualcosa: la voce resta nascosta e il resto del sito si pubblica lo stesso."""
+    js, css = PAGES / "confronto.js", PAGES / "confronto.css"
+    try:
+        dati = (CONFRONTO_DATI / "confronto.json").read_text(encoding="utf-8")
+        n = len(json.loads(dati)["S"])
+        if not n:
+            return None
+        shutil.copytree(CONFRONTO_DATI, site / "confronto", dirs_exist_ok=True)
+        body = _js_stile(css.read_text(encoding="utf-8")) + js.read_text(encoding="utf-8")
+        (site / "confronto.js").write_text(body, encoding="utf-8")
+        return f"confronto.js?v={_impronta(body)}", {"v": _impronta(dati)}
+    except (OSError, ValueError, KeyError) as e:
+        print(f"[dashboard] Confronto strategie non pubblicato: {e!r}")
+        return None
 
 
 def pubblica_seguiti(site: Path, dati: Path | None = None) -> str | None:

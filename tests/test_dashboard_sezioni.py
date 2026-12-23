@@ -1,4 +1,4 @@
-"""Struttura delle sezioni (radar/dashboard_template.html): menu a 7 voci (22/12/2026: Oggi, Posizioni, Opzioni, Scanner, Grafico, Notizie, Altro; in Altro Wallet, CopyTrading, Simulatore e Palestra) uguale su telefono e desktop, Book e "Come funziona"
+"""Struttura delle sezioni (radar/dashboard_template.html): menu a 7 voci (22/12/2026: Oggi, Posizioni, Opzioni, Scanner, Grafico, Notizie, Altro; in Altro Wallet, CopyTrading, Simulatore, Palestra e Confronto strategie) uguale su telefono e desktop, Book e "Come funziona"
 fuori dal menu, vecchi indirizzi reindirizzati, Liquidazioni pagina a sé, card di Oggi con le diciture obbligatorie. Niente rete."""
 import re
 import tempfile
@@ -10,7 +10,7 @@ from radar.dashboard import render
 ROOT = Path(__file__).resolve().parents[1]
 T = (ROOT / "radar" / "dashboard_template.html").read_text()
 MENU = [("oggi", "Oggi"), ("posizioni", "Posizioni"), ("opzioni", "Opzioni"), ("scanner", "Scanner"), ("grafico", "Grafico"), ("notizie", "Notizie"), ("altro", "Altro")]   # 22/12/2026 (utente)
-ALTRO = [("wallet", "Wallet"), ("seguiti", "CopyTrading"), ("simulatore", "Simulatore"), ("palestra", "Palestra")]   # dentro Altro (Palestra dal 22/12/2026); «CopyTrading» era «Wallet seguiti»
+ALTRO = [("wallet", "Wallet"), ("seguiti", "CopyTrading"), ("simulatore", "Simulatore"), ("palestra", "Palestra"), ("confronto", "Confronto strategie")]   # dentro Altro (Palestra dal 22/12/2026); «CopyTrading» era «Wallet seguiti»
 CORTE = {"Liquidazioni": "Liquid."}   # etichette accorciate nella barra in basso del telefono
 
 
@@ -21,11 +21,11 @@ def _nav(src, pat):
 
 class TestMenu(unittest.TestCase):
     def test_sette_voci_stesso_ordine(self):
-        for pat, short, extra in ((r'<aside class="side">.*?<nav aria-label="Sezioni">(.*?)</nav>', {}, ALTRO), (r'<nav class="tabbar" aria-label="Sezioni">(.*?)</nav>', CORTE, [])):
+        for pat, short, extra, menu in ((r'<aside class="side">.*?<nav aria-label="Sezioni">(.*?)</nav>', {}, ALTRO, MENU[:-1]), (r'<nav class="tabbar" aria-label="Sezioni">(.*?)</nav>', CORTE, [], MENU)):
             box, links = _nav(T, pat)
-            self.assertEqual([(h, t) for h, v, t in links], [(h, short.get(t, t)) for h, t in MENU + extra])   # sul desktop le quattro sezioni di Altro stanno sotto la voce
+            self.assertEqual([(h, t) for h, v, t in links], [(h, short.get(t, t)) for h, t in menu + extra])   # sul desktop «Altro» è una voce richiudibile (summary), non un link
             self.assertTrue(all(h == v for h, v, _ in links))
-            self.assertEqual(box.count("<a "), len(MENU + extra))
+            self.assertEqual(box.count("<a "), len(menu + extra))
             for w in ("Book", "Come funziona", "Storico", "#book", "#metodo", "Liquid", "#liquidazioni", "Wallet seguiti"):
                 self.assertNotIn(w, box)
         self.assertNotIn("Navigazione", T)
@@ -69,7 +69,7 @@ class TestMenu(unittest.TestCase):
         self.assertIn('history.replaceState(null, "", "#" + ok)', T)            # l'indirizzo vecchio viene riscritto
         views = re.search(r"const VIEWS = \[([^\]]*)\]", T).group(1)
         self.assertEqual(re.findall(r'"(\w+)"', views), ["oggi", "posizioni", "wallet", "scanner", "grafico", "simulatore", "notizie", "altro", "palestra", "metodo", "profilo"])   # Profilo dal 27/11/2026: dall'avatar, fuori dalla barra
-        self.assertIn('.concat(OPZIONI_ON ? ["opzioni"] : [], LIQ_ON ? ["liquidazioni"] : [], BOOK_ON ? ["book"] : [], SEG_ON ? ["seguiti"] : [])', T)   # Wallet seguiti dal 05/12/2026; Breve tolta il 14/12/2026
+        self.assertIn('.concat(OPZIONI_ON ? ["opzioni"] : [], LIQ_ON ? ["liquidazioni"] : [], BOOK_ON ? ["book"] : [], SEG_ON ? ["seguiti"] : [], R._confronto ? ["confronto"] : [])', T)   # Wallet seguiti dal 05/12/2026; Breve tolta il 14/12/2026
         self.assertIn('breve: "posizioni"', alias)                               # #breve: registro delle operazioni brevi in Posizioni
         self.assertIn('opzioni: OPZIONI_ON ? "opzioni" : "oggi"', alias)            # #opzioni porta a Oggi finché OPZIONI_ON = false
 
