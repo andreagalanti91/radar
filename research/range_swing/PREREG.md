@@ -30,3 +30,14 @@ utile; p corretto Holm <0,05 contro 2.000 ingressi casuali (stesso anno, lato, d
 **Controlli** 1) stessa ricerca su BTC con i giorni rimescolati (20 serie): il miglior voto vero deve superare quello del caso; 2) ogni anno dal
 2020 scelta della migliore sugli anni prima e uso nell'anno dopo; 3) utile per numero di conferme. Confronto finale con W3.2 e con BTC tenuto.
 Nessuna modifica al tool: solo studio.
+
+## Aggiunta 1 (24/12/2026, dopo la prova del 2023–26 e PRIMA dei controlli che seguono)
+Esito della prova: 0/7 promosse. La finalista 1 (1h, range della settimana precedente, riconquista del mid, lato del VWAP mensile, obiettivo estremo
+opposto, stop doppio, long e short) passa tutto tranne ETH. Controlli sulla SOLA finalista 1, senza cambiare nulla della regola né scegliere varianti:
+a) riscrittura indipendente in Python puro: stesse operazioni; b) vicine a un passo: quota in utile e mediana nel 2018–22 e nel 2023–26; c) settimana che
+comincia negli altri 6 giorni; d) costi doppi e tripli; ingresso 15, 30, 60 minuti dopo; e) stessa regola su altre 10 monete liquide (BNB, SOL, XRP, ADA, DOGE, LTC,
+LINK, BCH, TRX, AVAX; dati dal loro inizio, funding fisso 0,03% al giorno per i long); f) senza le 5 operazioni migliori; g) rischio 1, 2, 3, 5% per
+operazione con calo storico e calo al 95° percentile su 5.000 riordini a blocchi di 5; h) unita alla W3.2 (stesso periodo): correlazione dei mesi.
+Giudizio: «solida su BTC» se a) identica, b) ≥70% delle vicine in utile in entrambi i periodi, c) ≥5 giorni su 6 in utile in entrambi i periodi, d) in utile con costi
+doppi e ritardo di 30 minuti in entrambi i periodi, f) in utile in entrambi i periodi. «Valida anche altrove» se e) ≥7 monete su 10 in utile. Altrimenti si dice cosa manca.
+Resta in ogni caso una sola candidata sopravvissuta su 146.880 combinazioni provate: prima di usarla con denaro serve la prova sulla carta.
