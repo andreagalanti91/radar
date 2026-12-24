@@ -30,7 +30,8 @@ def ricerca(D, ex):
     F = finaliste(v); json.dump(F, open("finaliste.json", "w"))
     print(pd.DataFrame([{**riga(R, f), "voto": round(float(v[f]), 2), "mar": round(float(mar[f]), 2), "vicine": round(float(med[f]), 2)} for f in F]).to_string())
     for nm, ax, lab in (("timeframe", 0, TFS), ("range", 1, rs.RANGE), ("ingresso", 2, rs.SETUP), ("filtro", 3, rs.FILTRO), ("uscita", 4, rs.USCITA), ("stop", 5, ["strutturale", "doppio"]), ("lato", 6, rs.LATO)):
-        g = R[..., 0] >= 20; ax_ = tuple(k for k in range(7) if k != ax); print(nm, {l: (round(float((R[..., 2] > 1)[np.take(np.indices(g.shape)[ax], 0, 0) * 0 == 0][0]) if False else float(np.where(g, R[..., 2] > 1, 0).sum(ax_)[i] / max(1, g.sum(ax_)[i])), 2), int(np.where(amm, 1, 0).sum(ax_)[i])) for i, l in enumerate(lab)})
+        g = R[..., 0] >= 20; ax_ = tuple(k for k in range(7) if k != ax); u = (g & (R[..., 2] > 1)).sum(ax_) / np.maximum(1, g.sum(ax_)); z = amm.sum(ax_)
+        print(nm, "| quota in utile e ammesse:", {l: (round(float(u[i]), 2), int(z[i])) for i, l in enumerate(lab)})
 def mescola(d, seme):
     g = np.random.default_rng(seme); n = len(d) // 96 * 96; X = d.iloc[:n]; rif = np.r_[X.open.iloc[0], X.close.values[95:-1:96]]; ord_ = g.permutation(n // 96); out = {}
     rel = {k: X[k].values.reshape(-1, 96) / rif[:, None] for k in ("open", "high", "low", "close")}; base = X.open.iloc[0] * np.r_[1, np.cumprod(rel["close"][ord_, -1])[:-1]]
