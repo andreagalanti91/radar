@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "aggiornato_il": "2026-12-24T00:03:44Z",
+ "aggiornato_il": "2026-12-24T01:03:39Z",
  "giorno": "2026-12-24",
  "criteri": "research/wallet_seguiti/CRITERI.md, Parte 4",
  "wallet": {
@@ -90,7 +90,7 @@
     {
      "giorno": "2026-12-24",
      "livello": "osservare",
-     "leva": 2.023
+     "leva": 2.025
     }
    ],
    "livello_oggi": "osservare",
@@ -98,7 +98,7 @@
     {
      "codice": "calo",
      "livello": "osservare",
-     "motivo": "calo 90 g 18,0% (riferimento 15,2%)"
+     "motivo": "calo 90 g 24,1% (riferimento 15,2%)"
     },
     {
      "codice": "stile",
@@ -107,28 +107,28 @@
     }
    ],
    "misure": {
-    "valore_conto": 2826601.19,
-    "esposizione": 5716989.32,
-    "leva": 2.023,
-    "leva_mediana_7": 2.023,
+    "valore_conto": 2812795.31,
+    "esposizione": 5696573.93,
+    "leva": 2.025,
+    "leva_mediana_7": 2.025,
     "twr_30": {
-     "rendimento": 0.08133247422131418,
-     "calo": 0.18024042730543055,
+     "rendimento": 0.07605095575595056,
+     "calo": 0.24105013758283622,
      "copertura_g": 31.0,
      "n_punti": 32
     },
     "twr_90": {
-     "rendimento": 0.2968995208747187,
-     "calo": 0.18024042730543066,
+     "rendimento": 0.2905651150092574,
+     "calo": 0.24105013758283633,
      "copertura_g": 92.0,
      "n_punti": 58
     },
     "variazione_7g": {
      "dal": "2026-12-16",
-     "valore_inizio": 2486975.82,
-     "valore_fine": 2826601.19,
-     "variazione": 339625.37,
-     "risultato": 339625.37,
+     "valore_inizio": 2302492.12,
+     "valore_fine": 2812795.31,
+     "variazione": 510303.19,
+     "risultato": 510303.19,
      "flussi": 0,
      "prelievi_netti": 0.0,
      "altro": 0.0,
@@ -146,7 +146,7 @@
     "quota_btc_eth": 0.4883357777164927,
     "liquidato_7g": 0
    },
-   "motivo": "calo 90 g 18,0% (riferimento 15,2%); stile fuori profilo: leva 2,02 (profilo 0,04)",
+   "motivo": "calo 90 g 24,1% (riferimento 15,2%); stile fuori profilo: leva 2,02 (profilo 0,04)",
    "indirizzo": "0x2fcb6898d5a0623de19c3691904927685014c4d8",
    "nome": "Wallet 1",
    "seguito": false,
@@ -158,7 +158,7 @@
     "btc_eth": 0.352,
     "nota": "calo degli ultimi 365 giorni"
    },
-   "aggiornato_dati": "2026-12-24T00:02:34Z"
+   "aggiornato_dati": "2026-12-24T01:02:30Z"
   },
   "0x1271bf72a18549ee6d2ea3ab7e5dd4ae1c4eb05f": {
    "stato": "da osservare",
@@ -246,7 +246,7 @@
     {
      "giorno": "2026-12-24",
      "livello": "osservare",
-     "leva": 0.284
+     "leva": 0.282
     }
    ],
    "livello_oggi": "osservare",
@@ -254,38 +254,38 @@
     {
      "codice": "rendimento",
      "livello": "osservare",
-     "motivo": "rendimento 30 g −8,9%, 90 g +6,2%"
+     "motivo": "rendimento 30 g −8,8%, 90 g +6,4%"
     }
    ],
    "misure": {
-    "valore_conto": 406700.46,
-    "esposizione": 115672.5,
-    "leva": 0.284,
-    "leva_mediana_7": 0.284,
+    "valore_conto": 407319.95,
+    "esposizione": 115042.5,
+    "leva": 0.282,
+    "leva_mediana_7": 0.282,
     "twr_30": {
-     "rendimento": -0.08925053177081832,
+     "rendimento": -0.08786326953838008,
      "calo": 0.09898086272562023,
      "copertura_g": 31.0,
      "n_punti": 32
     },
     "twr_90": {
-     "rendimento": 0.062457614773485215,
+     "rendimento": 0.06407596029435325,
      "calo": 0.1050836148491412,
      "copertura_g": 92.0,
      "n_punti": 58
     },
     "variazione_7g": {
      "dal": "2026-12-16",
-     "valore_inizio": 413144.05,
-     "valore_fine": 406700.46,
-     "variazione": -6443.59,
-     "risultato": -6443.59,
+     "valore_inizio": 413829.04,
+     "valore_fine": 407319.95,
+     "variazione": -6509.09,
+     "risultato": -6509.09,
      "flussi": 0,
      "prelievi_netti": 0.0,
      "altro": 0.0,
      "fonte_flussi": "registro"
     },
-    "giorni_senza_esecuzioni": 20.7,
+    "giorni_senza_esecuzioni": 20.8,
     "posizione_aperta": true,
     "ritmo": {
      "aperture_mese": 5.33,
@@ -297,7 +297,7 @@
     "quota_btc_eth": 0.0,
     "liquidato_7g": 0
    },
-   "motivo": "rendimento 30 g −8,9%, 90 g +6,2%",
+   "motivo": "rendimento 30 g −8,8%, 90 g +6,4%",
    "indirizzo": "0x1271bf72a18549ee6d2ea3ab7e5dd4ae1c4eb05f",
    "nome": "Wallet 2",
    "seguito": false,
@@ -308,7 +308,7 @@
     "leva": 0.157,
     "btc_eth": 0.0
    },
-   "aggiornato_dati": "2026-12-24T00:02:40Z"
+   "aggiornato_dati": "2026-12-24T01:02:36Z"
   },
   "0x21eaaee21905a7b9fbbb093caba2ee27fc1e9352": {
    "stato": "valido",
@@ -396,24 +396,24 @@
     {
      "giorno": "2026-12-24",
      "livello": "valido",
-     "leva": 1.848
+     "leva": 1.839
     }
    ],
    "livello_oggi": "valido",
    "condizioni": [],
    "misure": {
-    "valore_conto": 1803564.46,
-    "esposizione": 3333220.21,
-    "leva": 1.848,
+    "valore_conto": 1805929.09,
+    "esposizione": 3320696.33,
+    "leva": 1.839,
     "leva_mediana_7": 1.527,
     "twr_30": {
-     "rendimento": 0.2865938862202144,
+     "rendimento": 0.28828072279780637,
      "calo": 0.04512368262126143,
      "copertura_g": 31.0,
      "n_punti": 32
     },
     "twr_90": {
-     "rendimento": 0.6739264245648868,
+     "rendimento": 0.6761210878159685,
      "calo": 0.04692777367853063,
      "copertura_g": 92.0,
      "n_punti": 57
@@ -421,9 +421,9 @@
     "variazione_7g": {
      "dal": "2026-12-16",
      "valore_inizio": 1836267.68,
-     "valore_fine": 1803564.46,
-     "variazione": -32703.22,
-     "risultato": -32703.22,
+     "valore_fine": 1805929.09,
+     "variazione": -30338.59,
+     "risultato": -30338.59,
      "flussi": 0,
      "prelievi_netti": 0.0,
      "altro": 0.0,
@@ -452,7 +452,7 @@
     "leva": 1.538,
     "btc_eth": 0.674
    },
-   "aggiornato_dati": "2026-12-24T00:02:46Z"
+   "aggiornato_dati": "2026-12-24T01:02:42Z"
   },
   "0x99b807575a97d8bc68e758fea7ae311a828ec23b": {
    "stato": "valido",
@@ -476,7 +476,7 @@
    "nome": "Wallet osservato",
    "seguito": false,
    "profilo": null,
-   "aggiornato_dati": "2026-12-24T00:03:37Z"
+   "aggiornato_dati": "2026-12-24T01:03:33Z"
   }
  },
  "proposte": [],
