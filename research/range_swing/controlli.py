@@ -4,11 +4,11 @@ import numpy as np, pandas as pd, rs, run
 from concurrent.futures import ThreadPoolExecutor
 TFn, RG, CF = "1h", 3, (1, 3, 2, 1, 2); PER = {"2018-22": ("2018-01-01", "2023-01-01"), "2023-26": ("2023-01-01", "2026-12-24")}
 def rias(t, **k): c = rs.conto(t, **k); return f"op {c['n']:3d} vinte {c['wr']*100:4.1f}% fine {c['fine']:7.0f} calo {c['dd']*100:4.1f}% PF {c['pf']:.2f} media {t.r.mean()*100:+.2f}%"
-def indipendente(d, da, a):
+def indipendente(d, da, a, ore=1, mult=2, giorni=14):
     """Riscrittura senza guardare il motore: settimana lun-dom UTC, candele 1h, ingressi e uscite a mano."""
-    d = d[:len(d) // 96 * 96]; h = d.resample("1h").agg(dict(open="first", high="max", low="min", close="last")); w = d.groupby(d.index.normalize() - pd.to_timedelta(d.index.weekday, unit="D")).agg(dict(high="max", low="min"))
+    d = d[:len(d) // 96 * 96]; h = d.resample(f"{ore}h").agg(dict(open="first", high="max", low="min", close="last")); w = d.groupby(d.index.normalize() - pd.to_timedelta(d.index.weekday, unit="D")).agg(dict(high="max", low="min"))
     lun = h.index.normalize() - pd.to_timedelta(h.index.weekday, unit="D"); W = w.shift(1); hi = W.high.reindex(lun).values; lo = W.low.reindex(lun).values
-    tp = (d.high + d.low + d.close) / 3; k = d.index.to_period("M"); vw = ((tp * d.q).groupby(k).cumsum() / d.q.groupby(k).cumsum()).ffill().values[3::4]
+    tp = (d.high + d.low + d.close) / 3; k = d.index.to_period("M"); vw = ((tp * d.q).groupby(k).cumsum() / d.q.groupby(k).cumsum()).ffill().values[4 * ore - 1::4 * ore]
     O, H, L, C = (h[x].values for x in ("open", "high", "low", "close")); pc = np.r_[H[0] - L[0], 0 * C[1:]]; tr = np.r_[H[0] - L[0], np.maximum(H[1:], C[:-1]) - np.minimum(L[1:], C[:-1])]; at = pc
     at[0] = tr[0]
     for i in range(1, len(tr)): at[i] = (at[i - 1] * 13 + tr[i]) / 14
@@ -23,13 +23,13 @@ def indipendente(d, da, a):
         elif ta and not tb: basso, alto = False, True
         elif ta and tb: basso = alto = False
         if not seg or (C[i] - vw[i]) * seg <= 0: continue
-        e = (i + 1) * 4
+        e = (i + 1) * 4 * ore
         if not (e0 <= e < e1) or e <= ultimo: continue
-        p = q["open"][e]; s = (L[i - 4:i + 1].min() - at[i] / 4) if seg > 0 else (H[i - 4:i + 1].max() + at[i] / 4); r = 2 * (p - s) * seg / p; T = hi[i] if seg > 0 else lo[i]; g = (T - p) * seg / p
+        p = q["open"][e]; s = (L[i - 4:i + 1].min() - at[i] / 4) if seg > 0 else (H[i - 4:i + 1].max() + at[i] / 4); r = mult * (p - s) * seg / p; T = hi[i] if seg > 0 else lo[i]; g = (T - p) * seg / p
         if r <= 0: continue
         r = max(r, .005)
         if r > .10 or g < .007: continue
-        S = p * (1 - seg * r); f = min(e + 14 * 96, e1); x = f - 1; px = q["close"][x]
+        S = p * (1 - seg * r); f = min(e + giorni * 96, e1); x = f - 1; px = q["close"][x]
         for j in range(e, f):
             if (q["low"][j] <= S) if seg > 0 else (q["high"][j] >= S): x = j; px = min(S, q["open"][j]) if seg > 0 else max(S, q["open"][j]); break
             if (q["high"][j] >= T) if seg > 0 else (q["low"][j] <= T): x = j; px = T; break

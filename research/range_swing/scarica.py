@@ -16,7 +16,7 @@ def pagina(a):
     raise err
 def main(s, da="2017-10-01", a="2026-12-24"):
     t0, t1 = (int(pd.Timestamp(x).timestamp() * 1000) for x in (da, a))
-    with ThreadPoolExecutor(6) as p:
+    with ThreadPoolExecutor(4) as p:
         r = [x for g in p.map(pagina, [(s, t) for t in range(t0, t1, 1000 * MS)]) for x in g]
     d = pd.DataFrame([[pd.Timestamp(x[0], unit="ms"), *map(float, (x[1], x[2], x[3], x[4], x[7], x[10]))] for x in r],
                      columns=["t", "open", "high", "low", "close", "q", "tbq"]).drop_duplicates("t").sort_values("t")

@@ -26,3 +26,6 @@ print("A) vinte>=55%, calo<=15%, migliori rendimento/calo"); print(pd.DataFrame(
 print("B) stesse, in utile anche su ETH"); print(pd.DataFrame(migliori(np.where(ok & (W[..., 2] > 1), mar, -np.inf), 6)).to_string())
 print("C) migliore per timeframe (vinte>=55, calo<=15)"); print(pd.DataFrame([x for i in range(4) for x in migliori(np.where((np.arange(4) == i).reshape(4, 1, 1, 1, 1, 1, 1) & ok, mar, -np.inf), 1)]).to_string())
 print("D) piu' guadagno, calo<=25%, qualunque quota di vinte"); print(pd.DataFrame(migliori(np.where(u2 & (T[..., 3] <= .25), e, -np.inf), 8)).to_string())
+json.dump({"A": migliori(np.where(ok, mar, -np.inf), 12), "D": migliori(np.where(u2 & (T[..., 3] <= .25), e, -np.inf), 12), "F": [r(f) for f in json.load(open("finaliste.json"))]}, open("cache/altre.json", "w"))
+def tf_(c): return [[run.TFS[i], p, int(R[i, 3][c][0]), float(R[i, 3][c][1]), float(R[i, 3][c][2] * 1e4), float(R[i, 3][c][3]), float(R[i, 3][c][4])] for i in range(4) for p, R in (("2018–2026", T), ("2018–2022", X), ("2023–2026", Y))]
+json.dump({"4h": tf_((1, 3, 2, 0, 2)), "1h": tf_((1, 15, 5, 0, 2))}, open("cache/tf.json", "w"))
