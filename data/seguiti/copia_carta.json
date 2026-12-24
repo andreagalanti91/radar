@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "aggiornato_il": "2026-12-24T20:03:43Z",
+ "aggiornato_il": "2026-12-24T21:03:43Z",
  "solo_carta": true,
  "avvertenza": "Copia simulata sulla carta: nessun ordine reale, nessuna chiave, nessuna chiamata autenticata.",
  "regole": {
@@ -48,70 +48,70 @@
    "avvio_ms": 1797875252987,
    "avvio_il": "2026-12-21T17:47:32Z",
    "capitale_iniziale": 10000.0,
-   "contanti": 17778.994934,
-   "equity": 10038.83,
-   "rendimento_pct": 0.388,
+   "contanti": 17779.091835,
+   "equity": 10025.76,
+   "rendimento_pct": 0.258,
    "posizioni": {
     "BTC": {
      "monete": -0.18428863185485564,
      "ingresso": 46248.54,
-     "funding": 5.664,
+     "funding": 5.7758,
      "aperta_il": "2026-12-21T17:47:32Z",
-     "prezzo": 48356.5,
-     "valore": -8911.55,
-     "quota_pct": -88.77,
-     "non_realizzato": -388.47
+     "prezzo": 48557.5,
+     "valore": -8948.6,
+     "quota_pct": -89.26,
+     "non_realizzato": -425.52
     },
     "ZEC": {
      "monete": 1.5705766051670718,
      "ingresso": 621.79574,
-     "funding": -2.3963,
+     "funding": -2.4112,
      "aperta_il": "2026-12-21T17:47:32Z",
-     "prezzo": 745.835,
-     "valore": 1171.39,
-     "quota_pct": 11.67,
-     "non_realizzato": 194.81
+     "prezzo": 761.035,
+     "valore": 1195.26,
+     "quota_pct": 11.92,
+     "non_realizzato": 218.69
     }
    },
-   "esposizione": 10082.94,
-   "leva": 1.004,
+   "esposizione": 10143.86,
+   "leva": 1.012,
    "totali": {
     "commissioni": 5.275,
     "slittamento": 5.863,
-    "funding": 3.268,
+    "funding": 3.3649,
     "realizzato": 234.4998,
     "n_operazioni": 7
    },
    "picco_equity": 10317.02255454101,
    "calo_max_pct": 4.558,
-   "calo_attuale_pct": 2.696,
+   "calo_attuale_pct": 2.823,
    "wallet": {
-    "fattore": 1.0022329249714548,
+    "fattore": 1.0003753092984715,
     "rif": {
      "giorno": "2026-12-24",
-     "valore": 1769846.62,
-     "risultato": 1491405.4
+     "valore": 1766566.25,
+     "risultato": 1488125.03
     },
-    "rendimento_pct": 0.223,
-    "fattore_copiabile": 1.0051276131824372,
+    "rendimento_pct": 0.038,
+    "fattore_copiabile": 1.0024428307702828,
     "pnl": {
      "ETH": 692677.88,
-     "BTC": 553165.84,
+     "BTC": 544268.6,
      "xyz:GOLD": 14658.72,
      "HYPE": 85520.96,
      "SOL": 49403.26,
      "xyz:SILVER": 3092.84,
      "xyz:CL": -115.46,
-     "LIT": 56608.3,
-     "ENA": 102565.8,
+     "LIT": 56600.53,
+     "ENA": 101938.41,
      "xyz:NVDA": 3075.33,
-     "ZEC": 79742.1,
-     "xyz:GOOGL": 173.07,
+     "ZEC": 83653.84,
+     "xyz:GOOGL": 13.12,
      "xyz:ANT": 11727.04,
-     "GRASS": -18657.06,
-     "xyz:HOOD": -19759.47,
-     "xyz:SP500": 11676.53,
-     "para:DRV": 2041.46
+     "GRASS": -17160.8,
+     "xyz:HOOD": -19785.68,
+     "xyz:SP500": 11514.09,
+     "para:DRV": 1848.64
     },
     "ammesse": [
      "BTC",
@@ -120,44 +120,44 @@
      "SOL",
      "ZEC"
     ],
-    "valore_prec": 1769846.62,
-    "scala_prec": 0.9482324207671686,
-    "rendimento_copiabile_pct": 0.513,
-    "quota_somma": 4183.531378941819,
-    "quota_n": 87
+    "valore_prec": 1766566.25,
+    "scala_prec": 0.9400059642583907,
+    "rendimento_copiabile_pct": 0.244,
+    "quota_somma": 4237.526729578387,
+    "quota_n": 88
    },
    "confronto": {
     "dal": "2026-12-21T17:47:32Z",
-    "giorni": 3.09,
-    "rendimento_copia_pct": 0.388,
-    "rendimento_wallet_copiabile_pct": 0.513,
-    "rendimento_wallet_pct": 0.223,
-    "scarto_punti": -0.125,
-    "scarto_intero_wallet_punti": 0.165,
+    "giorni": 3.14,
+    "rendimento_copia_pct": 0.258,
+    "rendimento_wallet_copiabile_pct": 0.244,
+    "rendimento_wallet_pct": 0.038,
+    "scarto_punti": 0.014,
+    "scarto_intero_wallet_punti": 0.22,
     "nota_copiabile": "Rendimento del wallet sulle sole monete ammesse dalla copia, ponderato nel tempo: a ogni giro r = scala del tetto 1x del giro precedente × Σ ΔP&L delle monete ammesse (prima o adesso) / valore del conto del wallet al giro precedente. Il P&L per moneta viene dal documento seguiti (netto delle operazioni + non realizzato delle posizioni). Approssimazioni: il non realizzato è al prezzo del documento (minuti prima del mid della copia); se seguiti ricalcola le operazioni passate la differenza entra nel giro in cui accade; le monete già escluse restano fuori anche per il tratto prima dell'esclusione.",
     "calo_max_copia_pct": 4.558,
     "ritardo_medio_ore": 0.58,
     "n_ritardi_misurati": 3,
     "costo_ritardo_medio_bp": -55.2,
-    "quota_esposizione_wallet_copiabile_pct": 53.9,
-    "quota_esposizione_wallet_copiabile_media_pct": 48.1,
-    "leva_wallet": 1.956,
-    "scala_tetto": 0.9482
+    "quota_esposizione_wallet_copiabile_pct": 54.0,
+    "quota_esposizione_wallet_copiabile_media_pct": 48.2,
+    "leva_wallet": 1.968,
+    "scala_tetto": 0.94
    },
    "giri": {
-    "n_operati": 87,
+    "n_operati": 88,
     "n_non_operati": 0,
-    "ultimo_operato_ms": 1798142623889,
-    "ultimo_operato_il": "2026-12-24T20:03:43Z",
+    "ultimo_operato_ms": 1798146223291,
+    "ultimo_operato_il": "2026-12-24T21:03:43Z",
     "buchi_oltre_6h": [],
     "buco_in_corso_ore": 0.0,
-    "ultimo_documento_ms": 1798142565983
+    "ultimo_documento_ms": 1798146164396
    },
    "ultimo_giro": {
-    "il": "2026-12-24T20:03:43Z",
+    "il": "2026-12-24T21:03:43Z",
     "esito": "operato",
     "motivo": null,
-    "documento_il": "2026-12-24T20:02:45Z",
+    "documento_il": "2026-12-24T21:02:44Z",
     "operazioni": [],
     "esclusi": {
      "xyz:SP500": "mercato fuori dal dex principale (HIP-3)",
@@ -165,13 +165,13 @@
      "GRASS": "volume 24 h 0,7 M$ sotto 50 M$",
      "xyz:HOOD": "mercato fuori dal dex principale (HIP-3)",
      "para:DRV": "mercato fuori dal dex principale (HIP-3)",
-     "ENA": "volume 24 h 17,3 M$ sotto 50 M$",
-     "LIT": "volume 24 h 14,0 M$ sotto 50 M$"
+     "ENA": "volume 24 h 17,5 M$ sotto 50 M$",
+     "LIT": "volume 24 h 13,7 M$ sotto 50 M$"
     },
-    "scala_tetto": 0.9482,
+    "scala_tetto": 0.94,
     "obiettivi": {
-     "BTC": -8906.91,
-     "ZEC": 1122.39
+     "BTC": -8882.09,
+     "ZEC": 1134.15
     }
    },
    "serie": {
@@ -791,6 +791,13 @@
       0.388,
       0.223,
       0.513
+     ],
+     [
+      "2026-12-24T21:03Z",
+      10025.76,
+      0.258,
+      0.038,
+      0.244
      ]
     ]
    },
@@ -919,12 +926,12 @@
    "criteri": {
     "durata": {
      "regola": "almeno 8 settimane di copia",
-     "valore": 0.44,
+     "valore": 0.45,
      "esito": "in_corso"
     },
     "scarto": {
      "regola": "|scarto| ≤ 3 punti fra la copia e il wallet sulle sole monete copiate (fedeltà della copia)",
-     "valore": -0.125,
+     "valore": 0.014,
      "esito": "in_corso"
     },
     "calo": {
@@ -940,7 +947,7 @@
     "soddisfatti": false,
     "copertura": {
      "regola": "quota media dell'esposizione del wallet copiabile ≥ 50%",
-     "valore": 48.1,
+     "valore": 48.2,
      "esito": false,
      "bloccante": false,
      "nota": "Solo informativo: sotto il 50% la copia segue una parte minoritaria del wallet."
