@@ -41,3 +41,11 @@ operazione con calo storico e calo al 95° percentile su 5.000 riordini a blocch
 Giudizio: «solida su BTC» se a) identica, b) ≥70% delle vicine in utile in entrambi i periodi, c) ≥5 giorni su 6 in utile in entrambi i periodi, d) in utile con costi
 doppi e ritardo di 30 minuti in entrambi i periodi, f) in utile in entrambi i periodi. «Valida anche altrove» se e) ≥7 monete su 10 in utile. Altrimenti si dice cosa manca.
 Resta in ogni caso una sola candidata sopravvissuta su 146.880 combinazioni provate: prima di usarla con denaro serve la prova sulla carta.
+
+## Aggiunta 2 (24/12/2026, richiesta dell'utente «se danno profitto dimmelo, fai check anche delle altre»; PRIMA dei controlli che seguono)
+Censimento a posteriori di tutte le combinazioni su 2018–26 (altre.py): serve a dire quali guadagnano, NON è una prova fuori campione. Esito dell'aggiunta 1 per
+la finalista 1: a, d, f superati; b (63% delle vicine nel 2023–26) e c (1 inizio settimana su 6) non superati.
+Quattro regole trovate a posteriori ricevono gli stessi controlli c, d, e: V4 = 4h, settimana prec., riconquista del mid, M, obiettivo pieno, stop strutturale;
+V5 = 1h, settimana prec., riconquista del mid, >=4 conferme, 2R, stop strutturale; V12 = 12h, 20 candele, ritorno al VWAP mese, >=3 conferme, POC,
+strutturale; V1D = 1D, settimana prec., ritorno al POC, Y, primo obiettivo, doppio. In più: miglior rendimento/calo a posteriori (vinte >=55%, calo <=15%, utile nei
+due periodi) su 20 serie con i giorni rimescolati contro quello vero; e scelta anno per anno già fatta (run.py anni). Nessuna di queste può essere «promossa»: solo «da provare sulla carta».
