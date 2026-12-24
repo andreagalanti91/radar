@@ -23,3 +23,9 @@ Sono state trovate guardando tutto il 2018–2026: da provare sulla carta, non p
   Il range settimanale batte quello a 20–100 candele e l'ultimo swing; il rientro nel range e il ritorno sul VWAP da soli perdono quasi sempre dopo il 2023.
 - **Limiti**: il vantaggio dipende dalla settimana che parte di lunedì; V5 non ha una riscrittura indipendente; prezzi spot, funding stimato prima del 2020.
 Codice: rs.c, rs.py, run.py, controlli.py, altre.py, c2.py, c3.py, tf.py, confronto.py, excel.py. Prove: test_rs.py.
+
+## Prova sulla carta (24/12/2026)
+- Regole e verdetto: PREREG_CARTA.md. Codice: radar/range_carta.py, riscritto da zero: tutti i segnali ammessi coincidono con il motore (BTC 229 a 4h e 322 a 1h; SOL 138 e 218),
+  quindi anche la versione 1h ha ora una seconda verifica.
+- Giri orari simulati (giri.py, ingresso alla prima candela dopo il giro), da 10.000 $: 4h 2022–metà 2024 13.964 (motore 13.545), metà 2024–2026 12.504 (12.170);
+  1h 2025 11.441 (12.056), 2026 10.374 (10.546). Il ritardo non toglie il vantaggio alla 4h e costa qualche punto alla 1h.

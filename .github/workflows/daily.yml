@@ -28,8 +28,8 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    # 27 = 20 di prima + i 4 del passo Wallet seguiti (05/12/2026) + i 3 del Registro solo Binance (06/12/2026)
-    timeout-minutes: 27
+    # 29 = 20 di prima + i 4 del passo Wallet seguiti (05/12/2026) + i 3 del Registro solo Binance (06/12/2026) + i 2 del range sulla carta (24/12/2026)
+    timeout-minutes: 29
     steps:
       - uses: actions/checkout@v4
         with:
@@ -222,6 +222,14 @@ jobs:
         continue-on-error: true
         timeout-minutes: 3
         run: python -m radar.solo_binance
+      - name: Range settimanale sulla carta (sola osservazione)
+        # data/range_carta.json (radar/range_carta.py, 24/12/2026): riconquista del mid della settimana scorsa su BTC, versioni 4h e 1h, più 11
+        # monete di controllo; regole e verdetto fissati in research/range_swing/PREREG_CARTA.md. Nessun ordine, nessun avviso, nessun effetto
+        # su W3.2. Scrittura atomica; un giro saltato non inventa ingressi (il segnale visto dopo 3 ore è perso)
+        if: steps.gate.outputs.skip != 'true'
+        continue-on-error: true
+        timeout-minutes: 2
+        run: python -m radar.range_carta
       - name: Salva i dati grezzi dello scanner in cache
         # chiave = impronta dei file: una nuova voce solo quando il contenuto cambia (TRX una volta al giorno, scanner la domenica);
         # se la voce esiste già il passo non fa nulla
