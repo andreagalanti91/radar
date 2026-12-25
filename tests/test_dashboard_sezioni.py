@@ -10,7 +10,7 @@ from radar.dashboard import render
 ROOT = Path(__file__).resolve().parents[1]
 T = (ROOT / "radar" / "dashboard_template.html").read_text()
 MENU = [("oggi", "Oggi"), ("posizioni", "Posizioni"), ("opzioni", "Opzioni"), ("scanner", "Scanner"), ("grafico", "Grafico"), ("notizie", "Notizie"), ("altro", "Altro")]   # 22/12/2026 (utente)
-ALTRO = [("wallet", "Wallet"), ("seguiti", "CopyTrading"), ("simulatore", "Simulatore"), ("palestra", "Palestra"), ("confronto", "Confronto strategie")]   # dentro Altro (Palestra dal 22/12/2026); «CopyTrading» era «Wallet seguiti»
+ALTRO = [("wallet", "Wallet"), ("seguiti", "CopyTrading"), ("simulatore", "Simulatore"), ("palestra", "Infraday"), ("confronto", "Confronto strategie")]   # dentro Altro (Palestra dal 22/12/2026, «Infraday» dal 25/12/2026); «CopyTrading» era «Wallet seguiti»
 CORTE = {"Liquidazioni": "Liquid."}   # etichette accorciate nella barra in basso del telefono
 
 

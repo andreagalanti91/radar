@@ -656,7 +656,10 @@ def daily() -> None:
     # palestra giornaliera sulla carta (radar/palestra.py, research/palestra): dieci regole con TP ≤ 15% e SL ≤ 10% che imparano ogni
     # giorno; operano solo le titolari, in un conto di carta a parte. Nessun ordine, nessun avviso, W3.2 non cambia
     report["palestra"] = _soft("palestra giornaliera", lambda: mod("palestra").giro(report, DATA_DIR, now))
-    for k in ("levels", "liqmap", "orderbook", "preview", "cone", "livelli", "livelli_famiglie", "opzioni", "opzioni_mercato", "trx_carta", "conto_unico", "conto_opzioni", "scanner", "scommesse", "emergenti_carta", "apprendimento", "fiducia", "palestra", "mercato", "opex", "onchain", "dollaro"):
+    # Infraday sulla carta (radar/infraday.py, 25/12/2026): Dwell da livello a livello su BTC, conto di carta 60.000 $; gli avvisi partono dalla
+    # sentinella. Nessun ordine, W3.2 non cambia
+    report["infraday"] = _soft("Infraday", lambda: mod("infraday").giro(DATA_DIR, now))
+    for k in ("levels", "liqmap", "orderbook", "preview", "cone", "livelli", "livelli_famiglie", "opzioni", "opzioni_mercato", "trx_carta", "conto_unico", "conto_opzioni", "scanner", "scommesse", "emergenti_carta", "apprendimento", "fiducia", "infraday", "palestra", "mercato", "opex", "onchain", "dollaro"):
         if report.get(k) is None:
             report.pop(k, None)
     # v2: solo stato e storico per la dashboard (messaggi Telegram di v2 eliminati il 25/11/2026; il calcolo degli eventi, mai

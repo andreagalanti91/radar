@@ -81,6 +81,8 @@ jobs:
           RADAR_SENTINELLA_MONETE: ${{ vars.RADAR_SENTINELLA_MONETE }}
           # avviso «BTC vicino a un livello Dwell» (radar/dwell_vivi.py, dentro la sentinella): "0" lo spegne
           RADAR_DWELL_AVVISI: ${{ vars.RADAR_DWELL_AVVISI || '1' }}
+          # strategia Infraday sulla carta (radar/infraday.py, dentro la sentinella): ordine da preparare, ingresso, uscita; "0" la spegne
+          RADAR_INFRADAY_AVVISI: ${{ vars.RADAR_INFRADAY_AVVISI || '1' }}
           # scanner delle prime 50 (radar/confluenze.py): SPENTO finché la variabile non è 1 (l'utente ha scelto solo
           # BTC, ETH e SOL, 23/12/2026); la seconda dice le monete che non avvisa
           RADAR_CONFLUENZE: ${{ vars.RADAR_CONFLUENZE || '0' }}

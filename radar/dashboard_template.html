@@ -1465,7 +1465,7 @@ const AUTH_GATE = true; // interruttore del gate: false = tool aperto senza acce
 <a href="#wallet" data-v="wallet"><svg><use href="#i-wal"/></svg>Wallet</a>
 <a href="#seguiti" data-v="seguiti"><svg><use href="#i-seg"/></svg>CopyTrading</a>
 <a href="#simulatore" data-v="simulatore"><svg><use href="#i-stat"/></svg>Simulatore</a>
-<a href="#palestra" data-v="palestra"><svg><use href="#i-pal"/></svg>Palestra</a>
+<a href="#palestra" data-v="palestra"><svg><use href="#i-pal"/></svg>Infraday</a>
 <a href="#confronto" data-v="confronto"><svg><use href="#i-conf"/></svg>Confronto strategie</a>
 </div></details>
 </nav>
@@ -1823,13 +1823,14 @@ radar/apprendimento.py, solo lettura: nessuna regola cambia da sola), fonti dei 
 <a class="k-card altC" href="#wallet"><span class="ic" aria-hidden="true"><svg><use href="#i-wal"/></svg></span><span class="t"><b>Wallet</b><small>Le tue posizioni reali, registrate a mano: importi, rischio e storico.</small></span><svg class="go" aria-hidden="true"><use href="#i-chev"/></svg></a>
 <a class="k-card altC" href="#seguiti"><span class="ic" aria-hidden="true"><svg><use href="#i-seg"/></svg></span><span class="t"><b>CopyTrading</b><small>I trader seguiti su Hyperliquid: quando aprono e chiudono long e short.</small></span><svg class="go" aria-hidden="true"><use href="#i-chev"/></svg></a>
 <a class="k-card altC" href="#simulatore"><span class="ic" aria-hidden="true"><svg><use href="#i-stat"/></svg></span><span class="t"><b>Simulatore</b><small>Lo storico di W3.2 dal 2021 su un importo a tua scelta.</small></span><svg class="go" aria-hidden="true"><use href="#i-chev"/></svg></a>
-<a class="k-card altC" href="#palestra"><span class="ic" aria-hidden="true"><svg><use href="#i-pal"/></svg></span><span class="t"><b>Palestra</b><small>Regole nuove che imparano ogni giorno, su un conto di carta.</small></span><svg class="go" aria-hidden="true"><use href="#i-chev"/></svg></a>
+<a class="k-card altC" href="#palestra"><span class="ic" aria-hidden="true"><svg><use href="#i-pal"/></svg></span><span class="t"><b>Infraday</b><small>Dwell BTC da livello a livello e regole giornaliere, su conti di carta.</small></span><svg class="go" aria-hidden="true"><use href="#i-chev"/></svg></a>
 <a class="k-card altC" href="#confronto"><span class="ic" aria-hidden="true"><svg><use href="#i-conf"/></svg></span><span class="t"><b>Confronto strategie</b><small>Tutte le strategie provate: profitti, cali e operazioni.</small></span><svg class="go" aria-hidden="true"><use href="#i-chev"/></svg></a>
 </div>
 </div>
-<!-- Palestra (22/12/2026): report.palestra, radar/palestra.py; codice nella parte «brevi» (brevi.js) -->
+<!-- Infraday (25/12/2026; prima «Palestra», indirizzo #palestra invariato): report.infraday (radar/infraday.py) e report.palestra (radar/palestra.py); codice nella parte «brevi» (brevi.js) -->
 <div class="view" id="v-palestra" hidden>
 <div class="card lzBox" id="lzPal" role="status" data-sk="r4" hidden></div>
+<section class="section k-card" id="inCard" aria-labelledby="inH" hidden></section>
 <section class="section k-card" id="paCard" aria-labelledby="paH" hidden></section>
 </div>
 
@@ -4053,15 +4054,39 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
       kNote("Il conto unico contiene W3.2: i loro numeri si muovono insieme.")) + kSec("Come funziona", `<ol class="opRules">${F.regole.map(r => `<li>${e(r)}</li>`).join("")}</ol>`) + kSec("", kNote(`Ultima settimana registrata: ${dIt(F.aggiornato)}.`)) + `</div>`;
   $("fdM").onclick = () => kSheet("Registro di fiducia", html); B.hidden = false;
 })();
-// ---- Altro · "Palestra giornaliera" (report.palestra, radar/palestra.py): regole con TP ≤ 15% e SL ≤ 10% che imparano ogni giorno, sulla carta
+// ---- Altro · "Infraday" (report.infraday, radar/infraday.py): BTC da un livello Dwell al successivo dopo una corsa del 3%, sulla carta; gli avvisi partono dalla sentinella
+(function renderInfraday() {
+  const C = R.infraday, B = $("inCard"); if (!B) return;
+  if (!C) { B.innerHTML = `<h2 class="k-h" id="inH">Dwell BTC, da livello a livello</h2>` + kNote("Dati non disponibili: tornano con il prossimo aggiornamento."); B.hidden = false; return; }
+  const e = escS, cls = x => x > 0 ? "pos" : x < 0 ? "neg" : "", sg = x => (x > 0 ? "+" : "") + usd(x), vs = d => d > 0 ? "long" : "short", F = C.rif;
+  const gg = t => new Date(t).toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", timeZone: "Europe/Rome" }), hh = t => new Date(t).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" });
+  const o = C.aperta, su = C.corsa > 0, basta = Math.abs(C.corsa) >= C.serve, L = basta ? (su ? C.su : C.giu) : [];
+  const stato = o ? `<div class="k-list">${kRow(null, `BTC ${kSide(vs(o.d))}`, `da ${usd(o.px)} · stop ${usd(o.sl)} · obiettivo ${usd(o.tp)}`, `<span><b class="${cls(o.utile)}">${sg(o.utile)}</b><small class="${cls(o.margine)}">${pct(o.margine, 1)} sul margine</small></span>`)}</div>`
+    : kNote(basta ? `BTC è ${su ? "salito" : "sceso"} del ${nfIT(Math.abs(C.corsa), 1)}% in 24 ore: ${L.length ? `al prossimo livello ${su ? "sopra si vende (short)" : "sotto si compra (long)"}` : `ma ${su ? "sopra" : "sotto"} non ci sono livelli degli ultimi 10 giorni, quindi non si entra`}.` : `Si aspetta. In 24 ore BTC ha fatto ${pct(C.corsa, 1)}: si entra solo dopo una corsa di almeno il ${nfIT(C.serve, 0)}%, in su o in giù.`);
+  const riga = x => kRow(null, `${usd(x.px)} ${kSide(vs(x.d))}`, `stop ${usd(x.sl)} · obiettivo ${usd(x.tp)}${x.riposa ? " · già toccato, riposa 24 ore" : ""}`, `<span><b>${pct((x.px / C.prezzo - 1) * 100, 1)}</b><small>dal prezzo</small></span>`), liv = [...C.su].reverse().concat(C.giu);
+  B.innerHTML = `<header><h2 class="k-h" id="inH">Dwell BTC, da livello a livello</h2><button type="button" class="k-more" id="inM" aria-haspopup="dialog">Dettagli<svg aria-hidden="true"><use href="#i-chev"/></svg></button></header>` +
+    kStat("Valore", usd(C.valore), C.n || o ? `<span class="${cls(C.ris)}">${sg(C.ris)} (${pct(C.pct, 1)})</span> dal ${gg(C.avvio)}` : C.iniziata ? `partita il ${gg(C.avvio)}` : `parte il ${gg(C.avvio)} alle ${hh(C.avvio)}`, "", "xl") +
+    `<div class="opS3">${kStat("Operazioni chiuse", nfIT(C.n, 0), C.n ? `${C.vinte} in utile` : "")}${kStat("Calo massimo", pct(C.calo, 1), "limite −10%")}${kStat("Corsa in 24 ore", pct(C.corsa, 1), `serve ${nfIT(C.serve, 0)}%`)}</div>` + stato +
+    (C.calo <= -10 ? `<p class="opLate"><svg aria-hidden="true"><use href="#i-warn"/></svg><b>Calo oltre il 10%: da rivedere</b></p>` : "") + (C.ritardo ? `<p class="opLate"><svg aria-hidden="true"><use href="#i-warn"/></svg><b>Dati fermi alle ${hh(C.aggiornato)}</b></p>` : "") +
+    (o || !(basta ? L : liv).length ? "" : kSec(basta ? "Ordini possibili adesso" : "Se la corsa arriva, si entra qui", `<div class="k-list">${(basta ? L : liv).map(riga).join("")}</div>` + (!basta && liv.length && !(C.su.length && C.giu.length) ? kNote(`${C.su.length ? "Sotto" : "Sopra"} il prezzo oggi non ci sono livelli degli ultimi 10 giorni.`) : ""))) +
+    `<div class="k-pills">${kPill(`<svg aria-hidden="true"><use href="#i-warn"/></svg>Sulla carta · nessun ordine viene inviato`, "warn")}</div>`;
+  const PE = { stop: "stop", obiettivo: "obiettivo", tempo: "10 giorni" };
+  const html = `<div class="kSheet">` + (C.chiuse.length ? kSec("Operazioni chiuse", `<div class="k-list">${C.chiuse.map(x => kRow(null, `BTC ${kSide(vs(x.d))}`, `${gg(x.entrata)} ${hh(x.entrata)} da ${usd(x.px)} → ${gg(x.uscita)} ${hh(x.uscita)} a ${usd(x.px_uscita)} · ${PE[x.perche]}`, `<span><b class="${cls(x.utile)}">${sg(x.utile)}</b><small class="${cls(x.margine)}">${pct(x.margine, 1)} sul margine</small></span>`)).join("")}</div>`) : "") +
+    kSec("Come funziona", `<ol class="opRules"><li>I livelli Dwell sono i prezzi dove BTC ha passato più tempo e volume negli ultimi 10 giorni.</li><li>Si entra solo se BTC ha corso almeno il ${nfIT(C.serve, 0)}% in 24 ore. Arriva salendo: short. Arriva scendendo: long.</li><li>L'ordine sta appena prima del livello. Lo stop è a 1,5%, l'obiettivo è il livello dopo.</li><li>Una posizione alla volta. Dopo 10 giorni si chiude comunque. Un livello toccato riposa 24 ore.</li><li>Posizione da ${usd(C.nozionale)}, cioè ${usd(C.margine)} di margine a x${C.leva}: allo stop si perde circa lo 0,5% del conto.</li></ol>`) +
+    kSec("Gli avvisi su Telegram", kNote("Tre: ordine da preparare (quando manca meno dello 0,8% al livello), ingresso, uscita. Nel passato l'avviso è arrivato prima dell'ingresso 8 volte su 10, di solito mezz'ora prima; circa la metà degli avvisi non è diventata un'operazione.")) +
+    kSec("Nel test sul passato", kNote(`Dal ${F.dal} al ${F.al}, da ${usd(C.capitale)} a ${usd(F.fine)} (${pct(F.pct, 1)}). ${F.n} operazioni, ${F.vinte}% in utile: ${pct(F.vinta, 1)} in media quando va bene, ${pct(F.persa, 1)} quando va male (sul prezzo). Calo massimo ${pct(F.calo, 1)}.`) + `<div class="scroll"><table class="grid opT"><tr><th>Anno</th><th>Operazioni</th><th>Rendimento</th><th>Risultato</th></tr>${F.anni.map(a => `<tr><td>${a[0]}</td><td>${a[1]}</td><td class="${cls(a[2])}">${pct(a[2], 1)}</td><td class="${cls(a[3])}">${sg(a[3])}</td></tr>`).join("")}</table></div>` +
+      kNote("Non è ancora una strategia confermata: la regola è stata scelta guardando questi anni e su ETH avrebbe perso. Il giudizio arriva dopo 40 operazioni sulla carta.")) + `</div>`;
+  $("inM").onclick = () => kSheet("Dwell BTC, da livello a livello", html); B.hidden = false;
+})();
+// ---- Altro · "Regole giornaliere" (report.palestra, radar/palestra.py): regole con TP ≤ 15% e SL ≤ 10% che imparano ogni giorno, sulla carta
 (function renderPalestra() {
   const C = R.palestra, B = $("paCard"); if (!B) return;
-  if (!C || !(C.pagelle || []).length) { B.innerHTML = `<h2 class="k-h" id="paH">Palestra giornaliera</h2>` + kNote("Dati non disponibili: tornano con il prossimo aggiornamento."); B.hidden = false; return; }
+  if (!C || !(C.pagelle || []).length) { B.innerHTML = `<h2 class="k-h" id="paH">Regole giornaliere</h2>` + kNote("Dati non disponibili: tornano con il prossimo aggiornamento."); B.hidden = false; return; }
   const e = escS, dIt = d => dmyQ(String(d).slice(0, 10) + "T00:00:00Z"), dS = d => dIt(d).slice(0, 5), cls = x => x > 0 ? "pos" : x < 0 ? "neg" : "", sg = x => (x > 0 ? "+" : "") + usd(x), px = x => "$" + nfIT(x, x < 10 ? 4 : x < 1000 ? 2 : 0);
   const vs = d => d > 0 ? "long" : "short", ST = { titolare: "titolare", riserva: "riserva", candidata: "candidata" }, tit = C.pagelle.filter(p => p.stato === "titolare"), ris = C.pagelle.filter(p => p.stato !== "titolare");
   const ap = C.aperte.map(p => kRow(null, `${e(p.a)} ${kSide(vs(p.d))}`, `da ${px(p.px)} · stop ${px(p.sl)} · obiettivo ${px(p.tp)}`, `<span><b class="${cls(p.utile)}">${sg(p.utile)}</b><small class="${cls(p.pct)}">${pct(p.pct, 1)}</small></span>`)).join("");
   const reg = p => kRow(null, e(p.n), `${ST[p.stato]} · ${nfIT(p.casi, 0)} casi studiati`, `<span><b>${p.p}%</b></span>`), D0 = C.diario[0];
-  B.innerHTML = `<header><h2 class="k-h" id="paH">Palestra giornaliera</h2><button type="button" class="k-more" id="paM" aria-haspopup="dialog">Dettagli<svg aria-hidden="true"><use href="#i-chev"/></svg></button></header>` +
+  B.innerHTML = `<header><h2 class="k-h" id="paH">Regole giornaliere</h2><button type="button" class="k-more" id="paM" aria-haspopup="dialog">Dettagli<svg aria-hidden="true"><use href="#i-chev"/></svg></button></header>` +
     kStat("Valore", usd(C.valore), C.n_chiuse || C.aperte.length ? `<span class="${cls(C.ris)}">${sg(C.ris)} (${pct(C.pct, 1)})</span> dal ${dIt(C.avvio)}` : `parte da ${usd(C.capitale)}`, "", "xl") +
     `<div class="opS3">${kStat("Operazioni chiuse", nfIT(C.n_chiuse, 0))}${kStat("Calo massimo", pct(C.calo, 1), "limite −10%")}${kStat("Imparato fino al", dS(C.fino))}</div>` +
     (ap ? `<div class="k-list">${ap}</div>` : kNote("Nessuna operazione aperta: si aspetta il prossimo segnale di una regola titolare.")) +
@@ -4077,7 +4102,7 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
     kSec("Come funziona", `<ol class="opRules">${C.regole.map(r => `<li>${e(r)}</li>`).join("")}</ol>`) +
     kSec("Nel test sul passato", `<div class="scroll"><table class="grid opT"><tr><th>Dal ${dIt(F.dal)} al ${dIt(F.al)}</th><th>All'anno</th><th>Calo massimo</th></tr><tr><td>Compressione e rottura da sola</td><td>${pct(F.cagr, 1)}</td><td>${pct(F.calo, 1)}</td></tr><tr><td>Solo W3.2, a circa metà importo</td><td>${pct(F.w32_cagr, 1)}</td><td>${pct(-10, 1)}</td></tr><tr><td>Le due insieme</td><td>${pct(F.insieme_cagr, 1)}</td><td>${pct(F.insieme_calo, 1)}</td></tr></table></div>` +
       kNote(`${F.n} operazioni, ${F.vinte}% in utile: ${pct(F.vinta, 1)} in media quando va bene, ${pct(F.persa, 1)} quando va male. La regola è stata scelta guardando questi anni. Ha retto anche prima del 2022, ma sulle altre altcoin la conferma è debole: serve il tempo.`)) + `</div>`;
-  $("paM").onclick = () => kSheet("Palestra giornaliera", html); B.hidden = false;
+  $("paM").onclick = () => kSheet("Regole giornaliere", html); B.hidden = false;
 })();
 /*@fine:brevi*/
 // ---- pre-analisi della prossima chiusura settimanale (report.preview, radar/preview.py): stima con i dati di oggi,
@@ -5201,7 +5226,7 @@ function route() {
   // Posizioni: registro delle operazioni brevi e calcolatore (brevi.js), scaricati alla prima apertura; il diario si rilegge solo con la vista aperta
   if (ok === "posizioni") { if (window.brShow) window.brShow(); else lazyView("brevi", "lzBrevi", "delle operazioni brevi", () => window.brShow && window.brShow()); } else if (window.brHide) window.brHide();
   if (ok === "opzioni") lazyView("opzioni", "lzOpz", "del mercato delle opzioni", () => window.opMercato && window.opMercato());
-  if (ok === "palestra") lazyView("brevi", "lzPal", "della palestra", () => {});   // renderPalestra parte all'arrivo di brevi.js
+  if (ok === "palestra") lazyView("brevi", "lzPal", "di Infraday", () => {});   // renderPalestra parte all'arrivo di brevi.js
   // pagine di radar/pages/*.html: si registrano in window.PAGES, avviate alla prima visita
   const pk = PAGE_OF[ok], PG = pk && (window.PAGES || {})[pk]; if (pk && !PG && R._pg && R._pg[pk]) pgView(pk, ok); if (PG) { try { if (!PG._done) { PG._done = true; PG.init && PG.init(); } PG.show && PG.show(); } catch (e) { console.error(e); } }
   Object.entries(window.PAGES || {}).forEach(([k, P]) => { if (k !== pk && P._done && P.hide) try { P.hide(); } catch (_) {} });
