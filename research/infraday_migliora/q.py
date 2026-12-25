@@ -20,7 +20,7 @@ class Mon(m.Min):
         if 6 in v: r = np.zeros((n, 2)); m.Z.rifiuto(m.N(s.n), m.p(s.O), m.p(s.H), m.p(s.L), m.p(s.C), m.p(t), n, m.p(r)); e, pr, ce = r[:, 0].astype(int), r[:, 1], .0007
         ok = e > 11 * 1440; ok &= (s.anno[np.maximum(e, 0)] >= da) & (s.anno[np.maximum(e, 0)] <= a); t, sg, e, pr = t[ok], sg[ok], e[ok], pr[ok]; g = e // 1440; c = s.C[e - 1]; sig = s.sg[g]
         T = np.where(t[:, 5] > 0, (t[:, 5] / pr - 1) * sg, .02); T = np.where((T < .008) | (T > .06), .02, T); S = np.clip(np.nan_to_num(sig, nan=.03) / 2, .008, .03) if 3 in v else np.full(len(e), .015)
-        cor = (c / s.C[e - 1441] - 1) * -sg; M = cor >= (np.maximum(np.nan_to_num(sig, nan=9), .015) if 2 in v else .04 if 12 in v else .03)
+        cor = (c / s.C[e - 1441] - 1) * -sg; M = cor >= np.maximum(np.maximum(np.nan_to_num(sig, nan=9), .015) if 2 in v else 0 if 12 in v else .03, .04 if 12 in v else 0)
         if 8 in v: M &= T >= .015
         if 9 in v: M &= (s.v[e] - s.v[e - 60]) >= 2 * (s.v[e - 60] - s.v[e - 60 - 10080]) / 168
         if 10 in v: M &= (c - s.vm[e - 1]) * sg < 0

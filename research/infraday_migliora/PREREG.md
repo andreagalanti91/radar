@@ -11,3 +11,5 @@ Punti deboli noti: guadagna su BTC ma perde su ETH; poche operazioni negli ultim
 **Scelta (2018-22)**: per ogni modifica media per operazione delle sei monete insieme, con t raggruppato per settimana. Finaliste: le tre con t più alto, media sopra zero e sopra la base, più le loro combinazioni a due e a tre (al massimo 7).
 **Verifica (2023-26)**, promossa se tutte vere: media delle sei monete sopra zero e sopra la base; p contro livelli spostati a caso (stessa regola, 200 serie) < 0,05 con Holm sulle finaliste; almeno 4 monete su 6 in utile; BTC in utile con calo ≤10%.
 Dichiarato: il periodo 2023-26 di BTC era già stato visto per la base; le modifiche 5, 6 e 10 erano comparse in studi precedenti. Una promossa va sulla carta accanto alla base, non al suo posto, e solo dopo il sì dell'utente.
+
+**Nota (25/12, dopo la scelta e prima della verifica)**: nella combinazione «corsa relativa + corsa ≥4%» il codice ignorava il 4%; ora valgono entrambe le soglie. Le singole modifiche e le finaliste non cambiano.
