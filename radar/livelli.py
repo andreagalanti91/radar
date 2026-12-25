@@ -392,8 +392,11 @@ def liq_inputs(report: dict | None, data_dir: Path | None = None, now: pd.Timest
     fonti = []
     for f in dict.fromkeys(r["fonte"] for r in rows):
         rr = [r for r in rows if r["fonte"] == f]
-        when = cg.get("data") if f == cg.get("fonte") else lm.get("ts") if f == FONTE_STIMA else oc.get("ts")
+        when = cg.get("data") if f == cg.get("fonte") else lm.get("ts") if f == FONTE_STIMA else oc.get("letto_da") or oc.get("ts")
         fonti.append({"fonte": f, "reale": rr[0]["reale"], "n": len(rr), "agg": when})
+        ao = ((lm.get("as_of") or {}).get("binance") or {}) if f == FONTE_STIMA else {}
+        if ao.get("estimated_h"):   # ore di Binance ricostruite da OKX: dichiarate accanto alla fonte
+            fonti[-1]["ricostruite_h"] = int(ao["estimated_h"])
     return rows, fonti, cg
 
 

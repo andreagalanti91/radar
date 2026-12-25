@@ -4840,12 +4840,15 @@ function renderChart() { // avviata da route() quando grafico.json è arrivato (
   // note complete (dicitura obbligatoria su probabilità, livelli e liquidazioni), fonti e metodo
   const C = R.cone && typeof R.cone === "object" ? R.cone : null, FL = Array.isArray(L.fonti_liq) ? L.fonti_liq : [], CG = L.coinglass || {};
   const cgTxt = CG.stato === "vecchio" ? `File Coinglass del ${escS(CG.data)} ignorato: più vecchio di 7 giorni.` : CG.stato === "illeggibile" ? "File Coinglass presente ma illeggibile: ignorato." : "";
+  // ora della fonte: UTC nei dati (Coinglass, compilato a mano, è già in ora italiana), sul sito sempre ora italiana
+  const fAgg = f => { if (!f.agg) return ""; const s = String(f.agg).replace(" ", "T").slice(0, 16), d = /Coinglass/.test(f.fonte) ? null : new Date(s + "Z");
+    return (f.reale ? " · lettura del " : " · aggiornata il ") + escS(d && !isNaN(d) ? romeT(d, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : s.replace("T", " ")); };
   const G = L.tocco || {};
   $("gxNote1").textContent = "Livelli e liquidazioni sono contesto, non un segnale: decide W3.2. Le liquidazioni sono stime, tranne quelle on-chain (linea continua).";
   $("gxNotes").innerHTML = `${L.nota_intraday ? `<p class="foot">${escS(L.nota_intraday)}</p>` : ""}<p class="foot">${escS(L.nota_prob || "")} Per una zona: probabilità di raggiungerne il bordo più vicino.</p>
     <p class="foot">${escS(L.nota || "")} ${escS(L.nota_liq || "")}</p>
     <details class="calPast"><summary>Fonti, definizioni e metodo</summary><div style="display:grid;gap:10px;margin-top:8px">
-      ${FL.length ? `<div class="list" style="box-shadow:none">${FL.map(f => `<div class="row"><span class="k">${escS(f.fonte)}<small>${f.reale ? "posizioni reali on-chain" : "stima, non dati reali"}${f.agg ? " · aggiornata " + escS(String(f.agg).replace("T", " ").slice(0, 16)) : ""}</small></span><span class="v">${f.n} ${f.n === 1 ? "livello" : "livelli"}</span></div>`).join("")}</div>` : ""}
+      ${FL.length ? `<div class="list" style="box-shadow:none">${FL.map(f => `<div class="row"><span class="k">${escS(f.fonte)}<small>${f.reale ? "posizioni reali on-chain" : "stima, non dati reali"}${fAgg(f)}${f.ricostruite_h ? ` · ultime ${f.ricostruite_h} ore di Binance ricostruite da OKX` : ""}</small></span><span class="v">${f.n} ${f.n === 1 ? "livello" : "livelli"}</span></div>`).join("")}</div>` : ""}
       ${cgTxt ? `<p class="foot">${cgTxt}</p>` : ""}
       <p class="foot">${escS(L.definizioni || "")}</p>
       <p class="foot">Probabilità e intervalli: ${escS(G.metodo || "cono a 30 giorni")}; ${nfIT(G.n_paths || 0)} cammini dalla chiusura ${artD("del", fmtD(L.data))}, ricalcolati sul prezzo live con gli stessi parametri (volatilità giornaliera ${nfIT((G.sigma || 0) * 100, 2)}%).${C && C.method ? " " + escS(C.method) : ""}</p>

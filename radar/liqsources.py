@@ -103,7 +103,14 @@ def parse_lighter(trades):
 
 
 # ---------- fetch (rete) ----------
-def fetch_okx(since_ms=0, pages=20):
+OKX_RILEGGI_MS = 2 * 3_600_000   # si rileggono anche le 2 ore prima dell'ultimo evento salvato
+
+
+def fetch_okx(since_ms=0, pages=40):
+    """Ogni pagina dell'API OKX salta qualche evento, diverso secondo il punto di partenza (misura del 25/12/2026: 10 su 497, 1,6%
+    dei dollari). Rileggendo a ogni giro anche le ore precedenti, con pagine tagliate altrove, i mancanti si recuperano;
+    store() scarta i doppioni."""
+    since_ms = max(0, since_ms - OKX_RILEGGI_MS)
     url, out, after = "https://www.okx.com/api/v5/public/liquidation-orders", [], None
     for _ in range(pages):
         p = {"instType": "SWAP", "uly": "BTC-USDT", "state": "filled", "limit": 100}

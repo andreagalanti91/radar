@@ -87,6 +87,23 @@ def fetch(key: str, days: int = DAYS, now: pd.Timestamp | None = None) -> tuple[
     return daily, payments(key, fr, to)
 
 
+def oi_hourly(days: int = 4, now: pd.Timestamp | None = None, key: str | None = None) -> pd.Series | None:
+    """Open interest BTC di Binance in $ alla chiusura di ogni ora (dato di Binance, tramite Coinalyze). None senza chiave o dati.
+    Copre le ore di oggi, che l'archivio pubblico di Binance pubblica solo il giorno dopo (radar/liqmap.py)."""
+    key = key or _key()
+    if not key:
+        return None
+    now = now or pd.Timestamp.now("UTC").tz_localize(None)
+    rows = _get("open-interest-history", {"symbols": SYMBOLS["binance"], "interval": "1hour", "convert_to_usd": "true",
+                                          "from": int((now - pd.Timedelta(days=days)).timestamp()), "to": int(now.timestamp())}, key)
+    h = _hist(rows).get("binance")
+    if h is None or "c" not in h:
+        return None
+    s = pd.to_numeric(h["c"], errors="coerce")
+    s = s[(s > 0) & (s.index + pd.Timedelta(hours=1) <= now)]   # solo ore chiuse
+    return s if len(s) else None
+
+
 def payments(key: str, fr: int, to: int) -> pd.DataFrame:
     """Pagamenti di funding Binance BTC ed ETH (frazione) alle 00/08/16 UTC: valore della candela oraria che inizia all'ora del
     pagamento (tasso già pagato). Solo pagamenti già avvenuti."""

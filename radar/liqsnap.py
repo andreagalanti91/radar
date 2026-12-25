@@ -16,7 +16,7 @@ Quando gira: dentro il giro completo del radar (daily.yml) E da solo (python -m 
 .github/workflows/liqsnap.yml, perché il cron di GitHub fa partire daily.yml solo ogni 2–5 ore (causa delle fotografie rade
 dell'11–13/11; la lettura in sé dura ~60 s). Una sola fotografia per ora (last_hour nello stato): chi arriva secondo non scrive.
 Un solo scrittore: se la catena oraria ha aggiornato data/liqsnap/*_state.json da meno di 2 ore (chain_at), il giro completo
-non legge né scrive nulla e riassume l'ultimo stato salvato (chain_alive, view). Allineamento con il remoto: sync_repo.
+non scrive nulla: riassume l'ultimo stato e rilegge in diretta i conti vicini al prezzo (chain_alive, view). Allineamento con il remoto: sync_repo.
 Ordine delle letture: conti prioritari (whalebot + primi 80 della classifica) e "caldi", poi la rotazione; oltre BUDGET_S
 secondi le letture rimaste si saltano (la fotografia usa quelle fatte + le letture recenti).
 
@@ -67,6 +67,9 @@ MAX_AGE_H = 6.5        # letture più vecchie: scartate (dati vecchi)
 FRESH_S = 900          # una lettura Hyperliquid con "time" più vecchio di 15 minuti è considerata vecchia
 HL_RATE = 7.0          # richieste/s verso Hyperliquid (peso 2 → ~840/min, sotto il limite di 1.200)
 LT_GAP = 1.1           # secondi fra due richieste Lighter (60/min)
+VIEW_NEAR = 0.20        # giro completo: si rileggono in diretta i conti con una liquidazione entro ±20% dal prezzo
+VIEW_BUDGET_S = 45.0   # tempo massimo di queste riletture (pochi conti: di norma pochi secondi)
+VIEW_MAX_H = 2.0       # una posizione non riletta e più vecchia di così non forma livelli sul sito (dato non verificato)
 BUDGET_S = 300.0       # tempo massimo delle letture per giro (daily.yml ha 20 minuti in tutto; un giro tipico ne usa ~60 s)
 CLUSTER_MIN_USD = 2e6  # cluster: almeno $2M su 3 fasce …
 CLUSTER_REL = 0.20     # … e almeno il 20% del più grande dello stesso lato entro ±15%
@@ -535,18 +538,101 @@ def chain_alive(d: Path, now: float | None = None, max_h: float = CHAIN_ALIVE_H)
     return any(0 <= now - t < max_h * 3600 for t in ts if t)
 
 
-def view(d: Path, ref_price: float | None = None) -> dict:
-    """Riassunto in sola lettura dell'ultimo stato salvato dalla catena (nessuna rete, nessun file scritto)."""
+def near_accounts(state: dict, mid: float, near: float = VIEW_NEAR) -> list[str]:
+    """Conti dello stato con almeno una liquidazione entro ±near dal prezzo (senza importo minimo), dai più grandi."""
+    return hot(state, mid, min_usd=1.0, cap=10_000, near=near)
+
+
+def reread(ex: str, addrs: list[str], deadline: float) -> dict[str, list]:
+    """Rilettura in diretta dei conti indicati: {conto: posizioni BTC}. Mancano quelli non letti (errore, 429 o tempo scaduto)."""
+    fresh: dict[str, list] = {}
+    if not addrs:
+        return fresh
+    if ex == "hl":
+        got, _ = _HL(deadline=deadline).states(addrs)
+        for a, s in got.items():
+            if time.time() - _f((s or {}).get("time")) / 1000 <= FRESH_S:
+                fresh[a.lower()] = parse_hl(s, a)
+        return fresh
+    s = requests.Session()
+    for a in addrs:
+        if time.monotonic() > deadline:
+            break
+        try:
+            r = _lt_get(s, "account", {"by": "l1_address", "value": a, "active_only": "true"})
+            if r is not None:
+                fresh[a] = parse_lighter(r, time.time())
+        except Exception:  # noqa: BLE001
+            continue
+    return fresh
+
+
+def split_old(acc: dict, mid: float, now: float, max_h: float = VIEW_MAX_H, rng: float = RNG) -> tuple[dict, int, float | None]:
+    """Toglie i conti con liquidazioni entro ±rng la cui lettura supera max_h ore: non formano livelli.
+    Ritorna (stato tenuto, conti tolti, ora della lettura più vecchia fra quelli che formano le fasce)."""
+    keep, old, oldest = {}, 0, None
+    for a, v in acc.items():
+        if any(p.get("liq") and abs(p["liq"] / mid - 1) <= rng for p in v.get("p", [])):
+            t = _f(v.get("t"))
+            if now - t > max_h * 3600:
+                old += 1
+                continue
+            oldest = t if oldest is None else min(oldest, t)
+        keep[a] = v
+    return keep, old, oldest
+
+
+def _utc(t: float) -> str:
+    return time.strftime("%Y-%m-%dT%H:%M", time.gmtime(t))
+
+
+def view(d: Path, ref_price: float | None = None, base_states: dict | None = None, live: bool = False) -> dict:
+    """Livelli per il sito dall'ultimo stato della catena, senza scrivere file (un solo scrittore).
+
+    live=True (giro completo): i conti con liquidazioni vicine al prezzo si rileggono in diretta (più `base_states`, già letti da
+    liqmap), così i livelli sono quelli di adesso e non della fotografia dei :20. Chi non si riesce a rileggere resta con la sua
+    lettura solo se ha meno di VIEW_MAX_H ore. "letto_da" = lettura più vecchia fra quelle che formano i livelli (ora vera)."""
     now, out, comb = time.time(), {"source": "catena oraria liqsnap.yml (sola lettura)", "bin_pct": STEP * 100, "range_pct": RNG * 100}, {}
+    states = {ex: _load(Path(d) / f"{ex}_state.json") for ex in ("hl", "lighter")}
+    fresh: dict[str, dict] = {"hl": {}, "lighter": {}}
+    chiesti = {"hl": 0, "lighter": 0}
+    if live:
+        for a, s in (base_states or {}).items():
+            if now - _f((s or {}).get("time")) / 1000 <= FRESH_S:
+                fresh["hl"][a.lower()] = parse_hl(s, a)
+        deadline = time.monotonic() + VIEW_BUDGET_S
+
+        def one(ex):
+            mid = _f(ref_price) or _f(states[ex].get("mid"))
+            todo = [a for a in near_accounts(states[ex].get("acc", {}), mid) if a.lower() not in fresh[ex]] if mid else []
+            try:
+                return ex, len(todo), reread(ex, todo, deadline)
+            except Exception as e:  # noqa: BLE001
+                print(f"[liqsnap] {ex}: rilettura in diretta non riuscita ({type(e).__name__})")
+                return ex, len(todo), {}
+        with ThreadPoolExecutor(2) as pool:
+            for ex, n, got in pool.map(one, ("hl", "lighter")):
+                chiesti[ex] = n
+                fresh[ex].update(got)
+                if n:
+                    print(f"[liqsnap] {ex}: conti vicini al prezzo riletti in diretta {len(got)}/{n}")
+        now = time.time()
+    letti = []
     for ex in ("hl", "lighter"):
-        st = _load(Path(d) / f"{ex}_state.json")
+        st = states[ex]
         mid = _f(ref_price) or _f(st.get("mid"))
         if not mid:
             out[ex] = {"ok": False}
             continue
-        acc, _ = merge_state(st.get("acc", {}), {}, now)
+        acc, _ = merge_state(st.get("acc", {}), {a: _compact(p) for a, p in fresh[ex].items()}, now)
+        acc, old, oldest = split_old(acc, mid, now)
+        if oldest:
+            letti.append(oldest)
+        if old:
+            print(f"[liqsnap] {ex}: {old} conti vicini al prezzo esclusi, lettura più vecchia di {VIEW_MAX_H:g} ore")
         b, c = bins(dedupe([p for v in acc.values() for p in v["p"]])[0], mid)
         out[ex] = {"ok": True, "recorded": False, "last_hour": st.get("last_hour"), "holders": len(acc), "positions": c["positions"],
+                   "letto_da": _utc(oldest) if oldest else None, "riletti": sum(a in fresh[ex] for a in acc), "esclusi_vecchi": old,
                    **summary(b, mid)}
         for k, v in b.items():
             cc = comb.setdefault(k, [0.0, 0.0, 0, 0])
@@ -554,11 +640,12 @@ def view(d: Path, ref_price: float | None = None) -> dict:
                 cc[i] += v[i]
         out.setdefault("mid", round(mid, 1))
     print(f"[liqsnap] catena oraria attiva (stato < {CHAIN_ALIVE_H:g} h): il giro completo non scrive data/liqsnap, "
-          f"riassunto dell'ultimo stato (ore {[(out.get(ex) or {}).get('last_hour') for ex in ('hl', 'lighter')]})")
+          f"ultimo stato (ore {[(out.get(ex) or {}).get('last_hour') for ex in ('hl', 'lighter')]})")
     if "mid" in out:
         out.update(summary(comb, out["mid"]))
         out["bins"] = [[k, round(v[0]), round(v[1]), v[2] + v[3]] for k, v in sorted(comb.items())]
-    out["ts"] = time.strftime("%Y-%m-%dT%H:%M", time.gmtime(now))
+    out["ts"] = _utc(now)
+    out["letto_da"] = _utc(min(letti)) if letti else None
     return out
 
 
@@ -568,11 +655,11 @@ def record(data_dir, base_states: dict | None, big: list[str], ref_price: float 
     `prio`: conti da leggere per primi (whalebot + più grandi della classifica, quando liqmap non li ha già letti).
     `budget_s`: oltre questo tempo le letture rimaste si saltano (fotografia con le letture fatte + quelle recenti).
     `chain`: True solo nel giro autonomo di liqsnap.yml. Nel giro completo (daily.yml, chain=False) con la catena viva
-    (chain_alive) non si legge né si scrive nulla: si riassume l'ultimo stato salvato dalla catena (un solo scrittore)."""
+    (chain_alive) non si scrive nulla: si riassume l'ultimo stato della catena, con i conti vicini al prezzo riletti in diretta."""
     d = Path(data_dir) / "liqsnap"
     d.mkdir(parents=True, exist_ok=True)
     if not chain and chain_alive(d):
-        return view(d, ref_price)
+        return view(d, ref_price, base_states, live=True)
     deadline = time.monotonic() + budget_s
     hl = _HL(deadline=deadline)
     mid, hl_oi, meta, ctx = 0.0, None, {}, []
@@ -639,6 +726,8 @@ def record(data_dir, base_states: dict | None, big: list[str], ref_price: float 
                 c[i] += v[i]
     out.update(summary(comb, mid))
     out["bins"] = [[k, round(v[0]), round(v[1]), v[2] + v[3]] for k, v in sorted(comb.items())]
+    letti = [t for ex in res if (t := split_old(_load(d / f"{ex}_state.json").get("acc", {}), mid, time.time(), MAX_AGE_H)[2])]
+    out["letto_da"] = _utc(min(letti)) if letti else None
     if eth_mid:   # riassunto ETH (solo informativo; i lettori BTC usano le chiavi di sopra, invariate)
         out["eth"] = {"mid": round(eth_mid, 2), **{k: {"ok": r is not None, **({"coverage": r["cov"], "recorded": r["wrote"],
                       **summary(r["bins"], eth_mid)} if r else {})} for k, r in res_eth.items()}}

@@ -143,6 +143,38 @@ def extend_oi(b: pd.DataFrame, ref: pd.DataFrame | None, max_h: int = 48) -> tup
     return pd.concat([head, tail]), info
 
 
+CZ_MIN_H, CZ_MAX_BIAS, CZ_MAX_DEV = 24, 0.03, 0.01   # controllo di Coinalyze contro l'archivio Binance (vedi check_cz)
+
+
+def check_cz(real: pd.Series, cz: pd.Series | None) -> str | None:
+    """Coinalyze è usabile come OI di Binance? None = sì, altrimenti il motivo. Sulle ultime 72 ore in comune con l'archivio
+    ufficiale: almeno 24 ore, livello entro il 3% e andamento entro l'1% (90° percentile dello scarto dalla mediana)."""
+    if cz is None or not len(cz):
+        return "assente"
+    q = (cz / real.reindex(cz.index)).dropna().iloc[-72:]
+    if len(q) < CZ_MIN_H:
+        return f"solo {len(q)} ore in comune"
+    med = float(q.median())
+    dev = float((q / med - 1).abs().quantile(0.9)) if med > 0 else float("inf")
+    if not abs(med - 1) <= CZ_MAX_BIAS or not dev <= CZ_MAX_DEV:
+        return f"diverso dall'archivio (livello {med - 1:+.1%}, andamento {dev:.2%})"
+    return None
+
+
+def complete_oi(b: pd.DataFrame, cz: pd.Series | None, okx: pd.DataFrame | None) -> tuple[pd.DataFrame, dict]:
+    """OI di Binance per le ore dopo l'archivio: prima il dato vero letto tramite Coinalyze (se supera check_cz), poi, solo per le
+    ore ancora scoperte, la stima dalle variazioni di OKX. "oi_until" = ultima ora con OI vero; "extended_h" = ore stimate."""
+    why = check_cz(b["oi_usd"].dropna(), cz)
+    n = 0
+    if why is None:
+        e, i = extend_oi(b, pd.DataFrame({"oi_usd": cz}))
+        n = i["extended_h"]
+        b = b.copy()
+        b.loc[e.index, "oi_usd"] = e["oi_usd"]
+    h, info = extend_oi(b, okx)
+    return h, {**info, "cz_h": n, "cz": why or "ok"}
+
+
 def window(m: dict, price: float, rng: float = RANGE) -> pd.DataFrame:
     """Fasce entro ±rng dal prezzo: prezzo medio della fascia, $ long (sotto) e short (sopra)."""
     n = len(m["long"])
@@ -459,8 +491,15 @@ def update(levels: dict | None, data_dir) -> dict:
             if name == "okx":
                 okx = h
                 info = {"oi_until": str(h.index[-1]), "extended_h": 0}
-            else:   # ore dopo la fine dell'archivio Binance: OI stimato dalle variazioni OKX (dichiarato in extended_h)
-                h, info = extend_oi(h, okx)
+            else:   # ore dopo la fine dell'archivio Binance: OI vero da Coinalyze, poi eventuale stima da OKX (extended_h)
+                try:
+                    from . import coinalyze
+                    cz = coinalyze.oi_hourly()
+                except Exception as e:  # noqa: BLE001
+                    print(f"[liqmap] OI Binance da Coinalyze non letto: {type(e).__name__}")
+                    cz = None
+                h, info = complete_oi(h, cz, okx)
+                print(f"[liqmap] OI Binance dopo l'archivio: {info['cz_h']} ore vere da Coinalyze (controllo: {info['cz']}), {info['extended_h']} stimate con OKX")
             h = h.iloc[-LOOKBACK_H:]
             v = 1
             if VERSION == 2:   # ripiego: senza flusso taker si resta al 50/50 (v 1)

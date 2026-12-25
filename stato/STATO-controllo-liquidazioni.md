@@ -1,6 +1,6 @@
 # STATO · Controllo dei dati delle liquidazioni
 
-**Stato:** COMPLETATO (solo verifica, nessuna modifica a codice o dati)
+**Stato:** IN CORSO · correzioni confermate dall'utente («Ok correggi. Importante che i dati siano corretti»)
 **Avviato:** 25/12/2026
 
 ## Prompt originale
@@ -11,9 +11,13 @@
 - On-chain (radar/liqsnap.py): 336 ore su 336 negli ultimi 14 giorni, nessuna lettura fallita. 21 posizioni richieste a Hyperliquid: 18 uguali, 3 con variazioni piccole, nessuna chiusa. Copertura circa 30% dell'open interest BTC di Hyperliquid.
 - Avvenute (radar/liqsources.py): 363 giri in 14 giorni, OKX e Gate senza errori; 3 eventi OKX su 400 mancanti (circa 580 $).
 
-## Difetti trovati, da correggere solo se l'utente conferma
-1. Le fonti nel Grafico scrivono per l'on-chain l'ora del giro (08:04) e non quella della fotografia (07:20).
-2. La fotografia on-chain (:20) arriva sul sito solo col giro dopo (:04): dato vecchio fino a circa 1 ora e 45 minuti.
+## Correzioni (25/12/2026, W3.2 non toccata)
+1. Ora vera: il Grafico mostra l'ora italiana della lettura on-chain più vecchia che forma i livelli ("letto_da"), non quella del giro.
+2. Rilettura in diretta: a ogni giro si rileggono i conti con liquidazioni entro ±20% dal prezzo (liqsnap.view, circa 4 secondi); chi non risponde e ha una lettura oltre 2 ore non forma livelli. Il solo scrittore di data/liqsnap resta la catena.
+3. Open interest di Binance per le ore di oggi: letto da Coinalyze (liqmap.complete_oi) invece che ricostruito da OKX. Con la ricostruzione coincideva il 70% dei livelli dopo 8 ore e il 52% dopo 20 ore (9 giorni di prova). Si usa solo se coincide con l'archivio ufficiale (check_cz); altrimenti resta la ricostruzione, dichiarata sul sito.
+4. Eventi OKX: l'API salta eventi in ogni pagina (archivio al 98,4% dei dollari); ogni giro rilegge anche le 2 ore precedenti.
+
+Test: tests/test_liquidazioni_vere.py.
 
 ## Prossima azione
-Nessuna finché l'utente non risponde.
+Pubblicare e verificare sul sito e nel registro del giro la riga "[liqmap] OI Binance dopo l'archivio".
