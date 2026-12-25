@@ -72,7 +72,8 @@ def calcola(c: np.ndarray, miei=(), cfg: LevelCfg = LevelCfg()) -> list[dict]:
     for k in range(MEMORIA + 1):
         for p in _finestra(c, (g - k) * G, cfg): metti(p, "memoria", (g - k) * G)
     da = fine - MEMORIA * G
-    for x in presi: x["lato"], x["gia"] = arrivo(c, x["prezzo"])
+    oggi = _finestra(c, g * G, cfg)                       # livelli del giorno, gli stessi di Infraday (radar/setup_dwell.py: solo questi danno tocchi «forti»)
+    for x in presi: x["lato"], x["gia"] = arrivo(c, x["prezzo"]); x["giorno"] = any(abs(x["prezzo"] / p - 1) < .003 for p in oggi)
     return sorted(({**x, "tocco": ultimo_tocco(c, x["prezzo"], da)} for x in presi), key=lambda x: -x["prezzo"])
 
 
@@ -122,10 +123,12 @@ def _eta(ms: int | None, ora: int) -> str:
 def _pc(x: float) -> str: return f"{'+' if x >= 0 else '−'}{abs(100 * x):.1f}%".replace(".", ",")
 
 
-def messaggio(x: dict, L: list[dict], px: float, ora: int) -> str:
+def messaggio(x: dict, L: list[dict], px: float, ora: int, c=None) -> str:
     p = x["prezzo"]; su = p >= px; da_sotto = x["lato"] == "sotto"; nome = {"tuo": "tracciato da te", "nuovo": "nuovo, nato nelle ultime 24 ore", "attivo": "attivo, ultimi 10 giorni", "memoria": "in memoria"}[x["tipo"]]
     R = [f"🎯 <b>BTC vicino a un livello Dwell: {tg.usd(p)}</b>", f"Prezzo: {tg.usd(px)}, livello {'sopra' if su else 'sotto'} ({_pc(p / px - 1)})", f"Tipo: {nome} · ultimo tocco {_eta(x['tocco'], ora)}"]
     R.append(f"La tua regola al tocco: {'SHORT, il prezzo arriva da sotto' if da_sotto else 'LONG, il prezzo arriva da sopra'}")
+    from .setup_dwell import righe                        # grado del tocco, scaletta, stop e obiettivo
+    R += righe(x, L, c, ora)
     a = [y["prezzo"] for y in L if y["prezzo"] > max(p, px) * 1.001]; b = [y["prezzo"] for y in L if y["prezzo"] < min(p, px) * .999]
     v = [f"{n} {tg.usd(q)} ({_pc(q / px - 1)})" for n, q in (("sopra", min(a, default=None)), ("sotto", max(b, default=None))) if q]
     if v: R.append("Livelli dopo: " + ", ".join(v))
@@ -145,7 +148,7 @@ class Vivi:
         if not self.L or ora - self.t > SCADUTI_MS or ora < self.attesa: return None
         stato = json.dumps(st.get("dwell", {})); x = vicino(st, self.L, px, ora, self.px); prima, self.px = self.px, px
         if x is None: return None
-        testo = messaggio(x, self.L, px, ora); ok = bool(self.invia(testo))
+        testo = messaggio(x, self.L, px, ora, self.c); ok = bool(self.invia(testo))
         # non confermato: una sola ripetizione dopo un minuto (dopo un timeout il messaggio potrebbe essere già arrivato)
         if not ok and not self.fallito: st["dwell"] = json.loads(stato); self.fallito, self.attesa, self.px = 1, ora + 60_000, prima
         else: self.fallito = 0

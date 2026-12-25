@@ -659,7 +659,9 @@ def daily() -> None:
     # Infraday sulla carta (radar/infraday.py, 25/12/2026): Dwell da livello a livello su BTC, conto di carta 60.000 $; gli avvisi partono dalla
     # sentinella. Nessun ordine, W3.2 non cambia
     report["infraday"] = _soft("Infraday", lambda: mod("infraday").giro(DATA_DIR, now))
-    for k in ("levels", "liqmap", "orderbook", "preview", "cone", "livelli", "livelli_famiglie", "opzioni", "opzioni_mercato", "trx_carta", "conto_unico", "conto_opzioni", "scanner", "scommesse", "emergenti_carta", "apprendimento", "fiducia", "infraday", "palestra", "mercato", "opex", "onchain", "dollaro"):
+    # prossimi setup Dwell con ordini, stop e obiettivo, per chi opera a mano (radar/setup_dwell.py): solo pagina, nessun ordine
+    report["setup_dwell"] = _soft("setup Dwell", lambda: mod("setup_dwell").giro(now))
+    for k in ("levels", "liqmap", "orderbook", "preview", "cone", "livelli", "livelli_famiglie", "opzioni", "opzioni_mercato", "trx_carta", "conto_unico", "conto_opzioni", "scanner", "scommesse", "emergenti_carta", "apprendimento", "fiducia", "setup_dwell", "infraday", "palestra", "mercato", "opex", "onchain", "dollaro"):
         if report.get(k) is None:
             report.pop(k, None)
     # v2: solo stato e storico per la dashboard (messaggi Telegram di v2 eliminati il 25/11/2026; il calcolo degli eventi, mai
