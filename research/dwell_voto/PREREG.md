@@ -13,3 +13,4 @@ delle ultime 24 ore; distanza del livello oltre e del livello obiettivo; distanz
 **Passa** chi: è in utile; utili/perdite ≥1,15; calo ≤10% (o ≤10% riducendo il rischio, dichiarandolo); in utile su BTC e su ETH da soli; almeno 4 anni su 6; ≤50 operazioni l'anno; batte la stessa procedura su 40 serie di livelli spostati di 1-4%
 (p con correzione di Holm su 8 ≤0,05). Si riportano tutte e 8, anche quelle in utile non promosse, e la regola fissa «corsa 3%, obiettivo 2%» sugli stessi anni.
 **Tabella dei livelli di oggi**: per ogni livello distanza, tipo, età, tocchi e respinte dell'1% dal 2018 nella stessa zona (±0,3%). Descrittiva: pochi casi per livello, non sceglie nulla.
+**Nota prima dei risultati**: alberi nella versione a istogrammi (stessi parametri), perché quella classica non finiva in tempo; nessun risultato era ancora stato visto.

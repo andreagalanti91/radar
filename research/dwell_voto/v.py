@@ -2,7 +2,7 @@ import itertools, sys
 from pathlib import Path
 import numpy as np
 Q = Path(__file__).resolve().parent; sys.path[:0] = [str(Q.parent / "dwell_copertura"), str(Q.parent / "dwell_strategia2")]; import m
-from sklearn.ensemble import GradientBoostingRegressor
+from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.linear_model import Ridge
 MOD = ["lineare", "alberi"]; USC = {1: "obiettivo 2%", 3: "livello dopo"}; QUO = [.05, .10]; VAR = list(itertools.product(range(2), USC, range(2))); PASSO = {"BTC": 1000., "ETH": 100.}
 nome = lambda v: f"{MOD[v[0]]} | {USC[v[1]]} | migliore {int(QUO[v[2]] * 100)}%"
@@ -22,7 +22,7 @@ def tocchi(B, sym, seme=None):
 
 def voti(mo, X, y, Xp):
     lo, hi = np.percentile(X, [1, 99], axis=0); X, Xp = np.clip(X, lo, hi), np.clip(Xp, lo, hi); mu, sd = X.mean(0), X.std(0) + 1e-9
-    f = Ridge(alpha=100.) if mo == 0 else GradientBoostingRegressor(n_estimators=150, max_depth=2, learning_rate=.03, min_samples_leaf=100, random_state=0)
+    f = Ridge(alpha=100.) if mo == 0 else HistGradientBoostingRegressor(max_iter=150, max_depth=2, learning_rate=.03, min_samples_leaf=100, early_stopping=False, random_state=0)
     return f.fit((X - mu) / sd, y).predict((Xp - mu) / sd)
 
 def impara(T, mo, u, anni=range(2021, 2027)):
