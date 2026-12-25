@@ -107,8 +107,8 @@ class Dal_vivo(unittest.TestCase):
 
 
 class Pagina(unittest.TestCase):
-    def test_nome_e_scheda(self):
-        self.assertIn('<use href="#i-pal"/></svg>Infraday</a>', T); self.assertNotRegex(T, r">Palestra<|Palestra giornaliera"); self.assertEqual(T.count('id="inCard"'), 1); i = T.index("function renderInfraday"); self.assertLess(T.rindex("/*@parte:brevi*/", 0, i), i); self.assertGreater(T.index("/*@fine:brevi*/"), i); self.assertIn("nessun ordine viene inviato", T[i:i + 7000]); self.assertIn("su ETH avrebbe perso", T[i:i + 8000])
+    def test_nome_e_pagina(self):       # richiesta dell'utente (25/12/2026): in Infraday solo i prossimi setup e i livelli
+        self.assertIn('<use href="#i-pal"/></svg>Infraday</a>', T); self.assertNotRegex(T, r">Palestra<|Palestra giornaliera"); [self.assertNotIn(x, T) for x in ('id="inCard"', 'id="paCard"', "renderInfraday", "function renderPalestra", 'id="sdPos"')]
 
     def test_agganci(self):
         c = (ROOT / "radar" / "cli.py").read_text(encoding="utf-8"); self.assertIn('mod("infraday").giro(DATA_DIR, now)', c); self.assertIn('"infraday", "palestra"', c); self.assertIn("RADAR_INFRADAY_AVVISI", (ROOT / ".github/workflows/liqsnap.yml").read_text(encoding="utf-8"))

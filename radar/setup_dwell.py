@@ -10,8 +10,9 @@ La pagina rifà gli stessi conti col prezzo dal vivo (funzioni fra <setupDw> in 
 Nessun ordine viene inviato, W3.2 e Infraday sulla carta non cambiano."""
 from __future__ import annotations
 import time
+import numpy as np
 import pandas as pd
-from . import telegram as tg
+from . import telegram as tg, voto_dwell
 
 ANTICIPO, PASSI, SL, CORSA, OB, OB_MIN, OB_MAX = .001, (.004, .008), .015, .03, .02, .008, .06
 CM, CT, H24, Q, RAGGIO, N_CANDELE = .0002, .0007, 86_400_000, 900_000, .15, 288
@@ -21,6 +22,18 @@ DATI = {"dal": "01/01/2018", "al": "24/12/2026", "pari": [64, 53, 45, 35],
         "forte": {"casi": 611, "quote": [68, 58, 49, 40], "unico0": [524, 48, 81514, 8.7], "unico1": [542, 66, 66888, 6.4], "scala0": [524, 49, 73568, 7.1], "scala1": [545, 70, 62928, 7.7]},
         "medio": {"casi": 1519, "quote": [62, 52, 44, 33], "unico0": [1070, 50, 47755, 29.0], "unico1": [1111, 62, 45310, 25.7], "scala0": [1072, 51, 42492, 36.2], "scala1": [1126, 66, 45405, 27.5]},
         "debole": {"casi": 2727, "quote": [61, 51, 42, 30], "unico0": [1874, 43, 24859, 59.5], "unico1": [2090, 60, 28811, 53.5], "scala0": [1889, 44, 20888, 66.2], "scala1": [2130, 65, 29541, 51.5]}}
+
+
+# quante volte BTC ha toccato un prezzo lontano x volatilità giornaliere (30 giorni) entro 24 e 72 ore, 2018 - 24/12/2026. Verifica 2024-26 sui livelli veri: scarto medio 1-2 punti (research/dwell_schemi/arrivo.py)
+ARRIVO = {"x": [.1, .2, .3, .4, .5, .6, .8, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5, 6, 8],
+          "su24": [.901, .801, .703, .612, .531, .461, .346, .262, .185, .131, .095, .07, .04, .025, .012, .006, .003, .002], "giu24": [.898, .799, .702, .615, .536, .465, .351, .267, .19, .136, .099, .074, .042, .028, .014, .007, .004, .002],
+          "su72": [.946, .893, .839, .788, .736, .687, .592, .508, .417, .343, .279, .226, .149, .102, .058, .033, .022, .012], "giu72": [.944, .89, .836, .784, .732, .681, .586, .501, .409, .331, .267, .214, .142, .099, .055, .031, .021, .01]}
+
+
+def volatilita(c) -> float | None:
+    """Volatilità giornaliera degli ultimi 30 giorni chiusi, dalle candele da 15 minuti (limiti dello studio: 0,8% - 15%)."""
+    v = c[(c[:, 0] + Q) % H24 == 0, 3][-31:]
+    return float(np.clip(np.diff(np.log(v)).std(ddof=1), .008, .15)) if len(v) == 31 else None
 
 
 def grado(x: dict, corsa: float | None, ora: int) -> str:
@@ -49,15 +62,37 @@ def righe(x: dict, L: list[dict], c, ora: int) -> list[str]:
     if r is None: return []
     g = grado(x, r, ora); p = piano(x, d, L); f = DATI[g]["scala0"]; pc = lambda v: f"{'+' if v >= 0 else '−'}{abs(100 * v):.1f}%".replace(".", ",")
     perche = "" if g != "medio" else ", ma " + ("è già stato toccato nelle ultime 24 ore" if x.get("giorno") else "il livello non è fra quelli del giorno")
-    return [f"{ {'forte': '🟢', 'medio': '🟡', 'debole': '⚪'}[g] } <b>Tocco {g}</b>: corsa {pc(r * -d)} in 24 ore{perche}. Nel passato {'in utile' if f[2] > 60_000 else 'in perdita'}: {f[1]}% vinte, da $60.000 a {tg.usd(f[2])}",
+    voto = "" if g != "forte" or x.get("voto") is None else f" · voto {'favorevole' if x['voto'] > 0 else 'contrario'}"
+    return [f"{ {'forte': '🟢', 'medio': '🟡', 'debole': '⚪'}[g] } <b>Tocco {g}</b>: corsa {pc(r * -d)} in 24 ore{perche}. Nel passato {'in utile' if f[2] > 60_000 else 'in perdita'}: {f[1]}% vinte, da $60.000 a {tg.usd(f[2])}{voto}",
             "Scaletta: " + " · ".join(tg.usd(o[0]) for o in p["ordini"]) + f" (medio {tg.usd(p['medio'])})", f"Stop {tg.usd(p['sl'])} · obiettivo {tg.usd(p['tp'])} ({pc(p['tp'] / p['medio'] - 1)}{', livello dopo' if p['livello'] else ''})"]
+
+
+def passati(c, giorni: int = 30) -> list[list]:
+    """I setup degli ultimi giorni ricostruiti dalle candele da 15 minuti: tocchi dei livelli del giorno, ordine unico, stop 1,5% oltre, obiettivo livello dopo.
+    Riga: [ora ms, verso, livello, corsa di 24 ore, esito %, uscita ms, motivo]. motivo 0 = ancora aperto (esito al prezzo attuale). Nella stessa candela conta prima lo stop."""
+    from .dwell_vivi import _finestra, G
+    from .dwell_levels import LevelCfg
+    cfg = LevelCfg(); t, H, L, C = c[:, 0], c[:, 1], c[:, 2], c[:, 3]; g0 = int(t[-1]) // G - giorni; out, visti = [], []
+    for g in range(g0, int(t[-1]) // G + 1):
+        P = sorted(_finestra(c, g * G, cfg))
+        for i in np.flatnonzero((t >= g * G) & (t < (g + 1) * G)):
+            for l in P:
+                v = 1 if C[i - 1] < l * (1 - ANTICIPO) else -1 if C[i - 1] > l * (1 + ANTICIPO) else 0; p = l * (1 - v * ANTICIPO)
+                if not v or not (H[i] >= p * 1.0002 if v > 0 else L[i] <= p * .9998) or ((p - C[i - 4:i]) * v <= 0).any() or any(t[i] - a < H24 and abs(l / b - 1) < .005 for a, b in visti): continue
+                visti.append((t[i], l)); d = -v; q = [y for y in P if (y / l - 1) * d >= OB_MIN]; ld = (min(q) if d > 0 else max(q)) if q else 0; u = (ld / p - 1) * d if q else 0; T, S = (ld if OB_MIN <= u <= OB_MAX else p * (1 + d * OB)), l * (1 - d * SL); r, x, m = (C[-1] / p - 1) * d - CM - CT, t[-1] + Q, 0
+                for j in range(i, len(c)):
+                    if (L[j] <= S) if d > 0 else (H[j] >= S): r, x, m = (S / p - 1) * d - CM - CT, t[j] + Q, 1; break
+                    if j > i and ((H[j] >= T) if d > 0 else (L[j] <= T)): r, x, m = (T / p - 1) * d - 2 * CM, t[j] + Q, 2; break
+                    if t[j] - t[i] >= 10 * G: r, x, m = (C[j] / p - 1) * d - CM - CT, t[j] + Q, 4; break
+                out.append([int(t[i]), int(d), round(l, 1), round(float((C[i - 1] / C[i - 97] - 1) * v), 4), round(float(r) * 100, 2), int(x), m])
+    return out[::-1]
 
 
 def build(c, L: list[dict], ora: int) -> dict:
     """Blocco report["setup_dwell"]: livelli entro il 15%, tre giorni di candele da 15 minuti (inizio, poi [massimo, minimo, chiusura]) e i numeri dello studio."""
     k = c[-N_CANDELE:]; px = float(c[-1, 3])
-    return {"calcolato": int(c[-1, 0]) + Q, "prezzo": px, "livelli": [{a: x.get(a) for a in ("prezzo", "tipo", "giorno", "tocco", "lato")} for x in L if abs(x["prezzo"] / px - 1) <= RAGGIO],
-            "t0": int(k[0, 0]), "k": [[round(float(v)) for v in r[1:4]] for r in k], "dati": DATI}
+    return {"calcolato": int(c[-1, 0]) + Q, "prezzo": px, "livelli": [{a: x.get(a) for a in ("prezzo", "tipo", "giorno", "tocco", "lato", "voto")} for x in L if abs(x["prezzo"] / px - 1) <= RAGGIO],
+            "t0": int(k[0, 0]), "k": [[round(float(v)) for v in r[1:4]] for r in k], "dati": DATI, "arrivo": ARRIVO, "vol": volatilita(c), "passati": passati(c)}
 
 
 def giro(now=None, get=None) -> dict:
@@ -65,5 +100,7 @@ def giro(now=None, get=None) -> dict:
     if get is None:
         import requests
         get = requests.get
-    ora = int(pd.Timestamp(now).value // 10**6) if now is not None else int(time.time() * 1000); c = candele(ora, get)
-    return build(c, calcola(c, miei()), ora)
+    ora = int(pd.Timestamp(now).value // 10**6) if now is not None else int(time.time() * 1000); c = candele(ora, get); L = calcola(c, miei())
+    try: voto_dwell.voti(L, *voto_dwell.leggi(ora, get), float(c[-1, 3]))
+    except Exception as e: print(f"[setup] voto non disponibile ({type(e).__name__})")   # noqa: BLE001 - il pannello resta, senza voto
+    return build(c, L, ora)

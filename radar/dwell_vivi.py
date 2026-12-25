@@ -148,6 +148,10 @@ class Vivi:
         if not self.L or ora - self.t > SCADUTI_MS or ora < self.attesa: return None
         stato = json.dumps(st.get("dwell", {})); x = vicino(st, self.L, px, ora, self.px); prima, self.px = self.px, px
         if x is None: return None
+        try:                                      # voto: solo per un tocco forte e solo adesso; se la rete non risponde l'avviso parte senza
+            from . import setup_dwell as sd, voto_dwell
+            if sd.grado(x, sd.corsa24(self.c, x["prezzo"], -1 if x["lato"] == "sotto" else 1, ora), ora) == "forte": voto_dwell.voti(self.L, *voto_dwell.leggi(ora, self.get), px, .03)
+        except Exception as e: self.log(f"[dwell] voto non disponibile ({type(e).__name__})")   # noqa: BLE001
         testo = messaggio(x, self.L, px, ora, self.c); ok = bool(self.invia(testo))
         # non confermato: una sola ripetizione dopo un minuto (dopo un timeout il messaggio potrebbe essere già arrivato)
         if not ok and not self.fallito: st["dwell"] = json.loads(stato); self.fallito, self.attesa, self.px = 1, ora + 60_000, prima
