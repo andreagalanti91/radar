@@ -23,3 +23,6 @@ Primi risultati: 0 metodi su 5 promossi (nessuno supera la regola forte 2021-26,
 
 ## Aggiunta 2 (25/12/2026): uso dal vivo
 Con candele da 15 minuti al posto di quelle al minuto il voto cambia segno nel 6% dei casi e la media dei confermati scende da +0,38R a +0,18R: un modello solo è fragile. Per l'uso dal vivo si passa alla **media di 10 modelli** (semi 0-9), scelta per la stabilità; si riportano entrambi i conti, con dati al minuto e a 15 minuti, qualunque sia l'esito. Il numero da mostrare all'utente è quello dal vivo.
+
+## Aggiunta 3 (25/12/2026): dove può arrivare il prezzo
+Per ogni livello: frequenza con cui BTC ha toccato una distanza uguale (in volatilità giornaliera a 30 giorni) entro 24 ore e 3 giorni, separata per su e giù. Tabella stimata sul 2018-2023, verificata sul 2024-2026 **sui livelli Dwell veri di ogni giorno**: si usa se lo scarto medio fra previsto e osservato, per decina di probabilità, è sotto 5 punti. Poi tabella finale su tutto il periodo.

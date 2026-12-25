@@ -30,3 +30,7 @@ Quinti di voto, sei monete: −0,12 / −0,04 / +0,01 / +0,03 / +0,17R. Tocchi f
 **Limiti**: combinazione notata a posteriori; le sei monete si muovono insieme; su BTC dal 2023 i confermati chiudono in lieve perdita. Uso proposto: voto come informazione accanto al grado, mai come segnale da solo. Medi e deboli con voto positivo su BTC restano in perdita.
 
 **Rendimento**: con i soli confermati, tre monete (BTC ETH SOL), rischio 1%: circa +1% al mese con calo 13%; rischio 5%: +4% al mese con calo 57%.
+
+**Aggiunta 3, dove può arrivare il prezzo**: 10.167 casi 2024-26 sui livelli veri, scarto medio fra previsto e osservato 1,2 punti a 24 ore e 2,0 a 3 giorni. Promossa come informazione (non dice il verso).
+
+**Controllo del pannello**: dei 43 setup degli ultimi 30 giorni ricostruiti con candele da 15 minuti, 42 coincidono con l'archivio al minuto, con lo stesso esito. In quei 30 giorni i tocchi forti sono andati male: 2 in utile su 9.
