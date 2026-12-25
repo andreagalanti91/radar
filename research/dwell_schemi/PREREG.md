@@ -12,3 +12,11 @@ Metodi 3-5: si opera il 7% migliore, soglia presa sul passato lasciando fuori un
 **Prova onesta**: per ogni anno 2021-26 si riaddestra solo su operazioni già chiuse prima del 1° gennaio. Una posizione alla volta, rischio 0,5%, 60.000 $.
 **Promozione** se tutte: utile 2021-26 maggiore della regola «forte» (livello del giorno e corsa ≥3%) negli stessi anni, utile sia nel 2021-23 sia nel 2024-26, calo ≤10%, almeno 4 anni su 6 positivi, p < 0,05 dopo Holm (m = 5) contro la stessa procedura su livelli spostati a caso (40 serie, su tutte e sei le monete).
 **Descrittivi**: esiti per grado, anno, verso, moneta; stabilità di ogni condizione (correlazione fra media 2018-21 e 2022-26): dice se gli «schemi sempre uguali» esistono. Già noto (lezioni 174-181): i tocchi in media perdono i costi, il voto lineare e ad alberi su BTC+ETH dà p 0,195. Di nuovo qui: sei monete, forma del percorso, livelli in memoria col piano del pannello, regole a coppie.
+
+## Aggiunta 1 (25/12/2026, dopo i primi risultati e prima delle prove qui sotto)
+Primi risultati: 0 metodi su 5 promossi (nessuno supera la regola forte 2021-26, 74.807 $; famiglie e regole a coppie non trovano nulla che regga). A posteriori è comparsa «**forte confermato**»: tocco forte e voto degli alberi > 0, 81 operazioni 2021-26, 63% vinte, 71.239 $, calo 2,0%, +0,43R contro +0,13R circa di tutti i forti. Va messa alla prova con dati e numeri mai guardati:
+1. **Il voto aggiunge qualcosa?** Voti rimescolati fra i tocchi forti dello stesso anno, 10.000 volte: quota con media R ≥ vera.
+2. **Conta il livello?** Stessa procedura completa su livelli spostati a caso (40 serie, sei monete): quota con media R ≥ vera.
+3. **Altre monete**: stessa regola su ETH, BNB, SOL, XRP, LTC, sempre 2021-26 fuori campione. Media R dei confermati contro i forti non confermati.
+4. **Fragilità**: 10 semi diversi del modello; costi doppi; modello addestrato senza BTC.
+**Va sulla carta** se: 1 e 2 con p < 0,05; media dei confermati maggiore dei non confermati in almeno 4 monete su 5; in utile con costi doppi, senza BTC nell'addestramento e in almeno 9 semi su 10. Resta comunque una scoperta a posteriori: niente soldi veri sulla sola base di questo studio.

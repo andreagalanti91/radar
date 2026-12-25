@@ -44,8 +44,8 @@ def regole(P, N):
         k = M[:, a] & M[:, b]; yy = np.unique(y[k])
         if tsett(R[k], w[k]) >= 3 and np.mean([R[k & (y == v)].mean() > 0 for v in yy]) >= .7: ok.append((c[a], c[b])); si |= MB[:, a] & MB[:, b]
     return si, ok
-def alberi(X, F, R, N):
-    import lightgbm as lgb; return lgb.train(dict(objective="l2", learning_rate=.03, num_leaves=8, min_data_in_leaf=200, feature_fraction=.5, bagging_fraction=.7, bagging_freq=1, lambda_l2=20, verbose=-1, seed=0, num_threads=1), lgb.Dataset(np.c_[X, F], R), 200).predict(np.c_[N[0], N[1]])
+def alberi(X, F, R, N, seme=0):
+    import lightgbm as lgb; return lgb.train(dict(objective="l2", learning_rate=.03, num_leaves=8, min_data_in_leaf=200, feature_fraction=.5, bagging_fraction=.7, bagging_freq=1, lambda_l2=20, verbose=-1, seed=seme, num_threads=1), lgb.Dataset(np.c_[X, F], R), 200).predict(np.c_[N[0], N[1]])
 def simili(X, F, R, N, k=200):
     mu, sd = X.mean(0), X.std(0) + 1e-9; g = lambda X, F: np.c_[np.clip((X - mu) / sd, -4, 4) / np.sqrt(X.shape[1]), F / F0 / np.sqrt(F.shape[1])].astype(np.float32); F0 = F.std() + 1e-9; A, B = g(X, F), g(*N); a2 = (A * A).sum(1); o = np.zeros(len(B)); R = R.astype(np.float32)
     for i in range(0, len(B), 1000): D = a2 - 2 * B[i:i + 1000] @ A.T; o[i:i + 1000] = R[np.argpartition(D, k, 1)[:, :k]].mean(1)
@@ -71,3 +71,8 @@ def conto(t, k, da=2021, a=2026, o="o", R=RU):
         if t["x"][j, 0] > lib: f.append(j); lib = t[o][j, 1]
     f = np.array(f, int); return f, s.conto(dict(r=t[o][f, 0], peg=t[o][f, 2], R=np.full(len(f), R), anno=t["y"][f]), da, a)
 def forte(t): return (t["x"][:, 6] > 0) & (t["X"][:, 2] >= .03)
+def voto(T, su="BTC", anni=ANNI, seme=0, senza=()):
+    """Voto degli alberi fuori campione per i tocchi di `su`: per ogni anno addestrato su operazioni chiuse prima."""
+    t = T[su]; v = np.full(len(t["y"]), np.nan); D = {a: x for a, x in T.items() if a not in senza}
+    for A in anni: X, F, R, _, _ = passato(D, A); i = np.nonzero(t["y"] == A)[0]; v[i] = alberi(X, F, R, (t["X"][i], t["F"][i]), seme)
+    return v
