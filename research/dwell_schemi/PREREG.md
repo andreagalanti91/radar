@@ -20,3 +20,6 @@ Primi risultati: 0 metodi su 5 promossi (nessuno supera la regola forte 2021-26,
 3. **Altre monete**: stessa regola su ETH, BNB, SOL, XRP, LTC, sempre 2021-26 fuori campione. Media R dei confermati contro i forti non confermati.
 4. **Fragilità**: 10 semi diversi del modello; costi doppi; modello addestrato senza BTC.
 **Va sulla carta** se: 1 e 2 con p < 0,05; media dei confermati maggiore dei non confermati in almeno 4 monete su 5; in utile con costi doppi, senza BTC nell'addestramento e in almeno 9 semi su 10. Resta comunque una scoperta a posteriori: niente soldi veri sulla sola base di questo studio.
+
+## Aggiunta 2 (25/12/2026): uso dal vivo
+Con candele da 15 minuti al posto di quelle al minuto il voto cambia segno nel 6% dei casi e la media dei confermati scende da +0,38R a +0,18R: un modello solo è fragile. Per l'uso dal vivo si passa alla **media di 10 modelli** (semi 0-9), scelta per la stabilità; si riportano entrambi i conti, con dati al minuto e a 15 minuti, qualunque sia l'esito. Il numero da mostrare all'utente è quello dal vivo.
