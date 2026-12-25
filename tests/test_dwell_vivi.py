@@ -48,7 +48,7 @@ class Avvisi(unittest.TestCase):
     def test_una_volta_finche_non_si_allontana(self):
         st, h = {}, 3_600_000; f = lambda px, ore: V.vicino(st, self.L, px, T0 + int(ore * h))
         self.assertIsNone(f(49500, 0)); self.assertEqual(f(49900, 1)["prezzo"], 50000.0); self.assertIsNone(f(49950, 1.1)); self.assertIsNone(f(49800, 30))     # mai allontanato dell'1%
-        self.assertIsNone(f(49400, 31)); self.assertEqual(f(49900, 32)["prezzo"], 50000.0); self.assertIsNone(f(49400, 33)); self.assertIsNone(f(49900, 34))     # allontanato, ma non sono passate 24 ore
+        self.assertIsNone(f(49400, 31)); self.assertEqual(f(49900, 32)["prezzo"], 50000.0); self.assertIsNone(f(49400, 33)); self.assertEqual(f(49900, 34)["prezzo"], 50000.0)     # secondo tocco due ore dopo: è un nuovo setup
         self.assertEqual(f(50950, 35)["prezzo"], 51000.0)
 
     def test_livello_spostato_di_poco_non_riavvisa(self):
@@ -85,8 +85,8 @@ class Avvisi(unittest.TestCase):
     def test_livello_attraversato_fra_due_letture(self):
         self.assertIsNone(V.vicino({}, self.L, 50200, T0)); x = V.vicino({}, self.L, 50200, T0, 49800); self.assertEqual((x["prezzo"], x["lato"]), (50000.0, "sotto"))
 
-    def test_livello_spostato_dello_0_4_rispetta_le_24_ore(self):
-        st = {}; self.assertTrue(V.vicino(st, [liv(44585.0)], 44500, T0)); V.vicino(st, [liv(44585.0)], 44000, T0 + Q); self.assertIsNone(V.vicino(st, [liv(44780.0)], 44700, T0 + 6 * Q)); self.assertTrue(V.vicino(st, [liv(44780.0)], 44700, T0 + 97 * Q))
+    def test_livello_spostato_dello_0_4_e_lo_stesso_livello(self):
+        st = {}; self.assertTrue(V.vicino(st, [liv(44585.0)], 44500, T0)); self.assertIsNone(V.vicino(st, [liv(44780.0)], 44700, T0 + 6 * Q)); V.vicino(st, [liv(44780.0)], 44100, T0 + 7 * Q); self.assertTrue(V.vicino(st, [liv(44780.0)], 44700, T0 + 8 * Q))
 
     def test_comando_a_mano(self):
         import contextlib, io, runpy, requests
@@ -100,7 +100,11 @@ class Avvisi(unittest.TestCase):
         for x in ("$50.000", "sopra (+0,2%)", "in memoria", "16 giorni fa", "SHORT, il prezzo arriva da sotto", "sopra $51.000", "sotto $48.000", "non un ingresso"): self.assertIn(x, t)
         self.assertIn("LONG, il prezzo arriva da sopra", V.messaggio(liv(50000.0, lato="sopra"), self.L, 49990, T0))    # conta da dove arriva, non se lo ha già sfiorato
         self.assertEqual(V._eta(T0 - 4_300_000, T0), "un'ora fa")
-        self.assertTrue(V.sonoro(liv(1, "tuo"), T0)); self.assertTrue(V.sonoro(liv(1, tocco=T0 - 4 * G), T0)); self.assertFalse(V.sonoro(liv(1), T0))
+
+    def test_ogni_avviso_ha_il_suono(self):
+        k = []; v = V.Vivi(None, lambda t, **o: k.append(o) or True, log=lambda *_: None)
+        with mock.patch.object(V, "candele", return_value=None), mock.patch.object(V, "calcola", return_value=[liv(50000.0, "memoria")]): v.passo({}, 49900, T0)
+        self.assertEqual(k, [{}])
 
     def test_passo_ricalcola_ogni_15_minuti_e_regge_la_rete_ferma(self):
         n, inv = [], []; v = V.Vivi(None, lambda t, **k: inv.append(t) or True, log=lambda *_: None); ora = T0

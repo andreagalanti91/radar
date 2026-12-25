@@ -6,9 +6,9 @@ sostituiti entro lo 0,6%. I livelli tracciati dall'utente (radar/dwell_miei.json
 Niente voti ai livelli: chi in passato ha respinto spesso non respinge di più al tocco dopo (research/dwell_copertura, sul ramo di ricerca). Tutto si ricava dalle candele a ogni giro: nessuno stato da conservare. MAPPA, non segnale: nello storico il livello respinge circa come un prezzo a caso (research/dwell_scala, sul ramo di ricerca).
 
 Avvisi (radar/sentinella.py, ogni ~20 secondi): il prezzo ARRIVA a meno dello 0,3% da un livello da cui era lontano almeno l'1%; di nuovo solo dopo che si
-è riallontanato dell'1% e dopo 24 ore. Il lato da cui arriva (da sotto = short, da sopra = long, regola dell'utente) è quello dell'ultima volta in cui era
+è riallontanato dell'1%: ogni nuovo tocco è un setup dell'utente (25/12/2026: tolta la pausa di 24 ore, nascondeva più di metà dei tocchi). Il lato da cui arriva (da sotto = short, da sopra = long, regola dell'utente) è quello dell'ultima volta in cui era
 lontano l'1%, dalle candele: vale anche dopo un riavvio. Un livello nato dove il prezzo sta già fermo non avvisa finché il prezzo non se ne va e ritorna.
-Con suono solo per i livelli tuoi o non toccati da almeno 3 giorni. RADAR_DWELL_AVVISI=0 li spegne. Nessun ordine, W3.2 non cambia.
+Tutti con suono. RADAR_DWELL_AVVISI=0 li spegne. Nessun ordine, W3.2 non cambia.
 Fonte: data-api.binance.vision (spot, 15 minuti)."""
 from __future__ import annotations
 import json, os, time
@@ -21,7 +21,7 @@ from .dwell_levels import LevelCfg, dwell_levels
 URL, MIEI = "https://data-api.binance.vision/api/v3/klines", Path(__file__).with_name("dwell_miei.json")
 Q, G = 15 * 60_000, 86_400_000
 MEMORIA, UNISCI, TOCCO = 60, .006, .001
-VICINO, RIARMO, PAUSA_MS, VECCHIO_G, OGNI_MS = .003, .01, 24 * 3_600_000, 3, 15 * 60_000
+VICINO, RIARMO, OGNI_MS = .003, .01, 15 * 60_000
 SCADUTI_MS = 6 * 3_600_000                               # livelli non ricalcolati da oltre 6 ore: nessun avviso
 SPENTI = ("0", "no", "off", "false")
 
@@ -106,7 +106,7 @@ def vicino(st: dict, L: list[dict], px: float, ora: int, prima: float | None = N
         if x["gia"] or not x["lato"]: continue
         # il livello può spostarsi di poco da un calcolo all'altro: entro lo 0,6% (la distanza minima fra due livelli) è lo stesso
         v = min((y for y in m.values() if abs(y["p"] / x["prezzo"] - 1) < UNISCI), key=lambda y: abs(y["p"] / x["prezzo"] - 1), default=None)
-        if v and (not v["armato"] or ora - v["t"] < PAUSA_MS): continue
+        if v and not v["armato"]: continue
         if v: v.update(p=x["prezzo"], t=ora, armato=False)
         else: m[f"{x['prezzo']:.1f}"] = {"p": x["prezzo"], "t": ora, "armato": False}
         fuori.append((d, x))
@@ -120,9 +120,6 @@ def _eta(ms: int | None, ora: int) -> str:
 
 
 def _pc(x: float) -> str: return f"{'+' if x >= 0 else '−'}{abs(100 * x):.1f}%".replace(".", ",")
-
-
-def sonoro(x: dict, ora: int) -> bool: return x["tipo"] == "tuo" or x["tocco"] is None or ora - x["tocco"] >= VECCHIO_G * G
 
 
 def messaggio(x: dict, L: list[dict], px: float, ora: int) -> str:
@@ -148,7 +145,7 @@ class Vivi:
         if not self.L or ora - self.t > SCADUTI_MS or ora < self.attesa: return None
         stato = json.dumps(st.get("dwell", {})); x = vicino(st, self.L, px, ora, self.px); prima, self.px = self.px, px
         if x is None: return None
-        testo = messaggio(x, self.L, px, ora); ok = bool(self.invia(testo, disable_notification=not sonoro(x, ora)))
+        testo = messaggio(x, self.L, px, ora); ok = bool(self.invia(testo))
         # non confermato: una sola ripetizione dopo un minuto (dopo un timeout il messaggio potrebbe essere già arrivato)
         if not ok and not self.fallito: st["dwell"] = json.loads(stato); self.fallito, self.attesa, self.px = 1, ora + 60_000, prima
         else: self.fallito = 0
