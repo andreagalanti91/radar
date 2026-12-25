@@ -1381,7 +1381,7 @@ class Ricontrollo(Pagina):
 
     def test_l2_l1_l10_testi(self):
         """R1 · L2: «alle 01:03» senza UTC · L1: barre «Short simili» senza dire che cosa misurano · L10: righe +$79 e +$68, totale +$148."""
-        pg = self.pagina("ox", vista="opzioni")
+        pg = self.pagina("ox", vista="opzioni", ora="2026-12-04T18:10:00Z")   # orologio fisso: dal 25/12 il contratto di prova è scaduto e l'ora non si mostra più
         import re
         ore = [r for r in self.visibile(pg, "#v-opzioni").split("\n") if re.search(r"\b\d\d:\d\d\b", r)]
         self.assertGreaterEqual(len(ore), 1, ore)                                     # 22/12/2026: l'ora del dato sta nel titolo della pagina

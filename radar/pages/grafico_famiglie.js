@@ -38,6 +38,8 @@
 @media (prefers-reduced-motion:reduce){.gxFamL em,.gxFamL em::after{transition:none}}
 .gxLabs span.fm{background:var(--card);color:var(--label);box-shadow:inset 0 0 0 1px var(--c)}
 .gxDwN{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--raise);font-size:.74rem;line-height:1.45;color:var(--label2);overflow-wrap:anywhere}.gxDwN b{color:var(--label);font-weight:600}
+.gxDwT{width:100%;border-collapse:collapse;margin:6px 0 8px;font-variant-numeric:tabular-nums;color:var(--label)}.gxDwT th{font-weight:500;color:var(--label2);text-align:right;padding:3px 0 3px 6px}.gxDwT td{white-space:nowrap;text-align:right;padding:5px 0 5px 6px;border-top:1px solid var(--line)}
+.gxDwT th:first-child,.gxDwT td:first-child{text-align:left;padding-left:0}.gxDwT tr.px td{background:var(--card);color:var(--label2)}.gxDwT tr.px td[colspan]{text-align:left}
 .gxSw button i.dw,.gxLeg i.dw{flex:none;width:14px;height:2px;border-radius:1px;background:var(--c)}
 .gxSw button.gxDwB small{font:600 .68rem var(--font);color:var(--label2)}
 .gxSw button.gxDwB:disabled{cursor:default;opacity:.55}
@@ -85,9 +87,16 @@
     const zone = (Array.isArray(D.zone) ? D.zone : []).filter(z => z && typeof z === "object" && num(z.prezzo) && z.prezzo > 0
       && Number.isInteger(z.giorni) && z.giorni > 0 && Number.isInteger(z.ultimo)).map(z => ({ prezzo: z.prezzo, giorni: z.giorni,
       volte: Number.isInteger(z.volte) && z.volte > 0 ? z.volte : null, ultimo: z.ultimo })).sort((x, y) => x.prezzo - y.prezzo);
-    return { calcolato: D.calcolato_al ? String(D.calcolato_al) : "", fonte: D.fonte ? String(D.fonte) : "", nota: NOTA_DW,
+    // vivi (radar/dwell_vivi.py, 25/12/2026): tutti i livelli di adesso, compresi memoria di 60 giorni e livelli dell'utente; null se mancano
+    const V = D.vivi && typeof D.vivi === "object" && Array.isArray(D.vivi.livelli) ? D.vivi : null, pv = {};
+    const vl = V ? V.livelli.filter(o => o && num(o.prezzo) && o.prezzo > 0 && /^(tuo|nuovo|attivo|memoria)$/.test(o.tipo) && !pv[o.prezzo] && (pv[o.prezzo] = 1))
+      .map(o => ({ prezzo: o.prezzo, tipo: o.tipo, tocco: num(o.tocco) ? o.tocco : null })).sort((x, y) => y.prezzo - x.prezzo) : [];
+    const vivi = vl.length ? { calcolato: num(V.calcolato) ? V.calcolato : null, livelli: vl } : null;
+    return { vivi, calcolato: D.calcolato_al ? String(D.calcolato_al) : "", fonte: D.fonte ? String(D.fonte) : "", nota: NOTA_DW,
       notaDati: D.nota_dati ? String(D.nota_dati) : !livelli.length ? "Nessun livello in questo aggiornamento." : null, livelli, storico, zone };
   };
+  // ultimo tocco in parole; ms = inizio della candela, ora = adesso
+  const etaDw = (ms, ora) => { if (ms == null) return "oltre 60 giorni"; const h = Math.max(0, (ora - ms) / 36e5); return h < 1 ? "adesso" : h < 1.5 ? "un'ora fa" : h < 47.5 ? `${Math.round(h)} ore fa` : `${Math.round(h / 24)} giorni fa`; };
   // </parseDw>
   // <wsEv> documento di un wallet seguito (radar/seguiti.py) → movimenti su `coin` [{ t (s), k: "a" apre | "+" aggiunge | "-" riduce | "c" chiude,
   // lato, q, px }] in ordine di tempo; eventi malformati scartati. wsMk: un marcatore per candela e tipo (entrata, aggiunta, riduzione o uscita)
@@ -103,7 +112,7 @@
       if (!by.has(key)) { const m = { time: T[i], g, lato: e.lato, ev: [] }; by.set(key, m); out.push(m); } by.get(key).ev.push(e); });
     return out.sort((a, b) => a.time - b.time); };
   // </wsEv>
-  if (typeof document === "undefined") { module.exports = { parse, NOTA, parseDw, NOTA_DW, wsEv, wsMk }; return; }
+  if (typeof document === "undefined") { module.exports = { parse, NOTA, parseDw, etaDw, NOTA_DW, wsEv, wsMk }; return; }
   const $ = id => document.getElementById(id);
   const st0 = document.createElement("style"); st0.textContent = CSS; document.head.appendChild(st0);
   const FAM = parse(typeof R === "object" && R ? R.livelli_famiglie : null), KEY = "radarGraficoFam";
@@ -112,8 +121,13 @@
   const on = () => FAM ? FAM.fam.filter(f => f.usabile && st[f.id] === true) : [];
   const DW = parseDw(typeof R === "object" && R ? R.dwell_levels : null), KDW = "radarDwell";
   let dwOn = false; try { dwOn = localStorage.getItem(KDW) === "1"; } catch (_) {}
-  const dwUsa = () => !!(DW && DW.livelli.length);
+  const dwUsa = () => !!(DW && (DW.vivi || DW.livelli.length));
+  const TIPO = { tuo: "tuo", nuovo: "nuovo", attivo: "attivo", memoria: "memoria" };
+  // tutti i livelli di adesso: linea piena = attivo negli ultimi 10 giorni, tratteggiata = in memoria, spessa = tracciato dall'utente;
+  // etichetta solo entro il 12% dal prezzo (gli altri: linea e riquadro del mirino)
   const dwRows = () => { if (!dwOn || !dwUsa()) return []; const p = window.LVX ? LVX.px() : 0;
+    if (DW.vivi) return DW.vivi.livelli.map(o => { const dist = p ? o.prezzo / p - 1 : 0; return { tipo: "dwell", fid: "DW", fnome: "Dwell", col: "--fdw", prezzo: o.prezzo, sty: o.tipo === "memoria" ? 2 : 0, w: o.tipo === "tuo" ? 2 : 1,
+      et: `${TIPO[o.tipo]}, ultimo tocco ${etaDw(o.tocco, Date.now())},`, tag: o.tipo === "tuo" ? "Tuo" : "DW", muto: Math.abs(dist) > .12, dist }; });
     return DW.livelli.map(o => ({ tipo: "dwell", fid: "DW", fnome: "Dwell Levels", col: "--fdw", prezzo: o.prezzo, sty: 0,
       et: [o.fonte, o.ore != null ? nfIT(o.ore, 0) + " h al prezzo" : ""].filter(Boolean).join(", ") || "tempo e volume al prezzo", tag: "DW", dist: p ? o.prezzo / p - 1 : 0 })); };
   // livello da disegnare: tag = etichetta breve sul grafico (numeri tondi e nomi lunghi → id della famiglia)
@@ -134,12 +148,19 @@
   const dw = document.createElement("button"); dw.type = "button"; dw.className = "gxDwB"; dw.id = "gxDwSw"; dw.style.setProperty("--c", "var(--fdw)");
   dw.setAttribute("aria-describedby", "gxDwN");
   const dwSub = () => !DW ? "non disponibili in questo aggiornamento" : !dwUsa() ? DW.notaDati
-    : `${DW.livelli.length} ${DW.livelli.length === 1 ? "livello" : "livelli"} · ultimi 10 giorni`;
+    : DW.vivi ? `${DW.vivi.livelli.length} livelli · attivi e in memoria` : `${DW.livelli.length} ${DW.livelli.length === 1 ? "livello" : "livelli"} · ultimi 10 giorni`;
   const dwNote = document.createElement("p"); dwNote.className = "gxDwN"; dwNote.id = "gxDwN";
+  // i 5 livelli più vicini sopra e sotto il prezzo: distanza, regola dell'utente al tocco (short se il livello è sopra, long se è sotto), ultimo tocco
+  const dwTab = () => { const p = window.LVX ? LVX.px() : 0; if (!DW || !DW.vivi || !p) return "";
+    const L = DW.vivi.livelli, su = L.filter(o => o.prezzo >= p).slice(-5), giu = L.filter(o => o.prezzo < p).slice(0, 5), ora = Date.now();
+    const r = o => `<tr><td><b>${nfIT(o.prezzo)}</b></td><td>${pct((o.prezzo / p - 1) * 100, 1)}</td><td>${o.prezzo >= p ? "short" : "long"}</td><td>${TIPO[o.tipo]}</td><td>${etaDw(o.tocco, ora)}</td></tr>`;
+    return `<table class="gxDwT"><thead><tr><th>Livello</th><th>Dista</th><th>Al tocco</th><th>Tipo</th><th>Ultimo tocco</th></tr></thead><tbody>${su.map(r).join("")}<tr class="px"><td><b>${nfIT(p)}</b></td><td colspan="4">prezzo di adesso</td></tr>${giu.map(r).join("")}</tbody></table>`; };
+  const oraRm = ms => new Date(ms).toLocaleString("it-IT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" });
   const dwDraw = () => {
     dw.setAttribute("aria-pressed", String(dwOn && dwUsa())); dw.disabled = !dwUsa(); dw.title = "Dwell Levels: " + dwSub();
-    dw.innerHTML = `<i class="dw" aria-hidden="true"></i>Dwell Levels${dwUsa() ? ` <small>${DW.livelli.length}</small>` : ""}`;
+    dw.innerHTML = `<i class="dw" aria-hidden="true"></i>Dwell Levels${dwUsa() ? ` <small>${(DW.vivi || DW).livelli.length}</small>` : ""}`;
     dwNote.hidden = !(dwOn && dwUsa());
+    if (DW && DW.vivi) { dwNote.innerHTML = `<b>Dwell Levels, i più vicini</b>${dwTab()}<span>Linea spessa: tracciato da te. Piena: attivo negli ultimi 10 giorni. Tratteggiata: in memoria da 60 giorni.${DW.vivi.calcolato ? ` Calcolati ${esc(oraRm(DW.vivi.calcolato))}.` : ""} Al tocco: la tua regola, short se il prezzo arriva da sotto e long se arriva da sopra. Avviso su Telegram quando BTC è a meno dello 0,3%. Mappa, non segnale: nello storico il prezzo torna indietro dell'1% circa 49 volte su 100.</span>`; return; }
     dwNote.innerHTML = `<b>Dwell Levels</b> (${esc(dwSub())}): ${esc(NOTA_DW)}${DW && DW.calcolato ? ` Livelli del giorno, calcolati ${esc(DW.calcolato)}${DW.fonte ? " da candele 15m " + esc(DW.fonte) : ""}.` : ""}${DW && DW.notaDati && dwUsa() ? " " + esc(DW.notaDati) : ""}${DW && DW.storico.length ? ` Tratti tenui: i livelli dei giorni passati, ciascuno sui giorni in cui era nella lista (${nfIT(DW.storico.length, 0)} dal ${esc(new Date(DW.storico[0][1] * 864e5).toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }))}).` : ""}${DW && DW.zone.length ? " Linee intere tenui: zone storiche, dove il prezzo è rimasto in lista almeno 20 giorni dal 2020; più marcate = più giorni." : ""}`;
   };
   dwDraw();
@@ -232,10 +253,10 @@
   };
   window.GXF = {
     over, mk,
-    draw: (c, lines) => { cs = c; mine = rows().map(o => ({ o, vis: true, line: c.createPriceLine({ price: o.prezzo, color: css(o.col), lineWidth: 1, lineStyle: o.sty != null ? o.sty : 3, lineVisible: true, axisLabelVisible: false, title: "" }) }));
+    draw: (c, lines) => { cs = c; mine = rows().map(o => ({ o, vis: true, line: c.createPriceLine({ price: o.prezzo, color: css(o.col), lineWidth: o.w || 1, lineStyle: o.sty != null ? o.sty : 3, lineVisible: true, axisLabelVisible: false, title: "" }) }));
       mine.forEach(q => lines.push(q)); },
     leg: it => { on().forEach(f => it.push(`<span style="--c:var(${f.col})"><i class="fm"></i>${esc(f.nome)} (informativo)</span>`));
-      if (dwOn && dwUsa()) it.push(`<span style="--c:var(--fdw)"><i class="dw"></i>Dwell Levels, 10 giorni (mappa, non segnale: nota sotto il grafico)</span>`);
+      if (dwOn && dwUsa()) it.push(`<span style="--c:var(--fdw)"><i class="dw"></i>Dwell Levels${DW.vivi ? ": piena attivo, tratteggiata in memoria, spessa tuo" : ", 10 giorni"} (mappa, non segnale: nota sotto il grafico)</span>`);
       if (dwOn && dwUsa() && DW.storico.length) it.push(`<span style="--c:var(--fdw)"><i class="dw" style="opacity:.5"></i>Dwell Levels dei giorni passati (tratti tenui)</span>`);
       if (dwOn && dwUsa() && DW.zone.length) it.push(`<span style="--c:var(--fdw)"><i class="dwz"></i>Zone storiche Dwell, almeno 20 giorni dal 2020 (linee intere tenui, senza etichetta)</span>`);
       if (ws.on && WS.ev.length) it.push(`<span style="--c:var(--tint)"><i class="ws"></i>${esc(wsName())} su BTC: ▲▼ entrata · ■ aggiunta · ● riduzione o uscita (contesto, non segnale)</span>`); },

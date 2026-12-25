@@ -79,6 +79,8 @@ jobs:
           # sentinella dei volumi insoliti: interruttore ("0" spegne) e monete avvisate (vuoto = quelle di sentinella_soglie.json)
           RADAR_SENTINELLA: ${{ vars.RADAR_SENTINELLA || '1' }}
           RADAR_SENTINELLA_MONETE: ${{ vars.RADAR_SENTINELLA_MONETE }}
+          # avviso «BTC vicino a un livello Dwell» (radar/dwell_vivi.py, dentro la sentinella): "0" lo spegne
+          RADAR_DWELL_AVVISI: ${{ vars.RADAR_DWELL_AVVISI || '1' }}
           # scanner delle prime 50 (radar/confluenze.py): SPENTO finché la variabile non è 1 (l'utente ha scelto solo
           # BTC, ETH e SOL, 23/12/2026); la seconda dice le monete che non avvisa
           RADAR_CONFLUENZE: ${{ vars.RADAR_CONFLUENZE || '0' }}

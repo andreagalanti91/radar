@@ -354,7 +354,7 @@ def _leggi(p: Path) -> dict:
         return {}
 
 
-def ciclo(minuti: float, cart: Path, prova: bool = False, rete=None, dorme=time.sleep, adesso=time.time) -> int:
+def ciclo(minuti: float, cart: Path, prova: bool = False, rete=None, dorme=time.sleep, adesso=time.time, livelli=None) -> int:
     if os.environ.get("RADAR_SENTINELLA", "1").strip().lower() in SPENTI:
         print("[sentinella] spenta (RADAR_SENTINELLA)")
         return 0
@@ -364,6 +364,10 @@ def ciclo(minuti: float, cart: Path, prova: bool = False, rete=None, dorme=time.
     if rete is None:
         from .confluenze import Contatore
         s.conta = Contatore()
+    vivi = None                                          # avviso «BTC vicino a un livello Dwell» (radar/dwell_vivi.py, 25/12/2026)
+    if rete is None or livelli is not None:
+        from .dwell_vivi import Vivi
+        vivi = livelli or Vivi(s.rete.s.get, s.invia)
     fine, ora = adesso() + minuti * 60, int(adesso() * 1000)
     cieche = set()                                       # monete senza la settimana di candele: non possono dare avvisi
 
@@ -398,6 +402,8 @@ def ciclo(minuti: float, cart: Path, prova: bool = False, rete=None, dorme=time.
         except Exception as e:  # noqa: BLE001 — il ciclo non si ferma per un giro storto
             vuoti += 1
             print(f"[sentinella] giro non riuscito: {type(e).__name__}: {e}")
+        if vivi and (k := s.k.get("BTC")) and int(t * 1000) - (u := max(k)) <= 3 * MIN_MS:   # prezzo fresco: ultima candela al minuto
+            s._prova("livelli Dwell", vivi.passo, st, k[u][1], int(t * 1000))
         scrivi(f, st)
         if n % 30 == 0:
             scrivi(fk, {a: [s.k[a][x] for x in sorted(s.k[a])] for a in s.k})

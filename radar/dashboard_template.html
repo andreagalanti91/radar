@@ -4709,7 +4709,7 @@ function renderChart() { // avviata da route() quando grafico.json è arrivato (
       const y = cs.priceToCoordinate(q.o.prezzo), inR = y != null && y > 4 && y < yMax, vis = inR && !onSeries(q.o);
       if (vis !== q.vis) { q.vis = vis; q.line.applyOptions({ lineVisible: vis }); }
       if (y != null && !inR) (y <= 4 ? over : under).push(q.o);
-      if (inR) tags.push({ o: q.o, y, s: `${short(q.o)} ${nfIT(q.o.prezzo)}` }); });
+      if (inR && !q.o.muto) tags.push({ o: q.o, y, s: `${short(q.o)} ${nfIT(q.o.prezzo)}` }); });
     const off = (L, dn) => { if (!L.length) return ""; const n = L.slice().sort((a, b) => Math.abs(a.dist) - Math.abs(b.dist))[0];
       return `<span class="off" style="top:${dn ? (yMax - 1).toFixed(1) + "px" : "4px"};--c:var(${LVX.col(n)})">${dn ? "▼" : "▲"} ${short(n)} ${nfIT(n.prezzo)}${L.length > 1 ? ` · altri ${L.length - 1}` : ""}</span>`; };
     // riquadri fuori scala prima, misurati: il limite delle etichette (alte 14 px, centrate) parte dal loro bordo reale (16 px con il
