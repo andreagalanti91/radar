@@ -69,7 +69,7 @@ def conto(T, si, ix, quota=1.0, cap=60000.0):
     """T: {giorno: esito}; si: giorni in cui si può entrare. Una per volta; rientro possibile dal giorno dell'uscita."""
     e, L, u = np.full(len(ix), np.nan), cap, ix[0]; P = {t: i for i, t in enumerate(ix)}; op = []
     for g in ix:
-        if g < u or g not in si or T.get(g) is None: continue
+        if g < u or g >= ix[-1] or g not in si or T.get(g) is None: continue      # l'ultimo giorno non si apre: l'esito non esiste
         o = T[g]
         for t, v in o["V"]:
             if t in P: e[P[t]] = L * (1 + quota * v)

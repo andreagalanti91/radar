@@ -12,7 +12,7 @@ class T(unittest.TestCase):
         x = [pr.put(g, D) for g in pd.date_range("2023-01-02", periods=20)]; m = [o for o in x if o["perche"] == "metà premio"]; self.assertTrue(m)
         for o in m: self.assertGreaterEqual(o["r"], .5 * o["cr"] - 1e-9); self.assertLess(o["V"][-2][1], .5 * o["cr"]); self.assertLessEqual(o["k"], o["S"])
     def test_conto(self):
-        ix = pd.date_range("2022-01-01", periods=10); T = {ix[0]: dict(g=ix[0], fine=ix[2], r=.1, V=[(ix[0], 0), (ix[1], -.5), (ix[2], .1)]), ix[1]: dict(g=ix[1], fine=ix[3], r=9, V=[]), ix[2]: dict(g=ix[2], fine=ix[4], r=-.1, V=[(ix[2], 0), (ix[4], -.1)])}
+        ix = pd.date_range("2022-01-01", periods=10); T = {ix[9]: dict(g=ix[9], fine=ix[9], r=0, V=[(ix[9], 0)]), ix[0]: dict(g=ix[0], fine=ix[2], r=.1, V=[(ix[0], 0), (ix[1], -.5), (ix[2], .1)]), ix[1]: dict(g=ix[1], fine=ix[3], r=9, V=[]), ix[2]: dict(g=ix[2], fine=ix[4], r=-.1, V=[(ix[2], 0), (ix[4], -.1)])}
         e, op = pr.conto(T, set(ix), ix, 1, 100); self.assertEqual(len(op), 2); self.assertAlmostEqual(e.iloc[-1], 99); self.assertAlmostEqual(e.iloc[1], 50); self.assertAlmostEqual(pr.misure(e, op, 100)["dd"], .5)
     def test_spot(self): o = pr.spot(pd.Timestamp("2022-06-08"), D); self.assertLess(o["r"], -.2); self.assertEqual((o["fine"] - o["g"]).days, 30)
 if __name__ == "__main__": unittest.main()

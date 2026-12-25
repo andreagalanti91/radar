@@ -44,5 +44,8 @@ if __name__ == "__main__":
     print("\nDescrittive (segnale P)")
     for k in ("3%", "7%", "a scadenza", "stop 2x", "stop 3x", "7 giorni", "costi zero"): print(f"  {k:11s}", fm(pr.misure(*pr.conto(T[k], giorni("P"), IX))))
     for k in ("sempre", "verdi", "RSI<30"): print(f"  {k:11s}", fm(pr.misure(*pr.conto(T["P"], giorni(k), IX))))
+    si = giorni("verdi"); m = pr.misure(*pr.conto(T["P"], si, IX)); R, W, q = caso(T["P"], si, set(IX)); print(f"  verdi contro giorni a caso: mediana {6e4*np.median(R):.0f} p {(1 + (R >= m['fine'] / 6e4).sum()) / 2001:.3f}; per periodo", [round(pr.misure(*pr.conto(T["P"], si, pd.date_range(x, y)))["fine"]) for _, x, y in P3])
+    e, op = pr.conto(T["P"], giorni("P"), IX); ch = [o for o in op if o["perche"] != "aperta"]; print("  chiuse entro 7 giorni", round(100 * np.mean([(o["fine"] - o["g"]).days <= 7 for o in ch])), "%, premio medio", round(100 * np.mean([o["premio"] for o in ch]), 2), "%; peggiori", [(o["g"].strftime("%d/%m/%y"), round(o["S"]), round(o["k"]), round(100 * o["r"], 1)) for o in sorted(ch, key=lambda o: o["r"])[:5]])
+    for f in (2, 3, 4): print("  leva", f, round(pr.misure(*pr.conto(T["P"], giorni("P"), IX, f))["fine"]), "minimo", round(pr.conto(T["P"], giorni("P"), IX, f)[0].min()))
     b = 6e4 * D.p12[IX] / D.p12[IX[0]]; print("  comprare e tenere BTC", round(b.iloc[-1]), f"{100*((b.iloc[-1]/6e4)**(1/8.98)-1):+.1f}%/anno calo {100*(1-b/b.cummax()).max():.1f}%")
     ok = [x for x in T["P"].values() if x]; print("  tutti i giorni possibili:", len(ok), "premio medio", round(100 * np.mean([x["premio"] for x in ok]), 2), "% senza prezzo", sum(x is None for x in T["P"].values()))
