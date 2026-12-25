@@ -1,6 +1,6 @@
 # STATO · Controllo dei dati delle liquidazioni
 
-**Stato:** IN CORSO · correzioni confermate dall'utente («Ok correggi. Importante che i dati siano corretti»)
+**Stato:** COMPLETATO · correzioni online dal 25/12/2026, ore 09:23 UTC
 **Avviato:** 25/12/2026
 
 ## Prompt originale
@@ -19,5 +19,6 @@
 
 Test: tests/test_liquidazioni_vere.py.
 
-## Prossima azione
-Pubblicare e verificare sul sito e nel registro del giro la riga "[liqmap] OI Binance dopo l'archivio".
+## Verifica online (giro 51762156794)
+Binance: 9 ore vere da Coinalyze, controllo ok, 0 ricostruite. On-chain: riletti 23 conti su 23 (Hyperliquid) e 2 su 2 (Lighter). Sito a 400 e 1280 px senza errori.
+Suite: 144 moduli verdi, 64 test saltati qui, soprattutto quelli nel browser (manca playwright per Python); 12 sezioni riprovate con Node.

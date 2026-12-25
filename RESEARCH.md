@@ -1564,6 +1564,13 @@ contro dati ruotati dice che il dato conta, non che la variante batte la regola 
 
 **Lezione 157** (22/12/2026; research/flussi_spot, PREREG ed esecuzione unica 57351279, Holm m = 3; revisione indipendente non fatta): flussi e deflussi spot (acquisti meno vendite a mercato su Binance) come strategia per lo Scanner, 479 monete con le delistate: 0/3. Fra monete: lorda +10,3 ± 4,6 punti l'anno, ma +17,1 nel 2020–23 e +0,6 nel 2024–26; netto meno liquidità −1,5, dal 2024 −13,5. Spot venduto con perp comprato (tesi «i grandi scaricano lo spot»): nessun effetto. Come filtro dei segnali W3.2 sulle alt: +0,35 ± 1,33 punti per operazione, dal 2024 −0,96. Si impara: vendite spot forti accompagnano la discesa, non la annunciano. Nello Scanner i flussi sono contesto. Non riproporre: flusso taker spot, da solo o contro il perp, come segnale o filtro sulle alt.
 
+### Studio dell'utente · 25/12 — le liquidazioni attirano il prezzo? Seconda prova · NON CONFERMATO
+Mappa stimata ogni 4 ore, BTC dal 12/2020 ed ETH dal 12/2021, controllo a pari distanza, volatilità e movimento (research/liq_calamita/).
+**Lezione 158**: la mappa stimata non attira il prezzo in modo utilizzabile: toccata entro 24 ore 15,5% contro 14,9% (BTC) e 19,5% contro 18,4%
+(ETH), prima del livello opposto 51% contro 50%, rendimento verso il lato pesante sotto i costi. Entro 4 ore +0,6/+0,9 punti: reale ma troppo
+piccolo. I 6 livelli mostrati sembrano calamite perché uno di loro viene toccato il 61% dei giorni, come 6 livelli di un altro giorno (60%).
+Posizioni vere on-chain: prova dal 15/01/2027 (research/liq_onchain/PREREG.md), da non guardare prima.
+
 ## Memoria dell'algoritmo principale · W2 + MACD (aggiornata 05/11/2026) — LEGGERE PER PRIMA
 Unica strategia del tool e dei segnali reali dal 05/11/2026 (decisione dell'utente: "il settimanale con grandi quantità di denaro
 e poco rischio funziona molto di più"). Tutto il resto (v2 giornaliera, intraday, materie prime) è spento o rimosso. Le sezioni
