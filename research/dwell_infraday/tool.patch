@@ -1,0 +1,550 @@
+From 7005c871045ec38d7d408a16711d130fb89c4b43 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 13:56:16 +0000
+Subject: [PATCH] Infraday: Dwell BTC da livello a livello sulla carta con
+ avvisi; Palestra rinominata
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_018ybXKEkkEhwG54jgZbZoXw
+---
+ .github/workflows/liqsnap.yml   |   2 +
+ radar/cli.py                    |   5 +-
+ radar/dashboard_template.html   |  41 ++++--
+ radar/infraday.py               | 230 ++++++++++++++++++++++++++++++++
+ radar/sentinella.py             |   8 +-
+ tests/test_dashboard_sezioni.py |   2 +-
+ tests/test_infraday.py          | 119 +++++++++++++++++
+ 7 files changed, 396 insertions(+), 11 deletions(-)
+ create mode 100644 radar/infraday.py
+ create mode 100644 tests/test_infraday.py
+
+diff --git a/.github/workflows/liqsnap.yml b/.github/workflows/liqsnap.yml
+index 3e2554f..8df02b6 100644
+--- a/.github/workflows/liqsnap.yml
++++ b/.github/workflows/liqsnap.yml
+@@ -81,6 +81,8 @@ jobs:
+           RADAR_SENTINELLA_MONETE: ${{ vars.RADAR_SENTINELLA_MONETE }}
+           # avviso «BTC vicino a un livello Dwell» (radar/dwell_vivi.py, dentro la sentinella): "0" lo spegne
+           RADAR_DWELL_AVVISI: ${{ vars.RADAR_DWELL_AVVISI || '1' }}
++          # strategia Infraday sulla carta (radar/infraday.py, dentro la sentinella): ordine da preparare, ingresso, uscita; "0" la spegne
++          RADAR_INFRADAY_AVVISI: ${{ vars.RADAR_INFRADAY_AVVISI || '1' }}
+           # scanner delle prime 50 (radar/confluenze.py): SPENTO finché la variabile non è 1 (l'utente ha scelto solo
+           # BTC, ETH e SOL, 23/12/2026); la seconda dice le monete che non avvisa
+           RADAR_CONFLUENZE: ${{ vars.RADAR_CONFLUENZE || '0' }}
+diff --git a/radar/cli.py b/radar/cli.py
+index 6175c7a..1b7d1f4 100644
+--- a/radar/cli.py
++++ b/radar/cli.py
+@@ -656,7 +656,10 @@ def daily() -> None:
+     # palestra giornaliera sulla carta (radar/palestra.py, research/palestra): dieci regole con TP ≤ 15% e SL ≤ 10% che imparano ogni
+     # giorno; operano solo le titolari, in un conto di carta a parte. Nessun ordine, nessun avviso, W3.2 non cambia
+     report["palestra"] = _soft("palestra giornaliera", lambda: mod("palestra").giro(report, DATA_DIR, now))
+-    for k in ("levels", "liqmap", "orderbook", "preview", "cone", "livelli", "livelli_famiglie", "opzioni", "opzioni_mercato", "trx_carta", "conto_unico", "conto_opzioni", "scanner", "scommesse", "emergenti_carta", "apprendimento", "fiducia", "palestra", "mercato", "opex", "onchain", "dollaro"):
++    # Infraday sulla carta (radar/infraday.py, 25/12/2026): Dwell da livello a livello su BTC, conto di carta 60.000 $; gli avvisi partono dalla
++    # sentinella. Nessun ordine, W3.2 non cambia
++    report["infraday"] = _soft("Infraday", lambda: mod("infraday").giro(DATA_DIR, now))
++    for k in ("levels", "liqmap", "orderbook", "preview", "cone", "livelli", "livelli_famiglie", "opzioni", "opzioni_mercato", "trx_carta", "conto_unico", "conto_opzioni", "scanner", "scommesse", "emergenti_carta", "apprendimento", "fiducia", "infraday", "palestra", "mercato", "opex", "onchain", "dollaro"):
+         if report.get(k) is None:
+             report.pop(k, None)
+     # v2: solo stato e storico per la dashboard (messaggi Telegram di v2 eliminati il 25/11/2026; il calcolo degli eventi, mai
+diff --git a/radar/dashboard_template.html b/radar/dashboard_template.html
+index 26158bc..e3f2d3f 100644
+--- a/radar/dashboard_template.html
++++ b/radar/dashboard_template.html
+@@ -1465,7 +1465,7 @@ const AUTH_GATE = true; // interruttore del gate: false = tool aperto senza acce
+ <a href="#wallet" data-v="wallet"><svg><use href="#i-wal"/></svg>Wallet</a>
+ <a href="#seguiti" data-v="seguiti"><svg><use href="#i-seg"/></svg>CopyTrading</a>
+ <a href="#simulatore" data-v="simulatore"><svg><use href="#i-stat"/></svg>Simulatore</a>
+-<a href="#palestra" data-v="palestra"><svg><use href="#i-pal"/></svg>Palestra</a>
++<a href="#palestra" data-v="palestra"><svg><use href="#i-pal"/></svg>Infraday</a>
+ <a href="#confronto" data-v="confronto"><svg><use href="#i-conf"/></svg>Confronto strategie</a>
+ </div></details>
+ </nav>
+@@ -1823,13 +1823,14 @@ radar/apprendimento.py, solo lettura: nessuna regola cambia da sola), fonti dei
+ <a class="k-card altC" href="#wallet"><span class="ic" aria-hidden="true"><svg><use href="#i-wal"/></svg></span><span class="t"><b>Wallet</b><small>Le tue posizioni reali, registrate a mano: importi, rischio e storico.</small></span><svg class="go" aria-hidden="true"><use href="#i-chev"/></svg></a>
+ <a class="k-card altC" href="#seguiti"><span class="ic" aria-hidden="true"><svg><use href="#i-seg"/></svg></span><span class="t"><b>CopyTrading</b><small>I trader seguiti su Hyperliquid: quando aprono e chiudono long e short.</small></span><svg class="go" aria-hidden="true"><use href="#i-chev"/></svg></a>
+ <a class="k-card altC" href="#simulatore"><span class="ic" aria-hidden="true"><svg><use href="#i-stat"/></svg></span><span class="t"><b>Simulatore</b><small>Lo storico di W3.2 dal 2021 su un importo a tua scelta.</small></span><svg class="go" aria-hidden="true"><use href="#i-chev"/></svg></a>
+-<a class="k-card altC" href="#palestra"><span class="ic" aria-hidden="true"><svg><use href="#i-pal"/></svg></span><span class="t"><b>Palestra</b><small>Regole nuove che imparano ogni giorno, su un conto di carta.</small></span><svg class="go" aria-hidden="true"><use href="#i-chev"/></svg></a>
++<a class="k-card altC" href="#palestra"><span class="ic" aria-hidden="true"><svg><use href="#i-pal"/></svg></span><span class="t"><b>Infraday</b><small>Dwell BTC da livello a livello e regole giornaliere, su conti di carta.</small></span><svg class="go" aria-hidden="true"><use href="#i-chev"/></svg></a>
+ <a class="k-card altC" href="#confronto"><span class="ic" aria-hidden="true"><svg><use href="#i-conf"/></svg></span><span class="t"><b>Confronto strategie</b><small>Tutte le strategie provate: profitti, cali e operazioni.</small></span><svg class="go" aria-hidden="true"><use href="#i-chev"/></svg></a>
+ </div>
+ </div>
+-<!-- Palestra (22/12/2026): report.palestra, radar/palestra.py; codice nella parte «brevi» (brevi.js) -->
++<!-- Infraday (25/12/2026; prima «Palestra», indirizzo #palestra invariato): report.infraday (radar/infraday.py) e report.palestra (radar/palestra.py); codice nella parte «brevi» (brevi.js) -->
+ <div class="view" id="v-palestra" hidden>
+ <div class="card lzBox" id="lzPal" role="status" data-sk="r4" hidden></div>
++<section class="section k-card" id="inCard" aria-labelledby="inH" hidden></section>
+ <section class="section k-card" id="paCard" aria-labelledby="paH" hidden></section>
+ </div>
+ 
+@@ -4053,15 +4054,39 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
+       kNote("Il conto unico contiene W3.2: i loro numeri si muovono insieme.")) + kSec("Come funziona", `<ol class="opRules">${F.regole.map(r => `<li>${e(r)}</li>`).join("")}</ol>`) + kSec("", kNote(`Ultima settimana registrata: ${dIt(F.aggiornato)}.`)) + `</div>`;
+   $("fdM").onclick = () => kSheet("Registro di fiducia", html); B.hidden = false;
+ })();
+-// ---- Altro · "Palestra giornaliera" (report.palestra, radar/palestra.py): regole con TP ≤ 15% e SL ≤ 10% che imparano ogni giorno, sulla carta
++// ---- Altro · "Infraday" (report.infraday, radar/infraday.py): BTC da un livello Dwell al successivo dopo una corsa del 3%, sulla carta; gli avvisi partono dalla sentinella
++(function renderInfraday() {
++  const C = R.infraday, B = $("inCard"); if (!B) return;
++  if (!C) { B.innerHTML = `<h2 class="k-h" id="inH">Dwell BTC, da livello a livello</h2>` + kNote("Dati non disponibili: tornano con il prossimo aggiornamento."); B.hidden = false; return; }
++  const e = escS, cls = x => x > 0 ? "pos" : x < 0 ? "neg" : "", sg = x => (x > 0 ? "+" : "") + usd(x), vs = d => d > 0 ? "long" : "short", F = C.rif;
++  const gg = t => new Date(t).toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", timeZone: "Europe/Rome" }), hh = t => new Date(t).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" });
++  const o = C.aperta, su = C.corsa > 0, basta = Math.abs(C.corsa) >= C.serve, L = basta ? (su ? C.su : C.giu) : [];
++  const stato = o ? `<div class="k-list">${kRow(null, `BTC ${kSide(vs(o.d))}`, `da ${usd(o.px)} · stop ${usd(o.sl)} · obiettivo ${usd(o.tp)}`, `<span><b class="${cls(o.utile)}">${sg(o.utile)}</b><small class="${cls(o.margine)}">${pct(o.margine, 1)} sul margine</small></span>`)}</div>`
++    : kNote(basta ? `BTC è ${su ? "salito" : "sceso"} del ${nfIT(Math.abs(C.corsa), 1)}% in 24 ore: ${L.length ? `al prossimo livello ${su ? "sopra si vende (short)" : "sotto si compra (long)"}` : `ma ${su ? "sopra" : "sotto"} non ci sono livelli degli ultimi 10 giorni, quindi non si entra`}.` : `Si aspetta. In 24 ore BTC ha fatto ${pct(C.corsa, 1)}: si entra solo dopo una corsa di almeno il ${nfIT(C.serve, 0)}%, in su o in giù.`);
++  const riga = x => kRow(null, `${usd(x.px)} ${kSide(vs(x.d))}`, `stop ${usd(x.sl)} · obiettivo ${usd(x.tp)}${x.riposa ? " · già toccato, riposa 24 ore" : ""}`, `<span><b>${pct((x.px / C.prezzo - 1) * 100, 1)}</b><small>dal prezzo</small></span>`), liv = [...C.su].reverse().concat(C.giu);
++  B.innerHTML = `<header><h2 class="k-h" id="inH">Dwell BTC, da livello a livello</h2><button type="button" class="k-more" id="inM" aria-haspopup="dialog">Dettagli<svg aria-hidden="true"><use href="#i-chev"/></svg></button></header>` +
++    kStat("Valore", usd(C.valore), C.n || o ? `<span class="${cls(C.ris)}">${sg(C.ris)} (${pct(C.pct, 1)})</span> dal ${gg(C.avvio)}` : C.iniziata ? `partita il ${gg(C.avvio)}` : `parte il ${gg(C.avvio)} alle ${hh(C.avvio)}`, "", "xl") +
++    `<div class="opS3">${kStat("Operazioni chiuse", nfIT(C.n, 0), C.n ? `${C.vinte} in utile` : "")}${kStat("Calo massimo", pct(C.calo, 1), "limite −10%")}${kStat("Corsa in 24 ore", pct(C.corsa, 1), `serve ${nfIT(C.serve, 0)}%`)}</div>` + stato +
++    (C.calo <= -10 ? `<p class="opLate"><svg aria-hidden="true"><use href="#i-warn"/></svg><b>Calo oltre il 10%: da rivedere</b></p>` : "") + (C.ritardo ? `<p class="opLate"><svg aria-hidden="true"><use href="#i-warn"/></svg><b>Dati fermi alle ${hh(C.aggiornato)}</b></p>` : "") +
++    (o || !(basta ? L : liv).length ? "" : kSec(basta ? "Ordini possibili adesso" : "Se la corsa arriva, si entra qui", `<div class="k-list">${(basta ? L : liv).map(riga).join("")}</div>` + (!basta && liv.length && !(C.su.length && C.giu.length) ? kNote(`${C.su.length ? "Sotto" : "Sopra"} il prezzo oggi non ci sono livelli degli ultimi 10 giorni.`) : ""))) +
++    `<div class="k-pills">${kPill(`<svg aria-hidden="true"><use href="#i-warn"/></svg>Sulla carta · nessun ordine viene inviato`, "warn")}</div>`;
++  const PE = { stop: "stop", obiettivo: "obiettivo", tempo: "10 giorni" };
++  const html = `<div class="kSheet">` + (C.chiuse.length ? kSec("Operazioni chiuse", `<div class="k-list">${C.chiuse.map(x => kRow(null, `BTC ${kSide(vs(x.d))}`, `${gg(x.entrata)} ${hh(x.entrata)} da ${usd(x.px)} → ${gg(x.uscita)} ${hh(x.uscita)} a ${usd(x.px_uscita)} · ${PE[x.perche]}`, `<span><b class="${cls(x.utile)}">${sg(x.utile)}</b><small class="${cls(x.margine)}">${pct(x.margine, 1)} sul margine</small></span>`)).join("")}</div>`) : "") +
++    kSec("Come funziona", `<ol class="opRules"><li>I livelli Dwell sono i prezzi dove BTC ha passato più tempo e volume negli ultimi 10 giorni.</li><li>Si entra solo se BTC ha corso almeno il ${nfIT(C.serve, 0)}% in 24 ore. Arriva salendo: short. Arriva scendendo: long.</li><li>L'ordine sta appena prima del livello. Lo stop è a 1,5%, l'obiettivo è il livello dopo.</li><li>Una posizione alla volta. Dopo 10 giorni si chiude comunque. Un livello toccato riposa 24 ore.</li><li>Posizione da ${usd(C.nozionale)}, cioè ${usd(C.margine)} di margine a x${C.leva}: allo stop si perde circa lo 0,5% del conto.</li></ol>`) +
++    kSec("Gli avvisi su Telegram", kNote("Tre: ordine da preparare (quando manca meno dello 0,8% al livello), ingresso, uscita. Nel passato l'avviso è arrivato prima dell'ingresso 8 volte su 10, di solito mezz'ora prima; circa la metà degli avvisi non è diventata un'operazione.")) +
++    kSec("Nel test sul passato", kNote(`Dal ${F.dal} al ${F.al}, da ${usd(C.capitale)} a ${usd(F.fine)} (${pct(F.pct, 1)}). ${F.n} operazioni, ${F.vinte}% in utile: ${pct(F.vinta, 1)} in media quando va bene, ${pct(F.persa, 1)} quando va male (sul prezzo). Calo massimo ${pct(F.calo, 1)}.`) + `<div class="scroll"><table class="grid opT"><tr><th>Anno</th><th>Operazioni</th><th>Rendimento</th><th>Risultato</th></tr>${F.anni.map(a => `<tr><td>${a[0]}</td><td>${a[1]}</td><td class="${cls(a[2])}">${pct(a[2], 1)}</td><td class="${cls(a[3])}">${sg(a[3])}</td></tr>`).join("")}</table></div>` +
++      kNote("Non è ancora una strategia confermata: la regola è stata scelta guardando questi anni e su ETH avrebbe perso. Il giudizio arriva dopo 40 operazioni sulla carta.")) + `</div>`;
++  $("inM").onclick = () => kSheet("Dwell BTC, da livello a livello", html); B.hidden = false;
++})();
++// ---- Altro · "Regole giornaliere" (report.palestra, radar/palestra.py): regole con TP ≤ 15% e SL ≤ 10% che imparano ogni giorno, sulla carta
+ (function renderPalestra() {
+   const C = R.palestra, B = $("paCard"); if (!B) return;
+-  if (!C || !(C.pagelle || []).length) { B.innerHTML = `<h2 class="k-h" id="paH">Palestra giornaliera</h2>` + kNote("Dati non disponibili: tornano con il prossimo aggiornamento."); B.hidden = false; return; }
++  if (!C || !(C.pagelle || []).length) { B.innerHTML = `<h2 class="k-h" id="paH">Regole giornaliere</h2>` + kNote("Dati non disponibili: tornano con il prossimo aggiornamento."); B.hidden = false; return; }
+   const e = escS, dIt = d => dmyQ(String(d).slice(0, 10) + "T00:00:00Z"), dS = d => dIt(d).slice(0, 5), cls = x => x > 0 ? "pos" : x < 0 ? "neg" : "", sg = x => (x > 0 ? "+" : "") + usd(x), px = x => "$" + nfIT(x, x < 10 ? 4 : x < 1000 ? 2 : 0);
+   const vs = d => d > 0 ? "long" : "short", ST = { titolare: "titolare", riserva: "riserva", candidata: "candidata" }, tit = C.pagelle.filter(p => p.stato === "titolare"), ris = C.pagelle.filter(p => p.stato !== "titolare");
+   const ap = C.aperte.map(p => kRow(null, `${e(p.a)} ${kSide(vs(p.d))}`, `da ${px(p.px)} · stop ${px(p.sl)} · obiettivo ${px(p.tp)}`, `<span><b class="${cls(p.utile)}">${sg(p.utile)}</b><small class="${cls(p.pct)}">${pct(p.pct, 1)}</small></span>`)).join("");
+   const reg = p => kRow(null, e(p.n), `${ST[p.stato]} · ${nfIT(p.casi, 0)} casi studiati`, `<span><b>${p.p}%</b></span>`), D0 = C.diario[0];
+-  B.innerHTML = `<header><h2 class="k-h" id="paH">Palestra giornaliera</h2><button type="button" class="k-more" id="paM" aria-haspopup="dialog">Dettagli<svg aria-hidden="true"><use href="#i-chev"/></svg></button></header>` +
++  B.innerHTML = `<header><h2 class="k-h" id="paH">Regole giornaliere</h2><button type="button" class="k-more" id="paM" aria-haspopup="dialog">Dettagli<svg aria-hidden="true"><use href="#i-chev"/></svg></button></header>` +
+     kStat("Valore", usd(C.valore), C.n_chiuse || C.aperte.length ? `<span class="${cls(C.ris)}">${sg(C.ris)} (${pct(C.pct, 1)})</span> dal ${dIt(C.avvio)}` : `parte da ${usd(C.capitale)}`, "", "xl") +
+     `<div class="opS3">${kStat("Operazioni chiuse", nfIT(C.n_chiuse, 0))}${kStat("Calo massimo", pct(C.calo, 1), "limite −10%")}${kStat("Imparato fino al", dS(C.fino))}</div>` +
+     (ap ? `<div class="k-list">${ap}</div>` : kNote("Nessuna operazione aperta: si aspetta il prossimo segnale di una regola titolare.")) +
+@@ -4077,7 +4102,7 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
+     kSec("Come funziona", `<ol class="opRules">${C.regole.map(r => `<li>${e(r)}</li>`).join("")}</ol>`) +
+     kSec("Nel test sul passato", `<div class="scroll"><table class="grid opT"><tr><th>Dal ${dIt(F.dal)} al ${dIt(F.al)}</th><th>All'anno</th><th>Calo massimo</th></tr><tr><td>Compressione e rottura da sola</td><td>${pct(F.cagr, 1)}</td><td>${pct(F.calo, 1)}</td></tr><tr><td>Solo W3.2, a circa metà importo</td><td>${pct(F.w32_cagr, 1)}</td><td>${pct(-10, 1)}</td></tr><tr><td>Le due insieme</td><td>${pct(F.insieme_cagr, 1)}</td><td>${pct(F.insieme_calo, 1)}</td></tr></table></div>` +
+       kNote(`${F.n} operazioni, ${F.vinte}% in utile: ${pct(F.vinta, 1)} in media quando va bene, ${pct(F.persa, 1)} quando va male. La regola è stata scelta guardando questi anni. Ha retto anche prima del 2022, ma sulle altre altcoin la conferma è debole: serve il tempo.`)) + `</div>`;
+-  $("paM").onclick = () => kSheet("Palestra giornaliera", html); B.hidden = false;
++  $("paM").onclick = () => kSheet("Regole giornaliere", html); B.hidden = false;
+ })();
+ /*@fine:brevi*/
+ // ---- pre-analisi della prossima chiusura settimanale (report.preview, radar/preview.py): stima con i dati di oggi,
+@@ -5201,7 +5226,7 @@ function route() {
+   // Posizioni: registro delle operazioni brevi e calcolatore (brevi.js), scaricati alla prima apertura; il diario si rilegge solo con la vista aperta
+   if (ok === "posizioni") { if (window.brShow) window.brShow(); else lazyView("brevi", "lzBrevi", "delle operazioni brevi", () => window.brShow && window.brShow()); } else if (window.brHide) window.brHide();
+   if (ok === "opzioni") lazyView("opzioni", "lzOpz", "del mercato delle opzioni", () => window.opMercato && window.opMercato());
+-  if (ok === "palestra") lazyView("brevi", "lzPal", "della palestra", () => {});   // renderPalestra parte all'arrivo di brevi.js
++  if (ok === "palestra") lazyView("brevi", "lzPal", "di Infraday", () => {});   // renderPalestra parte all'arrivo di brevi.js
+   // pagine di radar/pages/*.html: si registrano in window.PAGES, avviate alla prima visita
+   const pk = PAGE_OF[ok], PG = pk && (window.PAGES || {})[pk]; if (pk && !PG && R._pg && R._pg[pk]) pgView(pk, ok); if (PG) { try { if (!PG._done) { PG._done = true; PG.init && PG.init(); } PG.show && PG.show(); } catch (e) { console.error(e); } }
+   Object.entries(window.PAGES || {}).forEach(([k, P]) => { if (k !== pk && P._done && P.hide) try { P.hide(); } catch (_) {} });
+diff --git a/radar/infraday.py b/radar/infraday.py
+new file mode 100644
+index 0000000..8174b94
+--- /dev/null
++++ b/radar/infraday.py
+@@ -0,0 +1,230 @@
++"""Infraday (25/12/2026, richiesta dell'utente): strategia Dwell «da livello a livello» su BTC, nello stile dei Dwell Levels di Chento, sulla carta e con avvisi.
++
++Regola (identica allo studio research/dwell_copertura, ramo di ricerca; non si cambia senza un nuovo studio):
++- livelli del giorno: picchi di tempo e volume dei 10 giorni chiusi a mezzanotte UTC (radar/dwell_levels.py);
++- solo dopo una corsa di almeno il 3% in 24 ore verso il livello: si vende il livello raggiunto salendo, si compra quello raggiunto scendendo;
++- ordine limite 0,1% prima del livello; il prezzo deve arrivarci da almeno 60 minuti dallo stesso lato; un livello toccato riposa 24 ore;
++- stop 1,5%; obiettivo il livello seguente nel verso dell'operazione, se è fra 0,8% e 6%, altrimenti 2%; al massimo 10 giorni; una posizione alla volta;
++- conto di carta 60.000 $, rischio 0,5% a operazione. Costi: 0,02% con ordine limite, 0,07% a mercato, 0,03% al giorno sui long.
++
++Il motore legge solo candele da 1 minuto CHIUSE (Binance spot) ed è deterministico: il giro orario (data/infraday.json, per la pagina) e la sentinella
++(stato in cache, per gli avvisi) arrivano agli stessi numeri. Avvisi: ordine da preparare, ingresso, uscita. RADAR_INFRADAY_AVVISI=0 li spegne.
++Nessun ordine viene inviato, W3.2 non cambia."""
++from __future__ import annotations
++import json, os, time
++from datetime import datetime, timezone
++from pathlib import Path
++from zoneinfo import ZoneInfo
++import numpy as np
++from . import telegram as tg
++from .dwell_levels import LevelCfg
++from .dwell_vivi import URL, SPENTI, _finestra, candele
++
++FILE, AVVIO = "infraday.json", "2026-12-26T00:00"
++M, G = 60_000, 86_400_000
++CAPITALE, RISCHIO, STOP, OB, OB_MIN, OB_MAX = 60_000.0, .005, .015, .02, .008, .06
++ANTICIPO, CORSA, DURATA, RIPOSO, LATO_MIN = .001, .03, 14_400, 1_440, 60      # gli ultimi tre in minuti
++CM, CT, FU, LEVA = .0002, .0007, .0003, 10
++AVVISO, FRESCO_IN, FRESCO_OUT = .008, 15 * M, 6 * 3_600_000                   # avviso d'ordine entro lo 0,8% (81% degli ingressi 2018-26 preceduto da avviso, mediana 30 minuti); ingresso annunciato entro 15 minuti, uscita entro 6 ore
++ROMA = ZoneInfo("Europe/Rome")
++# storico rigiocato con questo stesso motore (research/dwell_infraday, ramo di ricerca)
++RIF = {"n": 528, "vinte": 47, "fine": 84457, "pct": 40.8, "calo": -8.9, "pf": 1.25, "anni": [[2018, 120, 0.9, 559], [2019, 57, 0.8, 489], [2020, 55, 8.6, 5236], [2021, 120, 13.9, 9242], [2022, 57, 2.3, 1726], [2023, 19, -0.1, -41], [2024, 47, 11.1, 8567], [2025, 27, 0.3, 252], [2026, 26, -1.8, -1573]], "vinta": 2.22, "persa": -1.59, "ore": 2.5, "dal": "01/01/2018", "al": "24/12/2026"}
++
++
++def vuoto(avvio: str = AVVIO) -> dict:
++    t = int(datetime.fromisoformat(avvio).replace(tzinfo=timezone.utc).timestamp() * 1000)
++    return {"versione": 1, "avvio": t, "visto": t - M, "tocchi": [], "aperta": None, "libera": 0, "chiuse": [], "conto": CAPITALE, "picco": CAPITALE, "calo": 0.0, "livelli": {}}
++
++
++# ---------------------------------------------------------------- regola (pura)
++def obiettivo(lv: list[float], j: int, v: int, p: float) -> float:
++    """Distanza dell'obiettivo: il primo livello ad almeno 0,8% nel verso dell'operazione; 2% se manca o è fuori misura. v: +1 se si arriva salendo."""
++    k = j - v
++    while 0 <= k < len(lv) and abs(lv[k] / lv[j] - 1) < .008: k -= v
++    if not 0 <= k < len(lv): return OB
++    t = (lv[k] / p - 1) * -v
++    return t if OB_MIN <= t <= OB_MAX else OB
++
++
++def riposa(st: dict, l: float, t: int) -> bool: return any(t - x[0] < RIPOSO * M and abs(l / x[1] - 1) < .005 for x in st["tocchi"])
++
++
++def _chiudi(st: dict, o: dict, t: int, x: float, costo: float, perche: str) -> dict:
++    o = {**o, "uscita": t, "perche": perche, "px_uscita": round(o["px"] * (1 + o["d"] * x), 1), "r": o["cassa"] + x - costo}
++    o["peggio"] = min(o["peggio"], o["r"]); q, e = o["quota"], st["conto"]
++    st["calo"] = max(st["calo"], 1 - e * (1 + q * o["peggio"]) / st["picco"]); st["conto"] = e * (1 + q * o["r"]); st["picco"] = max(st["picco"], st["conto"]); st["calo"] = max(st["calo"], 1 - st["conto"] / st["picco"])
++    o["utile"] = st["conto"] - e; o.pop("cassa"); st["chiuse"].append(o); st["aperta"] = None; st["libera"] = t
++    return {"tipo": "uscita", **o}
++
++
++def _segui(st: dict, k) -> dict | None:
++    """Un minuto dell'operazione aperta. Stop prima dell'obiettivo; nel minuto d'ingresso vale solo lo stop."""
++    o = st["aperta"]; t, op, hi, lo, c = int(k[0]), k[1], k[2], k[3], k[4]; d, p = o["d"], o["px"]; primo = t == o["entrata"]
++    if t >= o["entrata"] + DURATA * M: return _chiudi(st, o, t, (c / p - 1) * d, CT, "tempo")
++    a, b = ((hi if d > 0 else lo) / p - 1) * d, ((lo if d > 0 else hi) / p - 1) * d
++    if d > 0: o["cassa"] -= FU / 1440
++    if b <= -STOP: return _chiudi(st, o, t, min(-STOP, 0.0 if primo else (op / p - 1) * d), CT, "stop")
++    o["peggio"] = min(o["peggio"], o["cassa"] + b); o["ora"] = c
++    return _chiudi(st, o, t, o["ob"], CM, "obiettivo") if a >= o["ob"] and not primo else None
++
++
++def avanza(st: dict, K: np.ndarray, livelli) -> list[dict]:
++    """Porta avanti lo stato sulle candele al minuto chiuse e continue K [apertura ms, apertura, massimo, minimo, chiusura] dopo st["visto"]. Servono 1.441
++    minuti prima. livelli(giorno) -> prezzi crescenti. Ritorna gli eventi."""
++    i0 = int(np.searchsorted(K[:, 0], st["visto"], "right"))
++    if i0 >= len(K): return []
++    if i0 < 1441 or K[-1, 0] - K[0, 0] != (len(K) - 1) * M: raise ValueError("candele al minuto incomplete")
++    R, C, ev, g, lv = K.tolist(), K[:, 4].tolist(), [], -1, []
++    for i in range(i0, len(R)):
++        k = R[i]; t = int(k[0]); hi, lo, pc = k[2], k[3], C[i - 1]
++        if t // G != g: g = t // G; lv = [float(x) for x in livelli(g)]
++        if st["aperta"] and (e := _segui(st, k)): ev.append(e)
++        for j, l in enumerate(lv):
++            if hi < l * .9985 or lo > l * 1.0015: continue
++            v = 1 if pc < l * .999 else -1 if pc > l * 1.001 else 0; p = l * (1 - v * ANTICIPO)
++            if not v or not (hi >= p * 1.0002 if v > 0 else lo <= p * .9998) or any((p - x) * v <= 0 for x in C[i - LATO_MIN:i]) or riposa(st, l, t): continue
++            st["tocchi"] = [x for x in st["tocchi"] if t - x[0] < RIPOSO * M] + [[t, l]]
++            corsa = (pc / C[i - 1441] - 1) * v
++            if corsa < CORSA or st["aperta"] or t <= st["libera"]: continue
++            st["aperta"] = {"d": -v, "entrata": t, "px": p, "livello": l, "ob": obiettivo(lv, j, v, p), "corsa": corsa * v, "quota": min(1.0, RISCHIO / (STOP + CM + CT)), "cassa": -CM, "peggio": -CM, "ora": k[4]}
++            ev.append({"tipo": "ingresso", **st["aperta"], "conto": st["conto"]})
++            if e := _segui(st, k): ev.append(e)
++        st["visto"] = t
++    return ev
++
++
++def pronto(st: dict, K: np.ndarray, px: float, lv: list[float], ora: int, entro: float = AVVISO) -> dict | None:
++    """Ordine da preparare: il prezzo px è a meno di `entro` dal prezzo d'ingresso e la regola lo prenderebbe se ci arrivasse adesso (corsa di 24 ore misurata al prezzo d'ingresso). K: candele chiuse."""
++    if st["aperta"] or len(K) < 1441: return None
++    C, fuori = K[:, 4], []
++    for j, l in enumerate(lv):
++        v = 1 if px < l else -1; p = l * (1 - v * ANTICIPO); dist = (p - px) * v / p
++        if not 0 < dist <= entro or (p / C[-1441] - 1) * v < CORSA or ((p - C[-LATO_MIN:]) * v <= 0).any() or riposa(st, l, ora): continue
++        fuori.append((dist, {"d": -v, "px": p, "livello": l, "ob": obiettivo(lv, j, v, p), "corsa": p / C[-1441] - 1}))
++    return min(fuori, key=lambda x: x[0])[1] if fuori else None
++
++
++# ---------------------------------------------------------------- fonti
++def minuti(da: int, ora: int, get, prima: np.ndarray | None = None) -> tuple[np.ndarray, float]:
++    """(candele al minuto CHIUSE da `da`, continue; prezzo di adesso). Con `prima` si chiedono solo le nuove. Un minuto senza scambi vale il prezzo precedente."""
++    fine = ora // M * M; out: dict[int, list] = {}; t = da = da // M * M; px = None
++    if prima is not None and len(prima) and prima[0, 0] <= da and prima[-1, 0] < fine: out = {int(k[0]): k for k in prima.tolist() if k[0] >= da}; t = int(prima[-1, 0]) + M
++    while t <= fine:
++        r = get(URL, params={"symbol": "BTCUSDT", "interval": "1m", "startTime": t, "limit": 1000}, timeout=6); r.raise_for_status(); x = r.json()
++        if not x: break
++        for k in x: out[int(k[0])] = [int(k[0]), *(float(y) for y in k[1:5])]; px = float(k[4])
++        t = int(x[-1][0]) + M
++        if len(x) < 1000: break
++    k = sorted(q for q in out if q < fine)
++    if not k or k[0] > da or k[-1] < fine - 5 * M: raise ValueError("candele al minuto non aggiornate")
++    righe, u = [], None
++    for q in range(da, k[-1] + M, M): u = out.get(q) or [q] + [u[4]] * 4; righe.append(u)
++    return np.array(righe, float), px if px is not None else righe[-1][4]
++
++
++def _livelli(st: dict, get, ora: int):
++    """Funzione giorno -> livelli, calcolati una volta al giorno e conservati nello stato."""
++    memo: dict = {}
++    def f(g: int) -> list[float]:
++        if str(g) not in st["livelli"]:
++            if "c" not in memo: memo["c"] = candele(ora, get, giorni=max(22, ora // G - g + 11))
++            if not (memo["c"][:, 0] == g * G - 15 * M).any(): raise ValueError("ultima candela di ieri non ancora pubblicata")      # se no livelli incompleti per tutto il giorno
++            x = _finestra(memo["c"], g * G, LevelCfg())
++            if not x: raise ValueError("livelli del giorno non calcolabili")
++            st["livelli"] = {k: y for k, y in st["livelli"].items() if int(k) >= g - 2} | {str(g): x}
++        return st["livelli"][str(g)]
++    return f
++
++
++def aggiorna(st: dict, ora: int, get, prima: np.ndarray | None = None) -> tuple[list[dict], np.ndarray, float]:
++    """Un passo completo su una copia: se la rete cade a metà lo stato resta quello di prima."""
++    K, px = minuti(min(st["visto"], ora // M * M) - 1441 * M, ora, get, prima); s = json.loads(json.dumps(st)); f = _livelli(s, get, ora); ev = avanza(s, K, f); f(ora // G); st.clear(); st.update(s)
++    return ev, K[-1500:], px
++
++
++# ---------------------------------------------------------------- messaggi
++def _pc(x: float, n: int = 1) -> str: return f"{'+' if x >= 0 else '−'}{abs(100 * x):.{n}f}%".replace(".", ",")
++def _sg(x: float) -> str: return ("+" if x >= 0 else "−") + tg.usd(abs(x))
++def _ora(t: int) -> str: return f"{datetime.fromtimestamp(t / 1000, ROMA):%H:%M}"
++def nozionale(conto: float) -> float: return conto * min(1.0, RISCHIO / (STOP + CM + CT))
++
++
++def _piano(o: dict, conto: float) -> list[str]:
++    d, p, n = o["d"], o["px"], nozionale(conto)
++    return [f"Stop {tg.usd(p * (1 - d * STOP))} (−1,5%) · obiettivo {tg.usd(p * (1 + d * o['ob']))} ({_pc(o['ob'])})",
++            f"Sul conto da {tg.usd(CAPITALE)}: posizione {tg.usd(n)}, margine {tg.usd(n / LEVA)} a x{LEVA}. Se va allo stop {_sg(-n * (STOP + CM + CT))}, all'obiettivo {_sg(n * (o['ob'] - 2 * CM))}"]
++
++
++def messaggio(e: dict, conto: float) -> str:
++    v = "LONG" if e.get("d", 0) > 0 else "SHORT"; nota = "<i>Prova sulla carta: nessun ordine è stato inviato.</i>"
++    if e["tipo"] == "pronto":
++        return "\n".join([f"⚡ <b>Infraday · prepara {v} BTC a {tg.usd(e['px'])}</b>", f"Prezzo {tg.usd(e['adesso'])}: manca {_pc(e['px'] / e['adesso'] - 1)} · livello Dwell {tg.usd(e['livello'])}, corsa {_pc(e['corsa'])} in 24 ore", *_piano(e, conto),
++                          "<i>Ordine limite da valutare: se il prezzo non lo tocca non si entra. Prova sulla carta, decidi tu.</i>"])
++    if e["tipo"] == "ingresso": return "\n".join([f"{'🟢' if e['d'] > 0 else '🔴'} <b>Infraday · {v} BTC a {tg.usd(e['px'])}</b> (ore {_ora(e['entrata'])})", *_piano(e, conto), nota])
++    n = {"stop": "stop raggiunto", "obiettivo": "obiettivo raggiunto", "tempo": "chiusa dopo 10 giorni"}[e["perche"]]
++    return "\n".join([f"{'✅' if e['utile'] > 0 else '❌'} <b>Infraday · {v} BTC chiuso, {n}</b> (ore {_ora(e['uscita'])})", f"Da {tg.usd(e['px'])} a {tg.usd(e['px_uscita'])}: {_pc(e['r'], 2)} sul prezzo, {_pc(e['r'] * LEVA)} sul margine a x{LEVA}", f"Risultato {_sg(e['utile'])} · conto {tg.usd(conto)}", nota])
++
++
++class Avvisi:
++    """Dentro la sentinella: motore a ogni giro (~20 secondi) e messaggi. st["infraday"] = {"s": stato, "pronti": [[ms, livello]]}."""
++    def __init__(self, get, invia, dati: Path | None = None, log=print): self.get, self.invia, self.log, self.dati, self.K, self.attesa = get, invia, log, dati, None, 0; self.acceso = os.environ.get("RADAR_INFRADAY_AVVISI", "1").strip().lower() not in SPENTI; self.coda: list = []
++
++    def _manda(self, testo: str, suono: bool = True) -> None:
++        if not self.invia(testo, disable_notification=not suono): self.coda.append([testo, suono])
++
++    def passo(self, st: dict, ora: int) -> list[dict]:
++        if not self.acceso or ora < self.attesa: return []
++        z = st.setdefault("infraday", {"s": None, "pronti": []})
++        if self.K is None:                              # avvio: lo stato più avanti fra la cache e quello del giro orario
++            s = leggi(self.dati) if self.dati else None
++            if s and (not z["s"] or s["visto"] > z["s"]["visto"]): z["s"] = s
++        z["s"] = z["s"] or vuoto()
++        if ora // M * M <= z["s"]["avvio"]: return []
++        try: ev, self.K, px = aggiorna(z["s"], ora, self.get, self.K)
++        except Exception as e: self.attesa = ora + 60_000; self.log(f"[infraday] giro non riuscito ({type(e).__name__}: {e})"); return []   # noqa: BLE001
++        s, fatti = z["s"], []; vecchi, self.coda = self.coda, []
++        for t, _ in vecchi: self.invia(t)               # una sola ripetizione
++        for e in ev:
++            if ora - e["uscita" if e["tipo"] == "uscita" else "entrata"] <= (FRESCO_OUT if e["tipo"] == "uscita" else FRESCO_IN): self._manda(messaggio(e, s["conto"] if e["tipo"] == "uscita" else e["conto"])); fatti.append(e)
++        z["pronti"] = [x for x in z["pronti"] if ora - x[0] < RIPOSO * M]; p = pronto(s, self.K, px, s["livelli"].get(str(ora // G), []), ora)
++        if p and not any(abs(p["livello"] / x[1] - 1) < .005 for x in z["pronti"]): e = {"tipo": "pronto", **p, "adesso": px}; self._manda(messaggio(e, s["conto"])); z["pronti"].append([ora, p["livello"]]); fatti.append(e)
++        for e in fatti: self.log(f"[infraday] {e['tipo']} {'long' if e['d'] > 0 else 'short'} {e['px']:.0f}")
++        return fatti
++
++
++# ---------------------------------------------------------------- giro orario e pagina
++def leggi(dd: Path) -> dict | None:
++    f = Path(dd) / FILE
++    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else None          # file illeggibile = errore: mai ripartire da capo
++
++
++def build(st: dict, px: float, corsa: float, ora: int, ritardo: bool = False) -> dict:
++    o, C = st["aperta"], st["chiuse"]; lv = st["livelli"].get(str(ora // G)) or (st["livelli"][max(st["livelli"])] if st["livelli"] else [])
++    ris = lambda x: {k: x[k] for k in ("d", "entrata", "uscita", "px", "px_uscita", "perche")} | {"pct": round(100 * x["r"], 2), "margine": round(1000 * x["r"], 1), "utile": round(x["utile"], 2)}
++    ap = None
++    if o: r = o["cassa"] + (px / o["px"] - 1) * o["d"] - CT; ap = {"d": o["d"], "entrata": o["entrata"], "px": o["px"], "sl": o["px"] * (1 - o["d"] * STOP), "tp": o["px"] * (1 + o["d"] * o["ob"]), "ora": px, "utile": round(st["conto"] * o["quota"] * r, 2), "margine": round(1000 * r, 1)}
++    val = st["conto"] + (ap["utile"] if ap else 0); n = nozionale(st["conto"]); piani = []
++    for j, l in enumerate(lv):
++        v = 1 if l > px else -1; p = l * (1 - v * ANTICIPO); piani.append({"livello": l, "d": -v, "px": p, "sl": p * (1 + v * STOP), "tp": p * (1 - v * obiettivo(lv, j, v, p)), "ob": round(100 * obiettivo(lv, j, v, p), 1), "riposa": riposa(st, l, ora)})
++    su, giu = [x for x in piani if x["d"] < 0][:3], [x for x in piani if x["d"] > 0][::-1][:3]
++    return {"avvio": st["avvio"], "iniziata": ora > st["avvio"], "capitale": CAPITALE, "valore": round(val, 2), "ris": round(val - CAPITALE, 2), "pct": round(100 * (val / CAPITALE - 1), 2), "calo": round(-100 * max(st["calo"], 1 - val / st["picco"]), 1) + 0.0, "n": len(C), "vinte": sum(x["r"] > 0 for x in C),
++            "aperta": ap, "chiuse": [ris(x) for x in C[-15:][::-1]], "prezzo": px, "corsa": round(100 * corsa, 1), "serve": 100 * CORSA, "su": su, "giu": giu, "nozionale": round(n), "margine": round(n / LEVA), "leva": LEVA, "aggiornato": st["visto"] + M, "ritardo": ritardo, "rif": RIF}
++
++
++def giro(data_dir, now=None, get=None) -> dict:
++    """Giro orario: stato in data/infraday.json e blocco report["infraday"]. Se la fonte non risponde la pagina mostra l'ultimo stato."""
++    if get is None:
++        import requests
++        get = requests.get
++    dd = Path(data_dir); ora = int((now if now.tzinfo else now.replace(tzinfo=timezone.utc)).timestamp() * 1000) if now is not None else int(time.time() * 1000); st = leggi(dd) or vuoto()
++    try:
++        if ora // M * M <= st["avvio"]: K, px = minuti(ora - 1442 * M, ora, get); _livelli(st, get, ora)(ora // G)      # non ancora partita: solo i livelli
++        else: _, K, px = aggiorna(st, ora, get)
++        corsa, rit = px / K[-1441, 4] - 1, False
++    except Exception as e:  # noqa: BLE001
++        print(f"[infraday] dati non aggiornati ({type(e).__name__}: {e})")
++        if not (dd / FILE).exists(): raise
++        px, corsa, rit = st.get("px") or st["livelli"][max(st["livelli"])][0], 0.0, True
++        return build(st, px, corsa, ora, rit)
++    st["px"] = px; f = dd / FILE; tmp = f.with_name(FILE + ".tmp"); tmp.write_text(json.dumps(st, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"); os.replace(tmp, f)
++    return build(st, px, corsa, ora)
+diff --git a/radar/sentinella.py b/radar/sentinella.py
+index 8413dc9..9161495 100644
+--- a/radar/sentinella.py
++++ b/radar/sentinella.py
+@@ -354,7 +354,7 @@ def _leggi(p: Path) -> dict:
+         return {}
+ 
+ 
+-def ciclo(minuti: float, cart: Path, prova: bool = False, rete=None, dorme=time.sleep, adesso=time.time, livelli=None) -> int:
++def ciclo(minuti: float, cart: Path, prova: bool = False, rete=None, dorme=time.sleep, adesso=time.time, livelli=None, infraday=None) -> int:
+     if os.environ.get("RADAR_SENTINELLA", "1").strip().lower() in SPENTI:
+         print("[sentinella] spenta (RADAR_SENTINELLA)")
+         return 0
+@@ -368,6 +368,10 @@ def ciclo(minuti: float, cart: Path, prova: bool = False, rete=None, dorme=time.
+     if rete is None or livelli is not None:
+         from .dwell_vivi import Vivi
+         vivi = livelli or Vivi(s.rete.s.get, s.invia)
++    infra = infraday                                     # strategia Infraday sulla carta: ordine da preparare, ingresso, uscita (radar/infraday.py, 25/12/2026)
++    if rete is None and infra is None:
++        from .infraday import Avvisi
++        infra = Avvisi(s.rete.s.get, s.invia, Path(__file__).resolve().parents[1] / "data")
+     fine, ora = adesso() + minuti * 60, int(adesso() * 1000)
+     cieche = set()                                       # monete senza la settimana di candele: non possono dare avvisi
+ 
+@@ -404,6 +408,8 @@ def ciclo(minuti: float, cart: Path, prova: bool = False, rete=None, dorme=time.
+             print(f"[sentinella] giro non riuscito: {type(e).__name__}: {e}")
+         if vivi and (k := s.k.get("BTC")) and int(t * 1000) - (u := max(k)) <= 3 * MIN_MS:   # prezzo fresco: ultima candela al minuto
+             s._prova("livelli Dwell", vivi.passo, st, k[u][1], int(t * 1000))
++        if infra:
++            s._prova("Infraday", infra.passo, st, int(t * 1000))
+         scrivi(f, st)
+         if n % 30 == 0:
+             scrivi(fk, {a: [s.k[a][x] for x in sorted(s.k[a])] for a in s.k})
+diff --git a/tests/test_dashboard_sezioni.py b/tests/test_dashboard_sezioni.py
+index 0fff40f..5904ad8 100644
+--- a/tests/test_dashboard_sezioni.py
++++ b/tests/test_dashboard_sezioni.py
+@@ -10,7 +10,7 @@ from radar.dashboard import render
+ ROOT = Path(__file__).resolve().parents[1]
+ T = (ROOT / "radar" / "dashboard_template.html").read_text()
+ MENU = [("oggi", "Oggi"), ("posizioni", "Posizioni"), ("opzioni", "Opzioni"), ("scanner", "Scanner"), ("grafico", "Grafico"), ("notizie", "Notizie"), ("altro", "Altro")]   # 22/12/2026 (utente)
+-ALTRO = [("wallet", "Wallet"), ("seguiti", "CopyTrading"), ("simulatore", "Simulatore"), ("palestra", "Palestra"), ("confronto", "Confronto strategie")]   # dentro Altro (Palestra dal 22/12/2026); «CopyTrading» era «Wallet seguiti»
++ALTRO = [("wallet", "Wallet"), ("seguiti", "CopyTrading"), ("simulatore", "Simulatore"), ("palestra", "Infraday"), ("confronto", "Confronto strategie")]   # dentro Altro (Palestra dal 22/12/2026, «Infraday» dal 25/12/2026); «CopyTrading» era «Wallet seguiti»
+ CORTE = {"Liquidazioni": "Liquid."}   # etichette accorciate nella barra in basso del telefono
+ 
+ 
+diff --git a/tests/test_infraday.py b/tests/test_infraday.py
+new file mode 100644
+index 0000000..73ba47c
+--- /dev/null
++++ b/tests/test_infraday.py
+@@ -0,0 +1,119 @@
++"""Infraday (radar/infraday.py, 25/12/2026): Dwell da livello a livello su BTC sulla carta e con avvisi. Tutto senza rete."""
++import json, re, tempfile, unittest
++from datetime import datetime, timezone
++from pathlib import Path
++from unittest import mock
++import numpy as np
++from radar import infraday as I, sentinella as S
++ROOT = Path(__file__).resolve().parents[1]; T = (ROOT / "radar" / "dashboard_template.html").read_text(encoding="utf-8"); M, G = I.M, I.G
++T0 = int(datetime(2026, 12, 27, tzinfo=timezone.utc).timestamp() * 1000); LV = [47000.0, 48000.0, 50000.0, 52000.0]
++
++
++def candele(prezzi, t0=T0 - 2000 * M):
++    """Un prezzo di chiusura al minuto; apertura = chiusura prima, massimo e minimo i due estremi."""
++    c = np.array(prezzi, float); o = np.r_[c[0], c[:-1]]; return np.c_[t0 + np.arange(len(c)) * M, o, np.maximum(o, c), np.minimum(o, c), c]
++
++
++def salita(poi=(), arrivo=49960.0, da=48300.0):
++    """2.000 minuti fermi, 180 minuti di salita fino al livello 50.000, poi `poi`."""
++    return candele([da] * 2000 + list(np.linspace(da, 49930, 180)) + [arrivo] + list(poi))
++
++
++def stato(k=None): s = I.vuoto(); s["visto"] = T0 - M; s["avvio"] = T0; return s
++
++
++class Regola(unittest.TestCase):
++    def test_short_al_livello_dopo_la_corsa(self):
++        s = stato(); ev = I.avanza(s, salita(), lambda g: LV); self.assertEqual([e["tipo"] for e in ev], ["ingresso"]); o = s["aperta"]
++        self.assertEqual((o["d"], o["px"], o["entrata"]), (-1, 50000 * .999, T0 + 180 * M)); self.assertAlmostEqual(o["px"] * (1 - o["ob"]), 48000); self.assertAlmostEqual(o["quota"], .005 / .0159)
++
++    def test_senza_corsa_non_entra_ma_il_livello_riposa(self):
++        s = stato(); self.assertEqual(I.avanza(s, salita(da=49000.0), lambda g: LV), []); self.assertEqual(len(s["tocchi"]), 1); self.assertTrue(I.riposa(s, 50010.0, T0 + 1000 * M)); self.assertFalse(I.riposa(s, 50010.0, T0 + 1700 * M))
++
++    def test_obiettivo_stop_e_conto(self):
++        s = stato(); ev = I.avanza(s, salita(list(np.linspace(49900, 47990, 60))), lambda g: LV); e = ev[-1]; self.assertEqual((e["tipo"], e["perche"]), ("uscita", "obiettivo")); ob = 1 - 48000 / 49950
++        self.assertAlmostEqual(e["r"], ob - .0004); self.assertAlmostEqual(s["conto"], 60000 * (1 + .005 / .0159 * (ob - .0004)))
++        s = stato(); e = I.avanza(s, salita([50300, 50720]), lambda g: LV)[-1]; self.assertEqual(e["perche"], "stop"); self.assertAlmostEqual(e["r"], -.0159); self.assertAlmostEqual(s["conto"], 60000 * .995); self.assertGreaterEqual(s["calo"], .005 - 1e-9)
++
++    def test_apertura_oltre_lo_stop(self):
++        k = salita([50300, 51500]); k[-1, 1] = 51400; s = stato(); e = I.avanza(s, k, lambda g: LV)[-1]; self.assertAlmostEqual(e["r"], -(51400 / 49950 - 1) - .0009)
++
++    def test_stop_e_obiettivo_nello_stesso_minuto_vale_lo_stop(self):
++        k = salita([49900]); k[-1, 2:4] = 51000, 47000; s = stato(); self.assertEqual(I.avanza(s, k, lambda g: LV)[-1]["perche"], "stop")
++
++    def test_a_pezzi_come_tutto_insieme(self):
++        """Il giro orario e la sentinella, che leggono a passi diversi, devono arrivare agli stessi numeri."""
++        r = np.random.default_rng(3); k = candele(48300 * np.exp(np.cumsum(r.normal(0, .0011, 9000)))); a, b = stato(), stato(); I.avanza(a, k, lambda g: LV); n = 2000
++        while n < len(k): p = int(r.integers(1, 90)); I.avanza(b, k[max(0, n - 1441):n + p], lambda g: LV); b = json.loads(json.dumps(b)); n += p
++        self.assertGreater(len(a["chiuse"]), 1); self.assertEqual(json.loads(json.dumps(a)), b)
++
++    def test_long_scendendo_e_obiettivo_senza_livello(self):
++        k = candele([49500] * 2000 + list(np.linspace(49500, 47060, 180)) + [47020]); s = stato(); I.avanza(s, k, lambda g: [47000.0, 47100.0]); self.assertEqual((s["aperta"]["d"], s["aperta"]["ob"]), (1, .02))
++
++    def test_buco_nelle_candele_ferma_il_motore(self):
++        with self.assertRaises(ValueError): I.avanza(stato(), np.delete(salita(), 1500, 0), lambda g: LV)
++
++    def test_pronto(self):
++        k = salita()[:-1]; s = stato(); p = I.pronto(s, k, 49930.0, LV, T0 + 180 * M); self.assertEqual((p["d"], p["livello"]), (-1, 50000.0)); self.assertIsNone(I.pronto(s, k, 49300.0, LV, T0)); s["tocchi"] = [[T0, 50000.0]]; self.assertIsNone(I.pronto(s, k, 49930.0, LV, T0 + 180 * M))
++
++
++class Finta:
++    """Binance finto: candele al minuto da K; quelle da 15 minuti non servono, i livelli sono già nello stato."""
++    def __init__(self, K, ora=None): self.K, self.n, self.ora = K, 0, ora
++    def __call__(self, u, params, timeout):
++        self.n += 1; assert params["interval"] == "1m"; x = self.K[(self.K[:, 0] >= params["startTime"]) & (self.K[:, 0] <= (self.ora or 1e18))][:1000]; return mock.Mock(json=lambda: [[int(r[0]), *map(str, r[1:]), "1"] for r in x], raise_for_status=lambda: None)
++
++
++class Dal_vivo(unittest.TestCase):
++    def vivi(self, K, ok=True):
++        m = []; a = I.Avvisi(Finta(K), lambda t, **k: m.append(t) or ok, log=lambda *_: None); s = stato(); s["livelli"] = {str(T0 // G): LV}; return a, {"infraday": {"s": s, "pronti": []}}, m
++
++    def test_ordine_ingresso_uscita_una_volta(self):
++        K = salita(list(np.linspace(49900, 47990, 60)) + [48000] * 30); a, st, m = self.vivi(K)
++        for t in range(T0 + M, T0 + 260 * M, 20_000): a.get.ora = t; a.passo(st, t); st = json.loads(json.dumps(st))
++        self.assertEqual([re.search(r"prepara SHORT|SHORT BTC a|chiuso, obiettivo raggiunto", x)[0] for x in m], ["prepara SHORT", "SHORT BTC a", "chiuso, obiettivo raggiunto"]); self.assertIn("Stop $50.699 (−1,5%) · obiettivo $48.000 (+3,9%)", m[1]); self.assertIn("nessun ordine è stato inviato", m[1])
++
++    def test_giro_orario_e_sentinella_uguali(self):
++        K = salita(list(np.linspace(49900, 47990, 60)) + [48000] * 30); a, st, _ = self.vivi(K); fine = T0 + 250 * M
++        for t in range(T0 + M, fine + 1, 60_000): a.get.ora = t; a.passo(st, t)
++        with tempfile.TemporaryDirectory() as d:
++            s = stato(); s["livelli"] = {str(T0 // G): LV}; (Path(d) / I.FILE).write_text(json.dumps(s)); r = I.giro(d, datetime.fromtimestamp(fine / 1000, timezone.utc), Finta(K)); z = I.leggi(d); z.pop("px")
++        self.assertEqual(z, st["infraday"]["s"]); self.assertEqual((r["n"], r["vinte"], r["aperta"]), (1, 1, None)); self.assertGreater(r["valore"], 60000)
++
++    def test_rete_ferma_non_perde_lo_stato(self):
++        a, st, m = self.vivi(salita()); prima = json.dumps(st); a.get = mock.Mock(side_effect=OSError); self.assertEqual(a.passo(st, T0 + 5 * M), []); self.assertEqual(json.dumps(st), prima)
++
++    def test_eventi_vecchi_non_si_annunciano_come_nuovi(self):
++        a, st, m = self.vivi(salita([49900] * 200)); a.passo(st, T0 + 380 * M); self.assertEqual(m, []); self.assertIsNotNone(st["infraday"]["s"]["aperta"])
++
++    def test_invio_non_riuscito_una_ripetizione(self):
++        a, st, m = self.vivi(salita([49900] * 20), ok=False); a.K = None
++        for t in range(T0 + 181 * M, T0 + 185 * M, 20_000): a.get.ora = t; a.passo(st, t)
++        self.assertEqual(len([x for x in m if "SHORT BTC a" in x]), 2)
++
++    def test_prima_dell_avvio_silenzio(self):
++        m = []; g = mock.Mock(); a = I.Avvisi(g, lambda t, **k: m.append(t)); a.passo({}, I.vuoto()["avvio"] - M); g.assert_not_called()
++
++    def test_livelli_mai_da_candele_incomplete(self):
++        c = np.zeros((50, 5)); c[:, 0] = T0 - 60 * 15 * M + np.arange(50) * 15 * M
++        with mock.patch.object(I, "candele", return_value=c), self.assertRaises(ValueError): I._livelli(stato(), None, T0 + M)(T0 // G)
++
++    def test_sentinella_la_chiama(self):
++        f = mock.Mock(); ore = iter(range(0, 10_000, 20))
++        with tempfile.TemporaryDirectory() as d, mock.patch.object(S, "Sentinella") as X, mock.patch("builtins.print"):
++            x = X.return_value; x.k, x.eventi, x.err, x.sg = {}, [], {}, {"monete": []}; x.esiti.return_value = []; x._prova.side_effect = lambda n, g, *a: f.chiamata(n)
++            self.assertEqual(S.ciclo(2, Path(d), rete=mock.Mock(), dorme=lambda *_: None, adesso=lambda: next(ore), infraday=f), 0)
++        self.assertIn(mock.call("Infraday"), f.chiamata.mock_calls)
++
++
++class Pagina(unittest.TestCase):
++    def test_nome_e_scheda(self):
++        self.assertIn('<use href="#i-pal"/></svg>Infraday</a>', T); self.assertNotRegex(T, r">Palestra<|Palestra giornaliera"); self.assertEqual(T.count('id="inCard"'), 1); i = T.index("function renderInfraday"); self.assertLess(T.rindex("/*@parte:brevi*/", 0, i), i); self.assertGreater(T.index("/*@fine:brevi*/"), i); self.assertIn("nessun ordine viene inviato", T[i:i + 7000]); self.assertIn("su ETH avrebbe perso", T[i:i + 8000])
++
++    def test_agganci(self):
++        c = (ROOT / "radar" / "cli.py").read_text(encoding="utf-8"); self.assertIn('mod("infraday").giro(DATA_DIR, now)', c); self.assertIn('"infraday", "palestra"', c); self.assertIn("RADAR_INFRADAY_AVVISI", (ROOT / ".github/workflows/liqsnap.yml").read_text(encoding="utf-8"))
++
++    def test_riferimento(self): self.assertEqual((I.RIF["n"], I.RIF["fine"], I.RIF["calo"]), (528, 84457, -8.9)); self.assertEqual(sum(a[1] for a in I.RIF["anni"]), 528); self.assertLessEqual(abs(sum(a[3] for a in I.RIF["anni"]) - 24457), 5)
++
++
++if __name__ == "__main__": unittest.main()
+-- 
+2.43.0
+
