@@ -614,6 +614,9 @@ def daily() -> None:
     # funding perp) a favore/neutro/contro la posizione aperta di BTC ed ETH, registro data/mercato_power.csv. Nessun punteggio unico,
     # nessun avviso: non entra in W3.2 (decide W3.2)
     report["mercato"] = _soft("mercato power", lambda: mod("mercato").build(report, DATA_DIR))
+    # mercato delle opzioni BTC ed ETH da Deribit (radar/opzioni_mercato.py, pagina Opzioni): costo, scambi 24 ore, tutte le scadenze.
+    # Solo informazioni: nessun segnale, nessun avviso
+    report["opzioni_mercato"] = _soft("mercato delle opzioni", lambda: mod("opzioni_mercato").giro(DATA_DIR))
     # opzioni su BTC "sulla carta" con i segnali di W3.2 (radar/opzioni.py, pagina Opzioni): catena OKX, registro
     # data/opzioni_carta.json, archivio data/opzioni/. Legge solo W3.2, non invia ordini; OKX giù = ultimo dato, giro intatto
     report["opzioni"] = _soft("opzioni su carta", lambda: mod("opzioni").giro(wcur, DATA_DIR)) if wcur else None
@@ -622,6 +625,14 @@ def daily() -> None:
     # ricalcolo solo a settimana nuova; dati grezzi in .scanner-cache/, fuori da git). Nessun ordine né avviso, nessun effetto su
     # W3.2 di BTC ed ETH; rete giù = ultimo risultato con l'avviso
     report["trx_carta"] = _soft("TRX sulla carta", lambda: mod("scanner").trx_giro(f, DATA_DIR))
+    # conto unico sulla carta (radar/conto_unico.py, research/conto_unico/REGOLE.md): W3.2 su BTC ed ETH + opzioni + un sesto a TRX, dal
+    # 21/12/2026; una riga per giorno chiuso, mai riscritta. Legge i registri appena aggiornati; nessun ordine né avviso, W3.2 non cambia
+    report["conto_unico"] = _soft("conto unico sulla carta", lambda: mod("conto_unico").giro(
+        f, (eth or {}).get("f"), DATA_DIR, now, (report.get("opzioni") or {}).get("posizione")))
+    # W3.2 + opzioni BTC (radar/conto_opzioni.py, scelta dell'utente del 23/12/2026): la strategia su cui opera, conto suo da 60.000 $ letto
+    # in %. Prende il posto del conto unico in Posizioni; quello continua solo come registro (data/conto_unico.json, letto da fiducia)
+    report["conto_opzioni"] = _soft("W3.2 + opzioni BTC", lambda: mod("conto_opzioni").giro(
+        f, (eth or {}).get("f"), DATA_DIR, now, (report.get("opzioni") or {}).get("posizione")))
     report["scanner"] = (_soft("scanner settimanale", lambda: mod("scanner").giro(f, DATA_DIR))
                          or _soft("scanner (ultimo salvato)", lambda: mod("scanner").ultimo(DATA_DIR)))
     # flussi e deflussi spot delle monete dello Scanner (radar/flussi.py, richiesta dell'utente del 22/12/2026): una lettura al giorno,
@@ -636,7 +647,13 @@ def daily() -> None:
     # auto-apprendimento controllato (radar/apprendimento.py): registro unico in avanti, revisione settimanale dei candidati
     # preregistrati, deriva dai limiti del backtest. Solo dati: nessun avviso, nessuna proposta applicata, W3.2 non cambia
     report["apprendimento"] = _soft("apprendimento", lambda: mod("apprendimento").giro(report, DATA_DIR, now))
-    for k in ("levels", "liqmap", "orderbook", "preview", "cone", "livelli", "livelli_famiglie", "opzioni", "trx_carta", "scanner", "scommesse", "emergenti_carta", "apprendimento", "mercato", "opex", "onchain", "dollaro"):
+    # registro di fiducia (radar/fiducia.py, research/fiducia/REGOLE.md): quanto è probabile che il vantaggio di ogni strategia sia vero.
+    # Solo dati, una riga per settimana: nessun ordine, nessun avviso, W3.2 non cambia
+    report["fiducia"] = _soft("registro di fiducia", lambda: mod("fiducia").giro(report, DATA_DIR, now))
+    # palestra giornaliera sulla carta (radar/palestra.py, research/palestra): dieci regole con TP ≤ 15% e SL ≤ 10% che imparano ogni
+    # giorno; operano solo le titolari, in un conto di carta a parte. Nessun ordine, nessun avviso, W3.2 non cambia
+    report["palestra"] = _soft("palestra giornaliera", lambda: mod("palestra").giro(report, DATA_DIR, now))
+    for k in ("levels", "liqmap", "orderbook", "preview", "cone", "livelli", "livelli_famiglie", "opzioni", "opzioni_mercato", "trx_carta", "conto_unico", "conto_opzioni", "scanner", "scommesse", "emergenti_carta", "apprendimento", "fiducia", "palestra", "mercato", "opex", "onchain", "dollaro"):
         if report.get(k) is None:
             report.pop(k, None)
     # v2: solo stato e storico per la dashboard (messaggi Telegram di v2 eliminati il 25/11/2026; il calcolo degli eventi, mai

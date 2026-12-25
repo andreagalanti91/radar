@@ -11,6 +11,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from radar import opex as O
+from radar import opzioni_mercato as M
 try:
     from test_opex import okx_get           # discover -s tests
 except ImportError:
@@ -125,9 +126,8 @@ class Pagina(unittest.TestCase):
         self.assertLess(v.index('id="opPos"'), v.index('id="sxSec"'))
         q = T[T.index('id="qPos"'):T.index("</section>", T.index('id="qPos"'))]
         self.assertLess(q.index('id="posLine"'), q.index('id="opLine" href="#opzioni"'))   # riga dentro "Come vanno le posizioni?"
-        js = T[T.index("(function renderScadenze()"):T.index("// ---- Scanner (pagina a sé)")]
-        for x in ("BIG = 1e9", "DAYS = 120", "mov_atteso_pct", "c.skew", "la più vicina", "non una calamita", "W3.2 non cambia",
-                  "openOpexPanel"):
+        js = T[T.index("/*@parte:opzioni*/"):T.index("/*@fine:opzioni*/")]
+        for x in ("atteso_pct", "c.skew", "non una calamita", "Informazioni, non segnali", "openOpexPanel", "ETH è solo da leggere"):
             self.assertIn(x, js)
         self.assertIn("  window.openOpexPanel = () => {", T)               # definito sempre da renderOpex, anche senza la card di Posizioni
         self.assertIn("if (tap) tap.onclick = window.openOpexPanel;", T)
@@ -140,16 +140,19 @@ class Pagina(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         now = datetime.now(UTC).replace(microsecond=0)
-        b0 = book()
-        # sposta le scadenze in avanti rispetto a oggi: il filtro della pagina usa l'ora del browser
-        r = O.build(Path(tmp.name), get=lambda u, p=None: b0, now=min(now, NOW))
-        # a settimane intere, così il giorno della settimana delle scadenze (venerdì) non cambia con la data in cui gira il test
-        shift = timedelta(weeks=-(-max(timedelta(0), now - NOW) // timedelta(weeks=1)) + 1)
-        for c in r["calendar"]:
-            c["exp"] = (datetime.fromisoformat(c["exp"]) + shift).isoformat()
+        # venerdì veri a partire da oggi: la pagina filtra con l'ora del browser
+        ven = [(now + timedelta(days=(4 - now.weekday()) % 7 + 7 * w)).replace(hour=8, minute=0, second=0) for w in (1, 5, 30)]
+
+        def libro(m, q, passo):
+            return [{"exp": e, "strike": float(k * passo), "type": t, "oi": 900.0 * (k % 5 + 1) * (1 if e != ven[1] else 3), "vol": 40.0 if e != ven[2] else 0.0,
+                     "usd": 5e5, "iv": 60.0 + (12 if t == "P" and k * passo < q else 0), "und": q} for e in ven for k in range(round(q * .5 / passo), round(q * 2.2 / passo)) for t in "CP"]
+        costo = {"ora": 68.0, "media": 45.0, "min": 33.0, "max": 130.0, "pctl": 96, "giorni": 366, "stato": "care", "reale": 66.0, "costo_pct": 7.8, "costo_medio_pct": 5.1,
+                 "serie": [[(now - timedelta(days=300 - 3 * i)).strftime("%Y-%m-%d"), 40.0 + i % 9] for i in range(100)]}
+        r = {m: M.mercato(libro(m, q, s), q, now) | {"ts": now.isoformat(timespec="minutes"), "vecchio": False, "costo": costo}
+             for m, q, s in (("BTC", 60000.0, 1000), ("ETH", 2000.0, 50))}
         cut = lambda a, b: T[T.index(a):T.index(b)]  # noqa: E731
         style = cut("<style>", "</style>") + "</style>"
-        sec = cut('<div class="sh">Opzioni su Bitcoin', '<section class="k-card" id="opReg"')
+        sec = cut('<div class="sh">Opzioni <small', '<p class="k-note opFoot anNote">')
         sheet = next(l for l in T.splitlines() if '<dialog class="dlg" id="sheet"' in l)
         js = "\n".join([
             "const $ = id => document.getElementById(id);",
@@ -157,9 +160,9 @@ class Pagina(unittest.TestCase):
             cut("const nfIT = window.nfIT", "const nfS = "), cut("const usd = ", "const css = "),
             next(l for l in T.splitlines() if l.startswith("const escS = ")),
             "const OPZIONI_ON = true; window.openOpexPanel = () => { window.__opened = 1; };",
-            "const R = " + json.dumps({"opex": r}) + ";",
+            "const R = " + json.dumps({"opzioni_mercato": r, "opex": {}}) + ";",
             cut("const kE = ", "// ---- Oggi · funzioni comuni"),
-            cut("(function renderScadenze()", "// ---- Scanner (pagina a sé)")])
+            cut("/*@parte:opzioni*/", "/*@fine:opzioni*/"), "window.opMercato();"])
         page = Path(tmp.name) / "sx.html"
         page.write_text(f'<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
                         f'{style}</head><body><main style="padding:16px">{sec}</main>{sheet}<script>{js}</script></body></html>')
@@ -177,26 +180,33 @@ class Pagina(unittest.TestCase):
             pg.goto(page.as_uri())
             pg.wait_for_selector("#sxSec", state="visible", timeout=5000)
             self.assertEqual(errs, [])
-            # in vista (22/12/2026): numeri chiave della scadenza più vicina, ventaglio, contratti per prezzo d'esercizio, tabella delle scadenze
+            # in vista (23/12/2026): costo, ventaglio, concentrazione per ogni scadenza, scambi, tutte le scadenze; BTC ed ETH
             kpi, txt = pg.inner_text("#opKpi"), pg.inner_text("#sxList")
-            self.assertIn("trimestrale", kpi)
-            self.assertIn("entro ven ", kpi)                                        # date spostate a partire da oggi
+            self.assertIn("Care", kpi); self.assertIn("entro ven ", kpi); self.assertIn("non dice chi compra", kpi)
+            self.assertIn("Sì, sono care: +53% rispetto alla media dell'anno", pg.inner_text("#ivB"))
             self.assertIn("Dice quanto, non dove.", txt)
-            self.assertEqual(pg.evaluate("document.querySelectorAll('#sxList .kFn svg').length"), 1)
-            self.assertEqual(pg.evaluate("document.querySelectorAll('#opKpi .k-stat').length"), 4)
-            self.assertGreaterEqual(pg.evaluate("document.querySelectorAll('#calXB .r').length"), 3)
-            self.assertFalse(pg.evaluate("document.documentElement.scrollWidth > innerWidth"))
+            self.assertEqual(pg.evaluate("[document.querySelectorAll('#sxList .kFn svg').length, document.querySelectorAll('#opKpi .k-stat').length]"), [1, 4])
+            self.assertEqual(pg.evaluate("document.querySelectorAll('#calXB .r').length"), 4)          # intestazione e tre scadenze
+            self.assertEqual(pg.evaluate("document.querySelectorAll('#oiE button').length"), 3)
+            stretto = "document.documentElement.scrollWidth > innerWidth"
+            prima = pg.inner_text("#oiB .k-ans"); pg.click("#oiE button:nth-child(1)")
+            self.assertNotEqual(pg.inner_text("#oiB .k-ans"), prima)
+            pg.click("#oiB [data-k=vol]"); self.assertIn("scambiati", pg.inner_text("#oiB .k-ans"))
+            pg.click("#oiE button:nth-child(3)"); self.assertIn("Nessuno scambio", pg.inner_text("#oiB"))
+            pg.click("#oiB [data-k=oi]"); self.assertIn("Massimo dolore", pg.inner_text("#oiB"))
+            self.assertFalse(pg.evaluate(stretto))
+            pg.click("#opMk [data-k=ETH]")
+            self.assertIn("ETH è solo da leggere", pg.inner_text("#opMkN")); self.assertIn("ETH", pg.inner_text("#trB"))
+            self.assertFalse(pg.evaluate(stretto))
+            pg.click("#opMk [data-k=BTC]")
             self.assertGreaterEqual(pg.query_selector("#sxMore").bounding_box()["height"], 44)
-            # popup: tutte le scadenze grandi (2: 25/12 e 29/01, ≥ 1 mld $), la più vicina aperta, definizioni, pannello OPEX completo
+            # popup: tutte le scadenze, la prima aperta, definizioni, studio OPEX
             pg.click("#sxMore")
             self.assertTrue(pg.evaluate("document.getElementById('sheet').open"))
-            self.assertEqual(pg.evaluate("document.querySelectorAll('#sheetB .sxC').length"), 2)
-            self.assertEqual(pg.evaluate("document.querySelectorAll('#sheetB .sxC.on[open]').length"), 1)
+            self.assertEqual(pg.evaluate("[document.querySelectorAll('#sheetB .sxC').length, document.querySelectorAll('#sheetB .sxC[open]').length]"), [3, 1])
             ptxt = pg.inner_text("#sheetB")
-            self.assertIn("la più vicina", ptxt)
-            self.assertIn("Il mercato prezza ±", ptxt)
-            self.assertIn("protezione dal ribasso", ptxt)
-            self.assertIn("non una calamita", ptxt)
+            self.assertIn("chi compra protezione la paga di più", ptxt)
+            self.assertIn("2 volte su 3", ptxt)
             self.assertFalse(pg.evaluate("document.getElementById('sheetB').scrollWidth > document.getElementById('sheetB').clientWidth"))
             pg.click("#sheetB [data-opex]")
             pg.wait_for_timeout(150)

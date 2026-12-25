@@ -134,6 +134,16 @@ OPEX = {"max_pain": 66000.0, "put_call": 0.78, "notional": 9965744723, "call_wal
                       "put_wall": 40000.0, "iv_atm": 91.4, "mov_atteso_pct": 12.3, "skew": 31.0, "fut": 50240.94},
                      {"exp": "2026-12-25T08:00:00+00:00", "kind": "trimestrale", "notional": 9965744723, "put_call": 0.78, "max_pain": 66000.0, "call_wall": 80000.0,
                       "put_wall": 50000.0, "iv_atm": 80.0, "mov_atteso_pct": 19.0, "skew": 20.0, "fut": 50300.0}]}
+def mercato_opzioni():
+    """radar/opzioni_mercato.py su un libro finto alle 17:49 UTC del 04/12, prezzo 50.253,77."""
+    from radar import opzioni_mercato as M
+    from datetime import datetime, timezone
+    now = datetime(2026, 12, 4, 17, 49, tzinfo=timezone.utc)
+    cs = [{"exp": datetime(2026, m, d, 8, tzinfo=timezone.utc), "strike": float(k), "type": t, "oi": 100.0, "vol": 5.0, "usd": 900.0, "iv": 80.0, "und": 50300.0}
+          for m, d in ((12, 11), (12, 25)) for k in range(35000, 85000, 5000) for t in "CP"]
+    return {"BTC": M.mercato(cs, 50253.77, now) | {"ts": "2026-12-04T17:49+00:00", "vecchio": False, "costo": None}}
+
+
 def _zero_chiuse():
     """Storico con la sola operazione aperta (revisione · L7): nessuna percentuale di vinte da scrivere."""
     r = rep()
@@ -259,7 +269,7 @@ VARIANTI = {"on": rep, "noeth": lambda: rep(weekly_eth=None), "nopx": _senza_pre
             "nv": lambda: _opzioni(posizione={"prezzo_origine": "non verificato"}),
             "den": lambda: _opzioni(posizione={"prezzo_origine": "denaro", "prezzo_indicativo": False}),
             "ok": lambda: rep(livelli=dict(copy.deepcopy(LIVELLI), toccati=[], nota_intraday=NOTA_OK, intraday={"stato": "ok", "candele_fino": "2026-12-03", "toccati": 0})),
-            "sc": lambda: rep(scanner=scanner(copy.deepcopy(SC_RIGHE))), "ox": lambda: rep(opex=copy.deepcopy(OPEX)),
+            "sc": lambda: rep(scanner=scanner(copy.deepcopy(SC_RIGHE))), "ox": lambda: rep(opex=copy.deepcopy(OPEX), opzioni_mercato=mercato_opzioni()),
             "zc": _zero_chiuse, "regz": _registro_esclusa, "scn": _sc_chiusa, "scl": _sc_diversa, "nobtc": lambda: rep(weekly=None), "m1": _date_diverse, "nodata": lambda: rep(weekly={k: v for k, v in rep()["weekly"].items() if k != "date"}), "sct": _sc_testi, "xss": _marcatura, "scd": _sc_date, "scf": _sc_flat, "ethflat": lambda: rep(weekly_eth=dict(rep()["weekly_eth"], status="flat")), "prop": _proposta,
             "sc2": lambda: rep(scanner=scanner(copy.deepcopy(SC_NUOVE), provvisorio=True, uscite=["UPX"], conteggi={"long": 0, "short": 6, "flat": 1, "nd": 0},
                                                dati={"ritardo": False, "nota": NOTA_SC, "attesa": ["RISXUSDT"], "riserva": {"okx": 1}, "fermi": []}))}
@@ -492,7 +502,7 @@ class Eth(Pagina):
         self.assertNotIn("100,0%", eth)
         self.assertNotIn("24.390", eth)
         self.assertIn("prezzo dal vivo non disponibile", eth)                        # revisione · L4: il dato della chiusura resta, dichiarato
-        self.assertEqual(pg.inner_text("#ethCard .k-stat .v").strip(), "+$5.892")     # 05/12: il numero di Oggi (pnl_pct del report)
+        self.assertEqual(pg.inner_text("#ethCard .k-stat .v").strip(), "+19,6%")     # 05/12: il numero di Oggi (pnl_pct del report)
         self.assertIn("prezzo: +24,0% dall'ingresso", eth)
         pg.evaluate("window.wkDlgOpen(R.weekly_eth, 'ETH', false)")
         dlg = pg.inner_text("#wkDlg")
@@ -531,11 +541,10 @@ class Opzioni(Pagina):
         txt = self.popup(pg, "#opRegM")
         pg.evaluate("document.querySelectorAll('#sheetB details').forEach(d => d.open = true)")
         txt = pg.inner_text("#sheetB")
-        self.assertIn("1 operazione chiusa", txt)
+        self.assertIn("1 opzione chiusa", txt)
         self.assertNotIn("BTC-25DEC26-65000-P", txt)                                  # il contratto dello studio non è quello del registro
-        self.assertIn("BTC-25SEP26-78000-C", txt)
-        self.assertIn("$10.250", txt)                                                 # 10.000 × 1,025: solo l'operazione chiusa
-        self.assertNotIn("$10.568", txt)                                              # × 1,031 della riga aperta
+        self.assertIn("Call $78.000", txt)
+        self.assertIn("+1,3%", txt)                                                   # 23/12: sul conto intero, metà di +2,5% sulla metà BTC
         self.assertIn("non è in questo storico", txt)
         self.assertNotIn("l'ultima operazione è ancora aperta", T)
         # la tabella scorre nel suo riquadro: il popup non si sposta di lato (a 400 px era largo 742 px)
@@ -881,8 +890,8 @@ class Revisione(Pagina):
         self.assertNotIn("meno di 1 contratto", pg.inner_text("#v-opzioni") + reg)
         pg.evaluate("closeSheet(); window.CapU.set({ cap: 10000, btc: 70 })")
         testa = pg.inner_text("#opRegB").replace("\n", " ")
-        self.assertIn("3 chiuse · +$76 · 1 esclusa: meno di 1 contratto", testa)        # 300 × 11/50 + 60 × 1/6 (R1 · M3: contratti dal budget di 350 $)
-        self.assertIn("Ultima: BTC-USD_UM-260925-78000-C · venduta il 23/08/2026 · meno di 1 contratto con il tuo capitale", testa)
+        self.assertIn("3 chiuse · +$76, +0,8% del conto · 1 esclusa: meno di 1 contratto", testa)        # 300 × 11/50 + 60 × 1/6 (R1 · M3: contratti dal budget di 350 $)
+        self.assertIn("Ultima: Call $78.000 · scad. 25/09, venduta il 23/08 · meno di 1 contratto con il tuo capitale", testa)
         righe = [r.replace("\n", " ") for r in (self.popup(pg, "#opRegM"), pg.locator("#sheetB .opRegL .k-row").all_inner_texts())[1]]
         esclusa = [r for r in righe if r.startswith("23/08/2026")][0]
         self.assertIn("meno di 1 contratto con il tuo capitale", esclusa)
@@ -986,7 +995,7 @@ class Revisione(Pagina):
         eth = pg.inner_text("#ethCard").replace("\n", " ")
         self.assertIn("alla chiusura del 03/12", eth)
         self.assertIn("prezzo dal vivo non disponibile", eth)
-        self.assertEqual(pg.inner_text("#ethCard .k-stat .v").strip(), "+$5.892")     # 05/12: stesso numero grande di Oggi
+        self.assertEqual(pg.inner_text("#ethCard .k-stat .v").strip(), "+19,6%")     # 05/12: stesso numero grande di Oggi
         self.assertIn("prezzo: +24,0% dall'ingresso", eth)                            # move_pct del report: lo stesso dato della chiusura
         self.a_posto(pg)
 
@@ -1222,7 +1231,7 @@ class Ricontrollo(Pagina):
         con due sul totale. Una sola base: tutto il capitale in strategia (dell'utente, oppure BTC + ETH dell'esempio)."""
         import re
         num = lambda t: float(re.search(r"([+−])\$([\d.]+)", t).group(0).replace("−", "-").replace("+", "").replace("$", "").replace(".", ""))
-        perc = lambda t: float(re.search(r"([+−][\d,]+)% sul capitale", t).group(1).replace("−", "-").replace(",", "."))
+        perc = lambda t: float(re.search(r"([+−][\d,]+)%(?:\s*[+−]\$[\d.]+)?\s+sul capitale", t).group(1).replace("−", "-").replace(",", "."))
         for var, n in (("ethflat", 1), ("on", 2)):
             for cap, tot in ((None, 60000), (10000, 10000)):                           # esempio: 30.000 $ per asset
                 with self.subTest(var=var, cap=cap):

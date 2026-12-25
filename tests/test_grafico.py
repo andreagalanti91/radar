@@ -140,7 +140,7 @@ class Navigazione(unittest.TestCase):
         side = re.findall(r'data-v="(\w+)"', T[T.index('<nav aria-label="Sezioni">'):T.index("</nav>")])
         tab = re.findall(r'data-v="(\w+)"', T[T.index('<nav class="tabbar"'):T.index("</nav>", T.index('<nav class="tabbar"'))])
         self.assertEqual(tab, ["oggi", "posizioni", "opzioni", "scanner", "grafico", "notizie", "altro"])
-        self.assertEqual(side, tab + ["wallet", "seguiti", "simulatore"])
+        self.assertEqual(side, tab[:-1] + ["wallet", "seguiti", "simulatore", "palestra", "confronto"])   # «Altro» sul desktop è una voce richiudibile (23/12/2026)
 
     def test_liquidazioni_spenta_e_reindirizzata(self):
         self.assertIn("const LIQ_ON = false;", T)

@@ -51,6 +51,8 @@
 .sg-exL>span{display:inline-flex;align-items:center;gap:7px;font-variant-numeric:tabular-nums} .sg-exL b{font:700 .9375rem/1.2 var(--font)} .sg-exL small{font-size:.8125rem;color:var(--label2)}
 .sg-exB{display:flex;gap:3px;height:14px} .sg-exB i{min-width:4px;background:var(--c);border-radius:3px} .sg-exB i:first-child{border-radius:7px 3px 3px 7px} .sg-exB i:last-child{border-radius:3px 7px 7px 3px} .sg-exB i:only-child{border-radius:7px}
 @media (max-width:379px){.sg-exL small{display:none}}
+.sg-w{width:100%;margin:8px 0 6px} .sg-w button{flex:1;min-width:0} .sg-w [aria-pressed="true"]{background:var(--card);color:var(--label);box-shadow:var(--lift)} #sgChi{display:grid;gap:6px;min-width:0}
+@media (min-width:900px){.sg-w{width:auto;justify-self:start}}
 .sg-tabs{width:100%}
 @media (min-width:900px){.sg-tabs{width:auto}}
 

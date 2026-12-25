@@ -20,7 +20,9 @@ class Elenco(unittest.TestCase):
     def test_solo_wallet_3_seguito_e_rinominato(self):
         el = json.loads((RADICE / "data" / "seguiti" / "elenco.json").read_text(encoding="utf-8"))
         self.assertEqual([(v["indirizzo"], v["nome"]) for v in el if SG.seguito(v)], [(W3, "Wallet seguito")])
-        self.assertEqual(len(el), 3)                       # gli altri due restano raccolti: riattivabili senza buchi nello storico
+        self.assertEqual(len(el), 4)                       # gli altri restano raccolti: riattivabili senza buchi nello storico
+        # 23/12/2026 («Si seguiamo»): 0x99b8… è solo osservato, cioè mostrato in CopyTrading con una nota, senza avvisi né Notizie
+        self.assertEqual([(v["nome"], v["seguito"], bool(v["nota"])) for v in el if v.get("mostra")], [("Wallet osservato", False, True)])
 
     def test_nome_di_riserva_nella_pagina_e_nel_grafico(self):
         for f in ("seguiti.js", "grafico_famiglie.js"):

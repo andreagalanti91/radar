@@ -25,6 +25,7 @@ DATI = ROOT / "data" / "seguiti"
 W1, W2, W3 = "0x2fcb6898d5a0623de19c3691904927685014c4d8", "0x1271bf72a18549ee6d2ea3ab7e5dd4ae1c4eb05f", "0x21eaaee21905a7b9fbbb093caba2ee27fc1e9352"
 JS = (ROOT / "radar" / "pages" / "seguiti.js").read_text()
 GF = ROOT / "radar" / "pages" / "grafico_famiglie.js"
+W4 = "0x99b807575a97d8bc68e758fea7ae311a828ec23b"   # solo osservato (23/12/2026)
 NODE = shutil.which("node")
 
 
@@ -58,6 +59,8 @@ def documenti_nuovi(cart: Path) -> dict:
                         "ETH": {"wallet": "flat", "w32": "short", "etichetta": "wallet flat", "storico": {"dal": "2026-06-24", "al": "2026-12-20", "giorni": 180, "concordi": 0, "discordi": 0, "neutri": 180, "quota_concordi": None}}}
         (cart / f"{a}.json").write_text(json.dumps(d))
         docs[a] = d
+    shutil.copy(DATI / f"{W4}.json", cart / f"{W4}.json")
+    docs[W4] = json.loads((DATI / f"{W4}.json").read_text())
     conf = M.confronto([docs[W2], docs[W3]], None, "2026-12-21T15:00:00Z")
     (cart / "confronto.json").write_text(json.dumps(conf))
     with tempfile.TemporaryDirectory() as t:     # copia sulla carta di Wallet 3: tre giri orari, senza rete (lista fissa, prezzi del documento)
@@ -197,6 +200,31 @@ class NelBrowser(unittest.TestCase):
         while pg.locator("#sgMov [data-piu]").count():
             pg.click("#sgMov [data-piu]")
         return pg.eval_on_selector_all("#sgMov .sg-mv", "R => R.map(r => ({ az: r.dataset.az, t: r.innerText.replace(/\\s+/g, ' '), res: (r.querySelector('.r b') || {}).className || '', pill: (r.querySelector('.sg-az') || {}).className, svg: r.querySelectorAll('.sg-az svg').length }))")
+
+    def test_scelta_del_wallet_osservato(self):
+        """23/12/2026 («Si seguiamo»): selettore fra il trader seguito e il wallet solo osservato; nota, dati propri, scelta ricordata."""
+        for w in (400, 1280):
+            pg, errs, ctx = self.apri(w=w)
+            self.assertEqual(pg.eval_on_selector_all("#sgW button", "B => B.map(b => [b.innerText, b.getAttribute('aria-pressed')])"), [["Wallet seguito", "true"], ["Wallet osservato", "false"]])
+            self.assertNotIn("Solo da osservare", pg.inner_text("#v-seguiti"))
+            pg.click(f"#sgW [data-w='{W4}']")
+            pg.wait_for_function("document.querySelector('#sgHead') && document.querySelector('#sgChi').innerText.includes('0x99b8')", timeout=8000)
+            pg.wait_for_function("document.querySelector('#sgTab_pos small').innerText === '1'", timeout=8000)
+            self.assertIn("Solo da osservare", pg.inner_text("#sgChi"))
+            sf = pg.eval_on_selector_all("#sgW button", "B => B.map(b => getComputedStyle(b).backgroundColor)")
+            self.assertNotEqual(sf[0], sf[1])                          # la scelta si vede, non solo per i lettori di schermo
+            ch = [o for o in self.docs[W4]["operazioni"]["chiuse"] if not o.get("polvere")]
+            self.assertIn(f"{sum(o['netto'] > 0 for o in ch)} su {len(ch)}", pg.evaluate("document.querySelector('#sgAppr').textContent"))
+            self.assertEqual(pg.locator("#sgCopia").count(), 0)
+            self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth"), w)
+            pg.reload()
+            pg.wait_for_function("document.getElementById('v-seguiti').dataset.ready === '1'", timeout=20000)
+            self.assertEqual(pg.get_attribute(f"#sgW [data-w='{W4}']", "aria-pressed"), "true")
+            pg.click(f"#sgW [data-w='{W3}']")
+            pg.wait_for_selector("#sgCopia", state="attached", timeout=8000)
+            self.assertNotIn("Solo da osservare", pg.inner_text("#v-seguiti"))
+            self.assertEqual(errs, [])
+            ctx.close()
 
     def test_solo_wallet_3(self):
         pg, errs, ctx = self.apri()
