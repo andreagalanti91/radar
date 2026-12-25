@@ -20,9 +20,10 @@ if __name__ == "__main__":
     for b in (48200, 47860, 46362, 45078, 43311):
         for a in (ING, 51379):
             z = quota(1 - b / px, a / px - 1); print(f"  giù {b} ({(b/px-1)*100:+.1f}%) prima di {a:.0f} ({(a/px-1)*100:+.1f}%): simili {z[0]*100:.0f}% contro {z[1]*100:.0f}% | sempre {z[2]*100:.0f}% contro {z[3]*100:.0f}%"); out.append((b, a, *map(float, z)))
+    SE = []
     for no in s.SET:
         R, c2 = A.esiti(no); I2 = s.simili(q, [t0 + e[0]], P, A.t, c2, A.m)[0]
-        for r, n in zip(R, ("long", "short")): v = r[I2, 0]; print(f"  setup {no:6s} {n:5s} media {v.mean()*100:+.2f}% (t {v.mean()/v.std()*10:+.1f}) obiettivo {np.mean(r[I2,2]==2)*100:.0f}% stop {np.mean(r[I2,2]==1)*100:.0f}% | sempre media {r[:,0].mean()*100:+.2f}%")
+        for r, n in zip(R, ("long", "short")): v = r[I2, 0]; SE.append([no, n, float(v.mean()), float(v.mean() / v.std() * 10), float(np.mean(r[I2, 2] == 2)), float(np.mean(r[I2, 2] == 1))]); print(f"  setup {no:6s} {n:5s} media {v.mean()*100:+.2f}% (t {v.mean()/v.std()*10:+.1f}) obiettivo {np.mean(r[I2,2]==2)*100:.0f}% stop {np.mean(r[I2,2]==1)*100:.0f}% | sempre media {r[:,0].mean()*100:+.2f}%")
     d = {}
     for h in (1, 3, 7): r = np.array([A.x[A.m[i]][min(A.e[A.m[i]][i - (len(A.e[0]) if A.m[i] else 0)] + h * 1440, len(A.x[A.m[i]]) - 1), 3] / A.x[A.m[i]][A.e[A.m[i]][i - (len(A.e[0]) if A.m[i] else 0)], 0] - 1 for i in I]); print(f"  dopo {h} giorni: mediana {np.median(r)*100:+.1f}% scende {np.mean(r<0)*100:.0f}% metà dei casi fra {np.percentile(r,25)*100:+.1f}% e {np.percentile(r,75)*100:+.1f}%")
-    json.dump(dict(prezzo=float(px), ora=int(time.time()), righe=out), open(s.Q / "cache/adesso.json", "w"))
+    json.dump(dict(prezzo=float(px), ora=int(time.time()), righe=out, setup=SE), open(s.Q / "cache/adesso.json", "w"))
