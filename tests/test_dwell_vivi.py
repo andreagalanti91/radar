@@ -1,5 +1,5 @@
 """Livelli Dwell vivi e avviso «BTC vicino a un livello» (radar/dwell_vivi.py, 25/12/2026)."""
-import json, tempfile, unittest
+import json, tempfile, time, unittest
 from pathlib import Path
 from unittest import mock
 import numpy as np
@@ -36,14 +36,15 @@ class Livelli(unittest.TestCase):
         def get(u, params, timeout):
             chieste.append(u); k = range(params["startTime"], min(params["endTime"] + 1, params["startTime"] + 1000 * Q), Q)
             return mock.Mock(json=lambda: [[t, "1", "2", "0.5", "1.5", "9", 0, "100"] for t in k], raise_for_status=lambda: None)
-        c = V.candele(ora, get); self.assertEqual(c[-1, 0], T0 + 80 * G - Q); self.assertTrue((np.diff(c[:, 0]) == Q).all()); self.assertTrue(all("binance.vision" in u for u in chieste))
+        c = V.candele(ora, get); k = len(chieste); d = V.candele(ora + 3 * Q, get, prima=c); self.assertEqual(len(chieste), k + 1); np.testing.assert_array_equal(d, V.candele(ora + 3 * Q, get))     # dopo la prima volta solo le nuove
+        self.assertEqual(c[-1, 0], T0 + 80 * G - Q); self.assertTrue((np.diff(c[:, 0]) == Q).all()); self.assertTrue(all("binance.vision" in u for u in chieste))
 
 
-def liv(p, tipo="attivo", tocco=T0): return {"prezzo": p, "tipo": tipo, "visto": T0, "tocco": tocco}
+def liv(p, tipo="attivo", tocco=T0, lato="sotto", gia=False): return {"prezzo": p, "tipo": tipo, "visto": T0, "tocco": tocco, "lato": lato, "gia": gia}
 
 
 class Avvisi(unittest.TestCase):
-    L = [liv(51000.0, "memoria"), liv(50000.0), liv(48000.0)]
+    def setUp(self): self.L = [liv(51000.0, "memoria"), liv(50000.0), liv(48000.0)]
     def test_una_volta_finche_non_si_allontana(self):
         st, h = {}, 3_600_000; f = lambda px, ore: V.vicino(st, self.L, px, T0 + int(ore * h))
         self.assertIsNone(f(49500, 0)); self.assertEqual(f(49900, 1)["prezzo"], 50000.0); self.assertIsNone(f(49950, 1.1)); self.assertIsNone(f(49800, 30))     # mai allontanato dell'1%
@@ -53,16 +54,57 @@ class Avvisi(unittest.TestCase):
     def test_livello_spostato_di_poco_non_riavvisa(self):
         st = {}; self.assertTrue(V.vicino(st, [liv(50000.0)], 49900, T0)); self.assertIsNone(V.vicino(st, [liv(50080.0)], 49950, T0 + Q)); json.dumps(st)
 
+    def test_verso_dal_lato_di_arrivo(self):
+        x = [liv(50000.0, lato=None, gia=True)]; st = {}
+        self.assertIsNone(V.vicino(st, x, 50100, T0)); self.assertIsNone(V.vicino(st, x, 50600, T0 + Q)); y = V.vicino(st, x, 49990, T0 + 2 * Q)     # scende dall'1,2% sopra e lo attraversa di poco
+        self.assertEqual(y["lato"], "sopra"); self.assertIn("LONG", V.messaggio(y, x, 49990, T0))
+
+    def test_livello_nato_dove_il_prezzo_e_fermo_non_avvisa(self):
+        c = serie([(12, 50000), (3, 45000)]); x = [y for y in V.calcola(c) if abs(y["prezzo"] / 45000 - 1) < .006][0]
+        self.assertTrue(x["gia"]); self.assertIsNone(V.vicino({}, [x], x["prezzo"], T0)); y = [y for y in V.calcola(c) if abs(y["prezzo"] / 50000 - 1) < .006][0]; self.assertEqual((y["lato"], y["gia"]), ("sotto", False))
+
+    def test_arrivo_durante_un_riavvio_non_si_perde(self):
+        z = [48000] * 50 + [49900] * 2; c = np.array([[T0 + i * Q, p, p, p, 1] for i, p in enumerate(z)], float); self.assertEqual(V.arrivo(c, 50000.0), ("sotto", False))
+        z += [49900] * 6; c = np.array([[T0 + i * Q, p, p, p, 1] for i, p in enumerate(z)], float); self.assertEqual(V.arrivo(c, 50000.0), ("sotto", True)); self.assertEqual(V.arrivo(c[50:], 50000.0), (None, True))
+
+    def test_messaggio_senza_livelli_oltre(self):
+        x = liv(50000.0); self.assertNotIn("Livelli dopo", V.messaggio(x, [x], 49900, T0)); self.assertIn("Livelli dopo: sotto $48.000 (−3,8%)", V.messaggio(x, [x, liv(48000.0)], 49900, T0))
+
+    def test_invio_non_confermato_una_sola_ripetizione(self):
+        n = []; v = V.Vivi(None, lambda t, **k: n.append(t) and False, log=lambda *_: None); st = {}; quando = []
+        with mock.patch.object(V, "candele", return_value=None), mock.patch.object(V, "calcola", return_value=self.L):
+            for i in range(20):
+                if v.passo(st, 49900, T0 + i * 20_000): quando.append(i * 20)
+        self.assertEqual((len(n), quando), (2, [0, 60]))
+
+    def test_allontanamento_visto_solo_dal_massimo(self):
+        """Revisione del 25/12: il prezzo si allontana dell'1% senza chiudere lì; il ricalcolo non deve cancellare l'arrivo dopo."""
+        z = [(48000, 48000)] * 40 + [(49900, 49900)] * 8 + [(49600, 49400)] + [(49650, 49600)] * 6
+        c = np.array([[T0 + i * Q, a, b, a, 1] for i, (a, b) in enumerate(z)], float); self.assertEqual(V.arrivo(c, 50000.0), ("sotto", False))
+
+    def test_livello_attraversato_fra_due_letture(self):
+        self.assertIsNone(V.vicino({}, self.L, 50200, T0)); x = V.vicino({}, self.L, 50200, T0, 49800); self.assertEqual((x["prezzo"], x["lato"]), (50000.0, "sotto"))
+
+    def test_livello_spostato_dello_0_4_rispetta_le_24_ore(self):
+        st = {}; self.assertTrue(V.vicino(st, [liv(44585.0)], 44500, T0)); V.vicino(st, [liv(44585.0)], 44000, T0 + Q); self.assertIsNone(V.vicino(st, [liv(44780.0)], 44700, T0 + 6 * Q)); self.assertTrue(V.vicino(st, [liv(44780.0)], 44700, T0 + 97 * Q))
+
+    def test_comando_a_mano(self):
+        import contextlib, io, runpy, requests
+        c = serie([(66, 50000), (6, 45000)]); fine = int(time.time() * 1000) // Q * Q; c[:, 0] += fine - Q - c[-1, 0]; o = io.StringIO()
+        def get(u, params, timeout): return mock.Mock(raise_for_status=lambda: None, json=lambda: [[k[0], 0, k[1], k[2], k[3], 0, 0, k[4]] for k in c if params["startTime"] <= k[0] <= params["endTime"]][:1000])
+        with mock.patch.object(requests, "get", get), contextlib.redirect_stdout(o): runpy.run_module("radar.dwell_vivi", run_name="__main__")
+        self.assertIn("dal lato", o.getvalue())
+
     def test_messaggio(self):
         t = V.messaggio(liv(50000.0, "memoria", T0 - 16 * G), self.L, 49900, T0)
         for x in ("$50.000", "sopra (+0,2%)", "in memoria", "16 giorni fa", "SHORT, il prezzo arriva da sotto", "sopra $51.000", "sotto $48.000", "non un ingresso"): self.assertIn(x, t)
-        self.assertIn("LONG, il prezzo arriva da sopra", V.messaggio(liv(50000.0), self.L, 50100, T0))
+        self.assertIn("LONG, il prezzo arriva da sopra", V.messaggio(liv(50000.0, lato="sopra"), self.L, 49990, T0))    # conta da dove arriva, non se lo ha già sfiorato
         self.assertEqual(V._eta(T0 - 4_300_000, T0), "un'ora fa")
         self.assertTrue(V.sonoro(liv(1, "tuo"), T0)); self.assertTrue(V.sonoro(liv(1, tocco=T0 - 4 * G), T0)); self.assertFalse(V.sonoro(liv(1), T0))
 
     def test_passo_ricalcola_ogni_15_minuti_e_regge_la_rete_ferma(self):
         n, inv = [], []; v = V.Vivi(None, lambda t, **k: inv.append(t) or True, log=lambda *_: None); ora = T0
-        with mock.patch.object(V, "candele", side_effect=lambda o, g: n.append(o)), mock.patch.object(V, "calcola", return_value=self.L):
+        with mock.patch.object(V, "candele", side_effect=lambda o, g, prima=None: n.append(o)), mock.patch.object(V, "calcola", return_value=self.L):
             for i in range(90): v.passo({}, 49000, ora + i * 20_000)
         self.assertEqual(len(n), 2)
         with mock.patch.object(V, "candele", side_effect=OSError): v.passo({}, 49900, ora + 40 * 60_000); v.passo({}, 49900, ora + V.SCADUTI_MS + G)
@@ -86,19 +128,19 @@ class Pagina(unittest.TestCase):
     def test_parse(self):
         import shutil, subprocess
         if not shutil.which("node"): self.skipTest("node non installato")
-        js = """const g=require(process.argv[1]);const d={asset:'BTC',livelli:[{prezzo:1}],vivi:{calcolato:5,livelli:[{prezzo:90,tipo:'attivo',tocco:3},{prezzo:100,tipo:'tuo',tocco:null},{prezzo:90,tipo:'memoria'},{prezzo:-1,tipo:'tuo'},{prezzo:80,tipo:'altro'}]}};
-        const v=g.parseDw(d).vivi;console.log(JSON.stringify([v,g.parseDw({...d,vivi:null}).vivi,g.parseDw({...d,vivi:{livelli:[]}}).vivi,g.etaDw(null,0),g.etaDw(0,18e5),g.etaDw(0,36e5*1.2),g.etaDw(0,36e5*30),g.etaDw(0,864e5*21)]))"""
+        js = """const g=require(process.argv[1]);const d={asset:'BTC',livelli:[{prezzo:1}],vivi:{calcolato:5,livelli:[{prezzo:90,tipo:'attivo',tocco:3},{prezzo:100,tipo:'tuo',tocco:null,lato:'sotto'},{prezzo:90,tipo:'memoria'},{prezzo:-1,tipo:'tuo'},{prezzo:80,tipo:'altro'}]}};
+        const v=g.parseDw(d).vivi;console.log(JSON.stringify([v,g.parseDw({...d,vivi:null}).vivi,g.parseDw({...d,vivi:{livelli:[]}}).vivi,g.etaDw(null,0),g.etaDw(0,18e5),g.etaDw(0,36e5*1.2),g.etaDw(0,36e5*30),g.etaDw(0,864e5*21),[[100,99.9,'sopra'],[100,100.1,'sotto'],[100,95,'sopra'],[100,105,null]].map(([a,b,l])=>g.versoDw({prezzo:a,lato:l},b))]))"""
         r = json.loads(subprocess.run(["node", "-e", js, str(Path(V.__file__).parent / "pages" / "grafico_famiglie.js")], capture_output=True, text=True, check=True).stdout)
-        self.assertEqual(r[0], {"calcolato": 5, "livelli": [{"prezzo": 100, "tipo": "tuo", "tocco": None}, {"prezzo": 90, "tipo": "attivo", "tocco": 3}]})
-        self.assertEqual(r[1:], [None, None, "oltre 60 giorni", "adesso", "un'ora fa", "30 ore fa", "21 giorni fa"])
+        self.assertEqual(r[0], {"calcolato": 5, "livelli": [{"prezzo": 100, "tipo": "tuo", "tocco": None, "lato": "sotto"}, {"prezzo": 90, "tipo": "attivo", "tocco": 3, "lato": None}]})
+        self.assertEqual(r[1:], [None, None, "oltre 60 giorni", "adesso", "un'ora fa", "30 ore fa", "21 giorni fa", ["long", "short", "short", "long"]])
 
     def test_nel_browser(self):
         try: from playwright.sync_api import sync_playwright
         except ImportError: self.skipTest("playwright non installato")
-        import functools, http.server, threading, time
+        import functools, http.server, threading
         from radar.dashboard import render
         rep = json.loads((Path(__file__).parent / "dati_livelli_famiglie" / "report_grafico_20261207.json").read_text()); rep.pop("_nota", None); px = float(rep["livelli"]["prezzo"]); ora = int(time.time() * 1000)
-        L = [liv(round(px * (1 + i * .013 + .004), 1), ("memoria", "attivo", "tuo", "nuovo")[i % 4], ora - abs(i) * G) for i in range(20, -13, -1)]
+        L = [liv(round(px * (1 + i * .013 + .004), 1), ("memoria", "attivo", "tuo", "nuovo")[i % 4], ora - abs(i) * G, lato=None) for i in range(20, -13, -1)]
         rep["dwell_levels"] = {"asset": "BTC", "livelli": [{"prezzo": round(px * 1.01, 1)}], "vivi": {"calcolato": ora, "prezzo": px, "livelli": L}}
         class H(http.server.SimpleHTTPRequestHandler):
             def log_message(self, *a): pass
@@ -111,7 +153,7 @@ class Pagina(unittest.TestCase):
                     q = b.new_page(viewport={"width": w, "height": 900}); er = []; q.on("pageerror", lambda e: er.append(str(e))); q.add_init_script("localStorage.setItem('radarDwell','1')")
                     q.goto(f"http://127.0.0.1:{srv.server_address[1]}/?demo=1#grafico"); q.wait_for_selector("#gxDwN table", timeout=30000); r = q.evaluate("""() => { const n = document.querySelector('#gxDwN'), T = [...n.querySelectorAll('tbody tr')].map(t => [...t.cells].map(c => c.textContent));
                       return { T, n: document.querySelector('#gxDwSw small').textContent, largo: n.scrollWidth > n.clientWidth, pag: document.documentElement.scrollWidth, alte: [...n.querySelectorAll('tbody tr')].map(t => t.getBoundingClientRect().height) } }""")
-                    self.assertEqual(len(r["T"]), 11); self.assertEqual([x[2] for x in r["T"] if len(x) == 5], ["short"] * 5 + ["long"] * 5); self.assertEqual(r["T"][5][1], "prezzo di adesso")
+                    self.assertEqual(len(r["T"]), 11); self.assertEqual([x[2] for x in r["T"] if len(x) == 5], ["short"] * 5 + ["long"] * 5); self.assertIn("chiusura", r["T"][5][1])                # senza prezzo in diretta lo dice
                     self.assertEqual(r["n"], str(len(L))); self.assertFalse(r["largo"]); self.assertLessEqual(r["pag"], w); self.assertLess(max(r["alte"]), 34, "una riga della tabella va a capo"); self.assertEqual(er, []); q.close()
             b.close(); srv.shutdown()
 

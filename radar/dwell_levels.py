@@ -1,5 +1,5 @@
 """Dwell Levels di BTC per il Grafico (report["dwell_levels"], richiesta dell'utente del 14/12/2026). SOLO MAPPA: nessun segnale,
-nessun avviso Telegram, W3.2 non cambia.
+W3.2 non cambia. Qui nessun avviso Telegram: «BTC vicino a un livello» parte da radar/dwell_vivi.py (25/12/2026).
 
 Definizione = studio research/dwell_levels (PREREG.md par. 4, dl_levels.py, commit abd202ec). Le funzioni pure sotto sono una COPIA
 di dl_levels.py (nessun import da research/ a runtime); tests/test_dwell_levels.py controlla che diano lo stesso risultato.
