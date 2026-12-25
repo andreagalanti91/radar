@@ -16,3 +16,8 @@ Obiettivo della posizione: 1%, 2% o livello dopo. S: 1%, 1,5%, 2,5%. Durata mass
 **Scelta 2018-22**: ≥100 operazioni, PF ≥1,10, ≥4 anni su 5 in utile, calo ≤25%; migliori 6 per annuo/calo, al massimo 2 per modo. **Prova unica 2023-26**: in utile, PF ≥1,15, calo ≤20%,
 300 serie di livelli spostati a caso (Holm ≤0,05), ETH 2018-26 in utile. **Confronto dichiarato**: a parità di ingressi, S e obiettivo, quante volte ogni copertura batte lo stop.
 **Coperto da spot**: chi tiene 1 BTC e apre short sulle resistenze con le stesse regole (solo modo 0), contro chi tiene e basta: rendimento e calo massimo a chiusura giornaliera.
+
+## Aggiunta (25/12/2026, dopo i risultati su BTC ed ETH, prima di guardare altre monete)
+Regola unica scelta dopo aver visto BTC ed ETH: tocco di un livello Dwell di oggi, short da sotto e long da sopra, solo dopo una corsa ≥3% in 24 ore verso il livello; stop 1,5%, obiettivo 2%,
+nessuna copertura, durata massima 10 giorni. Prova su dati mai usati al minuto: BNB, SOL, XRP, LTC (tutta la storia disponibile), stessi costi. Regge se la media per operazione è positiva in
+almeno 3 monete su 4 e se la media complessiva batte i livelli spostati a caso (p ≤ 0,05, 60 serie per moneta). Le opere su altcoin restano escluse: servono solo da verifica.
