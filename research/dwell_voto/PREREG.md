@@ -14,3 +14,5 @@ delle ultime 24 ore; distanza del livello oltre e del livello obiettivo; distanz
 (p con correzione di Holm su 8 ≤0,05). Si riportano tutte e 8, anche quelle in utile non promosse, e la regola fissa «corsa 3%, obiettivo 2%» sugli stessi anni.
 **Tabella dei livelli di oggi**: per ogni livello distanza, tipo, età, tocchi e respinte dell'1% dal 2018 nella stessa zona (±0,3%). Descrittiva: pochi casi per livello, non sceglie nulla.
 **Nota prima dei risultati**: alberi nella versione a istogrammi (stessi parametri), perché quella classica non finiva in tempo; nessun risultato era ancora stato visto.
+**Aggiunta, dopo la prova su BTC ed ETH e prima di quella sulle altre monete**: la regola migliore («lineare | obiettivo 2% | migliore 10%») resta congelata, si addestra solo su BTC ed ETH e si applica a BNB, SOL, XRP e LTC, 2021-26 (tondi: 10, 10, 0,1, 10 $).
+Conferma se la media per operazione è positiva su almeno 3 monete su 4 e l'insieme è positivo. Si riportano anche solo long e solo short, senza farne regole.
