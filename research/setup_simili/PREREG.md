@@ -13,3 +13,5 @@ range a 7 e a 30 giorni; distanza dalla media a 200 giorni e dal VWAP del mese (
 **Passa** chi: utile; utili/perdite ≥1,15; calo ≤10%; utile su BTC e su ETH; ≥4 anni su 6; ≤50 operazioni l'anno; p ≤0,05 dopo Holm su 6 contro 300 archivi in cui gli esiti sono spostati nel tempo di un tratto a caso (≥60 giorni).
 **Taratura**: probabilità di obiettivo detta dai simili contro quella avvenuta, a cinque fasce.
 **Fotografia di adesso**: descrittiva, sulla posizione dell'utente (short da 50.600): fra i 100 simili quante volte il prezzo raggiunge prima un livello sotto o uno sopra, contro la media di tutti i momenti.
+**Aggiunta, dopo la prova su BTC ed ETH e prima di quella sulle altre monete**: regola congelata «ampio, soglia 2,5». Archivio dei simili: solo BTC ed ETH. Decisioni 2021-26 su BNB, SOL, XRP e LTC (dal 201° giorno di dati di ciascuna).
+Conferma se la media per operazione è positiva su almeno 3 monete su 4, l'insieme è positivo e batte 300 archivi con esiti spostati (p ≤0,05). Si riporta anche «medio, soglia 2,5», senza valore di conferma.
