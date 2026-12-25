@@ -25,3 +25,14 @@ Variante mostrata: la migliore a posteriori, tranne migrazione (5 giorni, soglia
 - Rischio 1%: 103.808 con calo 11,5%, oltre il limite del 10%.
 
 Limiti: prezzi spot e finanziamento fisso 0,03% al giorno, non quello vero; livelli finti non lanciati per le altre perché nessuna era ammessa. Excel: `Dwell_strategie_nuove.xlsx` (24.600 formule, 0 errori, 8.160 operazioni).
+
+## La regola dell'utente a ogni tocco (25/12/2026, `ogni_tocco.py`, descrittivo sull'intero periodo)
+BTC 2018-26, da sotto short e da sopra long, 600 setup (stop 0,5-3%, obiettivo livello dopo o 1-5%, uscita unica, metà a +1% o stop in pari), rischio 0,5%.
+| Livelli del giorno | Setup in utile | Conto mediano | Migliore | Calo |
+|---|---|---|---|---|
+| ogni tocco | 0/75 | 31.014 | 47.270 | 28% |
+| corsa ≥1% in 24 ore | 34/75 | 57.898 | 79.423 | 23% |
+| corsa ≥2% | 29/75 | 57.828 | 75.269 | 15% |
+| **corsa ≥3%** | **44/75** | **61.280** | **84.457 (Infraday)** | **9%** |
+
+Coi livelli in memoria a ogni tocco 0/75 (mediano 22.718). Prima dei costi il tocco rende +0,01% a operazione, dopo i costi −0,08%; con corsa ≥3% +0,30% e +0,21%. Con memoria, stop 3%, obiettivo 3% e metà a +1% si vince il 76% delle volte e il conto scende a 53.231.
