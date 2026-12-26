@@ -21,3 +21,8 @@ Richiesta: «Fai nuovo ciclo di ricerca strategia dwell». Finora i tocchi sono 
 Si riporta tutto: ogni regola, il suo contrario, ogni moneta, ogni variante della 8. Una promossa va prima sulla carta e solo dopo il sì dell'utente. Infraday non cambia.
 
 **Aggiunta prima dei risultati**: le condizioni si somigliano fra monete nella stessa settimana, quindi per 1, 2, 3, 4, 6 e 7 vale il p **più alto** fra le estrazioni a caso e il t, raggruppato per settimana, della differenza fra tocchi con e senza la condizione. Il voto richiede tutti e tre i dati.
+
+## Aggiunta 1 (26/12/2026, dopo i primi risultati, prima della conferma)
+Esito delle 8 regole: **0 promosse**. La migliore è «scarica» (p 0,0074, Holm 0,059: fuori per poco), in utile nei due periodi e su 5 monete su 6. Il giudizio non cambia, ma la regola merita una prova indipendente.
+**Conferma congelata**, una sola prova: «scarica» così com'è (open interest a 10 minuti prima minore di 24 ore prima) su ADA, DOGE, LINK, BCH, TRX, AVAX, mai guardate con questi dati, da dicembre 2021. Confermata se la differenza con-senza ha p ≤0,05 a una coda (t raggruppato per settimana **e** estrazioni a caso), R medio con la condizione positivo, e positivo su almeno 4 monete su 6. Limite noto: le settimane sono le stesse delle prime sei monete, quindi non è una prova del tutto indipendente.
+**Controlli a posteriori**, solo descrittivi (sei monete e BTC): ritardo del dato 5-60 minuti; finestra 4, 12, 24, 48 ore; quinti della variazione; costi doppi; long e short; anni; senza le 5 operazioni migliori; livelli spostati (conta il livello o basta la corsa?).
