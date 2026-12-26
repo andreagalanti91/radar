@@ -1,0 +1,23 @@
+# Dwell e posizioni aperte dei futures (scritto il 26/12/2026, prima dei risultati)
+Richiesta: «Fai nuovo ciclo di ricerca strategia dwell». Finora i tocchi sono stati studiati con prezzo, volumi e tempo (lezioni 173-184). L'open interest è entrato una volta sola, come filtro unico insieme al funding su un'altra regola (lezione 150: migliore di 18, 101 operazioni, non promossa). Qui si chiede **chi è posizionato** quando il prezzo arriva al livello. Attesa a priori: 10-15% che una regola passi.
+
+**Base** (invariata): tocco forte del piano Infraday = livello del giorno, corsa ≥3% in 24 ore verso il livello, ingresso 0,1% prima, stop 1,5%, obiettivo 0,1% prima del livello dopo, costi compresi, una posizione per moneta. Motore `../dwell_revisione/r.py`.
+**Dati nuovi**: Binance futures ogni 5 minuti: open interest in contratti, rapporto fra conti long e short, premio del perpetual sull'indice. BTC da settembre 2020, ETH, BNB, SOL, XRP, LTC da dicembre 2021 (premio da prima). Si usa solo il valore noto **10 minuti prima** del tocco; dato mancante = tocco escluso da quella regola. Verso della corsa = opposto all'operazione.
+
+| | Regola | Ipotesi, fissata prima |
+|---|---|---|
+| 1 | scarica | open interest sceso nelle 24 ore della corsa: chi doveva chiudere ha chiuso, la corsa è stanca |
+| 2 | premio | premio medio dell'ultima ora più spinto verso la corsa della sua mediana a 30 giorni: chi insegue paga |
+| 3 | folla | conti long/short più sbilanciati verso la corsa della mediana a 30 giorni: i piccoli conti inseguono |
+| 4 | voto | almeno 2 delle 3 condizioni sopra |
+| 5 | livelli delle posizioni | livelli nuovi: stessa costruzione a 10 giorni, ma pesati con le sole **posizioni aperte** (aumenti di open interest ogni 15 minuti) al posto di tempo e volume; poi tocco forte come la base |
+| 6 | doppio livello | tocco forte Dwell con un livello delle posizioni entro lo 0,5% |
+| 7 | due monete insieme | tocco forte mentre l'altra moneta guida (ETH per BTC e per le altre, BTC per ETH) nell'ultima ora è stata entro lo 0,3% di un suo livello, dopo una corsa di 24 ore ≥3% nello stesso verso; dal 2018 |
+| 8 | Dwell largo | livelli a 30 o 90 giorni (distanti almeno il 3%); tocco dopo una corsa di 3 o 7 giorni ≥1 volta la volatilità attesa, o senza condizione; stop 3% o 5%; obiettivo il livello dopo se dista fra 1 volta lo stop e 15%, altrimenti 2 volte lo stop; 30 giorni. 12 varianti, BTC dal 2018 |
+
+**Regole 1-7: nessun parametro da scegliere.** Misura: guadagno medio in R (1 = perdita allo stop) sulle sei monete insieme. p a una coda: 1, 2, 3, 4, 6, 7 contro 10.000 estrazioni a caso di altrettanti tocchi forti della stessa moneta e dello stesso anno, fra quelli con il dato; 5 contro 200 serie degli stessi livelli spostati dell'1-4%.
+**Regola 8**: si sceglie sul 2018-22 di BTC la variante con il t più alto (≥40 operazioni) e si prova una volta sul 2023-26, BTC ed ETH insieme; p contro 100 serie spostate con la stessa procedura.
+**Promossa** se: p con Holm su 8 ≤0,05; R medio positivo in entrambi i periodi (fino al 2023; 2024-26); positiva su almeno 4 monete su 6 (regola 8: BTC ed ETH); su BTC il conto da 60.000 $ a rischio 0,5% è in utile, con calo ≤10% e R medio sopra la base negli stessi anni.
+Si riporta tutto: ogni regola, il suo contrario, ogni moneta, ogni variante della 8. Una promossa va prima sulla carta e solo dopo il sì dell'utente. Infraday non cambia.
+
+**Aggiunta prima dei risultati**: le condizioni si somigliano fra monete nella stessa settimana, quindi per 1, 2, 3, 4, 6 e 7 vale il p **più alto** fra le estrazioni a caso e il t, raggruppato per settimana, della differenza fra tocchi con e senza la condizione. Il voto richiede tutti e tre i dati.
