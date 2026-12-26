@@ -1,0 +1,4 @@
+"""Numeri per Infraday con l'obiettivo 0,1% prima del livello: stesso calcolo di dwell_scaletta/gradi.py, livello ammesso con le stesse distanze (0,8-6%)."""
+import ctypes, json, subprocess, sys; from pathlib import Path; Q = Path(__file__).resolve().parent; P = Q.parent / "dwell_scaletta"; sys.path.insert(0, str(P))
+c = (P / "sc.c").read_text(); a, b = "d<=.06?z[4]:av*(1+s*.02)", "d<=.06?z[4]*(1-s*.001):av*(1+s*.02)"; assert c.count(a) == 1; (Q / "cache/sc_a.c").write_text(c.replace(a, b)); subprocess.run(["gcc", "-O2", "-shared", "-fPIC", "-o", str(Q / "cache/sc_a.so"), str(Q / "cache/sc_a.c"), "-lm"], check=True)
+import s; s.Z = ctypes.CDLL(str(Q / "cache/sc_a.so")); t = (P / "gradi.py").read_text().replace('open("gradi.json", "w")', 'open("gradi_nuovi.json", "w")'); exec(compile(t, "gradi", "exec"))

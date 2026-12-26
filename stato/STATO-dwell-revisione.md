@@ -1,2 +1,2 @@
 # Stato: revisione Dwell (26/12/2026)
-Studio chiuso in `research/dwell_revisione`. Da decidere dall'utente: portare in Infraday e negli avvisi l'obiettivo 0,1% prima del livello (serve anteprima, test, suite, render, deploy). Nulla è stato pubblicato.
+Studio chiuso in `research/dwell_revisione`. Modifica pronta in `pagina/infraday.patch`, suite completa 2.130 test OK, anteprima mostrata: manca il sì per pubblicare, poi deploy e verifica sul sito. Nulla è stato pubblicato.

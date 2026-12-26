@@ -1,0 +1,151 @@
+diff --git a/radar/dashboard_template.html b/radar/dashboard_template.html
+index eee878d..d374e48 100644
+--- a/radar/dashboard_template.html
++++ b/radar/dashboard_template.html
+@@ -4076,8 +4076,8 @@ const SDW = (() => {
+   const grado = (x, r, ora) => r == null || r < .03 ? "debole" : x.giorno && !(x.tocco && ora - x.tocco < H24) ? "forte" : "medio";
+   const piano = (x, d, L, scala) => {
+     const l = x.prezzo, px = [l * (1 + d * .001)].concat(scala ? [.004, .008].map(p => l * (1 - d * p)) : []), n = px.length, m = px.reduce((a, b) => a + b, 0) / n, sl = l * (1 - d * .015);
+-    const v = L.filter(y => (y.prezzo / l - 1) * d >= .008 && (y.giorno || !x.giorno)).map(y => y.prezzo).sort((a, b) => (a - b) * d), u = v.length ? (v[0] / m - 1) * d : 0, liv = u >= .008 && u <= .06, tp = liv ? v[0] : m * (1 + d * .02);
+-    return { ordini: px.map(p => [p, 1 / n]), medio: m, sl, tp, livello: liv, perdita: (m - sl) * d / m + .0009, guadagno: (tp - m) * d / m - .0004 }; };
++    const v = L.filter(y => (y.prezzo / l - 1) * d >= .008 && (y.giorno || !x.giorno)).map(y => y.prezzo).sort((a, b) => (a - b) * d), u = v.length ? (v[0] / m - 1) * d : 0, liv = u >= .008 && u <= .06, tp = liv ? v[0] * (1 - d * .001) : m * (1 + d * .02);
++    return { ordini: px.map(p => [p, 1 / n]), medio: m, sl, tp, livello: liv, dopo: liv ? v[0] : null, perdita: (m - sl) * d / m + .0009, guadagno: (tp - m) * d / m - .0004 }; };
+   const arrivo = (C, dist, ore) => { const A = C.arrivo, T = A && A[(dist > 0 ? "su" : "giu") + ore]; if (!T || !(C.vol > 0)) return null; const z = Math.abs(dist) / C.vol, X = [0].concat(A.x), Y = [1].concat(T); for (let i = 1; i < X.length; i++) if (z <= X[i]) return Y[i - 1] + (Y[i] - Y[i - 1]) * (z - X[i - 1]) / (X[i] - X[i - 1]); return Y[Y.length - 1]; };
+   return { verso, corsa, grado, piano, arrivo };
+ })();
+@@ -4122,7 +4122,7 @@ const SDW = (() => {
+     const cap = num(S.cap), ris = num(S.ris), lev = num(S.leva), ok = cap > 0 && ris > 0 && lev > 0, N = ok ? Math.min(cap * ris / 100 / P.perdita, cap * lev) : 0, v = x.d < 0 ? "short" : "long", dn = p => pct((p / P.medio - 1) * 100, 1), m1 = P.medio * (1 + x.d * .01), corto = (P.tp - m1) * x.d <= 0, mt = S.meta && !corto, gT = N * (mt ? .5 * (.01 - .0004) + .5 * P.guadagno : P.guadagno);
+     $("sdPT").innerHTML = `<header><h2 class="k-h" id="sdPH">${x.d < 0 ? "Short" : "Long"} da ${usd(x.prezzo)}</h2>${pil(x.g)}</header><p class="k-note">Tocco ${x.g}: ${perche(x)}.</p>${x.g === "forte" && x.voto != null ? kNote(`Voto dell'algoritmo: <b class="${x.voto > 0 ? "pos" : "neg"}">${x.voto > 0 ? "favorevole" : "contrario"}</b>. Confronta questo setup con 55.000 tocchi passati: è un aiuto, non un segnale.`) : ""}`;
+     $("sdPB").innerHTML = `<div class="scroll"><table class="grid opT sdT"><tr><th>Ordine limite</th><th>Prezzo</th><th>BTC</th><th>Margine</th></tr>${P.ordini.map((o, i) => `<tr><td>${kSide(v, `${i + 1}°`)}</td><td><b>${usd(o[0])}</b></td><td>${ok ? n5(N * o[1] / o[0]) : "–"}</td><td>${ok ? usd(N * o[1] / lev) : "–"}</td></tr>`).join("")}</table></div>` +
+-      `<div class="k-list">${P.ordini.length > 1 ? kRow(null, "Prezzo medio", "se si riempiono tutti", `<span><b>${usd(P.medio)}</b></span>`) : ""}${kRow(null, "Stop", `1,5% oltre il livello · ${dn(P.sl)}`, `<span><b>${usd(P.sl)}</b><small class="neg">${ok ? sg(-N * P.perdita) : ""}</small></span>`)}${mt ? kRow(null, "Metà a +1%", "poi stop in pari sul resto", `<span><b>${usd(m1)}</b><small class="pos">${ok ? sg(N * .5 * .0096) : ""}</small></span>`) : ""}${kRow(null, "Obiettivo", `${P.livello ? "livello dopo" : "2%, manca un livello adatto"} · ${dn(P.tp)}`, `<span><b>${usd(P.tp)}</b><small class="pos">${ok ? sg(mt ? N * .5 * P.guadagno : gT) : ""}</small></span>`)}${ok && mt ? kRow(null, "In tutto", "metà a +1% e metà all'obiettivo", `<span><b class="pos">${sg(gT)}</b><small class="neg">${sg(-N * P.perdita)}</small></span>`) : ""}</div>`;
++      `<div class="k-list">${P.ordini.length > 1 ? kRow(null, "Prezzo medio", "se si riempiono tutti", `<span><b>${usd(P.medio)}</b></span>`) : ""}${kRow(null, "Stop", `1,5% oltre il livello · ${dn(P.sl)}`, `<span><b>${usd(P.sl)}</b><small class="neg">${ok ? sg(-N * P.perdita) : ""}</small></span>`)}${mt ? kRow(null, "Metà a +1%", "poi stop in pari sul resto", `<span><b>${usd(m1)}</b><small class="pos">${ok ? sg(N * .5 * .0096) : ""}</small></span>`) : ""}${kRow(null, "Obiettivo", `${P.livello ? `0,1% prima di ${usd(P.dopo)}` : "2%, manca un livello adatto"} · ${dn(P.tp)}`, `<span><b>${usd(P.tp)}</b><small class="pos">${ok ? sg(mt ? N * .5 * P.guadagno : gT) : ""}</small></span>`)}${ok && mt ? kRow(null, "In tutto", "metà a +1% e metà all'obiettivo", `<span><b class="pos">${sg(gT)}</b><small class="neg">${sg(-N * P.perdita)}</small></span>`) : ""}</div>`;
+     const liq = ok && 1 / lev - .006 <= (x.d < 0 ? P.sl / P.ordini[0][0] - 1 : 1 - P.sl / P.ordini[0][0]);
+     $("sdPN").innerHTML = (ok ? kNote(`Per ogni dollaro rischiato puoi guadagnarne <b>${nfIT(gT / (N * P.perdita), 1)}</b>.`) : kNote("Scrivi capitale, rischio e leva per vedere le quantità.")) + (liq ? `<p class="opLate"><svg aria-hidden="true"><use href="#i-warn"/></svg><b>Con questa leva la liquidazione arriva prima dello stop</b></p>` : "") + kNote(`<b>Con tocchi così, gestiti così:</b> ${storia(x.g, (S.scala ? "scala" : "unico") + (S.meta ? 1 : 0))}.`);
+   }
+@@ -4145,10 +4145,11 @@ const SDW = (() => {
+   }
+   const q = g => `<tr><td>${GR[g]}</td>${F[g].quote.map((v, i) => `<td class="${v > F.pari[i] ? "pos" : v < F.pari[i] ? "neg" : ""}">${v}%</td>`).join("")}</tr>`, rg = [["unico0", "1 ordine, tutto"], ["scala0", "3 ordini, tutto"], ["unico1", "1 ordine, metà"], ["scala1", "3 ordini, metà"]];
+   const PS = C.passati || [], pg = x => x[3] >= .03 ? "forte" : "debole", quando = t => new Date(t).toLocaleString("it-IT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" }), PE = { 0: "aperto", 1: "stop", 2: "obiettivo", 4: "10 giorni" }, sm = Z => { const H = Z.filter(x => x[6]); return [H.length, H.filter(x => x[4] > 0).length, H.reduce((a, x) => a + x[4], 0)]; };
+-  const passati = () => !PS.length ? "" : kSec("Setup degli ultimi 30 giorni", `<div class="opS3 sdDue">${["forte", "debole"].map(g => { const [n, v, t] = sm(PS.filter(x => pg(x) === g)); return kStat(g === "forte" ? "Forti" : "Deboli", `<span class="${cls(t)}">${pct(t, 1)}</span>`, `${n} chiusi, ${v} in utile`); }).join("")}</div><div class="scroll"><table class="grid opT sdP"><tr><th>Setup</th><th>Grado</th><th>Esito</th></tr>${PS.map(x => `<tr><td><b>${usd(x[2])}</b> ${kSide(x[1] > 0 ? "long" : "short")}<small>${quando(x[0])}</small></td><td>${pil(pg(x))}</td><td><b class="${cls(x[4])}">${pct(x[4], 1)}</b><small>${PE[x[6]]}</small></td></tr>`).join("")}</table></div>` + kNote("Tocchi dei livelli del giorno, con ordine unico, stop 1,5% oltre e obiettivo al livello dopo. Percentuali sul prezzo, senza leva, costi compresi; in alto la somma."));
++  const passati = () => !PS.length ? "" : kSec("Setup degli ultimi 30 giorni", `<div class="opS3 sdDue">${["forte", "debole"].map(g => { const [n, v, t] = sm(PS.filter(x => pg(x) === g)); return kStat(g === "forte" ? "Forti" : "Deboli", `<span class="${cls(t)}">${pct(t, 1)}</span>`, `${n} chiusi, ${v} in utile`); }).join("")}</div><div class="scroll"><table class="grid opT sdP"><tr><th>Setup</th><th>Grado</th><th>Esito</th></tr>${PS.map(x => `<tr><td><b>${usd(x[2])}</b> ${kSide(x[1] > 0 ? "long" : "short")}<small>${quando(x[0])}</small></td><td>${pil(pg(x))}</td><td><b class="${cls(x[4])}">${pct(x[4], 1)}</b><small>${PE[x[6]]}</small></td></tr>`).join("")}</table></div>` + kNote("Tocchi dei livelli del giorno, con ordine unico, stop 1,5% oltre e obiettivo 0,1% prima del livello dopo. Percentuali sul prezzo, senza leva, costi compresi; in alto la somma."));
+   $("sdM").onclick = () => kSheet("Storico e dati", `<div class="kSheet">` + passati() + kSec("Come nasce un setup", `<ol class="opRules"><li><b>Livello</b>: il prezzo dove BTC ha passato più tempo e volume negli ultimi 10 giorni.</li><li><b>Verso</b>: ci arriva da sotto, short; da sopra, long.</li><li><b>Grado</b>: dipende dalla corsa delle ultime 24 ore, come spiegato qui sotto.</li><li><b>Voto</b>, solo sui tocchi forti: un algoritmo confronta il setup con 55.000 tocchi passati di sei monete. Premia il rimbalzo che riporta il prezzo dove era pochi giorni prima, boccia la corsa in coda a una tendenza già lunga. Su sei monete insieme distingue bene i setup, su BTC da solo poco.</li></ol>`) + kSec("Quando il tocco vale", `<ol class="opRules"><li><b>Forte</b>: livello del giorno, dopo una corsa di almeno il 3% in 24 ore verso il livello. È l'unico che nel passato ha guadagnato.</li><li><b>Medio</b>: la corsa c'è, ma il livello è in memoria, tracciato da te o già toccato nelle ultime 24 ore. I numeri sono quelli dei livelli in memoria: in perdita.</li><li><b>Debole</b>: manca la corsa. Nel passato in perdita.</li></ol>`) +
+     kSec("Che cosa succede prima: l'obiettivo o lo stop?", kNote("Su 100 tocchi, quante volte BTC arriva all'obiettivo prima di uno stop messo 1,5% oltre il livello, entro 3 giorni.") + `<div class="scroll"><table class="grid opT"><tr><th>Tocco</th><th>+1%</th><th>+1,5%</th><th>+2%</th><th>+3%</th></tr>${["forte", "medio", "debole"].map(q).join("")}<tr><td>Serve per il pari</td>${F.pari.map(v => `<td>${v}%</td>`).join("")}</tr></table></div>`) +
+     kSec("Come gestire i tocchi forti", `<div class="scroll"><table class="grid opT"><tr><th>Gestione</th><th>Vinte</th><th>Da 60.000 $</th><th>Calo</th></tr>${rg.map(([k, n]) => `<tr><td>${n}</td><td>${F.forte[k][1]}%</td><td class="pos">${usd(F.forte[k][2])}</td><td>−${nfIT(F.forte[k][3], 1)}%</td></tr>`).join("")}</table></div>` + kNote("«Tutto» esce all'obiettivo; «metà» incassa metà a +1% e porta il resto in pari. Incassare prima fa vincere più spesso ma guadagnare meno. La scaletta ha reso meno dell'ordine unico: quando il prezzo rimbalza subito, due ordini su tre restano fuori.")) +
++    kSec("Dove mettere l'obiettivo", kNote("0,1% prima del livello dopo: è lo stesso prezzo dove parte l'operazione opposta, così long e short non si contraddicono. Con un ordine solo, dal 2018, il conto passa da 81.514 a 85.514 $ e il calo massimo da 8,7 a 7%. È un miglioramento piccolo.")) +
+     kSec("Perché lo stop a 1,5%", kNote("Fra 1,5, 2, 2,5 e 3% oltre il livello è quello che ha reso di più. Il tocco forte sfora spesso: solo 24 volte su 100 torna indietro di almeno l'1% senza superare il livello di oltre lo 0,2%.")) + kSec("I limiti", kNote(`Backtest su BTC dal ${F.dal} al ${F.al}, rischio 0,5% a operazione, costi compresi. Il guadagno viene quasi tutto dal 2020, 2021 e 2024: nel 2025 e 2026 il piano è rimasto fermo. La regola è stata scelta guardando gli stessi anni e su altre monete non regge sempre: dal vivo può rendere meno. Nessun ordine viene inviato: decidi tu.`)) + `</div>`);
+   tutto(); onRef(() => { if (!$("v-palestra").hidden) tutto(); }); let lw = 0; new ResizeObserver(() => { const w = $("sdCh").clientWidth; if (w && Math.abs(w - lw) > 4) { lw = w; tutto(); } }).observe($("sdCard"));
+ })();
+diff --git a/radar/setup_dwell.py b/radar/setup_dwell.py
+index b55e2cc..af735b3 100644
+--- a/radar/setup_dwell.py
++++ b/radar/setup_dwell.py
+@@ -5,7 +5,8 @@ Per ogni livello: verso al tocco (da sotto = short, da sopra = long), grado e pi
+ - grado «forte» = livello del giorno, corsa di almeno il 3% in 24 ore verso il livello, non già toccato nelle ultime 24 ore: l'unico in utile nel passato;
+   «medio» = corsa giusta ma livello in memoria, tracciato dall'utente o già toccato; «debole» = senza corsa. Medio e debole nel passato perdono;
+ - ingresso unico 0,1% prima del livello, oppure tre ordini uguali fino allo 0,8% oltre (la scaletta dell'utente: 50.600 -> 51.000);
+-- stop 1,5% oltre il livello; obiettivo il livello dopo, se dista dal prezzo medio fra 0,8% e 6%, altrimenti 2%.
++- stop 1,5% oltre il livello; obiettivo 0,1% prima del livello dopo (dal 26/12/2026: è il prezzo dove parte l'operazione opposta, research/dwell_revisione), se il livello
++  dista dal prezzo medio fra 0,8% e 6%, altrimenti 2%.
+ La pagina rifà gli stessi conti col prezzo dal vivo (funzioni fra <setupDw> in dashboard_template.html, confrontate con queste in tests/test_setup_dwell.py).
+ Nessun ordine viene inviato, W3.2 e Infraday sulla carta non cambiano."""
+ from __future__ import annotations
+@@ -19,9 +20,9 @@ CM, CT, H24, Q, RAGGIO, N_CANDELE = .0002, .0007, 86_400_000, 900_000, .15, 288
+ # quote: su 100 tocchi, quante volte il prezzo fa +1, +1,5, +2, +3% prima dello stop (entro 3 giorni). Conti da 60.000 $, rischio 0,5%, 2018-26:
+ # [operazioni, vinte %, conto finale, calo %] per ingresso (unico, scala) e uscita (0 = tutto all'obiettivo, 1 = metà a +1% e resto in pari)
+ DATI = {"dal": "01/01/2018", "al": "24/12/2026", "pari": [64, 53, 45, 35],
+-        "forte": {"casi": 611, "quote": [68, 58, 49, 40], "unico0": [524, 48, 81514, 8.7], "unico1": [542, 66, 66888, 6.4], "scala0": [524, 49, 73568, 7.1], "scala1": [545, 70, 62928, 7.7]},
+-        "medio": {"casi": 1519, "quote": [62, 52, 44, 33], "unico0": [1070, 50, 47755, 29.0], "unico1": [1111, 62, 45310, 25.7], "scala0": [1072, 51, 42492, 36.2], "scala1": [1126, 66, 45405, 27.5]},
+-        "debole": {"casi": 2727, "quote": [61, 51, 42, 30], "unico0": [1874, 43, 24859, 59.5], "unico1": [2090, 60, 28811, 53.5], "scala0": [1889, 44, 20888, 66.2], "scala1": [2130, 65, 29541, 51.5]}}
++        "forte": {"casi": 611, "quote": [68, 58, 49, 40], "unico0": [528, 50, 85514, 7.0], "unico1": [543, 66, 68092, 5.9], "scala0": [528, 51, 76678, 6.2], "scala1": [546, 70, 64160, 7.0]},
++        "medio": {"casi": 1519, "quote": [62, 52, 44, 33], "unico0": [1078, 52, 49459, 25.0], "unico1": [1113, 62, 46103, 24.2], "scala0": [1080, 53, 43272, 32.8], "scala1": [1127, 67, 45259, 27.4]},
++        "debole": {"casi": 2727, "quote": [61, 51, 42, 30], "unico0": [1905, 44, 25203, 58.9], "unico1": [2117, 60, 29230, 53.4], "scala0": [1919, 45, 21303, 65.4], "scala1": [2156, 65, 29417, 51.6]}}
+ 
+ 
+ # quante volte BTC ha toccato un prezzo lontano x volatilità giornaliere (30 giorni) entro 24 e 72 ore, 2018 - 24/12/2026. Verifica 2024-26 sui livelli veri: scarto medio 1-2 punti (research/dwell_schemi/arrivo.py)
+@@ -46,8 +47,8 @@ def piano(x: dict, d: int, L: list[dict], scala: bool = True) -> dict:
+     """d: +1 long, -1 short. L: tutti i livelli. ordini: [prezzo, quota]; perdita: quota del nozionale persa se si riempie tutto e va allo stop, costi compresi."""
+     l = x["prezzo"]; px = [l * (1 + d * ANTICIPO)] + ([l * (1 - d * p) for p in PASSI] if scala else []); n = len(px); m = sum(px) / n; sl = l * (1 - d * SL)
+     v = sorted((y["prezzo"] for y in L if (y["prezzo"] / l - 1) * d >= OB_MIN and (y.get("giorno") or not x.get("giorno"))), key=lambda p: p * d)      # un livello del giorno punta a un altro del giorno, come nello studio
+-    u = (v[0] / m - 1) * d if v else 0; liv = OB_MIN <= u <= OB_MAX; tp = v[0] if liv else m * (1 + d * OB)
+-    return {"ordini": [[p, 1 / n] for p in px], "medio": m, "sl": sl, "tp": tp, "livello": liv, "perdita": (m - sl) * d / m + CM + CT, "guadagno": (tp - m) * d / m - 2 * CM}
++    u = (v[0] / m - 1) * d if v else 0; liv = OB_MIN <= u <= OB_MAX; tp = v[0] * (1 - d * ANTICIPO) if liv else m * (1 + d * OB)
++    return {"ordini": [[p, 1 / n] for p in px], "medio": m, "sl": sl, "tp": tp, "livello": liv, "dopo": v[0] if liv else None, "perdita": (m - sl) * d / m + CM + CT, "guadagno": (tp - m) * d / m - 2 * CM}
+ 
+ 
+ def corsa24(c, p: float, d: int, ora: int) -> float | None:
+@@ -64,11 +65,11 @@ def righe(x: dict, L: list[dict], c, ora: int) -> list[str]:
+     perche = "" if g != "medio" else ", ma " + ("è già stato toccato nelle ultime 24 ore" if x.get("giorno") else "il livello non è fra quelli del giorno")
+     voto = "" if g != "forte" or x.get("voto") is None else f" · voto {'favorevole' if x['voto'] > 0 else 'contrario'}"
+     return [f"{ {'forte': '🟢', 'medio': '🟡', 'debole': '⚪'}[g] } <b>Tocco {g}</b>: corsa {pc(r * -d)} in 24 ore{perche}. Nel passato {'in utile' if f[2] > 60_000 else 'in perdita'}: {f[1]}% vinte, da $60.000 a {tg.usd(f[2])}{voto}",
+-            "Scaletta: " + " · ".join(tg.usd(o[0]) for o in p["ordini"]) + f" (medio {tg.usd(p['medio'])})", f"Stop {tg.usd(p['sl'])} · obiettivo {tg.usd(p['tp'])} ({pc(p['tp'] / p['medio'] - 1)}{', livello dopo' if p['livello'] else ''})"]
++            "Scaletta: " + " · ".join(tg.usd(o[0]) for o in p["ordini"]) + f" (medio {tg.usd(p['medio'])})", f"Stop {tg.usd(p['sl'])} · obiettivo {tg.usd(p['tp'])} ({pc(p['tp'] / p['medio'] - 1)}{', 0,1% prima di ' + tg.usd(p['dopo']) if p['livello'] else ''})"]
+ 
+ 
+ def passati(c, giorni: int = 30) -> list[list]:
+-    """I setup degli ultimi giorni ricostruiti dalle candele da 15 minuti: tocchi dei livelli del giorno, ordine unico, stop 1,5% oltre, obiettivo livello dopo.
++    """I setup degli ultimi giorni ricostruiti dalle candele da 15 minuti: tocchi dei livelli del giorno, ordine unico, stop 1,5% oltre, obiettivo 0,1% prima del livello dopo.
+     Riga: [ora ms, verso, livello, corsa di 24 ore, esito %, uscita ms, motivo]. motivo 0 = ancora aperto (esito al prezzo attuale). Nella stessa candela conta prima lo stop."""
+     from .dwell_vivi import _finestra, G
+     from .dwell_levels import LevelCfg
+@@ -79,7 +80,7 @@ def passati(c, giorni: int = 30) -> list[list]:
+             for l in P:
+                 v = 1 if C[i - 1] < l * (1 - ANTICIPO) else -1 if C[i - 1] > l * (1 + ANTICIPO) else 0; p = l * (1 - v * ANTICIPO)
+                 if not v or not (H[i] >= p * 1.0002 if v > 0 else L[i] <= p * .9998) or ((p - C[i - 4:i]) * v <= 0).any() or any(t[i] - a < H24 and abs(l / b - 1) < .005 for a, b in visti): continue
+-                visti.append((t[i], l)); d = -v; q = [y for y in P if (y / l - 1) * d >= OB_MIN]; ld = (min(q) if d > 0 else max(q)) if q else 0; u = (ld / p - 1) * d if q else 0; T, S = (ld if OB_MIN <= u <= OB_MAX else p * (1 + d * OB)), l * (1 - d * SL); r, x, m = (C[-1] / p - 1) * d - CM - CT, t[-1] + Q, 0
++                visti.append((t[i], l)); d = -v; q = [y for y in P if (y / l - 1) * d >= OB_MIN]; ld = (min(q) if d > 0 else max(q)) if q else 0; u = (ld / p - 1) * d if q else 0; T, S = (ld * (1 - d * ANTICIPO) if OB_MIN <= u <= OB_MAX else p * (1 + d * OB)), l * (1 - d * SL); r, x, m = (C[-1] / p - 1) * d - CM - CT, t[-1] + Q, 0
+                 for j in range(i, len(c)):
+                     if (L[j] <= S) if d > 0 else (H[j] >= S): r, x, m = (S / p - 1) * d - CM - CT, t[j] + Q, 1; break
+                     if j > i and ((H[j] >= T) if d > 0 else (L[j] <= T)): r, x, m = (T / p - 1) * d - 2 * CM, t[j] + Q, 2; break
+diff --git a/tests/test_setup_dwell.py b/tests/test_setup_dwell.py
+index 44bbd2f..b1a1671 100644
+--- a/tests/test_setup_dwell.py
++++ b/tests/test_setup_dwell.py
+@@ -17,13 +17,19 @@ class Regola(unittest.TestCase):
+         g = lambda x, r: S.grado(x, r, ORA); self.assertEqual([g(L[1], .031), g(L[1], .029), g(L[2], .05), g(liv(1, tocco=ORA - 23 * H), .05), g(liv(1, tocco=ORA - 25 * H), .05), g(L[1], None)], ["forte", "debole", "medio", "medio", "forte", "debole"])
+ 
+     def test_scaletta_dell_utente(self):
+-        p = S.piano(L[1], -1, L); self.assertEqual([round(o[0], 1) for o in p["ordini"]], [50549.4, 50802.4, 51004.8]); self.assertAlmostEqual(p["sl"], 51359.0); self.assertEqual((p["tp"], p["livello"]), (48800.0, True))      # salta quello in memoria: un livello del giorno punta a un livello del giorno
++        p = S.piano(L[1], -1, L); self.assertEqual([round(o[0], 1) for o in p["ordini"]], [50549.4, 50802.4, 51004.8]); self.assertAlmostEqual(p["sl"], 51359.0); self.assertAlmostEqual(p["tp"], 48848.8); self.assertEqual((p["dopo"], p["livello"]), (48800.0, True))      # salta quello in memoria: un livello del giorno punta a un livello del giorno
+         self.assertAlmostEqual(sum(o[1] for o in p["ordini"]), 1); self.assertAlmostEqual(p["perdita"], 51359 / p["medio"] - 1 + .0009, 6)
+ 
+     def test_obiettivo(self):
+-        self.assertEqual(S.piano(L[4], 1, L)["tp"], 48800.0); p = S.piano(L[0], 1, L); self.assertFalse(p["livello"]); self.assertAlmostEqual(p["tp"], p["medio"] * 1.02)      # nessun livello sopra: 2%
++        self.assertAlmostEqual(S.piano(L[4], 1, L)["tp"], 48751.2); p = S.piano(L[0], 1, L); self.assertFalse(p["livello"]); self.assertAlmostEqual(p["tp"], p["medio"] * 1.02)      # nessun livello sopra: 2%
+         self.assertEqual(len(S.piano(L[1], -1, L, False)["ordini"]), 1); self.assertGreater(S.piano(L[1], 1, L)["ordini"][0][0], L[1]["prezzo"])
+ 
++    def test_long_e_short_coerenti(self):      # l'obiettivo di uno short è l'entrata del long al livello dopo, e viceversa; stop e obiettivo sempre dalla parte giusta
++        for scala in (True, False):
++            a, b = S.piano(L[1], -1, L, scala), S.piano(L[3], 1, L, scala); self.assertAlmostEqual(a["tp"], b["ordini"][0][0]); self.assertAlmostEqual(b["tp"], a["ordini"][0][0])
++            for x in L:
++                for d in (-1, 1): p = S.piano(x, d, L, scala); self.assertGreater((p["tp"] - p["ordini"][0][0]) * d, 0); self.assertTrue(all((o[0] - p["sl"]) * d > 0 for o in p["ordini"]))
++
+     def test_corsa(self):
+         c = candele(48000, 48000); self.assertAlmostEqual(S.corsa24(c, 50400.0, -1, ORA), .05); self.assertAlmostEqual(S.corsa24(c, 45600.0, 1, ORA), .05); self.assertIsNone(S.corsa24(c[-20:], 50400.0, -1, ORA)); self.assertIsNone(S.corsa24(None, 1, 1, ORA)); self.assertIsNone(S.corsa24(c, 50400.0, -1, ORA + 80 * H))
+ 
+@@ -34,7 +40,7 @@ class Regola(unittest.TestCase):
+ 
+ class Avviso(unittest.TestCase):
+     def test_righe(self):
+-        t = V.messaggio(L[1], L, 50500, ORA, candele(48000, 48000)); [self.assertIn(x, t) for x in ("🟢 <b>Tocco forte</b>: corsa +5,4% in 24 ore", "da $60.000 a $73.568", "$50.549 · $50.802 · $51.005", "Stop $51.359 · obiettivo $48.800", "livello dopo", "SHORT")]
++        t = V.messaggio(L[1], L, 50500, ORA, candele(48000, 48000)); [self.assertIn(x, t) for x in ("🟢 <b>Tocco forte</b>: corsa +5,4% in 24 ore", "da $60.000 a $76.678", "$50.549 · $50.802 · $51.005", "Stop $51.359 · obiettivo $48.849", "0,1% prima di $48.800", "SHORT")]
+         t = V.messaggio(L[2], L, 49800, ORA, candele(48000, 48000)); self.assertIn("Tocco medio", t); self.assertIn("in perdita", t); self.assertIn("Tocco debole", V.messaggio(L[1], L, 50500, ORA, candele(50000, 50000))); self.assertNotIn("Tocco", V.messaggio(L[1], L, 50500, ORA))
+ 
+ 
+@@ -89,7 +95,7 @@ class Pagina(unittest.TestCase):
+         for x in L:
+             for d in (-1, 1):
+                 for s in (True, False):
+-                    r, g, p = next(i); q, z = S.corsa24(c, x["prezzo"], d, ORA), S.piano(x, d, L, s); self.assertAlmostEqual(r, q, 4); self.assertEqual(g, S.grado(x, q, ORA)); self.assertEqual(p["livello"], z["livello"]); [self.assertAlmostEqual(p[k], z[k], 6) for k in ("medio", "sl", "tp", "perdita", "guadagno")]; np.testing.assert_allclose(p["ordini"], z["ordini"])
++                    r, g, p = next(i); q, z = S.corsa24(c, x["prezzo"], d, ORA), S.piano(x, d, L, s); self.assertAlmostEqual(r, q, 4); self.assertEqual(g, S.grado(x, q, ORA)); self.assertEqual((p["livello"], p["dopo"]), (z["livello"], z["dopo"])); [self.assertAlmostEqual(p[k], z[k], 6) for k in ("medio", "sl", "tp", "perdita", "guadagno")]; np.testing.assert_allclose(p["ordini"], z["ordini"])
+ 
+     def test_agganci(self):
+         c = (ROOT / "radar" / "cli.py").read_text(encoding="utf-8"); self.assertIn('mod("setup_dwell").giro(now)', c); self.assertIn('"setup_dwell", "infraday"', c); i = T.index("function renderSetup"); self.assertLess(T.rindex("/*@parte:brevi*/", 0, i), i); self.assertGreater(T.index("/*@fine:brevi*/"), i); self.assertEqual(T.count('id="sdW"'), 1)
+@@ -106,7 +112,7 @@ class Pagina(unittest.TestCase):
+             f = Path(d) / "p.html"; f.write_text(f"<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><style>{stile}</style><body><div class=view id=v-palestra><div class=sdW id=sdW></div></div><script>{aiuti};const R={{setup_dwell:{json.dumps(b)}}};{js}</script>", encoding="utf-8"); br = pw.chromium.launch()
+             for w in (400, 1280):
+                 p = br.new_page(viewport={"width": w, "height": 900}); er = []; p.on("pageerror", lambda x: er.append(str(x))); p.goto(f"file://{f}"); p.wait_for_selector(".sdSvg"); self.assertEqual(er, []); self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"), w)
+-                p.click('.sdL[data-p="50600"]'); t = p.inner_text("#sdPl"); [self.assertIn(x, t) for x in ("$50.549", "$51.005", "$51.359", "$48.800", "Forte", "73.568")]; p.click('#sdScala [data-v="0"]'); self.assertIn("81.514", p.inner_text("#sdPl")); p.click('#sdMeta [data-v="1"]'); self.assertIn("66.888", p.inner_text("#sdPl"))
++                p.click('.sdL[data-p="50600"]'); t = p.inner_text("#sdPl"); [self.assertIn(x, t) for x in ("$50.549", "$51.005", "$51.359", "$48.849", "0,1% prima di $48.800", "Forte", "76.678")]; p.click('#sdScala [data-v="0"]'); self.assertIn("85.514", p.inner_text("#sdPl")); p.click('#sdMeta [data-v="1"]'); self.assertIn("68.092", p.inner_text("#sdPl"))
+                 p.fill("#sdLeva", "80"); self.assertIn("liquidazione", p.inner_text("#sdPl")); t = p.inner_text("#sdLv"); [self.assertIn(x, t) for x in ("$52.000", "$50.600", "$49.900", "$48.800", "$47.000", "Primo sopra", "In 3 giorni")]; self.assertEqual(p.evaluate("(()=>{const t=document.querySelector('.sdVT');return t.scrollWidth-t.parentNode.clientWidth})()") <= 0, True); p.evaluate("agg()"); self.assertEqual(p.locator(".sdVT tr").count(), 7)
+                 p.click("#sdM"); self.assertIn("Forte", p.evaluate("F")); self.assertEqual(er, [])
+                 bi = p.evaluate("[...document.querySelectorAll('.tg rect')].map(e=>{const r=e.getBoundingClientRect();return [r.top,r.bottom]}).sort((a,b)=>a[0]-b[0])"); self.assertTrue(all(b[0] >= a[1] - .6 for a, b in zip(bi, bi[1:])))      # etichette mai sovrapposte
