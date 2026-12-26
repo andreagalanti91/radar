@@ -1,0 +1,3 @@
+"""Accordo fra Binance (open interest) e Bitfinex (margine) sui tocchi forti BTC, settembre 2020 - marzo 2021 (descrittivo)."""
+import json, numpy as np, pandas as pd, pos as P, esegui as E, prova_btc as B
+z = E.mon("BTC"); F = P.r.forti(z); a, b = P.condizioni(z, F)[:, 0], B.bfx(z, F); d = pd.to_datetime(z.g0) + pd.to_timedelta(F["e"], "min"); k = np.isfinite(a) & np.isfinite(b) & np.asarray(d < pd.Timestamp("2021-04-01", tz=z.g0.tz)); atteso = a[k].mean() * b[k].mean() + (1 - a[k].mean()) * (1 - b[k].mean()); o = dict(tocchi=int(k.sum()), accordo=float((a[k] == b[k]).mean()), per_caso=float(atteso)); print(o); q = json.load(open("prova_btc.json")); q["accordo_fonti"] = o; json.dump(q, open("prova_btc.json", "w"), indent=1)
