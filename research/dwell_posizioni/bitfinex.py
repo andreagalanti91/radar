@@ -10,7 +10,7 @@ for da in range(0, N, 10000):
         for t in range(12):
             r = S.get(f"https://api-pub.bitfinex.com/v2/stats1/pos.size:1m:tBTCUSD:{l}/hist", params=dict(limit=10000, sort=1, start=(T0 + da) * 60000, end=(T0 + da + 9999) * 60000), timeout=60)
             if r.status_code == 200: break
-            time.sleep(30)
+            print(da, l, r.status_code, r.text[:80], flush=True); time.sleep(20)
         r.raise_for_status(); a = np.array(r.json(), float).reshape(-1, 2); i = (a[:, 0] // 60000 - T0).astype(int); k = (i >= 0) & (i < len(X)); X[i[k], j] = a[k, 1]; fatto.add((da, j)); u += 1; time.sleep(3)
-        if u % 20 == 0: np.savez_compressed(f, x=X, t0=T0, fatto=np.array(sorted(fatto))); print(da, N, np.isfinite(X[:da + 10000]).mean(0).round(3), flush=True)
+        if u % 10 == 0: np.savez_compressed(f, x=X, t0=T0, fatto=np.array(sorted(fatto))); print(da, N, np.isfinite(X[:da + 10000]).mean(0).round(3), flush=True)
 np.savez_compressed(f, x=X, t0=T0, fatto=np.array(sorted(fatto))); print("fine", np.isfinite(X[:N]).mean(0).round(3), flush=True)
