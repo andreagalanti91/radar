@@ -5,7 +5,8 @@ Per ogni livello: verso al tocco (da sotto = short, da sopra = long), grado e pi
 - grado «forte» = livello del giorno, corsa di almeno il 3% in 24 ore verso il livello, non già toccato nelle ultime 24 ore: l'unico in utile nel passato;
   «medio» = corsa giusta ma livello in memoria, tracciato dall'utente o già toccato; «debole» = senza corsa. Medio e debole nel passato perdono;
 - ingresso unico 0,1% prima del livello, oppure tre ordini uguali fino allo 0,8% oltre (la scaletta dell'utente: 50.600 -> 51.000);
-- stop 1,5% oltre il livello; obiettivo il livello dopo, se dista dal prezzo medio fra 0,8% e 6%, altrimenti 2%.
+- stop 1,5% oltre il livello; obiettivo 0,1% prima del livello dopo (dal 26/12/2026: è il prezzo dove parte l'operazione opposta, research/dwell_revisione), se il livello
+  dista dal prezzo medio fra 0,8% e 6%, altrimenti 2%.
 La pagina rifà gli stessi conti col prezzo dal vivo (funzioni fra <setupDw> in dashboard_template.html, confrontate con queste in tests/test_setup_dwell.py).
 Nessun ordine viene inviato, W3.2 e Infraday sulla carta non cambiano."""
 from __future__ import annotations
@@ -19,9 +20,9 @@ CM, CT, H24, Q, RAGGIO, N_CANDELE = .0002, .0007, 86_400_000, 900_000, .15, 288
 # quote: su 100 tocchi, quante volte il prezzo fa +1, +1,5, +2, +3% prima dello stop (entro 3 giorni). Conti da 60.000 $, rischio 0,5%, 2018-26:
 # [operazioni, vinte %, conto finale, calo %] per ingresso (unico, scala) e uscita (0 = tutto all'obiettivo, 1 = metà a +1% e resto in pari)
 DATI = {"dal": "01/01/2018", "al": "24/12/2026", "pari": [64, 53, 45, 35],
-        "forte": {"casi": 611, "quote": [68, 58, 49, 40], "unico0": [524, 48, 81514, 8.7], "unico1": [542, 66, 66888, 6.4], "scala0": [524, 49, 73568, 7.1], "scala1": [545, 70, 62928, 7.7]},
-        "medio": {"casi": 1519, "quote": [62, 52, 44, 33], "unico0": [1070, 50, 47755, 29.0], "unico1": [1111, 62, 45310, 25.7], "scala0": [1072, 51, 42492, 36.2], "scala1": [1126, 66, 45405, 27.5]},
-        "debole": {"casi": 2727, "quote": [61, 51, 42, 30], "unico0": [1874, 43, 24859, 59.5], "unico1": [2090, 60, 28811, 53.5], "scala0": [1889, 44, 20888, 66.2], "scala1": [2130, 65, 29541, 51.5]}}
+        "forte": {"casi": 611, "quote": [68, 58, 49, 40], "unico0": [528, 50, 85514, 7.0], "unico1": [543, 66, 68092, 5.9], "scala0": [528, 51, 76678, 6.2], "scala1": [546, 70, 64160, 7.0]},
+        "medio": {"casi": 1519, "quote": [62, 52, 44, 33], "unico0": [1078, 52, 49459, 25.0], "unico1": [1113, 62, 46103, 24.2], "scala0": [1080, 53, 43272, 32.8], "scala1": [1127, 67, 45259, 27.4]},
+        "debole": {"casi": 2727, "quote": [61, 51, 42, 30], "unico0": [1905, 44, 25203, 58.9], "unico1": [2117, 60, 29230, 53.4], "scala0": [1919, 45, 21303, 65.4], "scala1": [2156, 65, 29417, 51.6]}}
 
 
 # quante volte BTC ha toccato un prezzo lontano x volatilità giornaliere (30 giorni) entro 24 e 72 ore, 2018 - 24/12/2026. Verifica 2024-26 sui livelli veri: scarto medio 1-2 punti (research/dwell_schemi/arrivo.py)
@@ -46,8 +47,8 @@ def piano(x: dict, d: int, L: list[dict], scala: bool = True) -> dict:
     """d: +1 long, -1 short. L: tutti i livelli. ordini: [prezzo, quota]; perdita: quota del nozionale persa se si riempie tutto e va allo stop, costi compresi."""
     l = x["prezzo"]; px = [l * (1 + d * ANTICIPO)] + ([l * (1 - d * p) for p in PASSI] if scala else []); n = len(px); m = sum(px) / n; sl = l * (1 - d * SL)
     v = sorted((y["prezzo"] for y in L if (y["prezzo"] / l - 1) * d >= OB_MIN and (y.get("giorno") or not x.get("giorno"))), key=lambda p: p * d)      # un livello del giorno punta a un altro del giorno, come nello studio
-    u = (v[0] / m - 1) * d if v else 0; liv = OB_MIN <= u <= OB_MAX; tp = v[0] if liv else m * (1 + d * OB)
-    return {"ordini": [[p, 1 / n] for p in px], "medio": m, "sl": sl, "tp": tp, "livello": liv, "perdita": (m - sl) * d / m + CM + CT, "guadagno": (tp - m) * d / m - 2 * CM}
+    u = (v[0] / m - 1) * d if v else 0; liv = OB_MIN <= u <= OB_MAX; tp = v[0] * (1 - d * ANTICIPO) if liv else m * (1 + d * OB)
+    return {"ordini": [[p, 1 / n] for p in px], "medio": m, "sl": sl, "tp": tp, "livello": liv, "dopo": v[0] if liv else None, "perdita": (m - sl) * d / m + CM + CT, "guadagno": (tp - m) * d / m - 2 * CM}
 
 
 def corsa24(c, p: float, d: int, ora: int) -> float | None:
@@ -64,11 +65,11 @@ def righe(x: dict, L: list[dict], c, ora: int) -> list[str]:
     perche = "" if g != "medio" else ", ma " + ("è già stato toccato nelle ultime 24 ore" if x.get("giorno") else "il livello non è fra quelli del giorno")
     voto = "" if g != "forte" or x.get("voto") is None else f" · voto {'favorevole' if x['voto'] > 0 else 'contrario'}"
     return [f"{ {'forte': '🟢', 'medio': '🟡', 'debole': '⚪'}[g] } <b>Tocco {g}</b>: corsa {pc(r * -d)} in 24 ore{perche}. Nel passato {'in utile' if f[2] > 60_000 else 'in perdita'}: {f[1]}% vinte, da $60.000 a {tg.usd(f[2])}{voto}",
-            "Scaletta: " + " · ".join(tg.usd(o[0]) for o in p["ordini"]) + f" (medio {tg.usd(p['medio'])})", f"Stop {tg.usd(p['sl'])} · obiettivo {tg.usd(p['tp'])} ({pc(p['tp'] / p['medio'] - 1)}{', livello dopo' if p['livello'] else ''})"]
+            "Scaletta: " + " · ".join(tg.usd(o[0]) for o in p["ordini"]) + f" (medio {tg.usd(p['medio'])})", f"Stop {tg.usd(p['sl'])} · obiettivo {tg.usd(p['tp'])} ({pc(p['tp'] / p['medio'] - 1)}{', 0,1% prima di ' + tg.usd(p['dopo']) if p['livello'] else ''})"]
 
 
 def passati(c, giorni: int = 30) -> list[list]:
-    """I setup degli ultimi giorni ricostruiti dalle candele da 15 minuti: tocchi dei livelli del giorno, ordine unico, stop 1,5% oltre, obiettivo livello dopo.
+    """I setup degli ultimi giorni ricostruiti dalle candele da 15 minuti: tocchi dei livelli del giorno, ordine unico, stop 1,5% oltre, obiettivo 0,1% prima del livello dopo.
     Riga: [ora ms, verso, livello, corsa di 24 ore, esito %, uscita ms, motivo]. motivo 0 = ancora aperto (esito al prezzo attuale). Nella stessa candela conta prima lo stop."""
     from .dwell_vivi import _finestra, G
     from .dwell_levels import LevelCfg
@@ -79,7 +80,7 @@ def passati(c, giorni: int = 30) -> list[list]:
             for l in P:
                 v = 1 if C[i - 1] < l * (1 - ANTICIPO) else -1 if C[i - 1] > l * (1 + ANTICIPO) else 0; p = l * (1 - v * ANTICIPO)
                 if not v or not (H[i] >= p * 1.0002 if v > 0 else L[i] <= p * .9998) or ((p - C[i - 4:i]) * v <= 0).any() or any(t[i] - a < H24 and abs(l / b - 1) < .005 for a, b in visti): continue
-                visti.append((t[i], l)); d = -v; q = [y for y in P if (y / l - 1) * d >= OB_MIN]; ld = (min(q) if d > 0 else max(q)) if q else 0; u = (ld / p - 1) * d if q else 0; T, S = (ld if OB_MIN <= u <= OB_MAX else p * (1 + d * OB)), l * (1 - d * SL); r, x, m = (C[-1] / p - 1) * d - CM - CT, t[-1] + Q, 0
+                visti.append((t[i], l)); d = -v; q = [y for y in P if (y / l - 1) * d >= OB_MIN]; ld = (min(q) if d > 0 else max(q)) if q else 0; u = (ld / p - 1) * d if q else 0; T, S = (ld * (1 - d * ANTICIPO) if OB_MIN <= u <= OB_MAX else p * (1 + d * OB)), l * (1 - d * SL); r, x, m = (C[-1] / p - 1) * d - CM - CT, t[-1] + Q, 0
                 for j in range(i, len(c)):
                     if (L[j] <= S) if d > 0 else (H[j] >= S): r, x, m = (S / p - 1) * d - CM - CT, t[j] + Q, 1; break
                     if j > i and ((H[j] >= T) if d > 0 else (L[j] <= T)): r, x, m = (T / p - 1) * d - 2 * CM, t[j] + Q, 2; break

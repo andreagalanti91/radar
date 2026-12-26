@@ -17,12 +17,18 @@ class Regola(unittest.TestCase):
         g = lambda x, r: S.grado(x, r, ORA); self.assertEqual([g(L[1], .031), g(L[1], .029), g(L[2], .05), g(liv(1, tocco=ORA - 23 * H), .05), g(liv(1, tocco=ORA - 25 * H), .05), g(L[1], None)], ["forte", "debole", "medio", "medio", "forte", "debole"])
 
     def test_scaletta_dell_utente(self):
-        p = S.piano(L[1], -1, L); self.assertEqual([round(o[0], 1) for o in p["ordini"]], [50549.4, 50802.4, 51004.8]); self.assertAlmostEqual(p["sl"], 51359.0); self.assertEqual((p["tp"], p["livello"]), (48800.0, True))      # salta quello in memoria: un livello del giorno punta a un livello del giorno
+        p = S.piano(L[1], -1, L); self.assertEqual([round(o[0], 1) for o in p["ordini"]], [50549.4, 50802.4, 51004.8]); self.assertAlmostEqual(p["sl"], 51359.0); self.assertAlmostEqual(p["tp"], 48848.8); self.assertEqual((p["dopo"], p["livello"]), (48800.0, True))      # salta quello in memoria: un livello del giorno punta a un livello del giorno
         self.assertAlmostEqual(sum(o[1] for o in p["ordini"]), 1); self.assertAlmostEqual(p["perdita"], 51359 / p["medio"] - 1 + .0009, 6)
 
     def test_obiettivo(self):
-        self.assertEqual(S.piano(L[4], 1, L)["tp"], 48800.0); p = S.piano(L[0], 1, L); self.assertFalse(p["livello"]); self.assertAlmostEqual(p["tp"], p["medio"] * 1.02)      # nessun livello sopra: 2%
+        self.assertAlmostEqual(S.piano(L[4], 1, L)["tp"], 48751.2); p = S.piano(L[0], 1, L); self.assertFalse(p["livello"]); self.assertAlmostEqual(p["tp"], p["medio"] * 1.02)      # nessun livello sopra: 2%
         self.assertEqual(len(S.piano(L[1], -1, L, False)["ordini"]), 1); self.assertGreater(S.piano(L[1], 1, L)["ordini"][0][0], L[1]["prezzo"])
+
+    def test_long_e_short_coerenti(self):      # l'obiettivo di uno short è l'entrata del long al livello dopo, e viceversa; stop e obiettivo sempre dalla parte giusta
+        for scala in (True, False):
+            a, b = S.piano(L[1], -1, L, scala), S.piano(L[3], 1, L, scala); self.assertAlmostEqual(a["tp"], b["ordini"][0][0]); self.assertAlmostEqual(b["tp"], a["ordini"][0][0])
+            for x in L:
+                for d in (-1, 1): p = S.piano(x, d, L, scala); self.assertGreater((p["tp"] - p["ordini"][0][0]) * d, 0); self.assertTrue(all((o[0] - p["sl"]) * d > 0 for o in p["ordini"]))
 
     def test_corsa(self):
         c = candele(48000, 48000); self.assertAlmostEqual(S.corsa24(c, 50400.0, -1, ORA), .05); self.assertAlmostEqual(S.corsa24(c, 45600.0, 1, ORA), .05); self.assertIsNone(S.corsa24(c[-20:], 50400.0, -1, ORA)); self.assertIsNone(S.corsa24(None, 1, 1, ORA)); self.assertIsNone(S.corsa24(c, 50400.0, -1, ORA + 80 * H))
@@ -34,7 +40,7 @@ class Regola(unittest.TestCase):
 
 class Avviso(unittest.TestCase):
     def test_righe(self):
-        t = V.messaggio(L[1], L, 50500, ORA, candele(48000, 48000)); [self.assertIn(x, t) for x in ("🟢 <b>Tocco forte</b>: corsa +5,4% in 24 ore", "da $60.000 a $73.568", "$50.549 · $50.802 · $51.005", "Stop $51.359 · obiettivo $48.800", "livello dopo", "SHORT")]
+        t = V.messaggio(L[1], L, 50500, ORA, candele(48000, 48000)); [self.assertIn(x, t) for x in ("🟢 <b>Tocco forte</b>: corsa +5,4% in 24 ore", "da $60.000 a $76.678", "$50.549 · $50.802 · $51.005", "Stop $51.359 · obiettivo $48.849", "0,1% prima di $48.800", "SHORT")]
         t = V.messaggio(L[2], L, 49800, ORA, candele(48000, 48000)); self.assertIn("Tocco medio", t); self.assertIn("in perdita", t); self.assertIn("Tocco debole", V.messaggio(L[1], L, 50500, ORA, candele(50000, 50000))); self.assertNotIn("Tocco", V.messaggio(L[1], L, 50500, ORA))
 
 
@@ -89,7 +95,7 @@ class Pagina(unittest.TestCase):
         for x in L:
             for d in (-1, 1):
                 for s in (True, False):
-                    r, g, p = next(i); q, z = S.corsa24(c, x["prezzo"], d, ORA), S.piano(x, d, L, s); self.assertAlmostEqual(r, q, 4); self.assertEqual(g, S.grado(x, q, ORA)); self.assertEqual(p["livello"], z["livello"]); [self.assertAlmostEqual(p[k], z[k], 6) for k in ("medio", "sl", "tp", "perdita", "guadagno")]; np.testing.assert_allclose(p["ordini"], z["ordini"])
+                    r, g, p = next(i); q, z = S.corsa24(c, x["prezzo"], d, ORA), S.piano(x, d, L, s); self.assertAlmostEqual(r, q, 4); self.assertEqual(g, S.grado(x, q, ORA)); self.assertEqual((p["livello"], p["dopo"]), (z["livello"], z["dopo"])); [self.assertAlmostEqual(p[k], z[k], 6) for k in ("medio", "sl", "tp", "perdita", "guadagno")]; np.testing.assert_allclose(p["ordini"], z["ordini"])
 
     def test_agganci(self):
         c = (ROOT / "radar" / "cli.py").read_text(encoding="utf-8"); self.assertIn('mod("setup_dwell").giro(now)', c); self.assertIn('"setup_dwell", "infraday"', c); i = T.index("function renderSetup"); self.assertLess(T.rindex("/*@parte:brevi*/", 0, i), i); self.assertGreater(T.index("/*@fine:brevi*/"), i); self.assertEqual(T.count('id="sdW"'), 1)
@@ -106,7 +112,7 @@ class Pagina(unittest.TestCase):
             f = Path(d) / "p.html"; f.write_text(f"<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><style>{stile}</style><body><div class=view id=v-palestra><div class=sdW id=sdW></div></div><script>{aiuti};const R={{setup_dwell:{json.dumps(b)}}};{js}</script>", encoding="utf-8"); br = pw.chromium.launch()
             for w in (400, 1280):
                 p = br.new_page(viewport={"width": w, "height": 900}); er = []; p.on("pageerror", lambda x: er.append(str(x))); p.goto(f"file://{f}"); p.wait_for_selector(".sdSvg"); self.assertEqual(er, []); self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"), w)
-                p.click('.sdL[data-p="50600"]'); t = p.inner_text("#sdPl"); [self.assertIn(x, t) for x in ("$50.549", "$51.005", "$51.359", "$48.800", "Forte", "73.568")]; p.click('#sdScala [data-v="0"]'); self.assertIn("81.514", p.inner_text("#sdPl")); p.click('#sdMeta [data-v="1"]'); self.assertIn("66.888", p.inner_text("#sdPl"))
+                p.click('.sdL[data-p="50600"]'); t = p.inner_text("#sdPl"); [self.assertIn(x, t) for x in ("$50.549", "$51.005", "$51.359", "$48.849", "0,1% prima di $48.800", "Forte", "76.678")]; p.click('#sdScala [data-v="0"]'); self.assertIn("85.514", p.inner_text("#sdPl")); p.click('#sdMeta [data-v="1"]'); self.assertIn("68.092", p.inner_text("#sdPl"))
                 p.fill("#sdLeva", "80"); self.assertIn("liquidazione", p.inner_text("#sdPl")); t = p.inner_text("#sdLv"); [self.assertIn(x, t) for x in ("$52.000", "$50.600", "$49.900", "$48.800", "$47.000", "Primo sopra", "In 3 giorni")]; self.assertEqual(p.evaluate("(()=>{const t=document.querySelector('.sdVT');return t.scrollWidth-t.parentNode.clientWidth})()") <= 0, True); p.evaluate("agg()"); self.assertEqual(p.locator(".sdVT tr").count(), 7)
                 p.click("#sdM"); self.assertIn("Forte", p.evaluate("F")); self.assertEqual(er, [])
                 bi = p.evaluate("[...document.querySelectorAll('.tg rect')].map(e=>{const r=e.getBoundingClientRect();return [r.top,r.bottom]}).sort((a,b)=>a[0]-b[0])"); self.assertTrue(all(b[0] >= a[1] - .6 for a, b in zip(bi, bi[1:])))      # etichette mai sovrapposte
