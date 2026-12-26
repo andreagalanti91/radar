@@ -8,6 +8,7 @@ def bfx(z, F):
 if __name__ == "__main__":
     z = E.mon("BTC"); F = r.forti(z); c = bfx(z, F); prima = F["e"] < int((pd.Timestamp("2020-09-01") - z.g0).total_seconds() // 60); R = E.soli(z, F)
     if sys.argv[1:] == ["copertura"]: print("tocchi", prima.sum(), "con dato", np.isfinite(c[prima]).sum()); sys.exit()
+    assert np.isfinite(c[prima]).mean() >= .95, "dati Bitfinex incompleti: prova non eseguita"
     O = dict(bfx_2018_20=confronto(np.where(prima, c, np.nan), R, F["w"], F["y"])); b = P.condizioni(z, F)[:, 0]; O["binance_btc_2020_26"] = confronto(b, R, F["w"], F["y"]); k = np.isfinite(b) & np.isfinite(c); O["accordo_fonti"] = [float((b[k] == c[k]).mean()), int(k.sum())]
     O["bfx_dopo"] = confronto(np.where(prima, np.nan, c), R, F["w"], F["y"]) if k.sum() > 40 else None
     for n, v in (("si", 1), ("no", 0)): t = r.corri(z, P.sub(F, prima & (c == v)), "1,5%", "a"); O["conto_" + n] = r.conto(t)
