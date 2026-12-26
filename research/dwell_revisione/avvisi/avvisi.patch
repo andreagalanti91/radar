@@ -1,0 +1,233 @@
+diff --git a/radar/dwell_vivi.py b/radar/dwell_vivi.py
+index 8a34492..ef84263 100644
+--- a/radar/dwell_vivi.py
++++ b/radar/dwell_vivi.py
+@@ -124,15 +124,16 @@ def _pc(x: float) -> str: return f"{'+' if x >= 0 else '−'}{abs(100 * x):.1f}%
+ 
+ 
+ def messaggio(x: dict, L: list[dict], px: float, ora: int, c=None) -> str:
+-    p = x["prezzo"]; su = p >= px; da_sotto = x["lato"] == "sotto"; nome = {"tuo": "tracciato da te", "nuovo": "nuovo, nato nelle ultime 24 ore", "attivo": "attivo, ultimi 10 giorni", "memoria": "in memoria"}[x["tipo"]]
+-    R = [f"🎯 <b>BTC vicino a un livello Dwell: {tg.usd(p)}</b>", f"Prezzo: {tg.usd(px)}, livello {'sopra' if su else 'sotto'} ({_pc(p / px - 1)})", f"Tipo: {nome} · ultimo tocco {_eta(x['tocco'], ora)}"]
+-    R.append(f"La tua regola al tocco: {'SHORT, il prezzo arriva da sotto' if da_sotto else 'LONG, il prezzo arriva da sopra'}")
+-    from .setup_dwell import righe                        # grado del tocco, scaletta, stop e obiettivo
+-    R += righe(x, L, c, ora)
++    """Formato comune (radar/telegram.py): riga 1 = verso e prezzo, poi il piano un dato per riga, il resto nei dettagli da aprire. Il colore indica solo il verso."""
++    from . import setup_dwell as sd
++    p = x["prezzo"]; short = x["lato"] == "sotto"; oltre = (px / p - 1) * (1 if short else -1); nome = {"tuo": "tracciato da te", "nuovo": "nato nelle ultime 24 ore", "attivo": "degli ultimi 10 giorni", "memoria": "in memoria"}[x["tipo"]]
++    g, vista, det = sd.righe(x, L, c, ora)
+     a = [y["prezzo"] for y in L if y["prezzo"] > max(p, px) * 1.001]; b = [y["prezzo"] for y in L if y["prezzo"] < min(p, px) * .999]
+     v = [f"{n} {tg.usd(q)} ({_pc(q / px - 1)})" for n, q in (("sopra", min(a, default=None)), ("sotto", max(b, default=None))) if q]
+-    if v: R.append("Livelli dopo: " + ", ".join(v))
+-    return "\n".join(R + ["<i>È un avviso, non un ingresso: nello storico il prezzo torna indietro dell'1% circa 49 volte su 100.</i>"])
++    return "\n".join([tg.head(tg.ICON["short" if short else "long"], "BTC", f"{'SHORT' if short else 'LONG'} a {tg.usd(p)}" + (f" · tocco {g}" if g else "")),
++                      f"Prezzo ora: {tg.usd(px)}, " + (f"livello superato {sd.quanto(oltre, 'de')}" if oltre >= .0005 else f"manca {sd.quanto(p / px - 1)}" if oltre <= -.0005 else "sul livello"), *vista,
++                      tg.details(*det, f"Livello {nome}, ultimo tocco {_eta(x['tocco'], ora)}", "Livelli dopo: " + ", ".join(v) if v else None,
++                                 "In generale, dopo un tocco BTC torna indietro dell'1% circa 49 volte su 100", "È un avviso: nessun ordine è stato inviato"), tg.foot("palestra", "Infraday")])
+ 
+ 
+ class Vivi:
+diff --git a/radar/infraday.py b/radar/infraday.py
+index 8174b94..c51f6b4 100644
+--- a/radar/infraday.py
++++ b/radar/infraday.py
+@@ -149,20 +149,21 @@ def _ora(t: int) -> str: return f"{datetime.fromtimestamp(t / 1000, ROMA):%H:%M}
+ def nozionale(conto: float) -> float: return conto * min(1.0, RISCHIO / (STOP + CM + CT))
+ 
+ 
+-def _piano(o: dict, conto: float) -> list[str]:
+-    d, p, n = o["d"], o["px"], nozionale(conto)
+-    return [f"Stop {tg.usd(p * (1 - d * STOP))} (−1,5%) · obiettivo {tg.usd(p * (1 + d * o['ob']))} ({_pc(o['ob'])})",
+-            f"Sul conto da {tg.usd(CAPITALE)}: posizione {tg.usd(n)}, margine {tg.usd(n / LEVA)} a x{LEVA}. Se va allo stop {_sg(-n * (STOP + CM + CT))}, all'obiettivo {_sg(n * (o['ob'] - 2 * CM))}"]
+-
+-
+ def messaggio(e: dict, conto: float) -> str:
+-    v = "LONG" if e.get("d", 0) > 0 else "SHORT"; nota = "<i>Prova sulla carta: nessun ordine è stato inviato.</i>"
++    """Formato comune (radar/telegram.py). «prepara» è per chi opera a mano: stesso piano della pagina e dell'avviso al livello (radar/setup_dwell.py). Ingresso e uscita
++    raccontano la prova su carta, che usa un ordine solo: si chiamano sempre «Prova su carta» e arrivano senza suono."""
++    v = "LONG" if e.get("d", 0) > 0 else "SHORT"; d, p = e["d"], e["px"]
+     if e["tipo"] == "pronto":
+-        return "\n".join([f"⚡ <b>Infraday · prepara {v} BTC a {tg.usd(e['px'])}</b>", f"Prezzo {tg.usd(e['adesso'])}: manca {_pc(e['px'] / e['adesso'] - 1)} · livello Dwell {tg.usd(e['livello'])}, corsa {_pc(e['corsa'])} in 24 ore", *_piano(e, conto),
+-                          "<i>Ordine limite da valutare: se il prezzo non lo tocca non si entra. Prova sulla carta, decidi tu.</i>"])
+-    if e["tipo"] == "ingresso": return "\n".join([f"{'🟢' if e['d'] > 0 else '🔴'} <b>Infraday · {v} BTC a {tg.usd(e['px'])}</b> (ore {_ora(e['entrata'])})", *_piano(e, conto), nota])
++        from . import setup_dwell as sd
++        f = sd.DATI["forte"]["scala0"]; P = sd.piano({"prezzo": e["livello"], "giorno": True}, d, [{"prezzo": x, "giorno": True} for x in e["lv"]])
++        return "\n".join([tg.head("⏳", "BTC", f"prepara {'uno' if d < 0 else 'un'} {v} a {tg.usd(e['livello'])}"), f"Prezzo ora: {tg.usd(e['adesso'])}, manca {sd.quanto(e['livello'] / e['adesso'] - 1)}", "Tocco forte. " + sd.storia(f), *sd.ordini(P),
++                          tg.details(f"Perché forte: livello del giorno, corsa {_pc(e['corsa'])} in 24 ore", *sd.dettagli(P, f), "Sono ordini limite: se il prezzo non li tocca non si entra", "È un avviso: nessun ordine è stato inviato"), tg.foot("palestra", "Infraday")])
++    if e["tipo"] == "ingresso":
++        n = nozionale(conto); return "\n".join([tg.head("📝", None, f"Prova su carta · {v} BTC a {tg.usd(p)}"), f"Aperta alle {_ora(e['entrata'])}, conto simulato", "", f"Stop: {tg.usd(p * (1 - d * STOP))} ({_sg(-n * (STOP + CM + CT))})", f"Obiettivo: {tg.usd(p * (1 + d * e['ob']))} ({_sg(n * (e['ob'] - 2 * CM))})", "",
++                                                 tg.details("Serve a misurare la strategia: nessun ordine è stato inviato", "Usa un ordine solo, con stop e obiettivo suoi: per operare vale il piano dell'avviso al livello", f"Conto {tg.usd(conto)}, posizione {tg.usd(n)}, margine {tg.usd(n / LEVA)} a x{LEVA}")])
+     n = {"stop": "stop raggiunto", "obiettivo": "obiettivo raggiunto", "tempo": "chiusa dopo 10 giorni"}[e["perche"]]
+-    return "\n".join([f"{'✅' if e['utile'] > 0 else '❌'} <b>Infraday · {v} BTC chiuso, {n}</b> (ore {_ora(e['uscita'])})", f"Da {tg.usd(e['px'])} a {tg.usd(e['px_uscita'])}: {_pc(e['r'], 2)} sul prezzo, {_pc(e['r'] * LEVA)} sul margine a x{LEVA}", f"Risultato {_sg(e['utile'])} · conto {tg.usd(conto)}", nota])
++    return "\n".join([tg.head("🎯" if e["utile"] > 0 else "🛑", None, f"Prova su carta · {v} BTC chiuso: {_sg(e['utile'])}"), f"Alle {_ora(e['uscita'])}, {n}", "", f"Da {tg.usd(p)} a {tg.usd(e['px_uscita'])} ({_pc(e['px_uscita'] / p - 1)})", f"Conto simulato: {tg.usd(conto)}", "",
++                      tg.details("Serve a misurare la strategia: nessun ordine è stato inviato", f"Rendimento {_pc(e['r'], 2)} sul prezzo, costi compresi; {_pc(e['r'] * LEVA)} sul margine a x{LEVA}")])
+ 
+ 
+ class Avvisi:
+@@ -172,6 +173,10 @@ class Avvisi:
+     def _manda(self, testo: str, suono: bool = True) -> None:
+         if not self.invia(testo, disable_notification=not suono): self.coda.append([testo, suono])
+ 
++    def _ripeti(self) -> None:                          # una sola ripetizione, con lo stesso suono
++        vecchi, self.coda = self.coda, []
++        for t, suono in vecchi: self.invia(t, disable_notification=not suono)
++
+     def passo(self, st: dict, ora: int) -> list[dict]:
+         if not self.acceso or ora < self.attesa: return []
+         z = st.setdefault("infraday", {"s": None, "pronti": []})
+@@ -182,12 +187,11 @@ class Avvisi:
+         if ora // M * M <= z["s"]["avvio"]: return []
+         try: ev, self.K, px = aggiorna(z["s"], ora, self.get, self.K)
+         except Exception as e: self.attesa = ora + 60_000; self.log(f"[infraday] giro non riuscito ({type(e).__name__}: {e})"); return []   # noqa: BLE001
+-        s, fatti = z["s"], []; vecchi, self.coda = self.coda, []
+-        for t, _ in vecchi: self.invia(t)               # una sola ripetizione
++        s, fatti = z["s"], []; self._ripeti()
+         for e in ev:
+-            if ora - e["uscita" if e["tipo"] == "uscita" else "entrata"] <= (FRESCO_OUT if e["tipo"] == "uscita" else FRESCO_IN): self._manda(messaggio(e, s["conto"] if e["tipo"] == "uscita" else e["conto"])); fatti.append(e)
++            if ora - e["uscita" if e["tipo"] == "uscita" else "entrata"] <= (FRESCO_OUT if e["tipo"] == "uscita" else FRESCO_IN): self._manda(messaggio(e, s["conto"] if e["tipo"] == "uscita" else e["conto"]), suono=False); fatti.append(e)
+         z["pronti"] = [x for x in z["pronti"] if ora - x[0] < RIPOSO * M]; p = pronto(s, self.K, px, s["livelli"].get(str(ora // G), []), ora)
+-        if p and not any(abs(p["livello"] / x[1] - 1) < .005 for x in z["pronti"]): e = {"tipo": "pronto", **p, "adesso": px}; self._manda(messaggio(e, s["conto"])); z["pronti"].append([ora, p["livello"]]); fatti.append(e)
++        if p and not any(abs(p["livello"] / x[1] - 1) < .005 for x in z["pronti"]): e = {"tipo": "pronto", **p, "adesso": px, "lv": s["livelli"][str(ora // G)]}; self._manda(messaggio(e, s["conto"])); z["pronti"].append([ora, p["livello"]]); fatti.append(e)
+         for e in fatti: self.log(f"[infraday] {e['tipo']} {'long' if e['d'] > 0 else 'short'} {e['px']:.0f}")
+         return fatti
+ 
+diff --git a/radar/setup_dwell.py b/radar/setup_dwell.py
+index af735b3..64d97de 100644
+--- a/radar/setup_dwell.py
++++ b/radar/setup_dwell.py
+@@ -57,15 +57,35 @@ def corsa24(c, p: float, d: int, ora: int) -> float | None:
+     return (p / v[-1][3] - 1) * -d if v and ora - H24 - v[-1][0] < 4 * Q else None
+ 
+ 
+-def righe(x: dict, L: list[dict], c, ora: int) -> list[str]:
+-    """Le righe del piano nell'avviso «BTC vicino a un livello» (radar/dwell_vivi.py)."""
++def quanto(v: float, prep: str = "") -> str:
++    """Percentuale con l'articolo: «lo 0,2%», «l'1,1%», «il 3,0%»; con prep="de": «dello 0,2%», «dell'1,1%», «del 3,0%»."""
++    n = f"{abs(100 * v):.1f}".replace(".", ","); i = n.split(",")[0]; a = 0 if i == "0" else 1 if i in ("1", "8", "11") else 2
++    return (("dello ", "dell'", "del ") if prep else ("lo ", "l'", "il "))[a] + n + "%"
++
++
++def ordini(p: dict) -> list[str]:
++    """Il piano in un messaggio Telegram, un dato per riga (stesse cifre della pagina Infraday)."""
++    return ["", "Ordini: " + " · ".join(f"<b>{tg.usd(o[0])}</b>" for o in p["ordini"]), f"Stop: <b>{tg.usd(p['sl'])}</b>", f"Obiettivo: <b>{tg.usd(p['tp'])}</b>",
++            f"Guadagno possibile: {p['guadagno'] / p['perdita']:.1f} volte il rischio".replace(".", ","), ""]
++
++
++def dettagli(p: dict, f: list) -> list[str]:
++    pc = lambda v: f"{'+' if v >= 0 else '−'}{abs(100 * v):.1f}%".replace(".", ",")
++    return [f"Prezzo medio se si riempiono tutti: {tg.usd(p['medio'])}. Da lì stop {pc(p['sl'] / p['medio'] - 1)}, obiettivo {pc(p['tp'] / p['medio'] - 1)}" + (f", 0,1% prima di {tg.usd(p['dopo'])}" if p["livello"] else ""),
++            f"Dal 2018, tre ordini su tocchi così: da $60.000 a {tg.usd(f[2])}"]
++
++
++def storia(f: list) -> str: return f"Nel passato: {'in utile' if f[2] > 60_000 else 'in perdita'}, {f[1]}% vinte"
++
++
++def righe(x: dict, L: list[dict], c, ora: int) -> tuple[str | None, list[str], list[str]]:
++    """(grado, righe in vista, dettagli) per l'avviso al livello (radar/dwell_vivi.py). Senza candele: (None, [], [])."""
+     d = -1 if x["lato"] == "sotto" else 1; r = corsa24(c, x["prezzo"], d, ora)
+-    if r is None: return []
+-    g = grado(x, r, ora); p = piano(x, d, L); f = DATI[g]["scala0"]; pc = lambda v: f"{'+' if v >= 0 else '−'}{abs(100 * v):.1f}%".replace(".", ",")
+-    perche = "" if g != "medio" else ", ma " + ("è già stato toccato nelle ultime 24 ore" if x.get("giorno") else "il livello non è fra quelli del giorno")
+-    voto = "" if g != "forte" or x.get("voto") is None else f" · voto {'favorevole' if x['voto'] > 0 else 'contrario'}"
+-    return [f"{ {'forte': '🟢', 'medio': '🟡', 'debole': '⚪'}[g] } <b>Tocco {g}</b>: corsa {pc(r * -d)} in 24 ore{perche}. Nel passato {'in utile' if f[2] > 60_000 else 'in perdita'}: {f[1]}% vinte, da $60.000 a {tg.usd(f[2])}{voto}",
+-            "Scaletta: " + " · ".join(tg.usd(o[0]) for o in p["ordini"]) + f" (medio {tg.usd(p['medio'])})", f"Stop {tg.usd(p['sl'])} · obiettivo {tg.usd(p['tp'])} ({pc(p['tp'] / p['medio'] - 1)}{', 0,1% prima di ' + tg.usd(p['dopo']) if p['livello'] else ''})"]
++    if r is None: return None, [], []
++    g = grado(x, r, ora); p = piano(x, d, L); f = DATI[g]["scala0"]; v = f"{'+' if r * -d >= 0 else '−'}{abs(100 * r):.1f}%".replace(".", ",")
++    perche = f"livello del giorno, corsa {v} in 24 ore" if g == "forte" else f"corsa {v} in 24 ore, serve almeno il 3% verso il livello" if g == "debole" else f"la corsa c'è ({v}), ma il livello " + ("è già stato toccato nelle ultime 24 ore" if x.get("giorno") else "non è fra quelli del giorno")
++    voto = [f"Voto dell'algoritmo: {'favorevole' if x['voto'] > 0 else 'contrario'}"] if g == "forte" and x.get("voto") is not None else []
++    return g, [storia(f), *ordini(p)], [f"Perché {g}: {perche}", *voto, *dettagli(p, f)]
+ 
+ 
+ def passati(c, giorni: int = 30) -> list[list]:
+diff --git a/tests/test_dwell_vivi.py b/tests/test_dwell_vivi.py
+index fdf851a..599cf5a 100644
+--- a/tests/test_dwell_vivi.py
++++ b/tests/test_dwell_vivi.py
+@@ -97,8 +97,8 @@ class Avvisi(unittest.TestCase):
+ 
+     def test_messaggio(self):
+         t = V.messaggio(liv(50000.0, "memoria", T0 - 16 * G), self.L, 49900, T0)
+-        for x in ("$50.000", "sopra (+0,2%)", "in memoria", "16 giorni fa", "SHORT, il prezzo arriva da sotto", "sopra $51.000", "sotto $48.000", "non un ingresso"): self.assertIn(x, t)
+-        self.assertIn("LONG, il prezzo arriva da sopra", V.messaggio(liv(50000.0, lato="sopra"), self.L, 49990, T0))    # conta da dove arriva, non se lo ha già sfiorato
++        for x in ("BTC · SHORT a $50.000", "manca lo 0,2%", "in memoria", "16 giorni fa", "sopra $51.000", "sotto $48.000", "nessun ordine è stato inviato"): self.assertIn(x, t)
++        self.assertIn("BTC · LONG a $50.000", V.messaggio(liv(50000.0, lato="sopra"), self.L, 49990, T0))    # conta da dove arriva, non se lo ha già sfiorato
+         self.assertEqual(V._eta(T0 - 4_300_000, T0), "un'ora fa")
+ 
+     def test_ogni_avviso_ha_il_suono(self):
+diff --git a/tests/test_infraday.py b/tests/test_infraday.py
+index 91f3943..c826ad2 100644
+--- a/tests/test_infraday.py
++++ b/tests/test_infraday.py
+@@ -4,7 +4,7 @@ from datetime import datetime, timezone
+ from pathlib import Path
+ from unittest import mock
+ import numpy as np
+-from radar import infraday as I, sentinella as S
++from radar import infraday as I, setup_dwell as SD, sentinella as S
+ ROOT = Path(__file__).resolve().parents[1]; T = (ROOT / "radar" / "dashboard_template.html").read_text(encoding="utf-8"); M, G = I.M, I.G
+ T0 = int(datetime(2026, 12, 27, tzinfo=timezone.utc).timestamp() * 1000); LV = [47000.0, 48000.0, 50000.0, 52000.0]
+ 
+@@ -66,12 +66,17 @@ class Finta:
+ 
+ class Dal_vivo(unittest.TestCase):
+     def vivi(self, K, ok=True):
+-        m = []; a = I.Avvisi(Finta(K), lambda t, **k: m.append(t) or ok, log=lambda *_: None); s = stato(); s["livelli"] = {str(T0 // G): LV}; return a, {"infraday": {"s": s, "pronti": []}}, m
++        m = []; self.muti = []; a = I.Avvisi(Finta(K), lambda t, **k: self.muti.append(k["disable_notification"]) or m.append(t) or ok, log=lambda *_: None); s = stato(); s["livelli"] = {str(T0 // G): LV}; return a, {"infraday": {"s": s, "pronti": []}}, m
+ 
+     def test_ordine_ingresso_uscita_una_volta(self):
+         K = salita(list(np.linspace(49900, 47990, 60)) + [48000] * 30); a, st, m = self.vivi(K)
+         for t in range(T0 + M, T0 + 260 * M, 20_000): a.get.ora = t; a.passo(st, t); st = json.loads(json.dumps(st))
+-        self.assertEqual([re.search(r"prepara SHORT|SHORT BTC a|chiuso, obiettivo raggiunto", x)[0] for x in m], ["prepara SHORT", "SHORT BTC a", "chiuso, obiettivo raggiunto"]); self.assertIn("Stop $50.699 (−1,5%) · obiettivo $48.000 (+3,9%)", m[1]); self.assertIn("nessun ordine è stato inviato", m[1])
++        self.assertEqual([x.split("\n")[0] for x in m], ["⏳ <b>BTC · prepara uno SHORT a $50.000</b>", "📝 <b>Prova su carta · SHORT BTC a $49.950</b>", "🎯 <b>Prova su carta · SHORT BTC chiuso: +$729</b>"]); self.assertEqual(self.muti, [False, True, True])      # la prova su carta non suona: l'avviso da operare è un altro
++        [self.assertIn(x, m[1]) for x in ("Stop: $50.699", "Obiettivo: $48.000", "nessun ordine è stato inviato")]; self.assertIn("obiettivo raggiunto", m[2])
++        P = SD.piano({"prezzo": 50000.0, "giorno": True}, -1, [{"prezzo": x, "giorno": True} for x in LV]); self.assertIn('Tocco forte. Nel passato: in utile', m[0]); [self.assertIn(I.tg.usd(x), m[0]) for x in [o[0] for o in P["ordini"]] + [P["sl"], P["tp"]]]      # stesso piano della pagina e dell'avviso al tocco
++
++    def test_ripetizione_resta_muta(self):
++        m = []; a = I.Avvisi(None, lambda t, **k: m.append(k["disable_notification"]) or False, log=lambda *_: None); a._manda("x", False); a._ripeti(); self.assertEqual(m, [True, True]); self.assertEqual(a.coda, [])
+ 
+     def test_giro_orario_e_sentinella_uguali(self):
+         K = salita(list(np.linspace(49900, 47990, 60)) + [48000] * 30); a, st, _ = self.vivi(K); fine = T0 + 250 * M
+@@ -89,7 +94,7 @@ class Dal_vivo(unittest.TestCase):
+     def test_invio_non_riuscito_una_ripetizione(self):
+         a, st, m = self.vivi(salita([49900] * 20), ok=False); a.K = None
+         for t in range(T0 + 181 * M, T0 + 185 * M, 20_000): a.get.ora = t; a.passo(st, t)
+-        self.assertEqual(len([x for x in m if "SHORT BTC a" in x]), 2)
++        self.assertEqual(len([x for x in m if "Prova su carta · SHORT BTC a" in x]), 2)
+ 
+     def test_prima_dell_avvio_silenzio(self):
+         m = []; g = mock.Mock(); a = I.Avvisi(g, lambda t, **k: m.append(t)); a.passo({}, I.vuoto()["avvio"] - M); g.assert_not_called()
+diff --git a/tests/test_setup_dwell.py b/tests/test_setup_dwell.py
+index b1a1671..c8ae2f7 100644
+--- a/tests/test_setup_dwell.py
++++ b/tests/test_setup_dwell.py
+@@ -40,8 +40,16 @@ class Regola(unittest.TestCase):
+ 
+ class Avviso(unittest.TestCase):
+     def test_righe(self):
+-        t = V.messaggio(L[1], L, 50500, ORA, candele(48000, 48000)); [self.assertIn(x, t) for x in ("🟢 <b>Tocco forte</b>: corsa +5,4% in 24 ore", "da $60.000 a $76.678", "$50.549 · $50.802 · $51.005", "Stop $51.359 · obiettivo $48.849", "0,1% prima di $48.800", "SHORT")]
+-        t = V.messaggio(L[2], L, 49800, ORA, candele(48000, 48000)); self.assertIn("Tocco medio", t); self.assertIn("in perdita", t); self.assertIn("Tocco debole", V.messaggio(L[1], L, 50500, ORA, candele(50000, 50000))); self.assertNotIn("Tocco", V.messaggio(L[1], L, 50500, ORA))
++        c = candele(48000, 48000); R = V.messaggio(L[1], L, 50500, ORA, c).split("\n"); p = S.piano(L[1], -1, L)
++        self.assertEqual(R[:8], ["🔴 <b>BTC · SHORT a $50.600 · tocco forte</b>", "Prezzo ora: $50.500, manca lo 0,2%", "Nel passato: in utile, 51% vinte", "", "Ordini: <b>$50.549</b> · <b>$50.802</b> · <b>$51.005</b>", "Stop: <b>$51.359</b>", "Obiettivo: <b>$48.849</b>", "Guadagno possibile: 3,1 volte il rischio"]); self.assertAlmostEqual(p["guadagno"] / p["perdita"], 3.1, 1)
++        t = "\n".join(R[8:]); self.assertTrue(R[8] == "" and R[9].startswith("<blockquote expandable>")); [self.assertIn(x, t) for x in ("Perché forte: livello del giorno, corsa +5,4% in 24 ore", "0,1% prima di $48.800", "Prezzo medio se si riempiono tutti: $50.786", "da $60.000 a $76.678", "#palestra")]
++        t = V.messaggio(L[2], L, 49800, ORA, c); self.assertIn("tocco medio</b>", t); self.assertIn("Nel passato: in perdita, 53% vinte", t); self.assertIn("Perché medio: la corsa c'è (+4,0%), ma il livello non è fra quelli del giorno", t)
++        t = V.messaggio(L[1], L, 50500, ORA, candele(50000, 50000)); self.assertIn("tocco debole</b>", t); self.assertIn("Perché debole: corsa +1,2% in 24 ore, serve almeno il 3%", t); t = V.messaggio(L[1], L, 50500, ORA); self.assertNotIn("tocco forte", t); self.assertNotIn("Ordini", t)
++
++    def test_colore_uguale_al_verso(self):      # il pallino verde vale solo long, mai «tocco forte»: prima compariva anche sugli short
++        c = candele(48000, 48000); g = candele(52000, 52000); [self.assertEqual((t[0], "🟢" in t[1:] or "🔴" in t[1:]), (i, False)) for i, t in (("🔴", V.messaggio(L[1], L, 50500, ORA, c)), ("🟢", V.messaggio({**L[3], "lato": "sopra"}, L, 48900, ORA, g)))]
++
++    def test_prezzo_gia_oltre(self): self.assertIn("Prezzo ora: $50.650, livello superato dello 0,1%", V.messaggio(L[1], L, 50650, ORA, candele(48000, 48000)))
+ 
+ 
+ def mercato(ora=ORA, seme=5, n=72 * 96):
+@@ -63,10 +71,10 @@ class Voto(unittest.TestCase):
+         with self.assertRaises(OSError): W.leggi(ORA, rotta)
+ 
+     def test_avviso(self):
+-        c = candele(48000, 48000); t = V.messaggio({**L[1], "voto": .1}, L, 50500, ORA, c); self.assertIn("voto favorevole", t); self.assertIn("voto contrario", V.messaggio({**L[1], "voto": -.1}, L, 50500, ORA, c)); self.assertNotIn("voto", V.messaggio({**L[2], "voto": .1}, L, 49800, ORA, c)); self.assertNotIn("voto", V.messaggio(L[1], L, 50500, ORA, c))
++        c = candele(48000, 48000); t = V.messaggio({**L[1], "voto": .1}, L, 50500, ORA, c); self.assertIn("Voto dell'algoritmo: favorevole", t); self.assertIn("Voto dell'algoritmo: contrario", V.messaggio({**L[1], "voto": -.1}, L, 50500, ORA, c)); self.assertNotIn("Voto", V.messaggio({**L[2], "voto": .1}, L, 49800, ORA, c)); self.assertNotIn("Voto", V.messaggio(L[1], L, 50500, ORA, c))
+ 
+     def test_avviso_parte_anche_senza_voto(self):
+-        inviati = []; v = V.Vivi(mock.Mock(side_effect=OSError), lambda t: inviati.append(t) or True, log=lambda *_: None); v.acceso = True; v.L, v.t, v.prova, v.c = [liv(50600.0)], ORA, ORA, candele(48000, 48000); v.passo({}, 50590.0, ORA + 60_000); self.assertEqual(len(inviati), 1); self.assertIn("Tocco forte", inviati[0])
++        inviati = []; v = V.Vivi(mock.Mock(side_effect=OSError), lambda t: inviati.append(t) or True, log=lambda *_: None); v.acceso = True; v.L, v.t, v.prova, v.c = [liv(50600.0)], ORA, ORA, candele(48000, 48000); v.passo({}, 50590.0, ORA + 60_000); self.assertEqual(len(inviati), 1); self.assertIn("tocco forte", inviati[0])
+ 
+ 
+ class Passati(unittest.TestCase):
