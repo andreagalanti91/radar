@@ -40,8 +40,16 @@ class Regola(unittest.TestCase):
 
 class Avviso(unittest.TestCase):
     def test_righe(self):
-        t = V.messaggio(L[1], L, 50500, ORA, candele(48000, 48000)); [self.assertIn(x, t) for x in ("🟢 <b>Tocco forte</b>: corsa +5,4% in 24 ore", "da $60.000 a $76.678", "$50.549 · $50.802 · $51.005", "Stop $51.359 · obiettivo $48.849", "0,1% prima di $48.800", "SHORT")]
-        t = V.messaggio(L[2], L, 49800, ORA, candele(48000, 48000)); self.assertIn("Tocco medio", t); self.assertIn("in perdita", t); self.assertIn("Tocco debole", V.messaggio(L[1], L, 50500, ORA, candele(50000, 50000))); self.assertNotIn("Tocco", V.messaggio(L[1], L, 50500, ORA))
+        c = candele(48000, 48000); R = V.messaggio(L[1], L, 50500, ORA, c).split("\n"); p = S.piano(L[1], -1, L)
+        self.assertEqual(R[:8], ["🔴 <b>BTC · SHORT a $50.600 · tocco forte</b>", "Prezzo ora: $50.500, manca lo 0,2%", "Nel passato: in utile, 51% vinte", "", "Ordini: <b>$50.549</b> · <b>$50.802</b> · <b>$51.005</b>", "Stop: <b>$51.359</b>", "Obiettivo: <b>$48.849</b>", "Guadagno possibile: 3,1 volte il rischio"]); self.assertAlmostEqual(p["guadagno"] / p["perdita"], 3.1, 1)
+        t = "\n".join(R[8:]); self.assertTrue(R[8] == "" and R[9].startswith("<blockquote expandable>")); [self.assertIn(x, t) for x in ("Perché forte: livello del giorno, corsa +5,4% in 24 ore", "0,1% prima di $48.800", "Prezzo medio se si riempiono tutti: $50.786", "da $60.000 a $76.678", "#palestra")]
+        t = V.messaggio(L[2], L, 49800, ORA, c); self.assertIn("tocco medio</b>", t); self.assertIn("Nel passato: in perdita, 53% vinte", t); self.assertIn("Perché medio: la corsa c'è (+4,0%), ma il livello non è fra quelli del giorno", t)
+        t = V.messaggio(L[1], L, 50500, ORA, candele(50000, 50000)); self.assertIn("tocco debole</b>", t); self.assertIn("Perché debole: corsa +1,2% in 24 ore, serve almeno il 3%", t); t = V.messaggio(L[1], L, 50500, ORA); self.assertNotIn("tocco forte", t); self.assertNotIn("Ordini", t)
+
+    def test_colore_uguale_al_verso(self):      # il pallino verde vale solo long, mai «tocco forte»: prima compariva anche sugli short
+        c = candele(48000, 48000); g = candele(52000, 52000); [self.assertEqual((t[0], "🟢" in t[1:] or "🔴" in t[1:]), (i, False)) for i, t in (("🔴", V.messaggio(L[1], L, 50500, ORA, c)), ("🟢", V.messaggio({**L[3], "lato": "sopra"}, L, 48900, ORA, g)))]
+
+    def test_prezzo_gia_oltre(self): self.assertIn("Prezzo ora: $50.650, livello superato dello 0,1%", V.messaggio(L[1], L, 50650, ORA, candele(48000, 48000)))
 
 
 def mercato(ora=ORA, seme=5, n=72 * 96):
@@ -63,10 +71,10 @@ class Voto(unittest.TestCase):
         with self.assertRaises(OSError): W.leggi(ORA, rotta)
 
     def test_avviso(self):
-        c = candele(48000, 48000); t = V.messaggio({**L[1], "voto": .1}, L, 50500, ORA, c); self.assertIn("voto favorevole", t); self.assertIn("voto contrario", V.messaggio({**L[1], "voto": -.1}, L, 50500, ORA, c)); self.assertNotIn("voto", V.messaggio({**L[2], "voto": .1}, L, 49800, ORA, c)); self.assertNotIn("voto", V.messaggio(L[1], L, 50500, ORA, c))
+        c = candele(48000, 48000); t = V.messaggio({**L[1], "voto": .1}, L, 50500, ORA, c); self.assertIn("Voto dell'algoritmo: favorevole", t); self.assertIn("Voto dell'algoritmo: contrario", V.messaggio({**L[1], "voto": -.1}, L, 50500, ORA, c)); self.assertNotIn("Voto", V.messaggio({**L[2], "voto": .1}, L, 49800, ORA, c)); self.assertNotIn("Voto", V.messaggio(L[1], L, 50500, ORA, c))
 
     def test_avviso_parte_anche_senza_voto(self):
-        inviati = []; v = V.Vivi(mock.Mock(side_effect=OSError), lambda t: inviati.append(t) or True, log=lambda *_: None); v.acceso = True; v.L, v.t, v.prova, v.c = [liv(50600.0)], ORA, ORA, candele(48000, 48000); v.passo({}, 50590.0, ORA + 60_000); self.assertEqual(len(inviati), 1); self.assertIn("Tocco forte", inviati[0])
+        inviati = []; v = V.Vivi(mock.Mock(side_effect=OSError), lambda t: inviati.append(t) or True, log=lambda *_: None); v.acceso = True; v.L, v.t, v.prova, v.c = [liv(50600.0)], ORA, ORA, candele(48000, 48000); v.passo({}, 50590.0, ORA + 60_000); self.assertEqual(len(inviati), 1); self.assertIn("tocco forte", inviati[0])
 
 
 class Passati(unittest.TestCase):

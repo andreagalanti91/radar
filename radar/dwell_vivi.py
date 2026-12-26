@@ -124,15 +124,16 @@ def _pc(x: float) -> str: return f"{'+' if x >= 0 else '−'}{abs(100 * x):.1f}%
 
 
 def messaggio(x: dict, L: list[dict], px: float, ora: int, c=None) -> str:
-    p = x["prezzo"]; su = p >= px; da_sotto = x["lato"] == "sotto"; nome = {"tuo": "tracciato da te", "nuovo": "nuovo, nato nelle ultime 24 ore", "attivo": "attivo, ultimi 10 giorni", "memoria": "in memoria"}[x["tipo"]]
-    R = [f"🎯 <b>BTC vicino a un livello Dwell: {tg.usd(p)}</b>", f"Prezzo: {tg.usd(px)}, livello {'sopra' if su else 'sotto'} ({_pc(p / px - 1)})", f"Tipo: {nome} · ultimo tocco {_eta(x['tocco'], ora)}"]
-    R.append(f"La tua regola al tocco: {'SHORT, il prezzo arriva da sotto' if da_sotto else 'LONG, il prezzo arriva da sopra'}")
-    from .setup_dwell import righe                        # grado del tocco, scaletta, stop e obiettivo
-    R += righe(x, L, c, ora)
+    """Formato comune (radar/telegram.py): riga 1 = verso e prezzo, poi il piano un dato per riga, il resto nei dettagli da aprire. Il colore indica solo il verso."""
+    from . import setup_dwell as sd
+    p = x["prezzo"]; short = x["lato"] == "sotto"; oltre = (px / p - 1) * (1 if short else -1); nome = {"tuo": "tracciato da te", "nuovo": "nato nelle ultime 24 ore", "attivo": "degli ultimi 10 giorni", "memoria": "in memoria"}[x["tipo"]]
+    g, vista, det = sd.righe(x, L, c, ora)
     a = [y["prezzo"] for y in L if y["prezzo"] > max(p, px) * 1.001]; b = [y["prezzo"] for y in L if y["prezzo"] < min(p, px) * .999]
     v = [f"{n} {tg.usd(q)} ({_pc(q / px - 1)})" for n, q in (("sopra", min(a, default=None)), ("sotto", max(b, default=None))) if q]
-    if v: R.append("Livelli dopo: " + ", ".join(v))
-    return "\n".join(R + ["<i>È un avviso, non un ingresso: nello storico il prezzo torna indietro dell'1% circa 49 volte su 100.</i>"])
+    return "\n".join([tg.head(tg.ICON["short" if short else "long"], "BTC", f"{'SHORT' if short else 'LONG'} a {tg.usd(p)}" + (f" · tocco {g}" if g else "")),
+                      f"Prezzo ora: {tg.usd(px)}, " + (f"livello superato {sd.quanto(oltre, 'de')}" if oltre >= .0005 else f"manca {sd.quanto(p / px - 1)}" if oltre <= -.0005 else "sul livello"), *vista,
+                      tg.details(*det, f"Livello {nome}, ultimo tocco {_eta(x['tocco'], ora)}", "Livelli dopo: " + ", ".join(v) if v else None,
+                                 "In generale, dopo un tocco BTC torna indietro dell'1% circa 49 volte su 100", "È un avviso: nessun ordine è stato inviato"), tg.foot("palestra", "Infraday")])
 
 
 class Vivi:

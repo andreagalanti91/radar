@@ -149,20 +149,21 @@ def _ora(t: int) -> str: return f"{datetime.fromtimestamp(t / 1000, ROMA):%H:%M}
 def nozionale(conto: float) -> float: return conto * min(1.0, RISCHIO / (STOP + CM + CT))
 
 
-def _piano(o: dict, conto: float) -> list[str]:
-    d, p, n = o["d"], o["px"], nozionale(conto)
-    return [f"Stop {tg.usd(p * (1 - d * STOP))} (−1,5%) · obiettivo {tg.usd(p * (1 + d * o['ob']))} ({_pc(o['ob'])})",
-            f"Sul conto da {tg.usd(CAPITALE)}: posizione {tg.usd(n)}, margine {tg.usd(n / LEVA)} a x{LEVA}. Se va allo stop {_sg(-n * (STOP + CM + CT))}, all'obiettivo {_sg(n * (o['ob'] - 2 * CM))}"]
-
-
 def messaggio(e: dict, conto: float) -> str:
-    v = "LONG" if e.get("d", 0) > 0 else "SHORT"; nota = "<i>Prova sulla carta: nessun ordine è stato inviato.</i>"
+    """Formato comune (radar/telegram.py). «prepara» è per chi opera a mano: stesso piano della pagina e dell'avviso al livello (radar/setup_dwell.py). Ingresso e uscita
+    raccontano la prova su carta, che usa un ordine solo: si chiamano sempre «Prova su carta» e arrivano senza suono."""
+    v = "LONG" if e.get("d", 0) > 0 else "SHORT"; d, p = e["d"], e["px"]
     if e["tipo"] == "pronto":
-        return "\n".join([f"⚡ <b>Infraday · prepara {v} BTC a {tg.usd(e['px'])}</b>", f"Prezzo {tg.usd(e['adesso'])}: manca {_pc(e['px'] / e['adesso'] - 1)} · livello Dwell {tg.usd(e['livello'])}, corsa {_pc(e['corsa'])} in 24 ore", *_piano(e, conto),
-                          "<i>Ordine limite da valutare: se il prezzo non lo tocca non si entra. Prova sulla carta, decidi tu.</i>"])
-    if e["tipo"] == "ingresso": return "\n".join([f"{'🟢' if e['d'] > 0 else '🔴'} <b>Infraday · {v} BTC a {tg.usd(e['px'])}</b> (ore {_ora(e['entrata'])})", *_piano(e, conto), nota])
+        from . import setup_dwell as sd
+        f = sd.DATI["forte"]["scala0"]; P = sd.piano({"prezzo": e["livello"], "giorno": True}, d, [{"prezzo": x, "giorno": True} for x in e["lv"]])
+        return "\n".join([tg.head("⏳", "BTC", f"prepara {'uno' if d < 0 else 'un'} {v} a {tg.usd(e['livello'])}"), f"Prezzo ora: {tg.usd(e['adesso'])}, manca {sd.quanto(e['livello'] / e['adesso'] - 1)}", "Tocco forte. " + sd.storia(f), *sd.ordini(P),
+                          tg.details(f"Perché forte: livello del giorno, corsa {_pc(e['corsa'])} in 24 ore", *sd.dettagli(P, f), "Sono ordini limite: se il prezzo non li tocca non si entra", "È un avviso: nessun ordine è stato inviato"), tg.foot("palestra", "Infraday")])
+    if e["tipo"] == "ingresso":
+        n = nozionale(conto); return "\n".join([tg.head("📝", None, f"Prova su carta · {v} BTC a {tg.usd(p)}"), f"Aperta alle {_ora(e['entrata'])}, conto simulato", "", f"Stop: {tg.usd(p * (1 - d * STOP))} ({_sg(-n * (STOP + CM + CT))})", f"Obiettivo: {tg.usd(p * (1 + d * e['ob']))} ({_sg(n * (e['ob'] - 2 * CM))})", "",
+                                                 tg.details("Serve a misurare la strategia: nessun ordine è stato inviato", "Usa un ordine solo, con stop e obiettivo suoi: per operare vale il piano dell'avviso al livello", f"Conto {tg.usd(conto)}, posizione {tg.usd(n)}, margine {tg.usd(n / LEVA)} a x{LEVA}")])
     n = {"stop": "stop raggiunto", "obiettivo": "obiettivo raggiunto", "tempo": "chiusa dopo 10 giorni"}[e["perche"]]
-    return "\n".join([f"{'✅' if e['utile'] > 0 else '❌'} <b>Infraday · {v} BTC chiuso, {n}</b> (ore {_ora(e['uscita'])})", f"Da {tg.usd(e['px'])} a {tg.usd(e['px_uscita'])}: {_pc(e['r'], 2)} sul prezzo, {_pc(e['r'] * LEVA)} sul margine a x{LEVA}", f"Risultato {_sg(e['utile'])} · conto {tg.usd(conto)}", nota])
+    return "\n".join([tg.head("🎯" if e["utile"] > 0 else "🛑", None, f"Prova su carta · {v} BTC chiuso: {_sg(e['utile'])}"), f"Alle {_ora(e['uscita'])}, {n}", "", f"Da {tg.usd(p)} a {tg.usd(e['px_uscita'])} ({_pc(e['px_uscita'] / p - 1)})", f"Conto simulato: {tg.usd(conto)}", "",
+                      tg.details("Serve a misurare la strategia: nessun ordine è stato inviato", f"Rendimento {_pc(e['r'], 2)} sul prezzo, costi compresi; {_pc(e['r'] * LEVA)} sul margine a x{LEVA}")])
 
 
 class Avvisi:
@@ -171,6 +172,10 @@ class Avvisi:
 
     def _manda(self, testo: str, suono: bool = True) -> None:
         if not self.invia(testo, disable_notification=not suono): self.coda.append([testo, suono])
+
+    def _ripeti(self) -> None:                          # una sola ripetizione, con lo stesso suono
+        vecchi, self.coda = self.coda, []
+        for t, suono in vecchi: self.invia(t, disable_notification=not suono)
 
     def passo(self, st: dict, ora: int) -> list[dict]:
         if not self.acceso or ora < self.attesa: return []
@@ -182,12 +187,11 @@ class Avvisi:
         if ora // M * M <= z["s"]["avvio"]: return []
         try: ev, self.K, px = aggiorna(z["s"], ora, self.get, self.K)
         except Exception as e: self.attesa = ora + 60_000; self.log(f"[infraday] giro non riuscito ({type(e).__name__}: {e})"); return []   # noqa: BLE001
-        s, fatti = z["s"], []; vecchi, self.coda = self.coda, []
-        for t, _ in vecchi: self.invia(t)               # una sola ripetizione
+        s, fatti = z["s"], []; self._ripeti()
         for e in ev:
-            if ora - e["uscita" if e["tipo"] == "uscita" else "entrata"] <= (FRESCO_OUT if e["tipo"] == "uscita" else FRESCO_IN): self._manda(messaggio(e, s["conto"] if e["tipo"] == "uscita" else e["conto"])); fatti.append(e)
+            if ora - e["uscita" if e["tipo"] == "uscita" else "entrata"] <= (FRESCO_OUT if e["tipo"] == "uscita" else FRESCO_IN): self._manda(messaggio(e, s["conto"] if e["tipo"] == "uscita" else e["conto"]), suono=False); fatti.append(e)
         z["pronti"] = [x for x in z["pronti"] if ora - x[0] < RIPOSO * M]; p = pronto(s, self.K, px, s["livelli"].get(str(ora // G), []), ora)
-        if p and not any(abs(p["livello"] / x[1] - 1) < .005 for x in z["pronti"]): e = {"tipo": "pronto", **p, "adesso": px}; self._manda(messaggio(e, s["conto"])); z["pronti"].append([ora, p["livello"]]); fatti.append(e)
+        if p and not any(abs(p["livello"] / x[1] - 1) < .005 for x in z["pronti"]): e = {"tipo": "pronto", **p, "adesso": px, "lv": s["livelli"][str(ora // G)]}; self._manda(messaggio(e, s["conto"])); z["pronti"].append([ora, p["livello"]]); fatti.append(e)
         for e in fatti: self.log(f"[infraday] {e['tipo']} {'long' if e['d'] > 0 else 'short'} {e['px']:.0f}")
         return fatti
 

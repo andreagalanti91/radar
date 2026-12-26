@@ -97,8 +97,8 @@ class Avvisi(unittest.TestCase):
 
     def test_messaggio(self):
         t = V.messaggio(liv(50000.0, "memoria", T0 - 16 * G), self.L, 49900, T0)
-        for x in ("$50.000", "sopra (+0,2%)", "in memoria", "16 giorni fa", "SHORT, il prezzo arriva da sotto", "sopra $51.000", "sotto $48.000", "non un ingresso"): self.assertIn(x, t)
-        self.assertIn("LONG, il prezzo arriva da sopra", V.messaggio(liv(50000.0, lato="sopra"), self.L, 49990, T0))    # conta da dove arriva, non se lo ha già sfiorato
+        for x in ("BTC · SHORT a $50.000", "manca lo 0,2%", "in memoria", "16 giorni fa", "sopra $51.000", "sotto $48.000", "nessun ordine è stato inviato"): self.assertIn(x, t)
+        self.assertIn("BTC · LONG a $50.000", V.messaggio(liv(50000.0, lato="sopra"), self.L, 49990, T0))    # conta da dove arriva, non se lo ha già sfiorato
         self.assertEqual(V._eta(T0 - 4_300_000, T0), "un'ora fa")
 
     def test_ogni_avviso_ha_il_suono(self):

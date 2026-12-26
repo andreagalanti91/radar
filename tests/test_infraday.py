@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 import numpy as np
-from radar import infraday as I, sentinella as S
+from radar import infraday as I, setup_dwell as SD, sentinella as S
 ROOT = Path(__file__).resolve().parents[1]; T = (ROOT / "radar" / "dashboard_template.html").read_text(encoding="utf-8"); M, G = I.M, I.G
 T0 = int(datetime(2026, 12, 27, tzinfo=timezone.utc).timestamp() * 1000); LV = [47000.0, 48000.0, 50000.0, 52000.0]
 
@@ -66,12 +66,17 @@ class Finta:
 
 class Dal_vivo(unittest.TestCase):
     def vivi(self, K, ok=True):
-        m = []; a = I.Avvisi(Finta(K), lambda t, **k: m.append(t) or ok, log=lambda *_: None); s = stato(); s["livelli"] = {str(T0 // G): LV}; return a, {"infraday": {"s": s, "pronti": []}}, m
+        m = []; self.muti = []; a = I.Avvisi(Finta(K), lambda t, **k: self.muti.append(k["disable_notification"]) or m.append(t) or ok, log=lambda *_: None); s = stato(); s["livelli"] = {str(T0 // G): LV}; return a, {"infraday": {"s": s, "pronti": []}}, m
 
     def test_ordine_ingresso_uscita_una_volta(self):
         K = salita(list(np.linspace(49900, 47990, 60)) + [48000] * 30); a, st, m = self.vivi(K)
         for t in range(T0 + M, T0 + 260 * M, 20_000): a.get.ora = t; a.passo(st, t); st = json.loads(json.dumps(st))
-        self.assertEqual([re.search(r"prepara SHORT|SHORT BTC a|chiuso, obiettivo raggiunto", x)[0] for x in m], ["prepara SHORT", "SHORT BTC a", "chiuso, obiettivo raggiunto"]); self.assertIn("Stop $50.699 (−1,5%) · obiettivo $48.000 (+3,9%)", m[1]); self.assertIn("nessun ordine è stato inviato", m[1])
+        self.assertEqual([x.split("\n")[0] for x in m], ["⏳ <b>BTC · prepara uno SHORT a $50.000</b>", "📝 <b>Prova su carta · SHORT BTC a $49.950</b>", "🎯 <b>Prova su carta · SHORT BTC chiuso: +$729</b>"]); self.assertEqual(self.muti, [False, True, True])      # la prova su carta non suona: l'avviso da operare è un altro
+        [self.assertIn(x, m[1]) for x in ("Stop: $50.699", "Obiettivo: $48.000", "nessun ordine è stato inviato")]; self.assertIn("obiettivo raggiunto", m[2])
+        P = SD.piano({"prezzo": 50000.0, "giorno": True}, -1, [{"prezzo": x, "giorno": True} for x in LV]); self.assertIn('Tocco forte. Nel passato: in utile', m[0]); [self.assertIn(I.tg.usd(x), m[0]) for x in [o[0] for o in P["ordini"]] + [P["sl"], P["tp"]]]      # stesso piano della pagina e dell'avviso al tocco
+
+    def test_ripetizione_resta_muta(self):
+        m = []; a = I.Avvisi(None, lambda t, **k: m.append(k["disable_notification"]) or False, log=lambda *_: None); a._manda("x", False); a._ripeti(); self.assertEqual(m, [True, True]); self.assertEqual(a.coda, [])
 
     def test_giro_orario_e_sentinella_uguali(self):
         K = salita(list(np.linspace(49900, 47990, 60)) + [48000] * 30); a, st, _ = self.vivi(K); fine = T0 + 250 * M
@@ -89,7 +94,7 @@ class Dal_vivo(unittest.TestCase):
     def test_invio_non_riuscito_una_ripetizione(self):
         a, st, m = self.vivi(salita([49900] * 20), ok=False); a.K = None
         for t in range(T0 + 181 * M, T0 + 185 * M, 20_000): a.get.ora = t; a.passo(st, t)
-        self.assertEqual(len([x for x in m if "SHORT BTC a" in x]), 2)
+        self.assertEqual(len([x for x in m if "Prova su carta · SHORT BTC a" in x]), 2)
 
     def test_prima_dell_avvio_silenzio(self):
         m = []; g = mock.Mock(); a = I.Avvisi(g, lambda t, **k: m.append(t)); a.passo({}, I.vuoto()["avvio"] - M); g.assert_not_called()

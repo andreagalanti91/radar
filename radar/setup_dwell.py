@@ -57,15 +57,35 @@ def corsa24(c, p: float, d: int, ora: int) -> float | None:
     return (p / v[-1][3] - 1) * -d if v and ora - H24 - v[-1][0] < 4 * Q else None
 
 
-def righe(x: dict, L: list[dict], c, ora: int) -> list[str]:
-    """Le righe del piano nell'avviso «BTC vicino a un livello» (radar/dwell_vivi.py)."""
+def quanto(v: float, prep: str = "") -> str:
+    """Percentuale con l'articolo: «lo 0,2%», «l'1,1%», «il 3,0%»; con prep="de": «dello 0,2%», «dell'1,1%», «del 3,0%»."""
+    n = f"{abs(100 * v):.1f}".replace(".", ","); i = n.split(",")[0]; a = 0 if i == "0" else 1 if i in ("1", "8", "11") else 2
+    return (("dello ", "dell'", "del ") if prep else ("lo ", "l'", "il "))[a] + n + "%"
+
+
+def ordini(p: dict) -> list[str]:
+    """Il piano in un messaggio Telegram, un dato per riga (stesse cifre della pagina Infraday)."""
+    return ["", "Ordini: " + " · ".join(f"<b>{tg.usd(o[0])}</b>" for o in p["ordini"]), f"Stop: <b>{tg.usd(p['sl'])}</b>", f"Obiettivo: <b>{tg.usd(p['tp'])}</b>",
+            f"Guadagno possibile: {p['guadagno'] / p['perdita']:.1f} volte il rischio".replace(".", ","), ""]
+
+
+def dettagli(p: dict, f: list) -> list[str]:
+    pc = lambda v: f"{'+' if v >= 0 else '−'}{abs(100 * v):.1f}%".replace(".", ",")
+    return [f"Prezzo medio se si riempiono tutti: {tg.usd(p['medio'])}. Da lì stop {pc(p['sl'] / p['medio'] - 1)}, obiettivo {pc(p['tp'] / p['medio'] - 1)}" + (f", 0,1% prima di {tg.usd(p['dopo'])}" if p["livello"] else ""),
+            f"Dal 2018, tre ordini su tocchi così: da $60.000 a {tg.usd(f[2])}"]
+
+
+def storia(f: list) -> str: return f"Nel passato: {'in utile' if f[2] > 60_000 else 'in perdita'}, {f[1]}% vinte"
+
+
+def righe(x: dict, L: list[dict], c, ora: int) -> tuple[str | None, list[str], list[str]]:
+    """(grado, righe in vista, dettagli) per l'avviso al livello (radar/dwell_vivi.py). Senza candele: (None, [], [])."""
     d = -1 if x["lato"] == "sotto" else 1; r = corsa24(c, x["prezzo"], d, ora)
-    if r is None: return []
-    g = grado(x, r, ora); p = piano(x, d, L); f = DATI[g]["scala0"]; pc = lambda v: f"{'+' if v >= 0 else '−'}{abs(100 * v):.1f}%".replace(".", ",")
-    perche = "" if g != "medio" else ", ma " + ("è già stato toccato nelle ultime 24 ore" if x.get("giorno") else "il livello non è fra quelli del giorno")
-    voto = "" if g != "forte" or x.get("voto") is None else f" · voto {'favorevole' if x['voto'] > 0 else 'contrario'}"
-    return [f"{ {'forte': '🟢', 'medio': '🟡', 'debole': '⚪'}[g] } <b>Tocco {g}</b>: corsa {pc(r * -d)} in 24 ore{perche}. Nel passato {'in utile' if f[2] > 60_000 else 'in perdita'}: {f[1]}% vinte, da $60.000 a {tg.usd(f[2])}{voto}",
-            "Scaletta: " + " · ".join(tg.usd(o[0]) for o in p["ordini"]) + f" (medio {tg.usd(p['medio'])})", f"Stop {tg.usd(p['sl'])} · obiettivo {tg.usd(p['tp'])} ({pc(p['tp'] / p['medio'] - 1)}{', 0,1% prima di ' + tg.usd(p['dopo']) if p['livello'] else ''})"]
+    if r is None: return None, [], []
+    g = grado(x, r, ora); p = piano(x, d, L); f = DATI[g]["scala0"]; v = f"{'+' if r * -d >= 0 else '−'}{abs(100 * r):.1f}%".replace(".", ",")
+    perche = f"livello del giorno, corsa {v} in 24 ore" if g == "forte" else f"corsa {v} in 24 ore, serve almeno il 3% verso il livello" if g == "debole" else f"la corsa c'è ({v}), ma il livello " + ("è già stato toccato nelle ultime 24 ore" if x.get("giorno") else "non è fra quelli del giorno")
+    voto = [f"Voto dell'algoritmo: {'favorevole' if x['voto'] > 0 else 'contrario'}"] if g == "forte" and x.get("voto") is not None else []
+    return g, [storia(f), *ordini(p)], [f"Perché {g}: {perche}", *voto, *dettagli(p, f)]
 
 
 def passati(c, giorni: int = 30) -> list[list]:
