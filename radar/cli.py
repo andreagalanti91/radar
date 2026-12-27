@@ -659,6 +659,8 @@ def daily() -> None:
     # Infraday sulla carta (radar/infraday.py, 25/12/2026): Dwell da livello a livello su BTC, conto di carta 60.000 $; gli avvisi partono dalla
     # sentinella. Nessun ordine, W3.2 non cambia
     report["infraday"] = _soft("Infraday", lambda: mod("infraday").giro(DATA_DIR, now))
+    # registro silenzioso dell'open interest ai tocchi forti Dwell (radar/dwell_oi.py, 27/12/2026): un giorno intero per volta, solo dati, niente pagina né avvisi
+    _soft("registro open interest dei tocchi Dwell", lambda: mod("dwell_oi").giro(DATA_DIR, now))
     # prossimi setup Dwell con ordini, stop e obiettivo, per chi opera a mano (radar/setup_dwell.py): solo pagina, nessun ordine
     report["setup_dwell"] = _soft("setup Dwell", lambda: mod("setup_dwell").giro(now))
     for k in ("levels", "liqmap", "orderbook", "preview", "cone", "livelli", "livelli_famiglie", "opzioni", "opzioni_mercato", "trx_carta", "conto_unico", "conto_opzioni", "scanner", "scommesse", "emergenti_carta", "apprendimento", "fiducia", "setup_dwell", "infraday", "palestra", "mercato", "opex", "onchain", "dollaro"):
