@@ -30,6 +30,16 @@ def _log(g):
     X, b, y, e, fin = _L; tr, te = fin < g * GI, (e >= g * GI) & (e < (g + 1) * GI)
     if not te.any(): return te, None
     mu, sd = np.nanmean(X[tr], 0), np.nanstd(X[tr], 0) + 1e-9; n = lambda M: np.nan_to_num(np.clip((M - mu) / sd, -4, 4)); return np.nonzero(te)[0], LogisticRegression(C=.01, max_iter=500).fit(np.c_[b[tr] * 3, n(X[tr])], y[tr]).predict_proba(np.c_[b[te] * 3, n(X[te])])[:, 1]
+def prossimo():
+    """Parte C con riaddestramento giornaliero (secondo sguardo dichiarato nel PREREG)."""
+    global _L
+    import json, esegui as E
+    z = p.P.carica(p.h.Mon("BTC")); eth = p.h.Mon("ETH"); I = E.istanti(z); e = I[:, 0].astype(int); y = I[:, 3]; b = np.log(I[:, 2] / I[:, 1]); pb = I[:, 2] / (I[:, 1] + I[:, 2]); x = np.zeros((len(e), 7)); x[:, 0] = e; x[:, 1] = -1; x[:, 2] = x[:, 3] = z.C[e - 1]; X, _ = p.h.dati(z, x); X = np.c_[np.delete(X, [14, 15, 20, 21, 24], 1), p.fonti(z, x, (z, eth))]; _L = X, b, y, e, e + I[:, 4]; q = np.full(len(e), np.nan); an = z.anno[e]; g0 = int(np.nonzero(z.anno == 2021)[0][0]) // GI
+    with Pool(4) as po:
+        for te, v in po.imap_unordered(_log, range(g0, z.n // GI), chunksize=16):
+            if v is not None: q[te] = v
+    k = (an >= 2021) & np.isfinite(q); w = z.sett[e // GI]; d = (pb - y) ** 2 - (q - y) ** 2; t = p.h.tsett(d[k], w[k]); o = dict(casi=int(k.sum()), brier_distanza=((pb - y) ** 2)[k].mean(), brier_modello=((q - y) ** 2)[k].mean(), t=t, p=E.pv(t), periodi=[d[k & (an >= c) & (an <= f)].mean() for c, f in ((2021, 2023), (2024, 2026))], giuste_distanza=((pb > .5) == y)[k].mean(), giuste_modello=((q > .5) == y)[k].mean()); json.dump(o, open("prossimo_giorno.json", "w"), indent=1, default=float); print(o)
 if __name__ == "__main__":
     if sys.argv[1] == "modelli": pickle.dump(modelli(), open(K / "VG.pkl", "wb"))
+    if sys.argv[1] == "prossimo": prossimo()
     print("fine", sys.argv[1], flush=True)
