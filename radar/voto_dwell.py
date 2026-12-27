@@ -1,31 +1,11 @@
-"""Voto dei setup Dwell di BTC (25/12/2026, studio research/dwell_schemi sul ramo di ricerca): quanto somiglia un tocco a quelli che nel passato sono andati bene.
+"""Contesto e forma del prezzo a un tocco Dwell di BTC: i 69 dati che legge il predittore (radar/predittore.py). Studio: research/dwell_schemi e research/dwell_predittore, ramo di ricerca.
 
-Media di 10 modelli ad alberi (radar/voto_dwell.json) addestrati su circa 55.000 tocchi di sei monete, 2018 - 24/12/2026: 25 dati di contesto e la forma del prezzo negli
-ultimi 5 giorni, girati nel verso dell'operazione. Il voto è il risultato medio atteso in R (1R = perdita allo stop). Si mostra SOLO accanto ai tocchi
-forti: su sei monete insieme separa i buoni dai cattivi (p 0,0003), su BTC da solo aggiunge poco (p 0,39). Informazione, mai segnale: nessuna regola lo usa.
-Qui solo numpy: nessuna libreria di apprendimento a runtime. Le candele da 15 minuti al posto di quelle al minuto cambiano poco i voti (controllo nello studio)."""
+25 dati di contesto (corse, volatilità, posto nel range, distanze dei livelli, volume e flusso) e la forma del prezzo negli ultimi 5 giorni, girati nel verso dell'operazione.
+Lo stesso codice serve allo studio, all'addestramento quotidiano e alla previsione dal vivo. Solo numpy."""
 from __future__ import annotations
-import json
-from functools import lru_cache
-from pathlib import Path
 import numpy as np
 
-FILE, Q, G = Path(__file__).with_name("voto_dwell.json"), 900_000, 86_400_000
-
-
-@lru_cache(maxsize=1)
-def modello() -> list:
-    """Per ogni albero: [dato, soglia, figlio sinistro, figlio destro] per nodo (figlio negativo = foglia −1−k) e valori delle foglie, già divisi per i modelli."""
-    J = json.loads(FILE.read_text(encoding="utf-8")); return [(np.array(a["d"]), np.array(a["s"], float), np.array(a["a"]), np.array(a["b"]), np.array(a["v"], float) / J["modelli"]) for a in J["alberi"]]
-
-
-def valuta(x: np.ndarray, m=None) -> float:
-    t = 0.0
-    for d, s, a, b, v in m or modello():
-        n = 0
-        while n >= 0: n = int(a[n] if x[d[n]] <= s[n] else b[n])
-        t += v[-1 - n]
-    return float(t)
+Q, G = 900_000, 86_400_000
 
 
 def dati(c: np.ndarray, gg: np.ndarray, l: float, d: int, giorno: bool, dopo: float, oltre: float, px: float | None = None) -> np.ndarray:
@@ -54,10 +34,10 @@ def leggi(ora: int, get) -> tuple[np.ndarray, np.ndarray]:
     return c, gg
 
 
-def voti(L: list[dict], c: np.ndarray, gg: np.ndarray, px: float, raggio: float = .15) -> None:
-    """Aggiunge x["voto"] ai livelli vicini: il voto che avrebbe il tocco se avvenisse adesso."""
+def voti(L: list[dict], c: np.ndarray, gg: np.ndarray, px: float, raggio: float, valore) -> None:
+    """Aggiunge x["voto"] ai livelli vicini. valore(dati, livello, del giorno): la previsione se il tocco avvenisse adesso."""
     for x in L:
         l = x["prezzo"]
         if abs(l / px - 1) > raggio: continue
         d = (-1 if x["lato"] == "sotto" else 1) if abs(px / l - 1) < .01 and x.get("lato") else (-1 if px < l else 1); v = [y["prezzo"] for y in L if (y.get("giorno") or not x.get("giorno")) and abs(y["prezzo"] / l - 1) >= .008]
-        su, giu = min((p for p in v if p > l), default=0), max((p for p in v if p < l), default=0); x["voto"] = round(valuta(dati(c, gg, l, d, bool(x.get("giorno")), *((su, giu) if d > 0 else (giu, su)))), 3)
+        su, giu = min((p for p in v if p > l), default=0), max((p for p in v if p < l), default=0); x["voto"] = round(valore(dati(c, gg, l, d, bool(x.get("giorno")), *((su, giu) if d > 0 else (giu, su))), l, bool(x.get("giorno"))), 3)

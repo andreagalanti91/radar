@@ -13,7 +13,7 @@ from __future__ import annotations
 import time
 import numpy as np
 import pandas as pd
-from . import telegram as tg, voto_dwell
+from . import predittore, telegram as tg, voto_dwell
 
 ANTICIPO, PASSI, SL, CORSA, OB, OB_MIN, OB_MAX = .001, (.004, .008), .015, .03, .02, .008, .06
 CM, CT, H24, Q, RAGGIO, N_CANDELE = .0002, .0007, 86_400_000, 900_000, .15, 288
@@ -23,6 +23,11 @@ DATI = {"dal": "01/01/2018", "al": "24/12/2026", "pari": [64, 53, 45, 35],
         "forte": {"casi": 611, "quote": [68, 58, 49, 40], "unico0": [528, 50, 85514, 7.0], "unico1": [543, 66, 68092, 5.9], "scala0": [528, 51, 76678, 6.2], "scala1": [546, 70, 64160, 7.0]},
         "medio": {"casi": 1519, "quote": [62, 52, 44, 33], "unico0": [1078, 52, 49459, 25.0], "unico1": [1113, 62, 46103, 24.2], "scala0": [1080, 53, 43272, 32.8], "scala1": [1127, 67, 45259, 27.4]},
         "debole": {"casi": 2727, "quote": [61, 51, 42, 30], "unico0": [1905, 44, 25203, 58.9], "unico1": [2117, 60, 29230, 53.4], "scala0": [1919, 45, 21303, 65.4], "scala1": [2156, 65, 29417, 51.6]}}
+# predittore riaddestrato ogni giorno (radar/predittore.py), BTC 2021 - 24/12/2026, un ordine: [operazioni, in utile %, conto finale, calo %]. si/no = tocchi forti con previsione favorevole/contraria,
+# medio e debole = quelli favorevoli. recenti: tocchi forti 2024-26 [casi, in utile %]. La conferma su sei monete nuove NON è passata (p 0,33 e 0,08): informazione in prova, mai un filtro.
+# tardi = a mercato quando il prezzo è già lo 0,5% oltre il livello, 2018-26. Fonte: research/dwell_predittore/online.json e passato.json
+DATI["predittore"] = {"tutti": [296, 52, 77639, 4.8], "si": [97, 59, 68913, 3.5], "no": [208, 50, 69516, 6.9], "medio": [123, 46, 54352, 11.3], "debole": [476, 53, 58723, 12.7], "recenti": {"si": [26, 46], "no": [92, 54]},
+                      "tardi": {"forte": [439, 33, 69342], "medio": [928, 34, 37657], "debole": [3006, 31, 5573]}}
 
 
 # quante volte BTC ha toccato un prezzo lontano x volatilità giornaliere (30 giorni) entro 24 e 72 ore, 2018 - 24/12/2026. Verifica 2024-26 sui livelli veri: scarto medio 1-2 punti (research/dwell_schemi/arrivo.py)
@@ -84,7 +89,7 @@ def righe(x: dict, L: list[dict], c, ora: int) -> tuple[str | None, list[str], l
     if r is None: return None, [], []
     g = grado(x, r, ora); p = piano(x, d, L); f = DATI[g]["scala0"]; v = f"{'+' if r * -d >= 0 else '−'}{abs(100 * r):.1f}%".replace(".", ",")
     perche = f"livello del giorno, corsa {v} in 24 ore" if g == "forte" else f"corsa {v} in 24 ore, serve almeno il 3% verso il livello" if g == "debole" else f"la corsa c'è ({v}), ma il livello " + ("è già stato toccato nelle ultime 24 ore" if x.get("giorno") else "non è fra quelli del giorno")
-    voto = [f"Voto dell'algoritmo: {'favorevole' if x['voto'] > 0 else 'contrario'}"] if g == "forte" and x.get("voto") is not None else []
+    voto = [f"Previsione in prova: {'favorevole' if x['voto'] > 0 else 'contraria'}. Da sola non basta per saltare un tocco forte"] if g == "forte" and x.get("voto") is not None else []
     return g, [storia(f), *ordini(p)], [f"Perché {g}: {perche}", *voto, *dettagli(p, f)]
 
 
@@ -109,19 +114,27 @@ def passati(c, giorni: int = 30) -> list[list]:
     return out[::-1]
 
 
-def build(c, L: list[dict], ora: int) -> dict:
+def primo(L: list[dict], px: float) -> dict | None:
+    """Quale livello viene toccato per primo fra i due più vicini (almeno 0,3%): probabilità = distanza dell'altro / somma delle distanze. Nello studio (research/dwell_predittore, parte C)
+    nessun modello con altri dati fa meglio; su 10.900 casi 2021-26 vince il più vicino 66 volte su 100."""
+    su, giu = min((x["prezzo"] for x in L if x["prezzo"] >= px * 1.003), default=None), max((x["prezzo"] for x in L if x["prezzo"] <= px * .997), default=None)
+    return {"su": su, "giu": giu, "p": (1 - giu / px) / ((su / px - 1) + (1 - giu / px))} if su and giu else None
+
+
+def build(c, L: list[dict], ora: int, prev: dict | None = None) -> dict:
     """Blocco report["setup_dwell"]: livelli entro il 15%, tre giorni di candele da 15 minuti (inizio, poi [massimo, minimo, chiusura]) e i numeri dello studio."""
     k = c[-N_CANDELE:]; px = float(c[-1, 3])
     return {"calcolato": int(c[-1, 0]) + Q, "prezzo": px, "livelli": [{a: x.get(a) for a in ("prezzo", "tipo", "giorno", "tocco", "lato", "voto")} for x in L if abs(x["prezzo"] / px - 1) <= RAGGIO],
-            "t0": int(k[0, 0]), "k": [[round(float(v)) for v in r[1:4]] for r in k], "dati": DATI, "arrivo": ARRIVO, "vol": volatilita(c), "passati": passati(c)}
+            "t0": int(k[0, 0]), "k": [[round(float(v)) for v in r[1:4]] for r in k], "dati": DATI, "arrivo": ARRIVO, "vol": volatilita(c), "passati": passati(c), "previsione": prev}
 
 
-def giro(now=None, get=None) -> dict:
+def giro(now=None, get=None, data_dir=None) -> dict:
     from .dwell_vivi import calcola, candele, miei
     if get is None:
         import requests
         get = requests.get
     ora = int(pd.Timestamp(now).value // 10**6) if now is not None else int(time.time() * 1000); c = candele(ora, get); L = calcola(c, miei())
-    try: voto_dwell.voti(L, *voto_dwell.leggi(ora, get), float(c[-1, 3]))
-    except Exception as e: print(f"[setup] voto non disponibile ({type(e).__name__})")   # noqa: BLE001 - il pannello resta, senza voto
-    return build(c, L, ora)
+    prev = None
+    try: prev = predittore.voti(L, *voto_dwell.leggi(ora, get), float(c[-1, 3]), ora, data_dir)
+    except Exception as e: print(f"[setup] previsione non disponibile ({type(e).__name__})")   # noqa: BLE001 - il pannello resta, senza previsione
+    return build(c, L, ora, prev)

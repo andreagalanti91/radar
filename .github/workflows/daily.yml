@@ -28,8 +28,9 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    # 29 = 20 di prima + i 4 del passo Wallet seguiti (05/12/2026) + i 3 del Registro solo Binance (06/12/2026) + i 2 del range sulla carta (24/12/2026)
-    timeout-minutes: 29
+    # 32 = 20 di prima + i 4 del passo Wallet seguiti (05/12/2026) + i 3 del Registro solo Binance (06/12/2026) + i 2 del range sulla carta (24/12/2026)
+    # + i 3 del predittore Dwell (27/12/2026)
+    timeout-minutes: 32
     steps:
       - uses: actions/checkout@v4
         with:
@@ -230,6 +231,20 @@ jobs:
         continue-on-error: true
         timeout-minutes: 2
         run: python -m radar.range_carta
+      - name: Predittore dei setup Dwell (una volta al giorno)
+        # data/predittore/ (radar/predittore.py, 27/12/2026): al primo giro dopo la mezzanotte UTC segue i tocchi del giorno finito su sei monete e addestra il
+        # modello del giorno; negli altri giri esce subito. lightgbm serve solo qui: la pagina e gli avvisi usano solo numpy. Se non riesce restano i modelli
+        # di prima e si riprova al giro dopo. Nessun ordine, nessun avviso, nessun effetto su W3.2
+        if: steps.gate.outputs.skip != 'true'
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          if python -m radar.predittore serve; then
+            pip install -q lightgbm==4.7.0
+            python -m radar.predittore
+          else
+            echo "modello di oggi già pronto"
+          fi
       - name: Salva i dati grezzi dello scanner in cache
         # chiave = impronta dei file: una nuova voce solo quando il contenuto cambia (TRX una volta al giorno, scanner la domenica);
         # se la voce esiste già il passo non fa nulla

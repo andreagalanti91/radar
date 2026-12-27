@@ -57,21 +57,17 @@ def mercato(ora=ORA, seme=5, n=72 * 96):
 
 
 class Voto(unittest.TestCase):
-    def test_come_lo_studio(self):         # stessi voti del modello originale su cinque tocchi dell'archivio
-        J = json.loads(W.FILE.read_text(encoding="utf-8")); self.assertEqual((J["modelli"], len(J["alberi"])), (10, 2000))
-        for p in J["prove"]: self.assertEqual(len(p["x"]), 69); self.assertAlmostEqual(W.valuta(np.array(p["x"])), p["voto"], 3)
-
     def test_niente_futuro_e_verso(self):
         c = mercato(); k = np.c_[c, c[:, 4] * .5]; g = c[95::96, 3]; g = np.r_[np.full(200, 50000.0), g]; a = W.dati(k, g, 51000.0, -1, True, 50000.0, 52000.0); self.assertEqual(len(a), 69); self.assertTrue(np.isfinite(a).all())
         self.assertGreater(a[2], 51000 / c[-97, 3] * .99 - 1); self.assertAlmostEqual(W.dati(k, g, 51000.0, 1, True, 0, 0)[2], -(51000 * 1.0015 / k[-97, 3] - 1), 9)      # corsa nel verso dell'operazione
 
     def test_voti_e_rete_ferma(self):
-        c = mercato(); k = np.c_[c, c[:, 4] * .5]; g = np.r_[np.full(200, 50000.0), c[95::96, 3]]; px = c[-1, 3]; K = [liv(px * 1.03), liv(px * .97, lato="sopra"), liv(px * 1.3)]; W.voti(K, k, g, px); self.assertEqual([("voto" in x) for x in K], [True, True, False]); [self.assertLess(abs(x["voto"]), .5) for x in K[:2]]
+        c = mercato(); k = np.c_[c, c[:, 4] * .5]; g = np.r_[np.full(200, 50000.0), c[95::96, 3]]; px = c[-1, 3]; K = [liv(px * 1.03), liv(px * .97, lato="sopra"), liv(px * 1.3)]; visti = []; W.voti(K, k, g, px, .15, lambda x, l, giorno: visti.append((len(x), l, giorno, x[24])) or .1234); self.assertEqual([x.get("voto") for x in K], [.123, .123, None]); self.assertEqual(visti, [(69, px * 1.03, True, -1), (69, px * .97, True, 1)])
         def rotta(*a, **k): raise OSError
         with self.assertRaises(OSError): W.leggi(ORA, rotta)
 
     def test_avviso(self):
-        c = candele(48000, 48000); t = V.messaggio({**L[1], "voto": .1}, L, 50500, ORA, c); self.assertIn("Voto dell'algoritmo: favorevole", t); self.assertIn("Voto dell'algoritmo: contrario", V.messaggio({**L[1], "voto": -.1}, L, 50500, ORA, c)); self.assertNotIn("Voto", V.messaggio({**L[2], "voto": .1}, L, 49800, ORA, c)); self.assertNotIn("Voto", V.messaggio(L[1], L, 50500, ORA, c))
+        c = candele(48000, 48000); t = V.messaggio({**L[1], "voto": .1}, L, 50500, ORA, c); self.assertIn("Previsione in prova: favorevole", t); self.assertIn("Previsione in prova: contraria", V.messaggio({**L[1], "voto": -.1}, L, 50500, ORA, c)); self.assertNotIn("Previsione", V.messaggio({**L[2], "voto": .1}, L, 49800, ORA, c)); self.assertNotIn("Previsione", V.messaggio(L[1], L, 50500, ORA, c))
 
     def test_avviso_parte_anche_senza_voto(self):
         inviati = []; v = V.Vivi(mock.Mock(side_effect=OSError), lambda t: inviati.append(t) or True, log=lambda *_: None); v.acceso = True; v.L, v.t, v.prova, v.c = [liv(50600.0)], ORA, ORA, candele(48000, 48000); v.passo({}, 50590.0, ORA + 60_000); self.assertEqual(len(inviati), 1); self.assertIn("tocco forte", inviati[0])
@@ -121,9 +117,14 @@ class Pagina(unittest.TestCase):
             for w in (400, 1280):
                 p = br.new_page(viewport={"width": w, "height": 900}); er = []; p.on("pageerror", lambda x: er.append(str(x))); p.goto(f"file://{f}"); p.wait_for_selector(".sdSvg"); self.assertEqual(er, []); self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"), w)
                 p.click('.sdL[data-p="50600"]'); t = p.inner_text("#sdPl"); [self.assertIn(x, t) for x in ("$50.549", "$51.005", "$51.359", "$48.849", "0,1% prima di $48.800", "Forte", "76.678")]; p.click('#sdScala [data-v="0"]'); self.assertIn("85.514", p.inner_text("#sdPl")); p.click('#sdMeta [data-v="1"]'); self.assertIn("68.092", p.inner_text("#sdPl"))
-                p.fill("#sdLeva", "80"); self.assertIn("liquidazione", p.inner_text("#sdPl")); t = p.inner_text("#sdLv"); [self.assertIn(x, t) for x in ("$52.000", "$50.600", "$49.900", "$48.800", "$47.000", "Primo sopra", "In 3 giorni")]; self.assertEqual(p.evaluate("(()=>{const t=document.querySelector('.sdVT');return t.scrollWidth-t.parentNode.clientWidth})()") <= 0, True); p.evaluate("agg()"); self.assertEqual(p.locator(".sdVT tr").count(), 7)
+                p.fill("#sdLeva", "80"); self.assertIn("liquidazione", p.inner_text("#sdPl")); t = p.inner_text("#sdLv"); [self.assertIn(x, t) for x in ("$52.000", "$50.600", "$49.900", "$48.800", "$47.000", "Prossimo sopra", "In 3 giorni")]; self.assertEqual(p.evaluate("(()=>{const t=document.querySelector('.sdVT');return t.scrollWidth-t.parentNode.clientWidth})()") <= 0, True); p.evaluate("agg()"); self.assertEqual(p.locator(".sdVT tr").count(), 7)
                 p.click("#sdM"); self.assertIn("Forte", p.evaluate("F")); self.assertEqual(er, [])
                 bi = p.evaluate("[...document.querySelectorAll('.tg rect')].map(e=>{const r=e.getBoundingClientRect();return [r.top,r.bottom]}).sort((a,b)=>a[0]-b[0])"); self.assertTrue(all(b[0] >= a[1] - .6 for a, b in zip(bi, bi[1:])))      # etichette mai sovrapposte
+            # previsione: solo sui forti, coi suoi numeri; sugli altri «da saltare»; avviso se il prezzo è già oltre il livello; senza modelli la riga sparisce
+            F = S.DATI["predittore"]; LP = [{**x, "voto": v} for x, v in zip(L, (.1, .2, -.3, .1, None))]; oltre = [{**x, "lato": "sotto"} if x["prezzo"] == 49900 else x for x in LP]
+            for liv_, prev, sel, si, no in ((LP, {"giorno": 20814, "tocchi": 55000, "dal_vivo": {"si": [2, 1, .1], "no": [1, 0, -1.]}}, 50600, ("Previsione in prova: favorevole", "59% in utile", "non saltare"), ("contraria", "da saltare")), (LP, None, 50600, (), ("Previsione in prova",)), (oltre, None, 49900, ("Prezzo già oltre il livello dello",), ())):
+                b2 = S.build(c, liv_, ORA, prev); b2["prezzo"] = 50300.0 if liv_ is oltre else b2["prezzo"]; f.write_text(f"<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><style>{stile}</style><body><div class=view id=v-palestra><div class=sdW id=sdW></div></div><script>{aiuti};const R={{setup_dwell:{json.dumps(b2)}}};{js}</script>", encoding="utf-8")
+                p = br.new_page(viewport={"width": 400, "height": 900}); er = []; p.on("pageerror", lambda x: er.append(str(x))); p.goto(f"file://{f}"); p.wait_for_selector(".sdSvg"); p.click(f'.sdL[data-p="{sel}"]'); t = p.inner_text("#sdPT"); [self.assertIn(x, t) for x in si]; [self.assertNotIn(x, t) for x in no]; self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"), 400); p.click("#sdM"); z = p.evaluate("F"); self.assertIn("Quanto vale la previsione", z); self.assertEqual("in utile 1 favorevoli su 2" in z, prev is not None); self.assertEqual("modelli in attesa" in z, prev is None); self.assertEqual(er, [])
             br.close()
 
 
