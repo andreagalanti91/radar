@@ -9,7 +9,7 @@ def foglio(n, l, titolo=None):
     return f
 def riga(f, k, vs, fm=(), b=False):
     for i, y in enumerate(vs):
-        c = f.cell(k, 1 + i, y.item() if isinstance(y, np.generic) else y); c.font = FB if b else F; c.alignment = Alignment(wrap_text=True, vertical="top")
+        c = f.cell(k, 1 + i, y.item() if isinstance(y, np.generic) else y); c.font = FB if b else F; c.alignment = Alignment(wrap_text=True, vertical="top", indent=1 if isinstance(y, str) and i and not y.startswith("=") else 0)
         if b: c.fill = H
         if i < len(fm) and fm[i]: c.number_format = SO_[fm[i]]
 def nota(f, k, t): f.cell(k, 1, t).font = F; f.cell(k, 1).alignment = Alignment(wrap_text=False)
@@ -18,13 +18,13 @@ g0 = pd.Timestamp("1970-01-01"); q = lambda m: (g0 + pd.to_timedelta(int(m), "mi
 riga(E, 1, ["Entrata (UTC)", "Uscita (UTC)", "Verso", "Grado", "Livello", "Prezzo", "Stop", "Obiettivo", "Esito", "Risultato", "Volte il rischio", "Previsione", "Anno"], b=True); E.freeze_panes = "A2"; E.auto_filter.ref = f"A1:M{m}"
 for i in range(n):
     y = [q(B["A"][i]), q(B["fine"][i]), "long" if d[i] > 0 else "short", NG[B["grado"][i]], l[i], px[i], sl[i], tp[i], mot[int(o[i, 3])], o[i, 0], o[i, 0] / B["per"][i], None if not np.isfinite(C[i]) or B["y"][i] < 2021 else "favorevole" if C[i] > 0 else "contraria", int(B["y"][i])]
-    for j, v in enumerate(y): c = E.cell(i + 2, 1 + j, v); c.font = F; c.number_format = ("dd/mm/yyyy hh:mm", "dd/mm/yyyy hh:mm", "General", "General", "#,##0", "#,##0", "#,##0", "#,##0", "General", "0.00%", "+0.00;-0.00", "General", "0")[j]
+    for j, v in enumerate(y): c = E.cell(i + 2, 1 + j, v); c.font = F; c.alignment = Alignment(horizontal="left", indent=1) if isinstance(v, str) else Alignment(); c.number_format = ("dd/mm/yyyy hh:mm", "dd/mm/yyyy hh:mm", "General", "General", "#,##0", "#,##0", "#,##0", "#,##0", "General", "0.00%", "+0.00;-0.00", "General", "0")[j]
 u = p.opera(B, B["grado"] == 2); k0 = len(u["i"]); riga(O, 1, ["Entrata (UTC)", "Verso", "Livello", "Esito", "Risultato", "Perdita allo stop", "Previsione", "Conto, tutti $", "Conto, solo favorevoli dal 2021 $", "Anno"], b=True); O.freeze_panes = "A2"
 fav = set(p.opera(B, (B["grado"] == 2) & (np.nan_to_num(C, nan=-9) > 0) & (B["y"] >= 2021))["i"].tolist()); tutti = sorted(set(u["i"].tolist()) | fav); us = set(u["i"].tolist())
 for r_, i in enumerate(tutti):
     k = r_ + 2; pv = "" if B["y"][i] < 2021 else "favorevole" if C[i] > 0 else "contraria"; a, b = (f"H{k-1}", f"I{k-1}") if r_ else ("Riepilogo!$B$3", "Riepilogo!$B$3"); riga(O, k, [q(B["A"][i]), "long" if d[i] > 0 else "short", l[i], mot[int(o[i, 3])], o[i, 0], B["per"][i], pv, f"={a}*(1+MIN(1,Riepilogo!$B$4/F{k})*E{k})" if i in us else f"={a}", f"={b}*(1+MIN(1,Riepilogo!$B$4/F{k})*E{k})" if i in fav else f"={b}", int(B["y"][i])], ["d", None, "n", None, "1%", "1%", None, "$", "$", None]); O.cell(k, 5).number_format = O.cell(k, 6).number_format = "0.00%"
 z = len(tutti) + 1
-riga(R, 3, ["Capitale $ (modificabile)", 60000], [None, "$"]); riga(R, 4, ["Rischio per operazione (modificabile)", .005], [None, "1%"]); [setattr(R[c], "font", Font(name="Arial", size=10, color="0000FF")) for c in ("B3", "B4")]
+nota(R, 2, "Il predittore non batte la regola attuale (prendere tutti i tocchi forti) e la prova su sei monete nuove non è passata: è un'informazione in prova."); riga(R, 3, ["Capitale $ (modificabile)", 60000], [None, "$"]); riga(R, 4, ["Rischio per operazione (modificabile)", .005], [None, "1%"]); [setattr(R[c], "font", Font(name="Arial", size=10, color="0000FF")) for c in ("B3", "B4")]
 riga(R, 6, ["Tutte le entrate del pannello, 2018 - 24/12/2026", "Tocchi", "In utile", "Media (volte il rischio)", "Operazioni nel conto", "Conto da 60.000 $", "Calo massimo"], b=True); A = {(a["grado"], a["verso"]): a["uno"] for a in PA["gradi"]}; k = 7
 for g in ("forte", "medio", "debole"):
     for v in ("tutti", "long", "short"):
@@ -47,13 +47,13 @@ FV = [None, "n", "%", "R3", "n", "%", "R3", None]
 for a, t in NV.items(): e = ON[a]; riga(V, k, [t, e["si"], e["g_si"], e["R_si"], e["no"], e["g_no"], e["R_no"], e["p"]], FV); V.cell(k, 8).number_format = "0.0000"; k += 1
 k += 1; riga(V, k, ["Forti, moneta per moneta", "Favorevoli: casi", "in utile", "media", "Contrari: casi", "in utile", "media", "p"], b=True); k += 1
 for a, e in ON["per moneta"].items(): riga(V, k, [a, e["si"], e["g_si"], e["R_si"], e["no"], e["g_no"], e["R_no"], e["p"]], FV); V.cell(k, 8).number_format = "0.0000"; k += 1
-nota(V, k + 1, "Media in volte il rischio. p = probabilità di vedere una differenza così per caso.")
+nota(V, k + 1, "Media in volte il rischio. p = probabilità di vedere una differenza così per caso."); nota(V, k + 2, "Prova unica NON passata: servivano favorevoli in utile (p 0,33) e meglio dei contrari (p 0,08), entrambi con p sotto 0,05."); e1, e2 = ON["BTC forte 21-23"], ON["BTC forte 24-26"]; nota(V, k + 3, f"BTC, forti in utile: 2021-23 favorevoli {100*e1['g_si']:.0f}%, contrari {100*e1['g_no']:.0f}%; 2024-26 favorevoli {100*e2['g_si']:.0f}%, contrari {100*e2['g_no']:.0f}%.")
 riga(N, 3, ["Probabilità data dalla distanza", "Casi", "Previsto: tocca prima sopra", "Successo davvero"], b=True); k = 4
 for c, e, a, b, s in PR["fasce"]: riga(N, k, [f"{100*c:.0f} - {min(100, 100*e):.0f}%", a, b, s], [None, "n", "%", "%"]); k += 1
-for t in (f"Il livello più vicino è arrivato primo {100*PR['giuste_distanza']:.0f} volte su 100, su {PR['casi']} casi dal 2021. Attesa mediana {PR['attesa_ore'][1]:.1f} ore.".replace(".0 ", " "), "Un modello con prezzo, volume, futures e umore, riaddestrato ogni anno, non ha fatto meglio della sola distanza."): k += 1; nota(N, k, t)
+for t in (f"Il livello più vicino è arrivato primo {100*PR['giuste_distanza']:.0f} volte su 100, su {PR['casi']} casi dal 2021. Attesa mediana {PR['attesa_ore'][1]:.1f} ore.".replace(".0 ", " "), "Un modello con prezzo, volume, futures e umore, riaddestrato ogni anno e poi ogni giorno, non ha fatto meglio della sola distanza."): k += 1; nota(N, k, t)
 riga(S, 1, ["Livello", "Distanza", "Verso", "Grado", "Tipo", "Corsa 24 ore", "Previsione", "Entrata", "Stop", "Obiettivo"], b=True); S.freeze_panes = "A2"
 for i, e in enumerate(SO["setup"]): riga(S, i + 2, [e["l"], e["dist"], "long" if e["d"] > 0 else "short", e["g"], e["tipo"], e["corsa"], "" if e["voto"] is None else ("favorevole" if e["voto"] > 0 else "contraria") if e["g"] == "forte" else "da saltare", e["ing"], e["sl"], e["tp"]], ["n", "1%", None, None, None, "1%", None, "n", "n", "n"])
 k = len(SO["setup"]) + 3; nota(S, k, f"Fotografia del {pd.Timestamp(SO['quando'], unit='ms'):%d/%m/%Y %H:%M} UTC, BTC a {SO['prezzo']:,.0f} $.".replace(",", ".")); nota(S, k + 1, "Il grado e la previsione valgono se il prezzo tocca il livello adesso: cambiano con la corsa delle ultime 24 ore. In Infraday sono sempre aggiornati.")
-c = LineChart(); c.add_data(Reference(O, min_col=8, max_col=9, min_row=1, max_row=z), titles_from_data=True); c.set_categories(Reference(O, min_col=1, min_row=2, max_row=z)); c.title = "Conto da 60.000 $"; c.height, c.width = 8.5, 22; c.roundedCorners = False; c.title.overlay = c.legend.overlay = False; c.legend.position = "b"; c.x_axis.delete = c.y_axis.delete = False; c.x_axis.number_format = "mm/yy"; c.x_axis.tickLblSkip = 60; c.y_axis.number_format = "#,##0"
+c = LineChart(); c.add_data(Reference(O, min_col=8, max_col=9, min_row=1, max_row=z), titles_from_data=True); c.set_categories(Reference(O, min_col=1, min_row=2, max_row=z)); c.title = "Conto da 60.000 $"; c.height, c.width = 8.5, 22; c.roundedCorners = False; c.title.overlay = c.legend.overlay = False; c.legend.position = "b"; c.x_axis.delete = c.y_axis.delete = False; c.x_axis.number_format = "mm/yy"; c.x_axis.tickLblSkip = 60; c.y_axis.number_format = "#,##0"; c.y_axis.scaling.min = 50000
 for s_, col in zip(c.series, ("8A94A6", "2F5BEA")): s_.graphicalProperties.line.solidFill = col; s_.graphicalProperties.line.width = 19000; s_.smooth = False
 R.add_chart(c, "J3"); W.save("Dwell_predittore.xlsx"); print("righe", n, len(tutti), "attesi", A["forte", "tutti"]["fine"], ON["conti"]["forti favorevoli"]["fine"])
