@@ -1,6 +1,7 @@
 """Archivio dei tocchi con tutte le fonti, memoria degli errori e modelli riaddestrati ogni trimestre (PREREG.md)."""
 import ctypes, sys; from pathlib import Path; Q = Path(__file__).resolve().parent; sys.path[:0] = [str(Q.parent / "dwell_posizioni"), str(Q.parent / "dwell_schemi"), "/tmp/claude-0/s/531790966300/scratchpad/pysk"]
 import numpy as np, pandas as pd, h, pos as P; from h import s, q, m; r = P.r; K = Q / "cache"; MON = "BTC ETH BNB SOL XRP LTC".split(); GI = 1440
+sys.path.insert(0, str(Q))                                                                              # esegui.py e gli altri file di questa cartella prima degli omonimi
 s.Z = ctypes.CDLL(str(Q.parent / "dwell_revisione/cache/sc_a.so"))                                     # obiettivo 0,1% prima del livello dopo, come online
 PZ, TZ = Q / "x", pd.Timestamp("2017-01-01")
 giorno = lambda d: (pd.to_datetime(d) - TZ).dt.days.values
