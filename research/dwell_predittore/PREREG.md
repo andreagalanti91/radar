@@ -1,0 +1,19 @@
+# Predittore del prossimo setup Dwell (scritto il 27/12/2026, prima dei risultati)
+Richiesta: «Apprendi dai tuoi errori e automigliora l'algoritmo Dwell. Crea algoritmo di predizione del prossimo setup. Backtesta tutti i dati da tutte le fonti per vedere se sarebbero state giuste le tue entrate passate. Dammi in tabella i risultati».
+Già provato: voto con 16 dati di prezzo (lezione 176), schemi e alberi con 25 dati (182), posizioni dei futures una alla volta (185). **Nuovo**: tutte le fonti insieme, correzione delle previsioni con gli errori già fatti, scelta fra seguire e respingere, previsione di quale livello viene toccato per primo. Attesa a priori: 10% che un'entrata batta la regola attuale, 30% per il prossimo livello.
+
+**Parte A, le entrate passate del pannello (descrittiva).** Ogni tocco dal 2018 al 24/12/2026 con il piano attuale (0,1% prima del livello, stop 1,5%, obiettivo 0,1% prima del livello dopo), per grado, verso, uno o tre ordini, periodo. In più i casi come la schermata del 27/12: prezzo già oltre il livello dello 0,5% e short (o long) ancora proposto: esito di chi entra lì a mercato; e il caso opposto, ordine al ritorno sul livello dall'altra parte.
+
+**Parte B, il predittore delle entrate.** Archivio: tutti i tocchi di BTC, ETH, BNB, SOL, XRP, LTC (`../dwell_schemi/h.py`), obiettivo aggiornato.
+Dati noti prima del tocco: i 25 di prezzo e volume e i 44 di forma già usati; open interest a 4 ore, 24 ore, 7 giorni; premio del perpetual; conti long/short; funding; flusso taker dei futures; paura e avidità; MVRV; volatilità implicita DVOL (dal 2021); corsa di BTC ed ETH; **memoria degli errori**: esito medio degli ultimi 5 e 20 tocchi chiusi della moneta con lo stesso grado, degli ultimi 20 tocchi chiusi di tutte le monete, esito dell'ultimo tocco dello stesso livello (±0,3%). Dati giornalieri: solo del giorno chiuso prima. Verso girato sull'operazione.
+Modello: alberi (stessi parametri di `h.py`), media di 8 semi, **riaddestrato ogni trimestre** sui soli tocchi già chiusi. Previsioni dal 2019; giudizio 2021-26.
+**Correzione**: ogni trimestre si confrontano le previsioni passate, fatte fuori campione, con gli esiti (retta su tutte le monete, più lo scarto di BTC attenuato con 200 casi). La previsione corretta è quella che decide.
+1. **voto completo**: si entra se il guadagno previsto corretto è >0,05R, qualunque grado.
+2. **due versi**: un secondo modello prevede l'operazione opposta (seguire la corsa: ingresso a mercato, stop 1,5%, obiettivo il livello oltre); si prende il verso migliore se >0,05R.
+3. **forte filtrato**: tocco forte e previsione corretta >0.
+4. **tabella adattiva**, senza alberi, solo BTC: per ogni grado e verso la media degli ultimi 3 anni di tocchi chiusi, attenuata con 50 casi a zero; si entra se >0,02R.
+
+**Parte C, 5. il prossimo livello.** BTC, ogni 4 ore dal 2018: livelli del pannello (del giorno e in memoria) più vicini sopra e sotto, ad almeno lo 0,3%. Quale viene toccato per primo entro 10 giorni? Riferimento: la sola distanza (probabilità di salire = distanza sotto / somma). Modello: logistica con la distanza e i dati di prezzo, volume, futures e umore, riaddestrata ogni anno sul passato.
+
+**Giudizio 2021-26**: 1-4 su BTC, 60.000 $, rischio 0,5%, una posizione alla volta, contro la regola attuale (solo forti, un ordine). Promossa se: differenza settimanale di rendimento con p ≤0,05 a una coda (Holm su 5); conto sopra la regola attuale sia nel 2021-23 sia nel 2024-26; calo ≤10%; R medio sopra i forti anche sulle altre cinque monete insieme. La 5: errore di Brier sotto il riferimento con p ≤0,05 (t per settimana, Holm su 5) e in entrambi i periodi. Se una passa: controllo con 40 serie di livelli spostati prima di proporla.
+Si riporta tutto, anche le bocciate. Niente va online senza il sì dell'utente.
