@@ -17,3 +17,8 @@ Modello: alberi (stessi parametri di `h.py`), media di 8 semi, **riaddestrato og
 
 **Giudizio 2021-26**: 1-4 su BTC, 60.000 $, rischio 0,5%, una posizione alla volta, contro la regola attuale (solo forti, un ordine). Promossa se: differenza settimanale di rendimento con p ≤0,05 a una coda (Holm su 5); conto sopra la regola attuale sia nel 2021-23 sia nel 2024-26; calo ≤10%; R medio sopra i forti anche sulle altre cinque monete insieme. La 5: errore di Brier sotto il riferimento con p ≤0,05 (t per settimana, Holm su 5) e in entrambi i periodi. Se una passa: controllo con 40 serie di livelli spostati prima di proporla.
 Si riporta tutto, anche le bocciate. Niente va online senza il sì dell'utente.
+
+## Aggiunta 1 (27/12/2026, richiesta dell'utente, dopo le parti A e C e prima di qualsiasi risultato della parte B)
+«Il modello di addestramento si deve aggiornare ogni giorno». La versione giudicata diventa quella **giornaliera**: a mezzanotte UTC si addestra un modello nuovo su tutti i tocchi già chiusi; la previsione è la media degli ultimi 8 modelli giornalieri (uno per giorno, seme diverso). Anche la correzione con gli errori si rifà ogni giorno. La tabella adattiva si aggiorna già a ogni tocco. Soglie, regole e giudizio non cambiano.
+La versione trimestrale si calcola lo stesso, solo per dire se aggiornare ogni giorno serve: non può essere promossa al suo posto.
+Parte C: con riaddestramento annuale il modello **non batte la distanza** (Brier 0,2121 contro 0,2109, p 0,91). Si riprova con riaddestramento giornaliero, dichiarato come secondo sguardo.
