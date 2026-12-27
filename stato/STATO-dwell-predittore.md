@@ -1,7 +1,6 @@
 # STATO · Predittore dei setup Dwell (27/12/2026)
-Studio: `research/dwell_predittore/` (PREREG.md con tre parti e due aggiunte, tutte scritte prima dei rispettivi risultati).
-Richieste dell'utente: backtest di tutte le entrate passate con tutte le fonti, imparare dagli errori, prevedere il prossimo setup, risultati in tabella; modello riaddestrato **ogni giorno**; **pubblicare direttamente**, senza anteprima; avvisare a fine addestramento.
-- Fatto: parte A (`passato.json`), errori (`errori.json`), regola 6 «arrivo calmo» bocciata (p 0,084), parte C annuale: non batte la sola distanza (p 0,91).
-- In corso: modelli giornalieri (`ogni_giorno.py modelli` -> cache/VG.pkl), poi trimestrali, poi `giudica.py`, `ogni_giorno.py prossimo`, `oggi.py CARTELLA_SITO`.
-- Dopo: tabella e Excel, Lezione 186 in RESEARCH.md, pannello Infraday (previsione per livello, prossimo livello più probabile, avviso «prezzo già oltre»), addestramento quotidiano online, suite, render 400/1280, deploy, verifica.
-- Online il predittore è informazione con il suo storico vero accanto: se non batte la regola attuale va scritto. Verso, livelli, ordini, stop e obiettivi del pannello non cambiano; W3.2 non si tocca.
+Studio: `research/dwell_predittore/` (PREREG.md, RISULTATI.md, `Dwell_predittore.xlsx`). Lezione 186 in RESEARCH.md.
+- **Esito**: nessuna regola batte i forti presi tutti; conferma su sei monete nuove non passata. Online come informazione in prova, con i numeri veri accanto.
+- **Sul sito** (ramo del sito): `radar/predittore.py`, archivio `radar/predittore_base.npz`, `data/predittore/` (stato, 8-9 modelli, tocchi nuovi), passo quotidiano in `.github/workflows/daily.yml`, riga «Previsione in prova» sui tocchi forti, «Prossimo sopra / sotto», avviso «Prezzo già oltre il livello», tabella in «Storico e dati», riga nei dettagli degli avvisi Telegram.
+- **Dal vivo**: si contano i tocchi forti di BTC dal 28/12/2026 (`stato.json`, chiave `dal_vivo`). Giudizio con almeno 30 tocchi chiusi.
+- Verso, livelli, ordini, stop e obiettivi del pannello non cambiano; W3.2 non si tocca. I nuovi avvisi si attivano al riavvio della sentinella (circa 5 ore).
