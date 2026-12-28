@@ -62,7 +62,7 @@
     "date": "2026-12-27"
   },
   "weekly_intraday_keys": [],
-  "last_run": "2026-12-28T11:04:50",
+  "last_run": "2026-12-28T12:05:05",
   "heartbeat": "2026-12-28",
   "daily_brief": "2026-12-28",
   "guard": {
@@ -287,13 +287,13 @@
     "gaps": {}
   },
   "vix": {
-    "zona": "bassa",
-    "ultimo_check": "2026-12-28T08",
-    "valore": 14.82,
+    "zona": "neutra",
+    "ultimo_check": "2026-12-28T12",
+    "valore": 17.19,
     "fonte": "Yahoo ^VIX",
-    "ora": "2026-12-24T18:15:00",
+    "ora": "2026-12-28T11:49:01",
     "armato_alto": true,
-    "armato_basso": false,
+    "armato_basso": true,
     "ultimo_avviso": {
       "tipo": "sell",
       "valore": 14.82,
@@ -320,8 +320,8 @@
     "giorno": "2026-12-28",
     "inviati": 0,
     "ultima_ora": {
-      "BTC": "2026-12-28 10:00:00",
-      "ETH": "2026-12-28 10:00:00"
+      "BTC": "2026-12-28 11:00:00",
+      "ETH": "2026-12-28 11:00:00"
     },
     "stop": {},
     "movimento": {},
