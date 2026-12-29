@@ -23,5 +23,9 @@ Seconda richiesta (29/12/2026): «Devo farti analizzare tutti i messaggi per gli
 Una riga in `radar/popeye_dati/operazioni.json` (campi come le altre; `pubblicata` = giorno del post, `dal`/`al` = periodo noto), poi `python -m unittest tests.test_popeye` e pubblicazione.
 
 ## Prossima azione
-1. L'utente manda un `.mhtml` di prova della pagina riservata: contare i post contenuti e dire ogni quanto salvare; poi leggere tutto e aggiornare regole e operazioni.
+1. L'utente sta salvando in locale i messaggi riservati (consigliata una registrazione dello schermo mentre scorre; vanno bene anche i `.mhtml`). All'arrivo: estrarre i fotogrammi con contenuto nuovo (prova riuscita su un video finto di 60 post), leggere tutto, aggiornare regole e operazioni rispettando le regole sui post riservati.
 2. Capire dai post se dà ingressi e stop in anticipo: solo così il confronto è possibile.
+3. Idea per dati futuri, criterio da scrivere prima: V5 solo a 4h (buona nel test, ma scelta dopo aver visto i numeri).
+
+## Pubblicazione
+29/12/2026, commit ef995d6 sul ramo pubblicato. Suite 2.215 test verde.
