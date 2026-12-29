@@ -3,6 +3,7 @@ import copy, json, tempfile, unittest
 from pathlib import Path
 import numpy as np
 from radar import mercati as M
+from tests.test_scanner_posizioni import RIGHE
 from tests.test_scanner_ux import NelBrowser as _Base
 
 G, ORA, T0 = M.G, M.ORA, 20800                     # T0: un giorno qualsiasi (giovedì)
@@ -95,6 +96,7 @@ class Fonte:
     def get(s, url, params=None, timeout=None):
         via = url.rsplit("/v3/")[1]; p = params or {}
         if via == "exchangeInfo": return Risposta({"symbols": [{"baseAsset": a, "quoteAsset": "USDT", "status": "TRADING"} for a in s.monete]})
+        if via == "ticker/price": return Risposta([{"symbol": a + "USDT", "price": "1"} for a in s.monete])
         if via == "ticker/24hr": return Risposta([{"symbol": a + "USDT", "quoteVolume": str(1e9 - i)} for i, a in enumerate(s.monete)])
         a = p["symbol"][:-4]; s.viste.append((a, p["interval"]))
         if a in s.rotte: raise OSError("giù")
@@ -131,6 +133,25 @@ class DalVivo(unittest.TestCase):
         r, s, v, _ = self.giro(1, rotte=["BTC"]); self.assertEqual((r, s, v), (1, None, None))
 
 
+class DelloScanner(DalVivo):
+    """Le monete dello Scanner si leggono in più: compaiono nella fotografia, non entrano in ciò che si impara."""
+    for _n in [n for n in dir(DalVivo) if n.startswith("test_")]:
+        locals()[_n] = None
+    del _n
+
+    def scan(self, righe): (self.c / "scanner.json").write_text(json.dumps({"settimana": str(np.datetime64(self.dom, "D")), "righe": righe}))
+    def setUp(self):
+        super().setUp(); self.dom = self.g - 1 - (self.g - 1 + 4) % 7; p = lambda a: float(Fonte((self.dom + 1) * G, []).get(M.B.replace("api/v3/", "api/v3/klines"), {"symbol": a + "USDT", "interval": "1d"}).json()[-2][4]); self.p = p
+    def test_si_aggiungono_solo_quelle_giuste(self):
+        self.scan([{"t": "BTC", "ult": 1.0}, {"t": "X1", "ult": self.p("X1")}, {"t": "X2", "ult": self.p("X2") * 3}, {"t": "ZZZ", "ult": 5.0}, {"t": "X3", "ult": None}])
+        r, s, v, _ = self.giro(0); a = {m["a"]: m for m in v["mercati"]}; self.assertEqual((r, v["errori"]), (0, [])); self.assertIn("X1", a); self.assertFalse(a["X1"]["elenco"]); self.assertIn(a["X1"]["forza"]["v"], ("forte", "media", "debole")); self.assertIn("X1", v["grafici"])
+        for x in ("X2", "X3", "ZZZ"): self.assertNotIn(x, a)   # stessa sigla e prezzo diverso, niente prezzo, niente coppia
+    def test_chi_impara_non_cambia(self):
+        _, s0, v0, _ = self.giro(1); (self.c / M.STATO).unlink(); self.scan([{"t": "X1", "ult": self.p("X1")}]); _, s1, v1, _ = self.giro(1); self.assertEqual(s0, s1); self.assertEqual([m for m in v1["mercati"] if m["a"] != "X1"], v0["mercati"]); self.assertEqual(v0["classi"], v1["classi"])
+    def test_scanner_illeggibile_non_ferma(self):
+        (self.c / "scanner.json").write_text("{"); r, _, v, _ = self.giro(0); self.assertEqual((r, v["errori"]), (0, []))
+
+
 class Pubblica(unittest.TestCase):
     def test_file_e_dati_mancanti(self):
         from radar.dashboard import pubblica_mercati
@@ -162,26 +183,40 @@ class NelBrowser(_Base):
         pg.route("**/*", via); pg.goto(f"http://127.0.0.1:{self.srv.server_port}/index.html?demo=1{h}", wait_until="load"); return pg
 
     def con_dati(self, pg):
-        """Il sito di prova può non avere la fotografia oraria: la si dichiara presente e si ricarica la pagina."""
-        pg.wait_for_function("document.getElementById('mkB').textContent.length > 20"); pg.evaluate("() => { R._mercati_dati.v = 'x'; document.getElementById('mkB').textContent = ''; const s = document.createElement('script'); s.src = R._mercati + '&x=1'; document.head.appendChild(s); }"); pg.wait_for_selector("#mkT")
+        """Il sito di prova può non avere la fotografia oraria: la si dichiara presente e si ridisegna lo Scanner."""
+        pg.wait_for_function("window.renderScanner && document.getElementById('scPosB').textContent.length > 20"); pg.evaluate("() => { R._mercati_dati.v = 'x'; renderScanner(); }"); pg.wait_for_selector("#mkT", state="attached")
 
-    def test_schede_filtri_e_ordine(self):
+    def test_un_elenco_due_viste(self):
         for w in (360, 400, 1280):
-            pg = self.apri(w); self.con_dati(pg); t = pg.inner_text("#mkB"); self.assertEqual(pg.locator("#mkT tbody tr").count(), 57)
-            for x in ("Nessuna misura indica", "forza contro BTC", "Non letti in questo giro: SOL", "Dati fermi" if __import__("time").time() * 1000 - self.ora["aggiornato"] > 3 * ORA else "Aggiornato"): self.assertIn(x, t, w)
-            for k in ("btc", "imp", "mer"): pg.click(f'#mkB [data-tab="{k}"]'); self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth"), w, (w, k))
-            pg.click('[data-fil="azioni"]'); self.assertEqual(pg.locator("#mkT tbody tr").count(), 12); self.assertIn("Non verificata", pg.inner_text("#mkT")); pg.click('[data-fil="tutti"]'); pg.click('[data-ord="nome"]')
-            n = pg.locator("#mkT tbody th button").evaluate_all("L => L.map(b => b.firstChild.textContent)"); self.assertEqual(n, sorted(n, key=str.lower)); self.assertEqual(self.errs, []); pg.close()
+            pg = self.apri(w); self.con_dati(pg); self.assertEqual(pg.evaluate("location.hash"), "#scanner/mercati"); self.assertEqual(pg.locator("#v-scanner").count(), 1)
+            pg.click("#pzAll"); t = pg.inner_text("#scPosB"); T_ = [x["t"] for x in RIGHE]; n = len({*T_, *(m["a"] for m in self.ora["mercati"])}); self.assertEqual(pg.locator("#mkT tbody tr").count(), n)   # ogni mercato una volta sola
+            for x in ("Nessuna misura dice", "Non letti in questo giro: SOL", "Dati fermi" if __import__("time").time() * 1000 - self.ora["aggiornato"] > 3 * ORA else "Prezzi delle", "solo il prezzo di domenica"): self.assertIn(x, t, w)
+            self.assertIn("Short", pg.inner_text('#mkT tr[data-t="CCC"]')); self.assertIn("domenica", pg.inner_text('#mkT tr[data-t="CCC"]'))
+            pg.click('#pzF [data-v="azioni"]'); self.assertEqual(pg.locator("#mkT tbody tr").count(), 12); self.assertIn("Non verificata", pg.inner_text("#mkT")); pg.click('#pzF [data-v="tutte"]'); pg.click("#pzAll"); pg.click('[data-ord="nome"]')
+            L = pg.locator("#mkT tbody th button").evaluate_all("L => L.map(b => b.firstChild.textContent)"); self.assertEqual(L, sorted(L, key=str.lower)); self.assertEqual(pg.evaluate("document.activeElement.dataset.ord"), "nome")
+            pg.click('[data-vista="w32"]'); self.assertEqual(pg.locator("#scPosB .scRowB").count(), len(T_)); self.assertEqual(pg.evaluate("location.hash"), "#scanner/monete"); self.assertEqual(pg.evaluate("document.activeElement.dataset.vista"), "w32")
+            for k in ("mercato", "risultati", "guida"): pg.click(f"#scTb-{k}"); self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth"), w, (w, k))
+            pg.click("#scTb-risultati"); self.assertIn("Forza contro BTC", pg.inner_text("#scVotB")); pg.click("#scTb-mercato"); q = pg.inner_text("#scP-mercato")
+            for x in ("Bitcoin ed Ethereum", "Funding medio di 7 giorni", "W3.2 contro tendenza"): self.assertIn(x, q)
+            self.assertEqual(self.errs, []); pg.close()
 
-    def test_scheda_del_mercato(self):
-        pg = self.apri(); self.con_dati(pg); pg.click('tr[data-a="BTC"] th button'); pg.wait_for_selector("#mkG svg"); t = pg.inner_text(".mkS")
-        for x in ("Fra 7 giorni, 8 volte su 10", "Casi simili", "Media di tutti i casi", "medie settimanali"): self.assertIn(x, t)
-        g = pg.locator("#mkG").bounding_box(); pg.mouse.move(g["x"] + 100, g["y"] + 60); self.assertTrue(pg.locator(".mkQ").is_visible()); self.assertNotEqual(pg.locator("#mkG .mv").evaluate("e => getComputedStyle(e).display"), "none")
-        pg.keyboard.press("Escape"); pg.wait_for_timeout(500); pg.click('tr[data-a="NVDAB"] th button'); pg.wait_for_selector("#mkG svg"); self.assertIn("non è stata verificata", pg.inner_text(".mkS")); self.assertEqual(self.errs, []); pg.close()
+    def test_scheda_unica(self):
+        pg = self.apri(); self.con_dati(pg); pg.click('#mkT tr[data-t="BTC"] th button'); pg.wait_for_selector("#mkG svg"); t = pg.inner_text("#sheet .scCoin")
+        for x in ("Fra 7 giorni, 8 volte su 10", "Casi simili", "Media di tutti i casi", "medie settimanali", "Perché è short"): self.assertIn(x, t)   # prezzo di adesso e W3.2 insieme
+        self.assertLess(t.index("medie settimanali"), t.index("Perché è short")); g = pg.locator("#mkG").bounding_box(); pg.mouse.move(g["x"] + 100, g["y"] + 60); self.assertTrue(pg.locator(".mkQ").is_visible())
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(500); pg.click('#pzF [data-v="azioni"]'); pg.click('#mkT tr[data-t="NVDAB"] th button'); pg.wait_for_selector("#mkG svg"); t = pg.inner_text("#sheet .scCoin"); self.assertIn("non è stata verificata", t); self.assertIn("non seguito da W3.2", t)
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(500); pg.click('[data-vista="w32"]'); pg.click('#scPosB .scRowB[data-t="BTC"]'); pg.wait_for_selector("#mkG svg"); t = pg.inner_text("#sheet .scCoin"); self.assertLess(t.index("Perché è short"), t.index("medie settimanali")); self.assertEqual(self.errs, []); pg.close()
+
+    def test_ricerca_e_vista_ricordata(self):
+        pg = self.apri(); self.con_dati(pg); pg.fill("#scQ", "nvid"); self.assertEqual(pg.locator("#mkT tbody tr").count(), 1); pg.fill("#scQ", "zzz"); pg.click("[data-reset]"); self.assertGreater(pg.locator("#mkT tbody tr").count(), 5)
+        pg.click('[data-vista="w32"]'); pg.evaluate("location.hash = '#oggi'"); pg.evaluate("location.hash = '#scanner'"); pg.wait_for_function("location.hash === '#scanner/monete'"); pg.evaluate("location.hash = '#mercati'"); pg.wait_for_function("location.hash === '#scanner/mercati'")
+        self.assertTrue(pg.locator("#mkT").is_visible()); self.assertEqual(pg.get_attribute('.tabbar a[data-v="scanner"]', "aria-current"), "page"); self.assertEqual(self.errs, []); pg.close()
 
     def test_menu_e_dati_assenti(self):
-        pg = self.apri(400, "#altro"); self.assertFalse([u for u in self.rete if "mercati" in u]); pg.click('#v-altro a[href="#mercati"]'); pg.wait_for_function("document.getElementById('mkB').textContent.length > 20"); self.assertEqual(self.errs, []); pg.close()
-        pg = self.apri(dati=False); pg.wait_for_function("document.getElementById('mkB').textContent.includes('non sono arrivati')"); self.assertEqual(self.errs, []); pg.close()
+        pg = self.apri(400, "#altro"); self.assertFalse([u for u in self.rete if "mercati" in u]); self.assertEqual(pg.locator('a[href="#mercati"]').count(), 0)
+        x = pg.locator("#v-altro .altC").evaluate_all("L => L.map(a => Math.round(a.getBoundingClientRect().left))"); self.assertEqual((len(x), len(set(x))), (8, 2)); self.assertEqual(self.errs, []); pg.close()   # due colonne sul telefono
+        pg = self.apri(dati=False); pg.wait_for_function("window.renderScanner && document.getElementById('scPosB').textContent.length > 20"); pg.evaluate("() => { R._mercati_dati.v = 'x'; renderScanner(); }"); pg.wait_for_selector("[data-riprova]")
+        self.assertGreater(pg.locator("#scPosB .scRowB").count(), 0); self.assertTrue(pg.evaluate("document.getElementById('scQua').hidden")); self.assertEqual(self.errs, []); pg.close()   # senza prezzi resta W3.2, e lo dice
 
 
 if __name__ == "__main__":

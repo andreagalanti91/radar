@@ -1,4 +1,4 @@
-"""Mercati (29/12/2026, richiesta dell'utente): screener orario di circa 55 mercati, voce «Mercati». Regole nostre; studio e criteri in research/mercati/ (PREREG.md, RISULTATI.md).
+"""Mercati (29/12/2026, richiesta dell'utente): screener orario, scheda «Mercati» dello Scanner: le 45 crypto più scambiate, le principali, 12 fra azioni, indici e oro, più le monete dello Scanner. Regole nostre; studio e criteri in research/mercati/ (PREREG.md, RISULTATI.md).
 
 Per ogni mercato, da candele CHIUSE: variazioni vere a 24 ore, 7 e 30 giorni, tendenza di fondo, fase, range, ritracciamento, forza contro BTC, livelli vicini e fascia probabile.
 Impara da solo: ogni mezzanotte UTC fotografa le misure, controlla com'è andata dopo 1 e 7 giorni e aggiorna le frequenze («su 100 casi così, quante volte è salito»). Una misura
@@ -103,6 +103,14 @@ def forze(M: dict) -> None:
     for a, m in M.items(): m["forza"] = {"v": None if a not in r else "forte" if o.index(a) < n / 3 else "debole" if o.index(a) >= 2 * n / 3 else "media", "contro_btc": r.get(a)}
 
 
+def forze_altre(X: dict, M: dict) -> None:
+    """Forza delle monete fuori elenco: il posto che avrebbero fra quelle dell'elenco, che non cambiano."""
+    b = (M.get("BTC") or {}).get("g7"); L = [m["forza"]["contro_btc"] for m in M.values() if m["forza"]["contro_btc"] is not None]; n = len(L)
+    for m in X.values():
+        x = m["g7"] - b if b is not None and m["g7"] is not None else None; i = sum(y > x for y in L) if x is not None else 0
+        m["forza"] = {"v": None if x is None or not n else "forte" if i < n / 3 else "debole" if i >= 2 * n / 3 else "media", "contro_btc": x}
+
+
 # ---------------------------------------------------------------- apprendimento (puro, un giorno alla volta)
 def vuoto() -> dict:
     nb = round(2 * LARGO / PASSO)
@@ -201,6 +209,19 @@ def scambiate(D: dict, g: int) -> list[str]:
     return sorted(v, key=lambda a: -v[a])[:QUANTE]
 
 
+def dello_scanner(cart: Path, s, ora: int, gia) -> tuple[dict, dict]:
+    """Monete dello Scanner settimanale (data/scanner.json) fuori dall'elenco: (misure, candele orarie). Si leggono e si descrivono, NON entrano in ciò che si impara.
+    Una sigla può indicare due monete diverse: si tiene solo se la chiusura di domenica coincide (1%). Chi non ha una coppia attiva resta con il prezzo di domenica, dichiarato in pagina."""
+    try:
+        sc = json.loads((cart / "scanner.json").read_text(encoding="utf-8")); sc = sc.get("scanner", sc); dom = int((np.datetime64(sc["settimana"]) - np.datetime64("1970-01-01")).astype(int)); ult = {r["t"]: r.get("ult") for r in sc["righe"]}
+        c = {x["symbol"] for x in leggi(s, "ticker/price")}; nomi = [a for a, p in ult.items() if p and a not in gia and a + "USDT" in c and not esclusa(a)]
+    except Exception as e:  # noqa: BLE001
+        print(f"[mercati] monete dello Scanner non lette: {e!r}"); return {}, {}
+    D, _ = tutte(lambda a: candele(s, a, "1d", ora), nomi); D = {a: d for a, d in D.items() if len(x := d[d[:, 0] == dom * G, 4]) and abs(x[0] / ult[a] - 1) <= .01}
+    H, _ = tutte(lambda a: candele(s, a, "1h", ora), D); H = {a: h for a, h in H.items() if len(h) and h[-1, 0] == ora // ORA * ORA - ORA}
+    return {a: m for a in H if (m := misura(H[a], D[a]))}, H
+
+
 def tutte(f, nomi, n: int = 8) -> tuple[dict, list]:
     """f su ogni nome, in parallelo: (riusciti, falliti). Un mercato che non risponde non ferma gli altri."""
     def g(a):
@@ -269,8 +290,9 @@ def main(cart: Path = DATI, ora: int | None = None, s=None) -> int:
     if "BTC" not in M or len(M) < len(nomi) / 2: print(f"[mercati] solo {len(M)} mercati su {len(nomi)}: tengo lo stato di prima"); return 1
     forze(M)
     if (st["giorno"], st["lista"]["lunedi"]) != prima: salva(_tondo(st, 7), f)
-    salva(vista(st, M, H, ora, [a for a in nomi if a not in M]), cart / VISTA)
-    print(f"[mercati] {len(M)} mercati su {len(nomi)}, imparato fino al giorno {st['giorno']}, giorni persi {persi}"); return 0
+    X, HX = dello_scanner(cart, s, ora, nomi); forze_altre(X, M)
+    salva(vista(st, {**M, **X}, {**H, **HX}, ora, [a for a in nomi if a not in M]), cart / VISTA)
+    print(f"[mercati] {len(M)} mercati su {len(nomi)}, più {len(X)} monete dello Scanner, imparato fino al giorno {st['giorno']}, giorni persi {persi}"); return 0
 
 
 if __name__ == "__main__":

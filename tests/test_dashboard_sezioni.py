@@ -1,4 +1,4 @@
-"""Struttura delle sezioni (radar/dashboard_template.html): menu a 7 voci (22/12/2026: Oggi, Posizioni, Opzioni, Scanner, Grafico, Notizie, Altro; in Altro Wallet, CopyTrading, Simulatore, Palestra e Confronto strategie) uguale su telefono e desktop, Book e "Come funziona"
+"""Struttura delle sezioni (radar/dashboard_template.html): menu a 5 voci (29/12/2026: Oggi, Posizioni, Scanner, Grafico, Altro; in Altro Notizie, Opzioni, Wallet, CopyTrading, Simulatore, Infraday, Confronto strategie e Popeye; Mercati è nello Scanner) uguale su telefono e desktop, Book e "Come funziona"
 fuori dal menu, vecchi indirizzi reindirizzati, Liquidazioni pagina a sé, card di Oggi con le diciture obbligatorie. Niente rete."""
 import re
 import tempfile
@@ -9,8 +9,8 @@ from radar.dashboard import render
 
 ROOT = Path(__file__).resolve().parents[1]
 T = (ROOT / "radar" / "dashboard_template.html").read_text()
-MENU = [("oggi", "Oggi"), ("posizioni", "Posizioni"), ("opzioni", "Opzioni"), ("scanner", "Scanner"), ("grafico", "Grafico"), ("notizie", "Notizie"), ("altro", "Altro")]   # 22/12/2026 (utente)
-ALTRO = [("mercati", "Mercati"), ("wallet", "Wallet"), ("seguiti", "CopyTrading"), ("simulatore", "Simulatore"), ("palestra", "Infraday"), ("confronto", "Confronto strategie"), ("popeye", "Popeye")]   # dentro Altro (Palestra dal 22/12/2026, «Infraday» dal 25/12/2026); «CopyTrading» era «Wallet seguiti»
+MENU = [("oggi", "Oggi"), ("posizioni", "Posizioni"), ("scanner", "Scanner"), ("grafico", "Grafico"), ("altro", "Altro")]   # 29/12/2026 (utente)
+ALTRO = [("notizie", "Notizie"), ("opzioni", "Opzioni"), ("wallet", "Wallet"), ("seguiti", "CopyTrading"), ("simulatore", "Simulatore"), ("palestra", "Infraday"), ("confronto", "Confronto strategie"), ("popeye", "Popeye")]   # dentro Altro (Palestra dal 22/12/2026, «Infraday» dal 25/12/2026); «CopyTrading» era «Wallet seguiti»
 CORTE = {"Liquidazioni": "Liquid."}   # etichette accorciate nella barra in basso del telefono
 
 
@@ -20,7 +20,7 @@ def _nav(src, pat):
 
 
 class TestMenu(unittest.TestCase):
-    def test_sette_voci_stesso_ordine(self):
+    def test_cinque_voci_stesso_ordine(self):
         for pat, short, extra, menu in ((r'<aside class="side">.*?<nav aria-label="Sezioni">(.*?)</nav>', {}, ALTRO, MENU[:-1]), (r'<nav class="tabbar" aria-label="Sezioni">(.*?)</nav>', CORTE, [], MENU)):
             box, links = _nav(T, pat)
             self.assertEqual([(h, t) for h, v, t in links], [(h, short.get(t, t)) for h, t in menu + extra])   # sul desktop «Altro» è una voce richiudibile (summary), non un link
@@ -69,7 +69,7 @@ class TestMenu(unittest.TestCase):
         self.assertIn('history.replaceState(null, "", "#" + ok)', T)            # l'indirizzo vecchio viene riscritto
         views = re.search(r"const VIEWS = \[([^\]]*)\]", T).group(1)
         self.assertEqual(re.findall(r'"(\w+)"', views), ["oggi", "posizioni", "wallet", "scanner", "grafico", "simulatore", "notizie", "altro", "palestra", "metodo", "profilo"])   # Profilo dal 27/11/2026: dall'avatar, fuori dalla barra
-        self.assertIn('.concat(OPZIONI_ON ? ["opzioni"] : [], LIQ_ON ? ["liquidazioni"] : [], BOOK_ON ? ["book"] : [], SEG_ON ? ["seguiti"] : [], R._confronto ? ["confronto"] : [], R._popeye ? ["popeye"] : [], R._mercati ? ["mercati"] : [])', T)   # Wallet seguiti dal 05/12/2026; Breve tolta il 14/12/2026
+        self.assertIn('.concat(OPZIONI_ON ? ["opzioni"] : [], LIQ_ON ? ["liquidazioni"] : [], BOOK_ON ? ["book"] : [], SEG_ON ? ["seguiti"] : [], R._confronto ? ["confronto"] : [], R._popeye ? ["popeye"] : [])', T)   # Wallet seguiti dal 05/12/2026; Breve tolta il 14/12/2026
         self.assertIn('breve: "posizioni"', alias)                               # #breve: registro delle operazioni brevi in Posizioni
         self.assertIn('opzioni: OPZIONI_ON ? "opzioni" : "oggi"', alias)            # #opzioni porta a Oggi finché OPZIONI_ON = false
 
@@ -78,7 +78,7 @@ class TestMenu(unittest.TestCase):
         self.assertLess(T.index("const OPZIONI_ON = true;"), T.index("(function renderOpzioni()"))   # dichiarata prima dell'uso
         self.assertIn('const L = $("opLine"); if (!L || !OPZIONI_ON) return;', T)  # riga in Oggi solo con il flag
         self.assertIn('<div class="view" id="v-opzioni" hidden>', T)
-        self.assertEqual(T.count('<a href="#opzioni" data-v="opzioni">'), 2)   # nel markup dal 22/12/2026, menu e barra
+        self.assertEqual(T.count('<a href="#opzioni" data-v="opzioni">'), 1)   # dal 29/12/2026 nel menu laterale, dentro Altro (sul telefono: scheda di Altro)
 
     def test_book_spento_ma_presente(self):
         self.assertIn("const BOOK_ON = false;", T)                              # una riga per riaccenderlo

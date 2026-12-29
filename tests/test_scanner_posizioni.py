@@ -166,7 +166,7 @@ class NelBrowser(unittest.TestCase):
         self.assertEqual(pg.eval_on_selector_all("#scSum .scStack i", "els => els.length"), 3)   # long, short, flat (nessun dato insufficiente)
         self.assertIn("Long e short si equivalgono: 2 e 3.", s)          # la risposta in una frase (prevale un verso da 1,5 volte)
         self.assertIn("Entrate · uscite 1 · 0", s)
-        pg.click("#scTb-monete")
+        pg.evaluate("location.hash = '#scanner/monete'"); pg.wait_for_selector("#scPosB .scRowB")
         self.assertEqual(self.righe(pg)[-1], "FLT")                     # lista unica: anche le monete senza posizione, in fondo
         self.assertIn("nessuna posizione", pg.inner_text("#scPosB .scRowB[data-t=FLT]"))
         # avvertenze sempre in vista

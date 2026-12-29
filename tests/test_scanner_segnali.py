@@ -284,7 +284,7 @@ class TestPagina(unittest.TestCase):
 
     def test_uscita_provvisoria_del_trade_precedente(self):
         pg = self.pagina(w=400)
-        pg.click("#scTb-monete")                                                  # lista unica delle monete
+        pg.evaluate("location.hash = '#scanner/monete'"); pg.wait_for_selector("#scPosB .scRowB")                                                  # lista unica delle monete
         pg.click('#scPosB .scRowB[data-t="ATOM"]')
         pg.wait_for_selector("#sheet[open]")
         self.assertNotIn("Uscita per distribuzione del 07/12", pg.inner_text("#sheetB"))   # 07/12 è prima dell'ingresso del 14/12

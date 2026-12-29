@@ -683,7 +683,7 @@ class ScannerFonti(Pagina):
 
     def moneta(self, pg, t):
         pg.evaluate("document.getElementById('sheet').open && closeSheet()")
-        pg.click("#scTb-monete")                                                      # lista unica nella scheda Monete (21/12/2026)
+        pg.evaluate("location.hash = '#scanner/monete'"); pg.wait_for_selector("#scPosB .scRowB")                                                      # lista unica nella scheda Monete (21/12/2026)
         pg.click(f'#scPosB .scRowB[data-t="{t}"]')
         pg.wait_for_selector(f'#sheetB .scCoin[data-t="{t}"]')
         pg.evaluate("document.querySelectorAll('#sheetB details').forEach(d => d.open = true)")
@@ -820,7 +820,7 @@ class Lievi(Pagina):
         pg = self.pagina("sc", vista="scanner/monete", ora="2026-12-04T12:00:00Z")
         pg.wait_for_selector("#scPosB .scRowB")
         self.assertNotIn("200 crypto", T)
-        self.assertIn("142 monete della top 200", pg.inner_text("#v-scanner .scTop"))
+        self.assertIn("142 della top 200", pg.inner_text("#scPosP"))
         pg.click('#scPosB .scRowB[data-t="JST"]')
         pg.wait_for_selector("#sheet[open]")
         txt = pg.inner_text("#sheetB").replace("\n", " ")

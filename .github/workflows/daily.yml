@@ -190,7 +190,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python -m radar.popeye
       - name: Mercati (screener orario, sola osservazione)
-        # radar/mercati.py (29/12/2026): misure di circa 58 mercati da Binance. data/mercati.json (ciò che ha imparato) cambia una volta al giorno e si salva;
+        # radar/mercati.py (29/12/2026): misure di circa 58 mercati da Binance, più le monete dello Scanner (solo descritte, non imparate). data/mercati.json (ciò che ha imparato) cambia una volta al giorno e si salva;
         # data/mercati_ora.json (la fotografia per il sito) è fuori dal repository. Nessun avviso, nessun ordine, nessun effetto su W3.2 e Infraday. Dura pochi secondi;
         # se fallisce la pagina lo dichiara e il giro principale va avanti. Prima del giro principale perché la pagina pubblichi la fotografia di adesso
         if: steps.gate.outputs.skip != 'true'
