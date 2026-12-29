@@ -27,5 +27,8 @@ Una riga in `radar/popeye_dati/operazioni.json` (campi come le altre; `pubblicat
 2. Capire dai post se dà ingressi e stop in anticipo: solo così il confronto è possibile.
 3. Idea per dati futuri, criterio da scrivere prima: V5 solo a 4h (buona nel test, ma scelta dopo aver visto i numeri).
 
+4. **Limite scoperto il 29/12/2026**: i range del nostro motore non coincidono con quelli di Popeye (0 su 4 esempi del suo strumento riservato, 23/12/2026 07:00 UTC). Lui ammette piccoli sforamenti del bordo, noi prendiamo l'estremo assoluto. Il test respinge la nostra traduzione, non i suoi range. Una versione 2 va preregistrata da capo; il periodo 2018–2026 non è più vergine. I suoi parametri vengono da un post riservato: non scriverli qui.
+5. Le operazioni in tempo reale potrebbero stare nella stanza Telegram degli abbonati: chiesto all'utente di verificare ed esportare la chat.
+
 ## Pubblicazione
 29/12/2026, commit ef995d6 sul ramo pubblicato. Suite 2.215 test verde.
