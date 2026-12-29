@@ -237,7 +237,7 @@ class CodiceAParte(unittest.TestCase):
         self.assertNotIn('<script src="https://unpkg.com/lightweight-charts', T)
         r = T[T.index("function route() {"):T.index("window.addEventListener(\"hashchange\"")]
         self.assertIn("if (pk && !PG && R._pg && R._pg[pk]) pgView(pk, ok);", r)
-        self.assertIn('lazyView("scanner", "lzScan", "dello Scanner", () => renderScanner())', r)   # renderScanner arriva con scanner.js
+        self.assertIn('lazyView("scanner", "lzScan", "dello Scanner", scReady)', r); self.assertIn("const scReady = () => renderScanner();", T)   # renderScanner arriva con scanner.js
         pv = T[T.index("function pgView(pk, v) {"):T.index("function grReady()")]
         for x in ("Caricamento ${what}…", "non riuscito.", "Riprova", "R._pgDep"):
             self.assertIn(x, pv)
@@ -419,7 +419,7 @@ class CodiceAParteNelBrowser(unittest.TestCase):
         pg.wait_for_selector("#scEntB .sk", timeout=15000)
         self.assertEqual(pg.get_attribute("#v-scanner", "aria-busy"), "true")
         self.assertIn("Caricamento dello Scanner", pg.text_content("#lzScan"))
-        corpi = ("scEntB", "scUscB", "scMovB")                                                 # scheda Movimenti, quella in vista
+        corpi = ("scEntB", "scPosB")                                                           # scheda Segnali, quella in vista
         h_sk = pg.evaluate("ids => ids.map(i => document.getElementById(i).getBoundingClientRect().height)", corpi)
         self.assertTrue(all(h > 100 for h in h_sk), h_sk)                                       # ogni card ha già la sua forma
         warn = pg.evaluate("document.getElementById('scWarn').getBoundingClientRect().top")

@@ -295,9 +295,9 @@ class TestPagina(unittest.TestCase):
         self.assertEqual(self.errs, [])
 
     def test_come_funziona_nella_scheda_guida(self):
-        pg = self.pagina()                                                        # Scanner a schede (21/12/2026): i quattro passi nella Guida
+        pg = self.pagina()                                                        # Scanner a schede (21/12/2026): i passi nella Guida, dal pulsante «?»
         self.assertFalse(pg.is_visible("#scHow"))
-        pg.click("#scTb-guida")
+        pg.click("#scInfoB")
         self.assertTrue(pg.is_visible("#scHow"))
         self.assertIn("2,5", pg.inner_text("#scHow"))
         self.assertTrue(pg.evaluate("location.hash") == "#scanner/guida")

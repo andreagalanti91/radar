@@ -52,9 +52,8 @@ class Regole(unittest.TestCase):
     def test_scanner_bento(self):   # SCANNER pulito (03/12/2026): bento da 900 px, fuori dal blocco ≥ 1100 px
         self.assertNotIn("#scSec>#scIng", STYLE)
         # Scanner a schede (21/12/2026): un bento per scheda da 900 px
-        self.assertIn('#scP-mercato{grid-template-areas:"qua qua" "sum sum" "flu flu" "esp esp"}', STYLE)
-        self.assertIn('#scP-risultati{grid-template-areas:"seg seg" "ric reg" "ric ." "vot vot"}', STYLE)
-        self.assertIn('#scP-guida{grid-template-areas:"how leg" "app app" "fon fon"}', STYLE)
+        self.assertIn('#scP-risultati{grid-template-areas:"int int" "seg seg" "ric reg" "ric ." "vot vot"}', STYLE)
+        self.assertIn('#scP-guida{grid-template-areas:"int int" "how leg" "app app" "fon fon"}', STYLE)
 
     def test_oggi_bento(self):
         self.assertIn('grid-template-areas:"pos today" "mp mp"', STYLE)

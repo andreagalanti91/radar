@@ -71,7 +71,9 @@ class NelBrowser(_Base):
             t = pg.locator("#scEntB .mvR").nth(i).inner_text()
             for w in ("Entrata", "SL (stop)", "TP", "nessuno"):
                 self.assertIn(w, t)
+        pg.click("#scEnt details summary")                              # spiegazione e lista dei movimenti: chiuse, un tocco (29/12/2026)
         self.assertIn("W3.2 non ha un prezzo d'obiettivo", pg.inner_text("#scEnt"))
+        pg.click("#scMov summary")
         self.assertTrue(pg.is_visible("#scMovB"))
         self.assertEqual(self.errs, [])
         pg.close()
