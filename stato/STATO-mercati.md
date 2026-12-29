@@ -19,6 +19,9 @@
 - Motore: `radar/mercati.py`, passo «Mercati» in `daily.yml` (ogni ora, pochi secondi). Stato in `data/mercati.json` (una volta al giorno, seme `radar/mercati_seme.json`); fotografia oraria `data/mercati_ora.json`, fuori dal repository.
 - Pagina: `radar/pages/mercati.js` e `.css`, `pubblica_mercati` in `radar/dashboard.py`. Prove: `tests/test_mercati.py`.
 
+- Pubblicata il 29/12/2026 (commit d8b5c49, giro 52579164747): 58 mercati letti su 58, pagina pubblicata verificata a 400 e 1280 px, chiaro e scuro.
+
 ## Prossima azione
+0. Dal 30/12/2026: verificare che `data/mercati.json` sia nato dopo la mezzanotte UTC e che «Dal vivo ha imparato» sia salito a 1.
 1. Quando l'utente manda il nuovo albero di navigazione: riordinare il menu.
 2. Fra qualche settimana: ricontrollare la fascia a 30 giorni (75,7% nello studio, 73,8% nell'ultimo anno: vicina al limite del 75%).
