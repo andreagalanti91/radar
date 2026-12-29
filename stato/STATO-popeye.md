@@ -38,5 +38,7 @@ Una riga in `radar/popeye_dati/operazioni.json` (campi come le altre; `pubblicat
 8. Pagina aggiornata: 11 operazioni riservate chiuse (solo mercato, lato, R), sezione «Quando le ha pubblicate», spiegazione di 1R, secondo giro di prove.
 9. **Prossima azione**: registrare le operazioni nuove appena pubblicate, prima dell'esito (`dal_vivo: true`); chiesto all'utente se i post del 19, 24 e 25 novembre erano annunci o aggiornamenti e se Telegram li anticipa. Nessun altro test di regole finché non c'è materiale nuovo.
 
+10. **Decisione dell'utente (29/12/2026): Popeye resta in monitoraggio**, nessun nuovo lavoro finché non arrivano sue operazioni. Si prosegue con W3.2, sempre operativa, e con Infraday (`radar/infraday.py`) così com'è: sulla carta, con gli avvisi.
+
 ## Pubblicazione
 29/12/2026, commit ef995d6 sul ramo pubblicato. Suite 2.215 test verde.
