@@ -12,7 +12,7 @@
 - Media per operazione in volte il rischio (intervallo 90%): 2018-25 +0,12 (+0,04; +0,21); 2025-26 0,00 (−0,17; +0,19); 2026 −0,05 (−0,29; +0,20).
 - Deboli in perdita in 8 anni su 9 (2024 +0,8%); totale 2018-26 −425%.
 
-**Modifiche** (PREREG fcabcd4, scelte sul 2018-25, provate sul 2026 di 12 monete): finaliste «corsa vera» e «mercato mosso» più l'unione. Sul 2026: −0,002R, −0,117R, −0,150R contro −0,033R della base; Holm 0,52 / 1 / 1; BTC 59.838, 59.089, 58.951 $ contro 59.977. 0/3 promosse. Anche le quattro non scelte finiscono BTC 2026 sotto o pari alla base.
+**Modifiche** (PREREG fcabcd4, scelte sul 2018-25, provate sul 2026 di 12 monete): finaliste «corsa vera» e «mercato mosso» più l'unione. Sul 2026: −0,002R, −0,117R, −0,150R contro −0,033R della base; Holm 0,52 / 1 / 1; BTC 59.838, 59.089, 58.951 $ contro 59.977. 0/3 promosse. Delle quattro non scelte, tre finiscono BTC 2026 sotto la base e una («niente fine settimana») pari, 60.003 $.
 **Controlli**: motore uguale al conto pubblicato (528 operazioni, 85.532 $); autotaratura e freno senza dati futuri (test_b.py); 34 tocchi su 35 di dicembre uguali al motore del sito, il 35° era ancora aperto alla fine dell'archivio (usata la versione chiusa).
 **Limiti**: ricostruzione, non operazioni eseguite; ordini limite supposti presi al tocco; dal 24/12 candele OKX.
 Excel: `Infraday_2026_report.xlsx`.

@@ -4,7 +4,7 @@ O = json.load(open("operazioni_2026.json")); PV = json.load(open("prova.json"));
 PC, US, PZ = '+0.00%;-0.00%;0.00%', '#,##0', '#,##0.0'
 def testa(ws, r, v):
     for j, x in enumerate(v, 1): c = ws.cell(r, j, x); c.font = F(bold=True, color="FFFFFF"); c.fill = TE; c.alignment = Alignment(wrap_text=True, vertical="center", horizontal="center")
-    ws.row_dimensions[r].height = 32
+    ws.row_dimensions[r].height = 54
 def riga(ws, r, v, fm=()):
     for j, x in enumerate(v, 1):
         c = ws.cell(r, j, x); c.font = F(); c.border = RI
@@ -19,7 +19,7 @@ for g, nome in FO.items():
         r = n0 + i; ap, ch = (dt.datetime.strptime(x[k], "%Y-%m-%d %H:%M") for k in ("apre", "chiude")); lordo = (x["uscita"] / x["px"] - 1) * x["d"]
         riga(ws, r, [i + 1, ap, "LONG" if x["d"] > 0 else "SHORT", x["l"], x["px"], x["stop"], x["uscita"], ch, x["esito"], f"=(H{r}-B{r})*24", lordo - x["r"], f'=IF(C{r}="LONG",G{r}/E{r}-1,1-G{r}/E{r})-K{r}', f"=SUM(L${n0}:L{r})", x["per"], f"={'Riepilogo!$B$4' if i == 0 else f'O{r-1}'}*(1+MIN(1,Riepilogo!$B$5/N{r})*L{r})", f"=O{r}/MAX(Riepilogo!$B$4,O${n0}:O{r})-1", f"=MONTH(B{r})"], [None, "dd/mm/yyyy hh:mm", None, PZ, PZ, PZ, PZ, "dd/mm/yyyy hh:mm", None, "0.0", "0.00%", PC, PC, "0.00%", US, PC, "0"])
         ws.cell(r, 12).font = F(bold=True, color="1B7F3B" if x["r"] > 0 else "B3261E")
-    larg(ws, [6, 17, 9, 11, 11, 11, 11, 17, 11, 10, 9, 12, 13, 12, 11, 12, 7]); ws.freeze_panes = "D5"; ws.auto_filter.ref = f"A4:Q{n1}"; U[g] = (nome, n0, n1)
+    larg(ws, [6, 19, 9, 11, 11, 11, 11, 19, 12, 10, 9, 12, 13, 12, 11, 12, 7]); ws.freeze_panes = "D5"; ws.auto_filter.ref = f"A4:Q{n1}"; U[g] = (nome, n0, n1)
     c = LineChart(); c.title = f"{nome}: totale % durante il 2026"; c.add_data(Reference(ws, min_col=13, min_row=n0, max_row=n1), titles_from_data=False); c.legend = None; c.height, c.width = 8, 18; c.y_axis.number_format = "0%"; c.x_axis.title = "Numero dell'operazione"; c.x_axis.delete = c.y_axis.delete = False; c.roundedCorners = False; c.title.overlay = False; c.x_axis.title.overlay = False; c.series[0].smooth = False; c.series[0].graphicalProperties.line.solidFill = "2A78D6"; c.series[0].graphicalProperties.line.width = 25400; c.x_axis.tickLblSkip = max(1, len(o) // 13); ws.add_chart(c, "S4")
 R["A1"] = "Infraday (livelli Dwell) nel 2026: BTC, 1 gennaio - 28 dicembre"; R["A1"].font = F(bold=True, size=14); R["A2"] = "Le celle gialle si possono cambiare: il conto si ricalcola."; R["A2"].font = F(italic=True, color="666666")
 for r, (a, v, f) in enumerate((("Capitale iniziale $", 60000, US), ("Rischio per operazione", .005, "0.0%"), ("Leva per la colonna «sul margine»", 10, "0")), 4): R.cell(r, 1, a).font = F(); c = R.cell(r, 2, v); c.font = F(color="0000FF"); c.fill = IN; c.number_format = f
