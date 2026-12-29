@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 import sys
+import time
 import warnings
 
 warnings.filterwarnings("ignore")
@@ -663,6 +664,8 @@ def daily() -> None:
     _soft("registro open interest dei tocchi Dwell", lambda: mod("dwell_oi").giro(DATA_DIR, now))
     # prossimi setup Dwell con ordini, stop e obiettivo, per chi opera a mano (radar/setup_dwell.py): solo pagina, nessun ordine
     report["setup_dwell"] = _soft("setup Dwell", lambda: mod("setup_dwell").giro(now))
+    # guerre, rischio geopolitico e VIX accanto ai setup (radar/geopolitica.py, 29/12/2026): solo un avviso, nessuna decisione li legge
+    if report["setup_dwell"]: report["setup_dwell"]["pesano"] = _soft("notizie che pesano", lambda: mod("geopolitica").pesano(report.get("news"), report.get("macro"), DATA_DIR, int(time.time() * 1000)))
     for k in ("levels", "liqmap", "orderbook", "preview", "cone", "livelli", "livelli_famiglie", "opzioni", "opzioni_mercato", "trx_carta", "conto_unico", "conto_opzioni", "scanner", "scommesse", "emergenti_carta", "apprendimento", "fiducia", "setup_dwell", "infraday", "palestra", "mercato", "opex", "onchain", "dollaro"):
         if report.get(k) is None:
             report.pop(k, None)

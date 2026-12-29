@@ -53,7 +53,12 @@ def correzione(V, R, fine, mon, moneta: int, m: int) -> tuple[float, float, floa
 def addestra(X, R, seme: int) -> list[dict]:
     """Alberi nel formato di voto_dwell: per nodo dato, soglia, figlio sinistro e destro (negativo = foglia −1−k); valori delle foglie."""
     import lightgbm as lgb
-    b = lgb.train({**PAR, "seed": int(seme)}, lgb.Dataset(np.asarray(X, float), np.asarray(R, float)), 200); A = []
+    return alberi(lgb.train({**PAR, "seed": int(seme)}, lgb.Dataset(np.asarray(X, float), np.asarray(R, float)), 200))
+
+
+def alberi(b) -> list[dict]:
+    """Da un modello lightgbm agli alberi letti da prevedi()."""
+    A = []
     for t in b.dump_model()["tree_info"]:
         N, V = [], []
         def giu(n):
@@ -75,13 +80,15 @@ def prevedi(alberi: list[dict], X) -> np.ndarray:
 
 
 # ---------------------------------------------------------------- tocchi di un giorno (stesse regole di radar/infraday.py e dello studio)
+def del_giorno(c: np.ndarray, h: int, cfg: LevelCfg = LevelCfg()) -> list:
+    x = c[(c[:, 0] >= (h - cfg.giorni) * G) & (c[:, 0] < h * G)]; return [float(p) for p in dwell_levels(x[:, 2], x[:, 1], x[:, 4], cfg)] if len(x) >= cfg.min_copertura * cfg.giorni * 96 else []
+
+
 def livelli(c: np.ndarray, g: int) -> tuple[list, list]:
     """(livelli del giorno g, livelli con la memoria di 60 giorni), crescenti. c: candele da 15 minuti [ms, massimo, minimo, chiusura, volume $, ...]."""
-    cfg = LevelCfg()
-    def di(h): x = c[(c[:, 0] >= (h - cfg.giorni) * G) & (c[:, 0] < h * G)]; return [float(p) for p in dwell_levels(x[:, 2], x[:, 1], x[:, 4], cfg)] if len(x) >= cfg.min_copertura * cfg.giorni * 96 else []
-    oggi = di(g); t = list(oggi)
+    oggi = del_giorno(c, g); t = list(oggi)
     for h in range(g - 1, g - MEMORIA - 1, -1):
-        for x in di(h):
+        for x in del_giorno(c, h):
             if all(abs(x / y - 1) >= UNISCI for y in t): t.append(x)
     return sorted(oggi), sorted(t)
 

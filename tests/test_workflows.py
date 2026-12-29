@@ -416,7 +416,7 @@ class TestRicontrolloR3(unittest.TestCase):
         sb = self.passo("Registro solo Binance (sola osservazione)")   # passo non bloccante dopo il giro (06/12/2026): idem
         rc = self.passo("Range settimanale sulla carta (sola osservazione)")   # idem (24/12/2026)
         pr = self.passo("Predittore dei setup Dwell (una volta al giorno)")   # idem (27/12/2026)
-        self.assertEqual(job, 32)
+        self.assertEqual(job, 36)
         self.assertEqual(pr["continue-on-error"], True)
         self.assertEqual(rc["continue-on-error"], True)
         self.assertEqual(sb["continue-on-error"], True)
