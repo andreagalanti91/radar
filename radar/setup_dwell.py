@@ -7,6 +7,7 @@ Per ogni livello: verso al tocco (da sotto = short, da sopra = long), grado e pi
 - ingresso unico 0,1% prima del livello, oppure tre ordini uguali fino allo 0,8% oltre (la scaletta dell'utente: 50.600 -> 51.000);
 - stop 1,5% oltre il livello; obiettivo 0,1% prima del livello dopo (dal 26/12/2026: è il prezzo dove parte l'operazione opposta, research/dwell_revisione), se il livello
   dista dal prezzo medio fra 0,8% e 6%, altrimenti 2%.
+Per l'utente i gradi sono due parole (29/12/2026): «forte» = VAI, «medio» e «debole» = ASPETTA; un ordine solo, tutto all'obiettivo (è la gestione che ha reso di più).
 La pagina rifà gli stessi conti col prezzo dal vivo (funzioni fra <setupDw> in dashboard_template.html, confrontate con queste in tests/test_setup_dwell.py).
 Nessun ordine viene inviato, W3.2 e Infraday sulla carta non cambiano."""
 from __future__ import annotations
@@ -68,29 +69,15 @@ def quanto(v: float, prep: str = "") -> str:
     return (("dello ", "dell'", "del ") if prep else ("lo ", "l'", "il "))[a] + n + "%"
 
 
-def ordini(p: dict) -> list[str]:
-    """Il piano in un messaggio Telegram, un dato per riga (stesse cifre della pagina Infraday)."""
-    return ["", "Ordini: " + " · ".join(f"<b>{tg.usd(o[0])}</b>" for o in p["ordini"]), f"Stop: <b>{tg.usd(p['sl'])}</b>", f"Obiettivo: <b>{tg.usd(p['tp'])}</b>",
-            f"Guadagno possibile: {p['guadagno'] / p['perdita']:.1f} volte il rischio".replace(".", ","), ""]
-
-
-def dettagli(p: dict, f: list) -> list[str]:
-    pc = lambda v: f"{'+' if v >= 0 else '−'}{abs(100 * v):.1f}%".replace(".", ",")
-    return [f"Prezzo medio se si riempiono tutti: {tg.usd(p['medio'])}. Da lì stop {pc(p['sl'] / p['medio'] - 1)}, obiettivo {pc(p['tp'] / p['medio'] - 1)}" + (f", 0,1% prima di {tg.usd(p['dopo'])}" if p["livello"] else ""),
-            f"Dal 2018, tre ordini su tocchi così: da $60.000 a {tg.usd(f[2])}"]
-
-
-def storia(f: list) -> str: return f"Nel passato: {'in utile' if f[2] > 60_000 else 'in perdita'}, {f[1]}% vinte"
-
-
-def righe(x: dict, L: list[dict], c, ora: int) -> tuple[str | None, list[str], list[str]]:
-    """(grado, righe in vista, dettagli) per l'avviso al livello (radar/dwell_vivi.py). Senza candele: (None, [], [])."""
-    d = -1 if x["lato"] == "sotto" else 1; r = corsa24(c, x["prezzo"], d, ora)
-    if r is None: return None, [], []
-    g = grado(x, r, ora); p = piano(x, d, L); f = DATI[g]["scala0"]; v = f"{'+' if r * -d >= 0 else '−'}{abs(100 * r):.1f}%".replace(".", ",")
-    perche = f"livello del giorno, corsa {v} in 24 ore" if g == "forte" else f"corsa {v} in 24 ore, serve almeno il 3% verso il livello" if g == "debole" else f"la corsa c'è ({v}), ma il livello " + ("è già stato toccato nelle ultime 24 ore" if x.get("giorno") else "non è fra quelli del giorno")
-    voto = [f"Previsione in prova: {'favorevole' if x['voto'] > 0 else 'contraria'}. Da sola non basta per saltare un tocco forte"] if g == "forte" and x.get("voto") is not None else []
-    return g, [storia(f), *ordini(p)], [f"Perché {g}: {perche}", *voto, *dettagli(p, f)]
+def avviso(l: float, d: int, L: list[dict], px: float, corsa: float) -> str:
+    """L'unico messaggio di Infraday (29/12/2026, richiesta dell'utente: «qua vai long, qua vai short»). Parte solo per i tocchi buoni: un ordine, stop, obiettivo; stesse cifre della pagina.
+    l: livello del giorno; d: +1 long, -1 short; corsa: movimento di 24 ore verso il livello."""
+    p = piano({"prezzo": l, "giorno": True}, d, L, scala=False); o = p["medio"]; f = DATI["forte"]["unico0"]; manca = (px / o - 1) * d; pc = lambda v: f"{'+' if v >= 0 else '−'}{abs(100 * v):.1f}%".replace(".", ",")
+    return "\n".join([tg.head(tg.ICON["long" if d > 0 else "short"], "BTC", f"VAI {'LONG' if d > 0 else 'SHORT'} a {tg.usd(o)}"),
+                      f"BTC è a {tg.usd(px)}, " + (f"manca {quanto(manca)}: metti un ordine limite" if manca >= .0005 else f"già oltre {quanto(manca, 'de')}" if manca <= -.0005 else "sul prezzo giusto adesso"), "",
+                      f"Stop: <b>{tg.usd(p['sl'])}</b> ({pc((p['sl'] / o - 1) * d)})", f"Obiettivo: <b>{tg.usd(p['tp'])}</b> ({pc((p['tp'] / o - 1) * d)})", "",
+                      tg.details("Se BTC non arriva a quel prezzo non entri. Se dopo 12 ore l'ordine non è scattato, toglilo" if manca > -.0005 else "Il prezzo è già passato: chi è entrato mezzo punto più in là ha chiuso in utile 33 volte su 100, non 50", f"Livello Dwell {tg.usd(l)}, raggiunto dopo un movimento {pc(-corsa * d)} in 24 ore",
+                                 f"Dal 2018 operazioni così: {f[1]} su 100 in utile, conto da $60.000 a {tg.usd(f[2])}. Nel 2025 e 2026 in pari", "Nessun ordine è stato inviato: decidi tu"), tg.foot("palestra", "Infraday")])
 
 
 def passati(c, giorni: int = 30) -> list[list]:

@@ -44,7 +44,8 @@ def liv(p, tipo="attivo", tocco=T0, lato="sotto", gia=False): return {"prezzo": 
 
 
 class Avvisi(unittest.TestCase):
-    def setUp(self): self.L = [liv(51000.0, "memoria"), liv(50000.0), liv(48000.0)]
+    def setUp(self): self.L = [liv(51000.0, "memoria"), {**liv(50000.0, tocco=None), "giorno": True}, liv(48000.0)]; self.c = np.array([[T0 - i * Q, 48000.0, 48000.0, 48000.0, 1e6] for i in range(200)][::-1])      # ieri a 48.000: 50.000 è un tocco buono
+
     def test_una_volta_finche_non_si_allontana(self):
         st, h = {}, 3_600_000; f = lambda px, ore: V.vicino(st, self.L, px, T0 + int(ore * h))
         self.assertIsNone(f(49500, 0)); self.assertEqual(f(49900, 1)["prezzo"], 50000.0); self.assertIsNone(f(49950, 1.1)); self.assertIsNone(f(49800, 30))     # mai allontanato dell'1%
@@ -57,7 +58,7 @@ class Avvisi(unittest.TestCase):
     def test_verso_dal_lato_di_arrivo(self):
         x = [liv(50000.0, lato=None, gia=True)]; st = {}
         self.assertIsNone(V.vicino(st, x, 50100, T0)); self.assertIsNone(V.vicino(st, x, 50600, T0 + Q)); y = V.vicino(st, x, 49990, T0 + 2 * Q)     # scende dall'1,2% sopra e lo attraversa di poco
-        self.assertEqual(y["lato"], "sopra"); self.assertIn("LONG", V.messaggio(y, x, 49990, T0))
+        self.assertEqual(y["lato"], "sopra")
 
     def test_livello_nato_dove_il_prezzo_e_fermo_non_avvisa(self):
         c = serie([(12, 50000), (3, 45000)]); x = [y for y in V.calcola(c) if abs(y["prezzo"] / 45000 - 1) < .006][0]
@@ -67,12 +68,10 @@ class Avvisi(unittest.TestCase):
         z = [48000] * 50 + [49900] * 2; c = np.array([[T0 + i * Q, p, p, p, 1] for i, p in enumerate(z)], float); self.assertEqual(V.arrivo(c, 50000.0), ("sotto", False))
         z += [49900] * 6; c = np.array([[T0 + i * Q, p, p, p, 1] for i, p in enumerate(z)], float); self.assertEqual(V.arrivo(c, 50000.0), ("sotto", True)); self.assertEqual(V.arrivo(c[50:], 50000.0), (None, True))
 
-    def test_messaggio_senza_livelli_oltre(self):
-        x = liv(50000.0); self.assertNotIn("Livelli dopo", V.messaggio(x, [x], 49900, T0)); self.assertIn("Livelli dopo: sotto $48.000 (−3,8%)", V.messaggio(x, [x, liv(48000.0)], 49900, T0))
 
     def test_invio_non_confermato_una_sola_ripetizione(self):
         n = []; v = V.Vivi(None, lambda t, **k: n.append(t) and False, log=lambda *_: None); st = {}; quando = []
-        with mock.patch.object(V, "candele", return_value=None), mock.patch.object(V, "calcola", return_value=self.L):
+        with mock.patch.object(V, "candele", return_value=self.c), mock.patch.object(V, "calcola", return_value=self.L):
             for i in range(20):
                 if v.passo(st, 49900, T0 + i * 20_000): quando.append(i * 20)
         self.assertEqual((len(n), quando), (2, [0, 60]))
@@ -95,20 +94,15 @@ class Avvisi(unittest.TestCase):
         with mock.patch.object(requests, "get", get), contextlib.redirect_stdout(o): runpy.run_module("radar.dwell_vivi", run_name="__main__")
         self.assertIn("dal lato", o.getvalue())
 
-    def test_messaggio(self):
-        t = V.messaggio(liv(50000.0, "memoria", T0 - 16 * G), self.L, 49900, T0)
-        for x in ("BTC · SHORT a $50.000", "manca lo 0,2%", "in memoria", "16 giorni fa", "sopra $51.000", "sotto $48.000", "nessun ordine è stato inviato"): self.assertIn(x, t)
-        self.assertIn("BTC · LONG a $50.000", V.messaggio(liv(50000.0, lato="sopra"), self.L, 49990, T0))    # conta da dove arriva, non se lo ha già sfiorato
-        self.assertEqual(V._eta(T0 - 4_300_000, T0), "un'ora fa")
 
     def test_ogni_avviso_ha_il_suono(self):
         k = []; v = V.Vivi(None, lambda t, **o: k.append(o) or True, log=lambda *_: None)
-        with mock.patch.object(V, "candele", return_value=None), mock.patch.object(V, "calcola", return_value=[liv(50000.0, "memoria")]): v.passo({}, 49900, T0)
+        with mock.patch.object(V, "candele", return_value=self.c), mock.patch.object(V, "calcola", return_value=self.L): v.passo({}, 49900, T0)
         self.assertEqual(k, [{}])
 
     def test_passo_ricalcola_ogni_15_minuti_e_regge_la_rete_ferma(self):
         n, inv = [], []; v = V.Vivi(None, lambda t, **k: inv.append(t) or True, log=lambda *_: None); ora = T0
-        with mock.patch.object(V, "candele", side_effect=lambda o, g, prima=None: n.append(o)), mock.patch.object(V, "calcola", return_value=self.L):
+        with mock.patch.object(V, "candele", side_effect=lambda o, g, prima=None: n.append(o) or self.c), mock.patch.object(V, "calcola", return_value=self.L):
             for i in range(90): v.passo({}, 49000, ora + i * 20_000)
         self.assertEqual(len(n), 2)
         with mock.patch.object(V, "candele", side_effect=OSError): v.passo({}, 49900, ora + 40 * 60_000); v.passo({}, 49900, ora + V.SCADUTI_MS + G)

@@ -8,15 +8,13 @@ Regola (identica allo studio research/dwell_copertura, ramo di ricerca; non si c
 - conto di carta 60.000 $, rischio 0,5% a operazione. Costi: 0,02% con ordine limite, 0,07% a mercato, 0,03% al giorno sui long.
 
 Il motore legge solo candele da 1 minuto CHIUSE (Binance spot) ed è deterministico: il giro orario (data/infraday.json, per la pagina) e la sentinella
-(stato in cache, per gli avvisi) arrivano agli stessi numeri. Avvisi: ordine da preparare, ingresso, uscita. RADAR_INFRADAY_AVVISI=0 li spegne.
+(stato in cache, per gli avvisi) arrivano agli stessi numeri. Un solo avviso per operazione: «VAI LONG/SHORT a…» (radar/setup_dwell.py); ingresso e uscita sulla carta si registrano senza messaggi. RADAR_INFRADAY_AVVISI=0 li spegne.
 Nessun ordine viene inviato, W3.2 non cambia."""
 from __future__ import annotations
 import json, os, time
 from datetime import datetime, timezone
 from pathlib import Path
-from zoneinfo import ZoneInfo
 import numpy as np
-from . import telegram as tg
 from .dwell_levels import LevelCfg
 from .dwell_vivi import URL, SPENTI, _finestra, candele
 
@@ -26,7 +24,6 @@ CAPITALE, RISCHIO, STOP, OB, OB_MIN, OB_MAX = 60_000.0, .005, .015, .02, .008, .
 ANTICIPO, CORSA, DURATA, RIPOSO, LATO_MIN = .001, .03, 14_400, 1_440, 60      # gli ultimi tre in minuti
 CM, CT, FU, LEVA = .0002, .0007, .0003, 10
 AVVISO, FRESCO_IN, FRESCO_OUT = .008, 15 * M, 6 * 3_600_000                   # avviso d'ordine entro lo 0,8% (81% degli ingressi 2018-26 preceduto da avviso, mediana 30 minuti); ingresso annunciato entro 15 minuti, uscita entro 6 ore
-ROMA = ZoneInfo("Europe/Rome")
 # storico rigiocato con questo stesso motore (research/dwell_infraday, ramo di ricerca)
 RIF = {"n": 528, "vinte": 47, "fine": 84457, "pct": 40.8, "calo": -8.9, "pf": 1.25, "anni": [[2018, 120, 0.9, 559], [2019, 57, 0.8, 489], [2020, 55, 8.6, 5236], [2021, 120, 13.9, 9242], [2022, 57, 2.3, 1726], [2023, 19, -0.1, -41], [2024, 47, 11.1, 8567], [2025, 27, 0.3, 252], [2026, 26, -1.8, -1573]], "vinta": 2.22, "persa": -1.59, "ore": 2.5, "dal": "01/01/2018", "al": "24/12/2026"}
 
@@ -142,40 +139,20 @@ def aggiorna(st: dict, ora: int, get, prima: np.ndarray | None = None) -> tuple[
     return ev, K[-1500:], px
 
 
-# ---------------------------------------------------------------- messaggi
-def _pc(x: float, n: int = 1) -> str: return f"{'+' if x >= 0 else '−'}{abs(100 * x):.{n}f}%".replace(".", ",")
-def _sg(x: float) -> str: return ("+" if x >= 0 else "−") + tg.usd(abs(x))
-def _ora(t: int) -> str: return f"{datetime.fromtimestamp(t / 1000, ROMA):%H:%M}"
+# ---------------------------------------------------------------- avviso
 def nozionale(conto: float) -> float: return conto * min(1.0, RISCHIO / (STOP + CM + CT))
 
 
-def messaggio(e: dict, conto: float) -> str:
-    """Formato comune (radar/telegram.py). «prepara» è per chi opera a mano: stesso piano della pagina e dell'avviso al livello (radar/setup_dwell.py). Ingresso e uscita
-    raccontano la prova su carta, che usa un ordine solo: si chiamano sempre «Prova su carta» e arrivano senza suono."""
-    v = "LONG" if e.get("d", 0) > 0 else "SHORT"; d, p = e["d"], e["px"]
-    if e["tipo"] == "pronto":
-        from . import setup_dwell as sd
-        f = sd.DATI["forte"]["scala0"]; P = sd.piano({"prezzo": e["livello"], "giorno": True}, d, [{"prezzo": x, "giorno": True} for x in e["lv"]])
-        return "\n".join([tg.head("⏳", "BTC", f"prepara {'uno' if d < 0 else 'un'} {v} a {tg.usd(e['livello'])}"), f"Prezzo ora: {tg.usd(e['adesso'])}, manca {sd.quanto(e['livello'] / e['adesso'] - 1)}", "Tocco forte. " + sd.storia(f), *sd.ordini(P),
-                          tg.details(f"Perché forte: livello del giorno, corsa {_pc(e['corsa'])} in 24 ore", *sd.dettagli(P, f), "Sono ordini limite: se il prezzo non li tocca non si entra", "È un avviso: nessun ordine è stato inviato"), tg.foot("palestra", "Infraday")])
-    if e["tipo"] == "ingresso":
-        n = nozionale(conto); return "\n".join([tg.head("📝", None, f"Prova su carta · {v} BTC a {tg.usd(p)}"), f"Aperta alle {_ora(e['entrata'])}, conto simulato", "", f"Stop: {tg.usd(p * (1 - d * STOP))} ({_sg(-n * (STOP + CM + CT))})", f"Obiettivo: {tg.usd(p * (1 + d * e['ob']))} ({_sg(n * (e['ob'] - 2 * CM))})", "",
-                                                 tg.details("Serve a misurare la strategia: nessun ordine è stato inviato", "Usa un ordine solo, con stop e obiettivo suoi: per operare vale il piano dell'avviso al livello", f"Conto {tg.usd(conto)}, posizione {tg.usd(n)}, margine {tg.usd(n / LEVA)} a x{LEVA}")])
-    n = {"stop": "stop raggiunto", "obiettivo": "obiettivo raggiunto", "tempo": "chiusa dopo 10 giorni"}[e["perche"]]
-    return "\n".join([tg.head("🎯" if e["utile"] > 0 else "🛑", None, f"Prova su carta · {v} BTC chiuso: {_sg(e['utile'])}"), f"Alle {_ora(e['uscita'])}, {n}", "", f"Da {tg.usd(p)} a {tg.usd(e['px_uscita'])} ({_pc(e['px_uscita'] / p - 1)})", f"Conto simulato: {tg.usd(conto)}", "",
-                      tg.details("Serve a misurare la strategia: nessun ordine è stato inviato", f"Rendimento {_pc(e['r'], 2)} sul prezzo, costi compresi; {_pc(e['r'] * LEVA)} sul margine a x{LEVA}")])
-
-
 class Avvisi:
-    """Dentro la sentinella: motore a ogni giro (~20 secondi) e messaggi. st["infraday"] = {"s": stato, "pronti": [[ms, livello]]}."""
+    """Dentro la sentinella: motore a ogni giro (~20 secondi) e avviso. st["infraday"] = {"s": stato, "pronti": [[ms, livello]]}."""
     def __init__(self, get, invia, dati: Path | None = None, log=print): self.get, self.invia, self.log, self.dati, self.K, self.attesa = get, invia, log, dati, None, 0; self.acceso = os.environ.get("RADAR_INFRADAY_AVVISI", "1").strip().lower() not in SPENTI; self.coda: list = []
 
-    def _manda(self, testo: str, suono: bool = True) -> None:
-        if not self.invia(testo, disable_notification=not suono): self.coda.append([testo, suono])
+    def _manda(self, testo: str) -> None:
+        if not self.invia(testo): self.coda.append(testo)
 
-    def _ripeti(self) -> None:                          # una sola ripetizione, con lo stesso suono
+    def _ripeti(self) -> None:                          # una sola ripetizione
         vecchi, self.coda = self.coda, []
-        for t, suono in vecchi: self.invia(t, disable_notification=not suono)
+        for t in vecchi: self.invia(t)
 
     def passo(self, st: dict, ora: int) -> list[dict]:
         if not self.acceso or ora < self.attesa: return []
@@ -189,9 +166,10 @@ class Avvisi:
         except Exception as e: self.attesa = ora + 60_000; self.log(f"[infraday] giro non riuscito ({type(e).__name__}: {e})"); return []   # noqa: BLE001
         s, fatti = z["s"], []; self._ripeti()
         for e in ev:
-            if ora - e["uscita" if e["tipo"] == "uscita" else "entrata"] <= (FRESCO_OUT if e["tipo"] == "uscita" else FRESCO_IN): self._manda(messaggio(e, s["conto"] if e["tipo"] == "uscita" else e["conto"]), suono=False); fatti.append(e)
+            if ora - e["uscita" if e["tipo"] == "uscita" else "entrata"] <= (FRESCO_OUT if e["tipo"] == "uscita" else FRESCO_IN): fatti.append(e)      # la prova su carta si registra e basta: nessun messaggio (29/12/2026)
+        from . import setup_dwell as sd
         z["pronti"] = [x for x in z["pronti"] if ora - x[0] < RIPOSO * M]; p = pronto(s, self.K, px, s["livelli"].get(str(ora // G), []), ora)
-        if p and not any(abs(p["livello"] / x[1] - 1) < .005 for x in z["pronti"]): e = {"tipo": "pronto", **p, "adesso": px, "lv": s["livelli"][str(ora // G)]}; self._manda(messaggio(e, s["conto"])); z["pronti"].append([ora, p["livello"]]); fatti.append(e)
+        if p and not any(abs(p["livello"] / x[1] - 1) < .005 for x in z["pronti"]): e = {"tipo": "pronto", **p}; self._manda(sd.avviso(p["livello"], p["d"], [{"prezzo": x, "giorno": True} for x in s["livelli"][str(ora // G)]], px, p["corsa"] * -p["d"])); z["pronti"].append([ora, p["livello"]]); fatti.append(e)
         for e in fatti: self.log(f"[infraday] {e['tipo']} {'long' if e['d'] > 0 else 'short'} {e['px']:.0f}")
         return fatti
 
