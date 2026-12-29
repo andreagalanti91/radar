@@ -71,14 +71,16 @@ class NelBrowser(_Base):
             t = pg.locator("#scEntB .mvR").nth(i).inner_text()
             for w in ("Entrata", "SL (stop)", "TP", "nessuno"):
                 self.assertIn(w, t)
+        pg.click("#scEnt details summary")                              # spiegazione e lista dei movimenti: chiuse, un tocco (29/12/2026)
         self.assertIn("W3.2 non ha un prezzo d'obiettivo", pg.inner_text("#scEnt"))
+        pg.click("#scMov summary")
         self.assertTrue(pg.is_visible("#scMovB"))
         self.assertEqual(self.errs, [])
         pg.close()
 
     def test_menu_altro(self):
         pg = self.apri("#altro", 400)
-        self.assertEqual(pg.evaluate("[...document.querySelectorAll('#v-altro a')].map(a => a.getAttribute('href'))"), ["#wallet", "#seguiti", "#simulatore", "#palestra", "#confronto"])
+        self.assertEqual(pg.evaluate("[...document.querySelectorAll('#v-altro a')].map(a => a.getAttribute('href'))"), ["#notizie", "#opzioni", "#wallet", "#seguiti", "#simulatore", "#palestra", "#confronto", "#popeye"])
         self.assertTrue(pg.evaluate("[...document.querySelectorAll('.tabbar a')].every(a => { const r = a.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.height >= 44; })"))
         pg.evaluate("location.hash = '#simulatore'")
         pg.wait_for_function("!document.getElementById('v-simulatore').hidden")

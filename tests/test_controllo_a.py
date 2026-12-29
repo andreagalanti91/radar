@@ -683,7 +683,7 @@ class ScannerFonti(Pagina):
 
     def moneta(self, pg, t):
         pg.evaluate("document.getElementById('sheet').open && closeSheet()")
-        pg.click("#scTb-monete")                                                      # lista unica nella scheda Monete (21/12/2026)
+        pg.evaluate("location.hash = '#scanner/monete'"); pg.wait_for_selector("#scPosB .scRowB")                                                      # lista unica nella scheda Monete (21/12/2026)
         pg.click(f'#scPosB .scRowB[data-t="{t}"]')
         pg.wait_for_selector(f'#sheetB .scCoin[data-t="{t}"]')
         pg.evaluate("document.querySelectorAll('#sheetB details').forEach(d => d.open = true)")
@@ -722,7 +722,7 @@ class ScannerFonti(Pagina):
     def test_a24_uscita_per_distribuzione_provvisoria(self):
         pg = self.scanner()
         SPIEGA = "decisa con il funding di un altro exchange: può cambiare quando arriva l'archivio"
-        pg.click("#scTb-movimenti")
+        pg.click("#scTb-segnali")
         usc = pg.inner_text('#scUscB .mvR[data-t="UPX"]').replace("\n", " ")          # Uscite: motivo in parole, dichiarata provvisoria
         self.assertIn("futures affollati (distribuzione) (provvisoria)", usc)
         self.assertIn("decisa con il funding di un altro exchange: può cambiare quando arriva l'archivio", pg.inner_text("#scUscB"))
@@ -746,7 +746,7 @@ class ScannerFonti(Pagina):
         self.assertIn("chiusura di domenica da OKX, provvisoria", txt)
         self.assertNotIn("chiusura di domenica da", self.moneta(pg, "BTC"))
         pg.evaluate("closeSheet()")
-        pg.click("#scTb-guida")                                                       # fonti nella scheda Guida (21/12/2026)
+        pg.click("#scInfoB")                                                       # fonti nella scheda Guida (21/12/2026)
         pg.evaluate("document.querySelectorAll('#scFonB details').forEach(d => d.open = true)")
         fonti = self.visibile(pg, "#scFonB")
         self.assertIn("chiusura di domenica da OKX per 1 moneta senza spot", fonti)
@@ -820,7 +820,7 @@ class Lievi(Pagina):
         pg = self.pagina("sc", vista="scanner/monete", ora="2026-12-04T12:00:00Z")
         pg.wait_for_selector("#scPosB .scRowB")
         self.assertNotIn("200 crypto", T)
-        self.assertIn("142 monete della top 200", pg.inner_text("#v-scanner .scTop"))
+        self.assertIn("142 della top 200", pg.inner_text("#scPosP"))
         pg.click('#scPosB .scRowB[data-t="JST"]')
         pg.wait_for_selector("#sheet[open]")
         txt = pg.inner_text("#sheetB").replace("\n", " ")
@@ -1021,7 +1021,7 @@ class Revisione(Pagina):
         dlg = pg.inner_text("#wkDlg")
         self.assertIn("Valore alla chiusura del 03/12", dlg)                          # era "Valore alla chiusura 03/12"
         pg = ScannerFonti.scanner(self)
-        pg.click("#scTb-movimenti")
+        pg.click("#scTb-segnali")
         txt = pg.inner_text("#scUscB").replace("\n", " ")
         self.assertIn("Uscita provvisoria, decisa con il funding di un altro exchange: può cambiare quando arriva l'archivio.", txt)
         self.assertNotIn("Provvisoria: decisa", T)                                    # due volte i due punti nella stessa frase
@@ -1381,7 +1381,7 @@ class Ricontrollo(Pagina):
 
     def test_l2_l1_l10_testi(self):
         """R1 · L2: «alle 01:03» senza UTC · L1: barre «Short simili» senza dire che cosa misurano · L10: righe +$79 e +$68, totale +$148."""
-        pg = self.pagina("ox", vista="opzioni")
+        pg = self.pagina("ox", vista="opzioni", ora="2026-12-04T18:10:00Z")   # orologio fisso: dal 25/12 il contratto di prova è scaduto e l'ora non si mostra più
         import re
         ore = [r for r in self.visibile(pg, "#v-opzioni").split("\n") if re.search(r"\b\d\d:\d\d\b", r)]
         self.assertGreaterEqual(len(ore), 1, ore)                                     # 22/12/2026: l'ora del dato sta nel titolo della pagina

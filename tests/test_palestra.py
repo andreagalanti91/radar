@@ -151,8 +151,8 @@ def avvio():
 
 
 class Pagina(unittest.TestCase):
-    def test_scheda(self):
-        v = T[T.index('<div class="view" id="v-palestra"'):T.index('<div class="view" id="v-metodo"')]; self.assertIn('id="paCard"', v); self.assertEqual(T.count('id="paCard"'), 1); self.assertIn('if (ok === "palestra") lazyView("brevi", "lzPal"', T); self.assertIn('Dati non disponibili', T[T.index('function renderPalestra'):][:900]); i = T.index("function renderPalestra"); self.assertLess(T.rindex("/*@parte:brevi*/", 0, i), i); self.assertGreater(T.index("/*@fine:brevi*/"), i); self.assertIn("nessun ordine viene inviato", T[i:i + 7000])
+    def test_pagina(self):
+        v = T[T.index('<div class="view" id="v-palestra"'):T.index('<div class="view" id="v-metodo"')]; self.assertIn('id="sdW"', v); self.assertIn('if (ok === "palestra") lazyView("brevi", "lzPal"', T)
 
     def test_aggancio_e_nessun_avviso(self):
         s = (ROOT / "radar" / "cli.py").read_text(); self.assertGreater(s.index('report["palestra"]'), s.index('report["weekly_eth"]')); self.assertIn('"palestra", "mercato"', s); m = (ROOT / "radar" / "palestra.py").read_text().lower(); self.assertNotIn("telegram", m); r = copy.deepcopy(REP); avvio(); self.assertEqual(r, REP)

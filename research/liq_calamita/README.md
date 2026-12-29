@@ -1,4 +1,4 @@
-# Le liquidazioni attirano il prezzo? Seconda prova · 25/12/2026 · lezione 158
+# Le liquidazioni attirano il prezzo? Seconda prova · 25/12/2026 · lezione 162
 
 **Verdetto: no, non in modo utilizzabile.** Nessuna delle 4 prove principali passa, né su BTC né su ETH. Resta un effetto molto piccolo
 nelle prime 4 ore, troppo raro per operarci. Regole scritte prima dei risultati (PREREG.md). W3.2 non cambia.

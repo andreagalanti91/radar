@@ -209,7 +209,7 @@ class NelBrowser(unittest.TestCase):
             self.assertNotIn("Solo da osservare", pg.inner_text("#v-seguiti"))
             pg.click(f"#sgW [data-w='{W4}']")
             pg.wait_for_function("document.querySelector('#sgHead') && document.querySelector('#sgChi').innerText.includes('0x99b8')", timeout=8000)
-            pg.wait_for_function("document.querySelector('#sgTab_pos small').innerText === '1'", timeout=8000)
+            pg.wait_for_function(f"document.querySelector('#sgTab_pos small').innerText === '{len(self.docs[W4]['posizioni'])}'", timeout=8000)      # dai dati: il wallet apre e chiude
             self.assertIn("Solo da osservare", pg.inner_text("#sgChi"))
             sf = pg.eval_on_selector_all("#sgW button", "B => B.map(b => getComputedStyle(b).backgroundColor)")
             self.assertNotEqual(sf[0], sf[1])                          # la scelta si vede, non solo per i lettori di schermo

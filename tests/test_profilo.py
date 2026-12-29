@@ -296,8 +296,8 @@ class NelBrowser(unittest.TestCase):
               const tb = t.getBoundingClientRect(), ab = a.getBoundingClientRect();
               return { sw: t.scrollWidth, cw: t.clientWidth, x: t.scrollLeft, cls: t.className, inView: ab.left >= tb.left - 1 && ab.right <= tb.right + 1,
                        labels: [...t.querySelectorAll('a')].filter(x => !x.hidden).map(x => [x.textContent.trim(), x.offsetWidth, x.offsetHeight, x.scrollWidth <= x.clientWidth]) }; }""")
-            self.assertTrue(r["inView"])                                           # voce attiva in vista (7 voci dal 22/12/2026)
-            self.assertEqual([x[0] for x in r["labels"]], ["Oggi", "Posizioni", "Opzioni", "Scanner", "Grafico", "Notizie", "Altro"])
+            self.assertTrue(r["inView"])                                           # voce attiva in vista (Notizie accende Altro, 29/12/2026)
+            self.assertEqual([x[0] for x in r["labels"]], ["Oggi", "Posizioni", "Scanner", "Grafico", "Altro"])
             for name, wd, ht, fits in r["labels"]:
                 self.assertGreaterEqual(wd, 44, name)
                 self.assertGreaterEqual(ht, 44, name)

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 import sys
+import time
 import warnings
 
 warnings.filterwarnings("ignore")
@@ -557,6 +558,9 @@ def daily() -> None:
     # Dwell Levels (radar/dwell_levels.py, definizione di research/dwell_levels PREREG par. 4): candele 15m perp chiuse prima della
     # mezzanotte UTC, livelli fissi per il giorno, linee del Grafico con interruttore. Solo mappa (lezione 140): nessun avviso, W3.2 non cambia
     report["dwell_levels"] = _soft("Dwell Levels (Grafico)", lambda: mod("dwell_levels").giro(now, data_dir=DATA_DIR))
+    # tutti i livelli di adesso, memoria di 60 giorni e livelli dell'utente compresi (radar/dwell_vivi.py, 25/12/2026)
+    if isinstance(report["dwell_levels"], dict) and "livelli" in report["dwell_levels"]:
+        report["dwell_levels"]["vivi"] = _soft("Dwell vivi (Grafico)", lambda: mod("dwell_vivi").giro(now))
     report["derivati"] = cz_summary
     # pre-analisi della prossima decisione W3 (chiusura della domenica) con i dati di oggi: solo lettura (radar/preview.py)
     report["preview"] = _soft("pre-analisi W3", lambda: mod("preview").build(f, report)) if wcur else None
@@ -653,7 +657,16 @@ def daily() -> None:
     # palestra giornaliera sulla carta (radar/palestra.py, research/palestra): dieci regole con TP ≤ 15% e SL ≤ 10% che imparano ogni
     # giorno; operano solo le titolari, in un conto di carta a parte. Nessun ordine, nessun avviso, W3.2 non cambia
     report["palestra"] = _soft("palestra giornaliera", lambda: mod("palestra").giro(report, DATA_DIR, now))
-    for k in ("levels", "liqmap", "orderbook", "preview", "cone", "livelli", "livelli_famiglie", "opzioni", "opzioni_mercato", "trx_carta", "conto_unico", "conto_opzioni", "scanner", "scommesse", "emergenti_carta", "apprendimento", "fiducia", "palestra", "mercato", "opex", "onchain", "dollaro"):
+    # Infraday sulla carta (radar/infraday.py, 25/12/2026): Dwell da livello a livello su BTC, conto di carta 60.000 $; gli avvisi partono dalla
+    # sentinella. Nessun ordine, W3.2 non cambia
+    report["infraday"] = _soft("Infraday", lambda: mod("infraday").giro(DATA_DIR, now))
+    # registro silenzioso dell'open interest ai tocchi forti Dwell (radar/dwell_oi.py, 27/12/2026): un giorno intero per volta, solo dati, niente pagina né avvisi
+    _soft("registro open interest dei tocchi Dwell", lambda: mod("dwell_oi").giro(DATA_DIR, now))
+    # prossimi setup Dwell con ordini, stop e obiettivo, per chi opera a mano (radar/setup_dwell.py): solo pagina, nessun ordine
+    report["setup_dwell"] = _soft("setup Dwell", lambda: mod("setup_dwell").giro(now))
+    # guerre, rischio geopolitico e VIX accanto ai setup (radar/geopolitica.py, 29/12/2026): solo un avviso, nessuna decisione li legge
+    if report["setup_dwell"]: report["setup_dwell"]["pesano"] = _soft("notizie che pesano", lambda: mod("geopolitica").pesano(report.get("news"), report.get("macro"), DATA_DIR, int(time.time() * 1000)))
+    for k in ("levels", "liqmap", "orderbook", "preview", "cone", "livelli", "livelli_famiglie", "opzioni", "opzioni_mercato", "trx_carta", "conto_unico", "conto_opzioni", "scanner", "scommesse", "emergenti_carta", "apprendimento", "fiducia", "setup_dwell", "infraday", "palestra", "mercato", "opex", "onchain", "dollaro"):
         if report.get(k) is None:
             report.pop(k, None)
     # v2: solo stato e storico per la dashboard (messaggi Telegram di v2 eliminati il 25/11/2026; il calcolo degli eventi, mai
@@ -669,6 +682,8 @@ def daily() -> None:
     # un messaggio al giorno (st["eventi_azioni"]["sera"] a invio confermato), interruttore RADAR_EVENTI_AVVISI
     if report.get("eventi_azioni"):
         _soft("avviso Telegram degli eventi sulle azioni", lambda: mod("eventi_azioni").avviso_sera(report, _now(), st))
+        # promemoria degli sblocchi pesanti di ANT, 5 e 2 giorni di borsa prima (richiesta dell'utente del 29/12/2026)
+        _soft("promemoria Telegram degli sblocchi", lambda: mod("eventi_azioni").avviso_sblocchi(report, _now(), st))
         _soft("stato dopo l'avviso degli eventi sulle azioni", _save_state, st)
     # riepilogo giornaliero "Oggi" (W3 + contesto + riga di salute), interruttore RADAR_DAILY_BRIEF
     _soft("riepilogo giornaliero", daily_brief, report, st, _now(), data_until, health=hl)

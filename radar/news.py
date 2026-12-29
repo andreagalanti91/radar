@@ -39,11 +39,20 @@ ASSETS = {
     "SOL": (r"\b(solana|sol)\b", 2),
     "TAO": (r"\b(bittensor|tao)\b", 2),
 }
+# Guerre e geopolitica (29/12/2026, richiesta dell'utente dopo l'attacco USA a Cuba, finito sotto «mercato»): vale SOLO nel titolo, perché nel testo «guerra» compare in troppi
+# articoli generici. Restano fuori gli usi figurati (price war, stablecoin wars, war on crypto, strike price, strikes a deal)
+_PAESI = r"(us|u\.s\.?|usa|israel\w*|russia\w*|iran\w*|china|chinese|trump|pentagon|nato|cuba\w*|havana|ukrain\w*|kyiv|moscow|tehran|taiwan\w*|venezuela\w*|north korea\w*|syria\w*|lebanon|yemen|houthis?)"
+_COLPI = r"(strikes?|struck|attacks?|attacked|bomb(s|ed|ing)?)(?! (a |an |the )?(\w+ )?(deals?|agreements?|prices?|balance))"
+GEO = (r"\b(air ?strikes?|missiles?|troops|invasion|invad(es?|ed|ing)|warfare|ceasefire|geopolitic\w*|hormuz|nuclear (tests?|weapons?|strikes?|sites?)|naval blockade|"
+       r"military (strikes?|actions?|operations?|attacks?|facilit\w+)|(?<!price )(?<!trade )(?<!bidding )(?<!turf )(?<!culture )(?<!currency )(?<!crypto )(?<!fee )(?<!stablecoin )war(?! (on|chests?|rooms?))|"
+       r"guerra|invasione|missili|bombardament\w*)\b"
+       rf"|\b{_PAESI}\b[^.:;]{{0,20}}\b{_COLPI}\b|\b{_COLPI} (on|against|in|contro|a) (the )?{_PAESI}\b")
 # Temi, in ordine di priorità (il primo che compare nel titolo dà il gruppo; altrimenti il primo nel riassunto).
 # Punti: peso se nel titolo, 1 se solo nel riassunto. Macro vale da solo (muove BTC anche senza nominarlo).
 THEMES = {
     "sicurezza": (r"\b(hack(s|ed|ers?)?|exploit\w*|breach\w*|phishing|stolen|drained|outage|insolven\w*|bankrupt\w*|"
                   r"withdrawals? (paused|halted|suspended|frozen)|attacco|furto)\b", 2),
+    "geo": (GEO, 4),
     "macro": (r"\b(fed|fomc|powell|federal reserve|inflation|cpi|pce|rate (cuts?|hikes?|increase|decision)|interest rates?|"
               r"treasur(y|ies) yields?|yields?|dollar index|dxy|recession|jobs report|payrolls?|nfp|unemployment|gdp|tariffs?|"
               r"ecb|boj|bank of japan|nasdaq|s&p 500|wall street|equities|stock market|tech (rout|selloff|stocks)|"
@@ -56,7 +65,7 @@ THEMES = {
                 r"on-?chain|exchange reserves?|miners?|hashrate|sell-?off|rally|crash\w*|plunge\w*|surge\w*|slump\w*|"
                 r"tumble\w*|slides?|all-time high|bear(ish)? market|bull(ish)? market|bearish|bullish|prezzo|calo|rialzo)\b", 1),
 }
-THEME_LABELS = {"macro": "Macro e banche centrali", "etf": "ETF e flussi", "regole": "Regolamentazione",
+THEME_LABELS = {"geo": "Guerre e geopolitica", "macro": "Macro e banche centrali", "etf": "ETF e flussi", "regole": "Regolamentazione",
                 "sicurezza": "Exchange e sicurezza", "mercato": "Mercato"}
 # Parole forti nel titolo (+2): storicamente muovono il prezzo. Un attacco conta solo se tocca un grande exchange, uno
 # stablecoin principale o un asset seguito (EXCHANGES o ASSETS nel titolo).
@@ -186,7 +195,7 @@ def classify(item: dict) -> dict:
         score += THEMES[theme][1]
         why.append(f"{THEME_LABELS[theme]} +{THEMES[theme][1]}")
     else:
-        theme = next((k for k, (rx, _) in THEMES.items() if re.search(rx, full)), None)
+        theme = next((k for k, (rx, _) in THEMES.items() if k != "geo" and re.search(rx, full)), None)
         if theme:
             score += 1
             why.append(f"{THEME_LABELS[theme]} nel testo +1")
@@ -203,11 +212,11 @@ def classify(item: dict) -> dict:
     if re.search(PROMO, full):
         group, reason = "via", "promozionale"
     elif (not re.search(CRYPTO, full) and not re.search(MINOR, full) and not re.search(MINOR_TICKERS, f" {title} ")
-          and theme != "macro" and not in_title):
+          and theme not in ("macro", "geo") and not in_title):
         group, reason = "via", "fuori tema"
     elif not in_title and theme != "macro" and (re.search(MINOR, tl) or re.search(MINOR_TICKERS, f" {title} ")):
         reason = "altcoin minore"
-    elif score >= SOGLIA and (in_title or theme in ("macro", "etf", "regole", "sicurezza")):
+    elif score >= SOGLIA and (in_title or theme in ("macro", "geo", "etf", "regole", "sicurezza")):
         group = "noi"
     item = dict(item, assets=in_title or in_body, theme=theme or "mercato", rel=score, why=why, group=group)
     if reason:
@@ -239,6 +248,7 @@ def dedupe(items: list[dict], hours: int = 72) -> list[dict]:
         d = datetime.fromisoformat(it["date"])
         for k in out:
             if (abs((datetime.fromisoformat(k["date"]) - d).total_seconds()) <= hours * 3600
+                    and (it.get("theme") == "geo") == (k.get("theme") == "geo")      # una notizia di guerra non si perde sotto un titolo che parla d'altro
                     and any(same_story(t, it["title"]) for t in k["_titles"])):
                 k["_titles"].append(it["title"])
                 if it["source"] != k["source"] and it["source"] not in k.setdefault("also", []):

@@ -6,7 +6,7 @@ TITOLI SEGUITI (lista dinamica, `titoli`)
   a) mercati TradFi HIP-3 su cui i wallet seguiti hanno posizioni o ordini (data/seguiti/<indirizzo>.json, nomi da elenco.json);
   b) tutti i mercati TradFi elencati su Hyperliquid (perpDexs + meta per dex + perpConciseAnnotations per la categoria; le
      categorie "crypto" restano fuori), una volta al giorno;
-  c) LISTA_FISSA: S&P 500, Nasdaq-100 e le mega-cap USA (più COIN e MSTR, legate a BTC).
+  c) LISTA_FISSA: S&P 500, Nasdaq-100 e le mega-cap USA (più COIN e MSTR, legate a BTC, e ANT, chiesta dall'utente il 29/12/2026).
   Simbolo HIP-3 → ticker reale: MAPPA_HIP3 (dichiarata e testata); azioni USA non elencate = stesso simbolo (campo "mappa":
   "stesso simbolo"); indici, materie prime, valute e tassi senza voce = "non mappata" (nessun ticker inventato).
   Le notizie per titolo si scaricano solo per (a) e (c) (i titoli "prioritari"); per (b) valgono eventi d'indice e trimestrali.
@@ -44,6 +44,12 @@ AVVISO «LA SERA PRIMA»: avviso_sera(report, ora, st) alle 20:00–20:59 di Rom
   (st["eventi_azioni"]["sera"] = giorno di Roma, scritto solo a invio confermato), con gli eventi ad alto impatto di domani sui
   titoli seguiti (ingresso/uscita da un indice, anche quando domani è la chiusura in cui operano i fondi indice; trimestrale;
   lockup; quotazione). Nessun evento = nessun messaggio. Interruttore RADAR_EVENTI_AVVISI (predefinito "1").
+
+SBLOCCHI DI ANT (richiesta dell'utente del 29/12/2026: «metti alert su ant devo shortare qualche giorno prima di entrambi gli
+  sblocchi»): SBLOCCHI, tabella scritta a mano (il prospetto SEC non è leggibile in automatico). I due sblocchi pesanti dipendono
+  dai risultati: data ufficiale in "risultati" quando Anthropic la annuncia; altrimenti stima di Alpha Vantage; altrimenti il
+  termine ultimo. Ogni evento dice quale delle tre vale. avviso_sblocchi: due promemoria Telegram per ciascuno dei due (5 e 2
+  giorni di borsa prima), un solo invio per promemoria e per data. Promemoria, non segnale: nessun effetto su W3.2.
 """
 from __future__ import annotations
 
@@ -181,8 +187,27 @@ LISTA_FISSA = {
     "AAPL": ("Apple", "azione USA", "AAPL"), "MSFT": ("Microsoft", "azione USA", "MSFT"), "NVDA": ("Nvidia", "azione USA", "NVDA"),
     "GOOGL": ("Alphabet", "azione USA", "GOOGL"), "AMZN": ("Amazon", "azione USA", "AMZN"), "META": ("Meta Platforms", "azione USA", "META"),
     "TSLA": ("Tesla", "azione USA", "TSLA"), "AVGO": ("Broadcom", "azione USA", "AVGO"), "COIN": ("Coinbase", "azione USA", "COIN"),
-    "MSTR": ("Strategy", "azione USA", "MSTR"),
+    "MSTR": ("Strategy", "azione USA", "MSTR"), "ANT": ("Anthropic", "azione USA", "ANT"),
 }
+
+# ---------------------------------------------------------------- sblocchi di ANT (lockup dopo la quotazione del 19/11/2026)
+# Quantità massime vendibili. Fonti lette il 29/12/2026: ecmsource.com e ceoeconomy.com, concordi fra loro, che citano il prospetto
+# 424(b)(4) del 18/11/2026; il prospetto stesso rifiuta la lettura automatica. "risultati": (data, "dopo la chiusura" | "prima
+# dell'apertura") SOLO da comunicato di Anthropic o SEC, mai da stime. "trimestre": come nel calendario di Alpha Vantage.
+PROSPETTO_ANT = "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm"
+SBLOCCHI = [
+    {"id": "ant-2027-01-05", "ticker": "ANT", "quante": "303 milioni", "data": "2027-01-05"},
+    {"id": "ant-2027-01-19", "ticker": "ANT", "quante": "353 milioni", "data": "2027-01-19"},
+    {"id": "ant-2027-02-02", "ticker": "ANT", "quante": "353 milioni", "data": "2027-02-02"},
+    {"id": "ant-risultati-2026", "ticker": "ANT", "quante": "1,7 miliardi", "risultati": None, "trimestre": "2026-12-31",
+     "dopo": "risultati 2026", "entro": "2027-04-02", "promemoria": True},   # bilancio annuale da depositare entro il 31/03
+    {"id": "ant-risultati-t1-2027", "ticker": "ANT", "quante": "3,0 miliardi", "risultati": None, "trimestre": "2027-03-31",
+     "dopo": "risultati del 1° trimestre 2027", "entro": "2027-05-17", "promemoria": True},   # 180° giorno dal prospetto
+]
+PROMEMORIA_GG = (5, 2)             # giorni di borsa prima dello sblocco
+FESTE_BORSA = {date.fromisoformat(d) for d in (   # borsa USA chiusa, 2027
+    "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25",
+    "2027-12-24")}
 INDICI = {"NDX": "Nasdaq-100", "SPX": "S&P 500"}
 
 
@@ -692,6 +717,51 @@ def eventi_da_notizie(notizie: list[dict], info: dict[str, dict]) -> list[dict]:
     return out
 
 
+def di_borsa(d: date) -> bool:
+    return d.weekday() < 5 and d not in FESTE_BORSA
+
+
+def giorni_borsa_fra(da: date, a: date) -> int:
+    """Giorni di borsa dopo "da" fino ad "a" compreso (0 se "a" non è nel futuro)."""
+    return sum(di_borsa(da + timedelta(days=k)) for k in range(1, (a - da).days + 1))
+
+
+def secondo_giorno_pieno(risultati: date, momento: str | None) -> date:
+    """Secondo giorno di borsa pieno dopo i risultati: se escono prima dell'apertura quel giorno è il primo, altrimenti (dopo la
+    chiusura o orario ignoto) si parte dal giorno dopo."""
+    d, n = risultati - timedelta(days=1 if momento == "prima dell'apertura" else 0), 0
+    while n < 2:
+        d += timedelta(days=1)
+        n += di_borsa(d)
+    return d
+
+
+def eventi_sblocchi(righe: list[dict], tabella: list[dict] | None = None) -> list[dict]:
+    """Eventi "lockup" dalla tabella SBLOCCHI. certezza: "fissata" | "ufficiale" | "stimata" | "al più tardi"."""
+    out = []
+    for s in SBLOCCHI if tabella is None else tabella:
+        ris, cert, nota = None, "fissata", "Data fissata dal prospetto."
+        if s.get("data"):
+            d = s["data"]
+        else:
+            r = next((x for x in righe if x["ticker"] == s["ticker"] and x.get("trimestre") == s["trimestre"]), None)
+            if s.get("risultati"):
+                ris, mom, cert = s["risultati"][0], s["risultati"][1], "ufficiale"
+                nota = f"Secondo giorno di borsa pieno dopo i {s['dopo']}, annunciati per il {_gg(ris)}."
+            elif r:
+                ris, mom, cert = r["data"], {"pre-market": "prima dell'apertura"}.get(r.get("momento") or ""), "stimata"
+                nota = f"Data stimata: secondo giorno di borsa dopo i {s['dopo']}, previsti il {_gg(ris)} da Alpha Vantage, non da Anthropic."
+            else:
+                cert, nota = "al più tardi", f"Data non ancora nota: secondo giorno di borsa dopo i {s['dopo']}. Questo è il termine ultimo."
+            d = min(secondo_giorno_pieno(date.fromisoformat(ris), mom).isoformat(), s["entro"]) if ris else s["entro"]
+        breve = f"sblocco fino a {s['quante']} di azioni" + ("" if cert in ("fissata", "ufficiale") else f" (data {cert})")
+        out.append({"data": d, "ora": "orario non indicato", "tipo": "lockup", "tipo_it": ETICHETTA["lockup"],
+                    "titolo": f"{s['ticker']}: {breve}", "tickers": [s["ticker"]], "impatto": "alto", "fonte": "prospetto, da fonti secondarie",
+                    "link": PROSPETTO_ANT, "nota": nota + " Quantità massima vendibile, non venduta.", "id": s["id"], "breve": breve,
+                    "certezza": cert, "risultati": ris, "promemoria": bool(s.get("promemoria"))})
+    return out
+
+
 # ---------------------------------------------------------------- titoli seguiti
 def leggi_seguiti(data_dir: Path) -> list[dict]:
     """Wallet seguiti: [{"nome", "aggiornato_il", "mercati": {mercato: "posizione short"|"ordine"}}]; file mancanti saltati."""
@@ -980,7 +1050,9 @@ def giro(data_dir: Path = DATA_DIR, now=None, get=None, env=None, budget_s: floa
     oggi = now.astimezone(NY).date()
     fine = (oggi + timedelta(days=ORIZZONTE_GG)).isoformat()
     ev = (ribilanciamenti(oggi) + eventi_da_indici(grezzi_idx, info, controlli)
-          + eventi_da_trimestrali([r for r in righe if r["ticker"] in info], info) + eventi_da_notizie(cl, info))
+          + eventi_da_trimestrali([r for r in righe if r["ticker"] in info], info) + eventi_sblocchi(righe)
+          # lockup di un titolo in tabella: vale la tabella, non la data letta in un titolo di giornale
+          + [e for e in eventi_da_notizie(cl, info) if e["tipo"] != "lockup" or e["tickers"][0] not in {s["ticker"] for s in SBLOCCHI}])
     lontano = (oggi + timedelta(days=PIU_AVANTI_GG)).isoformat()
     visti, prossimi, piu_avanti = set(), [], []
     for e in sorted(ev, key=lambda e: (e["data"], {"alto": 0, "medio": 1, "basso": 2}[e["impatto"]], e["titolo"])):
@@ -992,7 +1064,7 @@ def giro(data_dir: Path = DATA_DIR, now=None, get=None, env=None, budget_s: floa
         e["nome"] = (info.get(e["tickers"][0]) or {}).get("nome") if e["tickers"] else None
         if e["data"] <= fine:
             prossimi.append(e)
-        elif e["data"] <= lontano and e["impatto"] == "alto" and e["tipo"] in TIPI_AVVISO:
+        elif (e["data"] <= lontano or e.get("id")) and e["impatto"] == "alto" and e["tipo"] in TIPI_AVVISO:
             piu_avanti.append(e)
 
     salva(data_dir, cache)
@@ -1051,7 +1123,7 @@ def testo_sera(eventi: list[tuple[dict, str]], domani: str) -> str:
             stima = f" · stima EPS {e['stima_eps']:.2f}".replace(".", ",") if isinstance(e.get("stima_eps"), (int, float)) else ""
             r = f"{chi} · trimestrale ({tg.esc(e.get('ora') or 'orario non indicato')}){stima}"
         else:
-            r = f"{chi} · {tg.esc(e.get('tipo_it', e['tipo']).lower())}"
+            r = f"{chi} · {tg.esc(e.get('breve') or e.get('tipo_it', e['tipo']).lower())}"
         perche = "; ".join(p for p in e.get("perche") or [] if not p.startswith("mercato su"))
         righe.append("• " + r + (f"\n   <i>{tg.esc(perche)}</i>" if perche else ""))
     fonti = [f'<a href="{html.escape(e["link"], quote=True)}">{tg.esc(e["tickers"][0])} · {tg.esc(e["fonte"])}</a>' for e, _ in eventi if e.get("link")]
@@ -1086,3 +1158,52 @@ def avviso_sera(report: dict, ora, st: dict | None = None, send=None, env=None) 
         return True
     print("[eventi_azioni] avviso della sera non confermato da Telegram: si riprova al prossimo giro della fascia")
     return False
+
+
+# ---------------------------------------------------------------- promemoria Telegram «qualche giorno prima» degli sblocchi pesanti
+def testo_sblocco(e: dict, mancano: int) -> str:
+    from . import telegram as tg
+    tk, cert = e["tickers"][0], e.get("certezza")
+    quando = {"ufficiale": "", "stimata": " (data stimata, non ufficiale)", "al più tardi": " (termine ultimo: può essere già avvenuto)"}.get(cert, "")
+    righe = [f"• <b>{tg.esc(tk)}</b> · {tg.esc(e['breve'].split(' (data')[0])}",
+             f"• Quando: <b>{_gg(e['data'])}</b>{quando}, fra {mancano} {'giorno' if mancano == 1 else 'giorni'} di borsa"]
+    if e.get("risultati"):
+        righe.append(f"• Risultati: {_gg(e['risultati'])}. Uno short aperto prima li attraversa: il prezzo può saltare in entrambi i versi")
+    righe.append("• Promemoria chiesto da te: decidere se aprire lo short, con stop e importo già fissati")
+    return tg.msg(tg.head("📅", tk, "sblocco azioni in arrivo"), *righe,
+                  tg.details("Azioni vendibili non vuol dire vendute, e la data è nota al mercato.",
+                             "Allo sblocco del 15/12/2026 il titolo è salito: 113,90 $ il 10/12, 136,88 $ il 17/12."),
+                  "Promemoria: non è un segnale.", tg.foot("notizie", "Notizie"))
+
+
+def avviso_sblocchi(report: dict, ora, st: dict | None = None, send=None, env=None) -> int:
+    """Promemoria per gli eventi con "promemoria": il primo da 5 giorni di borsa prima, il secondo da 2, fra le 14:00 e le 21:59 di
+    Roma nei giorni di borsa. Marcatore st["eventi_azioni"]["sblocchi"][id|data|soglia] solo a invio confermato: se la data cambia
+    il promemoria riparte. Data comunicata tardi = parte solo quello della fascia in corso. Restituisce i messaggi inviati."""
+    if not avvisi_attivi(env) or st is None:
+        return 0
+    loc = _utc(ora).astimezone(ROMA)
+    blocco = (report or {}).get("eventi_azioni")
+    if not 14 <= loc.hour < 22 or not di_borsa(loc.date()) or not isinstance(blocco, dict):
+        return 0
+    n = 0
+    for e in (blocco.get("prossimi") or []) + (blocco.get("piu_avanti") or []):
+        if not e.get("promemoria"):
+            continue
+        mancano = giorni_borsa_fra(loc.date(), date.fromisoformat(e["data"]))
+        soglia = min((g for g in PROMEMORIA_GG if 1 <= mancano <= g), default=None)
+        if soglia is None:
+            continue
+        s = st.get(KEY_STATO) or {}
+        k = f"{e['id']}|{e['data']}|{soglia}"
+        if k in (s.get("sblocchi") or {}):
+            continue
+        if send is None:
+            from . import telegram as tg
+            send = tg.send
+        if send(testo_sblocco(e, mancano)):
+            st[KEY_STATO] = dict(s, sblocchi=dict(s.get("sblocchi") or {}, **{k: loc.date().isoformat()}))
+            n += 1
+        else:
+            print("[eventi_azioni] promemoria dello sblocco non confermato da Telegram: si riprova al prossimo giro")
+    return n

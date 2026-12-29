@@ -1,0 +1,91 @@
+== V1 · respinta · Holm 1
+  sviluppo  {'n': 774, 'vinte': 18.0, 'r_medio': -0.289, 'r_tot': -224.1, 'pf': 0.64, 't': -3.84, 'conto': 895, 'calo': 91.4, 'senza3': -267.7, 'vincita': 2.83, 'perdita': -0.97, 'placebo': -0.196, 'p': 0.8821}
+  prova     {'n': 219, 'vinte': 21.9, 'r_medio': -0.182, 'r_tot': -39.8, 'pf': 0.78, 't': -1.2, 'conto': 6373, 'calo': 47.6, 'senza3': -75.8, 'vincita': 2.9, 'perdita': -1.05, 'placebo': -0.21, 'p': 0.3986}
+  dal2021   {'n': 704, 'vinte': 20.2, 'r_medio': -0.224, 'r_tot': -158.0, 'pf': 0.72, 't': -2.67, 'conto': 1731, 'calo': 82.7, 'senza3': -203.7, 'vincita': 2.87, 'perdita': -1.01, 'placebo': -0.219, 'p': 0.5125}
+  tutto     {'n': 993, 'vinte': 18.8, 'r_medio': -0.266, 'r_tot': -263.8, 'pf': 0.67, 't': -3.93, 'conto': 571, 'calo': 94.3, 'senza3': -310.9, 'vincita': 2.85, 'perdita': -0.99, 'placebo': -0.199, 'p': 0.8232}
+  h4        {'n': 213, 'vinte': 14.1, 'r_medio': -0.436, 'r_tot': -92.9, 'pf': 0.47, 't': -3.38, 'conto': 3790, 'calo': 63.0, 'senza3': -113.0, 'vincita': 2.78, 'perdita': -0.96, 'placebo': -0.156, 'p': 0.978}
+  h1        {'n': 780, 'vinte': 20.1, 'r_medio': -0.219, 'r_tot': -170.9, 'pf': 0.72, 't': -2.79, 'conto': 1505, 'calo': 84.9, 'senza3': -218.0, 'vincita': 2.86, 'perdita': -1.0, 'placebo': -0.211, 'p': 0.5075}
+  short     {'n': 582, 'vinte': 15.5, 'r_medio': -0.387, 'r_tot': -225.4, 'pf': 0.54, 't': -4.58, 'conto': 928, 'calo': 91.5, 'senza3': -266.6, 'vincita': 2.94, 'perdita': -1.0, 'placebo': -0.216, 'p': 0.977}
+  long      {'n': 411, 'vinte': 23.6, 'r_medio': -0.094, 'r_tot': -38.4, 'pf': 0.87, 't': -0.84, 'conto': 6150, 'calo': 49.2, 'senza3': -78.0, 'vincita': 2.76, 'perdita': -0.98, 'placebo': -0.176, 'p': 0.1788}
+  BTC       {'n': 513, 'vinte': 17.0, 'r_medio': -0.296, 'r_tot': -152.0, 'pf': 0.66, 't': -2.78, 'conto': 1882, 'calo': 83.3, 'senza3': -199.1, 'vincita': 3.33, 'perdita': -1.04, 'placebo': -0.268, 'p': 0.5524}
+  ETH       {'n': 480, 'vinte': 20.8, 'r_medio': -0.233, 'r_tot': -111.8, 'pf': 0.68, 't': -2.87, 'conto': 3032, 'calo': 69.7, 'senza3': -143.3, 'vincita': 2.43, 'perdita': -0.93, 'placebo': -0.126, 'p': 0.8681}
+  altre     {'n': 2808, 'vinte': 20.3, 'r_medio': -0.298, 'r_tot': -837.5, 'pf': 0.66, 't': -3.32, 'conto': -12, 'calo': 157.6, 'senza3': -940.1, 'vincita': 2.81, 'perdita': -1.09}
+  anni      2018: -24.8 (105) · 2019: -46.3 (89) · 2020: -34.8 (95) · 2021: -30.0 (160) · 2022: -74.5 (100) · 2023: +12.0 (108) · 2024: -25.7 (117) · 2025: +8.4 (106) · 2026: -48.1 (113)
+  vicini    tocco 0,25: -0.195/-0.1 · tocco 0,75: -0.175/-0.227 · rapporto 2: -0.249/-0.159 · rapporto 4: -0.329/-0.223 · costi doppi: -0.512/-0.43
+  motivi    {'stop': 457, 'chiusura fuori dal range': 357, 'obiettivo': 76, 'stop in pari': 67, 'tempo': 36}
+== V2 · respinta · Holm 1
+  sviluppo  {'n': 460, 'vinte': 17.4, 'r_medio': -0.157, 'r_tot': -72.2, 'pf': 0.74, 't': -2.36, 'conto': 4636, 'calo': 56.9, 'senza3': -92.9, 'vincita': 2.52, 'perdita': -0.72, 'placebo': -0.079, 'p': 0.8531}
+  prova     {'n': 117, 'vinte': 21.4, 'r_medio': -0.106, 'r_tot': -12.4, 'pf': 0.84, 't': -0.68, 'conto': 8691, 'calo': 22.6, 'senza3': -30.1, 'vincita': 2.57, 'perdita': -0.83, 'placebo': -0.122, 'p': 0.4476}
+  dal2021   {'n': 407, 'vinte': 20.1, 'r_medio': -0.104, 'r_tot': -42.4, 'pf': 0.83, 't': -1.35, 'conto': 6237, 'calo': 39.7, 'senza3': -64.0, 'vincita': 2.53, 'perdita': -0.77, 'placebo': -0.1, 'p': 0.5015}
+  tutto     {'n': 577, 'vinte': 18.2, 'r_medio': -0.147, 'r_tot': -84.6, 'pf': 0.76, 't': -2.37, 'conto': 4029, 'calo': 59.7, 'senza3': -106.2, 'vincita': 2.53, 'perdita': -0.74, 'placebo': -0.087, 'p': 0.8232}
+  h4        {'n': 166, 'vinte': 15.7, 'r_medio': -0.198, 'r_tot': -32.9, 'pf': 0.69, 't': -1.69, 'conto': 7061, 'calo': 32.5, 'senza3': -48.6, 'vincita': 2.87, 'perdita': -0.77, 'placebo': -0.077, 'p': 0.7902}
+  h1        {'n': 411, 'vinte': 19.2, 'r_medio': -0.126, 'r_tot': -51.7, 'pf': 0.79, 't': -1.73, 'conto': 5707, 'calo': 42.9, 'senza3': -73.3, 'vincita': 2.42, 'perdita': -0.73, 'placebo': -0.092, 'p': 0.6643}
+  short     {'n': 346, 'vinte': 14.5, 'r_medio': -0.278, 'r_tot': -96.1, 'pf': 0.58, 't': -3.68, 'conto': 3694, 'calo': 63.1, 'senza3': -116.5, 'vincita': 2.63, 'perdita': -0.77, 'placebo': -0.099, 'p': 0.981}
+  long      {'n': 231, 'vinte': 23.8, 'r_medio': 0.05, 'r_tot': 11.5, 'pf': 1.09, 't': 0.48, 'conto': 10906, 'calo': 16.9, 'senza3': -6.5, 'vincita': 2.44, 'perdita': -0.7, 'placebo': -0.069, 'p': 0.1049}
+  BTC       {'n': 322, 'vinte': 18.0, 'r_medio': -0.147, 'r_tot': -47.3, 'pf': 0.77, 't': -1.7, 'conto': 6001, 'calo': 49.1, 'senza3': -67.2, 'vincita': 2.71, 'perdita': -0.78, 'placebo': -0.116, 'p': 0.6134}
+  ETH       {'n': 255, 'vinte': 18.4, 'r_medio': -0.147, 'r_tot': -37.4, 'pf': 0.74, 't': -1.67, 'conto': 6714, 'calo': 36.8, 'senza3': -56.6, 'vincita': 2.31, 'perdita': -0.7, 'placebo': -0.051, 'p': 0.8492}
+  altre     {'n': 1387, 'vinte': 19.8, 'r_medio': -0.153, 'r_tot': -212.6, 'pf': 0.74, 't': -3.96, 'conto': 1035, 'calo': 92.6, 'senza3': -241.0, 'vincita': 2.25, 'perdita': -0.74}
+  anni      2018: -6.2 (61) · 2019: -19.6 (55) · 2020: -16.4 (54) · 2021: -6.4 (99) · 2022: -8.6 (58) · 2023: +3.0 (51) · 2024: -18.0 (82) · 2025: +11.2 (56) · 2026: -23.6 (61)
+  vicini    tocco 0,25: -0.058/-0.18 · tocco 0,75: -0.163/-0.136 · rapporto 2: -0.147/-0.137 · rapporto 4: -0.212/-0.09 · costi doppi: -0.256/-0.255
+  motivi    {'chiusura fuori dal range': 267, 'stop': 205, 'obiettivo': 47, 'stop in pari': 35, 'tempo': 23}
+== V3 · respinta · Holm 0.5595
+  sviluppo  {'n': 167, 'vinte': 25.7, 'r_medio': 0.102, 'r_tot': 17.0, 'pf': 1.2, 't': 0.84, 'conto': 11619, 'calo': 14.3, 'senza3': 1.3, 'vincita': 2.41, 'perdita': -0.7, 'placebo': -0.034, 'p': 0.1119}
+  prova     {'n': 58, 'vinte': 17.2, 'r_medio': -0.189, 'r_tot': -11.0, 'pf': 0.7, 't': -0.89, 'conto': 8895, 'calo': 18.7, 'senza3': -28.1, 'vincita': 2.57, 'perdita': -0.76, 'placebo': -0.124, 'p': 0.6194}
+  dal2021   {'n': 164, 'vinte': 25.0, 'r_medio': 0.06, 'r_tot': 9.9, 'pf': 1.11, 't': 0.47, 'conto': 10800, 'calo': 18.7, 'senza3': -8.6, 'vincita': 2.46, 'perdita': -0.74, 'placebo': -0.088, 'p': 0.1009}
+  tutto     {'n': 225, 'vinte': 23.6, 'r_medio': 0.027, 'r_tot': 6.0, 'pf': 1.05, 't': 0.25, 'conto': 10335, 'calo': 18.7, 'senza3': -12.4, 'vincita': 2.44, 'perdita': -0.72, 'placebo': -0.057, 'p': 0.1978}
+  h4        {'n': 64, 'vinte': 28.1, 'r_medio': 0.213, 'r_tot': 13.6, 'pf': 1.38, 't': 0.92, 'conto': 11340, 'calo': 9.7, 'senza3': -2.0, 'vincita': 2.75, 'perdita': -0.78, 'placebo': -0.041, 'p': 0.1119}
+  h1        {'n': 161, 'vinte': 21.7, 'r_medio': -0.047, 'r_tot': -7.6, 'pf': 0.91, 't': -0.41, 'conto': 9114, 'calo': 14.1, 'senza3': -24.9, 'vincita': 2.28, 'perdita': -0.69, 'placebo': -0.064, 'p': 0.4266}
+  short     {'n': 122, 'vinte': 16.4, 'r_medio': -0.189, 'r_tot': -23.1, 'pf': 0.69, 't': -1.46, 'conto': 7842, 'calo': 21.6, 'senza3': -39.4, 'vincita': 2.58, 'perdita': -0.73, 'placebo': -0.04, 'p': 0.8571}
+  long      {'n': 103, 'vinte': 32.0, 'r_medio': 0.283, 'r_tot': 29.1, 'pf': 1.6, 't': 1.67, 'conto': 13179, 'calo': 9.4, 'senza3': 12.3, 'vincita': 2.36, 'perdita': -0.7, 'placebo': -0.078, 'p': 0.008}
+  BTC       {'n': 121, 'vinte': 20.7, 'r_medio': -0.086, 'r_tot': -10.4, 'pf': 0.86, 't': -0.59, 'conto': 8877, 'calo': 18.0, 'senza3': -26.8, 'vincita': 2.63, 'perdita': -0.79, 'placebo': -0.1, 'p': 0.4426}
+  ETH       {'n': 104, 'vinte': 26.9, 'r_medio': 0.158, 'r_tot': 16.4, 'pf': 1.35, 't': 1.03, 'conto': 11642, 'calo': 8.9, 'senza3': -0.1, 'vincita': 2.28, 'perdita': -0.62, 'placebo': -0.008, 'p': 0.1329}
+  altre     {'n': 606, 'vinte': 22.8, 'r_medio': -0.101, 'r_tot': -61.3, 'pf': 0.82, 't': -1.73, 'conto': 5095, 'calo': 55.9, 'senza3': -86.3, 'vincita': 2.09, 'perdita': -0.75}
+  anni      2018: -5.2 (21) · 2019: +2.5 (22) · 2020: -1.2 (18) · 2021: -1.0 (28) · 2022: -3.8 (26) · 2023: +18.3 (24) · 2024: +7.3 (28) · 2025: +6.0 (18) · 2026: -17.0 (40)
+  vicini    tocco 0,25: 0.355/-0.16 · tocco 0,75: 0.07/-0.15 · rapporto 2: 0.039/-0.219 · rapporto 4: 0.088/-0.139 · costi doppi: 0.005/-0.333
+  motivi    {'chiusura fuori dal range': 102, 'stop': 70, 'obiettivo': 27, 'stop in pari': 18, 'tempo': 8}
+== V4 · respinta · Holm 1
+  sviluppo  {'n': 342, 'vinte': 16.4, 'r_medio': -0.169, 'r_tot': -57.9, 'pf': 0.69, 't': -2.51, 'conto': 5459, 'calo': 49.9, 'senza3': -73.6, 'vincita': 2.27, 'perdita': -0.65, 'placebo': -0.072, 'p': 0.9041}
+  prova     {'n': 86, 'vinte': 22.1, 'r_medio': -0.123, 'r_tot': -10.6, 'pf': 0.79, 't': -0.77, 'conto': 8916, 'calo': 14.5, 'senza3': -25.8, 'vincita': 2.11, 'perdita': -0.76, 'placebo': -0.092, 'p': 0.5574}
+  dal2021   {'n': 299, 'vinte': 19.4, 'r_medio': -0.138, 'r_tot': -41.4, 'pf': 0.75, 't': -1.78, 'conto': 6438, 'calo': 35.6, 'senza3': -57.9, 'vincita': 2.2, 'perdita': -0.7, 'placebo': -0.087, 'p': 0.7393}
+  tutto     {'n': 428, 'vinte': 17.5, 'r_medio': -0.16, 'r_tot': -68.4, 'pf': 0.71, 't': -2.55, 'conto': 4867, 'calo': 52.0, 'senza3': -84.9, 'vincita': 2.23, 'perdita': -0.67, 'placebo': -0.076, 'p': 0.9041}
+  h4        {'n': 118, 'vinte': 17.8, 'r_medio': -0.054, 'r_tot': -6.4, 'pf': 0.91, 't': -0.36, 'conto': 9237, 'calo': 24.7, 'senza3': -22.1, 'vincita': 2.98, 'perdita': -0.71, 'placebo': -0.059, 'p': 0.4515}
+  h1        {'n': 310, 'vinte': 17.4, 'r_medio': -0.2, 'r_tot': -62.0, 'pf': 0.63, 't': -3.08, 'conto': 5270, 'calo': 47.3, 'senza3': -76.2, 'vincita': 1.94, 'perdita': -0.65, 'placebo': -0.083, 'p': 0.9421}
+  short     {'n': 250, 'vinte': 14.0, 'r_medio': -0.271, 'r_tot': -67.8, 'pf': 0.54, 't': -3.57, 'conto': 4981, 'calo': 51.3, 'senza3': -84.1, 'vincita': 2.27, 'perdita': -0.69, 'placebo': -0.084, 'p': 0.977}
+  long      {'n': 178, 'vinte': 22.5, 'r_medio': -0.003, 'r_tot': -0.6, 'pf': 0.99, 't': -0.03, 'conto': 9773, 'calo': 16.6, 'senza3': -15.3, 'vincita': 2.2, 'perdita': -0.64, 'placebo': -0.066, 'p': 0.2537}
+  BTC       {'n': 237, 'vinte': 15.2, 'r_medio': -0.244, 'r_tot': -57.7, 'pf': 0.59, 't': -2.97, 'conto': 5508, 'calo': 50.0, 'senza3': -72.1, 'vincita': 2.32, 'perdita': -0.7, 'placebo': -0.102, 'p': 0.9431}
+  ETH       {'n': 191, 'vinte': 20.4, 'r_medio': -0.056, 'r_tot': -10.7, 'pf': 0.89, 't': -0.58, 'conto': 8838, 'calo': 20.0, 'senza3': -27.2, 'vincita': 2.15, 'perdita': -0.62, 'placebo': -0.044, 'p': 0.5225}
+  altre     {'n': 980, 'vinte': 19.5, 'r_medio': -0.118, 'r_tot': -116.1, 'pf': 0.78, 't': -2.85, 'conto': 2886, 'calo': 78.5, 'senza3': -135.2, 'vincita': 2.13, 'perdita': -0.66}
+  anni      2018: -4.5 (41) · 2019: -11.1 (48) · 2020: -11.5 (40) · 2021: -18.1 (72) · 2022: -2.8 (42) · 2023: -2.2 (35) · 2024: -7.7 (64) · 2025: +2.4 (37) · 2026: -13.0 (49)
+  vicini    tocco 0,25: -0.077/-0.23 · tocco 0,75: -0.196/-0.133 · rapporto 2: -0.149/-0.152 · rapporto 4: -0.272/-0.154 · costi doppi: -0.263/-0.259
+  motivi    {'chiusura fuori dal range': 229, 'stop': 124, 'obiettivo': 31, 'stop in pari': 25, 'tempo': 19}
+== V5 · respinta · Holm 0.3474
+  sviluppo  {'n': 127, 'vinte': 25.2, 'r_medio': 0.147, 'r_tot': 18.7, 'pf': 1.33, 't': 1.11, 'conto': 11886, 'calo': 10.5, 'senza3': 3.0, 'vincita': 2.36, 'perdita': -0.6, 'placebo': -0.05, 'p': 0.0579}
+  prova     {'n': 42, 'vinte': 19.0, 'r_medio': -0.12, 'r_tot': -5.0, 'pf': 0.78, 't': -0.53, 'conto': 9468, 'calo': 12.0, 'senza3': -18.3, 'vincita': 2.23, 'perdita': -0.67, 'placebo': -0.114, 'p': 0.4855}
+  dal2021   {'n': 119, 'vinte': 24.4, 'r_medio': 0.081, 'r_tot': 9.6, 'pf': 1.17, 't': 0.58, 'conto': 10863, 'calo': 12.0, 'senza3': -6.9, 'vincita': 2.32, 'perdita': -0.64, 'placebo': -0.091, 'p': 0.1019}
+  tutto     {'n': 169, 'vinte': 23.7, 'r_medio': 0.081, 'r_tot': 13.6, 'pf': 1.17, 't': 0.71, 'conto': 11254, 'calo': 12.0, 'senza3': -2.9, 'vincita': 2.33, 'perdita': -0.62, 'placebo': -0.066, 'p': 0.0809}
+  h4        {'n': 48, 'vinte': 31.2, 'r_medio': 0.44, 'r_tot': 21.1, 'pf': 1.94, 't': 1.55, 'conto': 12239, 'calo': 6.8, 'senza3': 5.4, 'vincita': 2.91, 'perdita': -0.68, 'placebo': -0.068, 'p': 0.015}
+  h1        {'n': 121, 'vinte': 20.7, 'r_medio': -0.062, 'r_tot': -7.5, 'pf': 0.87, 't': -0.56, 'conto': 9195, 'calo': 11.3, 'senza3': -20.0, 'vincita': 1.98, 'perdita': -0.59, 'placebo': -0.065, 'p': 0.4765}
+  short     {'n': 90, 'vinte': 18.9, 'r_medio': 0.018, 'r_tot': 1.6, 'pf': 1.04, 't': 0.11, 'conto': 10062, 'calo': 7.8, 'senza3': -14.7, 'vincita': 2.71, 'perdita': -0.61, 'placebo': -0.048, 'p': 0.3077}
+  long      {'n': 79, 'vinte': 29.1, 'r_medio': 0.152, 'r_tot': 12.0, 'pf': 1.34, 't': 0.93, 'conto': 11185, 'calo': 6.6, 'senza3': -2.3, 'vincita': 2.05, 'perdita': -0.63, 'placebo': -0.086, 'p': 0.037}
+  BTC       {'n': 90, 'vinte': 18.9, 'r_medio': -0.138, 'r_tot': -12.4, 'pf': 0.76, 't': -0.97, 'conto': 8766, 'calo': 17.1, 'senza3': -25.3, 'vincita': 2.29, 'perdita': -0.7, 'placebo': -0.089, 'p': 0.6254}
+  ETH       {'n': 79, 'vinte': 29.1, 'r_medio': 0.329, 'r_tot': 26.0, 'pf': 1.92, 't': 1.82, 'conto': 12838, 'calo': 6.3, 'senza3': 9.5, 'vincita': 2.36, 'perdita': -0.51, 'placebo': -0.039, 'p': 0.016}
+  altre     {'n': 435, 'vinte': 22.3, 'r_medio': -0.101, 'r_tot': -44.1, 'pf': 0.81, 't': -1.71, 'conto': 6227, 'calo': 44.9, 'senza3': -59.8, 'vincita': 1.88, 'perdita': -0.67}
+  anni      2018: -2.4 (18) · 2019: +6.1 (19) · 2020: +0.3 (13) · 2021: -1.6 (23) · 2022: -1.1 (17) · 2023: +9.1 (15) · 2024: +8.3 (22) · 2025: +4.8 (11) · 2026: -9.8 (31)
+  vicini    tocco 0,25: 0.321/-0.384 · tocco 0,75: 0.005/-0.047 · rapporto 2: 0.072/-0.153 · rapporto 4: 0.116/-0.048 · costi doppi: 0.059/-0.253
+  motivi    {'chiusura fuori dal range': 90, 'stop': 39, 'obiettivo': 20, 'stop in pari': 13, 'tempo': 7}
+== V6 · respinta · Holm 0.6592
+  sviluppo  {'n': 99, 'vinte': 60.6, 'r_medio': 0.032, 'r_tot': 3.2, 'pf': 1.08, 't': 0.34, 'conto': 10278, 'calo': 8.9, 'senza3': -2.7, 'vincita': 0.71, 'perdita': -1.02, 'placebo': -0.059, 'p': 0.1648}
+  prova     {'n': 42, 'vinte': 45.2, 'r_medio': -0.127, 'r_tot': -5.3, 'pf': 0.77, 't': -0.72, 'conto': 9455, 'calo': 13.7, 'senza3': -12.6, 'vincita': 0.94, 'perdita': -1.01, 'placebo': -0.065, 'p': 0.6314}
+  dal2021   {'n': 116, 'vinte': 59.5, 'r_medio': 0.036, 'r_tot': 4.2, 'pf': 1.09, 't': 0.39, 'conto': 10367, 'calo': 13.7, 'senza3': -3.5, 'vincita': 0.76, 'perdita': -1.02, 'placebo': -0.059, 'p': 0.1419}
+  tutto     {'n': 141, 'vinte': 56.0, 'r_medio': -0.015, 'r_tot': -2.2, 'pf': 0.97, 't': -0.18, 'conto': 9718, 'calo': 13.7, 'senza3': -10.2, 'vincita': 0.77, 'perdita': -1.01, 'placebo': -0.061, 'p': 0.2807}
+  h4        {'n': 33, 'vinte': 54.5, 'r_medio': 0.067, 'r_tot': 2.2, 'pf': 1.14, 't': 0.32, 'conto': 10199, 'calo': 6.3, 'senza3': -5.2, 'vincita': 1.0, 'perdita': -1.06, 'placebo': -0.047, 'p': 0.2597}
+  h1        {'n': 108, 'vinte': 56.5, 'r_medio': -0.04, 'r_tot': -4.4, 'pf': 0.91, 't': -0.45, 'conto': 9528, 'calo': 8.8, 'senza3': -10.3, 'vincita': 0.7, 'perdita': -1.0, 'placebo': -0.065, 'p': 0.3676}
+  short     {'n': 65, 'vinte': 53.8, 'r_medio': -0.007, 'r_tot': -0.5, 'pf': 0.98, 't': -0.06, 'conto': 9921, 'calo': 7.0, 'senza3': -6.3, 'vincita': 0.82, 'perdita': -0.98, 'placebo': -0.073, 'p': 0.2887}
+  long      {'n': 76, 'vinte': 57.9, 'r_medio': -0.022, 'r_tot': -1.7, 'pf': 0.95, 't': -0.19, 'conto': 9795, 'calo': 8.3, 'senza3': -9.1, 'vincita': 0.72, 'perdita': -1.05, 'placebo': -0.05, 'p': 0.4066}
+  BTC       {'n': 69, 'vinte': 52.2, 'r_medio': -0.091, 'r_tot': -6.3, 'pf': 0.81, 't': -0.74, 'conto': 9358, 'calo': 11.2, 'senza3': -13.4, 'vincita': 0.76, 'perdita': -1.02, 'placebo': -0.057, 'p': 0.6134}
+  ETH       {'n': 72, 'vinte': 59.7, 'r_medio': 0.057, 'r_tot': 4.1, 'pf': 1.14, 't': 0.49, 'conto': 10385, 'calo': 5.1, 'senza3': -1.8, 'vincita': 0.78, 'perdita': -1.01, 'placebo': -0.064, 'p': 0.1548}
+  altre     {'n': 378, 'vinte': 54.8, 'r_medio': -0.036, 'r_tot': -13.5, 'pf': 0.92, 't': -0.72, 'conto': 8586, 'calo': 31.5, 'senza3': -20.2, 'vincita': 0.77, 'perdita': -1.01}
+  anni      2018: -1.3 (5) · 2019: -1.4 (12) · 2020: -3.6 (8) · 2021: +4.8 (14) · 2022: +2.7 (14) · 2023: -0.4 (23) · 2024: +2.4 (23) · 2025: +1.3 (26) · 2026: -6.6 (16)
+  vicini    tocco 0,25: -0.131/-0.32 · tocco 0,75: 0.091/-0.199 · rapporto 2: 0.032/-0.127 · rapporto 4: 0.032/-0.127 · costi doppi: -0.036/-0.202
+  motivi    {'obiettivo': 80, 'stop': 54, 'chiusura fuori dal range': 5, 'tempo': 2}
+candidata V3, migliorata: None

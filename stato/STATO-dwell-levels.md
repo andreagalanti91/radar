@@ -23,3 +23,8 @@ Attendere gli agenti; PREREG da committare prima del via.
 
 ## Chiusura (14/12/2026)
 Pubblicato con run 49253631640 (commit a499280b sul ramo di deploy); suite 1679 OK; sito verificato a 400/1280 px chiaro/scuro: Breve rimossa dal menu, scanner solo %, registro segnali, operazioni brevi in Posizioni, selettore Dwell Levels nel Grafico. Lezione 149 in RESEARCH.md. Nota minore aperta: a grafico 1 etichetta Dwell su 5 nascosta per sovrapposizione.
+
+## Avvisi (29/12/2026)
+Richiesta dell'utente: «togli le notifiche che non sono necessarie», non era chiaro quando entrare. `radar/dwell_vivi.py` ora avvisa solo i tocchi FORTI; deboli e medi (in perdita dal 2018) non mandano
+più nulla e restano sulla pagina Infraday. Rigioco degli ultimi 14 giorni: 135 avvisi, 106 deboli, 24 medi, 5 forti. Gli avvisi di `radar/infraday.py` («prepara», prova su carta) non cambiano.
+La sentinella gira dentro `liqsnap.yml`, un giro di circa 5 ore: la modifica vale dal giro che parte dopo la pubblicazione.

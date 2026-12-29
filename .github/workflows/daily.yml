@@ -28,8 +28,10 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    # 29 = 20 di prima + i 4 del passo Wallet seguiti (05/12/2026) + i 3 del Registro solo Binance (06/12/2026) + i 2 del range sulla carta (24/12/2026)
-    timeout-minutes: 29
+    # 32 = 20 di prima + i 4 del passo Wallet seguiti (05/12/2026) + i 3 del Registro solo Binance (06/12/2026) + i 2 del range sulla carta (24/12/2026)
+    # + i 3 del predittore Dwell (27/12/2026) + i 4 dei prossimi tocchi (29/12/2026) + i 2 della Strategia Popeye (29/12/2026)
+    # + i 2 di Mercati (29/12/2026)
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -175,6 +177,26 @@ jobs:
           python -m radar.copia_carta || echo "copia_carta non riuscito"
           python -m radar.seguiti_avvisi || echo "seguiti_avvisi non riuscito"
           exit $rc
+      - name: Strategia Popeye sulla carta
+        # data/popeye_carta.json (radar/popeye.py, 29/12/2026): range deviation di @SailorManCrypto su BTC ed ETH, regole ed esito del test in
+        # research/popeye/. Avvisi Telegram «Strategia Popeye» (richiesta dell'utente). Nessun ordine, nessun effetto su W3.2. Scrittura atomica; un
+        # avviso non partito si riprova al giro dopo, un segnale visto dopo 3 ore è perso. Prima del giro
+        # principale perché la pagina pubblichi lo stato di adesso; un errore o il limite di tempo non fermano W3.2
+        if: steps.gate.outputs.skip != 'true'
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m radar.popeye
+      - name: Mercati (screener orario, sola osservazione)
+        # radar/mercati.py (29/12/2026): misure di circa 58 mercati da Binance, più le monete dello Scanner (solo descritte, non imparate). data/mercati.json (ciò che ha imparato) cambia una volta al giorno e si salva;
+        # data/mercati_ora.json (la fotografia per il sito) è fuori dal repository. Nessun avviso, nessun ordine, nessun effetto su W3.2 e Infraday. Dura pochi secondi;
+        # se fallisce la pagina lo dichiara e il giro principale va avanti. Prima del giro principale perché la pagina pubblichi la fotografia di adesso
+        if: steps.gate.outputs.skip != 'true'
+        continue-on-error: true
+        timeout-minutes: 2
+        run: python -m radar.mercati
       - name: Aggiorna dati, segnale, alert, dashboard
         # prima dei test: un test rotto non deve mai bloccare valutazione W3 e alert
         # limite di tempo più basso di quello del job (un giro normale dura 1–3 minuti): un giro bloccato risulta FALLITO e non
@@ -230,6 +252,38 @@ jobs:
         continue-on-error: true
         timeout-minutes: 2
         run: python -m radar.range_carta
+      - name: Predittore dei setup Dwell (una volta al giorno)
+        # data/predittore/ (radar/predittore.py, 27/12/2026): al primo giro dopo la mezzanotte UTC segue i tocchi del giorno finito su sei monete e addestra il
+        # modello del giorno; negli altri giri esce subito. lightgbm serve solo qui: la pagina e gli avvisi usano solo numpy. Se non riesce restano i modelli
+        # di prima e si riprova al giro dopo. Nessun ordine, nessun avviso, nessun effetto su W3.2
+        if: steps.gate.outputs.skip != 'true'
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          if python -m radar.predittore serve; then
+            pip install -q lightgbm==4.7.0
+            python -m radar.predittore
+          else
+            echo "modello di oggi già pronto"
+          fi
+      - name: Prossimi tocchi Dwell e rischio geopolitico (una volta al giorno)
+        # data/predittore/arrivo.* (radar/arrivo_dwell.py, 29/12/2026): quando arriva il prezzo ai livelli vicini e se il tocco sarà forte; aggiunge il giorno
+        # con l'esito a 72 ore completo e riaddestra. data/geopolitica.json (radar/geopolitica.py): indice settimanale, solo un avviso. Negli altri giri esce
+        # subito; se non riesce restano i dati di prima. Nessun ordine, nessun avviso, nessun effetto su W3.2
+        if: steps.gate.outputs.skip != 'true'
+        continue-on-error: true
+        timeout-minutes: 4
+        run: |
+          if python -m radar.geopolitica serve; then
+            pip install -q xlrd==2.0.1
+            python -m radar.geopolitica || true
+          fi
+          if python -m radar.arrivo_dwell serve; then
+            pip install -q lightgbm==4.7.0
+            python -m radar.arrivo_dwell
+          else
+            echo "prossimi tocchi già aggiornati"
+          fi
       - name: Salva i dati grezzi dello scanner in cache
         # chiave = impronta dei file: una nuova voce solo quando il contenuto cambia (TRX una volta al giorno, scanner la domenica);
         # se la voce esiste già il passo non fa nulla
