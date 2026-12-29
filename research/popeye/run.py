@@ -60,7 +60,7 @@ def misura(d, pl=True):
     m = dict(n=len(r), vinte=round((r > 0).mean() * 100, 1), r_medio=round(r.mean(), 3), r_tot=round(r.sum(), 1), pf=round(ut / pe, 2) if pe else None, t=round(r.mean() / r.std(ddof=1) * len(r) ** .5, 2) if len(r) > 2 else None,
              conto=round(10000 * e[-1]), calo=round((1 - e / picco).max() * 100, 1), senza3=round(np.sort(r)[:-3].sum(), 1), vincita=round(r[r > 0].mean(), 2) if (r > 0).any() else None, perdita=round(r[r < 0].mean(), 2) if (r < 0).any() else None)
     if pl and "pl" in d: P = np.mean(np.stack(d.pl.values), 0); m.update(placebo=round(P.mean(), 3), p=round((1 + (P >= r.mean()).sum()) / (K + 1), 4))
-    return m
+    return {k: v.item() if isinstance(v, np.generic) else v for k, v in m.items()}
 
 
 def holm(p):
