@@ -22,6 +22,7 @@ SEGUITI_DATI = ROOT / "data" / "seguiti"
 SEGUITI_ANALISI = ROOT / "research" / "wallet_seguiti"   # analisi descrittive scritte (campo "analisi" di elenco.json)
 WALLET_CONFIG = Path(__file__).with_name("wallet_config.json")   # Wallet reale: URL Supabase e chiave pubblica (supabase_config)
 NOTE_HTML = re.compile(r"^<!--(?!__).*?-->\n?", re.S | re.M)   # commenti a inizio riga; resta il segnaposto delle pagine
+NOTE_CSS = re.compile(r"^/\*(?:(?!\*/).)*\*/[ \t]*\n", re.S | re.M)   # commenti che occupano righe intere, solo dentro <style>
 CONFRONTO_DATI = Path(__file__).with_name("confronto")   # Confronto strategie: dati fissi (research/libro_strategie/sito.py)
 POPEYE_DATI = Path(__file__).with_name("popeye_dati")   # Popeye: sue operazioni (a mano, dai post) ed esito del test; lo stato dal vivo è data/popeye_carta.json
 MANIFEST = {
@@ -53,6 +54,11 @@ HEAD = """<!doctype html>
 
 
 _SCRIPT_ESC = {"<": "\\u003c", ">": "\\u003e", "&": "\\u0026", "\u2028": "\\u2028", "\u2029": "\\u2029"}
+
+
+def senza_note(t: str) -> str:
+    """Toglie dal file pubblicato i commenti che servono solo a chi legge il sorgente (circa 9 KB di CSS)."""
+    return re.sub(r"<style>.*?</style>", lambda m: NOTE_CSS.sub("", m.group()), NOTE_HTML.sub("", t), flags=re.S)
 
 
 def json_in_script(o) -> str:
@@ -100,7 +106,7 @@ def render(report: dict, out: Path | None = None, standalone: bool = True) -> Pa
         report["_mercati"], report["_mercati_dati"] = mk
     sb = json_in_script(supabase_config())
     tpl, codice = parti_a_parte(tpl)   # codice di Scanner e Grafico (marcatori /*@parte:…*/ nel template)
-    tpl = NOTE_HTML.sub("", tpl)       # note di sviluppo del template: ~5 KB che chi legge non vede
+    tpl = senza_note(tpl)       # note di sviluppo del template: ~5 KB che chi legge non vede
     report["_js"] = {}
     for k, body in codice.items():
         files[f"{k}.js"] = body
