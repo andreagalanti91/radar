@@ -2,6 +2,7 @@
 import copy
 import tempfile
 import unittest
+from unittest import mock
 from datetime import date, datetime, timedelta, timezone
 
 from radar import eventi_azioni as ea
@@ -54,6 +55,16 @@ class Date(unittest.TestCase):
             r = ea.giro(cartella_dati(tmp), now=NOW, get=Rete(), env={})
         e = [x for x in r["prossimi"] + r["piu_avanti"] if x["tipo"] == "lockup" and x["tickers"] == ["ANT"]]
         self.assertEqual([x["data"] for x in e], ["2027-01-05", "2027-01-19", "2027-02-02", "2027-04-02", "2027-05-17"])
+
+
+class Falsi(unittest.TestCase):
+    def test_nessuna_quotazione_da_un_titolo_di_giornale(self):   # visto con i dati veri del 30/12: «ANT: quotazione» il 05/01
+        n = {"titolo": "Anthropic IPO: 303 million shares hit the market on January 5", "data": "2026-12-21T08:00:00+00:00",
+             "fonte": "X", "link": "https://x.it", "ticker_feed": "ANT"}
+        self.assertTrue(ea.eventi_da_notizie([dict(n, tickers=["ANT"])], {}))       # il titolo da solo ingannerebbe
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(ea, "_feed_titolo", lambda t, get: [n] if t["ticker"] == "ANT" else []):
+            r = ea.giro(cartella_dati(tmp), now=NOW, get=Rete(), env={})
+        self.assertFalse([e for e in r["prossimi"] + r["piu_avanti"] if e["tipo"] == "quotazione" and e["tickers"] == ["ANT"]])
 
 
 class Promemoria(unittest.TestCase):

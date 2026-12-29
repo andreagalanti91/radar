@@ -754,7 +754,7 @@ def eventi_sblocchi(righe: list[dict], tabella: list[dict] | None = None) -> lis
             else:
                 cert, nota = "al più tardi", f"Data non ancora nota: secondo giorno di borsa dopo i {s['dopo']}. Questo è il termine ultimo."
             d = min(secondo_giorno_pieno(date.fromisoformat(ris), mom).isoformat(), s["entro"]) if ris else s["entro"]
-        breve = f"sblocco fino a {s['quante']} di azioni" + ("" if cert in ("fissata", "ufficiale") else f" (data {cert})")
+        breve = f"sblocco fino a {s['quante']} di azioni" + ("" if cert in ("fissata", "ufficiale") else " (data stimata)" if cert == "stimata" else " (al più tardi)")
         out.append({"data": d, "ora": "orario non indicato", "tipo": "lockup", "tipo_it": ETICHETTA["lockup"],
                     "titolo": f"{s['ticker']}: {breve}", "tickers": [s["ticker"]], "impatto": "alto", "fonte": "prospetto, da fonti secondarie",
                     "link": PROSPETTO_ANT, "nota": nota + " Quantità massima vendibile, non venduta.", "id": s["id"], "breve": breve,
@@ -1051,8 +1051,8 @@ def giro(data_dir: Path = DATA_DIR, now=None, get=None, env=None, budget_s: floa
     fine = (oggi + timedelta(days=ORIZZONTE_GG)).isoformat()
     ev = (ribilanciamenti(oggi) + eventi_da_indici(grezzi_idx, info, controlli)
           + eventi_da_trimestrali([r for r in righe if r["ticker"] in info], info) + eventi_sblocchi(righe)
-          # lockup di un titolo in tabella: vale la tabella, non la data letta in un titolo di giornale
-          + [e for e in eventi_da_notizie(cl, info) if e["tipo"] != "lockup" or e["tickers"][0] not in {s["ticker"] for s in SBLOCCHI}])
+          # titoli in tabella: già quotati e con le date del prospetto, quindi niente lockup o «quotazione» letti da un titolo di giornale
+          + [e for e in eventi_da_notizie(cl, info) if e["tickers"][0] not in {s["ticker"] for s in SBLOCCHI}])
     lontano = (oggi + timedelta(days=PIU_AVANTI_GG)).isoformat()
     visti, prossimi, piu_avanti = set(), [], []
     for e in sorted(ev, key=lambda e: (e["data"], {"alto": 0, "medio": 1, "basso": 2}[e["impatto"]], e["titolo"])):
@@ -1165,7 +1165,7 @@ def testo_sblocco(e: dict, mancano: int) -> str:
     from . import telegram as tg
     tk, cert = e["tickers"][0], e.get("certezza")
     quando = {"ufficiale": "", "stimata": " (data stimata, non ufficiale)", "al più tardi": " (termine ultimo: può essere già avvenuto)"}.get(cert, "")
-    righe = [f"• <b>{tg.esc(tk)}</b> · {tg.esc(e['breve'].split(' (data')[0])}",
+    righe = [f"• <b>{tg.esc(tk)}</b> · {tg.esc(e['breve'].split(' (')[0])}",
              f"• Quando: <b>{_gg(e['data'])}</b>{quando}, fra {mancano} {'giorno' if mancano == 1 else 'giorni'} di borsa"]
     if e.get("risultati"):
         righe.append(f"• Risultati: {_gg(e['risultati'])}. Uno short aperto prima li attraversa: il prezzo può saltare in entrambi i versi")
