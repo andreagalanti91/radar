@@ -1,0 +1,27 @@
+# STATO: Popeye (@SailorManCrypto)
+**Stato: IN CORSO** · aggiornato il 29/12/2026
+
+## Richiesta originale (utente)
+> Quello che ti chiedo è: Apprendi tutto il suo materiale. Fare una sezione nel tool in "altro" con nome Popeye, li inseriamo il suo diario e i suoi trading con i suoi movimenti anche in corso futuri e passati. Realizza te un algoritmo migliorativo da confrontare con le sue operazioni future. Hai domande?
+
+Risposte dell'utente: pagina pubblica; le operazioni le manda in chat; «algoritmo funzionante come sua strategia, avvisi su Telegram "Strategia Popeye"»; «Procedi puoi pubblicare tutto».
+Seconda richiesta (29/12/2026): «Devo farti analizzare tutti i messaggi per gli abbonati» (pagina subs del profilo). «Come facciamo?»
+
+## Fatto
+- Materiale pubblico letto (4 post) e tradotto in regole: `research/popeye/PREREG.md`, `radar/popeye_motore.py`.
+- Test 2018 → 11/2026 su BTC ed ETH: **sei varianti, tutte respinte** (`research/popeye/RISULTATI.md`). Nessuna «versione migliorata» promossa.
+- Dal vivo sulla carta: `radar/popeye.py` → `data/popeye_carta.json`, passo «Strategia Popeye sulla carta» in `daily.yml`, avvisi Telegram.
+- Pagina «Popeye» in Altro: `radar/pages/popeye.js` e `.css`, `pubblica_popeye` in `radar/dashboard.py`, prove `tests/test_popeye*.py`.
+- Sue operazioni: `radar/popeye_dati/operazioni.json` (15 dal diario pubblico del 13/09/2026).
+
+## Regole decise
+- Repository e sito sono pubblici. Dei post per abbonati non si scrivono qui testi, immagini, livelli o operazioni ancora aperte: solo mercato, lato e R, a operazione chiusa (`riservata: true`). Il modello Excel non si ridistribuisce.
+- `dal_vivo: true` solo se l'operazione è stata registrata prima dell'esito; solo quelle entrano nel confronto. Nessun giudizio prima di 30 chiuse per parte.
+- La regola dal vivo (V5) non si cambia durante il confronto. Nessun effetto su W3.2.
+
+## Come si aggiunge un'operazione
+Una riga in `radar/popeye_dati/operazioni.json` (campi come le altre; `pubblicata` = giorno del post, `dal`/`al` = periodo noto), poi `python -m unittest tests.test_popeye` e pubblicazione.
+
+## Prossima azione
+1. L'utente manda un `.mhtml` di prova della pagina riservata: contare i post contenuti e dire ogni quanto salvare; poi leggere tutto e aggiornare regole e operazioni.
+2. Capire dai post se dà ingressi e stop in anticipo: solo così il confronto è possibile.

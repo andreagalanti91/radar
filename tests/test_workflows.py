@@ -416,11 +416,13 @@ class TestRicontrolloR3(unittest.TestCase):
         sb = self.passo("Registro solo Binance (sola osservazione)")   # passo non bloccante dopo il giro (06/12/2026): idem
         rc = self.passo("Range settimanale sulla carta (sola osservazione)")   # idem (24/12/2026)
         pr = self.passo("Predittore dei setup Dwell (una volta al giorno)")   # idem (27/12/2026)
+        po = self.passo("Strategia Popeye sulla carta")   # idem (29/12/2026)
+        self.assertEqual(po["continue-on-error"], True)
         self.assertEqual(job, 32)
         self.assertEqual(pr["continue-on-error"], True)
         self.assertEqual(rc["continue-on-error"], True)
         self.assertEqual(sb["continue-on-error"], True)
-        self.assertLessEqual(sg["timeout-minutes"] + lim + sb["timeout-minutes"] + rc["timeout-minutes"] + pr["timeout-minutes"], job - 6)   # restano i minuti per salvare (5 tentativi di push: fino a 4 minuti) e avvisare
+        self.assertLessEqual(sg["timeout-minutes"] + lim + sb["timeout-minutes"] + rc["timeout-minutes"] + pr["timeout-minutes"] + po["timeout-minutes"], job - 6)   # restano i minuti per salvare (5 tentativi di push: fino a 4 minuti) e avvisare
         self.assertGreaterEqual(lim, 10)          # un giro normale dura 1–3 minuti: nessun falso allarme
         ciclo = self.passo("Una fotografia all'ora per ~5 ore (e avvio orario di daily.yml)", "liqsnap.yml")
         lim, job = ciclo["timeout-minutes"], self.job["liqsnap.yml"]["timeout-minutes"]

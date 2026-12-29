@@ -55,19 +55,19 @@ class Serie:
     """Prezzi di un asset visti da un lato: s = −1 short (prezzi veri), s = +1 long (specchio). ore = timeframe del range."""
 
     def __init__(self, d, s, ore=4, giorni_c=None):
-        self.s, self.ore, self.f = s, ore, 4 * ore; f = self.f; n = len(d) // f * f; d = d.iloc[:n]; self.t15 = d.index
+        self.s, self.ore, self.f = s, ore, 4 * ore; f = self.f; n = len(d) // f * f; self.t15 = d.index   # i 15 minuti restano interi: la rottura di struttura si vede prima che chiuda la candela grande
         o, h, l, c = (d[k].values for k in ("open", "high", "low", "close"))
         if s > 0: o, h, l, c = -o, -l, -h, -c
         self.o, self.h, self.l, self.c = o, h, l, c; q = d.q.values
-        r = lambda x: x.reshape(-1, f)
-        self.H, self.L, self.C, self.V, self.T = r(h).max(1), r(l).min(1), r(c)[:, -1], r(q).sum(1), d.index[::f]
+        r = lambda x: x[:n].reshape(-1, f)
+        self.H, self.L, self.C, self.V, self.T = r(h).max(1), r(l).min(1), r(c)[:, -1], r(q).sum(1), d.index[:n:f]
         pc = np.r_[np.nan, self.C[:-1]]; tr = np.where(np.isnan(pc), self.H - self.L, np.fmax(self.H, pc) - np.fmin(self.L, pc)); a = tr.copy()
         for i in range(1, len(a)): a[i] = (a[i - 1] * 13 + tr[i]) / 14
         self.atr = a; self.pH = np.flatnonzero(pivot(self.H)); self.pL = np.flatnonzero(pivot(-self.L)); self.pl15 = np.flatnonzero(pivot(-l))
         g = giorni_c if giorni_c is not None else d.close.resample("1D").last()
         self.trend = np.sign(g - g.rolling(200).mean()).dropna()            # giorno di chiusura → +1 sopra, −1 sotto
         tp = (d.high + d.low + d.close) / 3; m = d.index.year * 12 + d.index.month
-        vw = ((tp * d.q).groupby(m).cumsum() / d.q.groupby(m).cumsum().replace(0, np.nan)).ffill().values[f - 1::f]; self.vwap = -vw if s > 0 else vw
+        vw = ((tp * d.q).groupby(m).cumsum() / d.q.groupby(m).cumsum().replace(0, np.nan)).ffill().values[f - 1:n:f]; self.vwap = -vw if s > 0 else vw
 
     def fine(self, i): return self.T[i] + pd.Timedelta(hours=self.ore)
 

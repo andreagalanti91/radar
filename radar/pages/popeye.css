@@ -1,0 +1,29 @@
+/* Popeye (29/12/2026): voce di «Altro»; radar/pages/popeye.js, dati in popeye/ (radar/dashboard.py pubblica_popeye) */
+#poB{gap:20px}#poB section{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}#poB section[hidden]{display:none}
+#poB h3{margin:0;font:650 1rem/1.3 var(--font);letter-spacing:-.015em}#poB p{margin:0}#poB a{color:var(--tint)}
+.poK{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media (min-width:900px){.poK{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.poK .k-stat{padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card2)}
+.poTs{display:flex;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.poTs button{flex:none;min-height:46px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:none;color:var(--label2);font:600 .9375rem var(--font);cursor:pointer}
+.poTs button[aria-selected=true]{color:var(--label);border-bottom-color:var(--tint)}@media (max-width:420px){.poTs button{padding:0 9px;font-size:.875rem}}
+#poB button:focus-visible{outline:2px solid var(--tint);outline-offset:-2px}
+.poL{display:grid;gap:10px}@media (min-width:900px){.poL{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.poC{display:grid;gap:8px;align-content:start;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card2);min-width:0}
+.poC header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px}.poC header b{font:650 .9375rem var(--font)}
+.poC dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font:500 .8125rem/1.4 var(--font)}.poC dt{color:var(--label2)}.poC dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.poS{padding:3px 10px;border-radius:999px;background:var(--fill);color:var(--label2);font:600 .75rem/1.4 var(--font)}.poS.on{background:var(--tint-bg);color:var(--tint)}
+.poR{position:relative;height:8px;margin:4px 6px 0;border-radius:4px;background:var(--fill)}.poR::before{content:"";position:absolute;left:50%;top:-2px;width:1px;height:12px;background:var(--line2)}
+.poR i{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--tint);box-shadow:0 0 0 2px var(--card2)}
+.poE{display:flex;justify-content:space-between;gap:8px;font:500 .8125rem var(--font);color:var(--label2);font-variant-numeric:tabular-nums}
+.poG{position:relative;min-width:0;touch-action:pan-y}.poG svg{display:block;width:100%}.poG text{font:500 12px var(--font);fill:var(--label2);font-variant-numeric:tabular-nums}
+.poG .gr{stroke:var(--line)}.poG .ax{stroke:var(--line2)}.poG .p{fill:var(--green)}.poG .n{fill:var(--red)}.poG .z{fill:var(--label3)}.poG .h{fill:transparent}.poG g:hover .b,.poG g:focus .b{opacity:.75}.poG g:focus{outline:none}
+.poT{position:absolute;top:0;z-index:4;padding:8px 11px;border-radius:12px;background:var(--label);color:var(--bg);font:500 .8125rem/1.4 var(--font);pointer-events:none;white-space:nowrap}.poT b{display:block}
+.poW{overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--line);border-radius:16px;min-width:0}
+.poW table{width:100%;border-collapse:separate;border-spacing:0;font:500 .8125rem/1.35 var(--font);font-variant-numeric:tabular-nums}
+.poW th,.poW td{padding:10px 11px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}.poW tr:last-child>*{border-bottom:0}.poW thead th{background:var(--card2);color:var(--label2);font-weight:600}
+.poW th:first-child,.poW td:first-child{position:sticky;left:0;text-align:left;background:var(--card);white-space:normal;box-shadow:1px 0 0 var(--line)}.poW thead th:first-child{background:var(--card2)}.poW tbody th{font-weight:600}#poOp tbody th{white-space:nowrap}#poTe tbody th{min-width:112px}
+.poW .pos{color:var(--green-ink)}.poW .neg{color:var(--red-ink)}.poW .me>*{background:var(--tint-bg)}.poW .me>:first-child{background:color-mix(in srgb,var(--tint) 10%,var(--card))}
+.poF{display:inline-flex;justify-self:start;max-width:100%;padding:3px;border-radius:12px;background:var(--fill)}.poF button{min-height:40px;padding:0 13px;border:0;border-radius:9px;background:none;color:var(--label2);font:600 .8125rem var(--font);cursor:pointer}
+.poF button[aria-pressed=true]{background:var(--card);color:var(--label);box-shadow:var(--lift)}
+.poA{padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--orange) 10%,transparent);font:500 .8125rem/1.5 var(--font);color:var(--label)}
+.poO{margin:0;padding-left:20px;display:grid;gap:8px;font:500 .875rem/1.45 var(--font)}

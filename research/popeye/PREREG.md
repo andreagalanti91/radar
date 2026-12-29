@@ -49,3 +49,9 @@ Richiesta dell'utente: algoritmo con le sue regole, avvisi Telegram «Strategia 
 
 ## Deviazioni
 - Tolleranza del tocco 0,5 ATR invece di 0,25 proposto all'utente, e 1h accanto a 4h: scelta fatta sui soli conteggi (V5: 22 ordini in 9 anni con 0,25 sul 4h).
+
+## Precisazioni scritte DOPO i risultati (29/12/2026, revisione indipendente)
+Regole presenti nel codice salvato prima del lancio ma non dichiarate sopra; nessuna cambia il verdetto.
+- «Ultimo minimo di swing confermato dopo l'estremo»: il codice richiede che la **rottura** avvenga dopo l'estremo; il minimo può essere precedente (27% dei casi). Con la lettura stretta V5 fa +0,13 / −0,31.
+- Stop ad almeno 0,2% dal prezzo (V1–V5). V6: rischio fra 0,5% e 10%, obiettivo ad almeno 0,7%, attesa massima 30 candele.
+- Fra segnale e attivazione dell'ordine (al più 75 minuti) non si ricontrolla la chiusura fuori dal range: 1 caso su 169 in V5.

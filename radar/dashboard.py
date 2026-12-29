@@ -23,6 +23,7 @@ SEGUITI_ANALISI = ROOT / "research" / "wallet_seguiti"   # analisi descrittive s
 WALLET_CONFIG = Path(__file__).with_name("wallet_config.json")   # Wallet reale: URL Supabase e chiave pubblica (supabase_config)
 NOTE_HTML = re.compile(r"^<!--(?!__).*?-->\n?", re.S | re.M)   # commenti a inizio riga; resta il segnaposto delle pagine
 CONFRONTO_DATI = Path(__file__).with_name("confronto")   # Confronto strategie: dati fissi (research/libro_strategie/sito.py)
+POPEYE_DATI = Path(__file__).with_name("popeye_dati")   # Popeye: sue operazioni (a mano, dai post) ed esito del test; lo stato dal vivo è data/popeye_carta.json
 MANIFEST = {
     "name": "RadarSignal", "short_name": "RadarSignal",
     "description": "Segnali e analisi su crypto e mercati", "start_url": "./#oggi", "display": "standalone",
@@ -91,6 +92,9 @@ def render(report: dict, out: Path | None = None, standalone: bool = True) -> Pa
     cf = pubblica_confronto(out.parent)
     if cf:
         report["_confronto"], report["_confronto_dati"] = cf
+    po = pubblica_popeye(out.parent)
+    if po:
+        report["_popeye"], report["_popeye_dati"] = po
     sb = json_in_script(supabase_config())
     tpl, codice = parti_a_parte(tpl)   # codice di Scanner e Grafico (marcatori /*@parte:…*/ nel template)
     tpl = NOTE_HTML.sub("", tpl)       # note di sviluppo del template: ~5 KB che chi legge non vede
@@ -121,6 +125,28 @@ def render(report: dict, out: Path | None = None, standalone: bool = True) -> Pa
             shutil.copy(BRAND / name, out.parent / name)
         (out.parent / "manifest.webmanifest").write_text(json.dumps(MANIFEST, indent=1))
     return out
+
+
+def pubblica_popeye(site: Path) -> tuple[str, dict] | None:
+    """Popeye (voce di «Altro», 29/12/2026): site/popeye.js e site/popeye/{operazioni,test,carta}.json. Senza operazioni o test la voce resta
+    nascosta; senza lo stato dal vivo (radar/popeye.py) la pagina c'è lo stesso. Gli avvisi in coda non si pubblicano."""
+    try:
+        f = {k: json.loads((POPEYE_DATI / f"{k}.json").read_text(encoding="utf-8")) for k in ("operazioni", "test")}
+        body = _js_stile((PAGES / "popeye.css").read_text(encoding="utf-8")) + (PAGES / "popeye.js").read_text(encoding="utf-8")
+        try:
+            carta = json.loads((ROOT / "data" / "popeye_carta.json").read_text(encoding="utf-8"))
+            f["carta"] = {k: carta[k] for k in ("avvio", "aggiornato", "flussi", "livelli", "chiuse", "riepilogo")}
+        except (OSError, ValueError, KeyError) as e:
+            print(f"[dashboard] Popeye senza stato dal vivo: {e!r}")
+        (site / "popeye").mkdir(parents=True, exist_ok=True)
+        testi = {k: json.dumps(v, ensure_ascii=False, separators=(",", ":")) for k, v in f.items()}
+        for k, t in testi.items():
+            (site / "popeye" / f"{k}.json").write_text(t, encoding="utf-8")
+        (site / "popeye.js").write_text(body, encoding="utf-8")
+        return f"popeye.js?v={_impronta(body)}", {"v": _impronta("".join(testi.values())), "carta": "carta" in f}
+    except (OSError, ValueError, KeyError) as e:
+        print(f"[dashboard] Popeye non pubblicato: {e!r}")
+        return None
 
 
 def pubblica_confronto(site: Path) -> tuple[str, dict] | None:

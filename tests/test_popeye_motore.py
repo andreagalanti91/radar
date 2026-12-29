@@ -60,6 +60,13 @@ class Motore(unittest.TestCase):
                 self.assertEqual(len(y), 1, v)
                 for k in ("entra", "stop", "alto", "basso"): self.assertAlmostEqual(y[0][k], o[k])
 
+    def test_rottura_vista_prima_della_chiusura_grande(self):
+        """29/12/2026: i 15 minuti tagliati all'ultima candela da 4 ore ritardavano dal vivo la rottura di struttura fino a 4 ore."""
+        d = self.d.iloc[:self.i0 + 188]; self.assertNotEqual(len(d) % 16, 0); S = short(d)
+        self.assertEqual((len(S.c), len(S.C)), (len(d), len(d) // 16)); self.assertEqual(len(S.vwap), len(S.C))
+        z = dict(esce=(self.i0 + 160) // 16, rientra=(self.i0 + 176) // 16, estremo=111.6); i, _ = S.msb(z)
+        self.assertGreaterEqual(i, len(S.C) * 16)
+
     def test_specchio(self):
         m = self.d.copy(); K = 300.0                                    # specchio dei prezzi: 300 − p
         m["open"], m["close"], m["high"], m["low"] = K - self.d.open, K - self.d.close, K - self.d.low, K - self.d.high
