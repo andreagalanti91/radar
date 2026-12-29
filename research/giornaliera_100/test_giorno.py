@@ -1,4 +1,4 @@
-import unittest, numpy as np, q as Z, u as U
+import unittest, numpy as np, giorno as Z, u as U
 def finto(gg=80):
     r = np.random.default_rng(3); n = gg * 1440; C = 100 * np.exp(np.cumsum(r.normal(0, .0007, n))); O = np.r_[100, C[:-1]]; return (25113600, O, np.maximum(O, C) * 1.0002, np.minimum(O, C) * .9998, C)
 class T(unittest.TestCase):

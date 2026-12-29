@@ -1,4 +1,4 @@
-"""Un'operazione al giorno, +100 $ e stop (Addendum 2). Uso: q.py scelta | prova"""
+"""Un'operazione al giorno, +100 $ e stop (Addendum 2). Uso: giorno.py scelta | prova"""
 import json, pickle, sys; from statistics import NormalDist; import numpy as np, pandas as pd, u as U
 N_ = (5e3, 1e4, 2e4, 3e4); PE = (50., 100., 150., 200.); GOAL = 100.; G = 1440; ORE = ((0, "0"), (480, "8"), (870, "14:30"))
 class B:
@@ -42,7 +42,7 @@ class B:
         return R, M
 def regole(b):
     R = {f"{n}, ore {h}": b.ora(k, n) for n in ("sempre long", "W3.2", "come ieri", "contro ieri", "media 20 giorni", "VWAP del mese") for k, h in ORE}; R |= {n: b.evento(n) for n in ("rottura ieri", "rifiuto ieri", "rottura con W3.2", "ritracciamento W3.2")}
-    sys.path.insert(0, str(U.R_ / "dwell_predittore")); import pr; t = pickle.load(open(pr.K / "TB.pkl", "rb"))["BTC"]; e0 = t["A"].astype(int) - b.t0; R["tocco Dwell qualsiasi"] = b.tocchi(e0, t["x"][:, 1], np.ones(len(e0), bool)); R["tocco Dwell medio o forte"] = b.tocchi(e0, t["x"][:, 1], t["grado"] >= 1); return R
+    sys.path.insert(0, str(U.R_ / "dwell_predittore")); import pr; t = pickle.load(open(pr.K / "TB.pkl", "rb"))["BTC"]; e0 = t["A"].astype(int) - b.t0 + 1; R["tocco Dwell qualsiasi"] = b.tocchi(e0, t["x"][:, 1], np.ones(len(e0), bool)); R["tocco Dwell medio o forte"] = b.tocchi(e0, t["x"][:, 1], t["grado"] >= 1); return R
 def prepara():
     P = U.prezzi(); b = B(P); t0, O, H, L, C = P; m = b.n * G; x = np.nan_to_num(np.load(U.R_ / "dwell_strategia2/cache/BTCUSDT_1m.npz")["x"][:m, 4]); me = np.repeat(np.asarray(b.d.year * 12 + b.d.month), G); q = pd.DataFrame({"a": (H + L + C)[:m] / 3 * x, "v": x}).groupby(me).cumsum(); vm = np.r_[np.nan, (q.a / q.v).values[:-1]].reshape(-1, G); b.contesto(U.stato(t0, len(O)), vm); return b
 def calo(v): c = np.r_[0, np.cumsum(v)]; return float((np.maximum.accumulate(c) - c).max())

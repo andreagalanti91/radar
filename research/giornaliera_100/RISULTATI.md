@@ -15,3 +15,18 @@ Swing + Infraday: 81 operazioni l'anno, 54% vinte, t settimanale 3,1, intervallo
 **Regole di giornata** (15, BTC, sessione di New York): 0 finaliste; 14 su 15 in perdita dopo i costi nel 2017-21.
 **Limiti**: ingressi swing e Infraday scelti guardando anche il 2023-26; W3.2 costruita sull'intera storia; opzioni valutate solo a ingresso e uscita. Nasdaq ed ETH non lanciati (richiesta dell'utente: solo BTC).
 Codice: u.py, c.py, k.py, g.py, gb.py, excel.py; prove test_u.py, test_g.py. Report `Obiettivo_100_al_giorno.xlsx`.
+
+## Un'operazione al giorno, +100 $ e stop (Addendum 2, 29/12/2026)
+**Conclusione.** Respinto: 24 regole x 16 combinazioni di posizione e perdita massima, 384 su 384 in perdita nel 2023-26; anche nel 2018-22 solo 9 su 384 in utile. 0/5 finaliste.
+| Finalista (5.000 $ di posizione) | Op 2023-26 | A +100 | In utile / per il pari | $ al giorno | Calo |
+|---|---|---|---|---|---|
+| ritracciamento W3.2, −200 | 482 | 24% | 54% / 57% | −1,6 | 2.663 $ |
+| rottura con W3.2, −150 | 405 | 27% | 48% / 52% | −1,4 | 3.033 $ |
+| W3.2 ore 0, −200 | 990 | 29% | 49% / 52% | −2,6 | 4.478 $ |
+| W3.2 ore 8, −200 | 990 | 23% | 49% / 52% | −2,1 | 3.789 $ |
+| VWAP del mese ore 0, −200 | 1.454 | 31% | 50% / 52% | −3,7 | 8.182 $ |
+
+Costi di un'operazione al giorno: 2.555 $ l'anno con 5.000 $ di posizione, 5.110 $ con 10.000 $. Con commissioni ridotte resta in perdita (da −0,9 a −2,4 $ al giorno sulle finaliste). Soli tocchi forti con +100 e stop: 16 combinazioni su 16 in perdita nel 2023-26.
+**«+100 $ e stop» sul piano prudente** (descrittivo): swing + Infraday da 3,5 a 2,7 $ al giorno, calo 9,0%; solo swing da 3,8 a 3,1, calo da 10,6 a 9,0%, giorni a +100 5,8%. La regola costa poco se applicata a ingressi buoni.
+**Correzione (deviazione dichiarata)**: per i tocchi Dwell si rientrava all'apertura del minuto del tocco, 0,23% peggio del prezzo vero; ora al minuto dopo (`test_ingressi.py` falliva prima, verde ora). Cambia solo la prova delle uscite nuove di Infraday (ora stop 6%, obiettivo 7%: +0,041 R contro +0,132 dell'originale) e le regole Dwell di questa parte. Verdetti e conto unico invariati.
+Codice: giorno.py, forti.py, freno.py, excel2.py. Report `Operazione_al_giorno_100.xlsx`.

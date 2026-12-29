@@ -12,12 +12,12 @@ def stato(t0, n):
     return s
 def mi(t): return int(pd.Timestamp(t).value // 60_000_000_000)
 def segnali():
-    """e = minuto d'ingresso (indice nell'archivio), d = verso, e per le originali r = netto, x = minuto d'uscita, S = distanza stop."""
+    """Infraday: il tocco avviene dentro il minuto e, quindi si rientra all'apertura del minuto dopo. e = minuto d'ingresso (indice nell'archivio), d = verso, e per le originali r = netto, x = minuto d'uscita, S = distanza stop."""
     t0, O, H, L, C = prezzi(); n = len(O); F = {}; sys.path[:0] = [str(R_ / "range_swing"), str(R_ / "dwell_schemi")]; import rs
     D = rs.Dati(rs.carica()); Z = mi(D.idx[0]) - t0
     for nm, tf, c in (("swing 4h", "4h", (1, 3, 2, 0, 2)), ("swing 1h", "1h", (1, 15, 5, 0, 2))): a, b = (D.una(tf, 3, c, "2018-01-01", "2026-12-24", s) for s in (1, 0)); F[nm] = dict(e=Z + a.e.values * 15, d=a.lato.values, orig=dict(e=Z + b.e.values * 15, d=b.lato.values, r=b.r.values, x=Z + (b.x.values + 1) * 15, S=b.sd.values))
     import h; g0 = int(pd.Timestamp(h.Mon("BTC").g0).value // 60_000_000_000) - t0; v = pickle.load(open(R_ / "dwell_nuove/cache/ops.pkl", "rb"))["BTC"][(4, (5, 1, 1))]; F["migrazione"] = dict(e=g0 + v["e"], d=v["s"], orig=dict(e=g0 + v["e"], d=v["s"], r=v["r"], x=g0 + v["x"], S=v["S"]))
-    v = pickle.load(open(R_ / "dwell_revisione/cache/V.pkl", "rb"))["BTC"]["1,5%", ""]; F["Infraday"] = dict(e=g0 + v["e"], d=v["d"], orig=dict(e=g0 + v["e"], d=v["d"], r=v["r"], x=g0 + v["x"], S=v["per"]))
+    v = pickle.load(open(R_ / "dwell_revisione/cache/V.pkl", "rb"))["BTC"]["1,5%", ""]; F["Infraday"] = dict(e=g0 + v["e"] + 1, d=v["d"], orig=dict(e=g0 + v["e"], d=v["d"], r=v["r"], x=g0 + v["x"], S=v["per"]))
     W = pd.read_csv(R_ / "w32_ufficiale/tab_operazioni_2018.csv"); d = np.where(W.verso == "long", 1., -1.); e = np.array([mi(t) - t0 for t in W.entrata]); x = np.array([n - 1 if t == "aperta" else mi(t) - t0 for t in W.uscita]); r = d * (W.prezzo_out / W.prezzo_in - 1).values - CO - FU * (d > 0) * (x - e) / G; F["W3.2"] = dict(e=e, d=d, orig=dict(e=e, d=d, r=r, x=x, S=np.full(len(e), .1), q=W.esposizione.values))
     v = [b for a, b in np.load(R_ / "setup_simili/cache/ops.npy", allow_pickle=True) if a == ("ampio", 2.5)][0]; v = v[v[:, 2] == 0]; F["simili"] = dict(e=(v[:, 1] - t0).astype(int), d=v[:, 3], orig=dict(e=(v[:, 1] - t0).astype(int), d=v[:, 3], r=v[:, 4], x=(v[:, 0] - t0).astype(int), S=np.full(len(v), .06)))
     for a, z in F.items():
