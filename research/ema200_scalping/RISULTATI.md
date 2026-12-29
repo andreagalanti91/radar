@@ -1,5 +1,5 @@
 # «EMA 200 su 1-15 minuti, una vincita e ci si ferma»: risultati (29/12/2026)
-**Conclusione: non funziona come regola fissa.** Sul future Nasdaq 2018 - 7/2025 perde in 8 anni su 8 (60.000 → 10.892 $), anche prima dei costi. Nel 2026 è quasi in pari sul Nasdaq (+1,3%) e in forte perdita su BTC ed ETH per i costi. 0/3 mercati passano (PREREG be12806).
+**Conclusione: non funziona come regola fissa.** Sul future Nasdaq 2018 - 7/2025 perde in 8 anni su 8 (60.000 → 10.892 $); nel totale perde anche prima dei costi (in utile lordo solo 2021 e 2025). Nel 2026 è quasi in pari sul Nasdaq (+1,3%) e in forte perdita su BTC ed ETH per i costi. 0/3 mercati passano (PREREG be12806).
 
 | Rischio 0,5%, da 60.000 $ | Op | Vinte | R prima / dopo i costi | Conto | Calo |
 |---|---|---|---|---|---|
