@@ -1,6 +1,6 @@
 # STATO: nuovo menu e unione di Mercati dentro Scanner
 
-**Stato: IN CORSO** · avviato il 29/12/2026 · classe: medio
+**Stato: COMPLETATO** · avviato il 29/12/2026 · classe: medio
 
 ## Richiesta originale (testuale)
 > Nuova architettura menù
@@ -31,7 +31,7 @@
 - [x] Scanner unito (`renderScanner` nel template, pezzi in `radar/pages/mercati.js`)
 - [x] Menu e Altro
 - [x] Test: suite di 2.249, 1 saltato; 4 file aggiornati e rieseguiti verdi. Render 360, 400, 1280, chiaro e scuro: nessuno sforo né errori
-- [ ] Pubblicazione e verifica sul sito
+- [x] Pubblicato (commit c5fe067, giro 52584615770) e verificato sui file del sito: 105 mercati, nessun errore, 400 e 1280 px
 
 ## Prossima azione
-Pubblicare sui due rami, avviare il giro, controllare i file pubblicati.
+Nessuna.
