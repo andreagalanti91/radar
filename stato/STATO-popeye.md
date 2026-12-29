@@ -34,7 +34,9 @@ Una riga in `radar/popeye_dati/operazioni.json` (campi come le altre; `pubblicat
    - gli esiti dichiarati controllabili sono compatibili con i prezzi;
    - conta QUANDO è uscito il post: tenere separate le operazioni pubblicate prima dell'esito da quelle pubblicate dopo, e segnare quelle senza chiusura;
    - operazioni tradizionali (S&P 500, Brent, oro, ANT) non controllate.
-7. **Prossima azione proposta (attende il via dell'utente)**: preregistrare e provare (a) il setup sull'apertura di New York, il più meccanico, (b) la versione 2 dei range; nella stessa pubblicazione registrare le operazioni riservate chiuse (solo mercato, lato, R) e chiarire la scritta sul totale in R.
+7. **Secondo giro fatto il 29/12/2026: 0 varianti su 9** (apertura di New York ×5, range versione 2 ×4), Lezione 159, `research/popeye/PREREG2.md` e `RISULTATI2.md`. Codice e regole consegnati all'utente in `popeye-secondo-giro-prereg.tgz` (impronte in PREREG2), non nel repo. V5 resta sulla carta.
+8. Pagina aggiornata: 11 operazioni riservate chiuse (solo mercato, lato, R), sezione «Quando le ha pubblicate», spiegazione di 1R, secondo giro di prove.
+9. **Prossima azione**: registrare le operazioni nuove appena pubblicate, prima dell'esito (`dal_vivo: true`); chiesto all'utente se i post del 19, 24 e 25 novembre erano annunci o aggiornamenti e se Telegram li anticipa. Nessun altro test di regole finché non c'è materiale nuovo.
 
 ## Pubblicazione
 29/12/2026, commit ef995d6 sul ramo pubblicato. Suite 2.215 test verde.

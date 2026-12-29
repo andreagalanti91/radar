@@ -85,6 +85,13 @@ class Operazioni(unittest.TestCase):
             if o["riservata"]: self.assertEqual((o["stato"], o["ingresso"], o["stop"], o["obiettivi"], o["nota"]), ("chiusa", None, None, [], None), o["id"])
 
 
+    def test_annunciate_prima_dell_esito(self):
+        """Il diario di settembre è uscito a operazioni finite: non può contare come dal vivo. Le riservate dichiarano sempre quando sono uscite."""
+        for o in OPS:
+            if o["dal_vivo"]: self.assertLessEqual(o["pubblicata"], o["al"] or o["pubblicata"], o["id"])
+            if o["fonte"].endswith("2099159905026396524"): self.assertFalse(o["dal_vivo"], o["id"])
+
+
 class Pubblicazione(unittest.TestCase):
     def test_file_e_assenze(self):
         with tempfile.TemporaryDirectory() as t:
@@ -124,23 +131,23 @@ class NelBrowser(_Base):
 
     def con_carta(self, pg):
         """Il sito di prova può non avere lo stato dal vivo: lo si dichiara presente e si ricarica la pagina Popeye."""
-        pg.wait_for_selector("#poB [data-tab], #poB button"); pg.evaluate("() => { R._popeye_dati.carta = true; }"); pg.evaluate("() => { const s = document.createElement('script'); s.src = R._popeye + '&x=1'; document.head.appendChild(s); }"); pg.wait_for_selector(".poC dl")
+        pg.wait_for_selector("#poB [data-tab], #poB button"); pg.evaluate("() => { R._popeye_dati.carta = true; }"); pg.evaluate("() => { document.getElementById('poB').textContent = ''; const s = document.createElement('script'); s.src = R._popeye + '&x=1'; document.head.appendChild(s); }"); pg.wait_for_selector(".poC dl")
 
     def test_schede_e_contenuti(self):
         for w in (360, 400, 1280):
             pg = self.apri(w); self.con_carta(pg); t = pg.inner_text("#poB")
-            for x in ("BTC · range 4h", "SHORT · aperta", "$50.400 (in pari)", "LONG · ordine in attesa", "$1.510,5", "58% del range", "Nessun range valido", "ETH LONG", "Esito non ricevuto", "+16,05R", "$9.892"): self.assertIn(x, t, w)
+            for x in ("BTC · range 4h", "SHORT · aperta", "$50.400 (in pari)", "LONG · ordine in attesa", "$1.510,5", "58% del range", "Nessun range valido", "ETH LONG", "Esito non ricevuto", "+23,45R", "$9.892", "Popeye, dichiarato"): self.assertIn(x, t, w)
             for k in ("ora", "ops", "cfr", "reg"):
                 pg.click(f'#poB [data-tab="{k}"]'); self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth"), w, (w, k))
-            self.assertIn("non ha retto", pg.inner_text("#poB")); self.assertEqual(pg.locator("#poTe tbody tr").count(), 6); self.assertEqual(self.errs, []); pg.close()
+            self.assertIn("non ha retto", pg.inner_text("#poB")); self.assertEqual(pg.locator("#poTe tbody tr").count(), 6); self.assertEqual(pg.locator("#poT2 tbody tr").count(), 2); self.assertEqual(self.errs, []); pg.close()
 
     def test_operazioni_filtro_e_grafico(self):
-        pg = self.apri(); self.con_carta(pg); pg.click('[data-tab="ops"]'); self.assertEqual(pg.locator("#poOp tbody tr").count(), 16); self.assertEqual(pg.locator("#poG [data-i]").count(), 14)
+        pg = self.apri(); self.con_carta(pg); pg.click('[data-tab="ops"]'); self.assertEqual(pg.locator("#poOp tbody tr").count(), 27); self.assertEqual(pg.locator("#poG [data-i]").count(), 25)
         pg.click('[data-chi="algoritmo"]'); self.assertEqual(pg.locator("#poOp tbody tr").count(), 1); self.assertIn("−1,08R", pg.inner_text("#poOp"))
         pg.locator("#poG [data-i]").nth(3).dispatch_event("click"); self.assertIn("BTC long +4,60R", pg.inner_text(".poT")); self.assertIn("Totale fin qui +10,40R", pg.inner_text(".poT")); self.assertEqual(self.errs, []); pg.close()
 
     def test_confronto_senza_operazioni_a_posteriori(self):
-        pg = self.apri(); self.con_carta(pg); pg.click('[data-tab="cfr"]'); r = pg.locator("#poCf tbody tr").first.locator("td").all_inner_texts(); self.assertEqual(r, ["0", "1"]); self.assertIn("almeno 30", pg.inner_text("#poB")); pg.close()
+        pg = self.apri(); self.con_carta(pg); pg.click('[data-tab="cfr"]'); r = pg.locator("#poCf tbody tr").first.locator("td").all_inner_texts(); self.assertEqual(r, ["0", "1"]); t = pg.inner_text("#poB"); self.assertIn("almeno 30", t); self.assertRegex(t, r"(?is:prima dell.esito\s+\+0,10R\s+8 operazioni.*visibile\s+\+23,35R\s+17 operazioni)"); pg.close()
 
     def test_menu_e_dati_assenti(self):
         pg = self.apri(400, "#altro"); self.assertFalse([u for u in self.rete if "popeye" in u]); pg.click('#v-altro a[href="#popeye"]'); pg.wait_for_selector("#poB [data-tab]"); self.assertEqual(self.errs, []); pg.close()
