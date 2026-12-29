@@ -40,5 +40,8 @@ Una riga in `radar/popeye_dati/operazioni.json` (campi come le altre; `pubblicat
 
 10. **Decisione dell'utente (29/12/2026): Popeye resta in monitoraggio**, nessun nuovo lavoro finché non arrivano sue operazioni. Si prosegue con W3.2, sempre operativa, e con Infraday (`radar/infraday.py`) così com'è: sulla carta, con gli avvisi.
 
+11. **Screener di Popeye (29/12/2026)**: l'utente ha dato il suo link personale. Il link NON va nel repo né nel codice; il radar non lo legge. Provate le sue misure come filtro per Infraday: 0 utili su 5
+   (`research/popeye/PREREG3.md`, `RISULTATI3.md`, Lezione 160). Infraday e W3.2 non cambiano. Verifica della correttezza dello strumento affidata a un'analisi a parte.
+
 ## Pubblicazione
 29/12/2026, commit ef995d6 sul ramo pubblicato. Suite 2.215 test verde.
