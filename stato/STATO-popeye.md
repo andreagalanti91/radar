@@ -41,7 +41,9 @@ Una riga in `radar/popeye_dati/operazioni.json` (campi come le altre; `pubblicat
 10. **Decisione dell'utente (29/12/2026): Popeye resta in monitoraggio**, nessun nuovo lavoro finché non arrivano sue operazioni. Si prosegue con W3.2, sempre operativa, e con Infraday (`radar/infraday.py`) così com'è: sulla carta, con gli avvisi.
 
 11. **Screener di Popeye (29/12/2026)**: l'utente ha dato il suo link personale. Il link NON va nel repo né nel codice; il radar non lo legge. Provate le sue misure come filtro per Infraday: 0 utili su 5
-   (`research/popeye/PREREG3.md`, `RISULTATI3.md`, Lezione 160). Infraday e W3.2 non cambiano. Verifica della correttezza dello strumento affidata a un'analisi a parte.
+   (`research/popeye/PREREG3.md`, `RISULTATI3.md`, Lezione 160). Infraday e W3.2 non cambiano. Analisi dello strumento finita: i calcoli tecnici tornano, la sua regola dei range NON è quella del secondo giro
+   (R1–R4 respingono la nostra approssimazione). Difetti: frasi sui flussi scritte anche senza dati, «24h» calcolate fra chiusure giornaliere, strumenti in errore non dichiarati, calendario fermo.
+   Unica domanda aperta: la regola esatta come strategia a sé (preregistrare prima; attesa bassa). Si fa solo se l'utente la chiede.
 
 ## Pubblicazione
 29/12/2026, commit ef995d6 sul ramo pubblicato. Suite 2.215 test verde.
