@@ -72,6 +72,17 @@ class Voto(unittest.TestCase):
     def test_avviso_parte_anche_senza_voto(self):
         inviati = []; v = V.Vivi(mock.Mock(side_effect=OSError), lambda t: inviati.append(t) or True, log=lambda *_: None); v.acceso = True; v.L, v.t, v.prova, v.c = [liv(50600.0)], ORA, ORA, candele(48000, 48000); v.passo({}, 50590.0, ORA + 60_000); self.assertEqual(len(inviati), 1); self.assertIn("tocco forte", inviati[0])
 
+    def test_suono_solo_a_forti_e_medi(self):
+        """29/12/2026, richiesta dell'utente: i tocchi deboli arrivano senza suono; forti, medi e grado sconosciuto suonano."""
+        def prova(x, c, no=False):
+            k = []; v = V.Vivi(mock.Mock(side_effect=OSError), lambda t, **o: k.append((t, o)) or not no, log=lambda *_: None); v.acceso = True; v.L, v.t, v.prova, v.c = [x], ORA, ORA, c; st = {}; v.passo(st, 50590.0, ORA + 60_000)
+            if no: v.passo(st, 50590.0, ORA + 180_000)
+            return k
+        for x, c, g, muto in ((liv(50600.0), candele(48000, 48000), "forte", False), (liv(50600.0, giorno=False), candele(48000, 48000), "medio", False), (liv(50600.0), candele(50400, 50400), "debole", True)):
+            k = prova(x, c); self.assertEqual(len(k), 1); self.assertIn(f"tocco {g}", k[0][0]); self.assertEqual(bool(k[0][1].get("disable_notification")), muto, g)
+        k = prova(liv(50600.0), None); self.assertNotIn("tocco debole", k[0][0]); self.assertEqual(k[0][1], {})                                    # senza candele non si sa: suona
+        k = prova(liv(50600.0), candele(50400, 50400), no=True); self.assertEqual([o for _, o in k], [{"disable_notification": True}] * 2)      # la ripetizione resta muta
+
 
 class Passati(unittest.TestCase):
     def test_ricostruzione(self):

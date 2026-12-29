@@ -8,7 +8,8 @@ Niente voti ai livelli: chi in passato ha respinto spesso non respinge di più a
 Avvisi (radar/sentinella.py, ogni ~20 secondi): il prezzo ARRIVA a meno dello 0,3% da un livello da cui era lontano almeno l'1%; di nuovo solo dopo che si
 è riallontanato dell'1%: ogni nuovo tocco è un setup dell'utente (25/12/2026: tolta la pausa di 24 ore, nascondeva più di metà dei tocchi). Il lato da cui arriva (da sotto = short, da sopra = long, regola dell'utente) è quello dell'ultima volta in cui era
 lontano l'1%, dalle candele: vale anche dopo un riavvio. Un livello nato dove il prezzo sta già fermo non avvisa finché il prezzo non se ne va e ritorna.
-Tutti con suono. RADAR_DWELL_AVVISI=0 li spegne. Nessun ordine, W3.2 non cambia.
+Con suono i tocchi forti e medi; senza suono i deboli (29/12/2026, scelta dell'utente: in perdita in 8 anni su 9, research/infraday_2026 sul ramo di ricerca). Se il grado non si
+può calcolare, l'avviso suona. RADAR_DWELL_AVVISI=0 li spegne. Nessun ordine, W3.2 non cambia.
 Fonte: data-api.binance.vision (spot, 15 minuti)."""
 from __future__ import annotations
 import json, os, time
@@ -149,15 +150,17 @@ class Vivi:
         if not self.L or ora - self.t > SCADUTI_MS or ora < self.attesa: return None
         stato = json.dumps(st.get("dwell", {})); x = vicino(st, self.L, px, ora, self.px); prima, self.px = self.px, px
         if x is None: return None
-        try:                                      # previsione: solo per un tocco forte e solo adesso; se la rete non risponde l'avviso parte senza
+        g = None
+        try:                                      # grado del tocco (decide il suono) e previsione: solo per un tocco forte e solo adesso; se la rete non risponde l'avviso parte senza
             from . import predittore, setup_dwell as sd, voto_dwell
-            if sd.grado(x, sd.corsa24(self.c, x["prezzo"], -1 if x["lato"] == "sotto" else 1, ora), ora) == "forte": predittore.voti(self.L, *voto_dwell.leggi(ora, self.get), px, ora, raggio=.03)
+            r = sd.corsa24(self.c, x["prezzo"], -1 if x["lato"] == "sotto" else 1, ora); g = sd.grado(x, r, ora) if r is not None else None
+            if g == "forte": predittore.voti(self.L, *voto_dwell.leggi(ora, self.get), px, ora, raggio=.03)
         except Exception as e: self.log(f"[dwell] previsione non disponibile ({type(e).__name__})")   # noqa: BLE001
-        testo = messaggio(x, self.L, px, ora, self.c); ok = bool(self.invia(testo))
+        testo = messaggio(x, self.L, px, ora, self.c); ok = bool(self.invia(testo, **({"disable_notification": True} if g == "debole" else {})))
         # non confermato: una sola ripetizione dopo un minuto (dopo un timeout il messaggio potrebbe essere già arrivato)
         if not ok and not self.fallito: st["dwell"] = json.loads(stato); self.fallito, self.attesa, self.px = 1, ora + 60_000, prima
         else: self.fallito = 0
-        self.log(f"[dwell] BTC {px:.0f} vicino a {x['prezzo']:.0f} ({x['tipo']}) · inviato {ok}"); return testo
+        self.log(f"[dwell] BTC {px:.0f} vicino a {x['prezzo']:.0f} ({x['tipo']}) · {g or 'grado sconosciuto'} · inviato {ok}"); return testo
 
 
 if __name__ == "__main__":
