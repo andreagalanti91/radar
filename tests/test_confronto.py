@@ -106,7 +106,7 @@ class NelBrowser(_Base):
         voce = '#navA a[href="#confronto"]'
         self.assertFalse(pg.is_visible(voce))                     # chiuso all'arrivo
         pg.click("#navA > summary")
-        self.assertEqual(pg.locator("#navA a:visible").count(), 6)
+        self.assertEqual(pg.locator("#navA a:visible").count(), 7)   # sette voci con Mercati (29/12/2026)
         self.assertEqual(pg.evaluate("location.hash"), "#oggi")   # aprire il menu non cambia pagina
         self.assertFalse([u for u in self.rete if "confronto" in u])
         pg.click(voce)

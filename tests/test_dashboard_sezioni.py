@@ -10,7 +10,7 @@ from radar.dashboard import render
 ROOT = Path(__file__).resolve().parents[1]
 T = (ROOT / "radar" / "dashboard_template.html").read_text()
 MENU = [("oggi", "Oggi"), ("posizioni", "Posizioni"), ("opzioni", "Opzioni"), ("scanner", "Scanner"), ("grafico", "Grafico"), ("notizie", "Notizie"), ("altro", "Altro")]   # 22/12/2026 (utente)
-ALTRO = [("wallet", "Wallet"), ("seguiti", "CopyTrading"), ("simulatore", "Simulatore"), ("palestra", "Infraday"), ("confronto", "Confronto strategie"), ("popeye", "Popeye")]   # dentro Altro (Palestra dal 22/12/2026, «Infraday» dal 25/12/2026); «CopyTrading» era «Wallet seguiti»
+ALTRO = [("mercati", "Mercati"), ("wallet", "Wallet"), ("seguiti", "CopyTrading"), ("simulatore", "Simulatore"), ("palestra", "Infraday"), ("confronto", "Confronto strategie"), ("popeye", "Popeye")]   # dentro Altro (Palestra dal 22/12/2026, «Infraday» dal 25/12/2026); «CopyTrading» era «Wallet seguiti»
 CORTE = {"Liquidazioni": "Liquid."}   # etichette accorciate nella barra in basso del telefono
 
 
@@ -69,7 +69,7 @@ class TestMenu(unittest.TestCase):
         self.assertIn('history.replaceState(null, "", "#" + ok)', T)            # l'indirizzo vecchio viene riscritto
         views = re.search(r"const VIEWS = \[([^\]]*)\]", T).group(1)
         self.assertEqual(re.findall(r'"(\w+)"', views), ["oggi", "posizioni", "wallet", "scanner", "grafico", "simulatore", "notizie", "altro", "palestra", "metodo", "profilo"])   # Profilo dal 27/11/2026: dall'avatar, fuori dalla barra
-        self.assertIn('.concat(OPZIONI_ON ? ["opzioni"] : [], LIQ_ON ? ["liquidazioni"] : [], BOOK_ON ? ["book"] : [], SEG_ON ? ["seguiti"] : [], R._confronto ? ["confronto"] : [], R._popeye ? ["popeye"] : [])', T)   # Wallet seguiti dal 05/12/2026; Breve tolta il 14/12/2026
+        self.assertIn('.concat(OPZIONI_ON ? ["opzioni"] : [], LIQ_ON ? ["liquidazioni"] : [], BOOK_ON ? ["book"] : [], SEG_ON ? ["seguiti"] : [], R._confronto ? ["confronto"] : [], R._popeye ? ["popeye"] : [], R._mercati ? ["mercati"] : [])', T)   # Wallet seguiti dal 05/12/2026; Breve tolta il 14/12/2026
         self.assertIn('breve: "posizioni"', alias)                               # #breve: registro delle operazioni brevi in Posizioni
         self.assertIn('opzioni: OPZIONI_ON ? "opzioni" : "oggi"', alias)            # #opzioni porta a Oggi finché OPZIONI_ON = false
 

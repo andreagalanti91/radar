@@ -11,7 +11,9 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import numpy as np
 
-B, FILE, SEME, ORA, G = "https://data-api.binance.vision/api/v3/", "mercati.json", Path(__file__).with_name("mercati_seme.json"), 3_600_000, 86_400_000
+B, ORA, G = "https://data-api.binance.vision/api/v3/", 3_600_000, 86_400_000
+DATI = Path(__file__).resolve().parents[1] / "data"
+STATO, VISTA, SEME = "mercati.json", "mercati_ora.json", Path(__file__).with_name("mercati_seme.json")   # stato: ciò che ha imparato, una volta al giorno; vista: la fotografia oraria per il sito, fuori dal repository
 FISSE = ("BTC", "ETH", "SOL", "BNB", "XRP", "DOGE", "ADA", "TRX", "LINK", "AVAX", "LTC", "BCH", "SUI", "HYPE", "XLM")
 AZIONI = {"SPYB": "S&P 500", "QQQB": "Nasdaq 100", "NVDAB": "Nvidia", "TSLAB": "Tesla", "AAPLB": "Apple", "METAB": "Meta", "MSFTB": "Microsoft", "GOOGLB": "Alphabet", "AMZNB": "Amazon", "MSTRB": "Strategy", "COINB": "Coinbase", "PAXG": "Oro"}
 QUANTE, ETA, VOL_MIN = 45, 200, .006                       # crypto in elenco; giorni minimi di storia; volatilità giornaliera sotto cui è una moneta stabile
@@ -168,3 +170,108 @@ def voto(righe: list, blocco: int = 28, giri: int = 2000) -> dict:
     if n < 180: return {"giorni": n, "guadagno": None, "sicuro": None, "aiuta": False}
     r = np.random.default_rng(7); i = (r.integers(0, n, (giri, -(-n // blocco)))[:, :, None] + np.arange(blocco)).reshape(giri, -1)[:, :n] % n; s = float((v[i].mean(1) > 0).mean())
     return {"giorni": n, "guadagno": float(v.mean()), "sicuro": round(s, 3), "aiuta": bool(v.mean() > 0 and s >= .99)}
+
+
+# ---------------------------------------------------------------- dal vivo
+def esclusa(b: str) -> bool:
+    """Monete stabili, copie di altre monete, token a leva e azioni: fuori dall'elenco delle crypto."""
+    return bool(STABILI.match(b)) or (b.endswith(("UP", "DOWN", "BULL", "BEAR")) and b not in ("JUP", "SYRUP")) or (b.endswith("B") and b not in CON_B)
+
+
+def leggi(s, via: str, **p):
+    for k in range(4):
+        r = s.get(B + via, params=p, timeout=20)
+        if r.status_code not in (418, 429): break
+        time.sleep(min(int(r.headers.get("Retry-After", 5)), 20))
+    r.raise_for_status(); return r.json()
+
+
+def candele(s, a: str, iv: str, ora: int):
+    """Ultime candele CHIUSE, al massimo 1000."""
+    x = np.array([[float(k[i]) for i in (0, 1, 2, 3, 4, 7)] for k in leggi(s, "klines", symbol=a + "USDT", interval=iv, limit=1000)], float).reshape(-1, 6)
+    return x[x[:, 0] + (ORA if iv == "1h" else G) <= ora]
+
+
+def scambiate(D: dict, g: int) -> list[str]:
+    """Le 45 crypto con più scambi nei 30 giorni prima del giorno g, come nello studio."""
+    v = {}
+    for a, d in D.items():
+        d = d[d[:, 0] < g * G]; u = d[d[:, 0] >= (g - 30) * G]
+        if len(d) >= ETA and len(u) >= 26 and np.diff(np.log(u[:, 4])).std(ddof=1) > VOL_MIN: v[a] = u[:, 5].mean()
+    return sorted(v, key=lambda a: -v[a])[:QUANTE]
+
+
+def tutte(f, nomi, n: int = 8) -> tuple[dict, list]:
+    """f su ogni nome, in parallelo: (riusciti, falliti). Un mercato che non risponde non ferma gli altri."""
+    def g(a):
+        try: return a, f(a)
+        except Exception as e:  # noqa: BLE001
+            print(f"[mercati] {a}: {e!r}"); return a, None
+    with ThreadPoolExecutor(n) as ex: r = dict(ex.map(g, nomi))
+    return {a: x for a, x in r.items() if x is not None}, [a for a, x in r.items() if x is None]
+
+
+def impara(st: dict, oggi: int, H: dict, D: dict, altre) -> int:
+    """Porta l'apprendimento alla mezzanotte di oggi, recuperando fino a RECUPERO giorni saltati. `altre(nomi)` dà le giornaliere delle monete uscite dall'elenco. Restituisce i giorni persi."""
+    da = max(st["giorno"] + 1, oggi - RECUPERO + 1); persi = da - st["giorno"] - 1; gg = range(da, oggi + 1)
+    if not gg: return 0
+    manca = {a for g in gg for o in (*ORIZZONTI, *FASCE) for a in st["foto"].get(str(g - o), {"m": {}})["m"]} - set(D); X = {**D, **(altre(sorted(manca)) if manca else {})}
+    for g in gg:
+        pr = {a: float(d[i, 4]) for a, d in X.items() if (i := int(np.searchsorted(d[:, 0], (g - 1) * G))) < len(d) and d[i, 0] == (g - 1) * G}
+        M = {}
+        for a in st["lista"]["monete"]:
+            h, d = (x[a][x[a][:, 0] < g * G] if a in x else None for x in (H, D))
+            if h is not None and d is not None and len(h) and h[-1, 0] == g * G - ORA and (m := misura(h, d)): M[a] = m
+        forze(M); matura(st, g, pr); fotografa(st, g, M)
+    st["persi"] = st.get("persi", 0) + persi; return persi
+
+
+def _tondo(x, n: int = 6):
+    if isinstance(x, dict): return {k: _tondo(v, n) for k, v in x.items()}
+    if isinstance(x, (list, tuple)): return [_tondo(v, n) for v in x]
+    return float(f"{x:.{n}g}") if isinstance(x, (float, np.floating)) else int(x) if isinstance(x, np.integer) else x
+
+
+def vista(st: dict, M: dict, H: dict, ora: int, errori: list) -> dict:
+    """Quello che serve alla pagina. La fascia e le frequenze valgono solo per le crypto: sulle azioni non sono state verificate."""
+    R = []
+    for a, m in M.items():
+        z, w = a in AZIONI, H[a][-720:]
+        R.append({"a": a, "nome": AZIONI.get(a), "azione": z, "elenco": a in st["lista"]["monete"], **m, "fascia": {str(o): None if z else fascia(st, m["px"], m["vol"], o) for o in FASCE},
+                  "max30": float(w[:, 2].max()) if len(w) == 720 else None, "min30": float(w[:, 3].min()) if len(w) == 720 else None})
+    R.sort(key=lambda r: (r["azione"], -r["scambi"])); o = {str(k): v[-PAGELLA:] for k, v in st["coperture"].items()}
+    return _tondo({"aggiornato": ora // ORA * ORA, "mercati": R, "errori": sorted(errori), "lista": st["lista"]["lunedi"], "avvio": st["avvio"], "giorno": st["giorno"], "persi": st.get("persi", 0),
+                   "media": {str(k): media(st, k) for k in ORIZZONTI}, "classi": {f"{m}|{k}": {c: [prob(st, m, c, k), st["conti"][f"{m}|{k}"][c][1]] for c in v} for m, v in MISURE.items() for k in ORIZZONTI},
+                   "voti": {k: voto(v[-PAGELLA:]) for k, v in st["pagella"].items()}, "coperture": {k: [sum(x[1] for x in v) / max(sum(x[2] for x in v), 1), len(v)] for k, v in o.items()},
+                   "dal_vivo": sum(1 for x in st["pagella"]["tendenza|1"] if x[0] > st["avvio"]), "grafici": {a: H[a][-720:, 4][3::4].tolist() for a in M}})
+
+
+def salva(o: dict, f: Path) -> None:
+    t = f.with_name(f.name + ".tmp"); t.write_text(json.dumps(o, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"); os.replace(t, f)
+
+
+def main(cart: Path = DATI, ora: int | None = None, s=None) -> int:
+    if s is None:
+        import requests
+        s = requests.Session(); s.mount("https://", requests.adapters.HTTPAdapter(pool_maxsize=8))
+    ora = ora or int(time.time() * 1000); oggi = ora // G; f = cart / STATO; st = json.loads((f if f.exists() else SEME).read_text(encoding="utf-8")); prima = (st["giorno"], st["lista"]["lunedi"])
+    giorni = lambda nomi: tutte(lambda a: candele(s, a, "1d", ora), nomi)[0]
+    D, lun = {}, oggi - (oggi + 3) % 7                      # lunedì UTC di questa settimana
+    if st["lista"]["lunedi"] < lun:
+        vive = {x["baseAsset"] for x in leggi(s, "exchangeInfo", permissions="SPOT")["symbols"] if x["quoteAsset"] == "USDT" and x["status"] == "TRADING"}
+        v = sorted(((float(x["quoteVolume"]), x["symbol"][:-4]) for x in leggi(s, "ticker/24hr") if x["symbol"].endswith("USDT") and x["symbol"][:-4] in vive and not esclusa(x["symbol"][:-4])), reverse=True)
+        D = giorni(sorted({a for _, a in v[:110]} | (set(st["lista"]["monete"]) & vive))); L = scambiate(D, lun)
+        if len(L) == QUANTE: st["lista"] = {"lunedi": lun, "monete": L}
+    nomi = list(dict.fromkeys([*st["lista"]["monete"], *FISSE, *AZIONI])); D.update(giorni([a for a in nomi if a not in D])); H, _ = tutte(lambda a: candele(s, a, "1h", ora), nomi)
+    persi = impara(st, oggi, H, D, giorni); M = {}
+    for a in nomi:
+        if a in H and a in D and len(H[a]) and H[a][-1, 0] == ora // ORA * ORA - ORA and (m := misura(H[a], D[a])): M[a] = m
+    if "BTC" not in M or len(M) < len(nomi) / 2: print(f"[mercati] solo {len(M)} mercati su {len(nomi)}: tengo lo stato di prima"); return 1
+    forze(M)
+    if (st["giorno"], st["lista"]["lunedi"]) != prima: salva(_tondo(st, 7), f)
+    salva(vista(st, M, H, ora, [a for a in nomi if a not in M]), cart / VISTA)
+    print(f"[mercati] {len(M)} mercati su {len(nomi)}, imparato fino al giorno {st['giorno']}, giorni persi {persi}"); return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

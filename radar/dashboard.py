@@ -95,6 +95,9 @@ def render(report: dict, out: Path | None = None, standalone: bool = True) -> Pa
     po = pubblica_popeye(out.parent)
     if po:
         report["_popeye"], report["_popeye_dati"] = po
+    mk = pubblica_mercati(out.parent)
+    if mk:
+        report["_mercati"], report["_mercati_dati"] = mk
     sb = json_in_script(supabase_config())
     tpl, codice = parti_a_parte(tpl)   # codice di Scanner e Grafico (marcatori /*@parte:…*/ nel template)
     tpl = NOTE_HTML.sub("", tpl)       # note di sviluppo del template: ~5 KB che chi legge non vede
@@ -125,6 +128,28 @@ def render(report: dict, out: Path | None = None, standalone: bool = True) -> Pa
             shutil.copy(BRAND / name, out.parent / name)
         (out.parent / "manifest.webmanifest").write_text(json.dumps(MANIFEST, indent=1))
     return out
+
+
+def pubblica_mercati(site: Path, dati: Path | None = None) -> tuple[str, dict] | None:
+    """Mercati (voce di «Altro», 29/12/2026): site/mercati.js e site/mercati/{ora,grafici}.json, dalla fotografia oraria di radar/mercati.py (data/mercati_ora.json, fuori dal
+    repository). Se in questo giro manca, la pagina c'è lo stesso e lo dichiara: meglio che dati vecchi senza dirlo."""
+    try:
+        body = _js_stile((PAGES / "mercati.css").read_text(encoding="utf-8")) + (PAGES / "mercati.js").read_text(encoding="utf-8")
+        (site / "mercati.js").write_text(body, encoding="utf-8")
+    except OSError as e:
+        print(f"[dashboard] Mercati non pubblicato: {e!r}")
+        return None
+    v = None
+    try:
+        d = json.loads(((dati or ROOT / "data") / "mercati_ora.json").read_text(encoding="utf-8"))
+        testi = {k: json.dumps(x, ensure_ascii=False, separators=(",", ":")) for k, x in (("grafici", d.pop("grafici")), ("ora", d))}
+        (site / "mercati").mkdir(parents=True, exist_ok=True)
+        for k, t in testi.items():
+            (site / "mercati" / f"{k}.json").write_text(t, encoding="utf-8")
+        v = _impronta("".join(testi.values()))
+    except (OSError, ValueError, KeyError) as e:
+        print(f"[dashboard] Mercati senza dati in questo giro: {e!r}")
+    return f"mercati.js?v={_impronta(body)}", {"v": v}
 
 
 def pubblica_popeye(site: Path) -> tuple[str, dict] | None:
