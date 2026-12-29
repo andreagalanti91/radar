@@ -30,5 +30,11 @@ Una riga in `radar/popeye_dati/operazioni.json` (campi come le altre; `pubblicat
 4. **Limite scoperto il 29/12/2026**: i range del nostro motore non coincidono con quelli di Popeye (0 su 4 esempi del suo strumento riservato, 23/12/2026 07:00 UTC). Lui ammette piccoli sforamenti del bordo, noi prendiamo l'estremo assoluto. Il test respinge la nostra traduzione, non i suoi range. Una versione 2 va preregistrata da capo; il periodo 2018–2026 non è più vergine. I suoi parametri vengono da un post riservato: non scriverli qui.
 5. Le operazioni in tempo reale potrebbero stare nella stanza Telegram degli abbonati: chiesto all'utente di verificare ed esportare la chat.
 
+6. **Raccolta dei post riservati ricevuta il 29/12/2026** (145 post, 16/11–27/12, riassunti dell'utente): contenuto a pagamento, NON è nel repo; in una sessione nuova va riallegata. Verifica fatta sui prezzi a 1 minuto (Binance; HYPE a 15 minuti da Hyperliquid), con l'orario ricavato dall'id del post (`(id >> 22) + 1288834974657` ms):
+   - gli esiti dichiarati controllabili sono compatibili con i prezzi;
+   - conta QUANDO è uscito il post: tenere separate le operazioni pubblicate prima dell'esito da quelle pubblicate dopo, e segnare quelle senza chiusura;
+   - operazioni tradizionali (S&P 500, Brent, oro, ANT) non controllate.
+7. **Prossima azione proposta (attende il via dell'utente)**: preregistrare e provare (a) il setup sull'apertura di New York, il più meccanico, (b) la versione 2 dei range; nella stessa pubblicazione registrare le operazioni riservate chiuse (solo mercato, lato, R) e chiarire la scritta sul totale in R.
+
 ## Pubblicazione
 29/12/2026, commit ef995d6 sul ramo pubblicato. Suite 2.215 test verde.
