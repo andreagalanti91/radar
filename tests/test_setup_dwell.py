@@ -39,17 +39,17 @@ class Regola(unittest.TestCase):
 
 
 class Avviso(unittest.TestCase):
-    def test_righe(self):
-        c = candele(48000, 48000); R = V.messaggio(L[1], L, 50500, ORA, c).split("\n"); p = S.piano(L[1], -1, L)
-        self.assertEqual(R[:8], ["🔴 <b>BTC · SHORT a $50.600 · tocco forte</b>", "Prezzo ora: $50.500, manca lo 0,2%", "Nel passato: in utile, 51% vinte", "", "Ordini: <b>$50.549</b> · <b>$50.802</b> · <b>$51.005</b>", "Stop: <b>$51.359</b>", "Obiettivo: <b>$48.849</b>", "Guadagno possibile: 3,1 volte il rischio"]); self.assertAlmostEqual(p["guadagno"] / p["perdita"], 3.1, 1)
-        t = "\n".join(R[8:]); self.assertTrue(R[8] == "" and R[9].startswith("<blockquote expandable>")); [self.assertIn(x, t) for x in ("Perché forte: livello del giorno, corsa +5,4% in 24 ore", "0,1% prima di $48.800", "Prezzo medio se si riempiono tutti: $50.786", "da $60.000 a $76.678", "#palestra")]
-        t = V.messaggio(L[2], L, 49800, ORA, c); self.assertIn("tocco medio</b>", t); self.assertIn("Nel passato: in perdita, 53% vinte", t); self.assertIn("Perché medio: la corsa c'è (+4,0%), ma il livello non è fra quelli del giorno", t)
-        t = V.messaggio(L[1], L, 50500, ORA, candele(50000, 50000)); self.assertIn("tocco debole</b>", t); self.assertIn("Perché debole: corsa +1,2% in 24 ore, serve almeno il 3%", t); t = V.messaggio(L[1], L, 50500, ORA); self.assertNotIn("tocco forte", t); self.assertNotIn("Ordini", t)
+    def test_messaggio(self):
+        """29/12/2026, richiesta dell'utente: «un alert dicendo qua vai long, qua vai short». Un ordine, stop, obiettivo; mai le parole forte, medio o debole."""
+        t = S.avviso(50600.0, -1, L, 50300, .054); R = t.split("\n"); p = S.piano(L[1], -1, L, False)
+        self.assertEqual(R[:6], ["🔴 <b>BTC · VAI SHORT a $50.549</b>", "BTC è a $50.300, manca lo 0,5%: metti un ordine limite", "", "Stop: <b>$51.359</b> (−1,6%)", "Obiettivo: <b>$48.849</b> (+3,4%)", ""]); self.assertEqual((round(p["medio"]), round(p["sl"]), round(p["tp"])), (50549, 51359, 48849))
+        [self.assertIn(x, t) for x in ("Livello Dwell $50.600, raggiunto dopo un movimento +5,4% in 24 ore", "50 su 100 in utile", "da $60.000 a $85.514", "Se dopo 12 ore", "Nessun ordine è stato inviato", "#palestra")]; self.assertNotRegex(t.lower(), r"forte|medio|debole|previsione")
+        t = S.avviso(48800.0, 1, L, 49000, .04); self.assertTrue(t.startswith("🟢 <b>BTC · VAI LONG a $48.849</b>\nBTC è a $49.000, manca lo 0,3%: metti")); self.assertIn("Obiettivo: <b>$50.549</b> (+3,5%)", t); self.assertIn("movimento −4,0%", t)
 
-    def test_colore_uguale_al_verso(self):      # il pallino verde vale solo long, mai «tocco forte»: prima compariva anche sugli short
-        c = candele(48000, 48000); g = candele(52000, 52000); [self.assertEqual((t[0], "🟢" in t[1:] or "🔴" in t[1:]), (i, False)) for i, t in (("🔴", V.messaggio(L[1], L, 50500, ORA, c)), ("🟢", V.messaggio({**L[3], "lato": "sopra"}, L, 48900, ORA, g)))]
 
-    def test_prezzo_gia_oltre(self): self.assertIn("Prezzo ora: $50.650, livello superato dello 0,1%", V.messaggio(L[1], L, 50650, ORA, candele(48000, 48000)))
+    def test_prezzo_gia_oltre(self):
+        t = S.avviso(50600.0, -1, L, 50850, .054); self.assertIn("BTC è a $50.850, già oltre dello 0,6%", t); self.assertIn("Il prezzo è già passato", t); [self.assertNotIn(x, t) for x in ("ordine limite", "non entri")]; self.assertIn("sul prezzo giusto adesso", S.avviso(50600.0, -1, L, 50549, .054)); self.assertEqual(S.DATI["predittore"]["tardi"]["forte"][1], 33)
+
 
 
 def mercato(ora=ORA, seme=5, n=72 * 96):
@@ -66,14 +66,19 @@ class Voto(unittest.TestCase):
         def rotta(*a, **k): raise OSError
         with self.assertRaises(OSError): W.leggi(ORA, rotta)
 
-    def test_avviso(self):
-        c = candele(48000, 48000); t = V.messaggio({**L[1], "voto": .1}, L, 50500, ORA, c); self.assertIn("Previsione in prova: favorevole", t); self.assertIn("Previsione in prova: contraria", V.messaggio({**L[1], "voto": -.1}, L, 50500, ORA, c)); self.assertNotIn("Previsione", V.messaggio({**L[2], "voto": .1}, L, 49800, ORA, c)); self.assertNotIn("Previsione", V.messaggio(L[1], L, 50500, ORA, c))
 
-    def test_avviso_parte_anche_senza_voto(self):
-        inviati = []; v = V.Vivi(mock.Mock(side_effect=OSError), lambda t: inviati.append(t) or True, log=lambda *_: None); v.acceso = True; v.L, v.t, v.prova, v.c = [liv(50600.0)], ORA, ORA, candele(48000, 48000); v.passo({}, 50590.0, ORA + 60_000); self.assertEqual(len(inviati), 1); self.assertIn("tocco forte", inviati[0])
+    def test_avviso_parte_anche_con_la_rete_ferma(self):
+        inviati = []; v = V.Vivi(mock.Mock(side_effect=OSError), lambda t: inviati.append(t) or True, log=lambda *_: None); v.acceso = True; v.L, v.t, v.prova, v.c = [liv(50600.0)], ORA, ORA, candele(48000, 48000); v.passo({}, 50590.0, ORA + 60_000); self.assertEqual(len(inviati), 1); self.assertIn("VAI SHORT a $50.549", inviati[0])
+
+    def test_un_operazione_un_messaggio(self):
+        """Se l'avviso in anticipo (radar/infraday.py) è già partito per quel livello, al tocco si tace; dopo un avviso al tocco tace quello in anticipo; dopo 24 ore si riparte."""
+        for t, l, n in ((ORA, 50600.0, 0), (ORA, 50650.0, 0), (ORA, 52000.0, 1), (ORA - 25 * H, 50600.0, 1)):
+            with self.subTest(t=t, l=l):
+                k = []; v = V.Vivi(mock.Mock(side_effect=OSError), lambda t, **o: k.append(t) or True, log=lambda *_: None); v.acceso = True; v.L, v.t, v.prova, v.c = [liv(50600.0)], ORA, ORA, candele(48000, 48000)
+                st = {"infraday": {"s": None, "pronti": [[t, l]]}}; v.passo(st, 50590.0, ORA + 60_000); self.assertEqual(len(k), n); self.assertEqual([ORA + 60_000, 50600.0] in st["infraday"]["pronti"], n == 1)
 
     def test_avvisa_solo_i_tocchi_forti(self):
-        """29/12/2026, richiesta dell'utente: «togli le notifiche che non sono necessarie». I tocchi deboli e medi (in perdita nel passato) non mandano nulla; forti e grado sconosciuto sì, col suono."""
+        """29/12/2026, richiesta dell'utente: «togli le notifiche che non sono necessarie». I tocchi deboli e medi (in perdita nel passato) non mandano nulla, e nemmeno quelli di grado sconosciuto: «VAI» si dice solo se la regola è verificata."""
         def prova(x, c, no=False):
             k = []; v = V.Vivi(mock.Mock(side_effect=OSError), lambda t, **o: k.append((t, o)) or not no, log=lambda *_: None); v.acceso = True; v.L, v.t, v.prova, v.c = [x], ORA, ORA, c; st = {}
             for t in (60_000, 180_000, 240_000): v.passo(st, 50590.0, ORA + t)
@@ -81,8 +86,8 @@ class Voto(unittest.TestCase):
         for x, c, g, n in ((liv(50600.0), candele(48000, 48000), "forte", 1), (liv(50600.0, giorno=False), candele(48000, 48000), "medio", 0), (liv(50600.0), candele(50400, 50400), "debole", 0)):
             with self.subTest(g):
                 k, st = prova(x, c); self.assertEqual(len(k), n); self.assertFalse(st["dwell"]["50600.0"]["armato"])                       # visto comunque: non si rivaluta a ogni giro
-                if n: self.assertIn("tocco forte", k[0][0]); self.assertEqual(k[0][1], {})
-        k, _ = prova(liv(50600.0), None); self.assertEqual(len(k), 1); self.assertNotIn("tocco", k[0][0].split("\n")[0]); self.assertEqual(k[0][1], {})      # senza candele il grado non si sa: avvisa
+                if n: self.assertIn("VAI SHORT", k[0][0]); self.assertEqual(k[0][1], {})
+        k, _ = prova(liv(50600.0), None); self.assertEqual(k, [])      # senza candele il grado non si sa: nessun VAI
         self.assertEqual(len(prova(liv(50600.0), candele(48000, 48000), no=True)[0]), 2)                                                    # non confermato: una sola ripetizione
         self.assertEqual({g: S.DATI[g]["scala0"][2] > 60_000 for g in ("forte", "medio", "debole")}, {"forte": True, "medio": False, "debole": False})       # il motivo: solo i forti chiudono in utile
 
@@ -90,7 +95,7 @@ class Voto(unittest.TestCase):
         k = []; v = V.Vivi(mock.Mock(side_effect=OSError), lambda t, **o: k.append(t) or True, log=lambda *_: None); v.acceso = True
         v.L, v.t, v.prova, v.c = [liv(50600.0), liv(50930.0, giorno=False)], ORA, ORA, candele(48000, 48000); st = {}
         v.passo(st, 50400.0, ORA + 20_000); v.passo(st, 50900.0, ORA + 40_000)      # salita veloce: attraversa il forte e si ferma accanto al medio
-        self.assertEqual(len(k), 1); self.assertIn("SHORT a $50.600 · tocco forte", k[0])
+        self.assertEqual(len(k), 1); self.assertIn("VAI SHORT a $50.549", k[0])
 
 
 class Passati(unittest.TestCase):
@@ -131,20 +136,22 @@ class Pagina(unittest.TestCase):
         try: from playwright.sync_api import sync_playwright
         except ImportError: self.skipTest("playwright non installato")
         stile = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", T, re.S)); aiuti = """window.$=id=>document.getElementById(id);const nfIT=(x,d=0)=>Math.abs(x).toFixed(d).replace(/^0?/,m=>m).replace('.',',').replace(/\\B(?=(\\d{3})+(?!\\d)(,|$))/g,'.').replace(/^/,x<0&&+x.toFixed(d)?'−':'');const usd=x=>(Math.round(x)<0?'−':'')+'$'+nfIT(Math.abs(Math.round(x)));const pct=(x,d=1)=>(x>0?'+':'')+nfIT(x,d)+'%';const escS=String;const kSide=(s,t)=>`<span class="k-side ${s}">${t||s}</span>`;const kStat=(l,v,d)=>`<div class="k-stat"><span class="l">${l}</span><b class="v">${v}</b><span class="d">${d||''}</span></div>`;const kRow=(i,t,s,r)=>`<div class="k-row"><div class="t"><b>${t}</b><small>${s||''}</small></div><div class="rv">${r}</div></div>`;const kNote=t=>`<p class="k-note">${t}</p>`;const kSec=(h,x)=>h+x;window.kSheet=(t,h)=>{window.F=h};const onRef=f=>{window.agg=f};const REF={live:false,px:0};"""
-        c = candele(47500, 49500); b = S.build(c, L, ORA); js = T[T.index("// <setupDw>"):T.index("/*@fine:brevi*/")]
+        c = candele(47500, 49500); js = T[T.index("// <setupDw>"):T.index("/*@fine:brevi*/")]
         with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
-            f = Path(d) / "p.html"; f.write_text(f"<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><style>{stile}</style><body><div class=view id=v-palestra><div class=sdW id=sdW></div></div><script>{aiuti};const R={{setup_dwell:{json.dumps(b)}}};{js}</script>", encoding="utf-8"); br = pw.chromium.launch()
-            for w in (400, 1280):
-                p = br.new_page(viewport={"width": w, "height": 900}); er = []; p.on("pageerror", lambda x: er.append(str(x))); p.goto(f"file://{f}"); p.wait_for_selector(".sdSvg"); self.assertEqual(er, []); self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"), w)
-                p.click('.sdL[data-p="50600"]'); t = p.inner_text("#sdPl"); [self.assertIn(x, t) for x in ("$50.549", "$51.005", "$51.359", "$48.849", "0,1% prima di $48.800", "Forte", "76.678")]; p.click('#sdScala [data-v="0"]'); self.assertIn("85.514", p.inner_text("#sdPl")); p.click('#sdMeta [data-v="1"]'); self.assertIn("68.092", p.inner_text("#sdPl"))
-                p.fill("#sdLeva", "80"); self.assertIn("liquidazione", p.inner_text("#sdPl")); t = p.inner_text("#sdLv"); [self.assertIn(x, t) for x in ("$52.000", "$50.600", "$49.900", "$48.800", "$47.000", "Prossimo sopra", "In 3 giorni")]; self.assertEqual(p.evaluate("(()=>{const t=document.querySelector('.sdVT');return t.scrollWidth-t.parentNode.clientWidth})()") <= 0, True); p.evaluate("agg()"); self.assertEqual(p.locator(".sdVT tr").count(), 7)
-                p.click("#sdM"); self.assertIn("Forte", p.evaluate("F")); self.assertEqual(er, [])
-                bi = p.evaluate("[...document.querySelectorAll('.tg rect')].map(e=>{const r=e.getBoundingClientRect();return [r.top,r.bottom]}).sort((a,b)=>a[0]-b[0])"); self.assertTrue(all(b[0] >= a[1] - .6 for a, b in zip(bi, bi[1:])))      # etichette mai sovrapposte
-            # previsione: solo sui forti, coi suoi numeri; sugli altri «da saltare»; avviso se il prezzo è già oltre il livello; senza modelli la riga sparisce
-            F = S.DATI["predittore"]; LP = [{**x, "voto": v} for x, v in zip(L, (.1, .2, -.3, .1, None))]; oltre = [{**x, "lato": "sotto"} if x["prezzo"] == 49900 else x for x in LP]
-            for liv_, prev, sel, si, no in ((LP, {"giorno": 20814, "tocchi": 55000, "dal_vivo": {"si": [2, 1, .1], "no": [1, 0, -1.]}}, 50600, ("Previsione in prova: favorevole", "59% in utile", "non saltare"), ("contraria", "da saltare")), (LP, None, 50600, (), ("Previsione in prova",)), (oltre, None, 49900, ("Prezzo già oltre il livello dello",), ())):
-                b2 = S.build(c, liv_, ORA, prev); b2["prezzo"] = 50300.0 if liv_ is oltre else b2["prezzo"]; f.write_text(f"<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><style>{stile}</style><body><div class=view id=v-palestra><div class=sdW id=sdW></div></div><script>{aiuti};const R={{setup_dwell:{json.dumps(b2)}}};{js}</script>", encoding="utf-8")
-                p = br.new_page(viewport={"width": 400, "height": 900}); er = []; p.on("pageerror", lambda x: er.append(str(x))); p.goto(f"file://{f}"); p.wait_for_selector(".sdSvg"); p.click(f'.sdL[data-p="{sel}"]'); t = p.inner_text("#sdPT"); [self.assertIn(x, t) for x in si]; [self.assertNotIn(x, t) for x in no]; self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"), 400); p.click("#sdM"); z = p.evaluate("F"); self.assertIn("Quanto vale la previsione", z); self.assertEqual("in utile 1 favorevoli su 2" in z, prev is not None); self.assertEqual("modelli in attesa" in z, prev is None); self.assertEqual(er, [])
+            f = Path(d) / "p.html"; br = pw.chromium.launch()
+            def apri(b, w=400, adesso=ORA):
+                f.write_text(f"<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><style>{stile}</style><body><div class=view id=v-palestra><div class=sdW id=sdW></div></div><script>Date.now=()=>{adesso};{aiuti};const R={{setup_dwell:{json.dumps(b)}}};{js}</script>", encoding="utf-8")
+                p = br.new_page(viewport={"width": w, "height": 900}); p.er = []; p.on("pageerror", lambda x: p.er.append(str(x))); p.goto(f"file://{f}"); p.wait_for_selector(".sdSvg"); self.assertEqual(p.er, []); self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"), w); return p
+            b = S.build(c, L, ORA); vicino = {**b, "prezzo": 50200.0}      # 0,7% sotto l'ingresso short a 50.549, dopo una corsa di oltre il 3%
+            for w in (320, 400, 1280):
+                p = apri(vicino, w); t = p.inner_text("#sdTop"); self.assertIn("VAI SHORT a $50.549", t); self.assertIn("ordine limite", t); q = p.locator(".sdS"); self.assertEqual(q.count(), 2); t = q.nth(0).inner_text(); [self.assertIn(x, t) for x in ("SHORT", "VAI", "$50.549", "$51.359", "$48.849")]; t = q.nth(1).inner_text(); [self.assertIn(x, t) for x in ("LONG", "ASPETTA", "$48.849", "si salta")]
+                self.assertNotRegex(p.inner_text("#sdW").lower(), r"forte|medio|debole|previsione"); r = p.evaluate("[...document.querySelectorAll('.sdS')].map(e=>{const r=e.getBoundingClientRect(),z=e.parentNode.getBoundingClientRect();return [r.left-z.left,z.right-r.right,r.width]})"); self.assertAlmostEqual(r[0][0], 0, 0); self.assertAlmostEqual(r[1][1], 0, 0); self.assertAlmostEqual(r[0][2], r[1][2], 0)      # schede allineate
+                p.click("#sdQ summary"); t = p.inner_text("#sdPN"); [self.assertIn(x, t) for x in ("SHORT da $50.549", "BTC", "−$300")]; p.fill("#sdLeva", "80"); self.assertIn("liquidazione", p.inner_text("#sdPN")); p.fill("#sdLeva", "10"); q.nth(1).click(); self.assertIn("LONG da $48.849", p.inner_text("#sdPN")); self.assertIn("VAI SHORT", p.inner_text("#sdTop"))
+                bi = p.evaluate("[...document.querySelectorAll('.tg rect')].map(e=>{const r=e.getBoundingClientRect();return [r.top,r.bottom]}).sort((a,b)=>a[0]-b[0])"); self.assertTrue(all(b_[0] >= a[1] - .6 for a, b_ in zip(bi, bi[1:])))      # etichette mai sovrapposte
+                p.click("#sdM"); z = p.evaluate("F"); [self.assertIn(x, z) for x in ("Quando è VAI", "Quanto ha reso", "85.514", "25.203", "Prossimo sopra", "In 3 giorni", "$47.000")]; self.assertEqual(p.er, [])
+            p = apri(b); t = p.inner_text("#sdTop"); self.assertIn("ASPETTA", t); self.assertNotIn("VAI", t)                       # 49.500: buono ma ancora lontano, si aspetta
+            p = apri({**b, "prezzo": 50580.0}); self.assertIn("è già arrivato al prezzo", p.inner_text("#sdTop"))
+            p = apri(vicino, adesso=ORA + 5 * H); t = p.inner_text("#sdTop"); self.assertIn("ASPETTA", t); self.assertIn("Livelli fermi", t); self.assertNotIn("VAI", t)      # dati vecchi: mai un VAI
             br.close()
 
 

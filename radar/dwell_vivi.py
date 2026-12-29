@@ -9,14 +9,13 @@ Avvisi (radar/sentinella.py, ogni ~20 secondi): il prezzo ARRIVA a meno dello 0,
 è riallontanato dell'1%: ogni nuovo tocco è un setup dell'utente (25/12/2026: tolta la pausa di 24 ore, nascondeva più di metà dei tocchi). Il lato da cui arriva (da sotto = short, da sopra = long, regola dell'utente) è quello dell'ultima volta in cui era
 lontano l'1%, dalle candele: vale anche dopo un riavvio. Un livello nato dove il prezzo sta già fermo non avvisa finché il prezzo non se ne va e ritorna.
 Solo i tocchi FORTI mandano un avviso (29/12/2026, richiesta dell'utente: «togli le notifiche che non sono necessarie»): deboli e medi nel passato perdono (setup_dwell.DATI) ed erano
-130 avvisi su 135 negli ultimi 14 giorni; restano sulla pagina. Se il grado non si può calcolare, l'avviso parte. RADAR_DWELL_AVVISI=0 li spegne. Nessun ordine, W3.2 non cambia.
+130 avvisi su 135 negli ultimi 14 giorni. Un'operazione = un messaggio («VAI LONG/SHORT a…»): se Infraday l'ha già mandato in anticipo qui si tace. Grado non calcolabile = nessun avviso. RADAR_DWELL_AVVISI=0 li spegne. Nessun ordine, W3.2 non cambia.
 Fonte: data-api.binance.vision (spot, 15 minuti)."""
 from __future__ import annotations
 import json, os, time
 from pathlib import Path
 import numpy as np
 import pandas as pd
-from . import telegram as tg
 from .dwell_levels import LevelCfg, dwell_levels
 
 URL, MIEI = "https://data-api.binance.vision/api/v3/klines", Path(__file__).with_name("dwell_miei.json")
@@ -122,22 +121,6 @@ def _eta(ms: int | None, ora: int) -> str:
     return "adesso" if h < 1 else "un'ora fa" if h < 1.5 else f"{h:.0f} ore fa" if h < 47.5 else f"{h / 24:.0f} giorni fa"
 
 
-def _pc(x: float) -> str: return f"{'+' if x >= 0 else '−'}{abs(100 * x):.1f}%".replace(".", ",")
-
-
-def messaggio(x: dict, L: list[dict], px: float, ora: int, c=None) -> str:
-    """Formato comune (radar/telegram.py): riga 1 = verso e prezzo, poi il piano un dato per riga, il resto nei dettagli da aprire. Il colore indica solo il verso."""
-    from . import setup_dwell as sd
-    p = x["prezzo"]; short = x["lato"] == "sotto"; oltre = (px / p - 1) * (1 if short else -1); nome = {"tuo": "tracciato da te", "nuovo": "nato nelle ultime 24 ore", "attivo": "degli ultimi 10 giorni", "memoria": "in memoria"}[x["tipo"]]
-    g, vista, det = sd.righe(x, L, c, ora)
-    a = [y["prezzo"] for y in L if y["prezzo"] > max(p, px) * 1.001]; b = [y["prezzo"] for y in L if y["prezzo"] < min(p, px) * .999]
-    v = [f"{n} {tg.usd(q)} ({_pc(q / px - 1)})" for n, q in (("sopra", min(a, default=None)), ("sotto", max(b, default=None))) if q]
-    return "\n".join([tg.head(tg.ICON["short" if short else "long"], "BTC", f"{'SHORT' if short else 'LONG'} a {tg.usd(p)}" + (f" · tocco {g}" if g else "")),
-                      f"Prezzo ora: {tg.usd(px)}, " + (f"livello superato {sd.quanto(oltre, 'de')}" if oltre >= .0005 else f"manca {sd.quanto(p / px - 1)}" if oltre <= -.0005 else "sul livello"), *vista,
-                      tg.details(*det, f"Livello {nome}, ultimo tocco {_eta(x['tocco'], ora)}", "Livelli dopo: " + ", ".join(v) if v else None,
-                                 "In generale, dopo un tocco BTC torna indietro dell'1% circa 49 volte su 100", "È un avviso: nessun ordine è stato inviato"), tg.foot("palestra", "Infraday")])
-
-
 class Vivi:
     """Livelli ricalcolati ogni 15 minuti dentro la sentinella e avviso quando il prezzo si avvicina."""
     def __init__(self, get, invia, log=print): self.get, self.invia, self.log, self.L, self.t, self.prova = get, invia, log, [], 0, 0; self.c = None; self.fallito = self.attesa = 0; self.px = None; self.acceso = os.environ.get("RADAR_DWELL_AVVISI", "1").strip().lower() not in SPENTI
@@ -150,8 +133,8 @@ class Vivi:
 
     def _vale(self, x: dict, px: float, ora: int) -> bool:
         g = self.grado(x, ora)
-        if g in (None, "forte"): return True
-        self.log(f"[dwell] BTC {px:.0f} vicino a {x['prezzo']:.0f} ({x['tipo']}) · {g} · nessun avviso"); return False
+        if g == "forte": return True
+        self.log(f"[dwell] BTC {px:.0f} vicino a {x['prezzo']:.0f} ({x['tipo']}) · {g or 'grado sconosciuto'} · nessun avviso"); return False
 
     def passo(self, st: dict, px: float, ora: int) -> str | None:
         if not self.acceso: return None
@@ -162,16 +145,14 @@ class Vivi:
         if not self.L or ora - self.t > SCADUTI_MS or ora < self.attesa: return None
         stato = json.dumps(st.get("dwell", {})); x = vicino(st, self.L, px, ora, self.px, lambda y: self._vale(y, px, ora)); prima, self.px = self.px, px
         if x is None: return None
-        g = self.grado(x, ora)
-        try:                                      # previsione: solo per un tocco forte e solo adesso; se la rete non risponde l'avviso parte senza
-            from . import predittore, voto_dwell
-            if g == "forte": predittore.voti(self.L, *voto_dwell.leggi(ora, self.get), px, ora, raggio=.03)
-        except Exception as e: self.log(f"[dwell] previsione non disponibile ({type(e).__name__})")   # noqa: BLE001
-        testo = messaggio(x, self.L, px, ora, self.c); ok = bool(self.invia(testo))
+        d = -1 if x["lato"] == "sotto" else 1; gia = st.setdefault("infraday", {"s": None, "pronti": []})["pronti"]
+        if any(ora - t < G and abs(x["prezzo"] / l - 1) < UNISCI for t, l in gia): self.log(f"[dwell] BTC {px:.0f} vicino a {x['prezzo']:.0f} · già avvisato in anticipo"); return None      # un'operazione, un messaggio
+        from . import setup_dwell as sd
+        testo = sd.avviso(x["prezzo"], d, self.L, px, sd.corsa24(self.c, x["prezzo"], d, ora)); ok = bool(self.invia(testo))
         # non confermato: una sola ripetizione dopo un minuto (dopo un timeout il messaggio potrebbe essere già arrivato)
         if not ok and not self.fallito: st["dwell"] = json.loads(stato); self.fallito, self.attesa, self.px = 1, ora + 60_000, prima
-        else: self.fallito = 0
-        self.log(f"[dwell] BTC {px:.0f} vicino a {x['prezzo']:.0f} ({x['tipo']}) · {g or 'grado sconosciuto'} · inviato {ok}"); return testo
+        else: self.fallito = 0; gia.append([ora, x["prezzo"]])
+        self.log(f"[dwell] BTC {px:.0f} vicino a {x['prezzo']:.0f} ({x['tipo']}) · forte · inviato {ok}"); return testo
 
 
 if __name__ == "__main__":
