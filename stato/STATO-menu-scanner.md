@@ -42,5 +42,6 @@ Nessuna.
 - [x] Schede: Segnali (tutto W3.2), Mercati (solo i 105 con prezzo orario, senza colonna W3.2), Risultati. Guida dal pulsante «?» (`#scanner/guida`). Vecchi indirizzi: movimenti, monete, settimana → Segnali; mercato → Mercati.
 - [x] Chiusi in fondo: lista dei movimenti, riepilogo ed esposizione, flussi spot, tabelle «Che cosa succede dopo». Funding, contratti aperti e livelli Infraday sono nella scheda di BTC (funding anche in quella di ETH).
 - [x] Difetto corretto (c'era già prima): a ogni ritorno lo Scanner si ridisegnava, i filtri si perdevano e i tocchi si sommavano. Ora `scReady` è una funzione sola.
-- [x] Suite di 2.238 test (1 saltato) e render 360, 400, 1280 px, chiaro e scuro
-- [ ] Pubblicazione e verifica
+- [x] Suite di 2.254 test (1 saltato) sul codice unito a Infraday e render 360, 400, 1280 px, chiaro e scuro
+- [x] Tre schede online e verificate sui file pubblicati (3d64343, giro 52598997506)
+- [ ] Pagina più leggera (`senza_note`: via circa 9 KB di commenti CSS dal file pubblicato): pubblicazione e verifica
