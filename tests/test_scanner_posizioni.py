@@ -58,13 +58,13 @@ class Markup(unittest.TestCase):
     def test_blocco_e_codice(self):
         v = T[T.index('<div class="view" id="v-scanner"'):T.index("<!-- ============ GRAFICO")]
         self.assertIn('id="scPosB"', v)
-        self.assertLess(v.index('id="scMov"'), v.index('id="scPos"'))
+        self.assertLess(v.index('id="scPos"'), v.index('id="scMov"'))   # lista dei movimenti chiusa sotto le monete (29/12/2026)
         self.assertLess(v.index('id="scPos"'), v.index('id="scReg"'))
         js = T[T.index("function renderScanner()"):T.index("// ---- Scommesse sulla carta")]
         self.assertNotIn("VAR", js)                       # solo la variante 1: niente ramo delle tessere
         for vecchio in ("pzGrid", "pzRow", "pzTiles", "pzOpen", "pzHd"):
             self.assertNotIn(vecchio, T)                   # vecchia lista a righe espandibili: tolta (dettaglio nel popup)
-        for w in ("Non verificati", "non un segnale provato sulle altcoin", "Leva massima compatibile con lo stop",
+        for w in ("Non verificati", "Leva massima compatibile con lo stop",
                   "a 2x la liquidazione arriva prima dello stop", "5x non compatibile", "studio research/emergenti: a 5x il budget si azzera",
                   "Long su moneta emergente: nello studio i long hanno vinto il 29% (lezione 131)", "alla data del segnale",
                   "segnale non verificato: storia insufficiente", "Funding medio 7 giorni", "Mostra tutte", "long emergente (29%)", "leva max ",
@@ -153,7 +153,7 @@ class NelBrowser(unittest.TestCase):
 
     def test_riepilogo_semafori_avviso(self):
         pg = self.pagina(400)
-        pg.click("#scTb-mercato")                                     # riepilogo nella scheda Mercato (22/12/2026)
+        pg.click("#scRie summary")                                    # riepilogo chiuso in fondo ai Segnali (29/12/2026)
         s = " ".join(pg.inner_text("#scSum").split())
         self.assertIn("Long 2", s)
         self.assertIn("+15,0%", s)                                    # media dei long aperti (10 e 20)
@@ -170,8 +170,7 @@ class NelBrowser(unittest.TestCase):
         self.assertEqual(self.righe(pg)[-1], "FLT")                     # lista unica: anche le monete senza posizione, in fondo
         self.assertIn("nessuna posizione", pg.inner_text("#scPosB .scRowB[data-t=FLT]"))
         # avvertenze sempre in vista
-        self.assertIn("non è un segnale per mettere capitale", pg.inner_text("#scWarn"))
-        self.assertIn("non un segnale provato sulle altcoin", pg.inner_text("#scPosB .pzOnesta"))
+        self.assertIn("sulle altcoin W3.2 non è provata", pg.inner_text("#scWarn"))
         self.assertIn("Solo carta · nessun ordine", pg.inner_text("#scReg"))
         # moneta con storia breve: "!" e avvisi nella riga chiusa, dettaglio nel popup
         self.assertEqual(pg.eval_on_selector_all("#scPosB .scRowB .pzDot", "els => els.map(e => e.closest('.scRowB').dataset.t)"), ["BBB"])

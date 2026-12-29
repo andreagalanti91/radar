@@ -722,7 +722,7 @@ class ScannerFonti(Pagina):
     def test_a24_uscita_per_distribuzione_provvisoria(self):
         pg = self.scanner()
         SPIEGA = "decisa con il funding di un altro exchange: può cambiare quando arriva l'archivio"
-        pg.click("#scTb-movimenti")
+        pg.click("#scTb-segnali")
         usc = pg.inner_text('#scUscB .mvR[data-t="UPX"]').replace("\n", " ")          # Uscite: motivo in parole, dichiarata provvisoria
         self.assertIn("futures affollati (distribuzione) (provvisoria)", usc)
         self.assertIn("decisa con il funding di un altro exchange: può cambiare quando arriva l'archivio", pg.inner_text("#scUscB"))
@@ -746,7 +746,7 @@ class ScannerFonti(Pagina):
         self.assertIn("chiusura di domenica da OKX, provvisoria", txt)
         self.assertNotIn("chiusura di domenica da", self.moneta(pg, "BTC"))
         pg.evaluate("closeSheet()")
-        pg.click("#scTb-guida")                                                       # fonti nella scheda Guida (21/12/2026)
+        pg.click("#scInfoB")                                                       # fonti nella scheda Guida (21/12/2026)
         pg.evaluate("document.querySelectorAll('#scFonB details').forEach(d => d.open = true)")
         fonti = self.visibile(pg, "#scFonB")
         self.assertIn("chiusura di domenica da OKX per 1 moneta senza spot", fonti)
@@ -1021,7 +1021,7 @@ class Revisione(Pagina):
         dlg = pg.inner_text("#wkDlg")
         self.assertIn("Valore alla chiusura del 03/12", dlg)                          # era "Valore alla chiusura 03/12"
         pg = ScannerFonti.scanner(self)
-        pg.click("#scTb-movimenti")
+        pg.click("#scTb-segnali")
         txt = pg.inner_text("#scUscB").replace("\n", " ")
         self.assertIn("Uscita provvisoria, decisa con il funding di un altro exchange: può cambiare quando arriva l'archivio.", txt)
         self.assertNotIn("Provvisoria: decisa", T)                                    # due volte i due punti nella stessa frase

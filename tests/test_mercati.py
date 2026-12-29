@@ -186,37 +186,43 @@ class NelBrowser(_Base):
         """Il sito di prova può non avere la fotografia oraria: la si dichiara presente e si ridisegna lo Scanner."""
         pg.wait_for_function("window.renderScanner && document.getElementById('scPosB').textContent.length > 20"); pg.evaluate("() => { R._mercati_dati.v = 'x'; renderScanner(); }"); pg.wait_for_selector("#mkT", state="attached")
 
-    def test_un_elenco_due_viste(self):
+    def test_tre_schede_senza_doppioni(self):
+        """29/12/2026, «Scanner troppo confusionario»: W3.2 solo nei Segnali, prezzi di adesso solo in Mercati."""
         for w in (360, 400, 1280):
-            pg = self.apri(w); self.con_dati(pg); self.assertEqual(pg.evaluate("location.hash"), "#scanner/mercati"); self.assertEqual(pg.locator("#v-scanner").count(), 1)
-            pg.click("#pzAll"); t = pg.inner_text("#scPosB"); T_ = [x["t"] for x in RIGHE]; n = len({*T_, *(m["a"] for m in self.ora["mercati"])}); self.assertEqual(pg.locator("#mkT tbody tr").count(), n)   # ogni mercato una volta sola
-            for x in ("Nessuna misura dice", "Non letti in questo giro: SOL", "Dati fermi" if __import__("time").time() * 1000 - self.ora["aggiornato"] > 3 * ORA else "Prezzi delle", "solo il prezzo di domenica"): self.assertIn(x, t, w)
-            self.assertIn("Short", pg.inner_text('#mkT tr[data-t="CCC"]')); self.assertIn("domenica", pg.inner_text('#mkT tr[data-t="CCC"]'))
-            pg.click('#pzF [data-v="azioni"]'); self.assertEqual(pg.locator("#mkT tbody tr").count(), 12); self.assertIn("Non verificata", pg.inner_text("#mkT")); pg.click('#pzF [data-v="tutte"]'); pg.click("#pzAll"); pg.click('[data-ord="nome"]')
+            pg = self.apri(w); self.con_dati(pg); self.assertEqual(pg.evaluate("location.hash"), "#scanner/mercati"); self.assertEqual(pg.locator("#scTabs [role=tab]").all_inner_texts(), ["Segnali", "Mercati", "Risultati"])
+            pg.click("#meAll"); t = pg.inner_text("#scP-mercati"); self.assertEqual(pg.locator("#mkT tbody tr").count(), len(self.ora["mercati"]))   # solo chi ha il prezzo di adesso
+            for x in ("non un segnale", "Nessuna misura dice", "Non letti in questo giro: SOL", "Dati fermi" if __import__("time").time() * 1000 - self.ora["aggiornato"] > 3 * ORA else "Prezzi delle", "non hanno un prezzo orario: sono solo in Segnali", "Bitcoin", "Ethereum", "Salite in 24 ore"): self.assertIn(x, t, w)
+            for x in ("W3.2", "Short", "Long"): self.assertNotIn(x, t.replace("Short aperto", ""), w)
+            self.assertRegex(pg.inner_text("#scQuaB .k-ans"), "Prevale il ribasso|Prevale il rialzo|Mercato diviso"); self.assertFalse(pg.is_visible("#scSub"))
+            pg.click('#meF [data-v="azioni"]'); self.assertEqual(pg.locator("#mkT tbody tr").count(), 12); self.assertIn("Non verificata", pg.inner_text("#mkT")); pg.click('#meF [data-v="tutte"]'); pg.click("#meAll"); pg.click('[data-ord="nome"]')
             L = pg.locator("#mkT tbody th button").evaluate_all("L => L.map(b => b.firstChild.textContent)"); self.assertEqual(L, sorted(L, key=str.lower)); self.assertEqual(pg.evaluate("document.activeElement.dataset.ord"), "nome")
-            pg.click('[data-vista="w32"]'); self.assertEqual(pg.locator("#scPosB .scRowB").count(), len(T_)); self.assertEqual(pg.evaluate("location.hash"), "#scanner/monete"); self.assertEqual(pg.evaluate("document.activeElement.dataset.vista"), "w32")
-            for k in ("mercato", "risultati", "guida"): pg.click(f"#scTb-{k}"); self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth"), w, (w, k))
-            pg.click("#scTb-risultati"); self.assertIn("Forza contro BTC", pg.inner_text("#scVotB")); pg.click("#scTb-mercato"); q = pg.inner_text("#scP-mercato")
-            for x in ("Bitcoin ed Ethereum", "Funding medio di 7 giorni", "W3.2 contro tendenza"): self.assertIn(x, q)
+            pg.click("#scTb-segnali"); self.assertEqual(pg.locator("#scPosB .scRowB").count(), len(RIGHE)); self.assertTrue(pg.is_visible("#scSub")); self.assertFalse(pg.is_visible("#scMovB")); self.assertFalse(pg.is_visible("#scSumB"))
+            pg.click("#scMov summary"); pg.click("#scRie summary"); self.assertTrue(pg.is_visible("#scMovB")); self.assertTrue(pg.is_visible("#scEspB")); self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth"), w)
+            pg.click("#scTb-risultati"); self.assertIn("Forza contro BTC", pg.inner_text("#scVotB")); self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth"), w)
             self.assertEqual(self.errs, []); pg.close()
 
     def test_scheda_unica(self):
         pg = self.apri(); self.con_dati(pg); pg.click('#mkT tr[data-t="BTC"] th button'); pg.wait_for_selector("#mkG svg"); t = pg.inner_text("#sheet .scCoin")
-        for x in ("Fra 7 giorni, 8 volte su 10", "Casi simili", "Media di tutti i casi", "medie settimanali", "Perché è short"): self.assertIn(x, t)   # prezzo di adesso e W3.2 insieme
+        for x in ("Fra 7 giorni, 8 volte su 10", "Casi simili", "Media di tutti i casi", "medie settimanali", "Perché è short", "Funding medio di 7 giorni", "Contratti aperti", "Livello Infraday sopra"): self.assertIn(x, t)   # prezzo di adesso e W3.2 insieme
         self.assertLess(t.index("medie settimanali"), t.index("Perché è short")); g = pg.locator("#mkG").bounding_box(); pg.mouse.move(g["x"] + 100, g["y"] + 60); self.assertTrue(pg.locator(".mkQ").is_visible())
-        pg.keyboard.press("Escape"); pg.wait_for_timeout(500); pg.click('#pzF [data-v="azioni"]'); pg.click('#mkT tr[data-t="NVDAB"] th button'); pg.wait_for_selector("#mkG svg"); t = pg.inner_text("#sheet .scCoin"); self.assertIn("non è stata verificata", t); self.assertIn("non seguito da W3.2", t)
-        pg.keyboard.press("Escape"); pg.wait_for_timeout(500); pg.click('[data-vista="w32"]'); pg.click('#scPosB .scRowB[data-t="BTC"]'); pg.wait_for_selector("#mkG svg"); t = pg.inner_text("#sheet .scCoin"); self.assertLess(t.index("Perché è short"), t.index("medie settimanali")); self.assertEqual(self.errs, []); pg.close()
+        chiudi = lambda: (pg.keyboard.press("Escape"), pg.wait_for_function("!document.querySelector('#sheet[open]')"))
+        chiudi(); pg.click('.mkB[data-t="BTC"]'); pg.wait_for_selector("#mkG svg"); self.assertEqual(pg.inner_text("#sheet .scCoin"), t)   # la stessa scheda da sintesi, elenco e Segnali
+        chiudi(); pg.click("#scTb-segnali"); pg.click('#scPosB .scRowB[data-t="BTC"]'); pg.wait_for_selector("#mkG svg"); self.assertEqual(pg.inner_text("#sheet .scCoin"), t)
+        chiudi(); pg.click("#scTb-mercati"); pg.click('#meF [data-v="azioni"]'); pg.click('#mkT tr[data-t="NVDAB"] th button'); pg.wait_for_selector("#mkG svg"); t = pg.inner_text("#sheet .scCoin"); self.assertIn("non è stata verificata", t); self.assertIn("non seguito da W3.2", t); self.assertNotIn("Funding medio", t)
+        self.assertEqual(self.errs, []); pg.close()
 
-    def test_ricerca_e_vista_ricordata(self):
-        pg = self.apri(); self.con_dati(pg); pg.fill("#scQ", "nvid"); self.assertEqual(pg.locator("#mkT tbody tr").count(), 1); pg.fill("#scQ", "zzz"); pg.click("[data-reset]"); self.assertGreater(pg.locator("#mkT tbody tr").count(), 5)
-        pg.click('[data-vista="w32"]'); pg.evaluate("location.hash = '#oggi'"); pg.evaluate("location.hash = '#scanner'"); pg.wait_for_function("location.hash === '#scanner/monete'"); pg.evaluate("location.hash = '#mercati'"); pg.wait_for_function("location.hash === '#scanner/mercati'")
-        self.assertTrue(pg.locator("#mkT").is_visible()); self.assertEqual(pg.get_attribute('.tabbar a[data-v="scanner"]', "aria-current"), "page"); self.assertEqual(self.errs, []); pg.close()
+    def test_ricerca_e_vecchi_indirizzi(self):
+        pg = self.apri(); self.con_dati(pg); pg.fill("#meQ", "nvid"); self.assertEqual(pg.locator("#mkT tbody tr").count(), 1); pg.fill("#meQ", "zzz"); pg.click("#scMerB [data-reset]"); self.assertGreater(pg.locator("#mkT tbody tr").count(), 5); self.assertEqual(pg.evaluate("document.activeElement.id"), "meQ")
+        for h, k in (("monete", "segnali"), ("mercato", "mercati"), ("movimenti", "segnali")):
+            pg.evaluate(f"location.hash = '#scanner/{h}'"); pg.wait_for_function(f"location.hash === '#scanner/{k}'"); self.assertTrue(pg.is_visible(f"#scP-{k}"))
+        pg.fill("#scQ", "zzz"); pg.click("#scPosB [data-reset]"); self.assertEqual(pg.locator("#scPosB .scRowB").count(), len(RIGHE))   # le due ricerche sono indipendenti
+        pg.evaluate("location.hash = '#mercati'"); pg.wait_for_function("location.hash === '#scanner/mercati'"); self.assertTrue(pg.locator("#mkT").is_visible()); self.assertEqual(pg.get_attribute('.tabbar a[data-v="scanner"]', "aria-current"), "page"); self.assertEqual(self.errs, []); pg.close()
 
     def test_menu_e_dati_assenti(self):
         pg = self.apri(400, "#altro"); self.assertFalse([u for u in self.rete if "mercati" in u]); self.assertEqual(pg.locator('a[href="#mercati"]').count(), 0)
         x = pg.locator("#v-altro .altC").evaluate_all("L => L.map(a => Math.round(a.getBoundingClientRect().left))"); self.assertEqual((len(x), len(set(x))), (8, 2)); self.assertEqual(self.errs, []); pg.close()   # due colonne sul telefono
         pg = self.apri(dati=False); pg.wait_for_function("window.renderScanner && document.getElementById('scPosB').textContent.length > 20"); pg.evaluate("() => { R._mercati_dati.v = 'x'; renderScanner(); }"); pg.wait_for_selector("[data-riprova]")
-        self.assertGreater(pg.locator("#scPosB .scRowB").count(), 0); self.assertTrue(pg.evaluate("document.getElementById('scQua').hidden")); self.assertEqual(self.errs, []); pg.close()   # senza prezzi resta W3.2, e lo dice
+        self.assertIn("non sono arrivati", pg.inner_text("#scMerB")); pg.click("#scTb-segnali"); self.assertGreater(pg.locator("#scPosB .scRowB:visible").count(), 0); self.assertTrue(pg.evaluate("document.getElementById('scQua').hidden")); self.assertEqual(self.errs, []); pg.close()   # senza prezzi Mercati lo dice e i Segnali restano
 
 
 if __name__ == "__main__":

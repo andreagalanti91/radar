@@ -31,7 +31,7 @@ def cut(a: str, b: str) -> str:
     return T[i:T.index(b, i)]
 
 
-SCAN = cut("function renderScanner()", '// ---- "Come leggere"')
+SCAN = cut("function renderScanner()", "// ---- Guida: la apre e la chiude")
 HELP = cut("// R.opex.price è il prezzo all'ora di R.opex.ts", "// operazioni CHIUSE contate")
 
 
@@ -113,7 +113,7 @@ class Scanner(unittest.TestCase):
         self.assertNotRegex(SCAN, r"\d \$[ ,.;]")                     # niente "12.386 $": "$12.386"
 
     def test_dettagli_e_azione_k(self):
-        self.assertIn('<input id="scQ" type="search"', SCAN)            # ricerca nella lista unica delle monete (21/12/2026; prima k-act «Cerca fra tutte»)
+        self.assertIn('<input id="${p === "pz" ? "scQ" : "meQ"}" type="search"', SCAN)            # ricerca nella lista unica delle monete (21/12/2026; prima k-act «Cerca fra tutte»)
         self.assertIn('<button type="button" class="k-more" id="simDetOpen" aria-haspopup="dialog">Dettagli', T)
         self.assertNotIn('class="wkMore" id="simDetOpen"', T)
 
