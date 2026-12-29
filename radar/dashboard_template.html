@@ -288,11 +288,12 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .backA{display:inline-flex;align-items:center;gap:4px;justify-self:start;min-height:44px;margin:-8px 0 -14px;padding:0 10px 0 2px;color:var(--tint);font:600 .88rem var(--font);text-decoration:none}
 .backA svg{width:16px;height:16px;transform:rotate(180deg)}
 @media (min-width:900px){.backA{display:none}}
-.altG{display:grid;gap:12px}@media (min-width:900px){.altG{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+.altG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media (min-width:900px){.altG{gap:16px}}
 .altC{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;color:var(--label);text-decoration:none;min-height:88px}
 .altC .ic{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--tint-bg);color:var(--tint)}.altC .ic svg{width:22px;height:22px}
 .altC .t{display:grid;gap:3px;min-width:0}.altC .t b{font:650 1.02rem/1.25 var(--font);letter-spacing:-.015em}.altC .t small{font-size:.8125rem;line-height:1.4;color:var(--label2)}
 .altC .go{width:16px;height:16px;color:var(--label3)}
+@media (max-width:899px){.altC{grid-template-columns:minmax(0,1fr) auto;align-items:start;align-content:start;gap:12px 8px;padding:16px 14px}.altC .t{grid-column:1/-1;grid-row:2}.altC .t b{overflow-wrap:anywhere}.altC .go{align-self:center}}   /* telefono: icona e freccia sopra, testo sotto */
 
 /* grafici */
 .chart{height:330px}
@@ -862,6 +863,7 @@ a.qP.qOp{color:var(--label);text-decoration:none}.qOp .opCt2{display:none;white-
 .scCoins .scRowB .t small{overflow-wrap:anywhere}.scCoins .scRowB .t small .w,.scCoins .scRowB .t small .pos,.scCoins .scRowB .t small .neg{white-space:normal}
 @media (max-width:420px){.scCoins .scRowB{gap:8px}.scCoins .scRowB>.k-side,.scCoins .scRowB>.scTag{min-width:0}.scCoins .scDu{display:none}}   /* la distanza dallo stop resta scritta */
 .scRowB.fl .t b{font-weight:500}.scRowB .scNa{color:var(--label3);font-weight:500}.scRowB>.scTag{min-width:64px}
+.seg.pzV{width:100%;max-width:340px}
 #scPosB .pzOnesta{padding:0 2px;border:0;background:none;font-size:.8125rem;line-height:1.4}#scPosB .pzOnesta svg{flex-basis:15px;width:15px;height:15px;margin-top:2px}
 .scEmpty{display:grid;gap:4px;justify-items:start;padding:14px 2px;font-size:.875rem;color:var(--label2)}.scEmpty p{margin:0}
 .brGrid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0;align-items:start}
@@ -1017,9 +1019,9 @@ table.grid.apT{font-size:.8125rem;white-space:normal}table.grid.apT th,table.gri
 table.grid.scOpT{font-size:.8125rem}table.grid.scOpT td small{display:block;color:var(--label2)}
 @media (min-width:900px){   /* bento delle schede dello Scanner da 900 px (telefono: una colonna) */
   #scP-mercato,#scP-risultati,#scP-guida{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
-  #scP-mercato{grid-template-areas:"sum sum" "flu flu" "esp esp"}#scFlu{grid-area:flu}.scFluG{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #scP-mercato{grid-template-areas:"qua qua" "sum sum" "flu flu" "esp esp"}#scQua{grid-area:qua}#scFlu{grid-area:flu}.scFluG{grid-template-columns:repeat(2,minmax(0,1fr))}
   #scSum{grid-area:sum}#scEsp{grid-area:esp}
-  #scP-risultati{grid-template-areas:"seg seg" "ric reg" "ric ."}
+  #scP-risultati{grid-template-areas:"seg seg" "ric reg" "ric ." "vot vot"}#scVot{grid-area:vot}
   #scSeg{grid-area:seg}#scRic{grid-area:ric}#scReg{grid-area:reg}
   #scP-guida{grid-template-areas:"how leg" "app app" "fon fon"}
   #scHow{grid-area:how;align-self:stretch}#scLegC{grid-area:leg;align-self:stretch}#scApp{grid-area:app}#scFon{grid-area:fon}
@@ -1282,7 +1284,6 @@ symbol>g:not([stroke]){fill:none;stroke:currentColor;stroke-width:1.7;stroke-lin
 <symbol id="i-seg" viewBox="0 0 24 24"><g><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></g></symbol>
 <symbol id="i-pal" viewBox="0 0 24 24"><g><rect x="4.6" y="6" width="4" height="12" rx="1.5"/><rect x="15.4" y="6" width="4" height="12" rx="1.5"/><path d="M8.6 12h6.8M2 10v4M22 10v4"/></g></symbol>
 <symbol id="i-scan" viewBox="0 0 24 24"><g><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20 20"/><path d="M7.5 12l2-2.5 1.8 1.5 2.2-3"/></g></symbol>
-<symbol id="i-merc" viewBox="0 0 24 24"><g><path d="M3.5 6h9M3.5 12h6M3.5 18h9M15 9l2.75-3L20.5 9M15 15l2.75 3 2.75-3M17.75 6v12"/></g></symbol>
 <symbol id="i-warn" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 19.5h18.4Z"/><path d="M12 10v4.2"/></g><circle cx="12" cy="17" r="1.1" fill="currentColor"/></symbol>
 <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-btc" viewBox="0 0 24 24"><path d="M9 6h5a3 3 0 0 1 0 6H9zm0 6h6a3 3 0 0 1 0 6H9zM9 6v12M11 4v2M13 4v2M11 18v2M13 18v2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
@@ -1472,13 +1473,12 @@ const AUTH_GATE = true; // interruttore del gate: false = tool aperto senza acce
 <nav aria-label="Sezioni">
 <a href="#oggi" data-v="oggi"><svg><use href="#i-oggi"/></svg>Oggi</a>
 <a href="#posizioni" data-v="posizioni"><svg><use href="#i-pos"/></svg>Posizioni</a>
-<a href="#opzioni" data-v="opzioni"><svg><use href="#i-opz"/></svg>Opzioni</a>
 <a href="#scanner" data-v="scanner"><svg><use href="#i-scan"/></svg>Scanner</a>
 <a href="#grafico" data-v="grafico"><svg><use href="#i-graf"/></svg>Grafico</a>
-<a href="#notizie" data-v="notizie"><svg><use href="#i-news"/></svg>Notizie</a>
 <details id="navA"><summary><svg><use href="#i-altro"/></svg>Altro<svg class="go"><use href="#i-chev"/></svg></summary>
 <div class="navSub" role="group" aria-label="Altro">
-<a href="#mercati" data-v="mercati"><svg><use href="#i-merc"/></svg>Mercati</a>
+<a href="#notizie" data-v="notizie"><svg><use href="#i-news"/></svg>Notizie</a>
+<a href="#opzioni" data-v="opzioni"><svg><use href="#i-opz"/></svg>Opzioni</a>
 <a href="#wallet" data-v="wallet"><svg><use href="#i-wal"/></svg>Wallet</a>
 <a href="#seguiti" data-v="seguiti"><svg><use href="#i-seg"/></svg>CopyTrading</a>
 <a href="#simulatore" data-v="simulatore"><svg><use href="#i-stat"/></svg>Simulatore</a>
@@ -1613,11 +1613,11 @@ Dettagli nei popup (#sheet). -->
 <div class="section" id="scSec">
 <div class="sh scTop"><span id="scTit">Scanner</span><span class="k-pills"><span class="k-pill" id="scSub"></span><span id="scProv"></span>
 <button type="button" class="scHelp" id="scInfoB" aria-haspopup="dialog" aria-label="Come leggere lo Scanner" title="Come leggere">?</button></span></div>
-<p class="scInfo" id="scWarn"><svg aria-hidden="true"><use href="#i-warn"/></svg><span><b>Solo informativa:</b> dove sarebbe W3.2 su ogni moneta, non è un segnale per mettere capitale.</span></p>
+<p class="scInfo" id="scWarn"><svg aria-hidden="true"><use href="#i-warn"/></svg><span><b>Solo informativa:</b> dove sarebbe W3.2 e come sta ogni mercato, non è un segnale per mettere capitale.</span></p>
 <div class="scTabsW"><div class="seg scTabs" id="scTabs" role="tablist" aria-label="Sezioni dello Scanner">
 <button type="button" role="tab" id="scTb-movimenti" data-tab="movimenti" aria-controls="scP-movimenti" aria-selected="true">Movimenti</button>
-<button type="button" role="tab" id="scTb-monete" data-tab="monete" aria-controls="scP-monete" aria-selected="false" tabindex="-1">Monete</button>
-<button type="button" role="tab" id="scTb-mercato" data-tab="mercato" aria-controls="scP-mercato" aria-selected="false" tabindex="-1">Mercato</button>
+<button type="button" role="tab" id="scTb-monete" data-tab="monete" aria-controls="scP-monete" aria-selected="false" tabindex="-1">Mercati</button>
+<button type="button" role="tab" id="scTb-mercato" data-tab="mercato" aria-controls="scP-mercato" aria-selected="false" tabindex="-1">Quadro</button>
 <button type="button" role="tab" id="scTb-risultati" data-tab="risultati" aria-controls="scP-risultati" aria-selected="false" tabindex="-1">Risultati</button>
 <button type="button" role="tab" id="scTb-guida" data-tab="guida" aria-controls="scP-guida" aria-selected="false" tabindex="-1">Guida</button>
 </div></div>
@@ -1629,16 +1629,17 @@ SL, TP e disegno del rischio; uscite della settimana; lista cronologica dal regi
 <section class="k-card" id="scUsc" aria-labelledby="scUscH"><header><h2 class="k-h" id="scUscH">Uscite</h2><span class="k-pill" id="scUscP"></span></header><div id="scUscB" data-sk="r2"></div></section>
 <section class="k-card" id="scMov" aria-labelledby="scMovH"><header><h2 class="k-h" id="scMovH">Lista dei movimenti</h2><span class="k-pill" id="scMovP"></span></header><div id="scMovB" data-sk="r6 r6"></div></section>
 </div>
-<!-- Mercato: long contro short sulle monete seguite, flussi spot, esposizione delle posizioni aperte -->
+<!-- Quadro (prima «Mercato»): BTC ed ETH adesso, long contro short sulle monete seguite, flussi spot, esposizione delle posizioni aperte -->
 <div class="scPanel" role="tabpanel" id="scP-mercato" aria-labelledby="scTb-mercato" tabindex="0" hidden>
+<section class="k-card" id="scQua" aria-labelledby="scQuaH" hidden><header><h2 class="k-h" id="scQuaH">Bitcoin ed Ethereum</h2><span class="k-pill" id="scQuaP"></span></header><div id="scQuaB"></div></section>
 <section class="k-card" id="scSum" aria-labelledby="scSumH"><header><h2 class="k-h" id="scSumH">Com'è messo il mercato crypto?</h2></header><div id="scSumB" data-sk="b72 b12 l l50 p3 s9"></div></section>
 <section class="k-card" id="scFlu" aria-labelledby="scFluH" hidden><header><h2 class="k-h" id="scFluH">Dove entra e dove esce il denaro?</h2><span class="k-pill" id="scFluP"></span></header><div id="scFluB"></div></section>
 <section class="k-card" id="scEsp" aria-labelledby="scEspH"><header><h2 class="k-h" id="scEspH">Esposizione complessiva</h2><span class="k-pill">informativa</span></header><div id="scEspB" data-sk="p4 l"></div></section>
 </div>
-<!-- Monete: lista unica (prima «Le monete che segui» e «Monete in posizione», più il popup «Tutte le monete»): ricerca, filtri a pillole,
-ordine; BTC, ETH e preferite in cima; dettaglio di ogni moneta nel popup -->
+<!-- Mercati (29/12/2026, unione di «Monete» e della voce «Mercati»): un solo elenco e una sola scheda per moneta, due viste: «Adesso» (prezzi e misure
+orarie, radar/pages/mercati.js, #scanner/mercati) e «W3.2» (stato della domenica, #scanner/monete). Ricerca, filtri a pillole, ordine -->
 <div class="scPanel" role="tabpanel" id="scP-monete" aria-labelledby="scTb-monete" tabindex="0" hidden>
-<section class="k-card" id="scPos" aria-labelledby="scPosH"><header><h2 class="k-h" id="scPosH">Monete</h2><span class="k-pill" id="scPosP"></span></header><div id="scPosB" data-sk="l l60 b100 r20"></div></section>
+<section class="k-card" id="scPos" aria-labelledby="scPosH"><header><h2 class="k-h" id="scPosH">Mercati</h2><span class="k-pill" id="scPosP"></span></header><div id="scPosB" data-sk="l l60 b100 r20"></div></section>
 </div>
 <!-- Risultati: registro dei segnali dal vivo (radar/scanner_segnali.py, dal 29/11), storico ricostruito (a posteriori, non segnali dati),
 registri sulla carta (contenuto nei popup) -->
@@ -1646,6 +1647,7 @@ registri sulla carta (contenuto nei popup) -->
 <section class="k-card" id="scSeg" aria-labelledby="scSegH"><header><h2 class="k-h" id="scSegH">Registro dei segnali</h2><span class="k-pill" id="scSegP">dal vivo · solo %</span></header><div id="scSegB" data-sk="p4 r6 r6"></div></section>
 <section class="k-card" id="scRic" aria-labelledby="scRicH"><header><h2 class="k-h" id="scRicH">Storico ricostruito · ultimo anno</h2><span class="k-pill warn">a posteriori · non segnali dati</span></header><div id="scRicB" data-sk="p4 r6"></div></section>
 <section class="k-card" id="scReg" aria-labelledby="scRegH"><header><h2 class="k-h" id="scRegH">Registri sulla carta</h2><span class="k-pill warn">Solo carta · nessun ordine</span></header><div id="scRegB" data-sk="r4"></div></section>
+<section class="k-card" id="scVot" aria-labelledby="scVotH" hidden><header><h2 class="k-h" id="scVotH">Le misure di mercato aiutano?</h2><span class="k-pill">si aggiorna ogni notte</span></header><div id="scVotB"></div></section>
 </div>
 <!-- Guida: come funziona (quattro passi), come leggere le righe (anche nel popup «?»), «Cosa ha imparato il radar» (report.apprendimento,
 radar/apprendimento.py, solo lettura: nessuna regola cambia da sola), fonti dei dati -->
@@ -1656,6 +1658,7 @@ radar/apprendimento.py, solo lettura: nessuna regola cambia da sola), fonti dei 
 <li><b>Lunedì, 01:00</b> si entra nei segnali nuovi, all'apertura.</li>
 <li><b>In settimana</b> c'è uno stop mobile a 2,5 volte la volatilità settimanale (ATR): si sposta solo a favore.</li>
 <li><b>Si esce</b> la domenica se le condizioni si rovesciano o per distribuzione; in settimana se il prezzo tocca lo stop.</li>
+<li><b>Ogni ora</b> si aggiornano prezzo, tendenza, range e fascia probabile di «Mercati»: descrivono adesso e non cambiano le decisioni di W3.2.</li>
 </ol><p class="k-note">Solo percentuali: nessun importo, ogni posizione pesa uguale. Leva 1x, senza commissioni né funding.</p></section>
 <section class="k-card" id="scLegC" aria-labelledby="scLegH"><header><h2 class="k-h" id="scLegH">Come leggere le righe</h2></header>
 <dl class="scLeg" id="scLeg">
@@ -1834,11 +1837,12 @@ radar/apprendimento.py, solo lettura: nessuna regola cambia da sola), fonti dei 
 <!--__PAGES__-->
 <div class="view" id="v-seguiti" hidden></div>
 
-<!-- ============ ALTRO (22/12/2026): Wallet, CopyTrading (prima Wallet 3) e Simulatore, tolti dal menu principale; gli indirizzi restano gli stessi -->
+<!-- ============ ALTRO (22/12/2026; dal 29/12/2026 anche Notizie e Opzioni, Mercati è passata nello Scanner): gli indirizzi restano gli stessi. Due colonne anche sul telefono (utente) -->
 <div class="view" id="v-altro" hidden>
 <div class="sh">Altro</div>
 <div class="altG">
-<a class="k-card altC" href="#mercati"><span class="ic" aria-hidden="true"><svg><use href="#i-merc"/></svg></span><span class="t"><b>Mercati</b><small>Tendenza, range e fascia probabile di crypto, azioni e oro.</small></span><svg class="go" aria-hidden="true"><use href="#i-chev"/></svg></a>
+<a class="k-card altC" href="#notizie"><span class="ic" aria-hidden="true"><svg><use href="#i-news"/></svg></span><span class="t"><b>Notizie</b><small>Le notizie che toccano le posizioni, il calendario e le azioni.</small></span><svg class="go" aria-hidden="true"><use href="#i-chev"/></svg></a>
+<a class="k-card altC" href="#opzioni"><span class="ic" aria-hidden="true"><svg><use href="#i-opz"/></svg></span><span class="t"><b>Opzioni</b><small>Il mercato delle opzioni su BTC ed ETH.</small></span><svg class="go" aria-hidden="true"><use href="#i-chev"/></svg></a>
 <a class="k-card altC" href="#wallet"><span class="ic" aria-hidden="true"><svg><use href="#i-wal"/></svg></span><span class="t"><b>Wallet</b><small>Le tue posizioni reali, registrate a mano: importi, rischio e storico.</small></span><svg class="go" aria-hidden="true"><use href="#i-chev"/></svg></a>
 <a class="k-card altC" href="#seguiti"><span class="ic" aria-hidden="true"><svg><use href="#i-seg"/></svg></span><span class="t"><b>CopyTrading</b><small>I trader seguiti su Hyperliquid: quando aprono e chiudono long e short.</small></span><svg class="go" aria-hidden="true"><use href="#i-chev"/></svg></a>
 <a class="k-card altC" href="#simulatore"><span class="ic" aria-hidden="true"><svg><use href="#i-stat"/></svg></span><span class="t"><b>Simulatore</b><small>Lo storico di W3.2 dal 2021 su un importo a tua scelta.</small></span><svg class="go" aria-hidden="true"><use href="#i-chev"/></svg></a>
@@ -1855,8 +1859,6 @@ radar/apprendimento.py, solo lettura: nessuna regola cambia da sola), fonti dei 
 
 <!-- Confronto strategie (23/12/2026): voce di «Altro»; radar/pages/confronto.js e radar/confronto/, scaricati alla prima apertura -->
 <div class="view" id="v-confronto" hidden><div class="sh">Confronto strategie</div><section class="section k-card" id="cfB"></section></div>
-<!-- Mercati (29/12/2026): voce di «Altro»; radar/pages/mercati.js, dati in mercati/, scaricati alla prima apertura -->
-<div class="view" id="v-mercati" hidden><div class="sh">Mercati</div><section class="section k-card" id="mkB"></section></div>
 <!-- Popeye (29/12/2026): voce di «Altro»; radar/pages/popeye.js, dati in popeye/, scaricati alla prima apertura -->
 <div class="view" id="v-popeye" hidden><div class="sh">Popeye</div><section class="section k-card" id="poB"></section></div>
 
@@ -1896,10 +1898,8 @@ radar/apprendimento.py, solo lettura: nessuna regola cambia da sola), fonti dei 
 <nav class="tabbar" aria-label="Sezioni"><div class="tbs">
 <a href="#oggi" data-v="oggi"><svg><use href="#i-oggi"/></svg>Oggi</a>
 <a href="#posizioni" data-v="posizioni"><svg><use href="#i-pos"/></svg>Posizioni</a>
-<a href="#opzioni" data-v="opzioni"><svg><use href="#i-opz"/></svg>Opzioni</a>
 <a href="#scanner" data-v="scanner"><svg><use href="#i-scan"/></svg>Scanner</a>
 <a href="#grafico" data-v="grafico"><svg><use href="#i-graf"/></svg>Grafico</a>
-<a href="#notizie" data-v="notizie"><svg><use href="#i-news"/></svg>Notizie</a>
 <a href="#altro" data-v="altro"><svg><use href="#i-altro"/></svg>Altro</a>
 </div></nav>
 
@@ -3329,14 +3329,18 @@ const scPref = (() => { // localStorage in try/catch: senza storage le stelle fu
 })();
 // ---- schede dello Scanner (21/12/2026): role=tablist (frecce, Home e Fine dal componente .seg, che fa click e sposta il fuoco), scheda
 // ricordata in localStorage (try/catch), link diretto #scanner/<scheda> (route() passa la parte dopo «/», solo replaceState: niente salti)
-const SC_TABS = ["movimenti", "monete", "mercato", "risultati", "guida"], SC_TAB_KEY = "radar.scanner.scheda";
+const SC_TABS = ["movimenti", "monete", "mercato", "risultati", "guida"], SC_TAB_KEY = "radar.scanner.scheda", SC_VISTA_KEY = "radar.scanner.vista";
+// la scheda «Mercati» (chiave storica «monete») ha due viste: #scanner/mercati = «Adesso», #scanner/monete = «W3.2»; l'ultima scelta si ricorda
+const scVista = v => { if (v) { scVista.v = v; try { localStorage.setItem(SC_VISTA_KEY, v); } catch (_) {} } else if (!scVista.v) { let s = null; try { s = localStorage.getItem(SC_VISTA_KEY); } catch (_) {} scVista.v = s === "w32" ? s : "ora"; } return scVista.v; };
 const scTab = window.scTab = (k, tocco) => {
+  if (!tocco && (k === "mercati" || k === "monete")) { const v = k === "mercati" ? "ora" : "w32", cambia = scVista() !== v; scVista(v); k = "monete"; if (cambia && scTab.vista) scTab.vista(); }
   if (!SC_TABS.includes(k)) { let s = null; try { s = localStorage.getItem(SC_TAB_KEY); } catch (_) {} k = scTab.cur || (SC_TABS.includes(s) ? s : "movimenti"); } // #scanner/settimana (vecchio link) → Movimenti
   scTab.cur = k;
   document.querySelectorAll("#scTabs [role=tab]").forEach(b => { const on = b.dataset.tab === k, P = $(b.getAttribute("aria-controls"));
     b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; if (P) P.hidden = !on; });
   try { localStorage.setItem(SC_TAB_KEY, k); } catch (_) {}
-  if (location.hash.slice(1).split("/")[0] === "scanner" && location.hash !== "#scanner/" + k) history.replaceState(null, "", "#scanner/" + k);
+  const u = "#scanner/" + (k === "monete" && scVista() === "ora" ? "mercati" : k);
+  if (location.hash.slice(1).split("/")[0] === "scanner" && location.hash !== u) history.replaceState(null, "", u);
   if (tocco) { const y = $("scWarn").getBoundingClientRect().bottom + window.scrollY; if (window.scrollY > y) window.scrollTo({ top: y }); } // barra fissa: la scheda nuova parte dall'inizio
 };
 function renderScanner() { // avviata da route() quando scanner.json è arrivato (lazyView)
@@ -3364,6 +3368,7 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
     if (X && (o ? X.side !== r.lato : inP && !(X.status === "segnale" && X.side === r.lato && r.evento === "ingresso"))) r._div = `${o ? `W3.2 ${X.side} dal ${dSh(X.entry)}` : r._w3} · Scanner ${inP ? r.lato : r.lato ? "flat" : "senza dati"}`;
     if (o && X.side === r.lato && X.price > 0 && X.trail > 0) Object.assign(r, { _uso: X.status === "uscita" ? "W3.2, esce lunedì" : "segnale W3.2 aperto", _al: X.date || R.date, _mv0: r.mv, ult: X.price, trail: X.trail,
       mv: (X.side === "short" ? -1 : 1) * (X.price / X.entry_px - 1) * 100, sett: Math.max(1, Math.round((new Date(X.date || R.date) - new Date(X.entry)) / 6.048e8)), px_in: X.entry_px, ing: X.entry, du: Math.abs(X.trail / X.price - 1) * 100, lev_max: null, d_stop_in: null }); });
+  let mkSt = "attesa"; const mkDi = t => mkSt === "ok" ? MK.trova(t) : null, vistaOra = () => mkSt === "ok" && scVista() === "ora";   // prezzi di adesso: attesa, ok, errore, assente
   const al = r => r._al || dom, alS = r => `<i>al ${dSh(al(r))}</i>`;
   // fonti (radar/scanner.py): ff = fonte del funding di fund7, ff_dal = da quando è provvisorio, ff_manc = giorni senza funding, ffg = giorni validi su 7,
   // usc_provv + usc_dist = uscita per distribuzione decisa su funding provvisorio, ris = chiusura di domenica da OKX o Bitget
@@ -3520,12 +3525,16 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
       (prot(r) != null ? `<div><dt>Se scatta lo stop</dt><dd class="${cls(prot(r))}">${pct(prot(r), 1)}<small>${prot(r) >= 0 ? "guadagno garantito" : "perdita massima"} dall'ingresso</small></dd></div>` : "") + `</dl>`; };
 
   // ---- Monete in posizione: riga compatta; popup con la leva in testa
-  const coin = t => { const r = byT[t]; if (!r) return;
+  // scheda unica: prezzo e grafico di adesso, W3.2, poi fascia, livelli e casi simili; aperta dalla vista «W3.2» comincia da W3.2
+  const coin = t => { const r = byT[t], m = mkDi(t); if (!r && !m) return;
+    const su = m ? kSec("Adesso", MK.sopra(m)) : "", giu = m ? MK.sotto(m) : "", mostra = (tit, w) => { kSheet(tit, w); if (m) MK.disegna(m); };
+    if (!r) { mostra(e(m.nome || t), `<div class="kSheet scCoin" data-t="${e(t)}"><div class="scCoinH">${star(t)}<span><b>${e(m.nome || t)}</b><small>${m.azione ? `${e(t)}, token su Binance` : "crypto"} · non seguito da W3.2</small></span></div>${su}${giu}${fluRiga(t) && `<div class="kCh"><div class="dl">${fluRiga(t)}</div></div>`}</div>`); return; }
+    const co = m && MK.contro({ lato: r.lato, m }) ? note(`<b>W3.2 e la tendenza di adesso sono opposte.</b> W3.2 decide solo la domenica: fino ad allora vale lo stop.`) : "";
     const inP = r.lato === "long" || r.lato === "short";
-    kSheet(inP ? `${t} · ${r.lato}` : t, `<div class="kSheet scCoin" data-t="${e(t)}"><div class="scCoinH">${star(t)}<span><b>${e(r.n || t)}</b><small>${r.rk ? `#${r.rk} per capitalizzazione · ` : ""}${operL(r)}</small></span></div>` + (r._div ? note(`<b>Diverso da W3.2.</b> ${e(r._div)}: per ${e(t)} vale W3.2, nella pagina Posizioni.`) : "") +
+    mostra(inP ? `${t} · ${r.lato}` : t, `<div class="kSheet scCoin" data-t="${e(t)}"><div class="scCoinH">${star(t)}<span><b>${e(r.n || t)}</b><small>${r.rk ? `#${r.rk} per capitalizzazione · ` : ""}${operL(r)}</small></span></div>` + (r._div ? note(`<b>Diverso da W3.2.</b> ${e(r._div)}: per ${e(t)} vale W3.2, nella pagina Posizioni.`) : "") + co + (su && vistaOra() ? su : "") +
       (inP ? (warn(r) ? `<div class="scWarns">${warn(r)}</div>` : "") + (uPr(r) && note(uPr(r))) + leva(r) + kSec("Dove è", `<div class="kCh">${barra(r)}${kv(r)}</div>`) +
-        kSec(`Perché è ${r.lato}`, perche(r)) + det("Dati tecnici", dettaglio(r)) : `<div class="kCh">${dettaglio(r)}</div>`) + `</div>`); };
-  const flag = r => [r._div ? "diverso da W3.2" : "", storia(r) ? "non verificato" : "", emLong(r) ? "long emergente (29%)" : "", levLow(r) ? `leva max ${nfIT(r.lev_max, 1)}x` : ""].filter(Boolean);
+        kSec(`Perché è ${r.lato}`, perche(r)) + det("Dati tecnici", dettaglio(r)) : (m ? kSec("W3.2", `<div class="kCh">${dettaglio(r)}</div>`) : `<div class="kCh">${dettaglio(r)}</div>`)) + (su && !vistaOra() ? su : "") + giu + `</div>`); };
+  const flag = r => [r._div ? "diverso da W3.2" : "", mkDi(r.t) && MK.contro({ lato: r.lato, m: mkDi(r.t) }) ? `adesso ${r.lato === "short" ? "al rialzo" : "al ribasso"}` : "", storia(r) ? "non verificato" : "", emLong(r) ? "long emergente (29%)" : "", levLow(r) ? `leva max ${nfIT(r.lev_max, 1)}x` : ""].filter(Boolean);
   // rel_btc = rendimento dall'ingresso meno quello di uno stesso trade su BTC; protetto = risultato dall'ingresso se scatta lo stop
   // (radar/scanner_registro.py). BTC ed ETH "in uso": protetto ricalcolato su ingresso e stop di W3.2 mostrati
   const prot = r => r._uso && r.trail && r.px_in ? (r.trail / r.px_in - 1) * sgn(r) * 100 : r.protetto;
@@ -3546,8 +3555,14 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
     return `<button type="button" class="scRowB${levLow(r) ? " lev" : ""}${iP ? "" : " fl"}" data-t="${e(r.t)}" aria-haspopup="dialog">${side}` +
       `<span class="t"><b>${scPref.has(r.t) ? `<span class="scPm" title="Preferita">★<span class="k-sr"> preferita</span></span>` : ""}${e(r.t)}${nv ? `<i class="pzDot" aria-hidden="true">!</i>` : ""}${badge}</b><small>${sub}</small></span>` +
       `<span class="rv">${iP ? `<b class="${cls(r.mv)}">${aperta(r) ? pct(r.mv, 1) : "nuovo"}</b>${PS.o === "rel" ? relL(r) : PS.o === "stop" || !protL(r) ? `<small>${r.du == null ? "" : duBar(r) + "stop " + dStop(r)}</small>` : `<small>${protL(r)}</small>`}` : `<b class="scNa">–</b>`}</span></button>`; };
-  const PS = { o: "ris", f: "tutte", q: "", all: false }, PMAX = 20;
+  const PS = { o: "ris", f: "tutte", q: "", all: false, ord: ["scambi", -1] }, PMAX = 20;
   const FP = [["tutte", "Tutte"], ["long", "Long"], ["short", "Short"], ["flat", "Flat"], ["btc", "Nel verso di BTC"], ["pref", "Preferite"]];
+  // vista «Adesso»: le monete dello Scanner più i mercati che W3.2 non segue (altre crypto, azioni, indici, oro). BTC ed ETH: lato di W3.2 vera, come in Posizioni
+  const FO = () => [["tutte", "Tutti"], ...["su", "giu", "range", "bordo", "azioni"].map(k => [k, MK.FIL[k][0]]), ["pref", "Preferiti"], ["long", "W3.2 long"], ["short", "W3.2 short"]];
+  const latoW = r => { const X = r.t === "BTC" ? R.weekly : r.t === "ETH" ? R.weekly_eth : null; return X ? (isOpenX(X) ? X.side : "flat") : r.lato ?? null; };
+  const elenco = () => elenco.L || (elenco.L = [...RW.map(r => ({ t: r.t, n: r.n, r, m: mkDi(r.t), lato: latoW(r), dom: r.ult })), ...MK.tutti().filter(m => !byT[m.a]).map(m => ({ t: m.a, n: m.nome || m.a, m }))]);
+  const passO = (x, f) => f === "tutte" || (f === "pref" ? scPref.has(x.t) : f === "long" || f === "short" ? x.lato === f : !!x.m && !!MK.FIL[f][1](x.m));
+  const cerca = (x, q) => !q || (x.t + " " + (x.n || "")).toLowerCase().includes(q);
   const passP = (r, f) => f === "tutte" || (f === "btc" ? inPos(r) && bv(r) === "stesso" : f === "pref" ? scPref.has(r.t) : r.lato === f);
   const kv0 = (r, k, d) => inPos(r) && r[k] != null ? r[k] : d;   // chiave d'ordine: solo le monete in posizione hanno risultato, stop e durata
   const ORD = { ris: (a, b) => kv0(b, "mv", -1e9) - kv0(a, "mv", -1e9), stop: (a, b) => kv0(a, "du", 1e9) - kv0(b, "du", 1e9),
@@ -3556,29 +3571,45 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
   const sortP = (a, b) => (pin(b) - pin(a)) || (pin(a) ? (a.rk || 999) - (b.rk || 999) : (PS.o === "cap" ? 0 : inPos(b) - inPos(a)) || ORD[PS.o](a, b)) ||
     (a.rk || 999) - (b.rk || 999) || a.t.localeCompare(b.t);
   const drawList = () => { const L = $("pzL"); if (!L) return;
-    const q = PS.q, rs = RW.filter(r => passP(r, PS.f) && (!q || (r.t + " " + (r.n || "")).toLowerCase().includes(q))).sort(sortP);
+    const q = PS.q, m = $("pzAll"), vuota = `<div class="scEmpty"><p>Nessun mercato ${q ? `per «${e(q)}»` : "con questo filtro"}.</p><button type="button" class="scMore" data-reset>Mostra tutti i mercati</button></div>`;
+    if (vistaOra()) { const rs = MK.ordina(elenco().filter(x => passO(x, PS.f) && cerca(x, q)), PS.ord), vis = PS.all || q ? rs : rs.slice(0, PMAX), w = L.querySelector(".mkW"), sx = w ? w.scrollLeft : 0;
+      L.className = "scOra"; L.innerHTML = vis.length ? MK.tabella(vis, PS.ord) : vuota; if (sx && L.querySelector(".mkW")) L.querySelector(".mkW").scrollLeft = sx;
+      $("pzN").textContent = `${vis.length < rs.length ? `${vis.length} di ` : ""}${pl(rs.length, "mercato", "mercati")}${q ? ` per «${PS.q}»` : ""}`; m.hidden = vis.length >= rs.length; m.textContent = `Mostra tutti (${rs.length})`; return; }
+    const rs = RW.filter(r => passP(r, PS.f) && cerca(r, q)).sort(sortP); L.className = "k-list scList scCoins";
     const vis = PS.all || q ? rs : rs.slice(0, PMAX), pv = vis.filter(pin), ov = vis.filter(r => !pin(r));
     const grp = (h, a) => a.length ? (pv.length && ov.length ? `<p class="scGrpH">${h}</p>` : "") + a.map(coinRow).join("") : "";
-    L.innerHTML = vis.length ? grp("In cima: BTC, ETH e preferite", pv) + grp("Le altre", ov) :
-      `<div class="scEmpty"><p>Nessuna moneta ${q ? `per «${e(q)}»` : "con questo filtro"}.</p><button type="button" class="scMore" data-reset>Mostra tutte le monete</button></div>`;
+    L.innerHTML = vis.length ? grp("In cima: BTC, ETH e preferite", pv) + grp("Le altre", ov) : vuota.replace("Nessun mercato", "Nessuna moneta").replace("Mostra tutti i mercati", "Mostra tutte le monete");
     $("pzN").textContent = `${vis.length < rs.length ? `${vis.length} di ` : ""}${pl(rs.length, "moneta", "monete")}${q ? ` per «${PS.q}»` : ""}`;
-    const m = $("pzAll"); m.hidden = vis.length >= rs.length; m.textContent = `Mostra tutte (${rs.length})`; };
-  const counts = () => FP.forEach(([k]) => { const s = $("pzF") && $("pzF").querySelector(`[data-v="${k}"] small`); if (s) s.textContent = RW.filter(r => passP(r, k)).length; });
+    m.hidden = vis.length >= rs.length; m.textContent = `Mostra tutte (${rs.length})`; };
+  const counts = () => (vistaOra() ? FO() : FP).forEach(([k]) => { const s = $("pzF") && $("pzF").querySelector(`[data-v="${k}"] small`); if (s) s.textContent = vistaOra() ? elenco().filter(x => passO(x, k)).length : RW.filter(r => passP(r, k)).length; });
   const resetP = () => { PS.f = "tutte"; PS.q = ""; PS.all = false; $("scQ").value = ""; $("pzF").querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", String(b.dataset.v === "tutte"))); drawList(); };
-  const drawPos = () => { const PO = $("scPosB"); if (!S || !RW.length) return;
-    $("scPosP").textContent = `${nfIT(RW.length, 0)} della top 200`;
-    PO.innerHTML = `<p class="k-ans sm">${pl(P.length, "moneta in posizione", "monete in posizione")} su ${nfIT(RW.length, 0)}: ${nfIT(P.filter(r => r.lato === "long").length, 0)} long, ${nfIT(P.filter(r => r.lato === "short").length, 0)} short.</p>` +
-      `<p class="pzOnesta"><svg aria-hidden="true"><use href="#i-warn"/></svg><span>Stato di W3.2, <b>non un segnale provato sulle altcoin</b>. Risultato: solo il movimento del prezzo.</span></p>` +
-      `<div class="scTools"><label class="scQ"><svg aria-hidden="true"><use href="#i-scan"/></svg><span class="k-sr">Cerca moneta</span><input id="scQ" type="search" placeholder="Cerca (es. SOL, Solana)" autocomplete="off" spellcheck="false"></label>` +
-      `<div class="seg scroll" id="pzF" role="radiogroup" aria-label="Filtra le monete">${FP.map(([k, l]) => `<button type="button" data-v="${k}" aria-checked="${PS.f === k}">${k === "pref" ? "★ " : ""}${l}<small></small></button>`).join("")}</div>` +
-      `<label class="scOrd">Ordina per<select id="pzO">${OL.map(([k, l]) => `<option value="${k}"${PS.o === k ? " selected" : ""}>${l}</option>`).join("")}</select></label></div>` +
-      `<p class="k-note scCnt" id="pzN" aria-live="polite"></p><div class="k-list scList scCoins" id="pzL"></div><button type="button" class="scMore" id="pzAll" hidden></button>`;
+  const drawPos = () => { const PO = $("scPosB"), ora = vistaOra(), att = scVista() === "ora" && mkSt === "attesa"; if (!RW.length && !ora) return;
+    if (!att && !(ora ? FO() : FP).some(([k]) => k === PS.f)) PS.f = "tutte";
+    const n = RW.length, nL = P.filter(r => r.lato === "long").length, nS = P.length - nL, vai = mkSt === "attesa" || mkSt === "ok";
+    $("scPosP").textContent = ora ? pl(elenco().length, "mercato", "mercati") : att ? "" : `${nfIT(S.n || n, 0)} della top 200`;
+    const sw = vai ? `<div class="seg pzV" id="pzV" role="radiogroup" aria-label="Che cosa mostrare">${[["ora", "Adesso"], ["w32", "W3.2"]].map(([k, l]) => `<button type="button" role="radio" data-vista="${k}" aria-checked="${scVista() === k}">${l}</button>`).join("")}</div>` : "";
+    if (att) { PO.innerHTML = `${sw}<p class="k-note" role="status">Caricamento dei prezzi…</p>`; return; }
+    PO.innerHTML = sw + (ora ? `<p class="k-note">${MK.quando()} ${MK.testa()}</p>` :
+      `<p class="k-ans sm">${pl(P.length, "moneta in posizione", "monete in posizione")} su ${nfIT(n, 0)}: ${nfIT(nL, 0)} long, ${nfIT(nS, 0)} short.</p>` + (vai ? "" : note(mkSt === "errore" ? `I prezzi di adesso non sono arrivati: connessione lenta o assente. <button type="button" class="scMore" data-riprova>Riprova</button>` : "I prezzi di adesso non sono arrivati nell'ultimo giro: si riprova ogni ora.")) +
+      `<p class="pzOnesta"><svg aria-hidden="true"><use href="#i-warn"/></svg><span>Stato di W3.2, <b>non un segnale provato sulle altcoin</b>. Risultato: solo il movimento del prezzo.</span></p>`) +
+      `<div class="scTools"><label class="scQ"><svg aria-hidden="true"><use href="#i-scan"/></svg><span class="k-sr">Cerca ${ora ? "un mercato" : "moneta"}</span><input id="scQ" type="search" placeholder="${ora ? "Cerca (es. SOL, Nvidia)" : "Cerca (es. SOL, Solana)"}" value="${e(PS.q)}" autocomplete="off" spellcheck="false"></label>` +
+      `<div class="seg scroll" id="pzF" role="radiogroup" aria-label="Filtra ${ora ? "i mercati" : "le monete"}">${(ora ? FO() : FP).map(([k, l]) => `<button type="button" data-v="${k}" aria-checked="${PS.f === k}">${k === "pref" ? "★ " : ""}${l}<small></small></button>`).join("")}</div>` +
+      (ora ? "" : `<label class="scOrd">Ordina per<select id="pzO">${OL.map(([k, l]) => `<option value="${k}"${PS.o === k ? " selected" : ""}>${l}</option>`).join("")}</select></label>`) + `</div>` +
+      `<p class="k-note scCnt" id="pzN" aria-live="polite"></p><div id="pzL"></div><button type="button" class="scMore" id="pzAll" hidden></button>` + (ora ? note(MK.piede(elenco().filter(x => !x.m).length)) : "");
     PO.querySelector("#pzF").onclick = ev => { const b = ev.target.closest("button"); if (!b) return; PS.f = b.dataset.v; PS.all = false;
       PO.querySelectorAll("#pzF button").forEach(x => x.setAttribute("aria-checked", String(x === b))); drawList(); };
-    PO.querySelector("#pzO").onchange = ev => { PS.o = ev.target.value; drawList(); };
+    if (!ora) PO.querySelector("#pzO").onchange = ev => { PS.o = ev.target.value; drawList(); };
     PO.querySelector("#scQ").oninput = ev => { PS.q = ev.target.value.trim().toLowerCase(); drawList(); };
     PO.querySelector("#pzAll").onclick = () => { PS.all = true; drawList(); };
     counts(); drawList(); };
+  const cambiaVista = v => { scVista(v); PS.all = false; drawPos(); scTab("monete", true); const b = $("pzV") && $("pzV").querySelector(`[data-vista="${v}"]`); if (b) b.focus({ preventScroll: true }); };
+  scTab.vista = () => { drawPos(); };
+  // prezzi e misure di adesso (radar/pages/mercati.js e mercati/ora.json): arrivano dopo lo Scanner, che intanto è già in pagina; se mancano si dichiara
+  const drawMk = () => { const on = mkSt === "ok"; $("scQua").hidden = $("scVot").hidden = !on; elenco.L = null;
+    if (on) { $("scQuaP").textContent = "adesso"; $("scQuaB").innerHTML = MK.quadro(); $("scVotB").innerHTML = MK.voti(); if (S && RW.length) drawSum(); }
+    const q = $("scQ"), f = q && document.activeElement === q, i = f ? q.selectionStart : 0; drawPos(); if (f && $("scQ")) { $("scQ").focus({ preventScroll: true }); $("scQ").setSelectionRange(i, i); } };
+  const mkVai = () => { if (!R._mercati || !(R._mercati_dati || {}).v) { mkSt = "assente"; drawMk(); return; }
+    mkSt = "attesa"; drawMk(); lazyScript(R._mercati).then(() => MK.carica()).then(() => { mkSt = "ok"; drawMk(); }).catch(x => { console.warn("[mercati]", x); mkSt = "errore"; drawMk(); }); };
 
   // ---- riepilogo «a colpo d'occhio» (scheda Settimana): la risposta in una frase, poi quattro numeri (long, short, flat, entrate · uscite)
   const drawSum = () => { const C = S.conteggi || {}, n = S.n || RW.length, L = P.filter(r => r.lato === "long"), Sh = P.filter(r => r.lato === "short");
@@ -3595,7 +3626,7 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
       kStat("Entrate · uscite", `${nfIT(nI, 0)} · ${nfIT(nU, 0)}`, "di questa settimana") + `</div>` +
       `<div class="scStack" role="img" aria-label="Su ${n} monete: ${nl} long, ${ns} short, ${nf} flat, ${nd} con dati insufficienti">${seg(nl, "l")}${seg(ns, "s")}${seg(nf, "f")}${seg(nd, "n")}</div>` +
       `<div class="k-legend"><span><i class="l"></i>long</span><span><i class="s"></i>short</span><span><i class="f"></i>flat</span>${nd ? `<span><i class="n"></i>${nd} con dati insufficienti</span>` : ""}<span>su ${n} monete</span></div>` +
-      `<div class="k-pills">${kPill(`Con BTC <b>${nB}/${P.length}</b>`, "tint")}${kPill(`Non verificati <b>${nV}</b>`, "warn")}</div>`; };
+      `<div class="k-pills">${kPill(`Con BTC <b>${nB}/${P.length}</b>`, "tint")}${kPill(`Non verificati <b>${nV}</b>`, "warn")}</div>` + (mkSt === "ok" ? MK.numeri(P.map(r => ({ lato: r.lato, m: mkDi(r.t) }))) : ""); };
 
   // ---- Flussi e deflussi (R.flussi, radar/flussi.py): totale, monete in uscita e classifiche; 1 o 7 giorni chiusi. Solo contesto (lezione 157)
   let fluK = 1, fluTutti = false;
@@ -3843,7 +3874,10 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
   const onTap = ev => { const s = ev.target.closest(".star"); if (s) { ev.stopPropagation(); toggleStar(s.dataset.star); return; }
     const g = ev.target.closest("[data-reg]"); if (g) { openReg(g.dataset.reg); return; }
     if (ev.target.closest("[data-reset]")) { resetP(); $("scQ").focus(); return; }
-    const c = ev.target.closest(".scRowB[data-t],.mvR[data-t]"); if (c) coin(c.dataset.t); };
+    const v = ev.target.closest("[data-vista]"); if (v) { cambiaVista(v.dataset.vista); return; }
+    if (ev.target.closest("[data-riprova]")) { mkVai(); return; }
+    const o = ev.target.closest("[data-ord]"); if (o) { const k = o.dataset.ord; PS.ord = [k, PS.ord[0] === k ? -PS.ord[1] : k === "nome" ? 1 : -1]; drawList(); $("pzL").querySelector(`[data-ord="${k}"]`).focus({ preventScroll: true }); return; }
+    const c = ev.target.closest(".scRowB[data-t],.mvR[data-t],#mkT tr[data-t],[data-scheda]"); if (c) coin(c.dataset.t); };
   $("v-scanner").addEventListener("click", onTap);
   $("sheetB").addEventListener("click", ev => { if (ev.target.closest(".scPop, .scCoin, .star")) onTap(ev); });
   $("scInfoB").onclick = openInfo;
@@ -3855,11 +3889,10 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
   if (!S || !RW.length) {
     const na = note(`Scanner non disponibile in questo aggiornamento${S && S.dati && S.dati.nota ? ": " + e(S.dati.nota) : "."}`);
     ["scSumB", "scEntB", "scPosB", "scFonB"].forEach(k => $(k).innerHTML = na); $("scUscB").innerHTML = ""; $("scMovB").innerHTML = ""; $("scEntP").textContent = ""; $("scEspB").innerHTML = ""; $("scSub").textContent = "informativa";
-    try { drawSeg(); drawRic(); } catch (err) { console.error("[segnali]", err); } return;
+    try { drawSeg(); drawRic(); } catch (err) { console.error("[segnali]", err); } mkVai(); return;
   }
-  drawEnt(); drawMov(); drawSum(); drawFlu(); drawPos(); drawEsp(); drawFonti();
+  drawEnt(); drawMov(); drawSum(); drawFlu(); drawEsp(); drawFonti(); mkVai();
   try { drawSeg(); drawRic(); } catch (err) { console.error("[segnali]", err); $("scSegB").innerHTML = note("Registro dei segnali non leggibile in questo aggiornamento."); }
-  $("scTit").textContent = `Scanner · ${nfIT(S.n || RW.length, 0)} monete della top 200`;
   $("scSub").textContent = `settimana chiusa il ${dIt(S.settimana)}`;
   $("scProv").innerHTML = (S.dati || {}).ritardo || S.provvisorio ? kPill(e((S.dati || {}).nota || "risultato provvisorio"), "neg") : "";
 }
@@ -5277,19 +5310,15 @@ if (!R._confronto) document.querySelectorAll("[href='#confronto']").forEach(a =>
 const poLoad = () => { const B = $("poB"); if (poLoad.p) return; poLoad.p = 1; B.textContent = "Caricamento…"; lazyScript(R._popeye).catch(() => { poLoad.p = 0;
   B.innerHTML = `<p class="k-note">La pagina non è arrivata.</p><button type="button" class="k-more">Riprova</button>`; B.lastChild.onclick = poLoad; }); };
 if (!R._popeye) document.querySelectorAll("[href='#popeye']").forEach(a => a.remove());
-// Mercati (29/12/2026): idem
-const mkLoad = () => { const B = $("mkB"); if (mkLoad.p) return; mkLoad.p = 1; B.textContent = "Caricamento…"; lazyScript(R._mercati).catch(() => { mkLoad.p = 0;
-  B.innerHTML = `<p class="k-note">La pagina non è arrivata.</p><button type="button" class="k-more">Riprova</button>`; B.lastChild.onclick = mkLoad; }); };
-if (!R._mercati) document.querySelectorAll("[href='#mercati']").forEach(a => a.remove());
-const VIEWS = ["oggi", "posizioni", "wallet", "scanner", "grafico", "simulatore", "notizie", "altro", "palestra", "metodo", "profilo"].concat(OPZIONI_ON ? ["opzioni"] : [], LIQ_ON ? ["liquidazioni"] : [], BOOK_ON ? ["book"] : [], SEG_ON ? ["seguiti"] : [], R._confronto ? ["confronto"] : [], R._popeye ? ["popeye"] : [], R._mercati ? ["mercati"] : []); // Wallet = posizioni reali (radar/pages/wallet.html); il vecchio Wallet Hyperliquid (radar/pages/hyperliquid.html) resta nel repo non raggiungibile
+const VIEWS = ["oggi", "posizioni", "wallet", "scanner", "grafico", "simulatore", "notizie", "altro", "palestra", "metodo", "profilo"].concat(OPZIONI_ON ? ["opzioni"] : [], LIQ_ON ? ["liquidazioni"] : [], BOOK_ON ? ["book"] : [], SEG_ON ? ["seguiti"] : [], R._confronto ? ["confronto"] : [], R._popeye ? ["popeye"] : []); // Wallet = posizioni reali (radar/pages/wallet.html); il vecchio Wallet Hyperliquid (radar/pages/hyperliquid.html) resta nel repo non raggiungibile
 const ALIAS = { movimenti: "simulatore", storico: "simulatore", statistiche: "simulatore", book: BOOK_ON ? "book" : "oggi", opzioni: OPZIONI_ON ? "opzioni" : "oggi", liquidazioni: LIQ_ON ? "liquidazioni" : "grafico", breve: "posizioni" }; // vecchi indirizzi (#breve: vista tolta il 14/12/2026, registro in Posizioni)
 const PAGE_OF = Object.assign({ wallet: "wallet", profilo: "profilo" }, LIQ_ON ? { liquidazioni: "liquidazioni" } : {}, BOOK_ON ? { book: "book" } : {}); // sezione → pagina di radar/pages (window.PAGES) da avviare e fermare con lei
 const viewEl = v => $("v-" + v) || (v === "book" ? $("book") : null); // la pagina Book può usare id "book" o "v-book"
-const ALTRO = ["mercati", "wallet", "seguiti", "simulatore", "palestra", "confronto", "popeye"]; // voci di «Altro» (22/12/2026): accese loro nel menu laterale, «Altro» nella barra del telefono
+const ALTRO = ["notizie", "opzioni", "wallet", "seguiti", "simulatore", "palestra", "confronto", "popeye"]; // voci di «Altro» (22/12/2026): accese loro nel menu laterale, «Altro» nella barra del telefono
 (function () { // Liquidazioni o Book riaccesi: la voce torna nel menu, al suo posto
-  [[LIQ_ON, "liquidazioni", "liq", "Liquidazioni", "notizie"], [BOOK_ON, "book", "book", "Book", "notizie"]].forEach(([on, v, ic, lab, pre]) => {
+  [[LIQ_ON, "liquidazioni", "liq", "Liquidazioni", "altro"], [BOOK_ON, "book", "book", "Book", "altro"]].forEach(([on, v, ic, lab, pre]) => {
     if (on && viewEl(v)) document.querySelectorAll(".side nav, .tabbar").forEach(n => { const a = document.createElement("a"); a.href = "#" + v; a.dataset.v = v;
-      a.innerHTML = `<svg><use href="#i-${ic}"/></svg>${lab}`; const ref = n.querySelector(`[data-v="${pre}"]`); ref.parentNode.insertBefore(a, ref); }); });
+      a.innerHTML = `<svg><use href="#i-${ic}"/></svg>${lab}`; const ref = n.querySelector(`[data-v="${pre}"]`) || $("navA"); ref.parentNode.insertBefore(a, ref); }); });
 })();
 document.querySelectorAll('a[data-v]').forEach(a => { if (!viewEl(a.dataset.v) || !VIEWS.includes(a.dataset.v)) a.hidden = true; }); // tab senza pagina: nascosto
 // barra in basso a scorrimento: sfumatura sul bordo dove c'è altro da scorrere, voce attiva portata al centro
@@ -5302,6 +5331,7 @@ const tabCenter = smooth => { if (!TBS || !TBS.clientWidth) return; const a = TB
   tabFade(); };
 if (TBS) { TBS.addEventListener("scroll", tabFade, { passive: true }); window.addEventListener("resize", () => tabCenter(false)); }
 function route() {
+  if (/^#mercati\b/.test(location.hash)) history.replaceState(null, "", "#scanner/mercati"); // 29/12/2026: Mercati è una scheda dello Scanner
   // #sezione/parte (21/12/2026): la parte dopo «/» resta alla sezione (schede dello Scanner e delle Notizie: #scanner/monete, #notizie/azioni)
   const h0 = (location.hash || "#oggi").slice(1), v0 = h0.split("/")[0], sub = h0.slice(v0.length + 1), v = ALIAS[v0] || v0, ok = VIEWS.includes(v) && viewEl(v) ? v : "oggi";
   if (v0 !== ok && location.hash) history.replaceState(null, "", "#" + ok); // vecchio indirizzo o pagina assente → la sezione giusta
@@ -5315,7 +5345,6 @@ function route() {
   if (ok === "notizie") { newsData(); nwTab(sub); }
   if (ok === "confronto") cfLoad();
   if (ok === "popeye") poLoad();
-  if (ok === "mercati") mkLoad();
   if (ok === "seguiti") sgLoad();
   // Posizioni: registro delle operazioni brevi e calcolatore (brevi.js), scaricati alla prima apertura; il diario si rilegge solo con la vista aperta
   if (ok === "posizioni") { if (window.brShow) window.brShow(); else lazyView("brevi", "lzBrevi", "delle operazioni brevi", () => window.brShow && window.brShow()); } else if (window.brHide) window.brHide();

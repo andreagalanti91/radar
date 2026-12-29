@@ -25,3 +25,5 @@
 0. Dal 30/12/2026: verificare che `data/mercati.json` sia nato dopo la mezzanotte UTC e che «Dal vivo ha imparato» sia salito a 1.
 1. Quando l'utente manda il nuovo albero di navigazione: riordinare il menu.
 2. Fra qualche settimana: ricontrollare la fascia a 30 giorni (75,7% nello studio, 73,8% nell'ultimo anno: vicina al limite del 75%).
+
+**29/12/2026:** la voce «Mercati» è confluita nello Scanner (scheda «Mercati», `#scanner/mercati`): vedi `stato/STATO-menu-scanner.md`. Apprendimento e regole invariati.

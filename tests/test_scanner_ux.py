@@ -16,8 +16,8 @@ from tests.test_scanner_posizioni import REPORT
 ROOT = Path(__file__).resolve().parents[1]
 T = (ROOT / "radar" / "dashboard_template.html").read_text()
 V = T[T.index('<div class="view" id="v-scanner"'):T.index("<!-- ============ GRAFICO")]
-SCHEDE = {"movimenti": ("scEnt", "scUsc", "scMov"), "monete": ("scPos",), "mercato": ("scSum", "scFlu", "scEsp"),   # 22/12/2026
-          "risultati": ("scSeg", "scRic", "scReg"), "guida": ("scHow", "scLegC", "scApp", "scFon")}
+SCHEDE = {"movimenti": ("scEnt", "scUsc", "scMov"), "monete": ("scPos",), "mercato": ("scQua", "scSum", "scFlu", "scEsp"),   # 29/12/2026: etichette «Mercati» e «Quadro»
+          "risultati": ("scSeg", "scRic", "scReg", "scVot"), "guida": ("scHow", "scLegC", "scApp", "scFon")}
 
 
 def pannello(k: str) -> str:
@@ -56,7 +56,7 @@ class Markup(unittest.TestCase):
         sc = T[T.index("/*@parte:scanner*/"):T.index("/*@fine:scanner*/")]
         self.assertIn('try { s = localStorage.getItem(SC_TAB_KEY); } catch (_) {}', sc)
         self.assertIn('try { localStorage.setItem(SC_TAB_KEY, k); } catch (_) {}', sc)
-        self.assertIn('history.replaceState(null, "", "#scanner/" + k)', sc)              # niente hashchange: niente salto in cima
+        self.assertIn('history.replaceState(null, "", u)', sc)              # niente hashchange: niente salto in cima
 
 
 class NelBrowser(unittest.TestCase):

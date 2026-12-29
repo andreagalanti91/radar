@@ -131,7 +131,7 @@ def render(report: dict, out: Path | None = None, standalone: bool = True) -> Pa
 
 
 def pubblica_mercati(site: Path, dati: Path | None = None) -> tuple[str, dict] | None:
-    """Mercati (voce di «Altro», 29/12/2026): site/mercati.js e site/mercati/{ora,grafici}.json, dalla fotografia oraria di radar/mercati.py (data/mercati_ora.json, fuori dal
+    """Mercati (scheda dello Scanner, 29/12/2026): site/mercati.js e site/mercati/{ora,grafici}.json, dalla fotografia oraria di radar/mercati.py (data/mercati_ora.json, fuori dal
     repository). Se in questo giro manca, la pagina c'è lo stesso e lo dichiara: meglio che dati vecchi senza dirlo."""
     try:
         body = _js_stile((PAGES / "mercati.css").read_text(encoding="utf-8")) + (PAGES / "mercati.js").read_text(encoding="utf-8")
