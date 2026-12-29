@@ -1,0 +1,40 @@
+import json, numpy as np, pandas as pd, u as U; from openpyxl import Workbook; from openpyxl.styles import Font, PatternFill, Alignment, Border, Side; from openpyxl.chart import BarChart, Reference
+t0, O, *_ = U.prezzi(); F = U.pickle.load(open(U.K / "F.pkl", "rb")); PR, SC, CO, KO, GI = (json.load(open(U.Q / f"{x}.json")) for x in ("prova_uscite", "scelta_uscite", "conto", "controlli", "giornata_btc"))
+wb = Workbook(); A = "Arial"; H = PatternFill("solid", fgColor="1F3A5F"); G = PatternFill("solid", fgColor="FFF2CC"); B = Border(bottom=Side(style="thin", color="D0D5DD"))
+def foglio(n, tit, sot, larg):
+    w = wb.create_sheet(n); w.sheet_view.showGridLines = False; w["A1"] = tit; w["A1"].font = Font(name=A, bold=True, size=15); w["A2"] = sot; w["A2"].font = Font(name=A, italic=True, color="667085")
+    for i, l in enumerate(larg): w.column_dimensions[chr(65 + i)].width = l
+    return w
+def testa(w, r, v):
+    for i, x in enumerate(v): c = w.cell(r, i + 1, x); c.font = Font(name=A, bold=True, color="FFFFFF"); c.fill = H; c.alignment = Alignment(wrap_text=True, vertical="center")
+def scrivi(w, r, v, f=None, bold=False):
+    for i, x in enumerate(v):
+        c = w.cell(r, i + 1, x); c.font = Font(name=A, bold=bold); c.border = B
+        if f and f[i]: c.number_format = f[i]
+wb.remove(wb.active); D, PC = '#,##0;[Red]-#,##0', '0.0%;[Red]-0.0%'; dt = lambda m: pd.Timestamp((int(m) + t0) * 60, unit="s").to_pydatetime()
+S = foglio("Sintesi", "100 $ al giorno con 10.000 $: che cosa danno le strategie BTC", "Prezzi veri 2018 - 24/12/2026, costi compresi, guadagni non reinvestiti. Celle gialle = modificabili.", [42, 17, 17, 17, 17, 17, 17]); C = foglio("Calcolatore", "Quanto capitale serve, quanto si può perdere", "Cambia le celle gialle.", [58, 18, 60])
+righe = [("Swing 4h", "swing 4h"), ("Swing 1h", "swing 1h"), ("Infraday (tocchi forti)", "Infraday"), ("Migrazione (solo long)", "migrazione"), ("W3.2 settimanale", "W3.2")]; X = []
+for n, a in righe: o = F[a]["orig"]; X += [(dt(e), dt(x), n, "LONG" if d > 0 else "SHORT", float(O[int(e)]), float(s), float(r)) for e, x, d, s, r in zip(o["e"], o["x"], o["d"], o["S"], o["r"]) if dt(e).year >= 2018]
+X.sort(); W = foglio("Operazioni", "Tutte le operazioni BTC dal 2018, regole originali", "Guadagno = rischio per operazione (foglio Sintesi) x risultato / stop. W3.2 non ha stop fisso: si usa 10%.", [17, 17, 24, 9, 13, 10, 12, 13, 8]); testa(W, 4, ["Ingresso", "Uscita", "Strategia", "Verso", "Prezzo ingresso", "Stop %", "Risultato %", "Guadagno $", "Anno"]); n = len(X) + 4
+for i, x in enumerate(X, 5): scrivi(W, i, [*x, f"=Sintesi!$B$4*G{i}/F{i}", f"=YEAR(A{i})"], ["dd/mm/yyyy hh:mm"] * 2 + [None, None, '#,##0', '0.0%', '0.00%;[Red]-0.00%', '#,##0.0;[Red]-#,##0.0', '0'])
+W.freeze_panes = "A5"; W.auto_filter.ref = f"A4:I{n}"
+S["A4"], S["B4"] = "Rischio per operazione ($)", round(KO["stop e obiettivo"]["rischio"]); S["B4"].fill = G; S["B4"].font = Font(name=A, color="0000FF", bold=True); S["A4"].font = Font(name=A, bold=True); S["C4"] = "67 $ = calo massimo 10% nel 2018-22 per swing + Infraday"; S["C4"].font = Font(name=A, italic=True)
+testa(S, 6, ["Strategia", "Operazioni 2023-26", "Vinte", "Guadagno 2023-26 $", "$ al giorno 2023-26", "Guadagno 2025-26 $", "Guadagno 2018-22 $"]); f = lambda c, i, a, b: f'SUMIFS(Operazioni!$H$5:$H${n},Operazioni!$C$5:$C${n},$A{i},Operazioni!$I$5:$I${n},">={a}",Operazioni!$I$5:$I${n},"<={b}")'
+for i, (nn, a) in enumerate(righe, 7): q = f'COUNTIFS(Operazioni!$C$5:$C${n},$A{i},Operazioni!$I$5:$I${n},">=2023"'; scrivi(S, i, [nn, f"={q})", f'={q},Operazioni!$H$5:$H${n},">0")/B{i}', "=" + f(0, i, 2023, 2026), f"=D{i}/1454", "=" + f(0, i, 2025, 2026), "=" + f(0, i, 2018, 2022)], [None, '0', '0%', D, '0.00;[Red]-0.00', D, D])
+scrivi(S, 12, ["Swing + Infraday (con stop e obiettivo)", "=SUM(B7:B9)", "=SUMPRODUCT(B7:B9,C7:C9)/B12", "=SUM(D7:D9)", "=SUM(E7:E9)", "=SUM(F7:F9)", "=SUM(G7:G9)"], [None, '0', '0%', D, '0.00;[Red]-0.00', D, D], True); scrivi(S, 13, ["Tutte e cinque", "=SUM(B7:B11)", "=SUMPRODUCT(B7:B11,C7:C11)/B13", "=SUM(D7:D11)", "=SUM(E7:E11)", "=SUM(F7:F11)", "=SUM(G7:G11)"], [None, '0', '0%', D, '0.00;[Red]-0.00', D, D], True)
+testa(S, 16, ["Anno", *[a for a, _ in righe], "Tutte e cinque"])
+for i, y in enumerate(range(2018, 2027), 17): scrivi(S, i, [str(y)] + [f'=SUMIFS(Operazioni!$H$5:$H${n},Operazioni!$C$5:$C${n},"{a}",Operazioni!$I$5:$I${n},{y})' for a, _ in righe] + [f"=SUM(B{i}:F{i})"], [None] + [D] * 6)
+c = BarChart(); c.type = "col"; c.title = "Guadagno per anno, tutte e cinque ($)"; c.add_data(Reference(S, min_col=7, min_row=17, max_row=25)); c.set_categories(Reference(S, min_col=1, min_row=17, max_row=25)); c.legend = None; c.roundedCorners = False; c.title.overlay = False; c.x_axis.delete = c.y_axis.delete = False; c.height, c.width = 8, 20; S.add_chart(c, "A28")
+k = KO["stop e obiettivo"]
+for i, (a, b, d, fm) in enumerate([("Capitale ($)", 10000, "Modificabile", '#,##0'), ("Obiettivo al giorno ($)", 100, "Modificabile", '#,##0'), ("Rendimento medio al giorno con calo circa 10%", k["dopo"]["al_giorno"] / 1e4, "Swing + Infraday, 2023-26 (rischio 0,67% a operazione)", '0.000%'), ("Calo massimo visto a quel rischio", k["dopo"]["calo"] / 100, "2023-26, posizioni aperte comprese; 10% nel 2018-22", '0.0%'), ("Guadagno medio al giorno col capitale scelto ($)", "=B4*B6", "", '#,##0.00'), ("Guadagno medio al mese ($)", "=B8*30.4", "", '#,##0'), ("Capitale necessario per l'obiettivo, stesso rischio ($)", "=B5/B6", "", '#,##0'), ("Quante volte aumentare il rischio per l'obiettivo", "=B5/B8", "", '0.0"x"'), ("Calo massimo a quel rischio", "=B7*B11", "Oltre 100% = conto azzerato prima di arrivarci", '0%')], 4):
+    scrivi(C, i, [a, b, d], [None, fm, None]); 
+    if i < 6: C.cell(i, 2).fill = G; C.cell(i, 2).font = Font(name=A, color="0000FF", bold=True)
+M = foglio("Miglioramento", "Nuovi stop e obiettivi: scelti sul 2018-22, provati sul 2023-26", "Conto da 10.000 $ con rischio 1% a operazione. R = guadagno medio in volte lo stop.", [16, 14, 12, 9, 9, 11, 11, 11, 11, 70]); testa(M, 4, ["Strategia", "Versione", "Periodo", "Op.", "Vinte", "Media %", "R medio", "Conto $", "Calo", "Regola nuova"]); r = 5
+for a in U.NOMI:
+    for v in ("originale", "migliorata"):
+        for p in ("2018-22", "2023-26"): x = PR[a][v][p]; scrivi(M, r, [a, v, p, x["n"], x["vinte"], x["media"] / 100, x["R"], x["conto"], x["calo"] / 100, SC[a]["regola"] if v == "migliorata" and p == "2018-22" else None], [None] * 3 + ['0', '0%', '0.00%;[Red]-0.00%', '0.00;[Red]-0.00', D, '0.0%', None]); r += 1
+J = foglio("Regole di giornata", "15 regole che aprono e chiudono nella stessa giornata, solo BTC", "Medie per operazione. Nessuna in utile dopo i costi nel 2017-21.", [24, 12, 14, 14, 12, 14, 14]); testa(J, 4, ["Regola", "Op. 2017-21", "Prima dei costi", "Dopo i costi", "Op. 2022-26", "Prima dei costi", "Dopo i costi"])
+for i, (a, (x, y)) in enumerate(GI["tab"].items(), 5): scrivi(J, i, [a, x["op"], x["lordo"], x["netto"], y["op"], y["lordo"], y["netto"]], [None, '0', '0.00%;[Red]-0.00%', '0.00%;[Red]-0.00%'] + ['0', '0.00%;[Red]-0.00%', '0.00%;[Red]-0.00%'])
+N = foglio("Note", "Come leggere il report", "", [120])
+for i, t in enumerate(["Costi: 0,07% per lato e 0,03% al giorno sui long. Nello stesso minuto lo stop vale prima dell'obiettivo.", "Gli ingressi di swing e Infraday furono scelti guardando anche il 2023-26: dal vivo va atteso meno.", "I cali sono misurati ogni ora con le posizioni aperte, in rapporto ai 10.000 $ iniziali.", "La tabella Operazioni contiene solo operazioni simulate su prezzi veri: nessun denaro è stato usato.", "Le opzioni collegate a W3.2 non sono nella tabella Operazioni.", "Gli anni sono quelli dell'ingresso; i 1.454 giorni vanno dall'1/1/2023 al 24/12/2026."], 4): N.cell(i, 1, t).font = Font(name=A)
+wb.save(U.Q / "Obiettivo_100_al_giorno.xlsx"); print(len(X)); q = {a: (np.quantile(F[a]["orig"]["S"], [.5, .95, 1]).round(3), np.quantile(F[a]["orig"]["r"], [.95, 1]).round(3), np.median((F[a]["orig"]["x"] - F[a]["orig"]["e"]) / 1440).round(1)) for a in U.NOMI}; print(q)
