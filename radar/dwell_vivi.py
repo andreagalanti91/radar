@@ -8,8 +8,8 @@ Niente voti ai livelli: chi in passato ha respinto spesso non respinge di più a
 Avvisi (radar/sentinella.py, ogni ~20 secondi): il prezzo ARRIVA a meno dello 0,3% da un livello da cui era lontano almeno l'1%; di nuovo solo dopo che si
 è riallontanato dell'1%: ogni nuovo tocco è un setup dell'utente (25/12/2026: tolta la pausa di 24 ore, nascondeva più di metà dei tocchi). Il lato da cui arriva (da sotto = short, da sopra = long, regola dell'utente) è quello dell'ultima volta in cui era
 lontano l'1%, dalle candele: vale anche dopo un riavvio. Un livello nato dove il prezzo sta già fermo non avvisa finché il prezzo non se ne va e ritorna.
-Con suono i tocchi forti e medi; senza suono i deboli (29/12/2026, scelta dell'utente: in perdita in 8 anni su 9, research/infraday_2026 sul ramo di ricerca). Se il grado non si
-può calcolare, l'avviso suona. RADAR_DWELL_AVVISI=0 li spegne. Nessun ordine, W3.2 non cambia.
+Solo i tocchi FORTI mandano un avviso (29/12/2026, richiesta dell'utente: «togli le notifiche che non sono necessarie»): deboli e medi nel passato perdono (setup_dwell.DATI) ed erano
+130 avvisi su 135 negli ultimi 14 giorni; restano sulla pagina. Se il grado non si può calcolare, l'avviso parte. RADAR_DWELL_AVVISI=0 li spegne. Nessun ordine, W3.2 non cambia.
 Fonte: data-api.binance.vision (spot, 15 minuti)."""
 from __future__ import annotations
 import json, os, time
@@ -93,9 +93,10 @@ def giro(now=None, get=None) -> dict:
 
 
 # ---------------------------------------------------------------- avvisi
-def vicino(st: dict, L: list[dict], px: float, ora: int, prima: float | None = None) -> dict | None:
+def vicino(st: dict, L: list[dict], px: float, ora: int, prima: float | None = None, vale=lambda x: True) -> dict | None:
     """Livello da avvisare adesso, o None. st: memoria degli avvisi {chiave: {p, t, armato}}. Se sono vicini in più, il più vicino; gli altri si segnano come visti.
-    prima: prezzo della lettura precedente; un livello attraversato di corsa fra due letture vale come toccato."""
+    prima: prezzo della lettura precedente; un livello attraversato di corsa fra due letture vale come toccato.
+    vale: quali livelli meritano un avviso; gli altri si segnano come visti e basta."""
     m = st.setdefault("dwell", {}); fuori = []
     for x in L:                                          # fra un ricalcolo e l'altro: lontano l'1% = da qui può di nuovo arrivare
         if abs(px / x["prezzo"] - 1) >= RIARMO: x["gia"], x["lato"] = False, "sotto" if px < x["prezzo"] else "sopra"
@@ -111,7 +112,7 @@ def vicino(st: dict, L: list[dict], px: float, ora: int, prima: float | None = N
         if v and not v["armato"]: continue
         if v: v.update(p=x["prezzo"], t=ora, armato=False)
         else: m[f"{x['prezzo']:.1f}"] = {"p": x["prezzo"], "t": ora, "armato": False}
-        fuori.append((d, x))
+        if vale(x): fuori.append((d, x))
     return min(fuori, key=lambda y: y[0])[1] if fuori else None
 
 
@@ -141,6 +142,17 @@ class Vivi:
     """Livelli ricalcolati ogni 15 minuti dentro la sentinella e avviso quando il prezzo si avvicina."""
     def __init__(self, get, invia, log=print): self.get, self.invia, self.log, self.L, self.t, self.prova = get, invia, log, [], 0, 0; self.c = None; self.fallito = self.attesa = 0; self.px = None; self.acceso = os.environ.get("RADAR_DWELL_AVVISI", "1").strip().lower() not in SPENTI
 
+    def grado(self, x: dict, ora: int) -> str | None:
+        try:
+            from . import setup_dwell as sd
+            r = sd.corsa24(self.c, x["prezzo"], -1 if x["lato"] == "sotto" else 1, ora); return sd.grado(x, r, ora) if r is not None else None
+        except Exception as e: self.log(f"[dwell] grado non calcolabile ({type(e).__name__})"); return None   # noqa: BLE001
+
+    def _vale(self, x: dict, px: float, ora: int) -> bool:
+        g = self.grado(x, ora)
+        if g in (None, "forte"): return True
+        self.log(f"[dwell] BTC {px:.0f} vicino a {x['prezzo']:.0f} ({x['tipo']}) · {g} · nessun avviso"); return False
+
     def passo(self, st: dict, px: float, ora: int) -> str | None:
         if not self.acceso: return None
         if ora - self.t >= OGNI_MS and ora - self.prova >= 120_000:       # se la rete non risponde si riprova dopo 2 minuti con i livelli di prima
@@ -148,15 +160,14 @@ class Vivi:
             try: self.c = candele(ora, self.get, prima=self.c); self.L, self.t = calcola(self.c, miei()), ora
             except Exception as e: self.log(f"[dwell] livelli non ricalcolati ({type(e).__name__})")   # noqa: BLE001
         if not self.L or ora - self.t > SCADUTI_MS or ora < self.attesa: return None
-        stato = json.dumps(st.get("dwell", {})); x = vicino(st, self.L, px, ora, self.px); prima, self.px = self.px, px
+        stato = json.dumps(st.get("dwell", {})); x = vicino(st, self.L, px, ora, self.px, lambda y: self._vale(y, px, ora)); prima, self.px = self.px, px
         if x is None: return None
-        g = None
-        try:                                      # grado del tocco (decide il suono) e previsione: solo per un tocco forte e solo adesso; se la rete non risponde l'avviso parte senza
-            from . import predittore, setup_dwell as sd, voto_dwell
-            r = sd.corsa24(self.c, x["prezzo"], -1 if x["lato"] == "sotto" else 1, ora); g = sd.grado(x, r, ora) if r is not None else None
+        g = self.grado(x, ora)
+        try:                                      # previsione: solo per un tocco forte e solo adesso; se la rete non risponde l'avviso parte senza
+            from . import predittore, voto_dwell
             if g == "forte": predittore.voti(self.L, *voto_dwell.leggi(ora, self.get), px, ora, raggio=.03)
         except Exception as e: self.log(f"[dwell] previsione non disponibile ({type(e).__name__})")   # noqa: BLE001
-        testo = messaggio(x, self.L, px, ora, self.c); ok = bool(self.invia(testo, **({"disable_notification": True} if g == "debole" else {})))
+        testo = messaggio(x, self.L, px, ora, self.c); ok = bool(self.invia(testo))
         # non confermato: una sola ripetizione dopo un minuto (dopo un timeout il messaggio potrebbe essere già arrivato)
         if not ok and not self.fallito: st["dwell"] = json.loads(stato); self.fallito, self.attesa, self.px = 1, ora + 60_000, prima
         else: self.fallito = 0

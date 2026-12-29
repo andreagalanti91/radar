@@ -72,16 +72,25 @@ class Voto(unittest.TestCase):
     def test_avviso_parte_anche_senza_voto(self):
         inviati = []; v = V.Vivi(mock.Mock(side_effect=OSError), lambda t: inviati.append(t) or True, log=lambda *_: None); v.acceso = True; v.L, v.t, v.prova, v.c = [liv(50600.0)], ORA, ORA, candele(48000, 48000); v.passo({}, 50590.0, ORA + 60_000); self.assertEqual(len(inviati), 1); self.assertIn("tocco forte", inviati[0])
 
-    def test_suono_solo_a_forti_e_medi(self):
-        """29/12/2026, richiesta dell'utente: i tocchi deboli arrivano senza suono; forti, medi e grado sconosciuto suonano."""
+    def test_avvisa_solo_i_tocchi_forti(self):
+        """29/12/2026, richiesta dell'utente: «togli le notifiche che non sono necessarie». I tocchi deboli e medi (in perdita nel passato) non mandano nulla; forti e grado sconosciuto sì, col suono."""
         def prova(x, c, no=False):
-            k = []; v = V.Vivi(mock.Mock(side_effect=OSError), lambda t, **o: k.append((t, o)) or not no, log=lambda *_: None); v.acceso = True; v.L, v.t, v.prova, v.c = [x], ORA, ORA, c; st = {}; v.passo(st, 50590.0, ORA + 60_000)
-            if no: v.passo(st, 50590.0, ORA + 180_000)
-            return k
-        for x, c, g, muto in ((liv(50600.0), candele(48000, 48000), "forte", False), (liv(50600.0, giorno=False), candele(48000, 48000), "medio", False), (liv(50600.0), candele(50400, 50400), "debole", True)):
-            k = prova(x, c); self.assertEqual(len(k), 1); self.assertIn(f"tocco {g}", k[0][0]); self.assertEqual(bool(k[0][1].get("disable_notification")), muto, g)
-        k = prova(liv(50600.0), None); self.assertNotIn("tocco debole", k[0][0]); self.assertEqual(k[0][1], {})                                    # senza candele non si sa: suona
-        k = prova(liv(50600.0), candele(50400, 50400), no=True); self.assertEqual([o for _, o in k], [{"disable_notification": True}] * 2)      # la ripetizione resta muta
+            k = []; v = V.Vivi(mock.Mock(side_effect=OSError), lambda t, **o: k.append((t, o)) or not no, log=lambda *_: None); v.acceso = True; v.L, v.t, v.prova, v.c = [x], ORA, ORA, c; st = {}
+            for t in (60_000, 180_000, 240_000): v.passo(st, 50590.0, ORA + t)
+            return k, st
+        for x, c, g, n in ((liv(50600.0), candele(48000, 48000), "forte", 1), (liv(50600.0, giorno=False), candele(48000, 48000), "medio", 0), (liv(50600.0), candele(50400, 50400), "debole", 0)):
+            with self.subTest(g):
+                k, st = prova(x, c); self.assertEqual(len(k), n); self.assertFalse(st["dwell"]["50600.0"]["armato"])                       # visto comunque: non si rivaluta a ogni giro
+                if n: self.assertIn("tocco forte", k[0][0]); self.assertEqual(k[0][1], {})
+        k, _ = prova(liv(50600.0), None); self.assertEqual(len(k), 1); self.assertNotIn("tocco", k[0][0].split("\n")[0]); self.assertEqual(k[0][1], {})      # senza candele il grado non si sa: avvisa
+        self.assertEqual(len(prova(liv(50600.0), candele(48000, 48000), no=True)[0]), 2)                                                    # non confermato: una sola ripetizione
+        self.assertEqual({g: S.DATI[g]["scala0"][2] > 60_000 for g in ("forte", "medio", "debole")}, {"forte": True, "medio": False, "debole": False})       # il motivo: solo i forti chiudono in utile
+
+    def test_un_livello_debole_piu_vicino_non_nasconde_quello_forte(self):
+        k = []; v = V.Vivi(mock.Mock(side_effect=OSError), lambda t, **o: k.append(t) or True, log=lambda *_: None); v.acceso = True
+        v.L, v.t, v.prova, v.c = [liv(50600.0), liv(50930.0, giorno=False)], ORA, ORA, candele(48000, 48000); st = {}
+        v.passo(st, 50400.0, ORA + 20_000); v.passo(st, 50900.0, ORA + 40_000)      # salita veloce: attraversa il forte e si ferma accanto al medio
+        self.assertEqual(len(k), 1); self.assertIn("SHORT a $50.600 · tocco forte", k[0])
 
 
 class Passati(unittest.TestCase):
