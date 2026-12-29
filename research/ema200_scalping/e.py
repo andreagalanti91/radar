@@ -65,9 +65,9 @@ def tsett(v, g):
     w = np.asarray(g) // 7; _, i = np.unique(w, return_inverse=True); v = np.asarray(v); m = v.mean(); return m / max(np.sqrt((np.bincount(i, v - m) ** 2).sum()) / len(v), 1e-12)
 def riass(o, ris=.005, cap=6e4, leva=10):
     if not len(o): return dict(n=0)
-    from scipy.stats import norm
+    from statistics import NormalDist
     R, RL = o.netto / o.per, o.lordo / o.r; q = np.minimum(leva, ris / o.per); e = np.r_[1, np.cumprod(1 + q * o.netto)]; dd = (1 - e / np.maximum.accumulate(e)).max(); gg = o.groupby("g").netto.sum(); att = (o.r / (o.r + o["T"])).mean(); t = tsett(R, o.g)
-    return dict(n=len(o), giorni=len(gg), vinte=float((o.netto > 0).mean()), vinte_lordo=float((o.lordo > 0).mean()), caso=float(att), giorni_verdi=float((gg > 0).mean()), R=float(R.mean()), R_lordo=float(RL.mean()), t=float(t), p=float(norm.sf(t)), t_lordo=float(tsett(RL, o.g)), somma=float(o.netto.sum()), somma_lorda=float(o.lordo.sum()), conto=float(cap * e[-1]), calo=float(dd), stop=float(o.r.median()), leva=float(q.median()), minuti=float((o.u - o.e).median()))
+    return dict(n=len(o), giorni=len(gg), vinte=float((o.netto > 0).mean()), vinte_lordo=float((o.lordo > 0).mean()), caso=float(att), giorni_verdi=float((gg > 0).mean()), R=float(R.mean()), R_lordo=float(RL.mean()), t=float(t), p=float(1 - NormalDist().cdf(t)), t_lordo=float(tsett(RL, o.g)), somma=float(o.netto.sum()), somma_lorda=float(o.lordo.sum()), conto=float(cap * e[-1]), calo=float(dd), stop=float(o.r.median()), leva=float(q.median()), minuti=float((o.u - o.e).median()))
 def caso(z, o, seme):
     """Ingressi a caso: stessa tendenza, stesse distanze, entro 20 giorni dall'operazione vera."""
     rng = np.random.default_rng(seme); R = np.empty(len(o))
