@@ -13,7 +13,7 @@ from __future__ import annotations
 import time
 import numpy as np
 import pandas as pd
-from . import predittore, telegram as tg, voto_dwell
+from . import arrivo_dwell, predittore, telegram as tg, voto_dwell
 
 ANTICIPO, PASSI, SL, CORSA, OB, OB_MIN, OB_MAX = .001, (.004, .008), .015, .03, .02, .008, .06
 CM, CT, H24, Q, RAGGIO, N_CANDELE = .0002, .0007, 86_400_000, 900_000, .15, 288
@@ -137,4 +137,7 @@ def giro(now=None, get=None, data_dir=None) -> dict:
     prev = None
     try: prev = predittore.voti(L, *voto_dwell.leggi(ora, get), float(c[-1, 3]), ora, data_dir)
     except Exception as e: print(f"[setup] previsione non disponibile ({type(e).__name__})")   # noqa: BLE001 - il pannello resta, senza previsione
-    return build(c, L, ora, prev)
+    b = build(c, L, ora, prev)
+    try: b["tocchi"] = arrivo_dwell.previsioni(b["livelli"], ora, get, data_dir)      # posti riferiti ai livelli mandati in pagina
+    except Exception as e: print(f"[setup] prossimi tocchi non disponibili ({type(e).__name__})"); b["tocchi"] = None   # noqa: BLE001 - la pagina torna alla tabella
+    return b

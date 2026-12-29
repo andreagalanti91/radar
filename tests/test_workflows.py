@@ -418,7 +418,7 @@ class TestRicontrolloR3(unittest.TestCase):
         pr = self.passo("Predittore dei setup Dwell (una volta al giorno)")   # idem (27/12/2026)
         po = self.passo("Strategia Popeye sulla carta")   # idem (29/12/2026)
         self.assertEqual(po["continue-on-error"], True)
-        self.assertEqual(job, 32)
+        self.assertEqual(job, 38)
         self.assertEqual(pr["continue-on-error"], True)
         self.assertEqual(rc["continue-on-error"], True)
         self.assertEqual(sb["continue-on-error"], True)
