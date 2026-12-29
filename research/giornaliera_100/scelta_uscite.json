@@ -1,0 +1,77 @@
+{
+ "swing 4h": {
+  "cella": [
+   2,
+   3,
+   0,
+   0,
+   1
+  ],
+  "regola": "stop 4%, obiettivo 10%, stop fermo, max 3 giorni, filtro W3.2 non contro",
+  "voto": 4.218237026305513,
+  "n": 86,
+  "t_originale": 2.1322500589396576,
+  "tiene": "migliorata",
+  "in_utile": 0.6666666666666666
+ },
+ "swing 1h": {
+  "cella": [
+   2,
+   3,
+   0,
+   0,
+   1
+  ],
+  "regola": "stop 4%, obiettivo 10%, stop fermo, max 3 giorni, filtro W3.2 non contro",
+  "voto": 3.540970953027176,
+  "n": 111,
+  "t_originale": 3.332320519484809,
+  "tiene": "migliorata",
+  "in_utile": 0.6666666666666666
+ },
+ "migrazione": {
+  "cella": [
+   4,
+   4,
+   1,
+   2,
+   1
+  ],
+  "regola": "stop 8%, obiettivo 15%, stop in pari, max 21 giorni, filtro W3.2 non contro",
+  "voto": 1.1189197807021145,
+  "n": 61,
+  "t_originale": 1.9385957680529173,
+  "tiene": "originale",
+  "in_utile": 0.4888888888888889
+ },
+ "Infraday": {
+  "cella": [
+   2,
+   4,
+   1,
+   2,
+   2
+  ],
+  "regola": "stop 4%, obiettivo 15%, stop in pari, max 21 giorni, filtro W3.2 a favore",
+  "voto": 0.9129003918747784,
+  "n": 51,
+  "t_originale": 1.965577007160216,
+  "tiene": "originale",
+  "in_utile": 0.15185185185185185
+ },
+ "W3.2": {
+  "cella": [
+   5,
+   4,
+   1,
+   0,
+   0
+  ],
+  "regola": "stop 10%, obiettivo 15%, stop in pari, max 7 giorni, filtro W3.2 nessuno",
+  "voto": 2.810783763135771,
+  "n": 14,
+  "t_originale": 1.8488634842075267,
+  "tiene": "migliorata",
+  "in_utile": 0.7833333333333333
+ }
+}
