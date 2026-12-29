@@ -2,4 +2,4 @@
 Richiesta: imparare, modificare Infraday, provare il 2026, report con tutte le operazioni e totale in %.
 - Fatto: `research/infraday_2026/` (PREREG, RISULTATI, Excel). Lezione 187.
 - Esito: 2026 in pari (26 operazioni, 0,0%); 0/3 modifiche promosse; regola invariata, niente pubblicato.
-- In attesa dell'utente: avvisi sui tocchi deboli senza suono (oggi tutti con suono, richiesta dell'utente del 25/12).
+- 29/12, «Togli suono ai deboli»: pubblicato sul ramo del sito (9366432, `radar/dwell_vivi.py`). Forti, medi e grado sconosciuto suonano; deboli in silenzio. Attivo dal riavvio della sentinella, verso le 10:20 UTC del 29/12.
