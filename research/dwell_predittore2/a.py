@@ -2,14 +2,15 @@
 import json, pickle, sys; from pathlib import Path; from multiprocessing import Pool; from math import erfc; Q = Path(__file__).resolve().parent; sys.path[:0] = [str(Q.parent / "dwell_schemi"), "/tmp/claude-0/s/531790966300/scratchpad/pysk"]
 import numpy as np, pandas as pd, h; K = Q / "cache"; SEI = "BTC ETH BNB SOL XRP LTC".split(); G = 1440; F72 = 4320
 NOMI = "distanza,dist/vol30,dist/vol24h,dist/vol7g,vol1h/30,vol4h/30,vol24h/30,vol7g/30,vol30,corsa1h,corsa4h,corsa24h,corsa3g,corsa se toccasse adesso,posto range 24h,del giorno,ordine,distanza opposta,ora sen,ora cos,giorno".split(","); MONO = [-1, -1, -1, -1] + [0] * 17
-def istanti(z, passo):
+def istanti(z, passo, da=0, di=1):
     """Righe: e, lato, livello, X..., toccato 24h, 72h, forte 72h. Dati fino al minuto e-1."""
     off, lv, _ = z.D.fonte(True, None); o2, l2, _ = z.D.fonte(False, None); C, H, L = z.C, z.H, z.L; q = np.r_[0, np.cumsum(np.diff(np.log(C), prepend=np.log(C[0])) ** 2)]; out = []; gi = C[G - 1::G]; rg = np.diff(np.log(gi)); s30 = np.r_[np.full(31, np.nan), pd.Series(rg).rolling(30).std().values[29:]]; s30 = np.clip(s30, .008, .15)      # s30[g]: giorni chiusi prima di g
-    for e in range(60 * G, z.n - F72, passo):
+    n, mx = (3, .12) if di == 1 else (30, .15)      # di > 1: addendum 1, tutti i livelli fino al 15%, a fette
+    for e in range(60 * G + da * passo, z.n - F72, passo * di):
         if z.anno[e] < 2018: continue
         g = e // G; c = C[e - 1]; v = lv[off[g]:off[g + 1]]; d = v / c - 1; s = s30[g]
         if not np.isfinite(s): continue
-        rv = [np.sqrt((q[e] - q[e - w]) * G / w) / s for w in (60, 240, G, 7 * G)]; hh, ll = H[e - G:e].max(), L[e - G:e].min(); pos = (c - ll) / max(hh - ll, 1e-9); su, gi_ = np.sort(d[(d >= .003) & (d <= .12)])[:3], -np.sort(-d[(d <= -.003) & (d >= -.12)])[:3]; mh, ml = np.maximum.accumulate(H[e:e + F72]), np.minimum.accumulate(L[e:e + F72]); og = l2[o2[g]:o2[g + 1]]; ore = 2 * np.pi * (e % G) / G; gs = (z.g0.weekday() + g) % 7
+        rv = [np.sqrt((q[e] - q[e - w]) * G / w) / s for w in (60, 240, G, 7 * G)]; hh, ll = H[e - G:e].max(), L[e - G:e].min(); pos = (c - ll) / max(hh - ll, 1e-9); su, gi_ = np.sort(d[(d >= .003) & (d <= mx)])[:n], -np.sort(-d[(d <= -.003) & (d >= -mx)])[:n]; mh, ml = np.maximum.accumulate(H[e:e + F72]), np.minimum.accumulate(L[e:e + F72]); og = l2[o2[g]:o2[g + 1]]; ore = 2 * np.pi * (e % G) / G; gs = (z.g0.weekday() + g) % 7
         for lato, D, op in ((1, su, gi_), (-1, gi_, su)):
             for j, x in enumerate(D):
                 l = c * (1 + x); t = int(np.searchsorted(mh, l * .999) if lato > 0 else np.searchsorted(-ml, -l * 1.001)); a = abs(x); f = 0

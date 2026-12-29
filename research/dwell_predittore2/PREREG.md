@@ -12,3 +12,8 @@ Addestramento sempre e solo sul passato chiuso: A e B ogni anno su sei monete, C
 - C passa se nei tocchi forti di BTC l'obiettivo scelto rende più del piano attuale (R, differenza a coppie) con p ≤0,05, in entrambi i periodi, e più anche sulle altre undici monete.
 - D passa se nei forti di BTC i favorevoli battono i contrari con p ≤0,05, la separazione è maggiore di quella a sei monete e c'è in entrambi i periodi; poi serve la prova unica su sei monete mai usate (DOT, UNI, ATOM, ETC, XLM, FIL).
 Ciò che passa si propone in anteprima; ciò che non passa non si propone. Nessun filtro sui tocchi forti in ogni caso.
+
+## Addendum 1 (29/12/2026, prima della pubblicazione, scritto prima di vedere i numeri)
+Per pubblicare A e B servono due controlli tecnici, stesso schema (BTC 2021-26, riaddestramento annuale):
+1. **Modello leggero** (un seme, 100 alberi da 8 foglie, passo 0,1) da riaddestrare ogni giorno: si usa se perde meno di un quarto del vantaggio di A e di B.
+2. **Livelli oltre il terzo** per lato (dal quarto in poi, fino al 15%), previsti con lo stesso modello e ordine fermo a 3: si mostrano col modello se il Brier 24+72 ore non è peggiore della tabella in entrambi i periodi; altrimenti lì resta la tabella.
