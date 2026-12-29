@@ -45,5 +45,10 @@ Una riga in `radar/popeye_dati/operazioni.json` (campi come le altre; `pubblicat
    (R1–R4 respingono la nostra approssimazione). Difetti: frasi sui flussi scritte anche senza dati, «24h» calcolate fra chiusure giornaliere, strumenti in errore non dichiarati, calendario fermo.
    Unica domanda aperta: la regola esatta come strategia a sé (preregistrare prima; attesa bassa). Si fa solo se l'utente la chiede.
 
+12. **Articolo pubblico «229 Trades. 190R+. Nothing Removed.» (29/12/2026, https://x.com/SailorManCrypto/status/2137968988587999590)**, mandato dall'utente. Dichiara 229 chiuse, +193R, 63% vinte (pari esclusi), calo massimo
+   −2,5R, 12 mesi su 12 positivi, 118 operazioni di range (+105,1R) e 26 all'apertura di New York (+36,6R). Controllo: i totali per mese, setup, moneta e lato tornano fra loro; calo e serie negative sono fortunati ma possibili.
+   Non dimostrato: nessun elenco delle operazioni, nessun costo citato. Annunciate prima dell'esito ne conosciamo 8, per +0,10R. Mancano nei nostri dati 13 operazioni di novembre (+8,2R) e 12 di dicembre (+12,3R):
+   da chiedere dove le ha pubblicate. Nessuna regola nuova da provare. Pagina non ancora aggiornata: proposto all'utente un riquadro «Il suo 2026, dichiarato».
+
 ## Pubblicazione
 29/12/2026, commit ef995d6 sul ramo pubblicato. Suite 2.215 test verde.
