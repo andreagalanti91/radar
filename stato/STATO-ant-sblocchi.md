@@ -1,5 +1,5 @@
 # STATO · sblocchi di ANT e promemoria per lo short
-**Stato: IN CORSO** · 30/12/2026
+**Stato: COMPLETATO** · online dal 30/12/2026 (giro 52632830519) · resta da inserire la data dei risultati quando sarà ufficiale (controllo ogni venerdì)
 **Richiesta (29/12/2026):** «Ricordati queste date metti alert su ant devo shortare qualche giorno prima di entrambi gli sblocchi»
 (i due sblocchi pesanti: 1,7 miliardi dopo i risultati 2026 e 3,0 miliardi dopo i risultati del 1° trimestre 2027).
 
