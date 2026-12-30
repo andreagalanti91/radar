@@ -1,5 +1,5 @@
 """Confronto Binance spot / Bitget perpetual (PREREG.md) -> esiti.json"""
-import importlib.util, json, sys, numpy as np, borsa as B, altre; from concurrent.futures import ThreadPoolExecutor; from math import comb
+import importlib.util, json, sys, numpy as np, borsa as B; from concurrent.futures import ThreadPoolExecutor; from math import comb
 Q = B.Q; sp = importlib.util.spec_from_file_location("bg", Q / "scarica.py"); bg = importlib.util.module_from_spec(sp); sp.loader.exec_module(bg); UM = bg.U.replace("history-candles", "history-mark-candles")
 z, W, da, g0 = B.carica(); S = np.c_[z.O, z.H, z.L, z.C]; O = dict(copertura=round(float(np.isfinite(W[da:, 0]).mean()), 5)); print("Bitget dal minuto", da, "copertura", O["copertura"]); W[:, 3] = np.where(np.isfinite(W[:, 3]), W[:, 3], np.nan)
 # buchi: minuto senza dati = nessun movimento (ultima chiusura)
