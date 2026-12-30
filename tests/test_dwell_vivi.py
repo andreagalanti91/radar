@@ -132,6 +132,15 @@ class Pagina(unittest.TestCase):
         self.assertEqual(r[0], {"calcolato": 5, "livelli": [{"prezzo": 100, "tipo": "tuo", "tocco": None, "lato": "sotto"}, {"prezzo": 90, "tipo": "attivo", "tocco": 3, "lato": None}]})
         self.assertEqual(r[1:], [None, None, "oltre 60 giorni", "adesso", "un'ora fa", "30 ore fa", "21 giorni fa", ["long", "short", "short", "long"]])
 
+    def test_livelli_che_contano(self):
+        """30/12/2026, «troppe linee orizzontali»: i livelli dell'utente più il primo degli ultimi 10 giorni sopra e sotto, mai doppioni né memoria."""
+        import shutil, subprocess
+        if not shutil.which("node"): self.skipTest("node non installato")
+        js = """const g=require(process.argv[1]),o=(p,t)=>({prezzo:p,tipo:t}),A=[o(120,'attivo'),o(110,'tuo'),o(104,'nuovo'),o(102,'memoria'),o(100.1,'memoria'),o(97,'attivo'),o(95.1,'attivo'),o(95,'tuo'),o(90,'attivo')],f=(L,p)=>g.dwImp(L,p).map(x=>x.prezzo);
+        console.log(JSON.stringify([f(A,100),f(A,96),f(A,0),f(A.filter(x=>x.tipo!=='tuo'),100),f([],100)]))"""
+        r = json.loads(subprocess.run(["node", "-e", js, str(Path(V.__file__).parent / "pages" / "grafico_famiglie.js")], capture_output=True, text=True, check=True).stdout)
+        self.assertEqual(r, [[110, 104, 97, 95], [110, 97, 95, 90], [110, 95], [120, 104, 97, 95.1], []])   # 95,1 doppia il 95 dell'utente
+
     def test_nel_browser(self):
         try: from playwright.sync_api import sync_playwright
         except ImportError: self.skipTest("playwright non installato")
@@ -149,7 +158,10 @@ class Pagina(unittest.TestCase):
             for w in (400, 1280):
                 with self.subTest(w=w):
                     q = b.new_page(viewport={"width": w, "height": 900}); er = []; q.on("pageerror", lambda e: er.append(str(e))); q.add_init_script("localStorage.setItem('radarDwell','1')")
-                    q.goto(f"http://127.0.0.1:{srv.server_address[1]}/?demo=1#grafico"); q.wait_for_selector("#gxDwN table", timeout=30000); r = q.evaluate("""() => { const n = document.querySelector('#gxDwN'), T = [...n.querySelectorAll('tbody tr')].map(t => [...t.cells].map(c => c.textContent));
+                    q.goto(f"http://127.0.0.1:{srv.server_address[1]}/?demo=1#grafico"); q.wait_for_selector("#gxDwN table", timeout=30000)
+                    n = len([x for x in L if x["tipo"] == "tuo"]) + 2; self.assertEqual(q.locator("#gxDwN tbody tr").count(), n + 1); self.assertEqual(q.inner_text("#gxDwSw small"), str(n))   # accesi: solo quelli che contano
+                    self.assertEqual(q.locator("svg.gxDwH line").count(), 0); q.click("[data-dwall]"); self.assertEqual(q.evaluate("[localStorage.radarDwell, document.activeElement.hasAttribute('data-dwall')]"), ["2", True])
+                    r = q.evaluate("""() => { const n = document.querySelector('#gxDwN'), T = [...n.querySelectorAll('tbody tr')].map(t => [...t.cells].map(c => c.textContent));
                       return { T, n: document.querySelector('#gxDwSw small').textContent, largo: n.scrollWidth > n.clientWidth, pag: document.documentElement.scrollWidth, alte: [...n.querySelectorAll('tbody tr')].map(t => t.getBoundingClientRect().height) } }""")
                     self.assertEqual(len(r["T"]), 11); self.assertEqual([x[2] for x in r["T"] if len(x) == 5], ["short"] * 5 + ["long"] * 5); self.assertIn("chiusura", r["T"][5][1])                # senza prezzo in diretta lo dice
                     self.assertEqual(r["n"], str(len(L))); self.assertFalse(r["largo"]); self.assertLessEqual(r["pag"], w); self.assertLess(max(r["alte"]), 34, "una riga della tabella va a capo"); self.assertEqual(er, []); q.close()

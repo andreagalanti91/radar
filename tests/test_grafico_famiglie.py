@@ -426,7 +426,7 @@ class EtichetteDwell(EtichetteReali):
         orig = self.b.new_page
         def np_(**kw):
             pg = orig(**kw)
-            pg.add_init_script("localStorage.setItem('radarDwell', '1');")
+            pg.add_init_script("localStorage.setItem('radarDwell', '2'); localStorage.setItem('radarGrafico', JSON.stringify({sw: {}, tf: '1d', pre: {}}));")
             return pg
         self.b.new_page = np_
         try:
@@ -482,7 +482,7 @@ class EtichetteDwell(EtichetteReali):
         pg.on("pageerror", lambda e: err.append(str(e)))
         port = self.srv.server_address[1]
         pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{port}/") or "lightweight-charts" in r.request.url else r.abort())
-        pg.add_init_script("localStorage.setItem('radarDwell', '1');")
+        pg.add_init_script("localStorage.setItem('radarDwell', '2'); localStorage.setItem('radarGrafico', JSON.stringify({sw: {}, tf: '1d', pre: {}}));")
         pg.goto(f"http://127.0.0.1:{port}/index.html?demo=1#grafico")
         try:
             pg.wait_for_selector("#gxLabs span", timeout=30000)
@@ -525,7 +525,7 @@ class EtichetteDwell(EtichetteReali):
         pg = self.b.new_page(viewport={"width": 1280, "height": 900})
         port = self.srv.server_address[1]
         pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{port}/") or "lightweight-charts" in r.request.url else r.abort())
-        pg.add_init_script("localStorage.setItem('radarDwell', '1');")
+        pg.add_init_script("localStorage.setItem('radarDwell', '2'); localStorage.setItem('radarGrafico', JSON.stringify({sw: {}, tf: '1d', pre: {}}));")
         pg.goto(f"http://127.0.0.1:{port}/index.html?demo=1#grafico")
         try:
             pg.wait_for_selector("#gxLabs span", timeout=30000)

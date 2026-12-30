@@ -319,8 +319,8 @@ class Interruttore(unittest.TestCase):
         self.assertIn('dw.id = "gxDwSw"', GF)
         self.assertIn('dw.setAttribute("aria-pressed", String(dwOn && dwUsa()))', GF)   # filtro come gli altri della riga #gxSw
         self.assertIn('KDW = "radarDwell"', GF)
-        self.assertIn('let dwOn = false; try { dwOn = localStorage.getItem(KDW) === "1"; } catch (_) {}', GF)
-        self.assertIn('try { localStorage.setItem(KDW, dwOn ? "1" : "0"); } catch (_) {}', GF)
+        self.assertIn('let dwOn = false, dwAll = false; try { const v = localStorage.getItem(KDW); dwOn = v === "1" || v === "2"; dwAll = v === "2"; } catch (_) {}', GF)
+        self.assertIn('try { localStorage.setItem(KDW, !dwOn ? "0" : dwAll ? "2" : "1"); } catch (_) {}', GF)
         self.assertIn('const sw = $("gxSw"); if (sw) sw.insertBefore(dw, sw.firstChild);', GF)   # in testa alla riga dei filtri (21/12)
         self.assertIn("lineStyle: o.sty != null ? o.sty : 3", GF)              # linee orizzontali continue (sty: 0)
         self.assertIn('tag: "DW"', GF)                                         # etichetta: DW + prezzo

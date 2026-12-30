@@ -4772,7 +4772,7 @@ function renderChart() { // avviata da route() quando grafico.json è arrivato (
   const DEF = { res: 1, sup: 1, lls: 1, llo: 1, lss: 1, lso: 1, med: 1, fib: 0, sto: 0, trl: 1, zon: 1 };
   const KEY = "radarGrafico";
   let st = { sw: { ...DEF }, tf: "1d" };
-  try { const j = JSON.parse(localStorage.getItem(KEY) || "null"); if (j && j.sw) st = { sw: { ...DEF, ...j.sw }, tf: TF[j.tf] ? j.tf : "1d" }; } catch (_) {}
+  try { const j = JSON.parse(localStorage.getItem(KEY) || "null"); if (j && j.sw) st = { sw: { ...DEF, ...j.sw }, tf: TF[j.tf] ? j.tf : "1d", pre: j.pre && typeof j.pre === "object" ? j.pre : undefined }; } catch (_) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (_) {} };
   const all0 = LVX.rowsTc(L.prezzo), zs0 = L.zone || [];
   const present = SW.filter(([k, , , f]) => k === "zon" ? zs0.length : all0.some(f));
@@ -5009,6 +5009,9 @@ function renderChart() { // avviata da route() quando grafico.json è arrivato (
   table();
   window.onRef(() => { table(); if (cs) { nowPx(); drawLevels(); legend(); } });
   window.gxRe = () => { if (cs) { drawLevels(); legend(); } }; // famiglie informative: radar/pages/grafico_famiglie.js
+  // Dwell Levels accesi (30/12/2026, «troppe linee orizzontali»): le altre linee si spengono, tranne il trailing di W3.2; st.pre le ricorda e spegnendo Dwell tornano com'erano
+  window.gxSolo = on => { if (on === !!st.pre) return; if (on) { st.pre = { ...st.sw }; Object.keys(st.sw).forEach(k => { if (k !== "trl") st.sw[k] = 0; }); } else { st.sw = { ...DEF, ...st.pre }; delete st.pre; }
+    save(); $("gxSw").querySelectorAll("button[data-k]").forEach(b => b.setAttribute("aria-pressed", !!st.sw[b.dataset.k])); };
   window.gxMk = () => { if (cs) markers(); };   // marcatori dei wallet seguiti (grafico_famiglie.js)
   if (R._gxf) { const s = document.createElement("script"); s.src = R._gxf; document.head.appendChild(s); }
 }

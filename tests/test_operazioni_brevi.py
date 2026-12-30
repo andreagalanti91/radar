@@ -148,14 +148,18 @@ class NelBrowser(unittest.TestCase):
             pg.wait_for_function("document.getElementById('gxDwSw').getAttribute('aria-pressed') === 'true'", timeout=5000)
             self.assertTrue(pg.is_visible("#gxDwN"))
             self.assertIn("lezione 140", pg.inner_text("#gxDwN"))
-            # gli altri filtri non cambiano quando si accende Dwell Levels
-            self.assertEqual(pg.evaluate("document.querySelectorAll('#gxSw button[data-k][aria-pressed=\"true\"]').length"), n_sw)
+            # 30/12/2026 («troppe linee orizzontali»): con Dwell acceso resta solo il trailing di W3.2; un tasto riaccende la sua linea
+            ACC = "[...document.querySelectorAll('#gxSw button[data-k][aria-pressed=\"true\"]')].map(b => b.dataset.k)"
+            self.assertGreater(n_sw, 3); self.assertLessEqual(set(pg.evaluate(ACC)), {"trl"})
+            pg.click('#gxSw button[data-k="sup"]'); self.assertIn("sup", pg.evaluate(ACC))
             self.assertEqual(pg.evaluate("localStorage.getItem('radarDwell')"), "1")
             self.assertIn(f"{len(DW_F)} livelli", pg.get_attribute("#gxDwSw", "title"))
             pg.reload()
             pg.wait_for_selector("#gxDwSw", timeout=20000)
             self.assertEqual(pg.get_attribute("#gxDwSw", "aria-pressed"), "true")   # ricordato
+            self.assertLessEqual(set(pg.evaluate(ACC)), {"trl", "sup"}); self.assertIn("sup", pg.evaluate(ACC))
             pg.click("#gxDwSw")
+            self.assertEqual(len(pg.evaluate(ACC)), n_sw)                       # spento: gli altri filtri tornano com'erano
             self.assertEqual(pg.get_attribute("#gxDwSw", "aria-pressed"), "false")
             self.assertEqual(pg.evaluate("localStorage.getItem('radarDwell')"), "0")
             self.assertEqual(errs, [])
