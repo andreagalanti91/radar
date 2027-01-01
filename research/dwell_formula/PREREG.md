@@ -18,3 +18,7 @@ Livelli ricalcolati ogni giorno con le sole candele chiuse, 2018-26, dati Binanc
 - Tocchi: +1% prima di −0,5% entro 24 ore contro 40 serie con gli stessi livelli spostati a caso (±0,5-3%).
 - Regole Infraday e Rottura identiche a quelle online, con i nuovi livelli: conto da 60.000 $, per anno, 2026 a parte.
 **Si usa per i segnali** solo se batte i livelli di oggi dal 2018 e nel 2026 e almeno il 95% delle serie a caso. Se no lo strumento è una **mappa**, dichiarata come tale, e i segnali restano quelli di oggi.
+
+## Aggiunta (dopo i passi 1 e 2, prima dei suoi risultati: esplorativa)
+`stabile.py`: le linee vengono dall'ultima volta che BTC è stato a quei prezzi (dicembre 2023 - marzo 2024); i giorni della visita in corso spostano i livelli. Versione «memoria»: stessa formula, giornaliere
+Binance, ultimi 1.500 giorni **tranne gli ultimi 90**. Una sola prova, stessi criteri del passo 2. Se non passa, i livelli «memoria» vanno nello strumento come mappa.
