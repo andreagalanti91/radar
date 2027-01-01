@@ -1,4 +1,4 @@
-# Stato: capire long o short sui Dwell (01/01/2027)
-- FINITO: research/dwell_volumi (volumi dopo la rottura, ordini sfiorati, magnete), lezione 194. Sito, avvisi, livelli e W3.2 invariati.
-- IN ATTESA: trascrizione o schermate del video «Dwell Blocks Explained» (Chento Trades); da qui YouTube non mostra il contenuto. Poi confrontare le sue regole con quelle già provate (lezioni 149, 180, 181, 194).
-- Pista aperta: volume della prima ora oltre il livello, solo BTC, da contare dal vivo.
+# Stato: strategia Dwell solo BTC (01/01/2027)
+- FINITO: research/dwell_volumi (lezione 194), research/dwell_2026 (lezione 195) con Excel Dwell_2026_report.xlsx. Sito, avvisi, livelli e W3.2 invariati.
+- CANDIDATA: Infraday + rottura con ordini separati, solo BTC. Serve il sì dell'utente per l'anteprima della rottura «in prova» su Infraday (solo carta).
+- IN ATTESA: trascrizione o file del video «Dwell Blocks Explained»: YouTube da qui chiede la verifica anti-robot e non la si aggira.
