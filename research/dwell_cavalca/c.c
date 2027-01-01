@@ -7,7 +7,7 @@ void corri(long n,const D*O,const D*H,const D*L,const D*C,const D*td,const D*ev,
       if(y>e&&q<1&&modo==2&&y%1440==0&&td[y/1440]*s<0){ cas+=q*(o-ct); q=0; m=5; break; }
       if(b<=st){ D x=y>e&&o<st?o:st; cas+=q*(x-ct); q=0; m=st<0?1:3; break; }
       if(cas+q*b<peg)peg=cas+q*b; if(y==e)continue;
-      if(q==1&&a>=T){ cas+=q1*(T-cm); q-=q1; st=0; if((C[y]/p-1)*s<=0){ cas+=q*((C[y]/p-1)*s-ct); q=0; m=3; break; } if(a>best)best=a; continue; }
+      if(q==1&&a>=T){ cas+=q1*(T-cm); q-=q1; st=0; if(q<1e-12){ q=0; m=2; break; } if((C[y]/p-1)*s<=0){ cas+=q*((C[y]/p-1)*s-ct); q=0; m=3; break; } if(a>best)best=a; continue; }
       if(q<1&&a>=T2){ cas+=q*(T2-cm); q=0; m=2; break; }
       if(a>best)best=a;
       if(q<1&&modo==1){ D x=s>0?(1+best)*(1-tr)-1:1-(1-best)*(1+tr); if(x>st)st=x; if((C[y]/p-1)*s<=st){ cas+=q*((C[y]/p-1)*s-ct); q=0; m=3; break; } } }
