@@ -6,7 +6,9 @@ def carica():
 def alti(z, b):
     """Ora chiusa al minuto b (b multiplo di 60): maggioranza dei mercati presenti sopra il solito."""
     i = b // 60 - 1 + z.dh; n = z.ok[:, i].sum(0); return (z.su[:, i] & z.ok[:, i]).sum(0) * 2 > n
-def dpos(z, a, b): return z.oi[pos.indice(z, b)] / z.oi[pos.indice(z, a)] - 1
+def dpos(z, a, b):
+    """Variazione delle posizioni aperte; nan dopo la fine dell'archivio (24/12/2026)."""
+    i, j = pos.indice(z, a), pos.indice(z, b); n = len(z.oi) - 1; return np.where(j > n, np.nan, z.oi[np.minimum(j, n)] / z.oi[np.minimum(i, n)] - 1)
 def prossimo(z, t, p, s):
     """Livello del giorno di t ad almeno 0,8% da p nel verso s, 0,1% prima; 2% se manca o oltre il 6%."""
     g = t // 1440; L = z.lv[z.off[g]:z.off[g + 1]]; q = (L * (1 - s * .001) / p - 1) * s; q = q[q >= .007]; q = q.min() if len(q) else .02; return q if q <= .06 else .02
