@@ -201,11 +201,12 @@ class Giro(unittest.TestCase):
         self.assertEqual(out["livelli"], [])
         self.assertIn("non disponibili", out["nota_dati"])
 
-    def test_nel_grafico_json(self):
+    def test_non_piu_nella_pagina(self):
+        """01/01/2027, richiesta dell'utente: nel Grafico solo «Dwell formula», tolti i Dwell Levels."""
         from radar.dashboard import split
         r, files = split({"dwell_levels": {"asset": "BTC", "livelli": []}, "breve": {"x": 1}, "grafico_breve": {}, "previsioni_breve": {}})
         self.assertNotIn("dwell_levels", r)
-        self.assertEqual(json.loads(files["grafico.json"])["dwell_levels"], {"asset": "BTC", "livelli": []})
+        self.assertNotIn("dwell_levels", "".join(x if isinstance(x, str) else x.decode() for n, x in files.items() if n.endswith(".json")))
         for k in ("breve", "grafico_breve", "previsioni_breve"):           # vista Breve tolta: niente in pagina né file a parte
             self.assertNotIn(k, r)
         self.assertNotIn("grafico_breve.json", files)
@@ -314,45 +315,11 @@ class Zone(unittest.TestCase):
         self.assertEqual([o["prezzo"] for o in z], sorted(o["prezzo"] for o in z))
 
 
-class Interruttore(unittest.TestCase):
-    def test_interruttore_on_off_ricordato(self):
-        self.assertIn('dw.id = "gxDwSw"', GF)
-        self.assertIn('dw.setAttribute("aria-pressed", String(dwOn && dwUsa()))', GF)   # filtro come gli altri della riga #gxSw
-        self.assertIn('KDW = "radarDwell"', GF)
-        self.assertIn('let dwOn = false, dwAll = false; try { const v = localStorage.getItem(KDW); dwOn = v === "1" || v === "2"; dwAll = v === "2"; } catch (_) {}', GF)
-        self.assertIn('try { localStorage.setItem(KDW, !dwOn ? "0" : dwAll ? "2" : "1"); } catch (_) {}', GF)
-        self.assertIn('const sw = $("gxSw"); if (sw) sw.insertBefore(dw, sw.firstChild);', GF)   # in testa alla riga dei filtri (21/12)
-        self.assertIn("lineStyle: o.sty != null ? o.sty : 3", GF)              # linee orizzontali continue (sty: 0)
-        self.assertIn('tag: "DW"', GF)                                         # etichetta: DW + prezzo
-
-    def test_nota_obbligatoria(self):
-        nota = ("Livelli dove il prezzo è rimasto più a lungo (10 giorni). Mappa, non segnale: nei test (lezione 140) i livelli di tempo e "
-                "volume al prezzo hanno tenuto quanto livelli casuali. Studio della strategia \\\"da livello a livello\\\" in corso.")
-        self.assertIn(f'const NOTA_DW = "{nota}";', GF)
-        self.assertEqual(dw.NOTA, nota.replace('\\"', '"'))
-
-    @unittest.skipUnless(NODE, "node non disponibile")
-    def test_parser(self):
-        js = (f"const {{ parseDw }} = require({json.dumps(str(ROOT / 'radar/pages/grafico_famiglie.js'))});\n"
-              "console.log(JSON.stringify([parseDw({asset: 'BTC', livelli: [{prezzo: 47000, fonte: 'TPO', ore: 5}, {prezzo: 'x'}, {prezzo: 48000}, {prezzo: 47000}]}),"
-              " parseDw({asset: 'ETH', livelli: []}), parseDw(null), parseDw({asset: 'BTC', livelli: [], nota_dati: 'giù'}),"
-              " parseDw({asset: 'BTC', livelli: [], storico: [[47000, 1, 3], [0, 1, 2], [48000, 5, 4], [49000, 1.5, 2], 'x', [50000, 7, 7]]}),"
-              " parseDw({asset: 'BTC', livelli: [], zone: [{prezzo: 50000, giorni: 30, volte: 4, ultimo: 9}, {prezzo: 47000, giorni: 20, ultimo: 5},"
-              " {prezzo: 0, giorni: 30, ultimo: 1}, {prezzo: 1, giorni: 2.5, ultimo: 1}, {prezzo: 2, giorni: 30}, 'x', null]})]));")
-        with tempfile.TemporaryDirectory() as t:
-            p = Path(t) / "x.js"
-            p.write_text(js)
-            out = subprocess.run([NODE, str(p)], capture_output=True, text=True, timeout=60)
-        self.assertEqual(out.returncode, 0, out.stderr)
-        a, eth, nul, vuoto, sto, zon = json.loads(out.stdout)
-        self.assertEqual(sto["storico"], [[47000, 1, 3], [50000, 7, 7]])
-        self.assertEqual(zon["zone"], [{"prezzo": 47000, "giorni": 20, "volte": None, "ultimo": 5}, {"prezzo": 50000, "giorni": 30, "volte": 4, "ultimo": 9}])
-        self.assertEqual(a["zone"], [])
-        self.assertEqual(a["storico"], [])
-        self.assertEqual([o["prezzo"] for o in a["livelli"]], [48000, 47000])
-        self.assertIsNone(eth)
-        self.assertIsNone(nul)
-        self.assertEqual(vuoto["notaDati"], "giù")
+class ToltiDalGrafico(unittest.TestCase):
+    def test_nessun_tasto_ne_dato(self):
+        for x in ("gxDwSw", "gxDwT", "parseDw", "R.dwell_levels", '"DW"', '"Tuo"', "gxDwH"):
+            self.assertNotIn(x, GF)
+        self.assertIn('md.id = "gxMdSw"', GF)
 
 
 if __name__ == "__main__":

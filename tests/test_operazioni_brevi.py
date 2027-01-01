@@ -64,12 +64,12 @@ class Struttura(unittest.TestCase):
         self.assertNotIn("grafico_breve", files)
 
 
-# Dwell Levels nel registro del test (le etichette sul grafico: tests/test_grafico_famiglie.py, EtichetteDwell)
+# livelli Dwell nel report del test (le etichette sul grafico: tests/test_grafico_famiglie.py, EtichetteDwell)
 DW_F = (1.02, 1.005, 0.99, 0.986, 0.982, 0.97)
 
 
 class NelBrowser(unittest.TestCase):
-    """Pagina vera senza rete esterna: menu senza Breve, #breve → Posizioni con il registro, interruttore Dwell Levels che funziona."""
+    """Pagina vera senza rete esterna: menu senza Breve, #breve → Posizioni con il registro, interruttore Dwell formula che funziona."""
     @classmethod
     def setUpClass(cls):
         try:
@@ -85,7 +85,8 @@ class NelBrowser(unittest.TestCase):
         rep = {"date": "2026-12-06", "price": px, "livelli": liv, "journal": {"trades": [], "avg": {}},
                "dwell_levels": {"asset": "BTC", "calcolato_al": "2026-12-06 08:00 UTC", "fonte": "Binance spot", "nota_dati": None,
                                 "livelli": [{"prezzo": round(px * f), "fonte": "TPO e VP", "ore": 12, "lato": "sopra" if f > 1 else "sotto"}
-                                            for f in DW_F]}}
+                                            for f in DW_F]},
+               "mappa_dwell": {"livelli": [{"p": round(px * f), "f": 1 + i % 3, "giorni": 4, "a": 1.7e12} for i, f in enumerate(DW_F)]}}
         render(copy.deepcopy(rep), d / "index.html")
 
         class Q(http.server.SimpleHTTPRequestHandler):
@@ -136,32 +137,26 @@ class NelBrowser(unittest.TestCase):
             ctx.close()
 
     def test_interruttore_dwell(self):
+        """01/01/2027: nel Grafico solo «Dwell formula», acceso all'avvio (anche per chi aveva usato i Dwell Levels)."""
         ctx, pg, errs = self.page(1280)
         try:
             pg.goto(self.url + "#grafico")
-            sw = pg.wait_for_selector("#gxDwSw", timeout=20000)
-            self.assertEqual(pg.evaluate("document.getElementById('gxDwSw').parentElement.id"), "gxSw")   # insieme agli altri filtri
-            n_sw = pg.evaluate("document.querySelectorAll('#gxSw button[data-k][aria-pressed=\"true\"]').length")
-            self.assertEqual(sw.get_attribute("aria-pressed"), "false")      # spento all'avvio
-            self.assertTrue(pg.is_hidden("#gxDwN"))
-            sw.click()
-            pg.wait_for_function("document.getElementById('gxDwSw').getAttribute('aria-pressed') === 'true'", timeout=5000)
-            self.assertTrue(pg.is_visible("#gxDwN"))
-            self.assertIn("lezione 140", pg.inner_text("#gxDwN"))
-            # 30/12/2026 («troppe linee orizzontali»): con Dwell acceso resta solo il trailing di W3.2; un tasto riaccende la sua linea
+            pg.wait_for_selector("#gxMdSw", timeout=20000)
+            self.assertEqual(pg.evaluate("document.getElementById('gxMdSw').parentElement.id"), "gxSw")   # insieme agli altri filtri
+            self.assertEqual(pg.locator("#gxDwSw").count(), 0); self.assertNotIn("Dwell Levels", pg.inner_text("#gxCard"))
             ACC = "[...document.querySelectorAll('#gxSw button[data-k][aria-pressed=\"true\"]')].map(b => b.dataset.k)"
-            self.assertGreater(n_sw, 3); self.assertLessEqual(set(pg.evaluate(ACC)), {"trl"})
+            self.assertEqual(pg.get_attribute("#gxMdSw", "aria-pressed"), "true"); self.assertTrue(pg.is_visible("#gxMdN"))
+            # 30/12/2026 («troppe linee orizzontali»): con Dwell acceso resta solo il trailing di W3.2; un tasto riaccende la sua linea
+            self.assertLessEqual(set(pg.evaluate(ACC)), {"trl"})
             pg.click('#gxSw button[data-k="sup"]'); self.assertIn("sup", pg.evaluate(ACC))
-            self.assertEqual(pg.evaluate("localStorage.getItem('radarDwell')"), "1")
-            self.assertIn(f"{len(DW_F)} livelli", pg.get_attribute("#gxDwSw", "title"))
             pg.reload()
-            pg.wait_for_selector("#gxDwSw", timeout=20000)
-            self.assertEqual(pg.get_attribute("#gxDwSw", "aria-pressed"), "true")   # ricordato
+            pg.wait_for_selector("#gxMdSw", timeout=20000)
             self.assertLessEqual(set(pg.evaluate(ACC)), {"trl", "sup"}); self.assertIn("sup", pg.evaluate(ACC))
-            pg.click("#gxDwSw")
-            self.assertEqual(len(pg.evaluate(ACC)), n_sw)                       # spento: gli altri filtri tornano com'erano
-            self.assertEqual(pg.get_attribute("#gxDwSw", "aria-pressed"), "false")
-            self.assertEqual(pg.evaluate("localStorage.getItem('radarDwell')"), "0")
+            pg.click("#gxMdSw")
+            self.assertGreater(len(pg.evaluate(ACC)), 3)                        # spento: gli altri filtri tornano com'erano
+            self.assertEqual(pg.get_attribute("#gxMdSw", "aria-pressed"), "false"); self.assertTrue(pg.is_hidden("#gxMdN"))
+            pg.reload(); pg.wait_for_selector("#gxMdSw", timeout=20000)
+            self.assertEqual(pg.get_attribute("#gxMdSw", "aria-pressed"), "false")   # ricordato
             self.assertEqual(errs, [])
         finally:
             ctx.close()

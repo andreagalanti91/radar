@@ -82,8 +82,8 @@ class Grafico(unittest.TestCase):
     def test_scelta_dei_livelli(self):
         import shutil, subprocess
         if not shutil.which("node"): self.skipTest("node non installato")
-        js = "const g=require(process.argv[1]),L=g.parseMd({livelli:[{p:88.5,f:1,giorni:2,a:5},{p:100,f:3,giorni:4},{p:111,f:2},{p:113,f:3},{p:0,f:1},{p:90,f:7},null]}),f=(D,p)=>g.mdVedi(L,D,p).map(o=>o.prezzo);console.log(JSON.stringify([L.length,L[0],f([],100),f([{prezzo:100.25}],100),f([{prezzo:100.4}],100),f([],0),g.parseMd(null),g.parseMd({livelli:[]}),g.mdImp([88,99,103,104,110].map((x,i)=>({prezzo:x,forza:[3,1,2,2,3][i]})),100).map(o=>o.prezzo)]))"
-        r = json.loads(subprocess.run(["node", "-e", js, str(self.FILE)], capture_output=True, text=True, check=True).stdout); self.assertEqual(r, [4, {"prezzo": 88.5, "forza": 1, "giorni": 2, "ultima": 5}, [88.5, 100, 111], [88.5, 111], [88.5, 100, 111], [], None, None, [88, 99, 103, 110]])
+        js = "const g=require(process.argv[1]),L=g.parseMd({livelli:[{p:88.5,f:1,giorni:2,a:5},{p:100,f:3,giorni:4},{p:111,f:2},{p:113,f:3},{p:0,f:1},{p:90,f:7},null]}),f=p=>g.mdVedi(L,p).map(o=>o.prezzo);console.log(JSON.stringify([L.length,L[0],f(100),f(0),g.parseMd(null),g.parseMd({livelli:[]}),g.mdImp([88,99,103,104,110].map((x,i)=>({prezzo:x,forza:[3,1,2,2,3][i]})),100).map(o=>o.prezzo)]))"
+        r = json.loads(subprocess.run(["node", "-e", js, str(self.FILE)], capture_output=True, text=True, check=True).stdout); self.assertEqual(r, [4, {"prezzo": 88.5, "forza": 1, "giorni": 2, "ultima": 5}, [88.5, 100, 111], [], None, None, [88, 99, 103, 110]])
 
     def test_nel_browser(self):
         try: from playwright.sync_api import sync_playwright
@@ -103,14 +103,14 @@ class Grafico(unittest.TestCase):
             F = lambda q: [x for x in q.evaluate(LAB) if x[0].startswith("F ")]
             for w in (400, 1280):
                 with self.subTest(w=w):
-                    q = apri(w, radarDwell="1"); self.assertEqual(q.get_attribute("#gxMdSw", "aria-pressed"), "true"); pv = q.evaluate("LVX.px()"); V = [x for x in rep["mappa_dwell"]["livelli"] if abs(x["p"] / pv - 1) <= .12 and abs(mio / x["p"] - 1) > .003]; I = [x for x in V if x["f"] == 3 or x is min((y for y in V if y["p"] >= pv), key=lambda y: y["p"]) or x is max((y for y in V if y["p"] < pv), key=lambda y: y["p"])]; tx = q.inner_text("#gxMdN")
+                    q = apri(w, radarDwell=str(w // 1280)); self.assertEqual(q.get_attribute("#gxMdSw", "aria-pressed"), "true"); pv = q.evaluate("LVX.px()"); V = [x for x in rep["mappa_dwell"]["livelli"] if abs(x["p"] / pv - 1) <= .12]; I = [x for x in V if x["f"] == 3 or x is min((y for y in V if y["p"] >= pv), key=lambda y: y["p"]) or x is max((y for y in V if y["p"] < pv), key=lambda y: y["p"])]; tx = q.inner_text("#gxMdN")
                     self.assertLess(len(I), len(V)); self.assertEqual(q.inner_text("#gxMdSw small"), str(len(I))); [self.assertEqual(f"{x['p']:,}".replace(",", ".") in tx, x in I, x) for x in V]; self.assertIn(f"Mostra tutti i {len(V)}", tx)
                     q.click("[data-mdall]"); self.assertEqual(q.evaluate("[localStorage.radarDwellFormula, document.activeElement.hasAttribute('data-mdall')]"), ["2", True]); self.assertEqual(q.inner_text("#gxMdSw small"), str(len(V))); E = q.evaluate(LAB); N = [x for x in E if x[0].startswith("F ")]
-                    self.assertGreaterEqual(len(N), 2); self.assertNotIn(f"F {round(px * 1.031):,}".replace(",", "."), [x[0] for x in N])      # dove c'è la linea dell'utente resta la sua
+                    self.assertGreaterEqual(len(N), 2)
                     self.assertEqual([(a[0], c[0]) for i, a in enumerate(E) for c in E[i + 1:] if a[1] < c[3] - 1 and c[1] < a[3] - 1 and a[2] < c[4] - 1 and c[2] < a[4] - 1], [])
-                    self.assertIn("non un segnale", q.inner_text("#gxMdN")); self.assertLessEqual(q.evaluate("document.documentElement.scrollWidth"), w)
-                    q.click("#gxMdSw"); self.assertEqual(F(q), []); self.assertTrue(q.locator("#gxMdN").is_hidden()); self.assertEqual(q.get_attribute("#gxDwSw", "aria-pressed"), "true"); q.reload(); q.wait_for_selector("#gxMdSw", state="attached"); self.assertEqual(q.get_attribute("#gxMdSw", "aria-pressed"), "false"); self.assertEqual(q.er, []); q.close()      # scelta ricordata
-            q = apri(1280); self.assertEqual(q.get_attribute("#gxMdSw", "aria-pressed"), "false"); pri = q.evaluate("JSON.stringify([...document.querySelectorAll('#gxSw button[data-k]')].map(b=>b.ariaPressed))"); q.click("#gxMdSw"); self.assertGreaterEqual(len(F(q)), 2); q.click("#gxMdSw"); self.assertEqual(q.evaluate("JSON.stringify([...document.querySelectorAll('#gxSw button[data-k]')].map(b=>b.ariaPressed))"), pri); self.assertEqual(q.er, []); b.close(); srv.shutdown()      # spenta: le altre linee tornano com'erano
+                    self.assertEqual(q.locator("#gxDwSw").count(), 0); self.assertFalse([x for x in E if x[0][:3] in ("DW ", "Tuo")]); self.assertIn("non un segnale", q.inner_text("#gxMdN")); self.assertLessEqual(q.evaluate("document.documentElement.scrollWidth"), w)
+                    q.click("#gxMdSw"); self.assertEqual(F(q), []); self.assertTrue(q.locator("#gxMdN").is_hidden()); q.reload(); q.wait_for_selector("#gxMdSw", state="attached"); self.assertEqual(q.get_attribute("#gxMdSw", "aria-pressed"), "false"); self.assertEqual(q.er, []); q.close()      # scelta ricordata
+            q = apri(1280, radarDwellFormula="0"); self.assertEqual(q.get_attribute("#gxMdSw", "aria-pressed"), "false"); pri = q.evaluate("JSON.stringify([...document.querySelectorAll('#gxSw button[data-k]')].map(b=>b.ariaPressed))"); q.click("#gxMdSw"); self.assertGreaterEqual(len(F(q)), 2); q.click("#gxMdSw"); self.assertEqual(q.evaluate("JSON.stringify([...document.querySelectorAll('#gxSw button[data-k]')].map(b=>b.ariaPressed))"), pri); self.assertEqual(q.er, []); b.close(); srv.shutdown()      # spenta: le altre linee tornano com'erano
 
 
 if __name__ == "__main__": unittest.main()

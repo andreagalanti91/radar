@@ -4846,7 +4846,7 @@ function renderChart() { // avviata da route() quando grafico.json è arrivato (
       `<span>Vol <b>${vol(b.v)}</b></span>${chg == null ? "" : `<span class="${chg >= 0 ? "pos" : "neg"}"><b>${pct(chg, 2)}</b></span>`}`; };
   const msg = (html, err) => { const m = $("gxMsg"); m.hidden = !html; m.innerHTML = html || ""; m.classList.toggle("err", !!err); };
   // ---- livelli: una price line ciascuno
-  const PRI = ["trailing", "resistenza", "supporto", "dwell", "liq_long", "liq_short", "storico", "media", "fibonacci", "fam"];   // dwell: Dwell Levels accesi (grafico_famiglie.js)
+  const PRI = ["trailing", "resistenza", "supporto", "dwell", "liq_long", "liq_short", "storico", "media", "fibonacci", "fam"];   // dwell: Dwell formula (grafico_famiglie.js)
   const short = o => o.tag || (o.tipo === "resistenza" ? "R" : o.tipo === "supporto" ? "S" : o.tipo === "liq_long" ? (o.reale ? "Liq L on-chain" : "Liq L") : o.tipo === "liq_short" ? (o.reale ? "Liq S on-chain" : "Liq S")
     : o.tipo === "media" ? String(o.cosa).replace("SMA ", "").replace(" giorni", "g").replace(" settimane", "s") : o.tipo === "fibonacci" ? "Fib " + ((/(\d+(,\d+)?%)/.exec(o.cosa) || [])[1] || "")
     : o.tipo === "storico" ? "Storico" : o.tipo === "trailing" ? "Trailing" : "");
@@ -4864,7 +4864,7 @@ function renderChart() { // avviata da route() quando grafico.json è arrivato (
   };
   // etichette dei livelli a sinistra nel grafico (#gxLabs), non sull'asse; linee nei volumi o sopra: riquadro ▼/▲
   const VOLT = .84, GAPL = 15;
-  // per priorità, entro 20 px (S/R, trailing, Dwell Levels: se no fino a 4 colonne accanto; famiglie: 2 colonne) o 6 px (altri: solo linea)
+  // per priorità, entro 20 px (S/R, trailing, Dwell: se no fino a 4 colonne accanto; famiglie: 2 colonne) o 6 px (altri: solo linea)
   // Dwell Levels come S/R (14/12/2026): con 5 livelli l'etichetta di 44.808 non trovava posto accanto a S 45.821 e S 42.000
   const tw = o => String(o).length * 5.2 + 9;   // stima, solo se la misura (twM, sotto) non c'è
   // maxX: larghezza dell'area delle candele; una colonna che uscirebbe sotto l'asse dei prezzi non si usa (14/12/2026: «DW 42.909» a 400 px).
@@ -4900,8 +4900,6 @@ function renderChart() { // avviata da route() quando grafico.json è arrivato (
       const top = Math.max(0, Math.min(a, b)), bot = Math.min(yMax, Math.max(a, b)); if (bot - top < 1) return "";
       const c = z.ruolo === "sopra" ? "--red" : z.ruolo === "sotto" ? "--green" : "--label2";
       return `<div style="top:${top.toFixed(1)}px;height:${Math.max(3, bot - top).toFixed(1)}px;width:${w}px;--c:var(${c})"></div>`; }).join("");
-    // livelli passati disegnati come segmenti (Dwell Levels storici, radar/pages/grafico_famiglie.js): stesse coordinate delle etichette
-    if (window.GXF && GXF.over) GXF.over({ ch, cs, bars: cur, yMax });
   };
   // larghezza vera di ogni etichetta, misurata nel browser con lo stile di #gxLabs (cache per testo; si azzera quando arrivano i font):
   // la stima a caratteri sbagliava di ~8 px e le etichette in colonna si toccavano (07/12/2026)
@@ -5062,7 +5060,7 @@ function renderChart() { // avviata da route() quando grafico.json è arrivato (
   table();
   window.onRef(() => { table(); if (cs) { nowPx(); drawLevels(); legend(); } });
   window.gxRe = () => { if (cs) { drawLevels(); legend(); } }; // famiglie informative: radar/pages/grafico_famiglie.js
-  // Dwell Levels accesi (30/12/2026, «troppe linee orizzontali»): le altre linee si spengono, tranne il trailing di W3.2; st.pre le ricorda e spegnendo Dwell tornano com'erano
+  // Dwell formula accesa (dal 30/12/2026, «troppe linee orizzontali»): le altre linee si spengono, tranne il trailing di W3.2; st.pre le ricorda e spegnendo Dwell tornano com'erano
   window.gxSolo = on => { if (on === !!st.pre) return; if (on) { st.pre = { ...st.sw }; Object.keys(st.sw).forEach(k => { if (k !== "trl") st.sw[k] = 0; }); } else { st.sw = { ...DEF, ...st.pre }; delete st.pre; }
     save(); $("gxSw").querySelectorAll("button[data-k]").forEach(b => b.setAttribute("aria-pressed", !!st.sw[b.dataset.k])); };
   window.gxMk = () => { if (cs) markers(); };   // marcatori dei wallet seguiti (grafico_famiglie.js)
