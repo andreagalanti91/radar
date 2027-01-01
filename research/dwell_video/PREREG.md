@@ -27,3 +27,7 @@ che cosa ha fatto BTC dopo la diretta.
 ## Aggiunta tecnica (prima dei risultati)
 
 Il primo avvio si è fermato per memoria senza produrre numeri. Il profilo `anni` ora somma 156 settimane intere invece di 1.095 giorni: stessa definizione. Su richiesta dell'utente («backtesta sempre i risultati del 2026») il 2026 si riporta a parte per ogni variante.
+
+## Aggiunta 2 (dopo i primi risultati: esplorativa, non decide)
+
+La finestra di 3 anni lascia fuori di pochi giorni il range di dicembre 2023 che il video guarda. Si rifanno `anni` e `ombre` con tutta la storia disponibile: `tutta_storia.py`, stesse 16 regole e 2026 a parte.

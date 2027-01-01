@@ -9,6 +9,7 @@ AN = (np.datetime64(0, "D") + G0 + np.arange(n // 1440 + 1)).astype("datetime64[
 def barre(m, h=H, l=L):
     k = n // m; a = h[:k * m].reshape(-1, m); b = l[:k * m].reshape(-1, m); ok = ~np.isnan(a).all(1); hi, lo = np.full(k, np.nan), np.full(k, np.nan); hi[ok], lo[ok] = np.nanmax(a[ok], 1), np.nanmin(b[ok], 1); return hi, lo
 H15, L15 = barre(15); V15 = np.nansum(V[:n // 15 * 15].reshape(-1, 15), 1); H4, L4 = barre(240); b = griglia(.001)
+SETT = 156
 LUN = (G0 + 3) % 7; LUN1 = -LUN % 7; KB = int(np.log(1000) / b); NB = int(np.log(200000) / b) - KB; _S = []      # primo lunedì dei dati; griglia fissa 1.000-200.000 $
 def somme():
     """Profili TPO e volumi cumulati per settimana intera (i giorni prima del primo lunedì non contano)."""
@@ -23,10 +24,10 @@ def livelli(tipo, g):
     """Livelli validi nel giorno g (indice dall'inizio dei dati), solo candele chiuse prima."""
     if tipo == "10g": s = slice(max(0, (g - 10) * 96), g * 96); k = ~np.isnan(H15[s]); return dwell_levels(L15[s][k], H15[s][k], V15[s][k]) if k.sum() >= 864 else np.array([])
     if tipo == "anni":
-        T, W_ = somme(); w = (g - LUN1) // 7; a0 = max(0, w - 156)      # settimane intere chiuse prima del lunedì g
+        T, W_ = somme(); w = (g - LUN1) // 7; a0 = max(0, w - SETT)      # settimane intere chiuse prima del lunedì g
         if w - a0 < 8: return np.array([])
         t, v = T[w] - T[a0], W_[w] - W_[a0]; i = np.flatnonzero(t > 0); i = np.arange(i[0], i[-1] + 1); return centro(np.array(picchi(profilo_usato(t[i], v[i]), n_fasce(.01, b), n_fasce(.015, b), 30)) + i[0] + KB, b)
-    s = slice(max(0, (g - 1095) * 6), g * 6); w = np.r_[H4[s], L4[s]]; w = np.log(w[~np.isnan(w)]) / b
+    s = slice(max(0, (g - 7 * SETT) * 6), g * 6); w = np.r_[H4[s], L4[s]]; w = np.log(w[~np.isnan(w)]) / b
     if len(w) < 600: return np.array([])
     k0 = int(w.min()); c = np.convolve(np.bincount((w - k0 + 3).astype(int), minlength=int(w.max()) - k0 + 7), np.ones(5), "same").astype(float); idx = picchi(c, n_fasce(.01, b), n_fasce(.015, b), 50); return centro(np.array(idx) + k0 - 3, b) if idx else np.array([])
 def un(a):
