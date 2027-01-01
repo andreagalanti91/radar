@@ -1,5 +1,5 @@
 # «Cavalca la tendenza»: i livelli Dwell usati solo nel verso del mercato (02/01/2027, scritto prima dei risultati)
-L'utente tiene uno short da giorni: incassa una parte ai livelli, porta lo stop in pari, lascia correre il resto. Domanda: regola ripetibile o buon periodo? Solo BTC, al minuto, 2018 - 31/12/2026.
+Gestione proposta: incassare una parte ai livelli, portare lo stop in pari, lasciare correre il resto. Domanda: regola ripetibile o buon periodo? Solo BTC, al minuto, 2018 - 31/12/2026.
 **Già noto, non si rifà**: su Infraday chiudere metà a +1% o lo stop in pari tolgono ~15.000 $ (lezione 179); i filtri di tendenza con uscita al livello dopo non aiutano (179, 182). Nuovo qui: resto lasciato correre fino a 30 giorni, solo a favore di tendenza.
 **Ingresso**: tocco di un livello del giorno (limite 0,1% prima), solo short se la chiusura di ieri è sotto la media a N giorni, solo long se sopra. N = 20, 50, 200. Corsa di 24 ore verso il livello: qualsiasi o ≥3%.
 **Uscita**: stop 1,5% oltre il livello; metà al livello dopo (0,1% prima; 2% se manca o dista meno di 0,8% o più di 6%), poi stop in pari. Resto: (a) al doppio della distanza del primo obiettivo; (b) stop che insegue a 3%; (c) a 5%; (d) fino a quando la tendenza gira (chiusura del giorno). Mai oltre +15% né 30 giorni.
