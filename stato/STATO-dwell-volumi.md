@@ -15,3 +15,6 @@
 ## 01/01/2027, sera
 - Formula dei livelli Dwell: research/dwell_formula FINITO (lezione 197, RISULTATI.md). Bocciata come segnale, valida come mappa.
 - Strumento «Livelli Dwell» per la pagina Infraday pronto sul worktree del sito, NON pubblicato: radar/mappa_dwell.py, renderMappa, tests/test_mappa_dwell.py. Serve il sì dell'utente dopo l'anteprima.
+- «Livelli Dwell» PUBBLICATO in Infraday (sì dell'utente, 01/01/2027), verificato sul sito a 400 e 1280 px.
+- Diario delle operazioni Dwell (richiesta dell'utente): Excel da research/dwell_2026/diario.py, 871 operazioni 2018-2026; riquadro «Diario» pronto sul worktree del sito (radar/diario_dwell.py),
+  NON pubblicato: serve il sì dopo l'anteprima. Dal vivo al 01/01/2027: Infraday 0 operazioni (dal 26/12), Rottura parte il 02/01. Le operazioni personali dell'utente non vanno mai nel repository.
