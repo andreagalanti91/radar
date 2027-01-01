@@ -1,0 +1,487 @@
+{
+ "ammesse": 690,
+ "valide": 6230,
+ "utile_1825": 50.0,
+ "utile_26": 24.3,
+ "utile_26_ammesse": 48.4,
+ "correlazione": 0.217,
+ "famiglie": {
+  "rimbalzo": [
+   51.1,
+   21.5
+  ],
+  "rottura": [
+   27.2,
+   21.5
+  ],
+  "ritorno": [
+   71.8,
+   30.8
+  ]
+ },
+ "migliori_2026_senno_di_poi": [
+  {
+   "nome": "rimbalzo | corsa ≥3% | volume qualsiasi | media 200 qualsiasi | livelli anche memoria | stop 1.5% | obiettivo 4% | 10 g | pari no",
+   "n1825": 1307,
+   "fine1825": 53168,
+   "calo1825": 25.8,
+   "R1825": -0.012,
+   "n26": 72,
+   "vinte26": 38,
+   "fine26": 66452,
+   "calo26": 3.6
+  },
+  {
+   "nome": "ritorno | corsa ≥3% | volume sopra | media 200 a favore | livelli anche memoria | stop 1% | obiettivo 4% | 10 g | pari sì",
+   "n1825": 243,
+   "fine1825": 65937,
+   "calo1825": 6.5,
+   "R1825": 0.085,
+   "n26": 20,
+   "vinte26": 35,
+   "fine26": 65226,
+   "calo26": 1.4
+  },
+  {
+   "nome": "ritorno | corsa ≥3% | volume sopra | media 200 a favore | livelli anche memoria | stop 1% | obiettivo 4% | 10 g | pari no",
+   "n1825": 236,
+   "fine1825": 61621,
+   "calo1825": 13.0,
+   "R1825": 0.032,
+   "n26": 20,
+   "vinte26": 40,
+   "fine26": 65224,
+   "calo26": 1.9
+  },
+  {
+   "nome": "rimbalzo | corsa ≥3% | volume qualsiasi | media 200 a favore | livelli anche memoria | stop 1.5% | obiettivo 4% | 10 g | pari no",
+   "n1825": 625,
+   "fine1825": 63081,
+   "calo1825": 11.9,
+   "R1825": 0.022,
+   "n26": 35,
+   "vinte26": 43,
+   "fine26": 65201,
+   "calo26": 2.4
+  },
+  {
+   "nome": "rimbalzo | corsa ≥2% | volume qualsiasi | media 200 qualsiasi | livelli anche memoria | stop 1.5% | obiettivo 4% | 10 g | pari no",
+   "n1825": 1648,
+   "fine1825": 51705,
+   "calo1825": 31.3,
+   "R1825": -0.012,
+   "n26": 117,
+   "vinte26": 33,
+   "fine26": 65185,
+   "calo26": 5.8
+  },
+  {
+   "nome": "ritorno | corsa ≥0% | volume qualsiasi | media 200 qualsiasi | livelli anche memoria | stop 1.5% | obiettivo 4% | 10 g | pari no",
+   "n1825": 1913,
+   "fine1825": 79647,
+   "calo1825": 23.7,
+   "R1825": 0.036,
+   "n26": 150,
+   "vinte26": 32,
+   "fine26": 65109,
+   "calo26": 11.6
+  },
+  {
+   "nome": "ritorno | corsa ≥2% | volume sopra | media 200 a favore | livelli anche memoria | stop 1% | obiettivo 4% | 10 g | pari sì",
+   "n1825": 370,
+   "fine1825": 59109,
+   "calo1825": 13.0,
+   "R1825": -0.002,
+   "n26": 32,
+   "vinte26": 28,
+   "fine26": 64901,
+   "calo26": 3.3
+  },
+  {
+   "nome": "ritorno | corsa ≥2% | volume sopra | media 200 a favore | livelli anche memoria | stop 1% | obiettivo 4% | 10 g | pari no",
+   "n1825": 353,
+   "fine1825": 55405,
+   "calo1825": 16.8,
+   "R1825": -0.036,
+   "n26": 31,
+   "vinte26": 32,
+   "fine26": 64627,
+   "calo26": 4.1
+  },
+  {
+   "nome": "ritorno | corsa ≥4% | volume sopra | media 200 qualsiasi | livelli anche memoria | stop 1% | obiettivo 4% | 10 g | pari no",
+   "n1825": 455,
+   "fine1825": 53853,
+   "calo1825": 18.3,
+   "R1825": -0.039,
+   "n26": 22,
+   "vinte26": 36,
+   "fine26": 64509,
+   "calo26": 2.0
+  },
+  {
+   "nome": "ritorno | corsa ≥2% | volume qualsiasi | media 200 a favore | livelli anche memoria | stop 1% | obiettivo 4% | 10 g | pari sì",
+   "n1825": 434,
+   "fine1825": 60992,
+   "calo1825": 15.5,
+   "R1825": 0.014,
+   "n26": 40,
+   "vinte26": 25,
+   "fine26": 64391,
+   "calo26": 3.9
+  }
+ ],
+ "anno_per_anno": {
+  "2022": {
+   "nome": "ritorno | corsa ≥2% | volume sopra | media 200 qualsiasi | livelli del giorno | stop 2.5% | obiettivo 2% | 10 g | pari no",
+   "n": 22,
+   "R_tot": -2.73
+  },
+  "2023": {
+   "nome": "rimbalzo | corsa ≥4% | volume qualsiasi | media 200 contro | livelli del giorno | stop 1% | obiettivo 2% | 1 g | pari sì",
+   "n": 10,
+   "R_tot": -3.49
+  },
+  "2024": {
+   "nome": "ritorno | corsa ≥0% | volume sotto | media 200 a favore | livelli anche memoria | stop 1% | obiettivo livello | 10 g | pari no",
+   "n": 54,
+   "R_tot": 11.11
+  },
+  "2025": {
+   "nome": "ritorno | corsa ≥0% | volume sotto | media 200 a favore | livelli del giorno | stop 1% | obiettivo 2% | 10 g | pari no",
+   "n": 21,
+   "R_tot": -9.98
+  },
+  "2026": {
+   "nome": "ritorno | corsa ≥2% | volume sopra | media 200 qualsiasi | livelli del giorno | stop 2.5% | obiettivo 2% | 10 g | pari no",
+   "n": 21,
+   "R_tot": -2.64
+  }
+ },
+ "finaliste": [
+  {
+   "nome": "rimbalzo | corsa ≥4% | volume qualsiasi | media 200 contro | livelli del giorno | stop 1% | obiettivo 2% | 1 g | pari sì",
+   "t": 2.98,
+   "p_caso": 0.016,
+   "anni": {
+    "2018": [
+     17,
+     0.6
+    ],
+    "2019": [
+     19,
+     11.9
+    ],
+    "2020": [
+     19,
+     7.7
+    ],
+    "2021": [
+     36,
+     19.7
+    ],
+    "2022": [
+     17,
+     12.9
+    ],
+    "2023": [
+     10,
+     -3.8
+    ],
+    "2024": [
+     6,
+     -6.5
+    ],
+    "2025": [
+     6,
+     2.6
+    ],
+    "2026": [
+     7,
+     -1.6
+    ]
+   },
+   "2018-2026": {
+    "n": 137,
+    "vinte": 43.8,
+    "somma": 43.5,
+    "fine": 73028,
+    "calo": 5.6,
+    "R": 0.291
+   },
+   "2018-2025": {
+    "n": 130,
+    "vinte": 44.6,
+    "somma": 45.1,
+    "fine": 73570,
+    "calo": 5.0,
+    "R": 0.318
+   },
+   "2025-2026": {
+    "n": 13,
+    "vinte": 38.5,
+    "somma": 1.0,
+    "fine": 60263,
+    "calo": 2.0,
+    "R": 0.072
+   },
+   "2026-2026": {
+    "n": 7,
+    "vinte": 28.6,
+    "somma": -1.6,
+    "fine": 59558,
+    "calo": 2.0,
+    "R": -0.207
+   },
+   "altre": {
+    "R": -0.026,
+    "t": -1.12,
+    "R26": 0.11,
+    "utili": 4
+   }
+  },
+  {
+   "nome": "rottura | corsa ≥2% | volume sopra | media 200 qualsiasi | livelli del giorno | stop 2.5% | obiettivo livello | 10 g | pari no",
+   "t": 2.23,
+   "p_caso": 0.016,
+   "anni": {
+    "2018": [
+     69,
+     20.2
+    ],
+    "2019": [
+     41,
+     11.3
+    ],
+    "2020": [
+     37,
+     11.7
+    ],
+    "2021": [
+     71,
+     23.0
+    ],
+    "2022": [
+     28,
+     -17.4
+    ],
+    "2023": [
+     19,
+     16.2
+    ],
+    "2024": [
+     28,
+     8.5
+    ],
+    "2025": [
+     27,
+     17.5
+    ],
+    "2026": [
+     23,
+     2.5
+    ]
+   },
+   "2018-2026": {
+    "n": 343,
+    "vinte": 65.0,
+    "somma": 93.4,
+    "fine": 71394,
+    "calo": 5.1,
+    "R": 0.103
+   },
+   "2018-2025": {
+    "n": 320,
+    "vinte": 65.3,
+    "somma": 90.9,
+    "fine": 71078,
+    "calo": 5.1,
+    "R": 0.108
+   },
+   "2025-2026": {
+    "n": 50,
+    "vinte": 68.0,
+    "somma": 20.0,
+    "fine": 62287,
+    "calo": 2.4,
+    "R": 0.151
+   },
+   "2026-2026": {
+    "n": 23,
+    "vinte": 60.9,
+    "somma": 2.5,
+    "fine": 60267,
+    "calo": 2.4,
+    "R": 0.04
+   },
+   "altre": {
+    "R": -0.04,
+    "t": -2.74,
+    "R26": -0.052,
+    "utili": 2
+   }
+  },
+  {
+   "nome": "ritorno | corsa ≥2% | volume sopra | media 200 qualsiasi | livelli del giorno | stop 2.5% | obiettivo 2% | 10 g | pari no",
+   "t": 3.74,
+   "p_caso": 0.016,
+   "anni": {
+    "2018": [
+     65,
+     36.1
+    ],
+    "2019": [
+     36,
+     6.6
+    ],
+    "2020": [
+     32,
+     7.7
+    ],
+    "2021": [
+     66,
+     47.2
+    ],
+    "2022": [
+     22,
+     -7.1
+    ],
+    "2023": [
+     14,
+     9.0
+    ],
+    "2024": [
+     28,
+     9.1
+    ],
+    "2025": [
+     28,
+     27.3
+    ],
+    "2026": [
+     21,
+     -6.8
+    ]
+   },
+   "2018-2026": {
+    "n": 312,
+    "vinte": 66.0,
+    "somma": 129.0,
+    "fine": 76758,
+    "calo": 3.4,
+    "R": 0.16
+   },
+   "2018-2025": {
+    "n": 291,
+    "vinte": 67.4,
+    "somma": 135.9,
+    "fine": 77794,
+    "calo": 3.4,
+    "R": 0.18
+   },
+   "2025-2026": {
+    "n": 49,
+    "vinte": 65.3,
+    "somma": 20.4,
+    "fine": 62385,
+    "calo": 3.4,
+    "R": 0.161
+   },
+   "2026-2026": {
+    "n": 21,
+    "vinte": 47.6,
+    "somma": -6.8,
+    "fine": 59201,
+    "calo": 3.4,
+    "R": -0.126
+   },
+   "altre": {
+    "R": 0.004,
+    "t": 0.26,
+    "R26": -0.101,
+    "utili": 6
+   }
+  },
+  {
+   "nome": "INFRADAY (com'è) rimbalzo | corsa ≥3% | volume qualsiasi | media 200 qualsiasi | livelli del giorno | stop 1.5% | obiettivo livello | 10 g | pari no",
+   "t": 3.11,
+   "p_caso": 0.016,
+   "anni": {
+    "2018": [
+     121,
+     10.4
+    ],
+    "2019": [
+     57,
+     1.8
+    ],
+    "2020": [
+     55,
+     32.2
+    ],
+    "2021": [
+     121,
+     49.9
+    ],
+    "2022": [
+     57,
+     8.6
+    ],
+    "2023": [
+     19,
+     4.1
+    ],
+    "2024": [
+     49,
+     30.6
+    ],
+    "2025": [
+     27,
+     0.1
+    ],
+    "2026": [
+     26,
+     -2.3
+    ]
+   },
+   "2018-2026": {
+    "n": 532,
+    "vinte": 49.6,
+    "somma": 135.6,
+    "fine": 90924,
+    "calo": 6.4,
+    "R": 0.16
+   },
+   "2018-2025": {
+    "n": 506,
+    "vinte": 49.8,
+    "somma": 137.9,
+    "fine": 91605,
+    "calo": 6.4,
+    "R": 0.171
+   },
+   "2025-2026": {
+    "n": 53,
+    "vinte": 43.4,
+    "somma": -2.1,
+    "fine": 59543,
+    "calo": 3.8,
+    "R": -0.025
+   },
+   "2026-2026": {
+    "n": 26,
+    "vinte": 46.2,
+    "somma": -2.3,
+    "fine": 59554,
+    "calo": 2.9,
+    "R": -0.055
+   },
+   "altre": {
+    "R": -0.01,
+    "t": -0.72,
+    "R26": -0.025,
+    "utili": 4
+   }
+  }
+ ]
+}

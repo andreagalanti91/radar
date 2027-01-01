@@ -24,3 +24,13 @@ Esito della prova: 0/3 passano tutte le condizioni. La rottura (corsa ≥2%, vol
 3. Ricerca intera della famiglia rifatta su 24 serie di livelli a caso: quanto vale la migliore lì (t 2018-25) e come va nel 2025-26.
 4. Insieme a Infraday in un conto solo (una posizione per regola, rischio 0,5% ciascuna) e correlazione mensile.
 Si propone la prova su carta solo se: ≥70% delle vicine in utile nei due periodi, in utile con 15 minuti di ritardo e costi doppi, t vera sopra almeno il 90% delle migliori a caso.
+
+## Aggiunta 2: strategia unica solo BTC (01/01/2027, dopo i controlli, prima di questi risultati)
+L'utente: «Creiamo e backtestiamo solo su BTC»: le altre monete escono dal giudizio. I pezzi sono già stati visti da soli anche sul 2026; insieme, in un conto, no.
+**Regola principale («Dwell BTC»)**, una posizione alla volta:
+1. *Rimbalzo*: la regola Infraday com'è sul sito (528 operazioni riprodotte).
+2. *Rottura*: la regola scelta sul 2018-25 (ora chiusa oltre il livello dello 0,3-1,5%, volume sopra il solito, corsa ≥2%, stop 2,5%, obiettivo livello dopo).
+3. *Gira*: se scatta la rottura con un rimbalzo aperto nel verso opposto, lo si chiude a mercato e si apre la rottura. Negli altri casi chi è già aperto resta.
+Confronti: due conti separati (nessun giro, possono stare aperte insieme, rischio 0,5% ciascuna); una posizione senza giro; Infraday da solo; rottura da sola.
+Conto al minuto (valore a ogni minuto), 60.000 $, rischio 0,5%, posizione mai oltre il capitale.
+**Supera la prova** solo se: (a) in utile e meglio di Infraday nel 2026 e nel 2025-26; (b) calo ≤10%; (c) 2018-25 meglio del 95% di 60 serie di livelli a caso; (d) 2018-25 e 2025-26 in utile con rottura ritardata di 15 minuti e costi doppi; (e) rottura scelta ogni anno sul solo passato: somma 2022-26 > 0.
