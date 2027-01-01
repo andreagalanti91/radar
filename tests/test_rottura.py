@@ -2,8 +2,9 @@
 import json, re, tempfile, unittest
 from datetime import datetime, timezone
 from pathlib import Path
+from unittest import mock
 import numpy as np
-from radar import infraday as I, rottura as R
+from radar import infraday as I, rottura as R, sentinella as S
 ROOT = Path(__file__).resolve().parents[1]; T = (ROOT / "radar" / "dashboard_template.html").read_text(encoding="utf-8"); M, G = I.M, I.G
 T0 = int(datetime(2027, 1, 2, tzinfo=timezone.utc).timestamp() * 1000); LV = [47000.0, 48000.0, 50000.0, 52000.0]; TANTI, POCHI = (lambda t: (200.0, 100.0)), (lambda t: (90.0, 100.0))
 
@@ -79,8 +80,58 @@ class Giro(unittest.TestCase):
         with self.assertRaises(ValueError): R.scambi(T0, Finta(candele([1.0] * 100, T0 - 100 * M)))
 
     def test_agganci(self):
-        c = (ROOT / "radar/cli.py").read_text(encoding="utf-8"); self.assertIn('mod("rottura").giro(DATA_DIR, now)', c); self.assertIn('"infraday", "rottura"', c); self.assertNotIn("telegram", (ROOT / "radar/rottura.py").read_text(encoding="utf-8").lower()); self.assertNotIn("rottura", (ROOT / "radar/sentinella.py").read_text(encoding="utf-8").split("def ciclo")[1].split("infra.passo")[0].lower())
+        c = (ROOT / "radar/cli.py").read_text(encoding="utf-8"); self.assertIn('mod("rottura").giro(DATA_DIR, now)', c); self.assertIn('"infraday", "rottura"', c); self.assertIn("RADAR_ROTTURA_AVVISI: ${{ vars.RADAR_ROTTURA_AVVISI || '1' }}", (ROOT / ".github/workflows/liqsnap.yml").read_text(encoding="utf-8"))
         i = T.index("function renderRottura"); self.assertLess(T.index("function renderSetup"), i); self.assertGreater(T.index("/*@fine:brevi*/"), i); self.assertEqual((R.RIF["insieme"][2], R.RIF["sola26"]), (101925, [23, 61, 60267, 2.5]))
+
+
+class Avviso(unittest.TestCase):
+    """01/01/2027, «Avvisami su Telegram»: un solo messaggio per operazione, all'entrata, dalla sentinella."""
+    K = np.vstack([candele([48900.0] * 9000, T0 - 11000 * M), tocco(SU + [50300.0] * 20 + list(np.linspace(50300, 49000, 60)) + [49000.0] * 60)]); ENTRA = T0 + 240 * M
+
+    def vivo(self, ok=True, dati=None, k=None):
+        m = []; s = stato(); s["livelli"] = {str(T0 // G + i): LV for i in (-1, 0, 1)}; rete = Finta(self.K if k is None else k); a = R.Avvisi(lambda u, **q: rete(u, **q), lambda t: m.append(t) or (ok.pop(0) if isinstance(ok, list) else ok), dati, log=lambda *_: None)
+        return a, {"rottura": {"s": s, "fatta": 0, "prove": 0}}, m, rete
+
+    def gira(self, a, st, rete, da, al, passo=20_000):
+        for t in range(da, al, passo): rete.k = self.K[self.K[:, 0] <= t]; a.passo(st, t); st = json.loads(json.dumps(st))
+        return st
+
+    def test_un_messaggio_per_operazione_e_stesso_conto_della_pagina(self):
+        a, st, m, rete = self.vivo(); st = self.gira(a, st, rete, T0 + M, self.ENTRA + M); self.assertEqual(m, [])
+        st = self.gira(a, st, rete, self.ENTRA + M, self.ENTRA + 2 * M); self.assertEqual(len(m), 1)                                    # entro un minuto dalla chiusura della candela d'ingresso
+        st = self.gira(a, st, rete, self.ENTRA + 2 * M, self.ENTRA + 120 * M); self.assertEqual(len(m), 1); x = m[0]; self.assertEqual(x.split("\n")[0], "🟢 <b>BTC · VAI LONG adesso · Rottura, in prova</b>")
+        for y in ("$49.042", "$51.950", "$50.000", "2,0 volte", "05:30", "$60.267", "decidi tu"): self.assertIn(y, x)
+        with tempfile.TemporaryDirectory() as d:
+            s = stato(); s["livelli"] = {str(T0 // G + i): LV for i in (-1, 0, 1)}; (Path(d) / R.FILE).write_text(json.dumps(s)); b = R.giro(d, datetime.fromtimestamp((self.ENTRA + 119 * M) / 1000, timezone.utc), Finta(self.K)); z = json.loads((Path(d) / R.FILE).read_text()); z.pop("px")
+        self.assertEqual(b["n"], 1); self.assertEqual(z["chiuse"], st["rottura"]["s"]["chiuse"]); self.assertEqual(z["conto"], st["rottura"]["s"]["conto"])
+
+    def test_entrata_durante_il_riavvio(self):      # la sentinella era ferma e lo stato del giro orario contiene già l'operazione: l'avviso parte lo stesso, una volta
+        for dopo, quanti in ((10, 1), (29, 1), (45, 0)):
+            with tempfile.TemporaryDirectory() as d:
+                self.K = type(self).K if dopo < 45 else np.vstack([candele([48900.0] * 9000, T0 - 11000 * M), tocco(SU + [50300.0] * 90)])
+                s = stato(); s["livelli"] = {str(T0 // G + i): LV for i in (-1, 0, 1)}; (Path(d) / R.FILE).write_text(json.dumps(s)); R.giro(d, datetime.fromtimestamp((self.ENTRA + 3 * M) / 1000, timezone.utc), Finta(self.K)); self.assertIsNotNone(json.loads((Path(d) / R.FILE).read_text())["aperta"])
+                a, st, m, rete = self.vivo(dati=d); st = {}; st = self.gira(a, st, rete, self.ENTRA + dopo * M, self.ENTRA + (dopo + 3) * M); self.assertEqual(len(m), quanti, dopo); self.assertIsNotNone(st["rottura"]["s"]["aperta"])
+                if quanti: self.assertIn(f"Il segnale è di {dopo} minuti fa, da $50.300", m[0])
+
+    def test_invio_non_riuscito_una_ripetizione(self):
+        for ok, n in (([False, True], 2), ([False, False], 2), ([True], 1)): a, st, m, rete = self.vivo(ok); self.gira(a, st, rete, T0 + 230 * M, self.ENTRA + 20 * M); self.assertEqual(len(m), n)
+
+    def test_rete_ferma_spento_e_prima_della_partenza(self):
+        a, st, m, rete = self.vivo(); prima = json.dumps(st); rete.cade = True; self.assertFalse(a.passo(st, self.ENTRA + 2 * M)); self.assertEqual(json.dumps(st), prima)
+        rete.cade = False; st = self.gira(a, st, rete, self.ENTRA + 4 * M, self.ENTRA + 6 * M); self.assertEqual(len(m), 1)                # torna la rete: l'avviso non si perde
+        with mock.patch.dict("os.environ", RADAR_ROTTURA_AVVISI="0"): a, st, m, rete = self.vivo(); self.gira(a, st, rete, T0 + 230 * M, self.ENTRA + 5 * M); self.assertEqual((m, rete.n), ([], 0))
+        a, _, m, rete = self.vivo(); a.passo({}, R.vuoto()["avvio"] - M); self.assertEqual((m, rete.n), ([], 0))
+
+    def test_testo(self):
+        o = {"d": -1, "entrata": self.ENTRA, "px": 49700.0, "livello": 50000.0, "ob": .0332, "scambi": 1.83}; x = R.avviso(o, 49650.0, self.ENTRA + M, {"d": 1, "px": 50050.0}); self.assertIn("🔴 <b>BTC · VAI SHORT", x); self.assertIn("Infraday è ancora LONG da $50.050", x); self.assertNotIn("minuti fa", x)
+        self.assertNotIn("Infraday è ancora", R.avviso(o, 49650.0, self.ENTRA + M, {"d": -1, "px": 50050.0})); self.assertIsNone(R.avviso(o, 51000.0, self.ENTRA + M)); self.assertIsNone(R.avviso(o, 48000.0, self.ENTRA + M))      # già oltre stop o obiettivo: niente avviso
+
+    def test_sentinella_la_chiama(self):
+        f = mock.Mock(); ore = iter(range(0, 10_000, 20))
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(S, "Sentinella") as X, mock.patch("builtins.print"):
+            x = X.return_value; x.k, x.eventi, x.err, x.sg = {}, [], {}, {"monete": []}; x.esiti.return_value = []; x._prova.side_effect = lambda n, g, *a: f.chiamata(n)
+            self.assertEqual(S.ciclo(2, Path(d), rete=mock.Mock(), dorme=lambda *_: None, adesso=lambda: next(ore), rottura=f), 0)
+        self.assertIn(mock.call("Rottura"), f.chiamata.mock_calls)
 
 
 class Pagina(unittest.TestCase):
