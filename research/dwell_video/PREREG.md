@@ -23,3 +23,7 @@ Già provati e non ripetuti: livelli a 10 giorni e a 30-90 giorni, falsa rottura
 
 Misure descrittive: quante volte dopo `tiene` il prezzo tocca il massimo precedente prima di rompere L1, contro la probabilità data dalle sole distanze; quanto i tre tipi di livello cadono vicino alle linee a schermo;
 che cosa ha fatto BTC dopo la diretta.
+
+## Aggiunta tecnica (prima dei risultati)
+
+Il primo avvio si è fermato per memoria senza produrre numeri. Il profilo `anni` ora somma 156 settimane intere invece di 1.095 giorni: stessa definizione. Su richiesta dell'utente («backtesta sempre i risultati del 2026») il 2026 si riporta a parte per ogni variante.

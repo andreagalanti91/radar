@@ -1,7 +1,7 @@
 """Metodo del video su BTC (PREREG.md) -> esiti_video.json"""
 import ctypes, itertools, json, subprocess, sys; from multiprocessing import Pool; from pathlib import Path
 import numpy as np; Q = Path(__file__).resolve().parent; sys.path.insert(0, str(Q.parents[1]))
-from radar.dwell_levels import LevelCfg, dwell_levels, griglia, n_fasce, picchi, centro
+from radar.dwell_levels import LevelCfg, dwell_levels, griglia, n_fasce, picchi, centro, profili, profilo_usato
 so = Path("/tmp") / "esci_v.so"; subprocess.run(["gcc", "-O2", "-shared", "-fPIC", "-o", str(so), str(Q / "esci_v.c")], check=True); E = ctypes.CDLL(str(so)); D = ctypes.POINTER(ctypes.c_double); P = lambda a: a.ctypes.data_as(D)
 z = np.load(Q.parent / "dwell_2026/cache/BTCUSDT_1m.npz"); X = z["x"]; G0 = int(z["t0"]) // 1440; assert int(z["t0"]) % 1440 == 0
 O, H, L, C = (np.ascontiguousarray(X[:, i]) for i in range(4)); V = X[:, 4]; n = len(O); Cf = C.copy(); i = np.maximum.accumulate(np.where(np.isnan(Cf), 0, np.arange(n))); Cf = Cf[i]
@@ -9,17 +9,28 @@ AN = (np.datetime64(0, "D") + G0 + np.arange(n // 1440 + 1)).astype("datetime64[
 def barre(m, h=H, l=L):
     k = n // m; a = h[:k * m].reshape(-1, m); b = l[:k * m].reshape(-1, m); ok = ~np.isnan(a).all(1); hi, lo = np.full(k, np.nan), np.full(k, np.nan); hi[ok], lo[ok] = np.nanmax(a[ok], 1), np.nanmin(b[ok], 1); return hi, lo
 H15, L15 = barre(15); V15 = np.nansum(V[:n // 15 * 15].reshape(-1, 15), 1); H4, L4 = barre(240); b = griglia(.001)
+LUN = (G0 + 3) % 7; LUN1 = -LUN % 7; KB = int(np.log(1000) / b); NB = int(np.log(200000) / b) - KB; _S = []      # primo lunedì dei dati; griglia fissa 1.000-200.000 $
+def somme():
+    """Profili TPO e volumi cumulati per settimana intera (i giorni prima del primo lunedì non contano)."""
+    if not _S:
+        q = (n // 1440 - LUN1) // 7; T, W_ = np.zeros((q + 1, NB)), np.zeros((q + 1, NB))
+        for w in range(q):
+            s = slice((LUN1 + 7 * w) * 96, (LUN1 + 7 * w + 7) * 96); k = ~np.isnan(H15[s]); T[w + 1], W_[w + 1] = T[w], W_[w]
+            if k.any(): kk, t, v = profili(L15[s][k], H15[s][k], V15[s][k], b); T[w + 1, kk - KB] += t; W_[w + 1, kk - KB] += v
+        _S.append((T, W_))
+    return _S[0]
 def livelli(tipo, g):
     """Livelli validi nel giorno g (indice dall'inizio dei dati), solo candele chiuse prima."""
     if tipo == "10g": s = slice(max(0, (g - 10) * 96), g * 96); k = ~np.isnan(H15[s]); return dwell_levels(L15[s][k], H15[s][k], V15[s][k]) if k.sum() >= 864 else np.array([])
     if tipo == "anni":
-        s = slice(max(0, (g - 1095) * 96), g * 96); k = ~np.isnan(H15[s]); return dwell_levels(L15[s][k], H15[s][k], V15[s][k], LevelCfg(raggio=.01, distanza=.015, percentile=30)) if k.sum() > 5000 else np.array([])
+        T, W_ = somme(); w = (g - LUN1) // 7; a0 = max(0, w - 156)      # settimane intere chiuse prima del lunedì g
+        if w - a0 < 8: return np.array([])
+        t, v = T[w] - T[a0], W_[w] - W_[a0]; i = np.flatnonzero(t > 0); i = np.arange(i[0], i[-1] + 1); return centro(np.array(picchi(profilo_usato(t[i], v[i]), n_fasce(.01, b), n_fasce(.015, b), 30)) + i[0] + KB, b)
     s = slice(max(0, (g - 1095) * 6), g * 6); w = np.r_[H4[s], L4[s]]; w = np.log(w[~np.isnan(w)]) / b
     if len(w) < 600: return np.array([])
     k0 = int(w.min()); c = np.convolve(np.bincount((w - k0 + 3).astype(int), minlength=int(w.max()) - k0 + 7), np.ones(5), "same").astype(float); idx = picchi(c, n_fasce(.01, b), n_fasce(.015, b), 50); return centro(np.array(idx) + k0 - 3, b) if idx else np.array([])
 def un(a):
     t, g = a; return livelli(t, g)
-LUN = (G0 + 3) % 7      # giorno della settimana del primo giorno (0 = lunedì)
 def calendario(pool, t):
     N = n // 1440 + 1; gg = list(range(N)) if t == "10g" else [g for g in range(N) if (g + LUN) % 7 == 0]; R = pool.map(un, [(t, g) for g in gg], 20); K = [np.array([])] * N
     for a, r in zip(gg, R):
@@ -61,14 +72,15 @@ def caso(a):
     l, s, m, o, seme = a; return conto(prova(segnali(PE[m], K[l], m, seme), s, o), 2018, 2026)["conto"]
 if __name__ == "__main__":
     PE = {m: perni(*barre(m)) for m in BAR}
-    with Pool(4) as p: K = {t: calendario(p, t) for t in LIV}
+    somme()
+    with Pool(3) as p: K = {t: calendario(p, t) for t in LIV}
     ES, tut = {}, {}
     for l, m in itertools.product(LIV, BAR):
         F = segnali(PE[m], K[l], m)
         for s, o in itertools.product(range(2), range(2)): R = prova(F, s, o); k = (l, s, m, o); tut[k] = R; ES["|".join((l, SEG[s], f"{m}m", OBI[o]))] = dict(dev=conto(R, 2018, 2023), pro=conto(R, 2024, 2026), tutto=conto(R, 2018, 2026), a26=conto(R, 2026, 2026))
         A = F[F[:, 5] == 0]; x = np.ascontiguousarray(np.c_[A[:, :4], A[:, 6]]); k2 = A[:, 6] > .001; x = np.ascontiguousarray(x[k2]); o = np.zeros((len(x), 3)); E.esci_v(ctypes.c_long(n), P(O), P(H), P(L), P(C), P(x), ctypes.c_long(len(x)), P(o)); ES[f"{l}|{m}m|risale prima di rompere"] = dict(casi=len(x), su100=round(100 * float((o[:, 2] == 2).mean()), 1), attese=round(100 * float((x[:, 3] / (x[:, 3] + x[:, 4])).mean()), 1))
     buone = [k for k in tut if (c := conto(tut[k], 2018, 2023))["op"] >= 100]; best = max(buone, key=lambda k: conto(tut[k], 2018, 2023)["conto"]); l, s, m, o = best
-    with Pool(4) as p: N = p.map(caso, [(*best, i) for i in range(40)])
+    with Pool(3) as p: N = p.map(caso, [(*best, i) for i in range(40)])
     vero = conto(tut[best], 2018, 2026)["conto"]; ES["scelta"] = dict(nome="|".join((l, SEG[s], f"{m}m", OBI[o])), caso_mediano=int(np.median(N)), batte=round(float(np.mean(vero > np.array(N))), 3), passa=bool(conto(tut[best], 2024, 2026)["conto"] > 6e4 and np.mean(vero > np.array(N)) >= .95))
     g = int(np.datetime64("2026-12-18").astype(int)) - G0; VID = [40066.5, 40699.9, 42168.4, 42904, 43381.1, 44274.8, 46361.8, 47220.9, 47825.6]; ES["linee"] = {t: {str(v): round(100 * float(np.abs(K[t][g] / v - 1).min()), 2) for v in VID} for t in LIV}; ES["livelli_18_12"] = {t: [round(float(x)) for x in K[t][g] if 39000 < x < 53000] for t in LIV}
     t = int(np.datetime64("2026-12-18T13:52").astype("datetime64[m]").astype(int)) - G0 * 1440; ES["dopo"] = dict(prezzo=C[t], min_prima=float(np.nanmin(L[t - 720:t])), min_dopo=float(np.nanmin(L[t:])), max_24h=float(np.nanmax(H[t:t + 1440])), max_dopo=float(np.nanmax(H[t:])))
