@@ -1,5 +1,5 @@
 # Il livello è superato ma i volumi spariscono: si va contro? (01/01/2027, scritto prima dei risultati)
-Spunto: un'operazione dell'utente, short poco sopra un livello Dwell superato, «c'erano pochi volumi». Misurato: alla rottura i volumi erano 4,6 volte il solito, nelle ore dopo sono tornati normali e il prezzo non è salito.
+Spunto dell'utente: livello superato con pochi volumi. Caso del 31/12/2026: alla rottura i volumi erano 4,6 volte il solito, nelle ore dopo sono tornati normali e il prezzo non è salito.
 Già provato e da non rifare: falsa rottura = rientro sotto il livello (lezione 180), ingresso a +0,5% senza guardare i volumi (186), incasso a metà sui tocchi (181). Nuovo: il **volume dopo la rottura**, col prezzo ancora oltre.
 Dati: BTC Binance spot al minuto, 2018 - 24/12/2026; livelli del giorno e in memoria (`h.setup`). Le altre monete solo come conferma.
 
