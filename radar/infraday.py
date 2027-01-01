@@ -1,10 +1,11 @@
 """Infraday (25/12/2026, richiesta dell'utente): strategia Dwell «da livello a livello» su BTC, nello stile dei Dwell Levels di Chento, sulla carta e con avvisi.
 
-Regola (identica allo studio research/dwell_copertura, ramo di ricerca; non si cambia senza un nuovo studio):
+Regola (research/dwell_copertura, con stop e obiettivo di research/dwell_revisione; non si cambia senza un nuovo studio). Dal 01/01/2027 il conto su carta chiude agli
+stessi prezzi degli avvisi (radar/setup_dwell.piano): prima stop dall'ingresso e obiettivo sul livello (84.457 $ dal 2018, contro 85.532; ramo di ricerca, research/dwell_parita):
 - livelli del giorno: picchi di tempo e volume dei 10 giorni chiusi a mezzanotte UTC (radar/dwell_levels.py);
 - solo dopo una corsa di almeno il 3% in 24 ore verso il livello: si vende il livello raggiunto salendo, si compra quello raggiunto scendendo;
 - ordine limite 0,1% prima del livello; il prezzo deve arrivarci da almeno 60 minuti dallo stesso lato; un livello toccato riposa 24 ore;
-- stop 1,5%; obiettivo il livello seguente nel verso dell'operazione, se è fra 0,8% e 6%, altrimenti 2%; al massimo 10 giorni; una posizione alla volta;
+- stop 1,5% oltre il livello; obiettivo 0,1% prima del livello seguente nel verso dell'operazione, se questo dista fra 0,8% e 6%, altrimenti 2%; al massimo 10 giorni; una posizione alla volta;
 - conto di carta 60.000 $, rischio 0,5% a operazione. Costi: 0,02% con ordine limite, 0,07% a mercato, 0,03% al giorno sui long.
 
 Il motore legge solo candele da 1 minuto CHIUSE (Binance spot) ed è deterministico: il giro orario (data/infraday.json, per la pagina) e la sentinella
@@ -24,23 +25,40 @@ CAPITALE, RISCHIO, STOP, OB, OB_MIN, OB_MAX = 60_000.0, .005, .015, .02, .008, .
 ANTICIPO, CORSA, DURATA, RIPOSO, LATO_MIN = .001, .03, 14_400, 1_440, 60      # gli ultimi tre in minuti
 CM, CT, FU, LEVA = .0002, .0007, .0003, 10
 AVVISO, FRESCO_IN, FRESCO_OUT = .008, 15 * M, 6 * 3_600_000                   # avviso d'ordine entro lo 0,8% (81% degli ingressi 2018-26 preceduto da avviso, mediana 30 minuti); ingresso annunciato entro 15 minuti, uscita entro 6 ore
-# storico rigiocato con questo stesso motore (research/dwell_infraday, ramo di ricerca)
-RIF = {"n": 528, "vinte": 47, "fine": 84457, "pct": 40.8, "calo": -8.9, "pf": 1.25, "anni": [[2018, 120, 0.9, 559], [2019, 57, 0.8, 489], [2020, 55, 8.6, 5236], [2021, 120, 13.9, 9242], [2022, 57, 2.3, 1726], [2023, 19, -0.1, -41], [2024, 47, 11.1, 8567], [2025, 27, 0.3, 252], [2026, 26, -1.8, -1573]], "vinta": 2.22, "persa": -1.59, "ore": 2.5, "dal": "01/01/2018", "al": "24/12/2026"}
+# storico rigiocato con questo stesso motore (research/dwell_parita, ramo di ricerca): uguale operazione per operazione allo studio dwell_revisione
+RIF = {"n": 528, "vinte": 50, "fine": 85532, "pct": 42.6, "calo": -7.0, "pf": 1.28, "anni": [[2018, 121, 1.0, 617], [2019, 57, -0.5, -287], [2020, 54, 9.6, 5769], [2021, 119, 14.8, 9809], [2022, 56, 3.3, 2508], [2023, 19, 0.9, 692], [2024, 49, 8.7, 6875], [2025, 27, -0.5, -421], [2026, 26, 0.0, -32]], "vinta": 2.13, "persa": -1.69, "ore": 2.4, "dal": "01/01/2018", "al": "31/12/2026"}
 
 
 def vuoto(avvio: str = AVVIO) -> dict:
     t = int(datetime.fromisoformat(avvio).replace(tzinfo=timezone.utc).timestamp() * 1000)
-    return {"versione": 1, "avvio": t, "visto": t - M, "tocchi": [], "aperta": None, "libera": 0, "chiuse": [], "conto": CAPITALE, "picco": CAPITALE, "calo": 0.0, "livelli": {}}
+    return {"versione": 2, "avvio": t, "visto": t - M, "tocchi": [], "aperta": None, "libera": 0, "chiuse": [], "conto": CAPITALE, "picco": CAPITALE, "calo": 0.0, "livelli": {}}
 
 
 # ---------------------------------------------------------------- regola (pura)
+def distanza_stop(l: float, d: int, p: float) -> float:
+    """Distanza dello stop dall'ingresso p: sta l'1,5% oltre il livello l."""
+    return (1 - l * (1 - d * STOP) / p) * d
+
+
+def quota(sl: float) -> float: return min(1.0, RISCHIO / (sl + CM + CT))
+
+
 def obiettivo(lv: list[float], j: int, v: int, p: float) -> float:
-    """Distanza dell'obiettivo: il primo livello ad almeno 0,8% nel verso dell'operazione; 2% se manca o è fuori misura. v: +1 se si arriva salendo."""
+    """Distanza dell'obiettivo: 0,1% prima del primo livello ad almeno 0,8% nel verso dell'operazione; 2% se manca o è fuori misura. v: +1 se si arriva salendo."""
     k = j - v
     while 0 <= k < len(lv) and abs(lv[k] / lv[j] - 1) < .008: k -= v
     if not 0 <= k < len(lv): return OB
     t = (lv[k] / p - 1) * -v
-    return t if OB_MIN <= t <= OB_MAX else OB
+    return (lv[k] * (1 + v * ANTICIPO) / p - 1) * -v if OB_MIN <= t <= OB_MAX else OB
+
+
+def migra(st: dict) -> None:
+    """Dalla versione 1 (stop dall'ingresso, obiettivo sul livello) alla 2: anche l'operazione aperta prende stop, obiettivo e posizione degli avvisi. Le chiuse non si toccano."""
+    if st["versione"] >= 2: return
+    st["versione"] = 2; o = st["aperta"]
+    if not o: return
+    lv = st["livelli"].get(str(o["entrata"] // G), []); o["stop"] = distanza_stop(o["livello"], o["d"], o["px"]); o["quota"] = quota(o["stop"])
+    if o["livello"] in lv: o["ob"] = obiettivo(lv, lv.index(o["livello"]), -o["d"], o["px"])
 
 
 def riposa(st: dict, l: float, t: int) -> bool: return any(t - x[0] < RIPOSO * M and abs(l / x[1] - 1) < .005 for x in st["tocchi"])
@@ -90,7 +108,7 @@ def avanza(st: dict, K: np.ndarray, livelli) -> list[dict]:
         if st["aperta"] and (e := _segui(st, k)): ev.append(e)
         for j, l, v, p, corsa in toccati(st, R, C, i, lv):
             if corsa < CORSA or st["aperta"] or t <= st["libera"]: continue
-            st["aperta"] = {"d": -v, "entrata": t, "px": p, "livello": l, "ob": obiettivo(lv, j, v, p), "corsa": corsa * v, "quota": min(1.0, RISCHIO / (STOP + CM + CT)), "cassa": -CM, "peggio": -CM, "ora": k[4]}
+            sl = distanza_stop(l, -v, p); st["aperta"] = {"d": -v, "entrata": t, "px": p, "livello": l, "stop": sl, "ob": obiettivo(lv, j, v, p), "corsa": corsa * v, "quota": quota(sl), "cassa": -CM, "peggio": -CM, "ora": k[4]}
             ev.append({"tipo": "ingresso", **st["aperta"], "conto": st["conto"]})
             if e := _segui(st, k): ev.append(e)
         st["visto"] = t
@@ -142,12 +160,12 @@ def _livelli(st: dict, get, ora: int):
 
 def aggiorna(st: dict, ora: int, get, prima: np.ndarray | None = None) -> tuple[list[dict], np.ndarray, float]:
     """Un passo completo su una copia: se la rete cade a metà lo stato resta quello di prima."""
-    K, px = minuti(min(st["visto"], ora // M * M) - 1441 * M, ora, get, prima); s = json.loads(json.dumps(st)); f = _livelli(s, get, ora); ev = avanza(s, K, f); f(ora // G); st.clear(); st.update(s)
+    K, px = minuti(min(st["visto"], ora // M * M) - 1441 * M, ora, get, prima); s = json.loads(json.dumps(st)); migra(s); f = _livelli(s, get, ora); ev = avanza(s, K, f); f(ora // G); st.clear(); st.update(s)
     return ev, K[-1500:], px
 
 
 # ---------------------------------------------------------------- avviso
-def nozionale(conto: float) -> float: return conto * min(1.0, RISCHIO / (STOP + CM + CT))
+def nozionale(conto: float) -> float: return conto * quota(STOP + ANTICIPO)
 
 
 class Avvisi:
@@ -191,10 +209,10 @@ def build(st: dict, px: float, corsa: float, ora: int, ritardo: bool = False) ->
     o, C = st["aperta"], st["chiuse"]; lv = st["livelli"].get(str(ora // G)) or (st["livelli"][max(st["livelli"])] if st["livelli"] else [])
     ris = lambda x: {k: x[k] for k in ("d", "entrata", "uscita", "px", "px_uscita", "perche")} | {"pct": round(100 * x["r"], 2), "margine": round(1000 * x["r"], 1), "utile": round(x["utile"], 2)}
     ap = None
-    if o: r = o["cassa"] + (px / o["px"] - 1) * o["d"] - CT; ap = {"d": o["d"], "entrata": o["entrata"], "px": o["px"], "sl": o["px"] * (1 - o["d"] * STOP), "tp": o["px"] * (1 + o["d"] * o["ob"]), "ora": px, "utile": round(st["conto"] * o["quota"] * r, 2), "margine": round(1000 * r, 1)}
+    if o: r = o["cassa"] + (px / o["px"] - 1) * o["d"] - CT; ap = {"d": o["d"], "entrata": o["entrata"], "px": o["px"], "sl": o["px"] * (1 - o["d"] * o.get("stop", STOP)), "tp": o["px"] * (1 + o["d"] * o["ob"]), "ora": px, "utile": round(st["conto"] * o["quota"] * r, 2), "margine": round(1000 * r, 1)}
     val = st["conto"] + (ap["utile"] if ap else 0); n = nozionale(st["conto"]); piani = []
     for j, l in enumerate(lv):
-        v = 1 if l > px else -1; p = l * (1 - v * ANTICIPO); piani.append({"livello": l, "d": -v, "px": p, "sl": p * (1 + v * STOP), "tp": p * (1 - v * obiettivo(lv, j, v, p)), "ob": round(100 * obiettivo(lv, j, v, p), 1), "riposa": riposa(st, l, ora)})
+        v = 1 if l > px else -1; p = l * (1 - v * ANTICIPO); piani.append({"livello": l, "d": -v, "px": p, "sl": l * (1 + v * STOP), "tp": p * (1 - v * obiettivo(lv, j, v, p)), "ob": round(100 * obiettivo(lv, j, v, p), 1), "riposa": riposa(st, l, ora)})
     su, giu = [x for x in piani if x["d"] < 0][:3], [x for x in piani if x["d"] > 0][::-1][:3]
     return {"avvio": st["avvio"], "iniziata": ora > st["avvio"], "capitale": CAPITALE, "valore": round(val, 2), "ris": round(val - CAPITALE, 2), "pct": round(100 * (val / CAPITALE - 1), 2), "calo": round(-100 * max(st["calo"], 1 - val / st["picco"]), 1) + 0.0, "n": len(C), "vinte": sum(x["r"] > 0 for x in C),
             "aperta": ap, "chiuse": [ris(x) for x in C[-15:][::-1]], "prezzo": px, "corsa": round(100 * corsa, 1), "serve": 100 * CORSA, "su": su, "giu": giu, "nozionale": round(n), "margine": round(n / LEVA), "leva": LEVA, "aggiornato": st["visto"] + M, "ritardo": ritardo, "rif": RIF}

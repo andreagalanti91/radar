@@ -22,18 +22,36 @@ def salita(poi=(), arrivo=49960.0, da=48300.0):
 def stato(k=None): s = I.vuoto(); s["visto"] = T0 - M; s["avvio"] = T0; return s
 
 
+SL = 50750 / 49950 - 1      # stop: 1,5% oltre il livello 50.000, misurato dall'ingresso a 49.950
+
+
 class Regola(unittest.TestCase):
+    def test_stesse_uscite_degli_avvisi(self):
+        """01/01/2027: il conto su carta chiudeva a prezzi diversi dagli avvisi (stop dall'ingresso, obiettivo sul livello). Ora stop, obiettivo e posizione sono quelli di setup_dwell.piano."""
+        r = np.random.default_rng(7)
+        for _ in range(300):
+            lv = sorted(float(x) for x in 50000 * np.exp(np.cumsum(r.uniform(.002, .05, 6)))); j = int(r.integers(0, 6)); d = int(r.choice([-1, 1])); l = lv[j]; p = l * (1 + d * I.ANTICIPO)
+            P = SD.piano({"prezzo": l, "giorno": True}, d, [{"prezzo": x, "giorno": True} for x in lv], False); sl = I.distanza_stop(l, d, p)
+            self.assertAlmostEqual(p * (1 - d * sl), P["sl"]); self.assertAlmostEqual(p * (1 + d * I.obiettivo(lv, j, -d, p)), P["tp"]); self.assertAlmostEqual(I.quota(sl), .005 / P["perdita"])
+
+    def test_operazione_aperta_con_le_regole_di_prima(self):
+        """Il LONG vero aperto il 01/01/2027 a 48.733: passa a stop e obiettivo dell'avviso, una volta sola; conto e operazioni chiuse non cambiano."""
+        o = {"d": 1, "entrata": 20819 * I.G + 52440000, "px": 48732.5839, "livello": 48683.9, "ob": .014091518344464538, "corsa": -.041, "quota": .31446540880503143, "cassa": -.0002, "peggio": -.0027, "ora": 49066.0}
+        s = I.vuoto() | {"versione": 1, "aperta": o, "chiuse": [{"r": .01}], "livelli": {"20819": [47245.8, 48683.9, 49419.3]}}; I.migra(s); a = json.loads(json.dumps(s))
+        self.assertEqual((round(o["px"] * (1 + o["ob"]), 1), round(o["px"] * (1 - o["stop"]), 1)), (49369.9, 47953.6)); self.assertAlmostEqual(o["quota"] * (o["stop"] + .0009), .005); self.assertEqual((s["versione"], s["conto"], s["chiuse"]), (2, 60000, [{"r": .01}]))
+        I.migra(s); self.assertEqual(s, a); v = I.vuoto() | {"versione": 1}; I.migra(v); self.assertEqual(v, I.vuoto()); b = I.build(s | {"chiuse": []}, 49066.0, 0.0, 20819 * I.G + 60000000); self.assertEqual((round(b["aperta"]["sl"], 1), round(b["aperta"]["tp"], 1)), (47953.6, 49369.9))
+
     def test_short_al_livello_dopo_la_corsa(self):
         s = stato(); ev = I.avanza(s, salita(), lambda g: LV); self.assertEqual([e["tipo"] for e in ev], ["ingresso"]); o = s["aperta"]
-        self.assertEqual((o["d"], o["px"], o["entrata"]), (-1, 50000 * .999, T0 + 180 * M)); self.assertAlmostEqual(o["px"] * (1 - o["ob"]), 48000); self.assertAlmostEqual(o["quota"], .005 / .0159)
+        self.assertEqual((o["d"], o["px"], o["entrata"]), (-1, 50000 * .999, T0 + 180 * M)); self.assertAlmostEqual(o["px"] * (1 - o["ob"]), 48048); self.assertAlmostEqual(o["px"] * (1 + o["stop"]), 50750); self.assertAlmostEqual(o["quota"], .005 / (SL + .0009))
 
     def test_senza_corsa_non_entra_ma_il_livello_riposa(self):
         s = stato(); self.assertEqual(I.avanza(s, salita(da=49000.0), lambda g: LV), []); self.assertEqual(len(s["tocchi"]), 1); self.assertTrue(I.riposa(s, 50010.0, T0 + 1000 * M)); self.assertFalse(I.riposa(s, 50010.0, T0 + 1700 * M))
 
     def test_obiettivo_stop_e_conto(self):
-        s = stato(); ev = I.avanza(s, salita(list(np.linspace(49900, 47990, 60))), lambda g: LV); e = ev[-1]; self.assertEqual((e["tipo"], e["perche"]), ("uscita", "obiettivo")); ob = 1 - 48000 / 49950
-        self.assertAlmostEqual(e["r"], ob - .0004); self.assertAlmostEqual(s["conto"], 60000 * (1 + .005 / .0159 * (ob - .0004)))
-        s = stato(); e = I.avanza(s, salita([50300, 50720]), lambda g: LV)[-1]; self.assertEqual(e["perche"], "stop"); self.assertAlmostEqual(e["r"], -.0159); self.assertAlmostEqual(s["conto"], 60000 * .995); self.assertGreaterEqual(s["calo"], .005 - 1e-9)
+        s = stato(); ev = I.avanza(s, salita(list(np.linspace(49900, 47990, 60))), lambda g: LV); e = ev[-1]; self.assertEqual((e["tipo"], e["perche"]), ("uscita", "obiettivo")); ob = 1 - 48048 / 49950
+        self.assertAlmostEqual(e["r"], ob - .0004); self.assertAlmostEqual(s["conto"], 60000 * (1 + .005 / (SL + .0009) * (ob - .0004)))
+        s = stato(); e = I.avanza(s, salita([50300, 50760]), lambda g: LV)[-1]; self.assertEqual(e["perche"], "stop"); self.assertAlmostEqual(e["r"], -SL - .0009); self.assertAlmostEqual(s["conto"], 60000 * .995); self.assertGreaterEqual(s["calo"], .005 - 1e-9)
 
     def test_apertura_oltre_lo_stop(self):
         k = salita([50300, 51500]); k[-1, 1] = 51400; s = stato(); e = I.avanza(s, k, lambda g: LV)[-1]; self.assertAlmostEqual(e["r"], -(51400 / 49950 - 1) - .0009)
@@ -126,7 +144,7 @@ class Pagina(unittest.TestCase):
     def test_agganci(self):
         c = (ROOT / "radar" / "cli.py").read_text(encoding="utf-8"); self.assertIn('mod("infraday").giro(DATA_DIR, now)', c); self.assertIn('"infraday", "rottura", "diario_dwell", "mappa_dwell", "palestra"', c); self.assertIn("RADAR_INFRADAY_AVVISI", (ROOT / ".github/workflows/liqsnap.yml").read_text(encoding="utf-8"))
 
-    def test_riferimento(self): self.assertEqual((I.RIF["n"], I.RIF["fine"], I.RIF["calo"]), (528, 84457, -8.9)); self.assertEqual(sum(a[1] for a in I.RIF["anni"]), 528); self.assertLessEqual(abs(sum(a[3] for a in I.RIF["anni"]) - 24457), 5)
+    def test_riferimento(self): self.assertEqual((I.RIF["n"], I.RIF["fine"], I.RIF["calo"]), (528, 85532, -7.0)); self.assertEqual(sum(a[1] for a in I.RIF["anni"]), 528); self.assertLessEqual(abs(sum(a[3] for a in I.RIF["anni"]) - 25532), 5)
 
 
 if __name__ == "__main__": unittest.main()
