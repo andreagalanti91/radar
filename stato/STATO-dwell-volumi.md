@@ -18,3 +18,5 @@
 - «Livelli Dwell» PUBBLICATO in Infraday (sì dell'utente, 01/01/2027), verificato sul sito a 400 e 1280 px.
 - Diario delle operazioni Dwell (richiesta dell'utente): Excel da research/dwell_2026/diario.py, 871 operazioni 2018-2026; riquadro «Diario» pronto sul worktree del sito (radar/diario_dwell.py),
   NON pubblicato: serve il sì dopo l'anteprima. Dal vivo al 01/01/2027: Infraday 0 operazioni (dal 26/12), Rottura parte il 02/01. Le operazioni personali dell'utente non vanno mai nel repository.
+- «Diario» PUBBLICATO in Infraday (sì dell'utente, 01/01/2027), verificato sul sito a 400 e 1280 px.
+- Grafico, tasto «Dwell formula» (richiesta dell'utente): radar/pages/grafico_famiglie.js, prove in tests/test_mappa_dwell.py (classe Grafico). Pronto sul worktree del sito, NON pubblicato: serve il sì dopo l'anteprima.
