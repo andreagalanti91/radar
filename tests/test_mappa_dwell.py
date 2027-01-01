@@ -54,7 +54,7 @@ class Giro(unittest.TestCase):
         with self.assertRaises(ValueError): D.giornaliere(ORA, Finta(np.delete(storia(), 700, 0)))
 
     def test_agganci(self):
-        c = (ROOT / "radar/cli.py").read_text(encoding="utf-8"); self.assertIn('mod("mappa_dwell").giro(DATA_DIR, now', c); self.assertIn('"rottura", "mappa_dwell", "palestra"', c); self.assertLess(c.index('mod("rottura").giro'), c.index('mod("mappa_dwell").giro'))
+        c = (ROOT / "radar/cli.py").read_text(encoding="utf-8"); self.assertIn('mod("mappa_dwell").giro(DATA_DIR, now', c); self.assertIn('"mappa_dwell", "palestra"', c); self.assertLess(c.index('mod("rottura").giro'), c.index('mod("mappa_dwell").giro'))
         for f in ("infraday", "rottura", "setup_dwell", "sentinella", "dwell_vivi"): self.assertNotIn("mappa_dwell", (ROOT / f"radar/{f}.py").read_text(encoding="utf-8"), f)      # mappa: nessun segnale la legge
         self.assertLess(T.index("function renderRottura"), T.index("function renderMappa")); self.assertLess(D.RIF["mappa26"][2], 60000); self.assertLess(D.RIF["mappa"][2], 60000)
 

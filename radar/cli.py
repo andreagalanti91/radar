@@ -662,6 +662,8 @@ def daily() -> None:
     report["infraday"] = _soft("Infraday", lambda: mod("infraday").giro(DATA_DIR, now))
     # rottura dei livelli Dwell (radar/rottura.py, 01/01/2027, richiesta dell'utente: «mettila online, proviamo»): in prova, conto di carta a parte, nessun avviso né ordine
     report["rottura"] = _soft("rottura Dwell", lambda: mod("rottura").giro(DATA_DIR, now))
+    # diario delle operazioni Dwell (radar/diario_dwell.py, 01/01/2027, richiesta dell'utente): legge i due registri appena aggiornati, non scrive e non decide
+    report["diario_dwell"] = _soft("diario Dwell", lambda: mod("diario_dwell").giro(DATA_DIR))
     # mappa dei livelli Dwell dalla formula «ombre x tempo» (radar/mappa_dwell.py, 01/01/2027, richiesta dell'utente): solo pagina, non è un segnale e nessuna decisione la legge
     report["mappa_dwell"] = _soft("mappa dei livelli Dwell", lambda: mod("mappa_dwell").giro(DATA_DIR, now, (report.get("rottura") or report.get("infraday") or {}).get("prezzo")))
     # registro silenzioso dell'open interest ai tocchi forti Dwell (radar/dwell_oi.py, 27/12/2026): un giorno intero per volta, solo dati, niente pagina né avvisi
@@ -670,7 +672,7 @@ def daily() -> None:
     report["setup_dwell"] = _soft("setup Dwell", lambda: mod("setup_dwell").giro(now))
     # guerre, rischio geopolitico e VIX accanto ai setup (radar/geopolitica.py, 29/12/2026): solo un avviso, nessuna decisione li legge
     if report["setup_dwell"]: report["setup_dwell"]["pesano"] = _soft("notizie che pesano", lambda: mod("geopolitica").pesano(report.get("news"), report.get("macro"), DATA_DIR, int(time.time() * 1000)))
-    for k in ("levels", "liqmap", "orderbook", "preview", "cone", "livelli", "livelli_famiglie", "opzioni", "opzioni_mercato", "trx_carta", "conto_unico", "conto_opzioni", "scanner", "scommesse", "emergenti_carta", "apprendimento", "fiducia", "setup_dwell", "infraday", "rottura", "mappa_dwell", "palestra", "mercato", "opex", "onchain", "dollaro"):
+    for k in ("levels", "liqmap", "orderbook", "preview", "cone", "livelli", "livelli_famiglie", "opzioni", "opzioni_mercato", "trx_carta", "conto_unico", "conto_opzioni", "scanner", "scommesse", "emergenti_carta", "apprendimento", "fiducia", "setup_dwell", "infraday", "rottura", "diario_dwell", "mappa_dwell", "palestra", "mercato", "opex", "onchain", "dollaro"):
         if report.get(k) is None:
             report.pop(k, None)
     # v2: solo stato e storico per la dashboard (messaggi Telegram di v2 eliminati il 25/11/2026; il calcolo degli eventi, mai
