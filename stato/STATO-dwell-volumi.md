@@ -11,3 +11,7 @@
   259 operazioni su 259 (research/dwell_2026/parita_online.py). Da fare: giudicarla dal vivo con almeno 20 operazioni.
 - Rottura, avviso Telegram (sì dell'utente, 01/01/2027): uno per operazione, all'entrata, dalla sentinella (RADAR_ROTTURA_AVVISI=0 lo spegne); vale 30 minuti. Misurato in
   research/dwell_2026/ritardo.py: entrando 30 minuti dopo, 2018-26 70.999 $ invece di 71.394; 2026 59.703 invece di 60.267.
+
+## 01/01/2027, sera
+- Formula dei livelli Dwell: research/dwell_formula FINITO (lezione 197, RISULTATI.md). Bocciata come segnale, valida come mappa.
+- Strumento «Livelli Dwell» per la pagina Infraday pronto sul worktree del sito, NON pubblicato: radar/mappa_dwell.py, renderMappa, tests/test_mappa_dwell.py. Serve il sì dell'utente dopo l'anteprima.
