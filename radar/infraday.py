@@ -60,9 +60,21 @@ def _segui(st: dict, k) -> dict | None:
     if t >= o["entrata"] + DURATA * M: return _chiudi(st, o, t, (c / p - 1) * d, CT, "tempo")
     a, b = ((hi if d > 0 else lo) / p - 1) * d, ((lo if d > 0 else hi) / p - 1) * d
     if d > 0: o["cassa"] -= FU / 1440
-    if b <= -STOP: return _chiudi(st, o, t, min(-STOP, 0.0 if primo else (op / p - 1) * d), CT, "stop")
+    sl = o.get("stop", STOP)
+    if b <= -sl: return _chiudi(st, o, t, min(-sl, 0.0 if primo else (op / p - 1) * d), CT, "stop")
     o["peggio"] = min(o["peggio"], o["cassa"] + b); o["ora"] = c
     return _chiudi(st, o, t, o["ob"], CM, "obiettivo") if a >= o["ob"] and not primo else None
+
+
+def toccati(st: dict, R: list, C: list, i: int, lv: list[float]):
+    """Livelli toccati nel minuto i: (posto, livello, verso d'arrivo, prezzo dell'ordine, corsa di 24 ore verso il livello). Li mette a riposo. Usato anche da radar/rottura.py."""
+    t, hi, lo, pc = int(R[i][0]), R[i][2], R[i][3], C[i - 1]
+    for j, l in enumerate(lv):
+        if hi < l * .9985 or lo > l * 1.0015: continue
+        v = 1 if pc < l * .999 else -1 if pc > l * 1.001 else 0; p = l * (1 - v * ANTICIPO)
+        if not v or not (hi >= p * 1.0002 if v > 0 else lo <= p * .9998) or any((p - x) * v <= 0 for x in C[i - LATO_MIN:i]) or riposa(st, l, t): continue
+        st["tocchi"] = [x for x in st["tocchi"] if t - x[0] < RIPOSO * M] + [[t, l]]
+        yield j, l, v, p, (pc / C[i - 1441] - 1) * v
 
 
 def avanza(st: dict, K: np.ndarray, livelli) -> list[dict]:
@@ -73,15 +85,10 @@ def avanza(st: dict, K: np.ndarray, livelli) -> list[dict]:
     if i0 < 1441 or K[-1, 0] - K[0, 0] != (len(K) - 1) * M: raise ValueError("candele al minuto incomplete")
     R, C, ev, g, lv = K.tolist(), K[:, 4].tolist(), [], -1, []
     for i in range(i0, len(R)):
-        k = R[i]; t = int(k[0]); hi, lo, pc = k[2], k[3], C[i - 1]
+        k = R[i]; t = int(k[0])
         if t // G != g: g = t // G; lv = [float(x) for x in livelli(g)]
         if st["aperta"] and (e := _segui(st, k)): ev.append(e)
-        for j, l in enumerate(lv):
-            if hi < l * .9985 or lo > l * 1.0015: continue
-            v = 1 if pc < l * .999 else -1 if pc > l * 1.001 else 0; p = l * (1 - v * ANTICIPO)
-            if not v or not (hi >= p * 1.0002 if v > 0 else lo <= p * .9998) or any((p - x) * v <= 0 for x in C[i - LATO_MIN:i]) or riposa(st, l, t): continue
-            st["tocchi"] = [x for x in st["tocchi"] if t - x[0] < RIPOSO * M] + [[t, l]]
-            corsa = (pc / C[i - 1441] - 1) * v
+        for j, l, v, p, corsa in toccati(st, R, C, i, lv):
             if corsa < CORSA or st["aperta"] or t <= st["libera"]: continue
             st["aperta"] = {"d": -v, "entrata": t, "px": p, "livello": l, "ob": obiettivo(lv, j, v, p), "corsa": corsa * v, "quota": min(1.0, RISCHIO / (STOP + CM + CT)), "cassa": -CM, "peggio": -CM, "ora": k[4]}
             ev.append({"tipo": "ingresso", **st["aperta"], "conto": st["conto"]})

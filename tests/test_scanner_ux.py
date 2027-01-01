@@ -154,6 +154,7 @@ class NelBrowser(unittest.TestCase):
         pg.evaluate("window.scrollTo(0, 1500)")
         top = pg.evaluate("document.querySelector('.scTabsW').getBoundingClientRect().top")
         self.assertLessEqual(abs(top), 1)                                                # barra di schede incollata in alto
+        pg.evaluate("document.getElementById('scP-mercati').style.minHeight = '1200px'")  # qui mancano i dati dei mercati: alta come sul sito, se no la pagina non può scorrere
         pg.click("#scTb-mercati")                                                         # cambio scheda: si riparte dall'inizio della scheda
         self.assertLess(pg.evaluate("document.getElementById('scP-mercati').getBoundingClientRect().top"), 200)
         self.assertGreater(pg.evaluate("document.getElementById('scP-mercati').getBoundingClientRect().top"), 0)
