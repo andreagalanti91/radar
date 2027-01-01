@@ -1574,6 +1574,8 @@ contro dati ruotati dice che il dato conta, non che la variante batte la regola 
 
 ### Studio dell'utente · 25/12 — le liquidazioni attirano il prezzo? Seconda prova · NON CONFERMATO
 Mappa stimata ogni 4 ore, BTC dal 12/2020 ed ETH dal 12/2021, controllo a pari distanza, volatilità e movimento (research/liq_calamita/).
+**Lezione 163** (01/01/2027, revisione indipendente NON fatta, ricalcolo separato a 1 minuto coerente; research/popeye, PREREG4 commit ed781ba7, nessuna deviazione, Holm m = 7): i bordi del range presi dai volumi (area di valore e prezzo più scambiato) al posto di massimi e minimi, BTC ed ETH, 1h e 4h. Operazioni 0/4: da −0,32 a −0,14R nel 2018–2024, da −0,55 a −0,20R nel 2025–11/2026, lordo circa zero, mai meglio degli ingressi casuali in modo dimostrabile. Affermazioni: il prezzo più scambiato attira davvero ma poco (53,9 e 53,3 volte su 100 contro il livello specchio; la metà del range no) e vale meno dei costi; l'uscita che tiene con volume prosegue (+0,65%, poi +0,13%: quasi tutto prima del 2021); il rientro veloce NON porta verso l'interno, semmai il contrario (−0,51% e −0,17%). Quinta conferma dopo le lezioni 78, 82, 144, 145 e 158. Il prezzo più scambiato cambia fra mercati e metodi di calcolo: un livello da una sola fonte non è un numero preciso.
+
 **Lezione 162**: la mappa stimata non attira il prezzo in modo utilizzabile: toccata entro 24 ore 15,5% contro 14,9% (BTC) e 19,5% contro 18,4%
 (ETH), prima del livello opposto 51% contro 50%, rendimento verso il lato pesante sotto i costi. Entro 4 ore +0,6/+0,9 punti: reale ma troppo
 piccolo. I 6 livelli mostrati sembrano calamite perché uno di loro viene toccato il 61% dei giorni, come 6 livelli di un altro giorno (60%).

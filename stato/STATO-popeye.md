@@ -1,5 +1,5 @@
 # STATO: Popeye (@SailorManCrypto)
-**Stato: IN CORSO** · aggiornato il 29/12/2026
+**Stato: IN CORSO** · aggiornato il 01/01/2027
 
 ## Richiesta originale (utente)
 > Quello che ti chiedo è: Apprendi tutto il suo materiale. Fare una sezione nel tool in "altro" con nome Popeye, li inseriamo il suo diario e i suoi trading con i suoi movimenti anche in corso futuri e passati. Realizza te un algoritmo migliorativo da confrontare con le sue operazioni future. Hai domande?
@@ -49,6 +49,9 @@ Una riga in `radar/popeye_dati/operazioni.json` (campi come le altre; `pubblicat
    −2,5R, 12 mesi su 12 positivi, 118 operazioni di range (+105,1R) e 26 all'apertura di New York (+36,6R). Controllo: i totali per mese, setup, moneta e lato tornano fra loro; calo e serie negative sono fortunati ma possibili.
    Non dimostrato: nessun elenco delle operazioni, nessun costo citato. Annunciate prima dell'esito ne conosciamo 8, per +0,10R. Mancano nei nostri dati 13 operazioni di novembre (+8,2R) e 12 di dicembre (+12,3R):
    da chiedere dove le ha pubblicate. Nessuna regola nuova da provare. Pagina non ancora aggiornata: proposto all'utente un riquadro «Il suo 2026, dichiarato».
+
+13. **Scheda «Value Area» (01/01/2027)**, mandata dall'utente («Apprendi, analisi»): quarto giro, `research/popeye/PREREG4.md` e `RISULTATI4.md`, Lezione 163. Operazioni 0/4; il prezzo più scambiato attira ma meno dei costi; il rientro veloce
+   non va verso l'interno. Nessuna modifica a radar, V5, Infraday o W3.2. Regole complete e codice consegnati all'utente in `popeye-quarto-giro-volumi.tgz` (impronte in PREREG4), non nel repo: non sappiamo se la scheda è pubblica.
 
 ## Pubblicazione
 29/12/2026, commit ef995d6 sul ramo pubblicato. Suite 2.215 test verde.
