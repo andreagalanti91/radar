@@ -124,7 +124,7 @@ class Pagina(unittest.TestCase):
         self.assertIn('<use href="#i-pal"/></svg>Infraday</a>', T); self.assertNotRegex(T, r">Palestra<|Palestra giornaliera"); [self.assertNotIn(x, T) for x in ('id="inCard"', 'id="paCard"', "renderInfraday", "function renderPalestra", 'id="sdPos"')]
 
     def test_agganci(self):
-        c = (ROOT / "radar" / "cli.py").read_text(encoding="utf-8"); self.assertIn('mod("infraday").giro(DATA_DIR, now)', c); self.assertIn('"infraday", "rottura", "palestra"', c); self.assertIn("RADAR_INFRADAY_AVVISI", (ROOT / ".github/workflows/liqsnap.yml").read_text(encoding="utf-8"))
+        c = (ROOT / "radar" / "cli.py").read_text(encoding="utf-8"); self.assertIn('mod("infraday").giro(DATA_DIR, now)', c); self.assertIn('"infraday", "rottura", "mappa_dwell", "palestra"', c); self.assertIn("RADAR_INFRADAY_AVVISI", (ROOT / ".github/workflows/liqsnap.yml").read_text(encoding="utf-8"))
 
     def test_riferimento(self): self.assertEqual((I.RIF["n"], I.RIF["fine"], I.RIF["calo"]), (528, 84457, -8.9)); self.assertEqual(sum(a[1] for a in I.RIF["anni"]), 528); self.assertLessEqual(abs(sum(a[3] for a in I.RIF["anni"]) - 24457), 5)
 
