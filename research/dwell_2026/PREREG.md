@@ -16,3 +16,11 @@ Dati: Binance spot al minuto; BTC fino al 31/12/2026, altre 11 monete fino al 24
 **Prova**: «funzionante» solo se (1) BTC 2026 in utile e meglio di Infraday 2026; (2) 11 altre monete 2018-26 con media R > 0 e t > 1,645; (3) su BTC 2018-25 meglio del 95% di 60 serie di livelli a caso (Holm sulle finaliste).
 **In più**: scelta rifatta ogni anno sul solo passato (2022-26); quota delle 7.776 in utile nel 2026; le 10 migliori del 2026 col senno di poi e come andavano nel 2018-25; correlazione fra i due periodi.
 Nessuna modifica a sito, avvisi, livelli, W3.2 senza il sì dell'utente.
+
+## Aggiunta: controlli sulla «rottura» (01/01/2027, dopo la prova, prima di questi controlli)
+Esito della prova: 0/3 passano tutte le condizioni. La rottura (corsa ≥2%, volume sopra il solito, livelli del giorno, stop 2,5%, obiettivo livello dopo) supera la 1 e la 3, non la 2 (altre monete). L'utente opera solo su BTC: controlli a posteriori, che non cambiano il giudizio ma dicono se vale una prova dal vivo.
+1. Varianti vicine (un solo parametro cambiato): quante in utile nel 2018-25, nel 2025-26 e nel 2026.
+2. Ingresso 5, 15 e 60 minuti dopo; costi doppi; long e short separati.
+3. Ricerca intera della famiglia rifatta su 24 serie di livelli a caso: quanto vale la migliore lì (t 2018-25) e come va nel 2025-26.
+4. Insieme a Infraday in un conto solo (una posizione per regola, rischio 0,5% ciascuna) e correlazione mensile.
+Si propone la prova su carta solo se: ≥70% delle vicine in utile nei due periodi, in utile con 15 minuti di ritardo e costi doppi, t vera sopra almeno il 90% delle migliori a caso.
