@@ -120,7 +120,13 @@
       if (!by.has(key)) { const m = { time: T[i], g, lato: e.lato, ev: [] }; by.set(key, m); out.push(m); } by.get(key).ev.push(e); });
     return out.sort((a, b) => a.time - b.time); };
   // </wsEv>
-  if (typeof document === "undefined") { module.exports = { parse, NOTA, parseDw, etaDw, versoDw, dwImp, NOTA_DW, wsEv, wsMk }; return; }
+  // DWELL FORMULA (01/01/2027, report.mappa_dwell di radar/mappa_dwell.py, la stessa mappa della scheda «Livelli Dwell» di Infraday): [{ prezzo, forza 1-3, giorni, ultima }], null se manca
+  const parseMd = D => { const L = D && Array.isArray(D.livelli) ? D.livelli.filter(o => o && o.p > 0 && [1, 2, 3].includes(o.f)).map(o => ({ prezzo: +o.p, forza: o.f, giorni: +o.giorni || 0, ultima: o.a > 0 ? +o.a : null })) : []; return L.length ? L : null; };
+  // da disegnare: entro il 12% dal prezzo e non dove c'è già una linea Dwell (entro lo 0,3%): lì resta quella, niente linee doppie
+  const mdVedi = (L, D, p) => L.filter(o => p > 0 && Math.abs(o.prezzo / p - 1) <= .12 && !D.some(t => Math.abs(t.prezzo / o.prezzo - 1) <= .003));
+  // quelli che contano: i forti, più il primo sopra e il primo sotto il prezzo di qualunque forza («troppe linee orizzontali», 30/12/2026); gli altri con «Mostra tutti»
+  const mdImp = (V, p) => { const su = V.filter(o => o.prezzo >= p).sort((a, b) => a.prezzo - b.prezzo)[0], giu = V.filter(o => o.prezzo < p).sort((a, b) => b.prezzo - a.prezzo)[0]; return V.filter(o => o.forza === 3 || o === su || o === giu); };
+  if (typeof document === "undefined") { module.exports = { parseMd, mdVedi, mdImp, parse, NOTA, parseDw, etaDw, versoDw, dwImp, NOTA_DW, wsEv, wsMk }; return; }
   const $ = id => document.getElementById(id);
   const st0 = document.createElement("style"); st0.textContent = CSS; document.head.appendChild(st0);
   const FAM = parse(typeof R === "object" && R ? R.livelli_famiglie : null), KEY = "radarGraficoFam";
@@ -140,9 +146,16 @@
       et: `${TIPO[o.tipo]}, ultimo tocco ${etaDw(o.tocco, Date.now())},`, tag: o.tipo === "tuo" ? "Tuo" : "DW", muto: Math.abs(dist) > .12, dist }; });
     return DW.livelli.map(o => ({ tipo: "dwell", fid: "DW", fnome: "Dwell Levels", col: "--fdw", prezzo: o.prezzo, sty: 0,
       et: [o.fonte, o.ore != null ? nfIT(o.ore, 0) + " h al prezzo" : ""].filter(Boolean).join(", ") || "tempo e volume al prezzo", tag: "DW", dist: p ? o.prezzo / p - 1 : 0 })); };
+  // Dwell formula: spessa forte, sottile media, tratteggiata debole. Finché l'utente non sceglie segue i Dwell Levels (acceso con loro)
+  const MD = parseMd(typeof R === "object" && R ? R.mappa_dwell : null), KMD = "radarDwellFormula", FZ = ["", "debole", "medio", "forte"]; let mdOn = false, mdAll = false; if (MD) try { const v = localStorage.getItem(KMD); mdOn = v ? v !== "0" : dwOn && dwUsa(); mdAll = v === "2"; } catch (_) {}   // "1" = solo quelli che contano, "2" = tutti, "0" = spento
+  const mdMese = t => new Date(t).toLocaleDateString("it-IT", { month: "short", year: "numeric", timeZone: "UTC" });
+  const mdL = D => { const p = window.LVX ? LVX.px() : 0, V = mdVedi(MD, D, p); return mdAll ? V : mdImp(V, p); };
+  // etichetta come le famiglie (tipo "fam"): passa dopo quelle dell'utente e, se non c'è posto, resta la linea e il prezzo nella nota
+  const mdRows = D => { if (!mdOn) return []; const p = LVX.px(); return mdL(D).map(o => ({ tipo: "fam", fid: "MD", fnome: "Dwell formula", col: "--tint", prezzo: o.prezzo, sty: o.forza === 1 ? 2 : 0, w: o.forza === 3 ? 2 : 1,
+    et: `${FZ[o.forza]}, ${o.giorni} ${o.giorni === 1 ? "giorno" : "giorni"}${o.ultima ? `, l'ultima volta a ${mdMese(o.ultima)}` : ""},`, tag: "F", dist: o.prezzo / p - 1 })); };
   // livello da disegnare: tag = etichetta breve sul grafico (numeri tondi e nomi lunghi → id della famiglia)
-  const rows = () => { const p = window.LVX ? LVX.px() : 0; return on().flatMap(f => f.livelli.map(o => ({ tipo: "fam", fid: f.id, fnome: f.nome, col: f.col, prezzo: o.prezzo, et: o.etichetta,
-    tag: /^[\d.]+$/.test(o.etichetta) || o.etichetta.length > 14 ? f.id : o.etichetta, dist: p ? o.prezzo / p - 1 : 0 }))).concat(dwRows()); };
+  const rows = () => { const p = window.LVX ? LVX.px() : 0, D = dwRows(); return on().flatMap(f => f.livelli.map(o => ({ tipo: "fam", fid: f.id, fnome: f.nome, col: f.col, prezzo: o.prezzo, et: o.etichetta,
+    tag: /^[\d.]+$/.test(o.etichetta) || o.etichetta.length > 14 ? f.id : o.etichetta, dist: p ? o.prezzo / p - 1 : 0 }))).concat(D, mdRows(D)); };
   const box = document.createElement("div"); box.className = "gxFam mHide"; box.id = "gxFam";
   const L1 = FAM && FAM.fam.find(f => f.id === "L1");
   box.innerHTML = !FAM ? `<p class="gxFamH"><b>Altre famiglie di livelli</b></p><p class="gxFamX">Mappa delle altre famiglie di livelli non disponibile in questo aggiornamento.</p>`
@@ -176,12 +189,21 @@
     if (DW && DW.vivi) { dwVivi(); return; }
     dwNote.innerHTML = `<b>Dwell Levels</b> (${esc(dwSub())}): ${esc(NOTA_DW)}${DW && DW.calcolato ? ` Livelli del giorno, calcolati ${esc(DW.calcolato)}${DW.fonte ? " da candele 15m " + esc(DW.fonte) : ""}.` : ""}${DW && DW.notaDati && dwUsa() ? " " + esc(DW.notaDati) : ""}${dwAll && DW && DW.storico.length ? ` Tratti tenui: i livelli dei giorni passati, ciascuno sui giorni in cui era nella lista (${nfIT(DW.storico.length, 0)} dal ${esc(new Date(DW.storico[0][1] * 864e5).toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }))}).` : ""}${dwAll && DW && DW.zone.length ? " Linee intere tenui: zone storiche, dove il prezzo è rimasto in lista almeno 20 giorni dal 2020; più marcate = più giorni." : ""}${DW && (DW.storico.length || DW.zone.length) ? dwBt() : ""}`;
   };
-  if (window.gxSolo) gxSolo(dwOn && dwUsa());   // con Dwell acceso solo queste linee e il trailing di W3.2; le altre si riaccendono dai loro interruttori
+  const solo = () => { if (window.gxSolo) gxSolo(dwOn && dwUsa() || mdOn); }; solo();   // con Dwell acceso solo queste linee e il trailing di W3.2; le altre si riaccendono dai loro interruttori
   dwDraw();
   const sw = $("gxSw"); if (sw) sw.insertBefore(dw, sw.firstChild);   // 21/12: in testa alla riga (prima restava fuori vista)
   const wrap = document.querySelector("#gxCard .gxWrap"); if (wrap) wrap.parentNode.insertBefore(dwNote, wrap.nextSibling);
-  dw.addEventListener("click", e => { e.stopPropagation(); if (dw.disabled) return; dwOn = !dwOn; dwSalva(); if (window.gxSolo) gxSolo(dwOn);
+  dw.addEventListener("click", e => { e.stopPropagation(); if (dw.disabled) return; dwOn = !dwOn; dwSalva(); if (MD) try { if (!localStorage.getItem(KMD)) mdOn = dwOn; } catch (_) {} solo();
     dwDraw(); hovEl.hidden = true; if (!dwOn) { hist.innerHTML = ""; zVis = []; } if (window.gxRe) gxRe(); });
+  const md = document.createElement("button"), mdNote = document.createElement("p"); md.type = "button"; md.className = "gxDwB"; md.id = "gxMdSw"; md.style.setProperty("--c", "var(--tint)"); md.setAttribute("aria-describedby", "gxMdN"); mdNote.className = "gxDwN"; mdNote.id = "gxMdN";
+  const mdSalva = () => { try { localStorage.setItem(KMD, !mdOn ? "0" : mdAll ? "2" : "1"); } catch (_) {} };
+  const mdDraw = () => { if (!MD) return; const p = window.LVX ? LVX.px() : 0, D = dwRows(), V = mdL(D), n = mdVedi(MD, D, p).length, f = mdNote.contains(document.activeElement), el = L => L.map(o => `<b>${nfIT(o.prezzo)}</b> ${FZ[o.forza]} (${pct((o.prezzo / p - 1) * 100, 1)})`).join(" · ") || "nessuno";
+    md.setAttribute("aria-pressed", String(mdOn)); md.title = "I livelli Dwell trovati dalla formula, gli stessi di Infraday"; md.innerHTML = `<i class="dw" aria-hidden="true"></i>Dwell formula <small>${V.length}</small>`; mdNote.hidden = !mdOn;
+    mdNote.innerHTML = `<b>Dwell formula</b><br>Sopra: ${el(V.filter(o => o.prezzo >= p).sort((a, b) => a.prezzo - b.prezzo))}<br>Sotto: ${el(V.filter(o => o.prezzo < p).sort((a, b) => b.prezzo - a.prezzo))}<br>${mdAll ? "Linea spessa forte, sottile media, tratteggiata debole." : "I livelli forti e i due più vicini al prezzo."}${D.length ? " Dove c'è già una linea Dwell resta quella." : ""} È una mappa, non un segnale.${n > V.length || mdAll ? `<button type="button" class="gxDwA" data-mdall>${mdAll ? "Mostra solo quelli importanti" : `Mostra tutti i ${n}`}</button>` : ""}`;
+    if (f && mdNote.querySelector("[data-mdall]")) mdNote.querySelector("[data-mdall]").focus({ preventScroll: true }); };
+  if (MD) { mdDraw(); if (sw) sw.insertBefore(md, dw.nextSibling); if (wrap) wrap.parentNode.insertBefore(mdNote, dwNote.nextSibling);
+    md.addEventListener("click", e => { e.stopPropagation(); mdOn = !mdOn; mdSalva(); solo(); mdDraw(); hovEl.hidden = true; if (window.gxRe) gxRe(); });
+    mdNote.addEventListener("click", e => { if (!e.target.closest("[data-mdall]")) return; mdAll = !mdAll; mdSalva(); mdDraw(); hovEl.hidden = true; if (window.gxRe) gxRe(); }); }
   // telefono: il selettore entra nel pannello "Legenda" insieme alla legenda
   if ($("gxLegBtn")) $("gxLegBtn").onclick = () => sheetNodes("Legenda del grafico", [$("gxLeg"), box]);
   dwNote.addEventListener("click", e => { if (!e.target.closest("[data-dwall]")) return; dwAll = !dwAll; dwSalva(); dwDraw(); hovEl.hidden = true; if (!dwAll) { hist.innerHTML = ""; zVis = []; } if (window.gxRe) gxRe(); const b = dwNote.querySelector("[data-dwall]"); if (b) b.focus({ preventScroll: true }); });
@@ -267,10 +289,11 @@
   };
   window.GXF = {
     over, mk,
-    draw: (c, lines) => { cs = c; if (dwOn && DW && DW.vivi) dwDraw(); mine = rows().map(o => ({ o, vis: true, line: c.createPriceLine({ price: o.prezzo, color: css(o.col), lineWidth: o.w || 1, lineStyle: o.sty != null ? o.sty : 3, lineVisible: true, axisLabelVisible: false, title: "" }) }));
+    draw: (c, lines) => { cs = c; if (dwOn && DW && DW.vivi) dwDraw(); mdDraw(); mine = rows().map(o => ({ o, vis: true, line: c.createPriceLine({ price: o.prezzo, color: css(o.col), lineWidth: o.w || 1, lineStyle: o.sty != null ? o.sty : 3, lineVisible: true, axisLabelVisible: false, title: "" }) }));
       mine.forEach(q => lines.push(q)); },
     leg: it => { on().forEach(f => it.push(`<span style="--c:var(${f.col})"><i class="fm"></i>${esc(f.nome)} (informativo)</span>`));
       if (dwOn && dwUsa()) it.push(`<span style="--c:var(--fdw)"><i class="dw"></i>Dwell Levels${!DW.vivi ? ", 10 giorni" : dwAll ? ": piena attivo o nuovo, tratteggiata in memoria, spessa tuo" : ": spessa tuo, sottile il più vicino"}</span>`);
+      if (mdOn) it.push(`<span style="--c:var(--tint)"><i class="dw"></i>Dwell formula (F): spessa forte, sottile media, tratteggiata debole</span>`);
       if (dwOn && dwAll && dwUsa() && DW.storico.length) it.push(`<span style="--c:var(--fdw)"><i class="dw" style="opacity:.5"></i>Dwell Levels dei giorni passati (tratti tenui)</span>`);
       if (dwOn && dwAll && dwUsa() && DW.zone.length) it.push(`<span style="--c:var(--fdw)"><i class="dwz"></i>Zone storiche Dwell, almeno 20 giorni dal 2020 (linee intere tenui, senza etichetta)</span>`);
       if (ws.on && WS.ev.length) it.push(`<span style="--c:var(--tint)"><i class="ws"></i>${esc(wsName())} su BTC: ▲▼ entrata · ■ aggiunta · ● riduzione o uscita (contesto, non segnale)</span>`); },
