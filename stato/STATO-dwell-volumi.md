@@ -20,3 +20,4 @@
   NON pubblicato: serve il sì dopo l'anteprima. Dal vivo al 01/01/2027: Infraday 0 operazioni (dal 26/12), Rottura parte il 02/01. Le operazioni personali dell'utente non vanno mai nel repository.
 - «Diario» PUBBLICATO in Infraday (sì dell'utente, 01/01/2027), verificato sul sito a 400 e 1280 px.
 - Grafico, tasto «Dwell formula» (richiesta dell'utente): radar/pages/grafico_famiglie.js, prove in tests/test_mappa_dwell.py (classe Grafico). PUBBLICATO (sì dell'utente, 01/01/2027), verificato sul sito a 400 e 1280 px.
+- Grafico: tolti i «Dwell Levels» su richiesta dell'utente (01/01/2027), resta solo «Dwell formula», acceso all'avvio. Avvisi, Infraday e dati dei Dwell Levels invariati. Le 4 linee dell'utente non si disegnano più al prezzo esatto: la formula ne ha una entro lo 0,3%.
