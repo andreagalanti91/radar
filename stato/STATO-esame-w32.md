@@ -1,5 +1,7 @@
 # STATO — Esame critico della W3.2 (ciclo di revisione)
 
+> **Ripreso ed eseguito il 02/01/2027**: il seguito è in `stato/STATO-revisione-gen27.md`. Il testo sotto è la storia fino al 21/12/2026.
+
 **Stato:** SOSPESO dall'utente il 21/12 alle ~21:20 UTC (agente della fase 1 fermato). Non riprendere senza una sua conferma
 
 ## Prompt originale

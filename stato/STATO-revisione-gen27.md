@@ -5,7 +5,9 @@ conviene SL quando conviene». Scelte: W3.2 invariata senza sì esplicito; difet
 
 ## Passi
 1. [ ] Aggiornamento e caccia ai punti nuovi: `research/revisione_gen27/PIANO.md` (agente radar-ricerca)
-2. [ ] Esame `research/esame_w32`: fase 2, una sola volta (regole allineate, minuti riscaricati, 24 test verdi)
-3. [ ] Revisione indipendente (radar-review) · lezione in RESEARCH.md
+2. [x] Esame `research/esame_w32`: fase 2 eseguita una sola volta il 02/01/2027 (150 s), regole nel commit e0dcd9d1, esiti in `risultati.txt`. NON rilanciare.
+   Esiti da confermare con la revisione: D1, D6, D7 passano; D4, D5 (flusso sulle alt) no; DSR 0,86 < 0,95; attesa a 3 anni BTC+ETH 25,3% l'anno (5–54%), calo −26/−37%
+3. [ ] Revisione indipendente (radar-review, avviata: file in scratchpad/rev_esame) · lezione in RESEARCH.md
 4. [ ] Punti critici in ordine di gravità + scheda 2027 con 60.000 $ (perdita massima da decidere con l'utente)
 **Minuti:** fuori dal repository; si rifanno con `es_minuti.py` (data.binance.vision), cartella in `ES_CACHE`.
+**Prossima azione:** leggere i rapporti dei due agenti (punti nuovi in `research/revisione_gen27/RISULTATI.md`; revisione dell'esame), correggere, poi passo 4.
