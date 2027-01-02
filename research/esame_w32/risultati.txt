@@ -1,0 +1,578 @@
+## DECISIONI (Holm, m = 5)
+                             prova      p  p_holm  passa
+         D1 ricerca multipla (BTC) 0.0053  0.0212   True
+      D4 flusso all'ingresso (alt) 0.7802  0.7802  False
+        D5 flusso all'uscita (alt) 0.3886  0.7772  False
+D6 contro tendenza SMA40 (BTC+ETH) 0.0038  0.0190   True
+D7 contro compra e tieni (BTC+ETH) 0.0090  0.0270   True
+
+## LETTURE
+Q1: risultato FRAGILE: una sola delle due correzioni regge (massimo spostato p Holm 0.021; DSR con 1784 prove 0.860).
+Q2 ingresso · BTC+ETH (stima, non decide): indizio a favore del flusso, non una prova (p grezzo 0.002).
+Q2 uscita · BTC+ETH (stima, non decide): indizio a favore del flusso, non una prova (p grezzo 0.006).
+Q2 ingresso · ALT: contributo NON dimostrato (p Holm 0.780).
+Q2 uscita · ALT: contributo NON dimostrato (p Holm 0.777).
+Q3 BTC21: la domenica dà +7.4 punti di CAGR rispetto alle 7 quote: una parte del risultato è fortuna di calendario; l'attesa parte dalle 7 quote.
+Q3 ETH21: la domenica dà +8.4 punti di CAGR rispetto alle 7 quote: una parte del risultato è fortuna di calendario; l'attesa parte dalle 7 quote.
+Q3 BTC+ETH: la domenica dà +8.9 punti di CAGR rispetto alle 7 quote: una parte del risultato è fortuna di calendario; l'attesa parte dalle 7 quote.
+Q4 BTC21: a 3 anni CAGR mediano 43.3% com'è, 32.6% nello scenario CENTRALE, 18.6% senza le 3 migliori: il risultato DIPENDE da poche operazioni; probabilità di perdita 3% (bassa), di calo oltre il 40% 4% (bassa).
+Q4 ETH21: a 3 anni CAGR mediano 24.9% com'è, 13.8% nello scenario CENTRALE, 2.4% senza le 3 migliori: il risultato DIPENDE da poche operazioni; probabilità di perdita 23% (da mettere in conto), di calo oltre il 40% 29% (da mettere in conto).
+Q4 BTC+ETH: a 3 anni CAGR mediano 36.4% com'è, 25.3% nello scenario CENTRALE, 22.0% senza le 3 migliori: non dipende solo da 3 operazioni; probabilità di perdita 5% (bassa), di calo oltre il 40% 4% (bassa).
+Q5 BTC21: calo massimo -21.1% sulle chiusure, -22.9% dentro la giornata: differenza piccola.
+Q5 ETH21: calo massimo -27.5% sulle chiusure, -29.0% dentro la giornata: differenza piccola.
+Q5 BTC+ETH: calo massimo -20.2% sulle chiusure, -21.6% dentro la giornata: differenza piccola.
+Q6: a pari calo massimo W3.2 BATTE la tendenza SMA40 (p Holm 0.019; vantaggio +29.4 punti di CAGR, +16.7 dopo la correzione).
+Q6: a pari calo massimo W3.2 BATTE il compra-e-tieni (p Holm 0.027; vantaggio +32.3 punti di CAGR, +20.4 dopo la correzione).
+
+## ATTESA A 3 ANNI (regola del PREREG §6)
+campione  cagr_facciata  cagr_boot_mediano  cagr_7quote  cagr_atteso  cagr_p10  cagr_p90  cagr_senza3  cagr_duro  calo_atteso  calo_p10  p_perdita  p_dd25  p_dd40  p_dd50
+   BTC21           43.7               43.3         36.3         32.6       8.7      64.5         18.6        9.9        -27.3     -37.6      0.031   0.526   0.043   0.004
+   ETH21           26.4               24.9         18.0         13.8      -8.6      47.0          2.4        1.2        -35.4     -50.3      0.232   0.867   0.291   0.084
+ BTC+ETH           36.5               36.4         27.6         25.3       4.7      53.5         22.0        6.9        -26.4     -36.5      0.049   0.498   0.035   0.003
+
+## Q1 prova del massimo
+campione  sharpe_sett  sharpe_giorn  settimane  asimm  curtosi  rho  sd_prove  sd_caso  p_max  p_solo  rango  max_caso_med  max_caso_95  sr_appr  spostamenti
+   BTC21         1.27          1.34        307   1.39     8.93 0.74     0.253    0.412 0.0053  0.0053 26/908          0.69         1.08     1.40          188
+   BTC18         1.21          1.30        464   1.75    10.43 0.75     0.225    0.335 0.0029  0.0029 23/908          0.70         1.15     1.39          345
+   ETH21         0.87          0.92        306   1.31    10.15 0.72     0.204    0.413 0.1755  0.0106 13/908          0.76         1.20     0.98          187
+
+## Q1 tenuta della famiglia fra le due metà
+campione   meta_dal  rho_meta  lam  mediana  w32  atteso  taglio
+   BTC21 2024-01-01      0.36 0.53     0.87 1.40    1.15    0.25
+   BTC18 2021-01-01      0.17 0.29     0.97 1.39    1.10    0.30
+   ETH21 2024-01-01      0.12 0.21     0.60 0.98    0.68    0.30
+
+## Q1 Sharpe corretto (DSR)
+campione    prove     N                 conteggio  N_usato                         varianza  sharpe_caso  sharpe_netto  DSR_settimane  DSR_operazioni
+   BTC21        1     1            tutte distinte      1.0         fra le prove ricostruite         0.00          1.27          1.000           1.000
+   BTC21        1     1            tutte distinte      1.0 prove indipendenti senza abilità         0.00          1.27          1.000           1.000
+   BTC21        1     1 corrette per correlazione      1.0         fra le prove ricostruite         0.00          1.27          1.000           1.000
+   BTC21        1     1 corrette per correlazione      1.0 prove indipendenti senza abilità         0.00          1.27          1.000           1.000
+   BTC21       10    10            tutte distinte     10.0         fra le prove ricostruite         0.40          0.87          0.990           1.000
+   BTC21       10    10            tutte distinte     10.0 prove indipendenti senza abilità         0.65          0.62          0.951           0.998
+   BTC21       10    10 corrette per correlazione      3.3         fra le prove ricostruite         0.23          1.03          0.997           1.000
+   BTC21       10    10 corrette per correlazione      3.3 prove indipendenti senza abilità         0.38          0.89          0.991           1.000
+   BTC21    basso   146            tutte distinte    146.0         fra le prove ricostruite         0.67          0.59          0.944           0.998
+   BTC21    basso   146            tutte distinte    146.0 prove indipendenti senza abilità         1.10          0.17          0.675           0.935
+   BTC21    basso   146 corrette per correlazione     38.1         fra le prove ricostruite         0.55          0.72          0.973           0.999
+   BTC21    basso   146 corrette per correlazione     38.1 prove indipendenti senza abilità         0.89          0.37          0.840           0.984
+   BTC21 centrale  1784            tutte distinte   1784.0         fra le prove ricostruite         0.86          0.40          0.860           0.988
+   BTC21 centrale  1784            tutte distinte   1784.0 prove indipendenti senza abilità         1.41         -0.14          0.352           0.704
+   BTC21 centrale  1784 corrette per correlazione    456.9         fra le prove ricostruite         0.76          0.50          0.910           0.995
+   BTC21 centrale  1784 corrette per correlazione    456.9 prove indipendenti senza abilità         1.25          0.02          0.521           0.852
+   BTC21     alto 25337            tutte distinte  25337.0         fra le prove ricostruite         1.03          0.23          0.735           0.957
+   BTC21     alto 25337            tutte distinte  25337.0 prove indipendenti senza abilità         1.68         -0.42          0.133           0.372
+   BTC21     alto 25337 corrette per correlazione   6479.6         fra le prove ricostruite         0.95          0.32          0.802           0.976
+   BTC21     alto 25337 corrette per correlazione   6479.6 prove indipendenti senza abilità         1.55         -0.28          0.226           0.540
+   BTC18        1     1            tutte distinte      1.0         fra le prove ricostruite         0.00          1.21          1.000           1.000
+   BTC18        1     1            tutte distinte      1.0 prove indipendenti senza abilità         0.00          1.21          1.000           1.000
+   BTC18        1     1 corrette per correlazione      1.0         fra le prove ricostruite         0.00          1.21          1.000           1.000
+   BTC18        1     1 corrette per correlazione      1.0 prove indipendenti senza abilità         0.00          1.21          1.000           1.000
+   BTC18       10    10            tutte distinte     10.0         fra le prove ricostruite         0.35          0.86          0.998           0.994
+   BTC18       10    10            tutte distinte     10.0 prove indipendenti senza abilità         0.53          0.69          0.990           0.976
+   BTC18       10    10 corrette per correlazione      3.3         fra le prove ricostruite         0.21          1.01          1.000           0.999
+   BTC18       10    10 corrette per correlazione      3.3 prove indipendenti senza abilità         0.31          0.91          0.999           0.996
+   BTC18    basso   146            tutte distinte    146.0         fra le prove ricostruite         0.60          0.61          0.981           0.960
+   BTC18    basso   146            tutte distinte    146.0 prove indipendenti senza abilità         0.89          0.32          0.863           0.800
+   BTC18    basso   146 corrette per correlazione     37.7         fra le prove ricostruite         0.49          0.73          0.993           0.982
+   BTC18    basso   146 corrette per correlazione     37.7 prove indipendenti senza abilità         0.73          0.49          0.951           0.913
+   BTC18 centrale  1784            tutte distinte   1784.0         fra le prove ricostruite         0.77          0.44          0.934           0.889
+   BTC18 centrale  1784            tutte distinte   1784.0 prove indipendenti senza abilità         1.15          0.07          0.593           0.521
+   BTC18 centrale  1784 corrette per correlazione    452.7         fra le prove ricostruite         0.68          0.53          0.965           0.933
+   BTC18 centrale  1784 corrette per correlazione    452.7 prove indipendenti senza abilità         1.01          0.20          0.752           0.679
+   BTC18     alto 25337            tutte distinte  25337.0         fra le prove ricostruite         0.92          0.29          0.841           0.775
+   BTC18     alto 25337            tutte distinte  25337.0 prove indipendenti senza abilità         1.37         -0.15          0.301           0.260
+   BTC18     alto 25337 corrette per correlazione   6418.9         fra le prove ricostruite         0.85          0.37          0.894           0.838
+   BTC18     alto 25337 corrette per correlazione   6418.9 prove indipendenti senza abilità         1.26         -0.04          0.442           0.384
+   ETH21        1     1            tutte distinte      1.0         fra le prove ricostruite         0.00          0.87          0.988           0.989
+   ETH21        1     1            tutte distinte      1.0 prove indipendenti senza abilità         0.00          0.87          0.988           0.989
+   ETH21        1     1 corrette per correlazione      1.0         fra le prove ricostruite         0.00          0.87          0.988           0.989
+   ETH21        1     1 corrette per correlazione      1.0 prove indipendenti senza abilità         0.00          0.87          0.988           0.989
+   ETH21       10    10            tutte distinte     10.0         fra le prove ricostruite         0.32          0.55          0.923           0.906
+   ETH21       10    10            tutte distinte     10.0 prove indipendenti senza abilità         0.65          0.22          0.718           0.625
+   ETH21       10    10 corrette per correlazione      3.5         fra le prove ricostruite         0.20          0.68          0.960           0.955
+   ETH21       10    10 corrette per correlazione      3.5 prove indipendenti senza abilità         0.40          0.48          0.892           0.862
+   ETH21    basso   146            tutte distinte    146.0         fra le prove ricostruite         0.54          0.33          0.804           0.740
+   ETH21    basso   146            tutte distinte    146.0 prove indipendenti senza abilità         1.10         -0.22          0.281           0.149
+   ETH21    basso   146 corrette per correlazione     41.0         fra le prove ricostruite         0.45          0.43          0.864           0.824
+   ETH21    basso   146 corrette per correlazione     41.0 prove indipendenti senza abilità         0.91         -0.03          0.465           0.322
+   ETH21 centrale  1784            tutte distinte   1784.0         fra le prove ricostruite         0.70          0.18          0.676           0.570
+   ETH21 centrale  1784            tutte distinte   1784.0 prove indipendenti senza abilità         1.41         -0.54          0.083           0.024
+   ETH21 centrale  1784 corrette per correlazione    492.3         fra le prove ricostruite         0.62          0.25          0.742           0.657
+   ETH21 centrale  1784 corrette per correlazione    492.3 prove indipendenti senza abilità         1.26         -0.38          0.160           0.064
+   ETH21     alto 25337            tutte distinte  25337.0         fra le prove ricostruite         0.83          0.04          0.542           0.407
+   ETH21     alto 25337            tutte distinte  25337.0 prove indipendenti senza abilità         1.68         -0.81          0.018           0.002
+   ETH21     alto 25337 corrette per correlazione   6982.1         fra le prove ricostruite         0.77          0.10          0.606           0.483
+   ETH21     alto 25337 corrette per correlazione   6982.1 prove indipendenti senza abilità         1.56         -0.68          0.039           0.008
+
+## Q2 versioni
+                            versione campione    fin  cagr    dd   cd  sharpe      log
+                                W3.2    BTC21  84820  43.7 -21.1 2.07    1.34 2.137945
+                                W3.2    ETH21  39572  26.4 -27.5 0.96    0.92 1.375532
+                                W3.2    BTC18 242755  43.1 -37.3 1.16    1.30 3.189467
+                                W3.2  BTC+ETH  62196  36.5 -20.2 1.81    1.31 1.827703
+                                W3.2      ALT  18025   9.5 -22.4 0.42    0.77 0.589148
+                                W3.2    bassa  16520   8.1 -27.1 0.30    0.57 0.501969
+                                W3.2    media  16137   7.7 -25.4 0.30    0.62 0.478523
+                                W3.2     alta  18586  10.0 -34.5 0.29    0.65 0.619850
+                                W3.2     ≥5M$  16845   8.4 -24.3 0.34    0.69 0.521455
+           senza filtro all'ingresso    BTC21  62643  36.5 -31.7 1.15    1.06 1.834874
+           senza filtro all'ingresso    ETH21  32057  22.0 -50.8 0.43    0.71 1.164940
+           senza filtro all'ingresso    BTC18 173701  37.8 -55.5 0.68    1.05 2.854751
+           senza filtro all'ingresso  BTC+ETH  43173  28.3 -36.8 0.77    0.93 1.554990
+           senza filtro all'ingresso      ALT  24617  14.9 -30.5 0.49    0.80 0.900859
+           senza filtro all'ingresso    bassa  21116  12.2 -36.5 0.33    0.62 0.747439
+           senza filtro all'ingresso    media  22337  13.2 -32.7 0.40    0.73 0.803644
+           senza filtro all'ingresso     alta  26267  16.1 -41.5 0.39    0.77 0.965722
+           senza filtro all'ingresso     ≥5M$  23482  14.1 -30.3 0.46    0.77 0.853645
+                 senza distribuzione    BTC21  49894  31.3 -24.6 1.28    0.96 1.607306
+                 senza distribuzione    ETH21  29723  20.4 -39.7 0.51    0.73 1.089326
+                 senza distribuzione    BTC18 127311  33.1 -45.4 0.73    1.00 2.544046
+                 senza distribuzione  BTC+ETH  39808  26.5 -27.8 0.96    0.95 1.381485
+                 senza distribuzione      ALT  19188  10.6 -28.2 0.38    0.69 0.651704
+                 senza distribuzione    bassa  18798  10.2 -37.4 0.27    0.55 0.631186
+                 senza distribuzione    media  18081   9.6 -29.4 0.33    0.64 0.592272
+                 senza distribuzione     alta  17190   8.7 -42.1 0.21    0.51 0.541714
+                 senza distribuzione     ≥5M$  18321   9.8 -29.7 0.33    0.64 0.605468
+      distribuzione col solo funding    BTC21  61699  36.1 -25.2 1.43    1.18 1.819687
+      distribuzione col solo funding    ETH21  35101  23.9 -27.5 0.87    0.87 1.255654
+      distribuzione col solo funding    BTC18 181863  38.5 -35.4 1.09    1.22 2.900671
+      distribuzione col solo funding  BTC+ETH  48400  30.8 -23.8 1.29    1.18 1.576921
+      distribuzione col solo funding      ALT  17070   8.6 -19.2 0.45    0.79 0.534729
+      distribuzione col solo funding    bassa  15556   7.1 -23.9 0.30    0.56 0.441860
+      distribuzione col solo funding    media  17103   8.6 -21.7 0.40    0.76 0.536696
+      distribuzione col solo funding     alta  15783   7.3 -35.7 0.20    0.55 0.456346
+      distribuzione col solo funding     ≥5M$  15955   7.5 -21.2 0.35    0.70 0.467169
+senza flusso (né ingresso né uscita)    BTC21  47419  30.2 -31.3 0.96    0.88 1.556433
+senza flusso (né ingresso né uscita)    ETH21  17866  10.4 -57.2 0.18    0.45 0.580307
+senza flusso (né ingresso né uscita)    BTC18 122865  32.6 -54.7 0.59    0.93 2.508502
+senza flusso (né ingresso né uscita)  BTC+ETH  29480  20.2 -39.5 0.51    0.70 1.183024
+senza flusso (né ingresso né uscita)      ALT  26767  16.4 -35.8 0.46    0.75 0.984588
+senza flusso (né ingresso né uscita)    bassa  25095  15.2 -44.3 0.34    0.63 0.920097
+senza flusso (né ingresso né uscita)    media  25929  15.8 -35.8 0.44    0.73 0.952793
+senza flusso (né ingresso né uscita)     alta  23855  14.4 -42.6 0.34    0.63 0.869416
+senza flusso (né ingresso né uscita)     ≥5M$  25987  15.9 -35.6 0.45    0.73 0.955021
+
+## Q2 flusso rimescolato
+ blocco_sett  estrazioni      uso campione  vero  finto_mediano  finto_p5  finto_p95  senza      p  meglio_di_senza
+           8        1000 ingresso    BTC21 84820          35203     17099      61863  62643 0.0040             True
+           8        1000 ingresso    ETH21 39572          19648     10287      35931  32057 0.0250             True
+           8        1000 ingresso  BTC+ETH 62196          28169     17271      44717  47350 0.0020             True
+           8        1000 ingresso      ALT 18025          19944     16205      23807  24617 0.7802            False
+           8        1000 ingresso    bassa 16520          18161     13614      24016  21116 0.7053            False
+           8        1000 ingresso    media 16137          18958     14859      23377  22337 0.8701            False
+           8        1000 ingresso     alta 18586          20806     14840      28701  26267 0.7123            False
+           8        1000 ingresso     ≥5M$ 16845          19391     15835      23180  23482 0.8761            False
+           8        1000   uscita    BTC21 84820          59806     46922      75533  49894 0.0140             True
+           8        1000   uscita    ETH21 39572          33831     25297      43780  29723 0.1868             True
+           8        1000   uscita  BTC+ETH 62196          46986     38379      56752  39808 0.0060             True
+           8        1000   uscita      ALT 18025          17733     15893      19606  19188 0.3886            False
+           8        1000   uscita    bassa 16520          16936     13756      20755  18798 0.5544            False
+           8        1000   uscita    media 16137          16911     14905      19315  18081 0.7113            False
+           8        1000   uscita     alta 18586          16297     13852      19033  17190 0.0859             True
+           8        1000   uscita     ≥5M$ 16845          16712     14952      18569  18321 0.4615            False
+           8        1000 entrambi    BTC21 84820          25935     13424      47633  47419 0.0020             True
+           8        1000 entrambi    ETH21 39572          12852      6182      26022  17866 0.0030             True
+           8        1000 entrambi  BTC+ETH 62196          20150     11897      32077  32642 0.0020             True
+           8        1000 entrambi      ALT 18025          19829     15334      25070  26767 0.7363            False
+           8        1000 entrambi    bassa 16520          19587     13502      27224  25095 0.7752            False
+           8        1000 entrambi    media 16137          19627     14668      25313  25929 0.8761            False
+           8        1000 entrambi     alta 18586          18335     12717      26629  23855 0.4705            False
+           8        1000 entrambi     ≥5M$ 16845          19354     15031      24594  25987 0.8202            False
+           4         300 ingresso    BTC21 84820          37280     17260      67278  62643 0.0100             True
+           4         300 ingresso    ETH21 39572          20336     10454      35599  32057 0.0266             True
+           4         300 ingresso  BTC+ETH 62196          30030     16671      46975  47350 0.0033             True
+           4         300 ingresso      ALT 18025          20182     17049      23683  24617 0.8771            False
+           4         300 ingresso    bassa 16520          18190     13980      22805  21116 0.7342            False
+           4         300 ingresso    media 16137          19223     15691      23390  22337 0.9103            False
+           4         300 ingresso     alta 18586          21671     15575      28794  26267 0.7807            False
+           4         300 ingresso     ≥5M$ 16845          19683     16634      23171  23482 0.9336            False
+           4         300   uscita    BTC21 84820          59806     48146      76281  49894 0.0100             True
+           4         300   uscita    ETH21 39572          33116     25730      43438  29723 0.1794             True
+           4         300   uscita  BTC+ETH 62196          46589     38589      56911  39808 0.0066             True
+           4         300   uscita      ALT 18025          17712     15936      19453  19188 0.3953            False
+           4         300   uscita    bassa 16520          17259     13994      20652  18798 0.6213            False
+           4         300   uscita    media 16137          16749     14989      19117  18081 0.6944            False
+           4         300   uscita     alta 18586          16354     13612      18720  17190 0.0698             True
+           4         300   uscita     ≥5M$ 16845          16692     15009      18459  18321 0.4684            False
+           4         300 entrambi    BTC21 84820          27062     13717      49196  47419 0.0033             True
+           4         300 entrambi    ETH21 39572          12679      6001      24554  17866 0.0033             True
+           4         300 entrambi  BTC+ETH 62196          20592     11842      32743  32642 0.0033             True
+           4         300 entrambi      ALT 18025          19724     16307      24416  26767 0.7807            False
+           4         300 entrambi    bassa 16520          19146     14002      27515  25095 0.8007            False
+           4         300 entrambi    media 16137          19553     15209      25460  25929 0.9003            False
+           4         300 entrambi     alta 18586          18641     13623      25922  23855 0.5116            False
+           4         300 entrambi     ≥5M$ 16845          19306     16000      24099  25987 0.8837            False
+          13         300 ingresso    BTC21 84820          34108     16313      66135  62643 0.0133             True
+          13         300 ingresso    ETH21 39572          17819      9123      34169  32057 0.0166             True
+          13         300 ingresso  BTC+ETH 62196          26974     15551      44942  47350 0.0066             True
+          13         300 ingresso      ALT 18025          19439     15798      24337  24617 0.7010            False
+          13         300 ingresso    bassa 16520          17753     13286      25272  21116 0.6678            False
+          13         300 ingresso    media 16137          18541     14670      22941  22337 0.8505            False
+          13         300 ingresso     alta 18586          19956     14211      28219  26267 0.6578            False
+          13         300 ingresso     ≥5M$ 16845          18990     15441      23789  23482 0.8571            False
+          13         300   uscita    BTC21 84820          61699     46292      78349  49894 0.0166             True
+          13         300   uscita    ETH21 39572          33860     25408      43492  29723 0.1927             True
+          13         300   uscita  BTC+ETH 62196          47715     39464      58239  39808 0.0199             True
+          13         300   uscita      ALT 18025          17818     15832      20154  19188 0.4219            False
+          13         300   uscita    bassa 16520          17267     13474      21167  18798 0.5914            False
+          13         300   uscita    media 16137          17107     14934      19944  18081 0.7708            False
+          13         300   uscita     alta 18586          16361     14121      19165  17190 0.1096             True
+          13         300   uscita     ≥5M$ 16845          16811     14862      19118  18321 0.4884            False
+          13         300 entrambi    BTC21 84820          25637     13032      49358  47419 0.0033             True
+          13         300 entrambi    ETH21 39572          11742      5251      22583  17866 0.0033             True
+          13         300 entrambi  BTC+ETH 62196          18969     10920      34946  32642 0.0033             True
+          13         300 entrambi      ALT 18025          19137     15377      24754  26767 0.6678            False
+          13         300 entrambi    bassa 16520          19113     12900      27399  25095 0.7276            False
+          13         300 entrambi    media 16137          19027     14761      24875  25929 0.8704            False
+          13         300 entrambi     alta 18586          17583     12196      26896  23855 0.3953            False
+          13         300 entrambi     ≥5M$ 16845          18799     15267      24361  25987 0.7741            False
+
+## Q3 giorni
+campione  giorno    fin  cagr    dd   cd  sharpe  operazioni  vinte
+   BTC21     lun  67398  38.2 -27.5 1.39    1.18          16   69.0
+   BTC21     mar  52412  32.4 -25.2 1.29    1.05          14   79.0
+   BTC21     mer  40440  26.7 -28.9 0.93    0.88          16   75.0
+   BTC21     gio  43202  28.2 -39.4 0.71    0.95          17   65.0
+   BTC21     ven  72301  39.9 -25.5 1.56    1.20          17   76.0
+   BTC21     sab  74574  40.6 -25.8 1.57    1.25          16   81.0
+   BTC21     dom  84820  43.7 -21.1 2.07    1.34          14   93.0
+   BTC21 7 quote  62164  36.3 -23.5 1.54    1.18         110    NaN
+   ETH21     lun  33571  22.9 -36.7 0.62    0.80          17   53.0
+   ETH21     mar  24059  16.1 -40.5 0.40    0.62          18   56.0
+   ETH21     mer  20174  12.7 -36.3 0.35    0.54          19   58.0
+   ETH21     gio  29265  20.1 -38.6 0.52    0.76          17   59.0
+   ETH21     ven  17905  10.4 -42.4 0.25    0.47          21   48.0
+   ETH21     sab  20226  12.7 -42.8 0.30    0.54          19   42.0
+   ETH21     dom  39572  26.4 -27.5 0.96    0.92          15   60.0
+   ETH21 7 quote  26396  18.0 -30.4 0.59    0.71         126    NaN
+ BTC+ETH     lun  50485  31.8 -27.2 1.17    1.15          33   61.0
+ BTC+ETH     mar  38235  25.7 -24.9 1.03    0.97          32   66.0
+ BTC+ETH     mer  30307  20.8 -24.8 0.84    0.82          35   66.0
+ BTC+ETH     gio  36234  24.5 -30.5 0.80    0.98          34   62.0
+ BTC+ETH     ven  35176  23.9 -27.2 0.88    0.93          38   61.0
+ BTC+ETH     sab  40155  26.7 -25.2 1.06    1.02          35   60.0
+ BTC+ETH     dom  62196  36.5 -20.2 1.81    1.31          29   76.0
+ BTC+ETH 7 quote  41827  27.6 -22.4 1.23    1.07         236    NaN
+   BTC18     lun 203979  40.3 -38.8 1.04    1.23          25   64.0
+   BTC18     mar 180581  38.4 -35.0 1.10    1.18          23   74.0
+   BTC18     mer 167697  37.3 -39.1 0.95    1.11          26   69.0
+   BTC18     gio  83219  26.9 -55.9 0.48    0.88          29   59.0
+   BTC18     ven 110716  31.0 -49.0 0.63    0.99          27   67.0
+   BTC18     sab 168001  37.3 -35.3 1.06    1.17          25   72.0
+   BTC18     dom 242755  43.1 -37.3 1.16    1.30          23   78.0
+   BTC18 7 quote 165278  37.1 -41.3 0.90    1.18         178    NaN
+
+## Q3 sintesi
+campione  rango_domenica  cagr_domenica  cagr_7quote  fortuna_punti  ic_basso  ic_alto  cagr_min  cagr_mediano  dd_domenica  dd_7quote  p_domenica_prima
+   BTC21               1           43.7         36.3            7.4      -2.8     14.2      26.7          38.2        -21.1      -23.5              0.52
+   ETH21               1           26.4         18.0            8.4       1.5     16.0      10.4          16.1        -27.5      -30.4              0.55
+ BTC+ETH               1           36.5         27.6            8.9       3.5     14.6      20.8          25.7        -20.2      -22.4              0.81
+   BTC18               1           43.1         37.1            6.0      -0.6     12.3      26.9          37.3        -37.3      -41.3              0.46
+
+## Q4 storico per scenario
+campione                                  scenario    fin  cagr    dd   cd  sharpe
+   BTC21                                     com'è  84820  43.7 -21.1 2.07    1.34
+   BTC21                         senza la migliore  55730  33.8 -21.1 1.60    1.13
+   BTC21                       senza le 2 migliori  39181  26.1 -21.1 1.23    0.95
+   BTC21                       senza le 3 migliori  27895  19.0 -21.1 0.90    0.77
+   BTC21 CENTRALE: verso la mediana della famiglia  53977  33.1 -23.7 1.40    1.09
+   BTC21     DURO: meno il massimo atteso dal caso  17880  10.4 -46.9 0.22    0.47
+   BTC18                                     com'è 242755  43.1 -37.3 1.16    1.30
+   BTC18                         senza la migliore 141561  34.7 -37.3 0.93    1.12
+   BTC18                       senza le 2 migliori  93045  28.5 -37.3 0.76    0.99
+   BTC18                       senza le 3 migliori  61569  22.7 -34.1 0.66    0.88
+   BTC18 CENTRALE: verso la mediana della famiglia 105010  30.2 -39.0 0.78    1.00
+   BTC18     DURO: meno il massimo atteso dal caso  28173  12.3 -48.3 0.26    0.53
+   ETH21                                     com'è  39572  26.4 -27.5 0.96    0.92
+   ETH21                         senza la migliore  22681  15.0 -27.5 0.54    0.65
+   ETH21                       senza le 2 migliori  14421   6.4 -29.3 0.22    0.37
+   ETH21                       senza le 3 migliori  11388   2.2 -35.8 0.06    0.21
+   ETH21 CENTRALE: verso la mediana della famiglia  22941  15.2 -32.3 0.47    0.61
+   ETH21     DURO: meno il massimo atteso dal caso  11352   2.2 -50.4 0.04    0.22
+ BTC+ETH                                     com'è  62196  36.5 -20.2 1.81    1.31
+ BTC+ETH                         senza la migliore  53750  33.2 -20.5 1.62    1.22
+ BTC+ETH                       senza le 2 migliori  49620  31.4 -20.7 1.52    1.16
+ BTC+ETH                       senza le 3 migliori  35076  23.8 -20.5 1.16    0.97
+ BTC+ETH CENTRALE: verso la mediana della famiglia  38487  25.8 -26.3 0.98    1.00
+ BTC+ETH     DURO: meno il massimo atteso dal caso  14648   6.7 -45.0 0.15    0.38
+
+## Q4 distribuzioni
+campione                                  scenario       metodo  anni  cap_p5  cap_p10  cap_p25  cap_p50  cap_p75  cap_p90  cap_p95  cagr_p5  cagr_p10  cagr_p25  cagr_p50  cagr_p75  cagr_p90  cagr_p95  dd_p5  dd_p10  dd_p25  dd_p50  dd_p75  dd_p90  dd_p95  p_perdita  p_dd25  p_dd40  p_dd50
+   BTC21                                     com'è blocchi 91 g     1    9333    10115    11760    14093    17265    20893    23409     -6.7       1.1      17.6      40.9      72.6     108.9     134.1  -27.7   -24.8   -20.7   -18.0   -13.8   -11.5    -9.6      0.093   0.095   0.002   0.000
+   BTC21                                     com'è   operazioni     1   10683    11083    12095    14192    17703    22908    26168      6.8      10.8      21.0      42.0      77.1     129.2     161.9  -22.4   -19.4   -18.0   -14.8   -13.4    -9.6    -9.6      0.005   0.022   0.000   0.000
+   BTC21                                     com'è blocchi 91 g     3   13810    16239    21275    29427    40976    55607    66508     11.4      17.5      28.6      43.3      60.0      77.2      88.1  -34.2   -31.3   -26.7   -22.3   -19.3   -18.0   -16.8      0.007   0.339   0.012   0.001
+   BTC21                                     com'è   operazioni     3   15965    17752    22346    30105    42149    60378    74870     16.9      21.1      30.7      44.4      61.5      82.1      95.6  -25.8   -25.1   -22.0   -19.0   -18.0   -16.0   -14.8      0.000   0.110   0.000   0.000
+   BTC21                                     com'è blocchi 91 g     5   22880    28436    40344    60356    90747   133430   169978     18.0      23.2      32.2      43.3      55.4      67.9      76.2  -37.0   -34.0   -29.5   -25.2   -21.4   -19.3   -18.7      0.001   0.514   0.026   0.001
+   BTC21                                     com'è   operazioni     5   25913    30483    41209    60945    94351   147052   195706     21.0      25.0      32.7      43.6      56.7      71.2      81.3  -27.5   -25.8   -23.7   -21.1   -18.8   -18.0   -16.6      0.000   0.186   0.000   0.000
+   BTC21                         senza la migliore blocchi 91 g     1    9011     9718    11130    13105    15797    19035    21237     -9.9      -2.8      11.3      31.0      58.0      90.4     112.4  -28.0   -24.9   -20.9   -18.0   -13.8   -11.5    -9.6      0.126   0.098   0.002   0.000
+   BTC21                         senza la migliore   operazioni     1   10643    10833    11709    13211    15717    18934    21198      6.4       8.3      17.1      32.1      57.2      89.4     112.1  -22.8   -20.0   -18.0   -14.8   -13.4    -9.6    -9.6      0.007   0.023   0.000   0.000
+   BTC21                         senza la migliore blocchi 91 g     3   11944    13712    17606    23617    32255    43075    51899      6.1      11.1      20.8      33.2      47.8      62.7      73.1  -34.8   -31.9   -27.2   -22.6   -19.3   -18.0   -16.8      0.017   0.363   0.014   0.001
+   BTC21                         senza la migliore   operazioni     3   14873    16292    19277    23954    31424    40820    48307     14.1      17.7      24.4      33.8      46.5      59.8      69.0  -25.9   -25.1   -22.6   -19.3   -18.0   -16.0   -14.8      0.000   0.119   0.000   0.000
+   BTC21                         senza la migliore blocchi 91 g     5   17336    20828    28804    42315    61947    89090   111952     11.6      15.8      23.6      33.4      44.0      54.9      62.1  -38.2   -34.9   -30.1   -25.7   -21.9   -19.6   -18.7      0.003   0.545   0.034   0.002
+   BTC21                         senza la migliore   operazioni     5   22219    25270    31960    42480    59796    82829   105422     17.3      20.4      26.2      33.6      43.0      52.6      60.2  -27.5   -25.8   -24.0   -21.6   -19.0   -18.0   -16.8      0.000   0.201   0.000   0.000
+   BTC21                       senza le 2 migliori blocchi 91 g     1    8843     9516    10746    12470    14624    17014    18682    -11.6      -4.8       7.5      24.7      46.2      70.1      86.8  -28.2   -25.1   -21.0   -18.0   -13.8   -11.7    -9.6      0.156   0.101   0.002   0.000
+   BTC21                       senza le 2 migliori   operazioni     1   10428    10761    11326    12878    14242    16263    17864      4.3       7.6      13.3      28.8      42.5      62.7      78.7  -22.8   -20.0   -18.0   -15.2   -13.4    -9.6    -9.6      0.012   0.024   0.000   0.000
+   BTC21                       senza le 2 migliori blocchi 91 g     3   10981    12358    15472    19811    25731    33163    38779      3.2       7.3      15.7      25.6      37.0      49.1      57.1  -35.4   -32.2   -27.6   -22.9   -19.7   -18.2   -16.8      0.027   0.382   0.017   0.002
+   BTC21                       senza le 2 migliori   operazioni     3   13861    14826    16930    20177    24438    30094    34306     11.5      14.0      19.2      26.4      34.7      44.4      50.8  -26.8   -25.1   -22.8   -19.8   -18.0   -16.0   -14.8      0.000   0.132   0.000   0.000
+   BTC21                       senza le 2 migliori blocchi 91 g     5   14680    17269    22940    31513    43643    59051    72351      8.0      11.5      18.1      25.8      34.3      42.6      48.6  -38.9   -35.4   -30.6   -26.1   -22.3   -20.1   -19.0      0.006   0.573   0.040   0.002
+   BTC21                       senza le 2 migliori   operazioni     5   19398    21453    25508    32001    40940    52619    61226     14.2      16.5      20.6      26.2      32.6      39.4      43.7  -27.5   -25.8   -24.0   -21.9   -19.3   -18.0   -16.8      0.000   0.220   0.000   0.000
+   BTC21                       senza le 3 migliori blocchi 91 g     1    8540     9131    10179    11722    13657    15919    17533    -14.6      -8.7       1.8      17.2      36.6      59.2      75.3  -28.7   -25.7   -21.1   -18.0   -13.8   -11.6    -9.6      0.218   0.114   0.002   0.000
+   BTC21                       senza le 3 migliori   operazioni     1   10154    10521    11129    11996    13361    14519    15663      1.5       5.2      11.3      20.0      33.6      45.2      56.7  -22.8   -20.0   -18.0   -15.2   -13.4    -9.6    -9.6      0.020   0.024   0.000   0.000
+   BTC21                       senza le 3 migliori blocchi 91 g     3    9361    10679    13053    16675    21382    27280    31902     -2.2       2.2       9.3      18.6      28.8      39.7      47.2  -37.4   -33.8   -28.9   -23.9   -20.7   -18.5   -17.3      0.072   0.444   0.028   0.003
+   BTC21                       senza le 3 migliori   operazioni     3   12849    13618    15098    17099    19821    22825    24847      8.7      10.8      14.7      19.6      25.6      31.7      35.4  -27.1   -25.2   -22.9   -20.1   -18.0   -16.0   -15.0      0.000   0.142   0.000   0.000
+   BTC21                       senza le 3 migliori blocchi 91 g     5   11249    13181    17427    23548    32498    43871    53132      2.4       5.7      11.7      18.7      26.6      34.4      39.7  -41.4   -37.8   -32.4   -27.5   -23.2   -20.9   -19.3      0.028   0.649   0.066   0.007
+   BTC21                       senza le 3 migliori   operazioni     5   16419    17743    20586    24262    28760    33982    37756     10.4      12.2      15.5      19.4      23.5      27.7      30.4  -27.5   -26.4   -24.4   -22.0   -19.8   -18.7   -17.3      0.000   0.242   0.000   0.000
+   BTC21 CENTRALE: verso la mediana della famiglia blocchi 91 g     1    8605     9355    10847    13050    15968    19452    21748    -13.9      -6.5       8.5      30.5      59.7      94.5     117.5  -30.9   -27.6   -22.8   -19.4   -15.3   -12.6   -10.5      0.154   0.165   0.004   0.000
+   BTC21 CENTRALE: verso la mediana della famiglia blocchi 91 g     3   10941    12836    16876    23290    32734    44499    53712      3.0       8.7      19.1      32.6      48.5      64.5      75.1  -39.3   -35.8   -30.6   -25.5   -22.3   -19.6   -18.5      0.031   0.526   0.043   0.004
+   BTC21 CENTRALE: verso la mediana della famiglia blocchi 91 g     5   15449    19200    27270    41192    62281    91610   117941      9.1      13.9      22.2      32.7      44.2      55.7      63.8  -42.9   -39.3   -34.0   -29.0   -24.6   -22.3   -21.0      0.007   0.724   0.086   0.010
+   BTC21     DURO: meno il massimo atteso dal caso blocchi 91 g     1    6993     7627     8904    10782    13349    16414    18444    -30.1     -23.7     -11.0       7.8      33.5      64.1      84.4  -40.1   -36.5   -30.6   -25.2   -19.7   -14.9   -12.7      0.398   0.508   0.051   0.004
+   BTC21     DURO: meno il massimo atteso dal caso blocchi 91 g     3    5996     7122     9413    13256    18963    26143    31750    -15.7     -10.7      -2.0       9.9      23.8      37.8      47.0  -56.5   -51.9   -44.4   -36.7   -30.6   -26.2   -24.2      0.291   0.939   0.382   0.131
+   BTC21     DURO: meno il massimo atteso dal caso blocchi 91 g     5    5777     7143    10427    16138    25116    37861    49051    -10.4      -6.5       0.8      10.0      20.2      30.5      37.4  -64.1   -59.2   -51.2   -43.0   -36.1   -31.0   -29.2      0.228   0.991   0.610   0.278
+   BTC18                                     com'è blocchi 91 g     1    8003     9025    10850    13542    17654    24815    32137    -20.0      -9.7       8.5      35.4      76.5     148.2     221.4  -34.8   -30.8   -23.3   -18.7   -13.8   -10.1    -7.8      0.173   0.204   0.018   0.001
+   BTC18                                     com'è   operazioni     1    8888    10001    11444    13933    18405    24995    30018    -11.1       0.0      14.5      39.4      84.1     150.1     200.4  -35.1   -28.5   -20.8   -16.5   -12.5    -9.6    -6.9      0.100   0.179   0.018   0.004
+   BTC18                                     com'è blocchi 91 g     3   10338    12563    17980    27330    45680    75974   105972      1.1       7.9      21.6      39.8      65.9      96.6     119.6  -46.3   -41.6   -34.8   -27.3   -21.5   -18.7   -17.0      0.044   0.589   0.126   0.029
+   BTC18                                     com'è   operazioni     3   12089    14212    19550    28966    43968    69475    90829      6.5      12.4      25.0      42.5      63.8      90.8     108.6  -44.0   -39.7   -32.8   -24.0   -19.5   -17.0   -15.0      0.020   0.475   0.095   0.026
+   BTC18                                     com'è blocchi 91 g     5   14592    19240    30998    56799   109215   207390   313028      7.9      14.0      25.4      41.5      61.3      83.4      99.1  -51.3   -46.6   -39.2   -32.6   -25.9   -21.8   -19.8      0.015   0.784   0.227   0.060
+   BTC18                                     com'è   operazioni     5   18924    23673    36213    59848   106316   182645   258239     13.6      18.8      29.4      43.0      60.5      78.8      91.6  -48.3   -43.2   -36.9   -28.5   -22.7   -19.5   -18.7      0.004   0.663   0.156   0.039
+   BTC18                         senza la migliore blocchi 91 g     1    7980     8982    10766    13299    16684    20707    23578    -20.2     -10.2       7.7      33.0      66.8     107.1     135.8  -34.8   -30.8   -23.3   -18.7   -13.8   -10.2    -7.8      0.179   0.204   0.018   0.001
+   BTC18                         senza la migliore   operazioni     1    8641     9742    11172    13186    16526    21241    24471    -13.6      -2.6      11.7      31.9      65.3     112.5     144.9  -35.2   -28.8   -21.3   -16.8   -12.5    -9.6    -6.9      0.118   0.182   0.019   0.005
+   BTC18                         senza la migliore blocchi 91 g     3   10037    12125    16692    24312    35628    50576    62794      0.1       6.6      18.6      34.5      52.7      71.7      84.5  -46.5   -41.7   -34.9   -27.4   -21.6   -18.7   -17.0      0.049   0.593   0.128   0.030
+   BTC18                         senza la migliore   operazioni     3   11171    13267    17298    24070    34473    49466    62742      3.8       9.9      20.0      34.0      51.0      70.4      84.4  -45.2   -40.5   -33.3   -24.4   -19.5   -17.2   -15.1      0.031   0.483   0.106   0.030
+   BTC18                         senza la migliore blocchi 91 g     5   13586    17522    26952    44147    73000   114577   148588      6.3      11.9      21.9      34.6      48.8      62.9      71.6  -51.5   -46.8   -39.3   -32.7   -26.0   -21.8   -19.9      0.018   0.787   0.229   0.062
+   BTC18                         senza la migliore   operazioni     5   16350    20011    28925    44248    70519   113703   153463     10.3      14.9      23.7      34.6      47.8      62.6      72.7  -49.2   -44.0   -37.2   -29.2   -22.8   -19.5   -18.7      0.008   0.672   0.170   0.044
+   BTC18                       senza le 2 migliori blocchi 91 g     1    7858     8815    10499    12801    15594    18967    21279    -21.4     -11.8       5.0      28.0      55.9      89.7     112.8  -34.9   -30.9   -23.3   -18.7   -13.8   -10.3    -7.9      0.199   0.206   0.018   0.001
+   BTC18                       senza le 2 migliori   operazioni     1    8434     9577    10958    12971    15670    19030    21448    -15.7      -4.2       9.6      29.7      56.7      90.4     114.6  -35.4   -28.9   -21.6   -16.9   -12.5    -9.6    -6.9      0.138   0.184   0.020   0.005
+   BTC18                       senza le 2 migliori blocchi 91 g     3    9314    11192    15190    21223    30043    40594    49163     -2.3       3.8      15.0      28.5      44.3      59.5      70.0  -46.9   -42.1   -35.2   -27.6   -21.8   -18.7   -17.1      0.065   0.601   0.134   0.032
+   BTC18                       senza le 2 migliori   operazioni     3   10240    11984    15736    21123    28967    39999    48114      0.8       6.2      16.3      28.3      42.5      58.7      68.8  -46.2   -41.1   -33.9   -24.4   -19.5   -17.3   -15.2      0.047   0.491   0.117   0.033
+   BTC18                       senza le 2 migliori blocchi 91 g     5   11932    15157    22563    34626    54956    82745   103432      3.6       8.7      17.7      28.2      40.6      52.6      59.6  -52.2   -47.4   -39.7   -33.0   -26.2   -21.9   -20.0      0.027   0.795   0.242   0.068
+   BTC18                       senza le 2 migliori   operazioni     5   13804    17027    23848    35191    52699    79554   102033      6.7      11.2      19.0      28.6      39.4      51.4      59.1  -50.0   -44.7   -37.7   -30.0   -23.1   -19.5   -18.7      0.012   0.681   0.184   0.049
+   BTC18                       senza le 3 migliori blocchi 91 g     1    7725     8612    10071    12142    14763    17761    20121    -22.8     -13.9       0.7      21.4      47.6      77.6     101.2  -34.3   -30.2   -22.5   -17.7   -13.0    -9.2    -7.3      0.241   0.182   0.016   0.001
+   BTC18                       senza le 3 migliori   operazioni     1    8276     9299    10761    12242    14624    17114    19473    -17.3      -7.0       7.6      22.4      46.3      71.2      94.8  -34.9   -28.6   -19.8   -16.0   -10.4    -8.5    -6.6      0.160   0.175   0.019   0.005
+   BTC18                       senza le 3 migliori blocchi 91 g     3    8381     9935    13252    18214    25800    34875    41742     -5.7      -0.2       9.8      22.1      37.2      51.6      61.0  -46.8   -41.9   -34.6   -26.6   -21.1   -18.0   -15.9      0.102   0.560   0.129   0.032
+   BTC18                       senza le 3 migliori   operazioni     3    9283    11076    14191    18458    24570    31869    37410     -2.4       3.5      12.4      22.7      34.9      47.1      55.2  -46.5   -40.9   -33.3   -23.8   -18.7   -16.0   -14.8      0.067   0.474   0.114   0.034
+   BTC18                       senza le 3 migliori blocchi 91 g     5    9896    12329    18078    27885    42789    64037    80997     -0.2       4.3      12.6      22.8      33.7      45.0      51.9  -52.6   -47.4   -39.5   -32.1   -25.2   -21.1   -19.3      0.052   0.757   0.236   0.069
+   BTC18                       senza le 3 migliori   operazioni     5   11987    14541    20026    28150    40786    56770    71433      3.7       7.8      14.9      23.0      32.5      41.5      48.2  -50.0   -44.9   -37.3   -29.3   -22.0   -18.7   -18.0      0.025   0.659   0.176   0.050
+   BTC18 CENTRALE: verso la mediana della famiglia blocchi 91 g     1    7326     8258     9843    12270    16094    22675    29559    -26.7     -17.4      -1.6      22.7      60.9     126.8     195.6  -38.4   -34.0   -26.1   -20.4   -15.8   -11.5    -8.9      0.265   0.294   0.037   0.004
+   BTC18 CENTRALE: verso la mediana della famiglia blocchi 91 g     3    7748     9496    13501    20581    34556    57822    81272     -8.2      -1.7      10.5      27.2      51.2      79.5     101.1  -53.0   -47.8   -39.8   -31.5   -24.7   -21.3   -19.5      0.118   0.742   0.245   0.075
+   BTC18 CENTRALE: verso la mediana della famiglia blocchi 91 g     5    9013    11849    19150    35361    68373   130785   195535     -2.1       3.5      13.9      28.7      46.9      67.2      81.2  -59.2   -53.7   -45.4   -37.5   -30.2   -25.3   -23.4      0.065   0.906   0.409   0.153
+   BTC18     DURO: meno il massimo atteso dal caso blocchi 91 g     1    6327     7089     8449    10577    13891    19614    25919    -36.7     -29.1     -15.5       5.8      38.9      96.1     159.2  -45.0   -40.4   -32.1   -25.7   -19.6   -13.9   -10.8      0.438   0.519   0.105   0.020
+   BTC18     DURO: meno il massimo atteso dal caso blocchi 91 g     3    4852     5960     8554    13102    22467    37912    53760    -21.4     -15.8      -5.1       9.4      31.0      55.9      75.2  -65.1   -59.8   -50.8   -40.9   -32.3   -26.7   -23.7      0.339   0.933   0.527   0.267
+   BTC18     DURO: meno il massimo atteso dal caso blocchi 91 g     5    4235     5560     8967    16799    33339    65004    98148    -15.8     -11.1      -2.2      10.9      27.2      45.4      57.9  -73.6   -68.7   -59.2   -49.0   -40.1   -33.3   -30.2      0.292   0.990   0.752   0.471
+   ETH21                                     com'è blocchi 91 g     1    7984     8650     9943    12018    15582    20035    23049    -20.2     -13.5      -0.6      20.2      55.8     100.4     130.5  -33.9   -30.0   -24.2   -20.4   -16.0   -12.8   -11.4      0.256   0.227   0.012   0.001
+   ETH21                                     com'è   operazioni     1    8393     9082    10285    12055    16095    21004    24640    -16.1      -9.2       2.8      20.6      61.0     110.1     146.6  -31.4   -28.5   -24.0   -20.4   -14.0   -10.7    -9.0      0.214   0.208   0.008   0.000
+   ETH21                                     com'è blocchi 91 g     3    8585    10035    13678    19500    29016    42291    53815     -5.0       0.1      11.0      24.9      42.6      61.7      75.2  -45.1   -41.0   -34.4   -28.2   -23.3   -20.8   -19.0      0.099   0.677   0.116   0.020
+   ETH21                                     com'è   operazioni     3    8716    10148    13635    19581    29964    45379    59502     -4.5       0.5      10.9      25.1      44.2      65.5      81.2  -45.8   -41.8   -34.4   -28.3   -24.1   -21.0   -19.7      0.093   0.705   0.126   0.026
+   ETH21                                     com'è blocchi 91 g     5   10315    12799    19066    30722    52080    83529   113584      0.6       5.1      13.8      25.2      39.1      52.9      62.6  -50.6   -46.3   -39.4   -32.7   -27.5   -23.9   -21.9      0.044   0.865   0.232   0.055
+   ETH21                                     com'è   operazioni     5   10622    13266    19677    32728    54335    90318   123645      1.2       5.8      14.5      26.8      40.3      55.3      65.4  -51.5   -46.3   -39.5   -32.3   -27.5   -24.3   -22.2      0.040   0.880   0.235   0.061
+   ETH21                         senza la migliore blocchi 91 g     1    7825     8491     9622    11176    13303    16542    19165    -21.7     -15.1      -3.8      11.8      33.0      65.4      91.6  -33.5   -29.7   -23.7   -20.1   -15.5   -11.4    -8.9      0.313   0.212   0.012   0.001
+   ETH21                         senza la migliore   operazioni     1    8257     8939     9951    11420    13610    16841    19490    -17.4     -10.6      -0.5      14.2      36.1      68.5      95.0  -30.9   -28.5   -23.3   -20.0   -13.6    -9.0    -8.9      0.262   0.187   0.007   0.000
+   ETH21                         senza la migliore blocchi 91 g     3    7652     8822    11136    14751    20017    27133    33004     -8.5      -4.1       3.7      13.8      26.0      39.5      48.9  -45.7   -41.5   -34.6   -28.1   -23.0   -20.7   -18.5      0.170   0.661   0.122   0.023
+   ETH21                         senza la migliore   operazioni     3    7869     9042    11302    15092    20717    27834    34977     -7.7      -3.3       4.2      14.7      27.5      40.7      51.8  -46.3   -42.1   -34.5   -28.3   -23.3   -20.7   -19.1      0.157   0.680   0.130   0.030
+   ETH21                         senza la migliore blocchi 91 g     5    8229     9818    13248    19388    29104    43478    54792     -3.8      -0.4       5.8      14.2      23.8      34.2      40.5  -51.8   -47.2   -39.8   -32.8   -27.5   -23.3   -21.9      0.107   0.851   0.246   0.065
+   ETH21                         senza la migliore   operazioni     5    8329    10087    13845    20287    30358    46160    60963     -3.6       0.2       6.7      15.2      24.9      35.8      43.6  -52.8   -47.5   -40.1   -32.5   -27.7   -24.1   -22.2      0.095   0.869   0.252   0.072
+   ETH21                       senza le 2 migliori blocchi 91 g     1    7580     8209     9328    10637    12188    13791    14891    -24.2     -17.9      -6.7       6.4      21.9      37.9      48.9  -34.0   -29.9   -24.0   -20.0   -15.3    -9.6    -8.9      0.380   0.216   0.012   0.001
+   ETH21                       senza le 2 migliori   operazioni     1    7858     8751     9622    10822    12303    13718    14822    -21.4     -12.5      -3.8       8.2      23.0      37.2      48.3  -30.6   -27.9   -22.9   -18.5   -13.4    -8.9    -8.9      0.318   0.157   0.006   0.000
+   ETH21                       senza le 2 migliori blocchi 91 g     3    6869     7839     9628    12048    15208    18589    21136    -11.8      -7.8      -1.3       6.4      15.0      23.0      28.3  -47.3   -42.8   -35.8   -28.8   -23.2   -20.7   -18.5      0.285   0.675   0.148   0.032
+   ETH21                       senza le 2 migliori   operazioni     3    7304     8193     9946    12276    15318    18596    21100     -9.9      -6.4      -0.2       7.1      15.3      23.0      28.3  -46.9   -42.4   -34.5   -27.8   -22.9   -20.5   -17.7      0.256   0.651   0.132   0.033
+   ETH21                       senza le 2 migliori blocchi 91 g     5    6620     7783    10152    13559    18373    24193    28330     -7.9      -4.9       0.3       6.3      12.9      19.3      23.2  -54.9   -50.0   -42.0   -34.2   -28.1   -23.6   -21.9      0.237   0.862   0.306   0.099
+   ETH21                       senza le 2 migliori   operazioni     5    6955     8191    10704    14167    18662    24050    27652     -7.0      -3.9       1.4       7.2      13.3      19.2      22.6  -54.1   -48.6   -40.7   -32.6   -27.1   -23.0   -21.7      0.205   0.840   0.261   0.084
+   ETH21                       senza le 3 migliori blocchi 91 g     1    7476     7997     9078    10210    11566    13017    13996    -25.2     -20.0      -9.2       2.1      15.7      30.2      40.0  -34.0   -30.0   -24.0   -20.1   -15.3    -9.4    -6.6      0.451   0.218   0.013   0.001
+   ETH21                       senza le 3 migliori   operazioni     1    7858     8696     9447    10490    11709    12973    13744    -21.4     -13.1      -5.5       4.9      17.1      29.8      37.5  -30.6   -27.9   -22.9   -18.5   -13.4    -8.7    -5.4      0.353   0.158   0.006   0.000
+   ETH21                       senza le 3 migliori blocchi 91 g     3    6344     7165     8678    10737    13315    16115    18014    -14.1     -10.5      -4.6       2.4      10.0      17.2      21.7  -48.9   -44.4   -37.1   -29.9   -23.8   -20.8   -18.9      0.408   0.709   0.178   0.042
+   ETH21                       senza le 3 migliori   operazioni     3    6782     7649     9113    11037    13359    15915    17616    -12.1      -8.5      -3.0       3.3      10.1      16.8      20.8  -47.6   -43.1   -35.7   -28.3   -23.3   -20.7   -18.8      0.363   0.683   0.149   0.037
+   ETH21                       senza le 3 migliori blocchi 91 g     5    5648     6596     8464    11136    14753    19043    22201    -10.8      -8.0      -3.3       2.2       8.1      13.7      17.3  -57.9   -52.9   -44.6   -36.1   -29.5   -24.5   -22.1      0.396   0.888   0.372   0.142
+   ETH21                       senza le 3 migliori   operazioni     5    6199     7166     9095    11660    14798    18348    21040     -9.1      -6.4      -1.9       3.1       8.2      12.9      16.0  -55.7   -50.2   -42.3   -34.0   -27.6   -23.7   -21.9      0.336   0.871   0.307   0.104
+   ETH21 CENTRALE: verso la mediana della famiglia blocchi 91 g     1    7278     7891     9071    10947    14161    18273    20900    -27.2     -21.1      -9.3       9.5      41.6      82.7     109.0  -37.9   -34.0   -28.0   -23.3   -18.0   -13.9   -12.2      0.376   0.374   0.033   0.003
+   ETH21 CENTRALE: verso la mediana della famiglia blocchi 91 g     3    6558     7646    10352    14745    21953    31787    40141    -13.1      -8.6       1.2      13.8      30.0      47.0      58.9  -53.2   -48.8   -41.5   -33.9   -28.0   -23.9   -22.5      0.232   0.867   0.291   0.084
+   ETH21 CENTRALE: verso la mediana della famiglia blocchi 91 g     5    6550     8154    12082    19392    32795    51775    70228     -8.1      -4.0       3.9      14.2      26.8      38.9      47.7  -61.0   -56.0   -48.0   -40.0   -33.5   -28.8   -26.7      0.170   0.971   0.502   0.206
+   ETH21     DURO: meno il massimo atteso dal caso blocchi 91 g     1    6405     6925     8051     9769    12558    16228    18600    -35.9     -30.7     -19.5      -2.3      25.6      62.3      86.0  -44.1   -40.0   -33.7   -26.7   -20.8   -15.9   -13.9      0.531   0.623   0.101   0.013
+   ETH21     DURO: meno il massimo atteso dal caso blocchi 91 g     3    4470     5284     7214    10353    15368    22373    28047    -23.5     -19.2     -10.3       1.2      15.4      30.8      41.0  -64.7   -60.4   -52.4   -43.3   -35.1   -29.2   -26.4      0.475   0.972   0.600   0.309
+   ETH21     DURO: meno il massimo atteso dal caso blocchi 91 g     5    3544     4419     6621    10659    18067    29035    38745    -18.7     -15.1      -7.9       1.3      12.6      23.8      31.1  -75.0   -70.4   -62.0   -52.4   -43.5   -36.6   -33.4      0.463   0.998   0.834   0.568
+ BTC+ETH                                     com'è blocchi 91 g     1    9298     9961    11272    13305    16271    19654    22199     -7.0      -0.4      12.7      33.1      62.7      96.5     122.0  -25.4   -22.7   -19.3   -16.3   -12.8    -9.4    -8.4      0.103   0.057   0.000   0.000
+ BTC+ETH                                     com'è blocchi 91 g     3   12952    14874    18848    25364    34529    46112    55567      9.0      14.2      23.5      36.4      51.1      66.4      77.1  -32.0   -29.3   -24.9   -20.8   -18.8   -16.6   -15.1      0.009   0.247   0.006   0.000
+ BTC+ETH                                     com'è blocchi 91 g     5   19790    23709    32886    48494    73184   105662   135651     14.6      18.8      26.9      37.1      48.9      60.2      68.5  -34.8   -31.7   -27.6   -23.5   -20.2   -18.9   -17.8      0.002   0.399   0.014   0.001
+ BTC+ETH                         senza la migliore blocchi 91 g     1    9185     9817    11042    12721    15162    18124    20322     -8.1      -1.8      10.4      27.2      51.6      81.2     103.2  -25.3   -22.7   -19.2   -16.0   -12.6    -9.2    -8.1      0.118   0.057   0.000   0.000
+ BTC+ETH                         senza la migliore blocchi 91 g     3   12210    13717    17269    22451    30111    39446    46717      6.9      11.1      20.0      30.9      44.4      58.0      67.2  -32.0   -29.2   -24.9   -20.6   -18.8   -16.6   -15.0      0.014   0.244   0.006   0.000
+ BTC+ETH                         senza la migliore blocchi 91 g     5   17769    21017    28792    41491    61574    87585   109644     12.2      16.0      23.6      32.9      43.8      54.3      61.4  -34.9   -31.7   -27.6   -23.5   -20.2   -18.9   -17.8      0.002   0.396   0.014   0.001
+ BTC+ETH                       senza le 2 migliori blocchi 91 g     1    9166     9783    10965    12494    14508    16629    18156     -8.3      -2.2       9.6      24.9      45.1      66.3      81.6  -25.2   -22.5   -19.2   -15.9   -12.3    -9.0    -7.7      0.122   0.055   0.000   0.000
+ BTC+ETH                       senza le 2 migliori blocchi 91 g     3   11955    13382    16502    21050    27578    35162    40857      6.1      10.2      18.2      28.2      40.2      52.1      59.9  -31.9   -29.1   -24.8   -20.6   -18.7   -16.5   -15.0      0.015   0.240   0.006   0.000
+ BTC+ETH                       senza le 2 migliori blocchi 91 g     5   16981    20073    26891    38284    55385    78172    98141     11.2      15.0      21.9      30.8      40.8      50.9      57.9  -34.8   -31.7   -27.6   -23.4   -20.3   -18.8   -17.8      0.002   0.396   0.013   0.001
+ BTC+ETH                       senza le 3 migliori blocchi 91 g     1    9014     9559    10610    11960    13767    15708    17048     -9.9      -4.4       6.1      19.6      37.7      57.1      70.5  -25.3   -22.6   -19.2   -16.0   -12.3    -9.0    -7.6      0.154   0.057   0.000   0.000
+ BTC+ETH                       senza le 3 migliori blocchi 91 g     3   10741    12042    14530    18151    23196    29221    33553      2.4       6.4      13.3      22.0      32.4      43.0      49.7  -32.4   -29.5   -25.2   -20.8   -18.8   -16.6   -15.0      0.028   0.258   0.007   0.000
+ BTC+ETH                       senza le 3 migliori blocchi 91 g     5   13935    16293    21185    28886    40227    55761    68610      6.9      10.3      16.2      23.6      32.1      41.0      47.0  -35.4   -32.3   -28.0   -23.8   -20.4   -18.9   -17.8      0.006   0.418   0.016   0.001
+ BTC+ETH CENTRALE: verso la mediana della famiglia blocchi 91 g     1    8541     9133    10324    12191    14943    18120    20486    -14.6      -8.7       3.2      21.9      49.4      81.2     104.9  -29.4   -26.3   -22.5   -18.6   -14.5   -10.5    -9.2      0.202   0.130   0.002   0.000
+ BTC+ETH CENTRALE: verso la mediana della famiglia blocchi 91 g     3   10037    11469    14643    19678    26870    36170    43481      0.1       4.7      13.6      25.3      39.0      53.5      63.2  -38.5   -35.1   -29.9   -25.0   -22.0   -19.3   -17.3      0.049   0.498   0.035   0.003
+ BTC+ETH CENTRALE: verso la mediana della famiglia blocchi 91 g     5   12960    15512    21717    32007    48564    70727    91000      5.3       9.2      16.8      26.2      37.2      47.9      55.5  -42.2   -38.7   -33.2   -28.3   -24.1   -22.3   -20.5      0.016   0.693   0.079   0.011
+ BTC+ETH     DURO: meno il massimo atteso dal caso blocchi 91 g     1    7205     7745     8769    10399    12892    15722    17784    -28.0     -22.6     -12.3       4.0      28.9      57.2      77.8  -37.6   -34.2   -29.0   -23.5   -17.7   -13.0   -11.3      0.442   0.420   0.030   0.001
+ BTC+ETH     DURO: meno il massimo atteso dal caso blocchi 91 g     3    6013     6918     8931    12206    16824    23041    27988    -15.6     -11.6      -3.7       6.9      18.9      32.1      40.9  -54.6   -50.6   -43.2   -35.6   -29.5   -24.9   -22.5      0.336   0.896   0.350   0.111
+ BTC+ETH     DURO: meno il massimo atteso dal caso blocchi 91 g     5    5529     6648     9383    14085    22006    32360    42017    -11.2      -7.8      -1.3       7.1      17.1      26.5      33.3  -63.1   -58.4   -50.5   -42.2   -35.1   -30.1   -27.4      0.286   0.980   0.578   0.262
+
+## Q5 calo dentro la giornata
+campione               fonte  chiusure  dentro     giorno  dentro_da_massimo_assoluto   giorno_b
+   BTC21 estremi giornalieri     -21.1   -21.9 2026-01-14                       -22.9 2026-01-14
+   BTC21       1 minuto spot     -21.1   -21.9 2026-01-14                       -22.9 2026-01-14
+   ETH21 estremi giornalieri     -27.5   -28.1 2025-02-03                       -29.0 2025-02-03
+   ETH21       1 minuto spot     -27.5   -28.1 2025-02-03                       -29.0 2025-02-03
+   BTC18 estremi giornalieri     -37.3   -39.4 2020-05-10                       -43.2 2020-05-10
+ BTC+ETH       1 minuto spot     -20.2   -21.1 2023-03-10                       -21.6 2023-03-10
+
+## Q5 stop veri (scarto % oltre il livello)
+asset     giorno  lato motivo   livello  chiusura_1m    5m   15m   60m  peggiore_5m  avviso_orario
+  BTC 2023-08-17  long  trail  25992.34         3.09 -0.03 -1.01 -1.34         3.18          -0.18
+  BTC 2025-02-26  long  trail  85341.43         0.22  0.30  0.69  1.20         0.34           0.92
+  BTC 2025-10-10  long  trail 104819.82         0.81 -3.24 -6.22 -8.01         2.69          -7.80
+  BTC 2026-08-20 short  trail  73213.35        -0.10  0.13 -0.17  0.82         0.25           0.11
+  ETH 2024-07-05  long  trail   2931.23         0.04 -0.19  0.43  0.35         1.41           0.72
+  ETH 2025-01-13  long  trail   2968.65         0.38 -0.39 -1.99 -2.84         1.64          -2.73
+  ETH 2025-05-09 short  trail   2459.55        -0.59  0.55 -1.70 -5.35         1.27          -3.76
+  ETH 2025-10-10  long  trail   3617.72         0.68 -0.89 -1.29 -7.79         5.05          -7.52
+  ETH 2026-08-19 short  trail   2160.30         1.01  1.96  4.49  6.02         4.06           5.34
+
+## Q5 livelli finti toccati
+asset  lato  livello_pct        misura  giorni  mediana   p95   p99  massimo
+  BTC  long            5   chiusura_1m     248    -0.03  0.76  1.30     2.49
+  BTC  long            5   peggiore_5m     248     0.45  2.97  5.36    10.43
+  BTC  long            5 avviso_orario     248    -0.42  1.95  3.71    11.74
+  BTC  long            5           60m     248    -0.52  2.28  5.43     7.37
+  BTC  long            8   chiusura_1m      72    -0.09  0.82  1.21     1.43
+  BTC  long            8   peggiore_5m      72     0.43  3.83  7.16     7.51
+  BTC  long            8 avviso_orario      72    -0.79  2.92  9.86    12.31
+  BTC  long            8           60m      72    -0.57  2.52  6.49    13.01
+  BTC  long           10   chiusura_1m      41    -0.02  2.47  3.60     4.28
+  BTC  long           10   peggiore_5m      41     0.98  5.45  6.38     6.85
+  BTC  long           10 avviso_orario      41    -0.75  4.35  8.95    10.36
+  BTC  long           10           60m      41    -1.31  2.28  8.61    12.69
+  BTC  long           15   chiusura_1m      18     0.14  2.38  2.66     2.72
+  BTC  long           15   peggiore_5m      18     1.28  4.82  7.22     7.82
+  BTC  long           15 avviso_orario      18    -4.76  1.48  4.37     5.09
+  BTC  long           15           60m      18    -4.13  2.11  7.63     9.02
+  BTC short            5   chiusura_1m     215    -0.03  0.41  1.16     3.50
+  BTC short            5   peggiore_5m     215     0.33  2.01  5.18    29.70
+  BTC short            5 avviso_orario     215    -0.16  1.85  4.13     4.57
+  BTC short            5           60m     215    -0.21  2.20  4.54     7.75
+  BTC short            8   chiusura_1m      65    -0.04  0.62  2.21     4.23
+  BTC short            8   peggiore_5m      65     0.42  3.74 16.51    26.09
+  BTC short            8 avviso_orario      65    -0.31  1.61  1.96     2.03
+  BTC short            8           60m      65    -0.21  2.34  3.71     3.81
+  BTC short           10   chiusura_1m      32    -0.03  1.51  2.69     2.85
+  BTC short           10   peggiore_5m      32     0.41  5.69 19.25    23.80
+  BTC short           10 avviso_orario      32    -0.46  0.79  1.26     1.32
+  BTC short           10           60m      32    -0.57  1.27  1.45     1.47
+  BTC short           15   chiusura_1m       7     0.23  0.69  0.72     0.73
+  BTC short           15   peggiore_5m       7     0.87 14.20 17.58    18.42
+  BTC short           15 avviso_orario       7    -1.62 -0.47 -0.34    -0.31
+  BTC short           15           60m       7    -2.12 -0.66 -0.46    -0.41
+  ETH  long            5   chiusura_1m     440    -0.02  0.65  1.32     2.57
+  ETH  long            5   peggiore_5m     440     0.45  2.24  4.61    11.60
+  ETH  long            5 avviso_orario     440    -0.31  2.04  5.37    16.20
+  ETH  long            5           60m     440    -0.40  2.44  5.33     8.77
+  ETH  long            8   chiusura_1m     174    -0.05  0.89  1.60     2.28
+  ETH  long            8   peggiore_5m     174     0.65  3.89  7.53    14.67
+  ETH  long            8 avviso_orario     174    -0.40  3.12  8.23    12.40
+  ETH  long            8           60m     174    -0.63  2.99  5.89     7.49
+  ETH  long           10   chiusura_1m      99    -0.02  0.93  2.23     6.28
+  ETH  long           10   peggiore_5m      99     0.82  5.25  7.19    12.77
+  ETH  long           10 avviso_orario      99    -0.88  2.51  8.36    10.45
+  ETH  long           10           60m      99    -1.25  2.59  4.59     5.75
+  ETH  long           15   chiusura_1m      34     0.13  2.13  4.98     6.34
+  ETH  long           15   peggiore_5m      34     1.19  6.38  9.20     9.97
+  ETH  long           15 avviso_orario      34    -1.86  4.98 11.90    14.21
+  ETH  long           15           60m      34    -1.24  3.15 11.45    15.16
+  ETH short            5   chiusura_1m     328    -0.02  0.62  1.34     3.40
+  ETH short            5   peggiore_5m     328     0.31  1.65  4.24     7.97
+  ETH short            5 avviso_orario     328    -0.02  2.45  4.69     6.50
+  ETH short            5           60m     328     0.02  2.46  4.94     7.79
+  ETH short            8   chiusura_1m     119    -0.01  0.49  1.90     2.33
+  ETH short            8   peggiore_5m     119     0.41  2.17  5.62     8.39
+  ETH short            8 avviso_orario     119    -0.22  1.95  2.86     3.54
+  ETH short            8           60m     119    -0.08  2.01  4.24     5.65
+  ETH short           10   chiusura_1m      63     0.02  0.98  1.74     2.41
+  ETH short           10   peggiore_5m      63     0.52  3.07  4.82     6.42
+  ETH short           10 avviso_orario      63    -0.09  1.42  2.37     3.14
+  ETH short           10           60m      63    -0.15  2.07  6.42     6.61
+  ETH short           15   chiusura_1m      16     0.16  0.73  1.28     1.41
+  ETH short           15   peggiore_5m      16     1.01  2.64  4.27     4.68
+  ETH short           15 avviso_orario      16    -0.50  3.62  3.81     3.86
+  ETH short           15           60m      16    -0.02  4.38  5.36     5.61
+
+## Q5 stress delle uscite
+                         scenario  scarto_pct campione    fin  cagr    dd   cd  sharpe
+                      base (0,1%)        0.00    BTC21  84820  43.7 -21.1 2.07    1.34
+                      base (0,1%)        0.00    ETH21  39572  26.4 -27.5 0.96    0.92
+                      base (0,1%)        0.00    BTC18 242755  43.1 -37.3 1.16    1.30
+                      base (0,1%)        0.00  BTC+ETH  62196  36.5 -20.2 1.81    1.31
+       mediana dell'avviso orario        0.00    BTC21  84820  43.7 -21.1 2.07    1.34
+       mediana dell'avviso orario        0.00    ETH21  39572  26.4 -27.5 0.96    0.92
+       mediana dell'avviso orario        0.00    BTC18 242755  43.1 -37.3 1.16    1.30
+       mediana dell'avviso orario        0.00  BTC+ETH  62196  36.5 -20.2 1.81    1.31
+95° percentile, peggiore 5 minuti        3.83    BTC21  73186  40.1 -24.1 1.66    1.23
+95° percentile, peggiore 5 minuti        3.83    ETH21  34508  23.5 -32.2 0.73    0.83
+95° percentile, peggiore 5 minuti        3.83    BTC18 194895  39.6 -39.7 1.00    1.20
+95° percentile, peggiore 5 minuti        3.83  BTC+ETH  53847  33.2 -23.0 1.45    1.20
+    95° percentile, avviso orario        2.37    BTC21  77451  41.5 -23.0 1.80    1.27
+    95° percentile, avviso orario        2.37    ETH21  36365  24.6 -30.4 0.81    0.87
+    95° percentile, avviso orario        2.37    BTC18 212022  40.9 -38.8 1.06    1.24
+    95° percentile, avviso orario        2.37  BTC+ETH  56908  34.5 -21.9 1.57    1.24
+           massimo, avviso orario       12.40    BTC21  51494  32.0 -34.2 0.94    1.00
+           massimo, avviso orario       12.40    ETH21  25013  16.9 -44.6 0.38    0.64
+           massimo, avviso orario       12.40    BTC18 115754  31.7 -45.1 0.70    0.97
+           massimo, avviso orario       12.40  BTC+ETH  38253  25.7 -31.0 0.83    0.94
+
+## Q5 perdita congiunta (% del capitale totale)
+                     gruppo  giorni  quota  mediana   p10  peggiore giorno_peggiore  peggiore_con_salto
+             tutti i giorni    2143   1.00     -9.1 -19.3     -25.3      2023-01-23               -26.6
+      entrambi in posizione     761   0.36    -16.5 -21.8     -25.3      2023-01-23               -26.6
+entrambi nello stesso verso     725   0.34    -16.2 -21.8     -25.3      2023-01-23               -26.6
+
+## Q5 stop vicini nel tempo
+ BTC  ETH  stesso_giorno  entro_7_giorni
+   4    5              1               2
+
+## Q5 stesso giorno BTC ed ETH
+  verso  soglia_pct  giorni_BTC  giorni_ETH  anche_ETH  entro_60m
+ribasso           5         248         440       0.91       0.44
+ribasso           8          72         174       0.93       0.50
+ribasso          10          41          99       0.88       0.41
+ rialzo           5         215         328       0.69       0.32
+ rialzo           8          65         119       0.68       0.31
+ rialzo          10          32          63       0.47       0.12
+
+## Q6 regole semplici
+campione                     regola  quota    fin  cagr    dd   cd  sharpe
+   BTC21                       W3.2   1.00  84820  43.7 -21.1 2.07    1.34
+   BTC21   W3.2 corretta (CENTRALE)   1.00  53977  33.1 -23.7 1.40    1.09
+   BTC21             compra e tieni   1.00  20645  13.1 -76.6 0.17    0.50
+   BTC21 compra e tieni a pari calo   0.19  13237   4.9 -21.1 0.23    0.50
+   BTC21             tendenza SMA40   1.00  31099  21.2 -54.0 0.39    0.65
+   BTC21 tendenza SMA40 a pari calo   0.37  17479   9.9 -21.1 0.47    0.65
+   ETH21                       W3.2   1.00  39572  26.4 -27.5 0.96    0.92
+   ETH21   W3.2 corretta (CENTRALE)   1.00  22941  15.2 -32.3 0.47    0.61
+   ETH21             compra e tieni   1.00  13369   5.1 -79.3 0.06    0.44
+   ETH21 compra e tieni a pari calo   0.23  14402   6.4 -27.5 0.23    0.44
+   ETH21             tendenza SMA40   1.00  19192  11.7 -58.1 0.20    0.48
+   ETH21 tendenza SMA40 a pari calo   0.39  16166   8.5 -27.5 0.31    0.48
+   BTC18                       W3.2   1.00 242755  43.1 -37.3 1.16    1.30
+   BTC18   W3.2 corretta (CENTRALE)   1.00 105010  30.2 -39.0 0.78    1.00
+   BTC18             compra e tieni   1.00  43536  18.0 -81.2 0.22    0.58
+   BTC18 compra e tieni a pari calo   0.32  24034  10.4 -37.3 0.28    0.58
+   BTC18             tendenza SMA40   1.00  58406  21.9 -60.6 0.36    0.65
+   BTC18 tendenza SMA40 a pari calo   0.55  34431  14.9 -37.3 0.40    0.65
+ BTC+ETH                       W3.2   1.00  62196  36.5 -20.2 1.81    1.31
+ BTC+ETH   W3.2 corretta (CENTRALE)   1.00  38459  25.8 -26.3 0.98    1.00
+ BTC+ETH             compra e tieni   1.00  14526   6.6 -77.0 0.09    0.42
+ BTC+ETH compra e tieni a pari calo   0.17  12726   4.2 -20.2 0.21    0.42
+ BTC+ETH             tendenza SMA40   1.00  23073  15.3 -54.5 0.28    0.54
+ BTC+ETH tendenza SMA40 a pari calo   0.31  14963   7.1 -20.2 0.35    0.54
+
+## Q6 prove a pari calo
+campione         contro  vantaggio_punti  ic_basso  ic_alto      p  vantaggio_corretto  ic_basso_c  ic_alto_c
+   BTC21 compra e tieni             38.8       6.9     66.9 0.0108                27.6        -7.2       53.4
+   BTC21 tendenza SMA40             33.8       4.5     61.2 0.0158                22.1       -10.9       47.7
+   ETH21 compra e tieni             20.0     -13.0     52.9 0.1092                 7.8       -29.3       36.8
+   ETH21 tendenza SMA40             17.9      -6.4     46.8 0.0740                 5.5       -22.4       30.7
+   BTC18 compra e tieni             32.8       2.1     72.5 0.0184                19.4       -15.2       53.6
+   BTC18 tendenza SMA40             28.2       6.7     64.8 0.0070                14.7        -9.5       46.0
+ BTC+ETH compra e tieni             32.3       5.9     59.2 0.0090                20.4        -8.0       45.6
+ BTC+ETH tendenza SMA40             29.4       7.3     53.7 0.0038                16.7        -5.4       40.0
+
