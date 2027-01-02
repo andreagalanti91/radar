@@ -1,5 +1,5 @@
 # STATO · Revisione W3.2 e avvio 2027
-**Stato: IN CORSO** · 02/01/2027
+**Stato: COMPLETATO** · 02/01/2027
 **Richiesta:** «Analisi strategia 3.2 / Ri analizza e scova punti critici» → scheda → «Procedi con tutto / 60k capitale iniziale 2027 / Perdita capiamo insieme,
 conviene SL quando conviene». Scelte: W3.2 invariata senza sì esplicito; difetti di avvisi/testi si correggono e pubblicano (A); esito negativo detto chiaro (A).
 
@@ -14,5 +14,7 @@ conviene SL quando conviene». Scelte: W3.2 invariata senza sì esplicito; difet
 6. [x] Decisioni dell'utente («Procedi in autonomia», 02/01/2027, in risposta alle tre domande): 36.000 $ assegnati (18.000 + 18.000), stop generale −35%,
    importi sul saldo vero, promemoria d'uscita attivo, avviso «segnale annullato». Codice: `radar/arresto.py`, `radar/weekly.py` (orfano), `radar/conferme.py`
    (USCITE), `radar/limiti.py` (SOGLIE −35% e −28%), `radar/journal.py`; test `tests/test_capitale_2027.py`. W3.2 identica prima e dopo (stessa impronta su tutto lo storico).
-7. [ ] Pubblicazione insieme alla navbar (`stato/STATO-navbar-glass.md`)
+7. [x] Pubblicazione insieme alla navbar (`stato/STATO-navbar-glass.md`)
 **Per tornare indietro:** variabili RADAR_CAPITAL / RADAR_ETH_CAPITAL; `conferme.USCITE = False`; `arresto.SOGLIA`.
+
+**Esito:** Pubblicata con il commit 4bc2bfe4 del 02/01/2027.

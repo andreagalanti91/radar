@@ -1,6 +1,6 @@
 # STATO: prezzi dal vivo e risultati nello Scanner
 
-**Stato: IN CORSO** · avviato il 02/01/2027
+**Stato: COMPLETATO** · avviato il 02/01/2027
 
 ## Prompt originale
 «Scanner funziona. Nelle operazioni in corso inserisci anche prezzo attuale. Performance di vicinta o perdita / Nuovi ingressi devo capire il prezzo attuale live con % performance. / Nella lista movimenti voglio performance totale e di ogni operazione» (con schermata iPhone dello Scanner › Segnali)
@@ -13,5 +13,4 @@
 - Righe blu ai lati: contorno di fuoco del pannello; resta solo con mouse e tastiera.
 - Solo interfaccia: nessuna regola di W3.2 cambia.
 
-## Prossima azione
-Codice in `radar/dashboard_template.html` (scVivo), test `tests/test_scanner_vivo.py`, render, pubblicazione.
+**Esito:** Pubblicato con il commit 4bc2bfe4 del 02/01/2027: 163 moduli di test verdi, 12 sezioni a 400 e 1280 px senza sforamenti né errori.
