@@ -1,0 +1,777 @@
+REVISIONE W3.2 · GENNAIO 2027 · tabelle (piano: PIANO.md; sezione A: aggiornamento.txt). Solo diagnosi: nessuna riga è una proposta.
+## 0. RIPRODUZIONE
+Dati fino al 2027-01-01
+  BTC18: radar.weekly 285,335 $ calo -37.3% · motore giornaliero G: scarto massimo dell'equity 3.6e-11 $ su 10.000, stesse operazioni
+  BTC21: radar.weekly 99,698 $ calo -21.1% · motore giornaliero G: scarto massimo dell'equity 8.9e-12 $ su 10.000, stesse operazioni
+  ETH21: radar.weekly 41,381 $ calo -27.5% · motore giornaliero G: scarto massimo dell'equity 4.4e-12 $ su 10.000, stesse operazioni
+  BTC21 fino al 2026-11-30: motore orario HH senza ritardi 85,186 $ contro 85,186 $, scarto massimo 0.000% · ore mancanti nelle candele a 1 minuto: 31
+  ETH21 fino al 2026-11-30: motore orario HH senza ritardi 39,813 $ contro 39,813 $, scarto massimo 0.000% · ore mancanti nelle candele a 1 minuto: 31
+
+## B1. GUADAGNO RESTITUITO (% della quota = capitale del conto all'ingresso; massimo sulle chiusure giornaliere)
+
+BTC18
+    signal  lato     uscita motivo  gg  expo  max_ch  max_int  finale  reso  quota_resa
+2018-01-07  long 2018-01-16  trail   8  0.62     0.0      0.3   -25.1  25.1         NaN
+2018-04-29  long 2018-05-14    ema  14  0.40     1.8      2.5    -3.3   5.1       280.7
+2018-10-14 short 2019-04-02  trail 169  0.59    29.2     29.8    16.7  12.6        43.0
+2019-05-12  long 2019-06-27  trail  45  1.00    87.6    100.3    51.1  36.5        41.7
+2020-02-09  long 2020-02-17   dist   7  0.93     1.6      3.1    -2.6   4.2       263.1
+2020-03-15 short 2020-04-27    ema  42  0.40     2.4      6.8   -17.9  20.3       859.5
+2020-05-03  long 2020-08-03   dist  91  0.67    21.6     24.1    16.0   5.6        26.0
+2020-10-25  long 2020-11-23   dist  28  1.00    43.3     45.4    40.8   2.5         5.8
+2020-12-13  long 2021-01-04   dist  21  1.00    71.8     81.2    71.5   0.3         0.5
+2021-01-31  long 2021-02-22   dist  21  0.72    52.4     54.5    52.1   0.2         0.5
+2021-08-01  long 2021-09-27    ema  56  0.54    17.3     17.7     4.3  13.1        75.3
+2021-10-03  long 2021-11-08   dist  35  0.68    24.9     26.4    20.9   4.0        16.1
+2022-01-02 short 2022-03-28    ema  84  0.64    16.7     19.4     1.0  15.6        93.7
+2022-08-14 short 2023-01-16    ema 154  0.56    19.7     20.2     8.3  11.4        57.8
+2023-01-22  long 2023-08-17  trail 206  0.95    36.2     37.8    13.3  22.9        63.4
+2023-10-22  long 2024-01-01   dist  70  1.00    47.0     48.9    40.5   6.6        14.0
+2024-02-11  long 2024-03-11   dist  28  1.00    42.5     44.8    42.2   0.3         0.7
+2024-09-22  long 2025-02-26  trail 156  0.91    60.8     65.9    30.8  30.1        49.4
+2025-04-27  long 2025-10-10  trail 165  0.99    32.5     34.2    11.3  21.2        65.3
+2025-11-30 short 2026-04-27    ema 147  0.89    27.8     30.0    11.9  15.9        57.3
+2026-05-24 short 2026-08-20  trail  87  1.00    24.1     24.9     5.7  18.4        76.2
+2026-08-23  long 2026-11-09    ema  77  1.00    11.2     12.3    -4.1  15.3       136.5
+2026-11-15 short     aperta aperta  46  0.97    33.2     36.4    27.0   6.2        18.6
+per lato e motivo d'uscita (chiuse; punti di quota)
+              n max_ch       finale         reso      
+                median  mean median  mean median  mean
+lato  motivo                                          
+long  dist    8   42.9  38.1   40.6  35.2    3.3   3.0
+      ema     3   11.2  10.1   -3.3  -1.0   13.1  11.1
+      trail   5   36.2  43.4   13.3  16.3   25.1  27.2
+short ema     4   18.2  16.6    4.7   0.8   15.8  15.8
+      trail   2   26.7  26.7   11.2  11.2   15.5  15.5
+operazioni chiuse arrivate ad almeno +10%: 18 su 22; parte restituita mediana 46% (da 0 a 137%); finite sotto zero: 1; finite sotto metà del massimo: 8
+
+ETH21
+    signal  lato     uscita motivo  gg  expo  max_ch  max_int  finale  reso  quota_resa
+2021-03-07  long 2021-05-17   dist  70  0.70    98.6    106.8    74.5  24.2        24.5
+2021-08-08  long 2021-09-06   dist  28  0.56    17.2     18.7    17.1   0.1         0.8
+2022-03-27  long 2022-04-18    ema  21  0.57     3.8      4.9    -5.5   9.3       245.7
+2022-08-07 short 2022-09-12   dist  35  0.42     6.6      6.8    -1.9   8.5       128.3
+2022-09-18 short 2023-01-16    ema 119  0.34     6.0      6.7    -5.4  11.4       189.9
+2023-01-22  long 2023-06-12    ema 140  0.70    20.9     21.9     5.1  15.8        75.7
+2023-10-29  long 2024-01-01   dist  63  1.00    32.3     36.1    26.6   5.6        17.4
+2024-01-21  long 2024-03-11   dist  49  1.00    58.7     62.4    57.3   1.4         2.4
+2024-06-02  long 2024-07-05  trail  32  0.94     1.9      2.5   -21.4  23.3      1213.6
+2024-11-10  long 2025-01-13  trail  63  0.80    20.4     23.1    -5.7  26.1       127.8
+2025-02-02 short 2025-05-09  trail  95  0.60    29.3     31.0     8.7  20.6        70.4
+2025-07-13  long 2025-10-10  trail  88  0.72    44.8     47.9    15.3  29.5        65.9
+2026-05-03 short 2026-08-19  trail 107  0.66    21.4     23.0     4.9  16.5        77.2
+2026-08-23  long 2026-11-02    ema  70  0.92    11.5     12.7    -7.4  18.8       164.2
+2026-11-08 short     aperta aperta  53  0.81    30.5     33.8    22.3   8.3        27.0
+per lato e motivo d'uscita (chiuse; punti di quota)
+              n max_ch       finale         reso      
+                median  mean median  mean median  mean
+lato  motivo                                          
+long  dist    4   45.5  51.7   42.0  43.9    3.5   7.8
+      ema     3   11.5  12.0   -5.5  -2.6   15.8  14.7
+      trail   3   20.4  22.4   -5.7  -3.9   26.1  26.3
+short dist    1    6.6   6.6   -1.9  -1.9    8.5   8.5
+      ema     1    6.0   6.0   -5.4  -5.4   11.4  11.4
+      trail   2   25.4  25.4    6.8   6.8   18.6  18.6
+operazioni chiuse arrivate ad almeno +10%: 10 su 14; parte restituita mediana 68% (da 1 a 164%); finite sotto zero: 2; finite sotto metà del massimo: 6
+
+BTC dal 2018 + ETH dal 2021, per motivo (medie)
+         n  max_ch  finale  reso
+motivo                          
+dist    13    39.9    35.0   4.9
+ema     11    12.6    -1.2  13.8
+trail   12    32.4     8.8  23.6
+con almeno +10% di massimo: uscite per distribuzione restituiscono in mediana 6% del massimo (11 op.), le altre 70% (17 op.)
+
+OPERAZIONI APERTE (modello, al prezzo di chiusura dell'ultimo giorno; importi su 30.000 $ per conto; i prezzi di oggi non sono definitivi)
+  BTC short dal 2026-11-16 a 65,285.70; chiusura 2027-01-01 47,381.01; esposizione 0.972; adesso +27.1% della quota (+8,115 $); massimo sulle chiusure +33.2% (+9,966 $)
+     se scatta lo stop di oggi (60,631.09, a 28.0% dal prezzo): +7.2% = +2,156 $ → si restituiscono 19.9 punti da oggi (5,958 $) e 26.0 dal massimo · se si uscisse alla media a 21 settimane (64,910.26): +0.8%
+  ETH short dal 2026-11-09 a 2,125.33; chiusura 2027-01-01 1,550.28; esposizione 0.813; adesso +22.3% della quota (+6,687 $); massimo sulle chiusure +30.5% (+9,165 $)
+     se scatta lo stop di oggi (2,012.97, a 29.8% dal prezzo): +4.5% = +1,343 $ → si restituiscono 17.8 punti da oggi (5,343 $) e 26.1 dal massimo · se si uscisse alla media a 21 settimane (1,953.68): +6.8%
+  (chi parte nel 2027 NON ha queste due posizioni: il diario delle operazioni vere è vuoto)
+
+## B2a. MASSIMA PERDITA APERTA TOCCATA E COME È FINITA (% della quota; minimi/massimi spot del giorno; costi d'uscita esclusi)
+Quota = capitale del conto dell'asset all'ingresso (30.000 $ all'avvio). Perdita sulla quota = movimento del prezzo contrario × esposizione.
+rischio = perdita sulla quota se scatta lo stop iniziale (prima dei costi). mosso = almeno una chiusura migliore dell'apertura d'ingresso (il trailing si è stretto per merito del prezzo).
+
+BTC18
+    signal  lato     uscita motivo  expo  stop_dist  rischio   mae  max_ch  finale  mosso
+2018-01-07  long 2018-01-16  trail  0.62       40.6     25.2 -25.0     0.0   -25.1  False
+2018-04-29  long 2018-05-14    ema  0.40       63.0     25.0  -5.4     1.8    -3.3   True
+2018-10-14 short 2019-04-02  trail  0.59       42.1     25.1 -12.6    29.2    16.7   True
+2019-05-12  long 2019-06-27  trail  1.00       24.0     24.0  -1.5    87.6    51.1   True
+2020-02-09  long 2020-02-17   dist  0.93       26.8     25.1  -4.8     1.6    -2.6   True
+2020-03-15 short 2020-04-27    ema  0.40       62.5     25.1 -17.8     2.4   -17.9   True
+2020-05-03  long 2020-08-03   dist  0.67       37.5     25.0  -5.9    21.6    16.0   True
+2020-10-25  long 2020-11-23   dist  1.00       20.9     21.0  -2.1    43.3    40.8   True
+2020-12-13  long 2021-01-04   dist  1.00       20.5     20.6  -1.0    71.8    71.5   True
+2021-01-31  long 2021-02-22   dist  0.72       34.9     25.0  -1.8    52.4    52.1   True
+2021-08-01  long 2021-09-27    ema  0.54       46.0     25.0  -3.5    17.3     4.3   True
+2021-10-03  long 2021-11-08   dist  0.68       36.8     25.0  -1.9    24.9    20.9   True
+2022-01-02 short 2022-03-28    ema  0.64       39.1     25.1  -0.4    16.7     1.0   True
+2022-08-14 short 2023-01-16    ema  0.56       45.0     25.1  -2.1    19.7     8.3   True
+2023-01-22  long 2023-08-17  trail  0.95       26.4     25.1 -13.2    36.2    13.3   True
+2023-10-22  long 2024-01-01   dist  1.00       17.9     17.9  -0.5    47.0    40.5   True
+2024-02-11  long 2024-03-11   dist  1.00       18.2     18.3  -1.3    42.5    42.2   True
+2024-09-22  long 2025-02-26  trail  0.91       27.4     25.1  -6.7    60.8    30.8   True
+2025-04-27  long 2025-10-10  trail  0.99       25.2     25.1  -1.1    32.5    11.3   True
+2025-11-30 short 2026-04-27    ema  0.89       28.0     25.1  -7.6    27.8    11.9   True
+2026-05-24 short 2026-08-20  trail  1.00       23.3     23.4  -1.4    24.1     5.7   True
+2026-08-23  long 2026-11-09    ema  1.00       21.3     21.4  -5.5    11.2    -4.1   True
+2026-11-15 short     aperta aperta  0.97       25.7     25.1  -0.6    33.2    27.0   True
+stop iniziale (livello mai spostato, motivo «stop»): scattato 0 volte su 22. Uscite per trailing: 7, di cui in perdita 1, di cui con il prezzo mai migliorato in chiusura 1
+   trailing in perdita: 2018-01-07 long ingresso 16,235, stop iniziale 9,595, livello scattato 9,664 (più vicino all'ingresso di 0.4% del prezzo), quota -25.1% contro -25.2% dello stop iniziale
+
+ETH21
+    signal  lato     uscita motivo  expo  stop_dist  rischio   mae  max_ch  finale  mosso
+2021-03-07  long 2021-05-17   dist  0.70       35.8     25.1  -7.7    98.6    74.5   True
+2021-08-08  long 2021-09-06   dist  0.56       44.9     25.0  -2.2    17.2    17.1   True
+2022-03-27  long 2022-04-18    ema  0.57       43.8     25.0  -6.0     3.8    -5.5   True
+2022-08-07 short 2022-09-12   dist  0.42       60.1     25.1  -8.1     6.6    -1.9   True
+2022-09-18 short 2023-01-16    ema  0.34       73.0     25.1  -8.9     6.0    -5.4   True
+2023-01-22  long 2023-06-12    ema  0.70       35.9     25.0 -11.1    20.9     5.1   True
+2023-10-29  long 2024-01-01   dist  1.00       21.1     21.2  -1.1    32.3    26.6   True
+2024-01-21  long 2024-03-11   dist  1.00       22.5     22.5 -11.8    58.7    57.3   True
+2024-06-02  long 2024-07-05  trail  0.94       26.6     25.1 -21.2     1.9   -21.4   True
+2024-11-10  long 2025-01-13  trail  0.80       31.3     25.1  -5.5    20.4    -5.7   True
+2025-02-02 short 2025-05-09  trail  0.60       41.7     25.1  -1.1    29.3     8.7   True
+2025-07-13  long 2025-10-10  trail  0.72       34.8     25.0  -1.0    44.8    15.3   True
+2026-05-03 short 2026-08-19  trail  0.66       38.1     25.1  -2.9    21.4     4.9   True
+2026-08-23  long 2026-11-02    ema  0.92       27.2     25.1 -10.9    11.5    -7.4   True
+2026-11-08 short     aperta aperta  0.81       30.7     25.1  -1.3    30.5    22.3   True
+stop iniziale (livello mai spostato, motivo «stop»): scattato 0 volte su 14. Uscite per trailing: 5, di cui in perdita 2, di cui con il prezzo mai migliorato in chiusura 0
+   trailing in perdita: 2024-06-02 long ingresso 3,785, stop iniziale 2,774, livello scattato 2,931 (più vicino all'ingresso di 4.1% del prezzo), quota -21.4% contro -25.1% dello stop iniziale
+   trailing in perdita: 2024-11-10 long ingresso 3,186, stop iniziale 2,186, livello scattato 2,969 (più vicino all'ingresso di 24.6% del prezzo), quota -5.7% contro -25.1% dello stop iniziale
+
+BTC18: operazioni CHIUSE che hanno toccato la soglia, come sono finite, e che cosa sarebbe successo uscendo lì (operazione per operazione, senza rientri)
+soglia  toccata  finite_in_guadagno  pct_recuperate  uscire_li_punti_di_quota  meglio_in  effetto_sul_finale_pct
+   -3%       11                   6            55.0                     -75.1          4                   -46.2
+   -5%        9                   5            56.0                     -85.0          2                   -51.7
+   -8%        4                   2            50.0                     -19.6          2                   -12.5
+  -10%        4                   2            50.0                     -27.6          2                   -19.9
+  -15%        2                   0             0.0                      12.7          2                    17.1
+  -20%        1                   0             0.0                       4.9          1                     6.5
+  -25%        0                   0             NaN                       0.0          0                     0.0
+
+ETH21: operazioni CHIUSE che hanno toccato la soglia, come sono finite, e che cosa sarebbe successo uscendo lì (operazione per operazione, senza rientri)
+soglia  toccata  finite_in_guadagno  pct_recuperate  uscire_li_punti_di_quota  meglio_in  effetto_sul_finale_pct
+   -3%        9                   3            33.0                    -118.4          5                   -57.0
+   -5%        9                   3            33.0                    -136.4          5                   -64.4
+   -8%        6                   2            33.0                     -75.5          1                   -46.4
+  -10%        4                   2            50.0                     -74.6          1                   -46.1
+  -15%        1                   0             0.0                       6.1          1                     7.8
+  -20%        1                   0             0.0                       1.2          1                     1.5
+  -25%        0                   0             NaN                       0.0          0                     0.0
+
+BTC18 + ETH21: operazioni CHIUSE che hanno toccato la soglia, come sono finite, e che cosa sarebbe successo uscendo lì (operazione per operazione, senza rientri)
+soglia  toccata  finite_in_guadagno  pct_recuperate  uscire_li_punti_di_quota  meglio_in  effetto_sul_finale_pct
+   -3%       20                   9            45.0                    -193.5          9                   -76.9
+   -5%       18                   8            44.0                    -221.4          7                   -82.8
+   -8%       10                   4            40.0                     -95.1          3                   -53.1
+  -10%        8                   4            50.0                    -102.2          3                   -56.8
+  -15%        3                   0             0.0                      18.9          3                    26.2
+  -20%        2                   0             0.0                       6.1          2                     8.1
+  -25%        0                   0             NaN                       0.0          0                     0.0
+
+## B2b. STESSA W3.2 CON STOP DIVERSI (stessi segnali e stessa dimensione; dopo lo stop si rientra alla prima domenica con le condizioni vere)
+Tutta la griglia, comprese le righe scomode. Una riga migliore di W3.2 NON è una proposta.
+
+BTC18 · storia piena (10.000 $)
+                                             regola  finale $  CAGR %  calo %  CAGR/calo  chiuse  in guad. %  peggiore %  stop scattati  di cui iniz./fisso
+                                         W3.2 com'è    285335    45.1   -37.3       1.21      22          77       -25.1              7                   0
+    senza stop iniziale (trailing dal primo giorno)    285335    45.1   -37.3       1.21      22          77       -25.1              7                   0
+solo trailing in guadagno (nessuno stop in perdita)    263940    43.9   -37.3       1.18      22          77       -30.7              6                   0
+               senza trailing (stop iniziale fermo)    192665    38.9   -52.3       0.74      22          73       -25.3              1                   1
+                              senza nessuno dei due    178841    37.8   -52.3       0.72      22          73       -30.7              0                   0
+                          stop fisso −5% + trailing    140259    34.1   -39.8       0.86      35          43        -5.3             24                  19
+                          stop fisso −8% + trailing    179778    37.9   -44.8       0.84      29          55        -8.3             14                   9
+                         stop fisso −10% + trailing    165189    36.6   -42.2       0.87      28          57       -10.3             13                   8
+                         stop fisso −15% + trailing    265501    44.0   -39.3       1.12      24          71       -15.4              9                   3
+                         stop fisso −20% + trailing    304072    46.1   -37.3       1.24      22          77       -20.1              7                   1
+                      stop fisso −5% senza trailing     94113    28.3   -54.2       0.52      35          40        -5.3             19                  19
+                      stop fisso −8% senza trailing    121172    31.9   -58.0       0.55      29          52        -8.3              9                   9
+                     stop fisso −10% senza trailing    111339    30.7   -56.0       0.55      28          54       -10.3              8                   8
+                     stop fisso −15% senza trailing    179899    37.9   -53.8       0.70      24          67       -15.4              3                   3
+                     stop fisso −20% senza trailing    206034    40.0   -52.3       0.76      22          73       -20.1              1                   1
+
+BTC21 · storia piena (10.000 $)
+                                             regola  finale $  CAGR %  calo %  CAGR/calo  chiuse  in guad. %  peggiore %  stop scattati  di cui iniz./fisso
+                                         W3.2 com'è     99698    46.7   -21.1       2.21      13          92        -4.1              4                   0
+    senza stop iniziale (trailing dal primo giorno)     99698    46.7   -21.1       2.21      13          92        -4.1              4                   0
+solo trailing in guadagno (nessuno stop in perdita)     99698    46.7   -21.1       2.21      13          92        -4.1              4                   0
+               senza trailing (stop iniziale fermo)     93485    45.2   -22.8       1.98      13          85        -4.0              0                   0
+                              senza nessuno dei due     93485    45.2   -22.8       1.98      13          85        -4.0              0                   0
+                          stop fisso −5% + trailing     45902    28.9   -31.0       0.93      20          50        -5.3             13                  10
+                          stop fisso −8% + trailing     67921    37.6   -30.2       1.25      15          73        -8.3              6                   3
+                         stop fisso −10% + trailing     63583    36.1   -34.6       1.04      15          73       -10.3              6                   3
+                         stop fisso −15% + trailing     99698    46.7   -21.1       2.21      13          92        -4.1              4                   0
+                         stop fisso −20% + trailing     99698    46.7   -21.1       2.21      13          92        -4.1              4                   0
+                      stop fisso −5% senza trailing     42540    27.3   -31.0       0.88      20          45        -5.3             10                  10
+                      stop fisso −8% senza trailing     63230    36.0   -30.2       1.19      15          67        -8.3              3                   3
+                     stop fisso −10% senza trailing     59191    34.5   -34.6       1.00      15          67       -10.3              3                   3
+                     stop fisso −15% senza trailing     93485    45.2   -22.8       1.98      13          85        -4.0              0                   0
+                     stop fisso −20% senza trailing     93485    45.2   -22.8       1.98      13          85        -4.0              0                   0
+
+ETH21 · storia piena (10.000 $)
+                                             regola  finale $  CAGR %  calo %  CAGR/calo  chiuse  in guad. %  peggiore %  stop scattati  di cui iniz./fisso
+                                         W3.2 com'è     41381    26.7   -27.5       0.97      14          57       -21.4              5                   0
+    senza stop iniziale (trailing dal primo giorno)     41381    26.7   -27.5       0.97      14          57       -21.4              5                   0
+solo trailing in guadagno (nessuno stop in perdita)     38362    25.1   -31.9       0.79      14          57       -21.4              3                   0
+               senza trailing (stop iniziale fermo)     35243    23.4   -31.9       0.73      14          50       -21.4              0                   0
+                              senza nessuno dei due     35243    23.4   -31.9       0.73      14          50       -21.4              0                   0
+                          stop fisso −5% + trailing     24455    16.1   -30.8       0.52      22          32        -5.3             16                  13
+                          stop fisso −8% + trailing     29832    20.0   -39.4       0.51      18          39        -8.3             11                   7
+                         stop fisso −10% + trailing     33860    22.5   -26.5       0.85      16          44       -10.3              8                   4
+                         stop fisso −15% + trailing     44627    28.3   -23.4       1.21      14          57       -15.3              5                   1
+                         stop fisso −20% + trailing     42000    27.0   -26.4       1.02      14          57       -20.2              5                   1
+                      stop fisso −5% senza trailing     21853    13.9   -30.8       0.45      22          27        -5.3             14                  14
+                      stop fisso −8% senza trailing     26215    17.4   -39.4       0.44      18          33        -8.3              8                   8
+                     stop fisso −10% senza trailing     30567    20.5   -28.9       0.71      16          38       -10.3              4                   4
+                     stop fisso −15% senza trailing     38010    24.9   -28.9       0.86      14          50       -15.3              1                   1
+                     stop fisso −20% senza trailing     35772    23.7   -30.9       0.77      14          50       -20.2              1                   1
+
+BTC18 · senza uscite per distribuzione (10.000 $)
+                                             regola  finale $  CAGR %  calo %  CAGR/calo  chiuse  in guad. %  peggiore %  stop scattati  di cui iniz./fisso
+                                         W3.2 com'è    149642    35.1   -45.4       0.77      20          75       -25.1             12                   0
+    senza stop iniziale (trailing dal primo giorno)    149642    35.1   -45.4       0.77      20          75       -25.1             12                   0
+solo trailing in guadagno (nessuno stop in perdita)    138421    33.9   -45.4       0.75      20          75       -30.7             11                   0
+               senza trailing (stop iniziale fermo)     89691    27.6   -58.5       0.47      18          67       -25.3              1                   1
+                              senza nessuno dei due     83255    26.6   -58.5       0.45      18          67       -30.7              0                   0
+                          stop fisso −5% + trailing     79879    26.0   -41.4       0.63      33          39        -5.3             30                  20
+                          stop fisso −8% + trailing    101997    29.4   -48.1       0.61      27          52        -8.3             20                  10
+                         stop fisso −10% + trailing     91681    27.9   -46.7       0.60      26          54       -10.3             19                   9
+                         stop fisso −15% + trailing    139161    34.0   -47.2       0.72      22          68       -15.4             15                   4
+                         stop fisso −20% + trailing    159468    36.0   -45.4       0.79      20          75       -20.1             12                   1
+                      stop fisso −5% senza trailing     44463    18.0   -55.4       0.33      31          29        -5.3             21                  21
+                      stop fisso −8% senza trailing     55250    20.9   -60.5       0.35      25          40        -8.3             11                  11
+                     stop fisso −10% senza trailing     54852    20.8   -59.5       0.35      24          46       -10.3              9                   9
+                     stop fisso −15% senza trailing     83700    26.6   -59.8       0.45      20          60       -15.4              4                   4
+                     stop fisso −20% senza trailing     95914    28.6   -58.5       0.49      18          67       -20.1              1                   1
+
+BTC21 · senza uscite per distribuzione (10.000 $)
+                                             regola  finale $  CAGR %  calo %  CAGR/calo  chiuse  in guad. %  peggiore %  stop scattati  di cui iniz./fisso
+                                         W3.2 com'è     58645    34.3   -24.6       1.40      13          92        -4.1              8                   0
+    senza stop iniziale (trailing dal primo giorno)     58645    34.3   -24.6       1.40      13          92        -4.1              8                   0
+solo trailing in guadagno (nessuno stop in perdita)     58645    34.3   -24.6       1.40      13          92        -4.1              8                   0
+               senza trailing (stop iniziale fermo)     49367    30.5   -39.2       0.78      12          83        -4.0              0                   0
+                              senza nessuno dei due     49367    30.5   -39.2       0.78      12          83        -4.0              0                   0
+                          stop fisso −5% + trailing     27001    18.0   -33.1       0.54      20          50        -5.3             17                  10
+                          stop fisso −8% + trailing     39953    26.0   -32.2       0.81      15          73        -8.3             10                   3
+                         stop fisso −10% + trailing     37401    24.6   -36.6       0.67      15          73       -10.3             10                   3
+                         stop fisso −15% + trailing     58645    34.3   -24.6       1.40      13          92        -4.1              8                   0
+                         stop fisso −20% + trailing     58645    34.3   -24.6       1.40      13          92        -4.1              8                   0
+                      stop fisso −5% senza trailing     19303    11.6   -52.8       0.22      19          32        -5.3             12                  12
+                      stop fisso −8% senza trailing     30231    20.3   -49.7       0.41      14          57        -8.3              4                   4
+                     stop fisso −10% senza trailing     31258    20.9   -48.0       0.44      14          64       -10.3              3                   3
+                     stop fisso −15% senza trailing     49367    30.5   -39.2       0.78      12          83        -4.0              0                   0
+                     stop fisso −20% senza trailing     49367    30.5   -39.2       0.78      12          83        -4.0              0                   0
+
+ETH21 · senza uscite per distribuzione (10.000 $)
+                                             regola  finale $  CAGR %  calo %  CAGR/calo  chiuse  in guad. %  peggiore %  stop scattati  di cui iniz./fisso
+                                         W3.2 com'è     31082    20.8   -39.7       0.52      12          58       -21.4              8                   0
+    senza stop iniziale (trailing dal primo giorno)     31082    20.8   -39.7       0.52      12          58       -21.4              8                   0
+solo trailing in guadagno (nessuno stop in perdita)     32941    22.0   -43.4       0.51      12          67       -21.4              6                   0
+               senza trailing (stop iniziale fermo)     17636     9.9   -50.2       0.20      12          58       -21.4              0                   0
+                              senza nessuno dei due     17636     9.9   -50.2       0.20      12          58       -21.4              0                   0
+                          stop fisso −5% + trailing     21059    13.2   -36.3       0.36      18          33        -5.3             16                  11
+                          stop fisso −8% + trailing     27837    18.6   -41.4       0.45      14          43        -8.3             11                   4
+                         stop fisso −10% + trailing     28926    19.4   -36.4       0.53      13          46       -10.3             10                   3
+                         stop fisso −15% + trailing     33520    22.3   -35.0       0.64      12          58       -15.3              8                   1
+                         stop fisso −20% + trailing     31546    21.1   -38.8       0.54      12          58       -20.2              8                   1
+                      stop fisso −5% senza trailing     12240     3.4   -53.0       0.06      18          22        -5.3             13                  13
+                      stop fisso −8% senza trailing     16297     8.5   -55.7       0.15      14          43        -8.3              5                   5
+                     stop fisso −10% senza trailing     17397     9.7   -51.9       0.19      13          46       -10.3              3                   3
+                     stop fisso −15% senza trailing     19020    11.3   -50.2       0.23      12          58       -15.3              1                   1
+                     stop fisso −20% senza trailing     17900    10.2   -50.2       0.20      12          58       -20.2              1                   1
+
+## B3. QUANTA PERDITA SCEGLIERE (rischio allo stop iniziale in % della quota; R_LONG = R_SHORT; 25% = W3.2)
+«due stop» = perdita in $ se scattano insieme i due stop iniziali con 30.000 $ + 30.000 $ (costi inclusi, esecuzione al livello): massimo teorico e, fra parentesi, la mediana delle distanze vere agli ingressi passati
+(l'esposizione non supera 1: se lo stop è più vicino del rischio scelto si perde meno). «calo su 60.000 $» = calo percentuale massimo × 60.000.
+
+STORIA PIENA
+   R            serie  finale 10k  CAGR  calo  CAGR_calo esposizione media peggior serie perse calo su 60.000 $      due stop $
+  5% BTC+ETH dal 2021       16085   8.2  -5.0       1.65                                                  2,993   3,056 (3,033)
+7.5% BTC+ETH dal 2021       20163  12.4  -7.3       1.71                                                  4,355   4,584 (4,550)
+ 10% BTC+ETH dal 2021       25108  16.6  -9.4       1.76                                                  5,641   6,112 (6,067)
+ 15% BTC+ETH dal 2021       38260  25.1 -13.4       1.88                                                  8,019   9,168 (9,100)
+ 20% BTC+ETH dal 2021       54729  32.8 -16.9       1.93                                                 10,161 12,203 (12,124)
+ 25% BTC+ETH dal 2021       70539  38.5 -20.2       1.91                                                 12,113 15,202 (15,138)
+  5%            BTC18       24377  10.4 -10.7       0.97              0.17           -5.6% (2)                                 
+7.5%            BTC18       36818  15.6 -15.2       1.03              0.26           -8.4% (2)                                 
+ 10%            BTC18       54533  20.7 -19.2       1.08              0.35          -11.2% (2)                                 
+ 15%            BTC18      113536  31.0 -26.3       1.18              0.52          -16.7% (2)                                 
+ 20%            BTC18      208598  40.2 -32.3       1.24              0.68          -22.1% (2)                                 
+ 25%            BTC18      285335  45.1 -37.3       1.21               0.8          -27.5% (2)                                 
+  5%            BTC21       17711  10.0  -5.4       1.86              0.18           -1.0% (1)                                 
+7.5%            BTC21       23208  15.1  -7.6       1.98              0.28           -1.4% (1)                                 
+ 10%            BTC21       30132  20.2  -9.8       2.07              0.37           -1.9% (1)                                 
+ 15%            BTC21       49548  30.6 -13.9       2.20              0.55           -2.9% (1)                                 
+ 20%            BTC21       74263  39.7 -17.7       2.24              0.72           -3.9% (1)                                 
+ 25%            BTC21       99698  46.7 -21.1       2.21              0.85           -4.1% (1)                                 
+  5%            ETH21       14460   6.3  -6.1       1.04              0.15           -5.4% (2)                                 
+7.5%            ETH21       17119   9.4  -8.8       1.07              0.22           -8.0% (2)                                 
+ 10%            ETH21       20084  12.3 -11.4       1.08              0.29          -10.6% (2)                                 
+ 15%            ETH21       26973  18.0 -16.9       1.06              0.44          -15.8% (2)                                 
+ 20%            ETH21       35195  23.3 -22.3       1.05              0.59          -20.9% (2)                                 
+ 25%            ETH21       41381  26.7 -27.5       0.97              0.71          -25.9% (2)                                 
+
+SENZA USCITE PER DISTRIBUZIONE (non scattano su nessun long dal 11/03/2024)
+   R            serie  finale 10k  CAGR  calo  CAGR_calo esposizione media peggior serie perse calo su 60.000 $      due stop $
+  5% BTC+ETH dal 2021       14527   6.4  -9.0       0.71                                                  5,418   3,056 (3,033)
+7.5% BTC+ETH dal 2021       17307   9.6 -12.6       0.76                                                  7,575   4,584 (4,550)
+ 10% BTC+ETH dal 2021       20489  12.7 -15.8       0.80                                                  9,476   6,112 (6,067)
+ 15% BTC+ETH dal 2021       28268  18.9 -21.2       0.89                                                 12,711   9,168 (9,100)
+ 20% BTC+ETH dal 2021       37197  24.5 -25.4       0.96                                                 15,237 12,203 (12,124)
+ 25% BTC+ETH dal 2021       44863  28.4 -27.8       1.02                                                 16,657 15,202 (15,140)
+  5%            BTC18       21220   8.7 -13.0       0.67              0.17           -6.5% (2)                                 
+7.5%            BTC18       29533  12.8 -18.4       0.69              0.25           -9.7% (2)                                 
+ 10%            BTC18       40153  16.7 -23.3       0.72              0.33          -12.8% (2)                                 
+ 15%            BTC18       70072  24.2 -31.9       0.76               0.5          -18.9% (2)                                 
+ 20%            BTC18      109362  30.4 -39.3       0.78              0.66          -24.7% (2)                                 
+ 25%            BTC18      149642  35.1 -45.4       0.77              0.78          -30.4% (2)                                 
+  5%            BTC21       15312   7.4  -7.1       1.04              0.18           -1.0% (1)                                 
+7.5%            BTC21       18788  11.1 -10.1       1.10              0.28           -1.4% (1)                                 
+ 10%            BTC21       22933  14.8 -12.8       1.16              0.37           -1.9% (1)                                 
+ 15%            BTC21       33677  22.4 -17.4       1.29              0.55           -2.9% (1)                                 
+ 20%            BTC21       46275  29.1 -21.3       1.37              0.72           -3.9% (1)                                 
+ 25%            BTC21       58645  34.3 -24.6       1.40              0.85           -4.1% (1)                                 
+  5%            ETH21       13743   5.4 -12.6       0.43              0.15           -5.4% (2)                                 
+7.5%            ETH21       15826   8.0 -17.5       0.45              0.22           -8.0% (2)                                 
+ 10%            ETH21       18045  10.3 -21.8       0.47              0.29          -10.6% (2)                                 
+ 15%            ETH21       22860  14.8 -29.1       0.51              0.44          -15.8% (2)                                 
+ 20%            ETH21       28119  18.8 -35.3       0.53              0.59          -20.9% (2)                                 
+ 25%            ETH21       31082  20.8 -39.7       0.52              0.72          -25.9% (2)                                 
+
+## B4. ESECUZIONE A MANO (BTC ed ETH dal 2021 al 30/11/2026, dove finiscono le candele a 1 minuto; 10.000 $)
+asset                                               caso  finale $  contro W3.2 %  CAGR %  calo %  chiuse  ingressi annullati  peggiore %
+  BTC                               W3.2, tutto puntuale     85186            0.0    43.7   -21.1      13                   0        -4.1
+  BTC                  ingressi e uscite del lunedì +6 h     79570           -6.6    42.0   -25.2      13                   0        -3.9
+  BTC                 ingressi e uscite del lunedì +12 h     79034           -7.2    41.9   -25.1      13                   0        -5.6
+  BTC                 ingressi e uscite del lunedì +24 h     73100          -14.2    40.0   -24.9      13                   0        -5.0
+  BTC                 ingressi e uscite del lunedì +48 h     61514          -27.8    36.0   -20.6      13                   0        -6.4
+  BTC             ingressi e uscite del lunedì +7 giorni     33736          -60.4    22.8   -26.8      13                   0        -8.4
+  BTC                                solo ingressi +24 h     67490          -20.8    38.1   -24.9      13                   0        -5.6
+  BTC                            solo ingressi +7 giorni     37984          -55.4    25.3   -26.6      13                   0        -7.2
+  BTC                                  solo uscite +24 h     92227            8.3    45.6   -21.1      13                   0        -3.4
+  BTC                              solo uscite +7 giorni     75453          -11.4    40.8   -22.0      13                   0        -8.5
+  BTC  stop come ordine, livello nuovo spostato 1 h dopo     85186            0.0    43.7   -21.1      13                   0        -4.1
+  BTC  stop come ordine, livello nuovo spostato 8 h dopo     85186            0.0    43.7   -21.1      13                   0        -4.1
+  BTC stop come ordine, livello nuovo spostato 24 h dopo     85186            0.0    43.7   -21.1      13                   0        -4.1
+  BTC      nessun ordine: avviso letto 1 h dopo il tocco     93011            9.2    45.8   -20.0      13                   0        -4.1
+  BTC      nessun ordine: avviso letto 8 h dopo il tocco     88281            3.6    44.5   -21.4      13                   0        -4.1
+  BTC     nessun ordine: avviso letto 24 h dopo il tocco     84024           -1.4    43.3   -23.4      13                   0        -4.1
+  BTC        realistico: +8 h su tutto, stop come ordine     82534           -3.1    42.9   -24.7      13                   0        -4.8
+  BTC              peggio: +24 h su tutto, nessun ordine     72370          -15.0    39.8   -24.4      13                   0        -5.0
+  BTC      short eseguiti sul perpetuo (ordine e prezzi)     84229           -1.1    43.4   -21.2      13                   0        -4.1
+  ETH                               W3.2, tutto puntuale     39813            0.0    26.3   -27.5      14                   0       -21.4
+  ETH                  ingressi e uscite del lunedì +6 h     33789          -15.1    22.9   -33.2      14                   0       -22.1
+  ETH                 ingressi e uscite del lunedì +12 h     34249          -14.0    23.2   -32.6      14                   0       -22.0
+  ETH                 ingressi e uscite del lunedì +24 h     37455           -5.9    25.0   -30.5      14                   0       -21.1
+  ETH                 ingressi e uscite del lunedì +48 h     34442          -13.5    23.3   -30.5      14                   0       -22.0
+  ETH             ingressi e uscite del lunedì +7 giorni     21266          -46.6    13.6   -33.6      14                   0       -20.0
+  ETH                                solo ingressi +24 h     37868           -4.9    25.3   -30.5      14                   0       -21.1
+  ETH                            solo ingressi +7 giorni     29026          -27.1    19.8   -26.5      14                   0       -20.0
+  ETH                                  solo uscite +24 h     39358           -1.1    26.1   -27.5      14                   0       -21.4
+  ETH                              solo uscite +7 giorni     29511          -25.9    20.1   -33.9      14                   0       -21.4
+  ETH  stop come ordine, livello nuovo spostato 1 h dopo     39813            0.0    26.3   -27.5      14                   0       -21.4
+  ETH  stop come ordine, livello nuovo spostato 8 h dopo     39813            0.0    26.3   -27.5      14                   0       -21.4
+  ETH stop come ordine, livello nuovo spostato 24 h dopo     39813            0.0    26.3   -27.5      14                   0       -21.4
+  ETH      nessun ordine: avviso letto 1 h dopo il tocco     42033            5.6    27.5   -26.2      14                   0       -21.7
+  ETH      nessun ordine: avviso letto 8 h dopo il tocco     43082            8.2    28.0   -25.8      14                   0       -21.8
+  ETH     nessun ordine: avviso letto 24 h dopo il tocco     42631            7.1    27.8   -24.9      14                   0       -20.2
+  ETH        realistico: +8 h su tutto, stop come ordine     36162           -9.2    24.3   -30.9      14                   0       -22.1
+  ETH              peggio: +24 h su tutto, nessun ordine     40822            2.5    26.9   -27.6      14                   0       -19.9
+  ETH      short eseguiti sul perpetuo (ordine e prezzi)     39761           -0.1    26.3   -27.5      14                   0       -21.4
+
+BTC + ETH insieme (30.000 + 30.000 $)
+                                              caso 60.000 $ diventano  CAGR %  calo %
+                              W3.2, tutto puntuale            374,998    36.3   -20.2
+                 ingressi e uscite del lunedì +6 h            340,075    34.1   -23.1
+                ingressi e uscite del lunedì +12 h            339,849    34.1   -22.9
+                ingressi e uscite del lunedì +24 h            331,665    33.5   -22.6
+                ingressi e uscite del lunedì +48 h            287,866    30.4   -20.1
+            ingressi e uscite del lunedì +7 giorni            165,006    18.7   -22.8
+                               solo ingressi +24 h            316,072    32.5   -22.5
+                           solo ingressi +7 giorni            201,028    22.7   -23.2
+                                 solo uscite +24 h            394,754    37.5   -20.2
+                             solo uscite +7 giorni            314,891    32.4   -21.7
+ stop come ordine, livello nuovo spostato 1 h dopo            374,998    36.3   -20.2
+ stop come ordine, livello nuovo spostato 8 h dopo            374,998    36.3   -20.2
+stop come ordine, livello nuovo spostato 24 h dopo            374,998    36.3   -20.2
+     nessun ordine: avviso letto 1 h dopo il tocco            405,133    38.1   -20.0
+     nessun ordine: avviso letto 8 h dopo il tocco            394,090    37.5   -21.6
+    nessun ordine: avviso letto 24 h dopo il tocco            379,964    36.7   -23.5
+       realistico: +8 h su tutto, stop come ordine            356,089    35.2   -22.6
+             peggio: +24 h su tutto, nessun ordine            339,577    34.1   -24.4
+     short eseguiti sul perpetuo (ordine e prezzi)            371,971    36.2   -20.2
+
+Perché l'avviso costa o rende: differenza per operazione uscita dallo stop (punti di quota, avviso letto 1, 8 e 24 ore dopo contro ordine in exchange)
+BTC21
+   segnale  lato     uscita  ordine  avviso 1 h  avviso 8 h  avviso 24 h
+2023-01-22  long 2023-08-17    13.3         3.4         1.9          0.3
+2024-09-22  long 2025-02-26    30.8        -2.1        -1.5         -1.0
+2025-04-27  long 2025-10-10    11.3         9.4         8.0          6.4
+2026-05-24 short 2026-08-20     5.7        -0.6        -4.0         -6.6
+ETH21
+   segnale  lato     uscita  ordine  avviso 1 h  avviso 8 h  avviso 24 h
+2024-06-02  long 2024-07-05   -21.4        -0.3        -0.4          1.2
+2024-11-10  long 2025-01-13    -5.7         2.0         4.1          5.6
+2025-02-02 short 2025-05-09     8.7         2.5         3.4          1.6
+2025-07-13  long 2025-10-10    15.3         5.7         4.1          2.8
+2026-05-03 short 2026-08-19     4.9        -3.6        -2.5         -4.5
+
+Perché spostare tardi lo stop non cambia nulla, e quanto scivola un ordine vero: ultimo cambio del livello prima del tocco, e prezzi nel MINUTO del tocco (spot per i long, perpetuo per gli short)
+BTC21
+    uscita  lato  livello  giorni dall'ultimo spostamento ora UTC del tocco  chiusura del minuto contro il livello %  estremo del minuto %  estremo nei 15 min dopo %
+2023-08-17  long  25992.3                               3             21:44                                    -3.09                 -3.09                      -3.18
+2025-02-26  long  85341.4                              70             18:29                                    -0.22                 -0.22                      -2.25
+2025-10-10  long 104819.8                               3             21:19                                    -0.81                 -0.97                      -2.69
+2026-08-20 short  73213.4                               3             23:25                                     0.10                 -0.12                      -0.25
+ETH21
+    uscita  lato  livello  giorni dall'ultimo spostamento ora UTC del tocco  chiusura del minuto contro il livello %  estremo del minuto %  estremo nei 15 min dopo %
+2024-07-05  long   2931.2                               4             02:59                                    -0.04                 -0.89                      -1.41
+2025-01-13  long   2968.7                              37             14:34                                    -0.38                 -0.93                      -1.64
+2025-05-09 short   2459.5                               4             08:32                                     0.59                 -0.07                      -1.27
+2025-10-10  long   3617.7                              18             21:16                                    -0.68                 -0.77                      -5.05
+2026-08-19 short   2160.3                               2             20:50                                    -1.01                 -1.61                      -5.23
+  (lo storico mette 0,10% di scivolamento; negativo = peggio del livello)
+
+Ritardo sugli ingressi/uscite del lunedì: effetto per operazione a +24 h (punti di quota)
+  BTC21: 21-01-31 -8.7 · 21-08-01 -0.3 · 21-10-03 +4.0 · 22-01-02 -1.5 · 22-08-14 -1.5 · 23-01-22 -1.0 · 23-10-22 -7.4 · 24-02-11 +1.6 · 24-09-22 +0.5 · 25-04-27 -1.5 · 25-11-30 -2.3 · 26-05-24 +0.3 · 26-08-23 -0.9 · 26-11-15 -0.6
+  ETH21: 21-03-07 -22.5 · 21-08-08 -3.8 · 22-03-27 +0.6 · 22-08-07 +3.0 · 22-09-18 +0.6 · 23-01-22 -0.4 · 23-10-29 +2.9 · 24-01-21 +17.7 · 24-06-02 +0.3 · 24-11-10 -4.1 · 25-02-02 +0.2 · 25-07-13 -1.2 · 26-05-03 +0.6 · 26-08-23 -1.5 · 26-11-08 +0.2
+
+Costi e scivolamento (motore giornaliero, tutta la storia fino a oggi)
+serie                         costi  finale $  CAGR %  calo %
+BTC18 ×1 commissioni e scivolamento    285335    45.1   -37.3
+BTC18 ×2 commissioni e scivolamento    267665    44.1   -37.8
+BTC18          ×2 solo scivolamento    275516    44.6   -37.6
+BTC18 ×4 commissioni e scivolamento    235458    42.1   -39.0
+BTC18          ×4 solo scivolamento    256864    43.4   -38.2
+BTC21 ×1 commissioni e scivolamento     99698    46.7   -21.1
+BTC21 ×2 commissioni e scivolamento     95838    45.8   -21.4
+BTC21          ×2 solo scivolamento     97542    46.2   -21.3
+BTC21 ×4 commissioni e scivolamento     88540    43.8   -22.0
+BTC21          ×4 solo scivolamento     93365    45.1   -21.6
+ETH21 ×1 commissioni e scivolamento     41381    26.7   -27.5
+ETH21 ×2 commissioni e scivolamento     39834    25.9   -28.0
+ETH21          ×2 solo scivolamento     40542    26.3   -27.7
+ETH21 ×4 commissioni e scivolamento     36903    24.3   -29.0
+ETH21          ×4 solo scivolamento     38913    25.4   -28.2
+
+Funding vero (tassi Binance; BTC prima di settembre 2019 non c'è e vale zero; gennaio 2027 è di Coinalyze, non definitivo)
+  BTC18: short, funding incassato (+) o pagato (−) in punti di quota per operazione: 18-10-14 +0.0, 20-03-15 -0.3, 22-01-02 +0.6, 22-08-14 +0.6, 25-11-30 +0.6, 26-05-24 +1.0, 26-11-15 +0.4 · somma +2.9
+     se i long si facessero sul perpetuo invece che in spot: 18-01-07 +0.0, 18-04-29 +0.0, 19-05-12 +0.0, 20-02-09 -1.7, 20-05-03 -2.9, 20-10-25 -1.4, 20-12-13 -3.2, 21-01-31 -6.6, 21-08-01 -1.4, 21-10-03 -2.4, 23-01-22 -4.6, 23-10-22 -3.9, 24-02-11 -3.1, 24-09-22 -5.6, 25-04-27 -3.2, 26-08-23 -1.3 · finale 208,267 $ contro 285,335 $, calo -38.5% contro -37.3%
+  BTC21: short, funding incassato (+) o pagato (−) in punti di quota per operazione: 22-01-02 +0.6, 22-08-14 +0.6, 25-11-30 +0.6, 26-05-24 +1.0, 26-11-15 +0.4 · somma +3.3
+     se i long si facessero sul perpetuo invece che in spot: 21-01-31 -6.7, 21-08-01 -1.4, 21-10-03 -2.4, 23-01-22 -4.6, 23-10-22 -3.9, 24-02-11 -3.1, 24-09-22 -5.6, 25-04-27 -3.2, 26-08-23 -1.3 · finale 77,749 $ contro 99,698 $, calo -21.5% contro -21.1%
+  ETH21: short, funding incassato (+) o pagato (−) in punti di quota per operazione: 22-08-07 -0.1, 22-09-18 +0.3, 25-02-02 +0.3, 26-05-03 +0.5, 26-11-08 +0.3 · somma +1.3
+     se i long si facessero sul perpetuo invece che in spot: 21-03-07 -10.4, 21-08-08 -1.3, 22-03-27 -0.2, 23-01-22 -2.0, 23-10-29 -3.7, 24-01-21 -3.9, 24-06-02 -0.8, 24-11-10 -2.4, 25-07-13 -1.4, 26-08-23 -0.8 · finale 33,985 $ contro 41,381 $, calo -29.9% contro -27.5%
+
+## B5. DIPENDENZA DAI DATI (decisioni settimanali dal 03/01/2021; la posizione di partenza è sempre quella vera)
+«fermo» = le righe degli ultimi n giorni, domenica compresa, non ci sono. «vuoto» = la riga c'è ma i volumi no (i giorni dopo sono regolari).
+asset                                scenario  domeniche  diverse ingressi persi  ingressi falsi  lato opposto uscite perse  uscite false  altro motivo
+  BTC                  perp fermo da 3 giorni        313        3        0 su 14               3             0       0 su 9             0             0
+  BTC                  perp fermo da 7 giorni        313       10        4 su 14               3             0       2 su 9             1             0
+  BTC                 perp fermo da 30 giorni        313       18       14 su 14               0             0       4 su 9             0             0
+  BTC    perp: 1 giorno vuoto, 7 giorni prima        313       13        5 su 14               4             0       2 su 9             2             0
+  BTC  perp: 3 giorni vuoti, 7-9 giorni prima        313       18       14 su 14               0             0       4 su 9             0             0
+  BTC perp: 7 giorni vuoti, 7-13 giorni prima        313       18       14 su 14               0             0       4 su 9             0             0
+  BTC               funding fermo da 3 giorni        313        3        0 su 14               0             0       0 su 9             3             0
+  BTC               funding fermo da 7 giorni        313        3        0 su 14               0             0       3 su 9             0             0
+  BTC              funding fermo da 30 giorni        313        4        0 su 14               0             0       4 su 9             0             0
+  ETH                  perp fermo da 3 giorni        313        3        1 su 15               2             0       0 su 9             0             0
+  ETH                  perp fermo da 7 giorni        313       12        7 su 15               2             0       2 su 9             1             0
+  ETH                 perp fermo da 30 giorni        313       20       15 su 15               0             0       5 su 9             0             0
+  ETH    perp: 1 giorno vuoto, 7 giorni prima        313       13        7 su 15               3             0       2 su 9             1             0
+  ETH  perp: 3 giorni vuoti, 7-9 giorni prima        313       20       15 su 15               0             0       5 su 9             0             0
+  ETH perp: 7 giorni vuoti, 7-13 giorni prima        313       20       15 su 15               0             0       5 su 9             0             0
+  ETH               funding fermo da 3 giorni        313        2        0 su 15               0             0       1 su 9             1             0
+  ETH               funding fermo da 7 giorni        313        5        0 su 15               0             0       5 su 9             0             0
+  ETH              funding fermo da 30 giorni        313        5        0 su 15               0             0       5 su 9             0             0
+Con il perp fermo da 7 giorni il flusso della domenica non risulta mancante (mancante nel 0% delle domeniche): resample(...).last() in weekly_bars (radar/weekly.py) riprende l'ultimo valore valido della settimana, cioè il flusso di una settimana prima, e decide con quello.
+
+UN SOLO GIORNO VUOTO nel perp (dati prima e dopo regolari), secondo quanti giorni prima della domenica cade: il flusso è una somma a 14 giorni, quindi un giorno vuoto lo toglie per 14 giorni
+asset  giorni prima  flusso mancante %  flusso vecchio %  decisioni diverse  ingressi persi  ingressi falsi  uscite perse  somma dei risultati persi %
+  BTC             1                  0               100                  2               0               2             0                            0
+  BTC             2                  0               100                  3               0               3             0                            0
+  BTC             3                  0               100                  5               1               4             0                            8
+  BTC             4                  0               100                  9               3               5             1                           15
+  BTC             5                  0               100                 10               3               4             2                           15
+  BTC             6                  0               100                 10               4               3             2                           11
+  BTC             7                  0               100                 13               5               4             2                           63
+  BTC             8                100                 0                 18              14               0             4                          265
+  BTC             9                100                 0                 18              14               0             4                          265
+  BTC            10                100                 0                 18              14               0             4                          265
+  BTC            11                100                 0                 18              14               0             4                          265
+  BTC            12                100                 0                 18              14               0             4                          265
+  BTC            13                100                 0                 18              14               0             4                          265
+  BTC            14                100                 0                 18              14               0             4                          265
+  BTC            15                100                 0                 18              14               0             4                          265
+  BTC            16                  0               100                  1               0               0             1                            0
+  ETH             1                  0               100                  0               0               0             0                            0
+  ETH             2                  0               100                  3               1               2             0                           -5
+  ETH             3                  0               100                  5               3               2             0                           -6
+  ETH             4                  0               100                  8               5               2             1                          126
+  ETH             5                  0               100                 12               6               3             2                          118
+  ETH             6                  0               100                 12               7               2             2                          116
+  ETH             7                  0               100                 13               7               3             2                          116
+  ETH             8                100                 0                 20              15               0             5                          184
+  ETH             9                100                 0                 20              15               0             5                          184
+  ETH            10                100                 0                 20              15               0             5                          184
+  ETH            11                100                 0                 20              15               0             5                          184
+  ETH            12                100                 0                 20              15               0             5                          184
+  ETH            13                100                 0                 20              15               0             5                          184
+  ETH            14                100                 0                 20              15               0             5                          184
+  ETH            15                100                 0                 20              15               0             5                          184
+  ETH            16                  0               100                  1               0               1             0                            0
+Media sui 15 posti in cui il buco pesa (un ingresso perso può arrivare 1-2 settimane dopo, se le condizioni reggono): BTC: 8.5 ingressi persi su 14, 1.7 falsi, 2.6 uscite perse · ETH: 9.9 ingressi persi su 15, 0.9 falsi, 3.1 uscite perse
+
+ALTRA FONTE PER TUTTA LA STORIA (dati completi, ma di un'altra borsa)
+W3.2 usa GIÀ una sola borsa per il flusso (perpetuo Binance): «una sola borsa al posto dell'insieme» qui diventa «un'altra borsa, o l'insieme, al posto di Binance».
+asset                                           fonte             periodo  W3.2 $  con la fonte $  calo W3.2  calo fonte  operazioni solo W3.2  solo fonte segno flusso diverso
+  BTC                 flusso solo Binance (Coinalyze) 21-07-01 → 26-11-30   55971           55971      -21.1       -21.1                     0           0                5/283
+  BTC                               flusso solo Bybit 21-07-01 → 26-11-30   55971           52348      -21.1       -21.1                     2           2               46/283
+  BTC                                 flusso solo OKX 21-07-01 → 26-11-30   55971           49721      -21.1       -21.1                     2           3               63/283
+  BTC                        flusso Binance+Bybit+OKX 21-07-01 → 26-11-30   55971           61094      -21.1       -21.1                     1           1               12/283
+  BTC prezzo del perpetuo Binance al posto dello spot 21-07-01 → 26-11-30   55971           53636      -21.1       -21.1                     0           0                0/283
+  BTC                         prezzo Coinbase BTC-USD 21-07-12 → 26-11-14   51561           51462      -21.1       -21.2                     0           0                0/278
+  ETH                 flusso solo Binance (Coinalyze) 21-07-01 → 26-11-30   22819           22819      -27.5       -27.5                     0           0                3/283
+  ETH                               flusso solo Bybit 21-07-01 → 26-11-30   22819           16595      -27.5       -35.0                     5           5               60/283
+  ETH                                 flusso solo OKX 21-07-01 → 26-11-30   22819           10457      -27.5       -58.8                     4           9               57/283
+  ETH                        flusso Binance+Bybit+OKX 21-07-01 → 26-11-30   22819           18406      -27.5       -33.7                     3           6               22/283
+  ETH prezzo del perpetuo Binance al posto dello spot 21-07-01 → 26-11-30   22819           22405      -27.5       -27.9                     0           0                0/283
+
+Decisioni della domenica con l'altra fonte, a parità di posizione
+asset                                        scenario  domeniche  diverse ingressi persi  ingressi falsi  lato opposto uscite perse  uscite false  altro motivo
+  BTC                 flusso solo Binance (Coinalyze)        283        0        0 su 13               0             0       0 su 8             0             0
+  BTC                               flusso solo Bybit        283        8        2 su 13               4             0       2 su 8             0             0
+  BTC                                 flusso solo OKX        283       14        0 su 13              13             0       0 su 8             1             0
+  BTC                        flusso Binance+Bybit+OKX        283        1        0 su 13               1             0       0 su 8             0             0
+  BTC prezzo del perpetuo Binance al posto dello spot        283        0        0 su 13               0             0       0 su 8             0             0
+  BTC                         prezzo Coinbase BTC-USD        278        0        0 su 12               0             0       0 su 8             0             0
+  ETH                 flusso solo Binance (Coinalyze)        283        0        0 su 14               0             0       0 su 8             0             0
+  ETH                               flusso solo Bybit        283       12        3 su 14               6             0       2 su 8             1             0
+  ETH                                 flusso solo OKX        283       15        2 su 14              12             0       1 su 8             0             0
+  ETH                        flusso Binance+Bybit+OKX        283        5        1 su 14               4             0       0 su 8             0             0
+  ETH prezzo del perpetuo Binance al posto dello spot        283        0        0 su 14               0             0       0 su 8             0             0
+
+## B6. QUANTO MANCA AL BORDO (a ogni segnale d'ingresso: margine di ogni condizione ÷ deviazione standard storica di quel margine; «per poco» = meno di 0,10)
+
+BTC18
+   segnale  lato  risultato % condizione più stretta  margine/dev   2ª  flusso/dev  età trend                                  per poco  finale se saltata quella domenica, %
+2018-01-07  long        -25.1         MACD > segnale         0.87 1.19        1.19        118                                                                             7.9
+2018-04-29  long         -3.3        EMA20 in salita         0.15 0.16        0.39          3                                                                            -1.2
+2018-10-14 short         16.7          EMA20 in calo         0.41 0.43        0.44          0                                                                             1.7
+2019-05-12  long         51.1             flusso > 0         0.67 0.87        0.67          4                                                                           -20.2
+2020-02-09  long         -2.6            sopra SMA40         0.29 0.62        0.62          2                                                                             2.6
+2020-03-15 short        -17.9          SMA40 in calo         0.05 0.95        2.03          0                             SMA40 in calo                                   5.3
+2020-05-03  long         16.0            sopra SMA40         0.11 0.34        0.34          1                                                                             0.5
+2020-10-25  long         40.8             flusso > 0         0.16 0.33        0.16         26                                                                            -5.3
+2020-12-13  long         71.5             flusso > 0         0.12 0.89        0.12         33                                                                           -18.3
+2021-01-31  long         52.1             flusso > 0         0.22 0.60        0.22         40                                                                            -9.6
+2021-08-01  long          4.3        EMA20 in salita         0.05 0.05        1.54          1 sopra SMA40; EMA20 in salita; sopra EMA21                                  -5.2
+2021-10-03  long         20.9            sopra SMA40         0.18 0.42        0.80          1                                                                            -7.8
+2022-01-02 short          1.0            sotto SMA40         0.05 0.13        0.13          0                               sotto SMA40                                  -7.4
+2022-08-14 short          8.3             flusso < 0         0.27 0.60        0.27          0                                                                            -5.9
+2023-01-22  long         13.3            sopra SMA40         0.05 0.67        1.80          1                               sopra SMA40                                  -3.7
+2023-10-22  long         40.5               MACD > 0         0.09 0.25        1.04         40                                  MACD > 0                                 -13.1
+2024-02-11  long         42.2         MACD > segnale         0.09 0.76        0.94         56                            MACD > segnale                                  -7.4
+2024-09-22  long         30.8            sopra SMA40         0.17 0.20        1.51          2                                                                            -1.5
+2025-04-27  long         11.3        EMA20 in salita         0.33 0.33        3.12          3                                                                            -0.5
+2025-11-30 short         11.9          SMA40 in calo         0.03 0.30        0.96          0                             SMA40 in calo                                 -18.7
+2026-05-24 short          5.7          EMA20 in calo         0.06 0.08        0.46          0                EMA20 in calo; sotto EMA21                                  -4.2
+2026-08-23  long         -4.1            sopra SMA40         0.10 0.52        2.12          1                                                                             0.1
+2026-11-15 short         27.0          SMA40 in calo         0.13 0.22        0.85          0                                                                            -5.5
+  operazioni con almeno una condizione superata per poco: 8 su 23 → 27% del guadagno logaritmico delle chiuse; fra 0,10 e 0,25: 9
+  quale condizione è la più stretta: {'sopra SMA40': 6, 'flusso > 0': 4, 'EMA20 in salita': 3, 'SMA40 in calo': 3, 'MACD > segnale': 2, 'EMA20 in calo': 2, 'sotto SMA40': 1, 'flusso < 0': 1, 'MACD > 0': 1} · quale è sotto 0,10: {'SMA40 in calo': 2, 'sopra SMA40': 2, 'EMA20 in salita': 1, 'sopra EMA21': 1, 'sotto SMA40': 1, 'MACD > 0': 1, 'MACD > segnale': 1, 'EMA20 in calo': 1, 'sotto EMA21': 1}
+  se TUTTE quelle domeniche fossero andate dall'altra parte (ingresso alla prima domenica utile dopo): 159,261 $ contro 285,335 $, calo -33.9%
+  ingressi MANCATI per poco (una sola condizione sotto la soglia di meno di 0,10): 15 → 2019-04-07 long (sopra SMA40 -0.04), 2019-08-11 long (MACD > segnale -0.01), 2020-01-19 long (sopra SMA40 -0.01), 2020-10-18 long (MACD > segnale -0.07), 2021-01-10 long (flusso > 0 -0.08), 2021-01-17 long (flusso > 0 -0.03), 2021-01-24 long (flusso > 0 -0.02), 2021-12-19 short (flusso < 0 -0.05), 2022-04-03 long (sopra SMA40 -0.00), 2022-05-08 short (SMA40 in calo -0.08), 2022-05-15 short (flusso < 0 -0.06), 2023-10-08 long (MACD > 0 -0.01), 2024-07-28 long (MACD > segnale -0.10), 2025-11-16 short (SMA40 in calo -0.09), 2025-11-23 short (SMA40 in calo -0.01)
+  uscite alla EMA21, distanza dalla media in deviazioni: 2018-05-14 0.21, 2020-04-27 0.00, 2021-09-27 0.03, 2022-03-28 0.29, 2023-01-16 0.33, 2026-04-27 0.01, 2026-11-09 0.10
+
+ETH21
+   segnale  lato  risultato % condizione più stretta  margine/dev   2ª  flusso/dev  età trend      per poco  finale se saltata quella domenica, %
+2021-03-07  long         74.5             flusso > 0         0.16 0.28        0.16         41                                                -3.2
+2021-08-08  long         17.1         MACD > segnale         0.34 0.45        0.64         63                                                -4.5
+2022-03-27  long         -5.5            sopra SMA40         0.02 0.21        1.27          1   sopra SMA40                                  -4.4
+2022-08-07 short         -1.9             flusso < 0         0.21 0.43        0.21          0                                                -2.1
+2022-09-18 short         -5.4             flusso < 0         0.20 0.79        0.20          0                                                -1.3
+2023-01-22  long          5.1            sopra SMA40         0.09 0.53        1.37          1   sopra SMA40                                  -6.3
+2023-10-29  long         26.6            sopra SMA40         0.04 0.18        0.91          1   sopra SMA40                                 -12.2
+2024-01-21  long         57.3             flusso > 0         0.10 0.54        0.10         13                                                -2.0
+2024-06-02  long        -21.4         MACD > segnale         0.17 0.56        1.16         32                                                 1.8
+2024-11-10  long         -5.7            sopra SMA40         0.08 0.45        0.45          1   sopra SMA40                                 -16.3
+2025-02-02 short          8.7          SMA40 in calo         0.04 0.13        0.33          0 SMA40 in calo                                  -4.8
+2025-07-13  long         15.3            sopra SMA40         0.22 0.78        1.42          1                                               -16.2
+2026-05-03 short          4.9             flusso < 0         0.09 0.17        0.09          0    flusso < 0                                   1.6
+2026-08-23  long         -7.4            sopra SMA40         0.16 0.75        1.26          1                                                 1.7
+2026-11-08 short         22.3            sotto SMA40         0.01 0.28        0.50          0   sotto SMA40                                  -9.6
+  operazioni con almeno una condizione superata per poco: 7 su 15 → 25% del guadagno logaritmico delle chiuse; fra 0,10 e 0,25: 7
+  quale condizione è la più stretta: {'sopra SMA40': 6, 'flusso < 0': 3, 'flusso > 0': 2, 'MACD > segnale': 2, 'SMA40 in calo': 1, 'sotto SMA40': 1} · quale è sotto 0,10: {'sopra SMA40': 4, 'SMA40 in calo': 1, 'flusso < 0': 1, 'sotto SMA40': 1}
+  se TUTTE quelle domeniche fossero andate dall'altra parte (ingresso alla prima domenica utile dopo): 24,981 $ contro 41,381 $, calo -38.6%
+  ingressi MANCATI per poco (una sola condizione sotto la soglia di meno di 0,10): 12 → 2021-02-07 long (flusso > 0 -0.05), 2021-05-23 long (MACD > segnale -0.10), 2022-06-12 short (flusso < 0 -0.05), 2023-07-16 long (MACD > segnale -0.03), 2023-07-23 long (MACD > segnale -0.07), 2023-10-01 long (sopra EMA21 -0.00), 2024-05-26 long (MACD > segnale -0.07), 2024-11-03 short (SMA40 in calo -0.07), 2025-05-11 long (sopra SMA40 -0.10), 2025-06-08 long (sopra SMA40 -0.10), 2025-06-15 long (sopra SMA40 -0.07), 2025-07-06 long (sopra SMA40 -0.05)
+  uscite alla EMA21, distanza dalla media in deviazioni: 2022-04-18 0.19, 2023-01-16 0.40, 2023-06-12 0.00, 2026-11-02 0.07
+
+## B7. BTC ED ETH INSIEME (dal 2021, 30.000 + 30.000 $, conti separati)
+
+storia piena
+  giorni: 2192. In posizione BTC 61%, ETH 47%; insieme 36%; di questi stesso verso 96%, verso opposto 34 giorni; nessuna posizione 28%
+  correlazione settimanale dei risultati 0.37; quando sono entrambi in posizione 0.58 (127 settimane)
+  se scattano insieme i due stop del giorno (giorni con lo stesso verso, 760): perdita del conto unico dal giorno prima, mediana -16.1%, 5% peggiore -22.5%, peggiore -25.0% il 2023-01-23
+  stop scattati: BTC 4, ETH 5; nello stesso giorno: ['2025-10-10']; entro 3 giorni: [('2026-08-20', '2026-08-19')]
+  ingressi nello stesso verso a meno di 15 giorni l'uno dall'altro: 6 su 14 di BTC → [('2021-08-01', '2021-08-08'), ('2022-08-14', '2022-08-07'), ('2023-01-22', '2023-01-22'), ('2023-10-22', '2023-10-29'), ('2026-08-23', '2026-08-23'), ('2026-11-15', '2026-11-08')]
+    periodo             conto 60.000 $ diventano  CAGR %  calo % calo in $ su 60.000  CAGR/calo
+2021 → oggi solo BTC (60.000)            598,186    46.7   -21.1              12,679       2.21
+2021 → oggi solo ETH (60.000)            248,288    26.7   -27.5              16,511       0.97
+2021 → oggi       metà e metà            423,237    38.5   -20.2              12,113       1.91
+    2021–23 solo BTC (60.000)            200,862    49.7   -19.3              11,585       2.57
+    2021–23 solo ETH (60.000)            143,327    33.7   -22.9              13,729       1.47
+    2021–23       metà e metà            172,094    42.2   -18.9              11,325       2.23
+2024 → oggi solo BTC (60.000)            179,044    44.0   -21.1              12,679       2.08
+2024 → oggi solo ETH (60.000)            104,148    20.2   -27.5              16,511       0.73
+2024 → oggi       metà e metà            141,596    33.1   -20.0              11,981       1.66
+
+senza uscite per distribuzione
+    periodo             conto 60.000 $ diventano  CAGR %  calo % calo in $ su 60.000  CAGR/calo
+2021 → oggi solo BTC (60.000)            351,870    34.3   -24.6              14,737       1.40
+2021 → oggi solo ETH (60.000)            186,491    20.8   -39.7              23,838       0.52
+2021 → oggi       metà e metà            269,181    28.4   -27.8              16,657       1.02
+    2021–23 solo BTC (60.000)            142,494    33.5   -24.6              14,737       1.36
+    2021–23 solo ETH (60.000)            116,232    24.7   -34.1              20,453       0.72
+    2021–23       metà e metà            129,363    29.2   -24.0              14,423       1.22
+2024 → oggi solo BTC (60.000)            141,799    33.2   -21.1              12,679       1.57
+2024 → oggi solo ETH (60.000)             93,394    15.9   -39.7              23,838       0.40
+2024 → oggi       metà e metà            117,597    25.1   -28.7              17,196       0.88
+
+## B8. PARTENZA NEL 2027 (60.000 $ = 30.000 + 30.000, si entra solo sui segnali NUOVI del tool, cioè quando W3.2 apre un'operazione dopo l'avvio)
+
+storia piena
+orizzonte                                              6 mesi              12 mesi
+avvii                                                    2010                 1827
+finestre indipendenti                                    12.0                  6.0
+in perdita %                                             13.6                  3.2
+fermi (0 operazioni) %                                    4.5                  0.0
+peggiore $                                -7,878 (2024-04-11)  -7,003 (2022-03-10)
+10° perc.                                              -1,348                4,193
+mediana                                                 7,169               12,412
+90° perc.                                              24,205               46,889
+migliore $                                             59,925               68,431
+sotto 60.000 a un certo punto, mediana $               -1,360               -1,454
+minimo assoluto $                                      -7,878               -7,878
+calo peggiore %                                         -18.0                -19.7
+  12 mesi, avvii 2021–23: 1095 avvii, in perdita 5%, mediana 12,201 $, peggiore -7,003 $
+  12 mesi, avvii 2024–26: 732 avvii, in perdita 0%, mediana 12,588 $, peggiore 3,068 $
+  attesa prima del primo ingresso, giorni (mediana / 90° percentile / massimo; avvii con ingresso già avvenuto nei dati): BTC 82 / 189 / 273 · ETH 74 / 197 / 294 · il primo dei due 51 / 127 / 273
+  come oggi (W3.2 già dentro su entrambi): attesa mediana del primo ingresso 70 giorni, 90° percentile 198 (747 giorni d'avvio)
+  come oggi, a 12 mesi: 591 avvii, in perdita 0%, mediana 13,946 $, peggiore 3,004 $
+  come oggi con entrambi SHORT: 147 avvii in 2 episodi, in perdita 0%, mediana 12,167 $
+
+senza uscite per distribuzione
+orizzonte                                              6 mesi              12 mesi
+avvii                                                    2010                 1827
+finestre indipendenti                                    12.0                  6.0
+in perdita %                                             15.0                  7.8
+fermi (0 operazioni) %                                    4.5                  0.0
+peggiore $                                -7,878 (2024-04-11)  -4,317 (2022-03-10)
+10° perc.                                              -1,348                1,754
+mediana                                                 5,855               12,945
+90° perc.                                              19,678               33,185
+migliore $                                             66,391               66,391
+sotto 60.000 a un certo punto, mediana $               -1,454               -1,646
+minimo assoluto $                                      -7,878               -7,878
+calo peggiore %                                         -18.3                -29.3
+  12 mesi, avvii 2021–23: 1095 avvii, in perdita 13%, mediana 13,639 $, peggiore -4,317 $
+  12 mesi, avvii 2024–26: 732 avvii, in perdita 0%, mediana 12,588 $, peggiore 3,068 $
+  attesa prima del primo ingresso, giorni (mediana / 90° percentile / massimo; avvii con ingresso già avvenuto nei dati): BTC 82 / 189 / 273 · ETH 85 / 202 / 294 · il primo dei due 54 / 133 / 273
+  come oggi (W3.2 già dentro su entrambi): attesa mediana del primo ingresso 79 giorni, 90° percentile 187 (864 giorni d'avvio)
+  come oggi, a 12 mesi: 708 avvii, in perdita 6%, mediana 12,339 $, peggiore -2,744 $
+  come oggi con entrambi SHORT: 154 avvii in 1 episodi, in perdita 0%, mediana 10,829 $
+
+AGGIUNTA FUORI PIANO (stessa domanda, settimana che si chiude in un altro giorno: la domenica è il giorno più fortunato, lezioni 94 e 134). Avvii di ogni giorno, 12 mesi, solo segnali nuovi, 60.000 $
+             storia chiusura  in perdita % peggiore $ 10° perc. mediana $ minimo toccato $
+       storia piena      lun            10    -12,733      -199    12,217          -12,733
+       storia piena      mar             9     -8,552       304    10,065           -8,552
+       storia piena      mer            12     -8,568      -669     9,386           -8,568
+       storia piena      gio            23    -14,598    -5,285     6,501          -14,598
+       storia piena      ven            25    -14,174    -8,358     6,049          -14,174
+       storia piena      sab            16    -12,451    -5,367     8,108          -12,451
+       storia piena      dom             3     -7,003     4,193    12,412           -7,878
+senza distribuzione      lun            21    -13,346    -6,372    11,252          -13,346
+senza distribuzione      mar            16     -8,932    -3,388     9,598           -8,932
+senza distribuzione      mer            18     -8,275    -1,765     9,731           -8,275
+senza distribuzione      gio            23    -14,004    -4,767     6,513          -14,004
+senza distribuzione      ven            26    -13,291    -7,472     4,561          -13,291
+senza distribuzione      sab            18    -12,451    -5,367     6,586          -12,451
+senza distribuzione      dom             8     -4,317     1,754    12,945           -7,878
+  media dei 7 giorni, quota di avvii in perdita: senza distribuzione 19% · storia piena 14%
+
+ALTRA LETTURA: si parte senza posizione e si entra alla prima domenica con le condizioni vere, anche a operazione del modello già iniziata (un avvio a settimana)
+             storia orizzonte  avvii  in perdita % peggiore $ 10° perc. mediana $
+       storia piena    6 mesi    287          26.5     -9,572    -4,060     5,441
+       storia piena   12 mesi    261           6.9     -5,070     1,671    11,763
+senza distribuzione    6 mesi    287          28.2     -9,572    -4,325     4,901
+senza distribuzione   12 mesi    261          11.9     -6,214      -690    12,549
+  BTC, ultima domenica 2026-12-27: condizioni d'ingresso short non vere, long non vere (flusso +0.43) → ripartendo da zero oggi non si entrerebbe
+  ETH, ultima domenica 2026-12-27: condizioni d'ingresso short non vere, long non vere (flusso +0.49) → ripartendo da zero oggi non si entrerebbe
+
+## B9. DIFETTI RIPRODUCIBILI (codice vero, dati alterati in memoria)
+
+CONTROLLO DEI DIFETTI DEL 22/12
+  A3 corretto: sì (eventi rotti → stop controllato lo stesso: «🛑 BTC · Stop toccato: chiudi lo SHORT»; problema detto: «avvisi W3.2 BTC in errore: ingressi e uscite di BTC non inviati finché dura»)
+  A4 corretto: sì (solo il perpetuo tocca → «🛑 BTC · Stop toccato sul perpetuo: controlla l'ordine»)
+  A5 corretto: sì (uscita retroattiva di 20 giorni prima → ['w_exit'])
+
+A6 ANCORA APERTO: la riga del perpetuo c'è ma è vuota → segnali spenti (o decisi con un flusso vecchio) senza nessun avviso
+  dati veri al 2026-11-15: stato «segnale» short, flusso -0.926
+  un solo giorno vuoto, 10 giorni prima: stato «nessuno», flusso usato dalla decisione +nan, flusso mostrato -0.928 · messaggi all'utente: 0 · riga di salute: ✅ Sistema ok · dati fino al 15/11 · decisione dom 22/11
+  un solo giorno vuoto, 4 giorni prima: stato «segnale», flusso usato dalla decisione -0.667, flusso mostrato -0.667 · messaggi all'utente: 0 · riga di salute: ✅ Sistema ok · dati fino al 15/11 · decisione dom 22/11
+  funding vuoto negli ultimi 10 giorni: funding medio 7g usato 0.000000 (vero 0.000185) · messaggi: 0 · salute: ✅ Sistema ok · dati fino al 15/11 · decisione dom 22/11
+  stessa cosa il 2024-03-10, quando W3.2 usciva per distribuzione a 68.887 $: con i dati veri «uscita» (dist), con il funding vuoto «aperto» → uscita persa in silenzio
+
+A6-bis (nuovo): ARCHIVIO BINANCE FERMO. Il perpetuo arriva da OKX (senza acquisti aggressivi) e le metriche, che servono a stimarli, stanno sullo STESSO archivio
+  archivio fermo da 1 giorni: stato «segnale», flusso della decisione -0.926 (vero -0.926; ultimo giorno con flusso calcolabile 2026-11-15) · messaggi: 0
+      riga di salute: ✅ Sistema ok · prezzi fino al 15/11 · metriche fino al 14/11 · decisione dom 22/11
+  archivio fermo da 3 giorni: stato «segnale», flusso della decisione -0.629 (vero -0.926; ultimo giorno con flusso calcolabile 2026-11-14) · messaggi: 1
+      «⚠️ Radar · 1 problema tecnico | • fonte metriche ferma al 12/11 | Segnali calcolati sui dati fino al 12/11: decisioni possibili in ritardo. | Prezzi fino al 15/11 · metriche fino al 12/11 · ultimo giro 16/11 09:00 UTC | 🔴 BTC SHORT · prossima decisione dom 22/11»
+      riga di salute: ⚠️ 1 problema tecnico: fonte metriche ferma al 12/11
+  archivio fermo da 8 giorni: stato «segnale», flusso della decisione -0.684 (vero -0.926; ultimo giorno con flusso calcolabile 2026-11-09) · messaggi: 1
+      «⚠️ Radar · 1 problema tecnico | • fonte metriche ferma al 07/11 | Segnali calcolati sui dati fino al 07/11: decisioni possibili in ritardo. | Prezzi fino al 15/11 · metriche fino al 07/11 · ultimo giro 16/11 09:00 UTC | 🔴 BTC SHORT · prossima decisione dom 22/11»
+      riga di salute: ⚠️ 1 problema tecnico: fonte metriche ferma al 07/11
+
+A7 ANCORA APERTO
+  (a) il funding esatto di Coinalyze vale come provvisorio: window_src con fonte tutta «coinalyze» = «okx». Nel registro vero le decisioni di dicembre sono diventate definitive dopo [26, 19, 12, 5] giorni, scarto sul funding 0.0e+00
+  (b) domenica 2026-11-15: segnale → ['w_signal']; martedì: ['w_entry']; mercoledì i dati rivisti cancellano l'operazione: stato «nessuno», eventi all'utente: []
+      arriva solo l'avviso generico di coerenza: «⚠️ BTC · Dati da verificare prima della prossima decisione | • storico W3.2 riscritto · trade con segnale del 15/11 (SHORT) non più presente nello storico | Nessuna azione automatica.»
+      da quel momento nessuno sorveglia più lo stop di chi è entrato: []
+
+N1. IMPORTI SEMPRE SU 30.000 $: dopo una perdita il rischio vero sale sopra il 25%
+  piano su 30.000 $: nozionale 29,153 $, perdita allo stop 7,558 $. Dopo uno stop pieno registrato nel diario (-7,500 $) il conto è 22,500 $, ma il piano successivo è identico: nozionale 29,153 $ (130% del conto), perdita allo stop 7,558 $ = 34% di quello che resta; dopo due stop 51%
+  e lo short «a margine isolato ≥ nozionale, leva 1x» non è più possibile: servono 29,153 $ e ce ne sono 22,500. In chiaro: capital_of/asset_capital leggono solo RADAR_CAPITAL / RADAR_ETH_CAPITAL (radar/weekly.py, asset_capital; radar/journal.py, capital_of), mai il diario
+  BTC dal 2021: reinvestendo (come nello storico mostrato) 299,093 $; seguendo i messaggi, sempre su 30.000 $: 109,601 $
+  ETH dal 2021: reinvestendo (come nello storico mostrato) 124,144 $; seguendo i messaggi, sempre su 30.000 $: 85,336 $
+  insieme: 423,237 $ contro 194,937 $ → il rendimento dello storico NON è quello che si ottiene seguendo gli importi dei messaggi
+
+N2. USCITE SENZA PROMEMORIA: il messaggio «Chiudi lunedì» parte una volta sola
+  8/11/2026, uscita del long: messaggi 1 («🛑 BTC · Chiudi il LONG lunedì all'apertura»); dopo 12 ore senza /uscito: promemoria 0, messaggi in tutto 1; conferme.USCITE = False (radar/conferme.py). Ritardare le sole uscite di 7 giorni: tabella B4
+  anche «Stop toccato» parte una volta per livello: primo giro 1 avviso, giro dopo con il prezzo ancora oltre 0
+
+N3. NESSUN ALLARME SE IL RADAR SI FERMA
+  daily.yml: 3 avvisi tecnici, tutti condizionati a RADAR_AVVISI_TECNICI == '1': True
+  liqsnap.yml: 1 avvisi tecnici, tutti condizionati a RADAR_AVVISI_TECNICI == '1': True
+  spenti su richiesta dell'utente il 12/12/2026 (tests/test_avvisi_tecnici_spenti.py); il valore della variabile sul repository non si vede da qui. Se il giro non parte proprio (GitHub fermo, installazione fallita) l'unico segno è il riepilogo «Oggi» che non arriva.
+  nei fatti: 296 giri dal 22/12/2026 al 02/01/2027 (di più la copia locale non contiene), intervallo mediano 1.0 h, massimo 2.0 h
+
+N4. IL PRIMO STOP PIENO FARÀ SCATTARE «FUORI DAL BACKTEST» ANCHE SE È NELLE REGOLE
+  BTC: perdita prevista allo stop iniziale 25.2% della quota (mediana degli ingressi); limiti d'allarme: operazione -25.1%, calo -21.1% → eventi: ['dd:2026-12-30', 'trade:2026-12-27']
+  ETH: perdita prevista allo stop iniziale 25.2% della quota (mediana degli ingressi); limiti d'allarme: operazione -21.4%, calo -27.5% → eventi: ['trade:2026-12-27']
+  il messaggio consiglia «revisione e rischio dimezzato»: in quel momento una perdita prevista verrebbe letta come strategia rotta (radar/limiti.py, LIMITS)
+  BTC: chi parte nel 2027 senza posizione riceve comunque gli allarmi del MODELLO: se lo short di oggi torna allo stop il conto del modello fa -19.5% dal massimo (soglia d'attenzione −15%)
+  ETH: chi parte nel 2027 senza posizione riceve comunque gli allarmi del MODELLO: se lo short di oggi torna allo stop il conto del modello fa -20.0% dal massimo (soglia d'attenzione −15%)
+
+N5. «LUNEDÌ TI CONFERMO IL PREZZO ESEGUITO»: la conferma arriva martedì
+  testo del segnale: «Lunedì ti confermo il prezzo eseguito». Con i dati fino a domenica lo stato resta «segnale» per tutto lunedì; l'ingresso compare solo con la candela di lunedì chiusa (2026-11-15 + 2 giorni, dopo le 00:00 UTC di martedì): evento ['w_entry'] con dati al 2026-11-16
+
+N6. DOMENICA MANCANTE NEI PREZZI: la decisione della settimana salta
+  senza la candela spot del 2026-11-15 (lunedì presente): stato «nessuno» invece di «aperto» short · messaggi: 1 «⚠️ BTC · Dati da verificare prima della prossima decisione | • fonte prezzi: 1 giorno mancante negli ultimi 60 (15/11) | Nessuna azione automatica.»
+  l'avviso c'è (buco nei dati) ma non dice che la decisione di W3.2 è saltata
+
+N7. LIVELLO COMUNICATO E LIVELLO DEL MODELLO
+  BTC: ordine sull'exchange secondo l'ultimo messaggio 60,631.09, modello 60,631.09 (0.00% del livello): sotto lo 0,5% del prezzo lo spostamento non si comunica (TRAIL_STEP)
+  ETH: ordine sull'exchange secondo l'ultimo messaggio 2,020.30, modello 2,012.97 (0.36% del livello): sotto lo 0,5% del prezzo lo spostamento non si comunica (TRAIL_STEP)
