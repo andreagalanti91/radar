@@ -260,14 +260,14 @@ class Candidati(Base):
 
 class Deriva(Base):
     def test_w32_fuori_dai_limiti(self):
-        rep = {"weekly": wcur([1.0, 1.2, 0.9], [tr("2026-11-15", None, -8.0, reason="open")]),
+        rep = {"weekly": wcur([1.0, 1.2, 0.75], [tr("2026-11-15", None, -8.0, reason="open")]),
                "weekly_eth": wcur([1.0, 0.95], [], status="nessuno")}
         out = A.giro(rep, self.d, LUN)
         self.assertEqual(out["strumenti"]["w32_btc"]["limiti"]["stato"], "fuori dai limiti")
         self.assertEqual(out["strumenti"]["w32_eth"]["limiti"]["stato"], "dentro")
         a = out["allarmi"]
         self.assertEqual([x["strumento"] for x in a], ["w32_btc"])
-        self.assertIn("−25,0%", a[0]["dato"])
+        self.assertIn("−37,5%", a[0]["dato"])
         self.assertEqual(A.riepilogo(self.d)["allarmi"][0]["strumento"], "w32_btc")   # nel file con il dato
 
     def test_carta_fuori_dai_limiti(self):

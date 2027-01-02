@@ -55,6 +55,8 @@ def format_alarm(asset: str, level: int, g: dict | None, lim: dict | None, rif=N
     lines = _facts(level, g, lim)
     soglie = f"conto {guard._pct(guard.DD_ALARM, 0)} dal massimo, {guard.STOPS_ALARM} stop di fila in perdita"
     storici = (f"calo {limiti._pc(L['dd_pct'])} · perdite di fila {L['losses']} · peggiore operazione {limiti._pc(L['trade_pct'])}")
+    S = (lim or {}).get("soglie") or limiti.SOGLIE[asset]
+    soglie2 = f"calo {limiti._pc(S['dd_pct'])} · perdite di fila {S['losses']} · una operazione {limiti._pc(S['trade_pct'])}"
     if level == 2:
         det = [f"Livello 2 di 2. Non è un ordine: la strategia sta uscendo dai suoi limiti storici ({tg.esc(L['src'])}); "
                "rivedere con calma.",
@@ -62,13 +64,14 @@ def format_alarm(asset: str, level: int, g: dict | None, lim: dict | None, rif=N
                f"Livello 1 (attenzione): {soglie}."]
     else:
         det = [f"Livello 1 di 2. Soglie di attenzione: {soglie}, sullo storico dal vivo dal {guard._gma((g or {}).get('since'))}.",
-               f"Livello 2 (fuori dal backtest): {storici}."]
+               f"Livello 2 (fuori dal backtest): oltre {soglie2}."]
     if rif is not None:
         lines = [tg.anni_brevi(x, rif) for x in lines]
         det = [tg.anni_brevi(x, rif) for x in det]
     return tg.msg(tg.head("🚨", asset, f"Allarme strategia: {LEVEL[level]}"),
                   *[f"• {tg.esc(x)}" for x in lines],
-                  f"Limiti storici: {tg.esc(storici)}" if level == 2 else None,
+                  f"Soglie dell'avviso: {tg.esc(soglie2)}" if level == 2 else None,
+                  f"Peggiore storico: {tg.esc(storici)}" if level == 2 else None,
                   "Consigliato: revisione e rischio dimezzato (decidi tu).",
                   tg.details(*det, "Nessuna azione automatica: segnali, stop, posizione e capitale non cambiano."),
                   tg.foot())

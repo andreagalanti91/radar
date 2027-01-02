@@ -213,9 +213,9 @@ class TestC1AllarmeUnico(unittest.TestCase):
         self.assertEqual(len(self.msgs), 1)
 
     def test_fuori_dal_backtest_un_solo_messaggio_per_i_due_livelli(self):
-        """Calo −30%: scattano insieme la soglia d'attenzione (−15%) e il limite storico (−21,1%). Prima due messaggi."""
+        """Calo −36%: scattano insieme la soglia d'attenzione (−15%) e quella «fuori dal backtest» (−35%, dal 02/01/2027). Prima due messaggi."""
         st = {}
-        self.al.update({"BTC": _w([100, 110, 77])}, st, None, self.ok)
+        self.al.update({"BTC": _w([100, 110, 70])}, st, None, self.ok)
         self.assertEqual(len(self.msgs), 1)
         m = self.msgs[0]
         self.assertTrue(m.startswith("🚨 <b>BTC · Allarme strategia: fuori dal backtest</b>"), m)
@@ -228,7 +228,7 @@ class TestC1AllarmeUnico(unittest.TestCase):
     def test_dal_primo_al_secondo_livello(self):
         st = {}
         self.al.update({"BTC": _w([100, 110, 92])}, st, None, self.ok)
-        self.al.update({"BTC": _w([100, 110, 92, 77])}, st, None, self.ok)
+        self.al.update({"BTC": _w([100, 110, 92, 70])}, st, None, self.ok)
         self.assertEqual(len(self.msgs), 2)
         self.assertIn("attenzione", self.msgs[0].split("\n")[0])
         self.assertIn("fuori dal backtest", self.msgs[1].split("\n")[0])
@@ -236,16 +236,16 @@ class TestC1AllarmeUnico(unittest.TestCase):
     def test_invio_fallito_si_riprova_e_niente_marcatori(self):
         st = {}
         with mock.patch("builtins.print"):
-            self.al.update({"BTC": _w([100, 110, 77])}, st, None, lambda t: False)
+            self.al.update({"BTC": _w([100, 110, 70])}, st, None, lambda t: False)
         self.assertNotIn("sent", st["guard"])
         self.assertNotIn("sent", st["limiti"]["BTC"])
-        self.al.update({"BTC": _w([100, 110, 77])}, st, None, self.ok)
+        self.al.update({"BTC": _w([100, 110, 70])}, st, None, self.ok)
         self.assertEqual(len(self.msgs), 1)
 
     def test_marcatori_gia_presenti_non_rifanno_partire_l_avviso(self):
         """Chi aveva già ricevuto i due avvisi separati non ne riceve un terzo dopo l'unione (stesse chiavi di stato)."""
         st = {"guard": {"sent": ["dd:2026-11-02"]}, "limiti": {"BTC": {"sent": ["dd:2026-11-02"]}}}
-        self.al.update({"BTC": _w([100, 110, 77])}, st, None, self.ok)
+        self.al.update({"BTC": _w([100, 110, 70])}, st, None, self.ok)
         self.assertEqual(self.msgs, [])
 
     def test_eth_con_le_sue_soglie_e_chiavi(self):
@@ -260,7 +260,7 @@ class TestC1AllarmeUnico(unittest.TestCase):
     def test_un_modulo_rotto_non_ferma_l_altro(self):
         from radar import guard
         with mock.patch.object(guard, "compute", side_effect=RuntimeError("x")), mock.patch("builtins.print"):
-            out = self.al.update({"BTC": _w([100, 110, 77])}, {}, None, self.ok)
+            out = self.al.update({"BTC": _w([100, 110, 70])}, {}, None, self.ok)
         self.assertEqual(len(self.msgs), 1)
         self.assertIsNone(out["guard"])
         self.assertFalse(out["limiti"]["BTC"]["inside"])
@@ -559,7 +559,7 @@ class TestRevisioneAllarme(unittest.TestCase):
         from radar import allarme
         msgs = []
         st = {"guard": {"sent": ["dd:2026-11-02"]}, "limiti": {"BTC": {"sent": ["dd:2026-11-02"]}}}
-        w = _w([100, 110, 77, 77, 77, 77, 77, 77, 77, 77],
+        w = _w([100, 110] + [70] * 8,
                [_stop("2026-11-03", "2026-11-05", -2.0), _stop("2026-11-06", "2026-11-08", -2.0, "trail")])
         with mock.patch("builtins.print"):
             allarme.update({"BTC": w}, st, None, lambda t: msgs.append(t) or True)

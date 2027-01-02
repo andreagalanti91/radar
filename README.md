@@ -74,7 +74,7 @@ parte. Numeri ufficiali e convenzioni: [`memoria/01-strategia/RAPPORTO-W32.md`](
 
 ¹ Partendo da flat il 01/01/2021; nella serie continua dal 2018 il 2021 vale +118,4% perché eredita il long del 14/12/2020.
 
-**Posizioni aperte del modello** (non operazioni reali; chiusura del 20/12/2026; quota ipotetica di 30.000 $ per asset; valori
+**Posizioni aperte del modello** (non operazioni reali; chiusura del 20/12/2026; quota ipotetica di 30.000 $ per asset, 18.000 $ dal 02/01/2027; valori
 aggiornati ogni ora sulla dashboard):
 
 | | Ingresso | Prezzo | Sulla quota | Stop mobile (uscita in profitto) |
@@ -121,7 +121,9 @@ e studi: [`memoria/01-strategia/STRATEGIE.md`](memoria/01-strategia/STRATEGIE.md
 </details>
 
 **Capitale:** BTC ed ETH hanno quote separate. Nei backtest 10.000 $ ciascuno; dal vivo BTC usa `RADAR_CAPITAL`, ETH
-`RADAR_ETH_CAPITAL` (predefinito 30.000 $).
+`RADAR_ETH_CAPITAL`: 18.000 $ ciascuno dal 02/01/2027 (36.000 $ su 60.000 $, il resto fermo). Gli importi dei messaggi si calcolano sul
+saldo vero (capitale assegnato più i risultati delle operazioni chiuse nel diario) e a −35% dal massimo del conto vero arriva un messaggio
+che invita a fermarsi ([`radar/arresto.py`](radar/arresto.py)). Segnali, stop e percentuali non dipendono dal capitale.
 
 ## Indice
 
@@ -145,7 +147,7 @@ Dimensione: esposizione = min(1, 25% / distanza dello stop iniziale). Flusso = m
 identico dal vivo e nel backtest.
 
 **Asset e capitale** (dal 22/11/2026): le stesse regole girano su BTC ed ETH (`weekly.evaluate(f, asset=...)`, `ASSET_LIST`).
-Capitale BTC = `RADAR_CAPITAL` × `RADAR_WEEKLY_SHARE`; capitale ETH = `RADAR_ETH_CAPITAL` (predefinito 30.000 $), separato
+Capitale BTC = `RADAR_CAPITAL` × `RADAR_WEEKLY_SHARE`; capitale ETH = `RADAR_ETH_CAPITAL` (predefinito 18.000 $), separato
 (0,70). Ciascun asset ha il suo tetto di rischio 25% allo stop **sulla propria quota** (con 50.000 $: BTC 35.000 $, ETH 15.000 $;
 uno stop pieno costa al massimo ~8.750 $ su BTC e ~3.750 $ su ETH). Dati ETH: `data/eth_spot.csv`, `eth_perp.csv`, `eth_funding.csv`,
 `eth_metrics.csv`, dalle stesse fonti di BTC (spot data-api.binance.vision, perp e funding archivio data.binance.vision, giorni
@@ -335,7 +337,8 @@ Prima di pubblicare: test che riproduce il problema, suite verde, render a 400 e
 |---|---|---|---|
 | `TELEGRAM_BOT_TOKEN` | secret | – | token del bot |
 | `TELEGRAM_CHAT_ID` | secret | – | chat che riceve gli avvisi e da cui si accettano i comandi |
-| `RADAR_CAPITAL` | variabile | 30000 | capitale su cui si calcolano i piani in dollari |
+| `RADAR_CAPITAL` | variabile | 18000 | capitale assegnato a W3.2 su BTC (la base degli importi, aggiornata con le operazioni vere) |
+| `RADAR_ETH_CAPITAL` | variabile | 18000 | capitale assegnato a W3.2 su ETH |
 | `RADAR_WEEKLY_SHARE` | variabile | 1.0 | quota del capitale dedicata a W3.2 |
 | `RADAR_ETH_SHARE` | variabile | 0.30 | quota del capitale W3.2 su ETH (0 = ETH escluso dai piani in dollari); BTC = 1 − quota |
 | `RADAR_WALLETS` | variabile | 0 | `1` riaccende la sezione Wallet e la sentinella |

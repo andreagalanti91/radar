@@ -228,6 +228,8 @@ class TestPromemoria(unittest.TestCase):
         conferme.registra(st, [{"type": "w_exit_next", "w": cur("uscita", "ETH", trades=[trade("ETH")])}],
                           T("2026-12-14 00:05"))
         self.st, k = st, "ETH:uscita:" + DOM
+        self.j = {"trades": [{"asset": "ETH", "side": "short", "strategy": "w2", "exits": [], "exit": None,
+                              "entries": [{"price": 3000.0, "time": "2026-12-07 01:00:00"}]}]}   # entrato davvero
         self.assertEqual(st["conferme"]["attese"][k]["t0"], "2026-12-14T00:00:00")
         closed = {"ETH": cur("nessuno", "ETH", trades=[trade("ETH", reason="ema", exit="2026-12-14")])}
         s = self.giro("2026-12-14 08:00", curs=closed)
@@ -257,7 +259,18 @@ class TestPromemoria(unittest.TestCase):
         conferme.registra(st, [{"type": "w_exit", "trade": trade(reason="trail"), "w": w}], T("2026-12-09 00:07"))
         self.assertEqual(list(st["conferme"]["attese"]), [f"BTC:uscita:{DOM}"])
 
-    def test_promemoria_uscita_spenti_di_default(self):
+    def test_uscita_senza_posizione_vera_nessun_promemoria(self):
+        """Chi non ha un'operazione aperta nel diario non riceve «Sei uscito?»."""
+        self.st = st = {}
+        conferme.registra(st, [{"type": "w_exit_next", "w": cur("uscita", trades=[trade()])}], T("2026-12-14 00:05"))
+        self.assertEqual(self.giro("2026-12-14 09:00", j={"trades": []}, curs={"BTC": cur("uscita", trades=[trade()])}).texts, [])
+        self.assertEqual(st["conferme"]["chiuse"][-1]["perché"], "nessuna operazione aperta nel diario")
+
+    def test_promemoria_uscita_attivi_dal_2027(self):
+        self.assertTrue(conferme.USCITE)                                  # sì dell'utente del 02/01/2027
+
+    @mock.patch.object(conferme, "USCITE", False)
+    def test_promemoria_uscita_si_possono_spegnere(self):
         st = {}
         w = cur("aperto", trades=[trade()])
         conferme.registra(st, [{"type": "w_exit_next", "w": cur("uscita", trades=[trade()])},

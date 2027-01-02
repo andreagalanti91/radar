@@ -105,10 +105,17 @@ class TestIdentitaW32(unittest.TestCase):
             raise unittest.SkipTest(f"commit {RIF} non disponibile (git assente o storia parziale)")
         from radar.data import load_all, load_asset
         from radar.features import build_features
+        # capitale assegnato cambiato il 02/01/2027 (18.000 $): cambiano solo i dollari, qui si confronta a parità di capitale
+        cls.capitali = weekly.CAPITAL, weekly.ETH_CAPITAL
+        weekly.CAPITAL, weekly.ETH_CAPITAL = cls.old.CAPITAL, cls.old.ETH_CAPITAL
         cls.F = {}
         for a in ("BTC", "ETH"):
             f = build_features(load_all() if a == "BTC" else load_asset(a))
             cls.F[a] = f[f["close"].notna()]
+
+    @classmethod
+    def tearDownClass(cls):
+        weekly.CAPITAL, weekly.ETH_CAPITAL = cls.capitali
 
     def test_costanti_invariate(self):
         self.assertEqual(_costanti(self.old), _costanti(weekly))

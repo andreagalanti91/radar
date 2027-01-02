@@ -134,7 +134,7 @@ class TestGiro(unittest.TestCase):
             self.assertIsNone(_soft("opzioni su carta", lambda: O.giro(W3_OGGI, self.d, ORA, get=_rete_giu)))
         src = (ROOT / "radar" / "cli.py").read_text()
         self.assertIn('report["opzioni"] = _soft("opzioni su carta", lambda: mod("opzioni").giro(wcur, DATA_DIR)) if wcur else None', src)
-        self.assertLess(src.index("wcur = weekly.evaluate(f)"), src.index('report["opzioni"]'))   # dopo W3.2 e i suoi avvisi
+        self.assertLess(src.index('wcur = arresto.evaluate(f, "BTC"'), src.index('report["opzioni"]'))   # dopo W3.2 e i suoi avvisi
 
     def test_api_okx_con_errore_solleva(self):
         # risposta OKX con codice d'errore: eccezione (non una catena vuota che farebbe nascere righe "non registrate")

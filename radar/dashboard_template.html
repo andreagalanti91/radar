@@ -2334,11 +2334,13 @@ const trList = (id, H, end, pre, cap) => { const wks = t => Math.max(1, Math.rou
   let h = "";
   for (const a of ["BTC", "ETH"]) {
     const g = LM[a]; if (!g) continue;
-    const L = g.limits || {}, out = !g.inside;
+    const L = g.soglie || g.limits || {}, out = !g.inside;
     const det = out ? (g.why || []).map(e).join(" · ")
       : `calo ${pct(g.dd_pct, 1)} (limite ${pct(L.dd_pct, 1)}) · perdite di fila ${g.losses} (limite ${L.losses}) · nessuna operazione oltre ${pct(L.trade_pct, 1)}`;
-    h += `<div class="row lim${out ? " out" : ""}"><span class="dot" aria-hidden="true"></span><span class="k"><b>${a} · ${out ? "Fuori dai limiti storici" : "Dentro i limiti storici"}</b><small>${det}</small></span></div>`;
+    h += `<div class="row lim${out ? " out" : ""}"><span class="dot" aria-hidden="true"></span><span class="k"><b>${a} · ${out ? "Fuori dai limiti" : "Dentro i limiti"}</b><small>${det}</small></span></div>`;
   }
+  const AR = R.arresto;   // conto vero e stop generale di W3.2 (radar/arresto.py)
+  if (AR) h += `<div class="row lim${AR.scattato ? " out" : ""}"><span class="dot" aria-hidden="true"></span><span class="k"><b>${AR.scattato ? `Stop generale raggiunto il ${fmtD(AR.scattato)}: non entrare` : "Stop generale: non raggiunto"}</b><small>${AR.operazioni ? `Conto vero ${usd(AR.conto)} · ${pct(AR.calo, 1)} dal massimo` : `Capitale assegnato a W3.2 ${usd(AR.assegnato)}, metà BTC e metà ETH`} · ci si ferma sotto ${usd(AR.ferma_sotto)} (${pct(AR.soglia, 0)} dal massimo)</small></span></div>`;
   const rows = (J && J.rows) || [];
   if (!rows.length) {
     h += `<div class="row"><span class="k">Nessuna operazione vera registrata.<small>Scrivi al bot dopo l'esecuzione: <code>/entrato 65150 0,45 btc comm 14,7</code> · <code>/uscito 59800 btc comm 13,5</code> · <code>/registro</code> (comandi: <code>/aiuto</code>)</small></span></div>`;
@@ -2359,7 +2361,7 @@ const trList = (id, H, end, pre, cap) => { const wks = t => Math.max(1, Math.rou
   }
   $("rvmList").innerHTML = h;
   $("rvmSub").textContent = rows.length ? `${rows.length} operazion${rows.length === 1 ? "e" : "i"} vere · W3.2` : "operazioni vere · W3.2";
-  $("rvmFoot").textContent = "Slittamento positivo = peggio del modello (che conta già 0,1% di slittamento e le commissioni; il funding resta fuori). Oltre un limite storico arriva un avviso Telegram.";
+  $("rvmFoot").textContent = "Slittamento positivo = peggio del modello (che conta già 0,1% di slittamento e le commissioni; il funding resta fuori). Oltre un limite o allo stop generale arriva un avviso Telegram.";
   $("rvmSec").hidden = false;
 })();
 

@@ -61,7 +61,9 @@ def _env_float(name: str, default: float) -> float:
         return default
 
 
-CAPITAL = _env_float("RADAR_CAPITAL", 30000.0)   # capitale reale dichiarato dall'utente il 23/11/2026: 30.000 $ su BTC
+# capitale assegnato a W3.2 (scelta dell'utente del 02/01/2027): 36.000 $ su 60.000 $, metà BTC e metà ETH; il resto resta fermo. Gli importi
+# dei messaggi si calcolano sul saldo vero, cioè questo capitale più i risultati delle operazioni chiuse nel diario (radar/arresto.py)
+CAPITAL = _env_float("RADAR_CAPITAL", 18000.0)
 SHARE = _env_float("RADAR_WEEKLY_SHARE", 1.0)   # quota di RADAR_CAPITAL dedicata al settimanale
 
 
@@ -80,9 +82,9 @@ def _env_share(name: str, default: float) -> float:
 # Asset di W3.2 (decisione dell'utente del 22/11/2026: "Mantieni ETH nella strategia, inserisci dentro il Tool"; poi "non suddividere
 # 70-30: 10k su ETH, 10k su BTC"): stesse regole e parametri su ogni asset, ciascuno con il SUO capitale separato e il rischio 25%
 # allo stop su quel capitale. BTC = RADAR_CAPITAL × RADAR_WEEKLY_SHARE (come prima di ETH); ETH = RADAR_ETH_CAPITAL (predefinito
-# 30.000 $). Le percentuali dello storico non dipendono dal capitale; cambiano solo i dollari.
+# 18.000 $). Le percentuali dello storico non dipendono dal capitale; cambiano solo i dollari.
 ASSET_LIST = ("BTC", "ETH")
-ETH_CAPITAL = _env_float("RADAR_ETH_CAPITAL", 30000.0)   # 30.000 $ su ETH (utente, 23/11/2026)
+ETH_CAPITAL = _env_float("RADAR_ETH_CAPITAL", 18000.0)   # 18.000 $ su ETH (utente, 02/01/2027)
 ASSET_SHARE = {"BTC": 1.0, "ETH": None}   # nessuna suddivisione: capitali separati
 ASSET_LIVE_START = {"BTC": LIVE_START, "ETH": "2026-11-22"}
 
@@ -413,7 +415,8 @@ def _norm_state(prev: dict) -> dict:
             "trail_sig": prev.get("trail_sig", prev.get("signal_date") if old else None),
             "dist_week": prev.get("dist_week"), "side": prev.get("side"),
             "late_exit": list(prev.get("late_exit", [])),   # uscite retroattive ancora da confermare (pending_events, passo 2)
-            "restore_pending": bool(prev.get("restore_pending"))}
+            "restore_pending": bool(prev.get("restore_pending"))} | \
+        ({"orfano": prev["orfano"]} if prev.get("orfano") else {})   # operazione aperta tolta dai dati rivisti (passo 1b)
 
 
 def apply_marks(st: dict, ev: dict) -> dict:
@@ -476,6 +479,23 @@ def _restore_state(cur: dict, st: dict) -> None:
     st["restore_pending"] = True
 
 
+def _sparita(cur: dict, prev: dict | None, st: dict, by_sig: dict) -> str | None:
+    """Posizione aperta al giro precedente che non c'è più nello storico ricalcolato: None se è ancora lì. Se adesso W3.2 è (o entra)
+    nello stesso verso con un'altra data di segnale restituisce la vecchia data: è la stessa posizione ricalcolata. Altrimenti la
+    registra in st["orfano"] e restituisce None. Dati più vecchi dell'ultimo giro non cancellano nulla."""
+    ps = _pos_key(prev)
+    if not ps or prev.get("status") not in ("aperto", "uscita") or ps in by_sig or ps == cur.get("signal_date") \
+            or ps in st["exit_done"] or (ps not in st["notified"] and ps not in st["entered"]) \
+            or str(cur["date"]) < str(prev.get("date") or "") or (st.get("orfano") or {}).get("signal") == ps:
+        return None
+    side = prev.get("side")
+    if cur["status"] in ("segnale", "aperto", "uscita") and cur.get("side") == side:
+        return ps
+    stop = prev.get("trail_notified") if prev.get("trail_sig") == ps and prev.get("trail_notified") is not None else prev.get("trail")
+    st["orfano"] = {"signal": ps, "side": side, "stop": stop, "quando": cur["date"], "detto": False}
+    return None
+
+
 def pending_events(cur: dict, prev: dict | None, lost: bool | None = None) -> tuple[list[dict], dict]:
     """(eventi da inviare, stato di base). Lo stato di base NON contiene le marcature degli eventi: si aggiungono
     con apply_marks solo dopo un invio riuscito. prev=None = primo avvio dal vivo: la posizione già aperta si mostra
@@ -502,7 +522,24 @@ def pending_events(cur: dict, prev: dict | None, lost: bool | None = None) -> tu
         ev.append({"type": "w_retract", "kind": "signal", "w": cur, "key": ps, "side": st.get("side"),
                    "why": _why_not_signal(cur, st.get("side")),
                    "mark": [("set", "pending_signal", None), ("remove", "notified", ps)]})
+    # 1b. operazione aperta cancellata dai dati rivisti dopo l'ingresso (difetto A7): chi è entrato va avvisato e il suo stop resta
+    # sorvegliato (check_orfano). Se al suo posto c'è la stessa posizione con un'altra data, non è annullata: lo dice il passo 4 o 6
+    stessa = _sparita(cur, prev, st, by_sig)
+    orf = st.get("orfano")
+    if orf and (orf["signal"] in by_sig or (status == "segnale" and k == orf["signal"])):   # i dati l'hanno rimessa
+        if orf.get("detto") and by_sig.get(orf["signal"], {}).get("reason", "open") != "open":
+            st["notified"].append(orf["signal"])   # già chiusa: l'uscita si comunica (passo 2)
+        st.pop("orfano")
+        orf = None
+    if orf and not orf.get("detto"):
+        s = orf["signal"]
+        ev.append({"type": "w_retract", "kind": "trade", "w": cur, "key": s, "side": orf["side"], "stop": orf.get("stop"),
+                   "why": _why_not_signal(cur, orf["side"]),
+                   "mark": [("set", "orfano", orf | {"detto": True}), ("remove", "notified", s), ("remove", "entered", s)]
+                   + ([("set", "pending_exit", None), ("remove", "exit_announced", s)] if st.get("pending_exit") == s else [])})
     pe = st.get("pending_exit")
+    if pe and orf and pe == orf["signal"]:
+        pe = None                                  # «uscita annullata: tieni» direbbe il contrario dell'avviso qui sopra
     pe_closed = pe in by_sig and by_sig[pe]["reason"] != "open"
     if pe and not pe_closed and not (status == "uscita" and k == pe):
         ev.append({"type": "w_retract", "kind": "exit", "w": cur, "key": pe, "side": st.get("side"),
@@ -535,7 +572,7 @@ def pending_events(cur: dict, prev: dict | None, lost: bool | None = None) -> tu
         ev.append({"type": "w_exit_next", "w": cur, "mark": [("add", "exit_announced", k), ("set", "pending_exit", k)]})
     # 4. segnale nuovo (ingresso all'apertura di lunedì)
     if status == "segnale" and k not in st["notified"]:
-        ev.append({"type": "w_signal", "w": cur, "prec": prec, "mark": [
+        ev.append({"type": "w_signal", "w": cur, "prec": prec, "stessa": stessa, "mark": [
             ("add", "notified", k), ("set", "pending_signal", k), ("set", "trail_notified", cur["plan"]["stop"]),
             ("set", "trail_sig", k), ("set", "dist_week", None), ("set", "side", cur.get("side"))]})
     # 5. ingressi eseguiti di segnali annunciati
@@ -550,7 +587,7 @@ def pending_events(cur: dict, prev: dict | None, lost: bool | None = None) -> tu
             apply_marks(st, {"mark": mark})
     # 6. posizione aperta mai annunciata (giri saltati durante il segnale): segnale "già in posizione"
     if not first and status in ("aperto", "uscita") and k not in st["notified"]:
-        ev.append({"type": "w_signal", "w": cur, "prec": prec, "mark": [
+        ev.append({"type": "w_signal", "w": cur, "prec": prec, "stessa": stessa, "mark": [
             ("add", "notified", k), ("add", "entered", k), ("set", "trail_notified", cur.get("trail")),
             ("set", "trail_sig", k), ("set", "dist_week", None), ("set", "side", cur.get("side"))]})
     # 7. trailing (W3, a cricchetto): avviso quando il livello migliora di almeno lo 0,5% del prezzo
@@ -718,6 +755,35 @@ def _state_plain(w: dict | None) -> str:
     return "nessuna posizione"
 
 
+def _stessa_line(ps: str | None, w: dict) -> str | None:
+    """Posizione di prima ricalcolata con un'altra data dai dati rivisti: chi è già dentro non deve raddoppiare."""
+    if not ps:
+        return None
+    dove = "lo stop qui sotto" if w.get("status") != "segnale" else "lo stop di questo messaggio"
+    return (f"⚠️ <b>Se sei già entrato con il segnale del {tg.dm(ps)}, resta dentro con {dove} e non aprire una seconda posizione</b>: "
+            "è la stessa operazione, ricalcolata sui dati aggiornati.")
+
+
+def _fermo_line(w: dict) -> str | None:
+    return (f"🚨 <b>Stop generale raggiunto il {tg.dm(w['fermo'])}: non entrare</b> finché non riesaminiamo la strategia."
+            if w.get("fermo") else None)
+
+
+def _saldo_line(w: dict, a: str) -> str | None:
+    """Importo calcolato sul saldo vero (radar/arresto.py): da dove viene, solo quando è diverso dal capitale assegnato."""
+    s = w.get("saldo") or {}
+    if not s:
+        return None
+    n = s.get("senza_importo") or 0
+    d = s["ora"] - s["assegnato"]
+    out = (f"Saldo {a} aggiornato: {tg.usd(s['assegnato'])} {'+' if d > 0 else '−'} {tg.usd(abs(d))} dalle operazioni chiuse."
+           if abs(d) >= 1 else "")
+    if n:
+        out += (" " if out else "") + (f"{n} operazion{'e chiusa' if n == 1 else 'i chiuse'} senza quantità nel diario: "
+                                       f"{'il suo risultato non è' if n == 1 else 'i loro risultati non sono'} nel saldo.")
+    return out or None
+
+
 def _prec_line(prec: dict | None, w: dict) -> str | None:
     """Uscita comunicata in ritardo e posizione nuova di W3.2: chi ha ancora la vecchia non deve raddoppiare."""
     if not prec or w.get("status") not in ("segnale", "aperto", "uscita"):
@@ -743,9 +809,12 @@ def format_event(ev: dict) -> str:
         bd = _band(p)
         return M(
             H(ic, a, f"Nuovo {S}: entra lunedì all'apertura"),
+            _fermo_line(w),
             _prec_line(ev.get("prec"), w),
+            _stessa_line(ev.get("stessa"), w),
             f"Entrata: a mercato {_exec_time(w['signal_date'])}",
             _amount(p, a, f"al prezzo di domenica ({usd(p['entry_est'])})"),
+            _saldo_line(w, a),
             f"Quantità: ricalcola al prezzo a cui entri: {usd(p['notional'])} ÷ prezzo",
             (f"Se entri fuori da {usd(bd[0])}–{usd(bd[1])} (±{tg.num(tg.BANDA_ATR, 1)} ATR settimanale = ±{usd(bd[2])}, "
              f"±{tg.num(bd[3], 1)}%) ricalcola quantità e perdita allo stop (quantità × distanza dallo stop): "
@@ -771,7 +840,9 @@ def format_event(ev: dict) -> str:
     if t == "w_signal":   # posizione aperta mai annunciata (giri saltati durante il segnale)
         return M(
             H(ic, a, f"{S} già aperto dal {dm(w['entry'])} (segnale in ritardo)"),
+            _fermo_line(w),
             _prec_line(ev.get("prec"), w),
+            _stessa_line(ev.get("stessa"), w),
             f"Entrata {gdm(w['entry'])} a <b>{usd(w['entry_px'])}</b> · ora {usd(w['price'])}",
             f"Risultato: {tg.money_cap(w['capital'], w['pnl_pct'])}",
             f"{_exit_icon(w)} Uscita automatica: <b>{usd(w['trail'])}</b>",
@@ -896,6 +967,18 @@ def format_event(ev: dict) -> str:
                 "<b>Se sei già entrato, valuta di chiudere.</b>",
                 f"Stato attuale: {_state_plain(w)}.",
                 foot)
+        if ev["kind"] == "trade":
+            return M(
+                H("⚪", a, f"Segnale {S} annullato: se sei entrato, chiudi"),
+                f"L'operazione del segnale del {dm(ev['key'])} non è più valida dopo l'aggiornamento dei dati:",
+                f"<i>{tg.esc(ev['why'])}</i>",
+                "<b>Se sei in posizione</b>: chiudi a mercato e cancella lo stop sull'exchange, poi scrivi /uscito &lt;prezzo&gt;.",
+                "Se non eri entrato: nessuna azione.",
+                f"Finché non chiudi tieni lo stop a <b>{usd(ev['stop'])}</b>." if ev.get("stop") else None,
+                f"Stato attuale: {_state_plain(w)}.",
+                tg.details("Se l'operazione è aperta nel diario (/entrato), lo stop resta controllato ogni ora finché non scrivi /uscito.",
+                           "W3.2 ricalcola lo storico quando una fonte corregge i suoi dati: qui il segnale non c'è più."),
+                foot)
         return M(
             H(ic, a, f"Uscita annullata: tieni {tg.art(side)}"),
             "L'uscita annunciata per lunedì non è più valida:",
@@ -1013,6 +1096,19 @@ def check_intraday(cur: dict, already: list[str], h: pd.DataFrame | None = None,
               "last": float((hp if solo_perp else h)["close"].iloc[-1]), "time": datetime.now(timezone.utc).strftime("%H:%M UTC")}
              | ({"max_perp": float(hp["high"].max()), "max_spot": float(h["high"].max())} if solo_perp else {})],
             (list(already) + [key])[-30:])
+
+
+def check_orfano(st: dict | None, cur: dict, aperte: list[dict], already: list[str], h: pd.DataFrame | None = None) -> tuple[list[dict], list[str]]:
+    """Stop dell'operazione annullata dai dati rivisti (st["orfano"], stato degli avvisi dell'asset): si controlla come gli altri
+    finché nel diario è aperta l'operazione vera di quel segnale. `aperte` = operazioni vere aperte dell'asset."""
+    o = (st or {}).get("orfano")
+    if not o or not o.get("stop"):
+        return [], already
+    if not any(t.get("side") == o["side"] and (t.get("signal_date") == o["signal"] or
+               str(((t.get("entries") or [{}])[0]).get("time") or "9")[:10] <= str(o["quando"])) for t in aperte):
+        return [], already
+    return check_intraday({"status": "aperto", "trail": float(o["stop"]), "side": o["side"], "signal_date": o["signal"],
+                           "date": cur["date"], "asset": asset_of(cur)}, already, h)
 
 
 def format_intraday(events: list[dict], w: dict | None = None) -> str:

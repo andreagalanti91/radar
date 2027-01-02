@@ -42,13 +42,14 @@ class TestCondizioni(unittest.TestCase):
                          {"dd_pct": -21.1, "losses": 2, "trade_pct": -25.1})   # RAPPORTO-W32.md
 
     def test_calo_oltre_il_peggiore_storico(self):
-        g = limiti.compute(wcur([1.0, 2.0, 1.6]), "BTC")        # −20%: dentro
+        g = limiti.compute(wcur([1.0, 2.0, 1.49]), "BTC")       # −25,5%: uno stop pieno è nelle regole, dentro (B9-N4, 02/01/2027)
         self.assertTrue(g["inside"])
-        g = limiti.compute(wcur([1.0, 2.0, 1.57]), "BTC")       # −21,5%: fuori
+        g = limiti.compute(wcur([1.0, 2.0, 1.29]), "BTC")       # −35,5%: fuori
         self.assertFalse(g["inside"])
         self.assertEqual(g["events"], ["dd:2026-10-21"])
-        self.assertIn("−21,5%", g["why"][0])
-        self.assertTrue(limiti.compute(wcur([1.0, 2.0, 1.57]), "ETH")["inside"])   # ETH: limite suo (−27,5%)
+        self.assertIn("−35,5%", g["why"][0])
+        self.assertIn("peggiore storico −21,1%", g["why"][0])
+        self.assertFalse(limiti.compute(wcur([1.0, 2.0, 1.29]), "ETH")["inside"])   # stessa soglia dello stop generale
 
     def test_perdite_di_fila(self):
         t = [tr("2026-10-04", "2026-10-10", -3.0), tr("2026-10-18", "2026-10-25", -2.0)]
@@ -63,24 +64,24 @@ class TestCondizioni(unittest.TestCase):
         self.assertTrue(limiti.compute(wcur([1.0], old), "BTC")["inside"])           # serie tutta prima del vivo: non conta
 
     def test_singola_operazione(self):
-        t = [tr("2026-11-01", "2026-11-08", -25.0)]
+        t = [tr("2026-11-01", "2026-11-08", -25.4)]                                  # stop pieno con i costi: dentro
         self.assertTrue(limiti.compute(wcur([1.0], t), "BTC")["inside"])
-        t = [tr("2026-11-01", "2026-11-08", -26.0)]
+        t = [tr("2026-11-01", "2026-11-08", -28.5)]
         self.assertEqual(limiti.compute(wcur([1.0], t), "BTC")["events"], ["trade:2026-11-01"])
-        aperta = [tr("2026-11-15", None, -26.0, reason="open", side="short")]        # aperta, valutata alla chiusura
+        aperta = [tr("2026-11-15", None, -28.5, reason="open", side="short")]        # aperta, valutata alla chiusura
         g = limiti.compute(wcur([1.0], aperta), "BTC")
         self.assertEqual(g["events"], ["trade:2026-11-15"])
         self.assertIn("(aperta)", g["why"][0])
 
     def test_operazioni_vere(self):
-        j = {"trades": [real(1, -3000), real(2, -2000), real(3, -1000)]}            # 30.000 $: tre perdite di fila
+        j = {"trades": [real(1, -3000), real(2, -2000), real(3, -1000)]}            # 18.000 $: tre perdite di fila
         g = limiti.compute(wcur([1.0]), "BTC", j)
         self.assertEqual(g["real"]["losses"], 3)
         self.assertIn("real_losses:2026-12-03-1", g["events"])
-        g = limiti.compute(wcur([1.0]), "BTC", {"trades": [real(1, -8000)]})        # −26,7% del conto: operazione e calo
+        g = limiti.compute(wcur([1.0]), "BTC", {"trades": [real(1, -6400)]})        # −35,6% del conto: operazione e calo
         self.assertIn("real_trade:2026-12-01-1", g["events"])
         self.assertIn("real_dd:inizio", g["events"])
-        self.assertTrue(limiti.compute(wcur([1.0]), "ETH", {"trades": [real(1, -8000)]})["inside"])   # altro asset
+        self.assertTrue(limiti.compute(wcur([1.0]), "ETH", {"trades": [real(1, -6400)]})["inside"])   # altro asset
 
 
 class TestAvviso(unittest.TestCase):
@@ -92,7 +93,7 @@ class TestAvviso(unittest.TestCase):
             def update(curs, st, send):
                 return allarme.update(curs, st, None, send)["limiti"]
         limiti_ = _L
-        w, st = wcur([1.0, 2.0, 1.5]), {}
+        w, st = wcur([1.0, 2.0, 1.2]), {}
         ko = Sender(ok=False)
         limiti_.update({"BTC": w}, st, send=ko)
         self.assertEqual(len(ko.msgs), 1)
@@ -102,7 +103,7 @@ class TestAvviso(unittest.TestCase):
         limiti_.update({"BTC": w}, st, send=ok)                                       # stesso evento: nessun doppione
         self.assertEqual(len(ok.msgs), 1)
         self.assertEqual(st["limiti"]["BTC"]["sent"], ["dd:2026-10-21"])
-        w2 = wcur([1.0, 2.0, 1.5], [tr("2026-11-01", "2026-11-08", -30.0)])         # evento nuovo: un altro avviso
+        w2 = wcur([1.0, 2.0, 1.2], [tr("2026-11-01", "2026-11-08", -30.0)])         # evento nuovo: un altro avviso
         limiti_.update({"BTC": w2}, st, send=ok)
         self.assertEqual(len(ok.msgs), 2)
         self.assertIn("Allarme strategia: fuori dal backtest", ok.msgs[1].splitlines()[0])
@@ -110,7 +111,7 @@ class TestAvviso(unittest.TestCase):
         self.assertEqual(limiti_.update({"BTC": None, "ETH": None}, st, send=ok), {})
 
     def test_formato_del_bot(self):
-        g = limiti.compute(wcur([1.0, 2.0, 1.5], [tr("2026-11-01", "2026-11-08", -1.0), tr("2026-11-09", "2026-11-12", -1.0),
+        g = limiti.compute(wcur([1.0, 2.0, 1.2], [tr("2026-11-01", "2026-11-08", -1.0), tr("2026-11-09", "2026-11-12", -1.0),
                                                   tr("2026-11-15", "2026-11-20", -30.0)]), "BTC",
                            {"trades": [real(1, -9000)]})
         from radar import allarme
@@ -123,14 +124,14 @@ class TestAvviso(unittest.TestCase):
         self.assertIn("Calo del conto del modello", m)
         self.assertIn("<blockquote expandable>Livello 2 di 2. Non è un ordine: la strategia sta uscendo dai suoi limiti "
                       "storici", m)
-        self.assertIn("Limiti storici: calo −21,1% · perdite di fila 2 · peggiore operazione −25,1%", "\n".join(visible(m)))
+        self.assertIn("Peggiore storico: calo −21,1% · perdite di fila 2 · peggiore operazione −25,1%", "\n".join(visible(m)))
         self.assertTrue(m.rstrip().endswith("Apri la dashboard</a>"))
 
     def test_riga_della_pagina(self):
         s = limiti.status({"BTC": wcur([1.0, 2.0, 1.8]), "ETH": None})
         self.assertEqual(list(s), ["BTC"])
-        self.assertTrue(s["BTC"]["line"].startswith("Dentro i limiti storici · calo −10,0% (limite −21,1%)"))
-        s = limiti.status({"BTC": wcur([1.0, 2.0, 1.5])})
+        self.assertTrue(s["BTC"]["line"].startswith("Dentro i limiti · calo −10,0% (limite −35,0%)"))
+        s = limiti.status({"BTC": wcur([1.0, 2.0, 1.2])})
         self.assertTrue(s["BTC"]["line"].startswith("Fuori: Calo del conto del modello"))
 
     def test_aggancio_nel_giro(self):
@@ -155,12 +156,12 @@ class TestPagina(unittest.TestCase):
         self.assertLess(mov.index('<div id="rvmHold" hidden>'), mov.index('id="rvmSec"'))
         js = T[T.index("(function renderRvm()"):T.index("// ---- Posizioni · \"Ciclo on-chain\"")]
         for w in ("Nessuna operazione vera registrata.", "/entrato 65150 0,45 btc comm 14,7", "/uscito 59800 btc comm 13,5",
-                  "/registro", "Dentro i limiti storici", "Fuori dai limiti storici", "Totale: l'esecuzione reale ha"):
+                  "/registro", "Dentro i limiti", "Fuori dai limiti", "Totale: l'esecuzione reale ha"):
             self.assertIn(w, js)
 
     def test_dati_nella_pagina(self):
         j = {"trades": [], "avg": {}}
-        h = self._render({"date": "2026-11-26", "weekly": wcur([1.0, 2.0, 1.5]), "journal": j})
+        h = self._render({"date": "2026-11-26", "weekly": wcur([1.0, 2.0, 1.2]), "journal": j})
         self.assertIn('"rvm": {"rows": []', h)
         self.assertIn('"limiti": {"BTC"', h)
         self.assertIn("Fuori: Calo del conto del modello", h)

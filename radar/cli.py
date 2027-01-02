@@ -22,6 +22,7 @@ from .news import fetch_calendar, fetch_central_banks, fetch_news  # noqa: E402
 from . import paper  # noqa: E402
 from . import lab  # noqa: E402
 from . import weekly  # noqa: E402
+from . import arresto  # noqa: E402
 from . import journal  # noqa: E402
 import pandas as pd  # noqa: E402
 from .liquidations import collect as collect_liquidations  # noqa: E402
@@ -117,6 +118,15 @@ def weekly_alerts(cur: dict, st: dict, send=None, h=None, problemi: list | None 
     except Exception as e:  # noqa: BLE001
         print(f"[radar] controllo orario dello stop {a} non riuscito: {e!r}")
         problemi.append(stop_ko_line(cur, a))
+    if (st.get(k) or {}).get("orfano"):   # operazione annullata dai dati rivisti: lo stop di chi è entrato resta controllato
+        try:
+            hev, new_keys = weekly.check_orfano(st[k], cur, [t for t in arresto.vere(journal.load(), a) if not t.get("exit")],
+                                                st.get(f"{k}_intraday_keys", []), h)
+            if hev and send(weekly.format_intraday(hev)):
+                st[f"{k}_intraday_keys"] = new_keys
+        except Exception as e:  # noqa: BLE001
+            print(f"[radar] controllo dello stop dell'operazione annullata {a} non riuscito: {e!r}")
+            problemi.append(f"{STOP_KO}{a} in errore: stop dell'operazione annullata non sorvegliato finché dura")
     return sent
 
 
@@ -130,7 +140,7 @@ def asset_round(asset: str, d: dict, st: dict, now: pd.Timestamp, errors: dict, 
         return None
     da = dict(da, fng=d.get("fng") if d.get("fng") is not None else pd.DataFrame(columns=["fng"]))
     f = build_features(da)
-    cur = weekly.evaluate(f, asset=asset)
+    cur = arresto.evaluate(f, asset, journal.load(), st)   # W3.2 invariata, importi sul saldo vero (radar/arresto.py)
     stale = {cache_name(k, asset): v for k, v in stale_sources(da, now, names=ASSET_NEEDED).items()}
     problemi: list[str] = []
     sent = weekly_alerts(cur, st, send, problemi=problemi)
@@ -432,7 +442,7 @@ def daily() -> None:
     wcur = None
     _soft("esiti delle candele orarie", lambda: __import__("radar.intraday", fromlist=["x"]).ESITI.clear())   # solo questo giro
     try:
-        wcur = weekly.evaluate(f)
+        wcur = arresto.evaluate(f, "BTC", journal.load(), st)   # W3.2 invariata, importi sul saldo vero (radar/arresto.py)
     except Exception as e:  # noqa: BLE001
         print(f"[radar] settimanale W3 non calcolato: {e!r}")
         problems.append(w3_ko_line(st, "BTC"))   # come ETH: dice se lo stop resta senza sorveglianza (solo testo)
@@ -485,6 +495,8 @@ def daily() -> None:
     # st["guard"], st["guard_eth"] e st["limiti"] solo a invio riuscito
     salute: list[str] = [x for x in (_soft("candele del perpetuo", stop_perp_line, c) for c in (wcur, ecur)) if x]   # solo nel riepilogo
     al = _soft_salute(salute, "allarme strategia non calcolato", "allarme strategia", lambda: _im(".allarme", __package__).update({"BTC": wcur, "ETH": ecur}, st, journal.load())) or {}
+    # stop generale di W3.2 (radar/arresto.py, scelta dell'utente del 02/01/2027): −35% dal massimo del conto vero, un solo messaggio
+    arresto_out = _soft_salute(salute, "stop generale non calcolato", "stop generale", lambda: arresto.update(journal.load(), {"BTC": wcur, "ETH": ecur}, st))
     guard_out, guard_eth, limiti_out = al.get("guard"), al.get("guard_eth"), al.get("limiti") or None
     salute += [f"allarme strategia non calcolato ({x})" for x in al.get("errori") or []]
     # avviso VIX (condizione di mercato, non W3.2): controllo ogni 4 ore, avviso solo all'attraversamento di 30/15 con riarmo
@@ -532,7 +544,7 @@ def daily() -> None:
         report["weekly"] = wcur          # BTC: chiave storica, invariata per compatibilità
     if ecur:
         report["weekly_eth"] = ecur      # ETH: stessa struttura (asset = "ETH")
-    for k, v in (("provlog", provlog_out), ("guard", guard_out), ("guard_eth", guard_eth), ("limiti", limiti_out)):
+    for k, v in (("provlog", provlog_out), ("guard", guard_out), ("guard_eth", guard_eth), ("limiti", limiti_out), ("arresto", arresto_out)):
         if v is not None:
             report[k] = v
     from importlib import import_module

@@ -3,8 +3,8 @@
 Dopo un messaggio di ingresso o di uscita di W3.2 (BTC ed ETH) inviato con successo, lo stato registra «in attesa di conferma»
 (data/state.json, chiave "conferme"). Messaggi che aprono un'attesa:
 - w_signal (nuovo segnale o segnale in ritardo) -> conferma d'ingresso: /entrato;
-- w_exit_next (uscita decisa per lunedì) e w_exit per stop o trailing -> conferma d'uscita: /uscito, SOLO con USCITE = True.
-  L'utente ha approvato i promemoria per la conferma d'ingresso; quelli d'uscita restano spenti finché non li approva.
+- w_exit_next (uscita decisa per lunedì) e w_exit per stop o trailing -> conferma d'uscita: /uscito (attivi dal 02/01/2027, sì dell'utente;
+  USCITE = False li spegne). Il promemoria d'uscita parte solo se nel diario c'è un'operazione vera aperta di quell'asset.
 In entrambi i casi /nonentro (radar/journal.py) chiude l'attesa: «non seguo questo segnale / non ero in posizione».
 
 Promemoria: UNO dopo ORE[0] = 8 ore dall'apertura di esecuzione (lunedì 00:00 UTC; per gli stop e per i messaggi partiti in
@@ -30,7 +30,7 @@ from . import telegram as tg
 ORE = (8, 24)               # promemoria 1 e 2 (ultimo), ore dopo l'apertura di esecuzione
 NOTTE = (23, 7)             # 23:00–07:00 Europe/Rome, come radar/avvisi_mercato.NOTTE
 ROMA = ZoneInfo("Europe/Rome")
-USCITE = False              # promemoria d'uscita: pronti ma spenti, in attesa dell'approvazione dell'utente
+USCITE = True               # promemoria d'uscita: approvati dall'utente il 02/01/2027
 SCADENZA_GIORNI = 7         # attese più vecchie si chiudono senza messaggio
 CHIUSE_MAX = 30
 
@@ -124,6 +124,12 @@ def confermata(x: dict, j: dict) -> str | None:
     return None
 
 
+def in_posizione(x: dict, j: dict) -> bool:
+    """C'è un'operazione vera di W3.2 aperta sull'asset (stesso lato, se noto)? Senza, il promemoria d'uscita non serve."""
+    return any(t.get("strategy") != "breve" and (t.get("asset") or "BTC") == x["asset"] and not t.get("exit")
+               and (not x.get("side") or t.get("side") == x["side"]) for t in j.get("trades") or [])
+
+
 def superata(x: dict, cur: dict) -> str | None:
     """Motivo per cui il promemoria non serve più secondo il modello (posizione chiusa, segnale o uscita ritirati), o None."""
     sd = x["signal_date"]
@@ -198,6 +204,9 @@ def update(st: dict, now, j: dict, curs: dict, send=None) -> list[str]:
         why = superata(x, cur)
         if why:
             chiudi(key, why)
+            continue
+        if x["kind"] == "uscita" and not in_posizione(x, j):
+            chiudi(key, "nessuna operazione aperta nel diario")
             continue
         el = (now - _ts(x["t0"])) / pd.Timedelta(hours=1)
         if el > SCADENZA_GIORNI * 24:

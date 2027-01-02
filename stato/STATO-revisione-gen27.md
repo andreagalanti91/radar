@@ -11,4 +11,8 @@ conviene SL quando conviene». Scelte: W3.2 invariata senza sì esplicito; difet
 4. [~] `research/revisione_gen27/PUNTI-CRITICI.md` scritto e presentato: Punti critici in ordine di gravità + scheda 2027 con 60.000 $ (perdita massima da decidere con l'utente)
 **Minuti:** fuori dal repository; si rifanno con `es_minuti.py` (data.binance.vision), cartella in `ES_CACHE`.
 5. [x] Difetti A6, N5, N6 corretti (`radar/coherence.py`, `radar/weekly.py`, `tests/test_valori_vuoti.py`), suite 160 moduli verdi, pubblicati (e4ad2d51)
-**Prossima azione:** decisioni dell'utente: capitale assegnato, arresto, importi sul saldo aggiornato, promemoria d'uscita, avviso «segnale annullato». Poi adeguare `limiti.LIMITS`.
+6. [x] Decisioni dell'utente («Procedi in autonomia», 02/01/2027, in risposta alle tre domande): 36.000 $ assegnati (18.000 + 18.000), stop generale −35%,
+   importi sul saldo vero, promemoria d'uscita attivo, avviso «segnale annullato». Codice: `radar/arresto.py`, `radar/weekly.py` (orfano), `radar/conferme.py`
+   (USCITE), `radar/limiti.py` (SOGLIE −35% e −28%), `radar/journal.py`; test `tests/test_capitale_2027.py`. W3.2 identica prima e dopo (stessa impronta su tutto lo storico).
+7. [ ] Pubblicazione insieme alla navbar (`stato/STATO-navbar-glass.md`)
+**Per tornare indietro:** variabili RADAR_CAPITAL / RADAR_ETH_CAPITAL; `conferme.USCITE = False`; `arresto.SOGLIA`.

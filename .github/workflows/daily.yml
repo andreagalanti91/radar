@@ -213,8 +213,8 @@ jobs:
           # interruttore del riepilogo giornaliero (una volta al giorno, marker in data/state.json: radar.cli.brief_due)
           RADAR_DAILY_BRIEF: ${{ vars.RADAR_DAILY_BRIEF || '1' }}
           # capitale reale (variabili del repository): piani in dollari di W3 su CAPITAL×WEEKLY_SHARE
-          RADAR_CAPITAL: ${{ vars.RADAR_CAPITAL || '30000' }}
-          RADAR_ETH_CAPITAL: ${{ vars.RADAR_ETH_CAPITAL || '30000' }}
+          RADAR_CAPITAL: ${{ vars.RADAR_CAPITAL || '18000' }}
+          RADAR_ETH_CAPITAL: ${{ vars.RADAR_ETH_CAPITAL || '18000' }}
           RADAR_WEEKLY_SHARE: ${{ vars.RADAR_WEEKLY_SHARE || '1.0' }}
           RADAR_DAILY_SHARE: ${{ vars.RADAR_DAILY_SHARE || '0' }}
           # sezione Wallet (scout balene) in pausa dal 22/11/2026: RADAR_WALLETS=1 la riaccende; avvisi Telegram e comandi dei

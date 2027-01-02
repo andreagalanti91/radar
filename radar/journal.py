@@ -334,6 +334,20 @@ def capital_of(asset: str) -> float:
     return asset_capital(asset)
 
 
+def saldo_of(asset: str, j: dict) -> float:
+    """Capitale assegnato + operazioni vere chiuse: la base degli importi del prossimo segnale (radar/arresto.py)."""
+    from .arresto import saldo
+    return saldo(asset, j)
+
+
+def _saldo_text(t: dict, prima: float | None, ora: float | None) -> str | None:
+    if ora is None:
+        return None
+    if t.get("pnl_usd") is None:
+        return "Manca la quantità: il saldo non si aggiorna e lo stop generale non conta questa operazione."
+    return f"Saldo {asset_of(t)}: {_usd(prima)} → {_usd(ora)} · il prossimo importo parte da qui"
+
+
 def real_vs_model(j: dict) -> dict:
     """Vista "Reale contro modello" (pagina Movimenti): per ogni operazione vera di W3.2 prezzo e data del segnale contro
     l'eseguito, slittamento, risultato reale contro quello del modello alla stessa quantità, effetto dell'esecuzione; totale
@@ -567,13 +581,14 @@ def handle(text: str, when: str, j: dict, state: dict) -> str:
                                f"{label(t)} · id {t['id']}")
         t["exit"] = {"price": round(_exit_avg(t), 2), "time": when, "reason": fill["reason"]}
         compare(t)
-        cap = capital_of(asset_of(t)) if t["strategy"] != "v2" else None
+        ora = saldo_of(asset_of(t), j) if t["strategy"] != "v2" else None
+        cap = ora - (t.get("pnl_usd") or 0) if ora is not None else None   # saldo prima di questa operazione
         res = (f"Risultato: {_sdusd(t['pnl_usd'])}" + (f" ({_pct(t['pnl_usd'] / cap * 100)} sul capitale {asset_of(t)})" if cap else "")
                if t.get("pnl_usd") is not None else None)
         return _reply_text("✅", asset_of(t) if t["strategy"] != "v2" else None,
                            f"Uscita {_art_da(t['side'])} registrata a {_px(t['exit']['price'])}",
                            f"Medio d'ingresso: {_px(t['avg'])} · {_pct(t['result_pct'])} sul prezzo",
-                           res, _cmp_text(t), f"{label(t)} · id {t['id']}")
+                           res, _saldo_text(t, cap, ora), _cmp_text(t), f"{label(t)} · id {t['id']}")
     return E("Comando non riconosciuto", "Scrivi /aiuto per l'elenco.")
 
 

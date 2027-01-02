@@ -532,13 +532,13 @@ class TestCorrezioniTesti(unittest.TestCase):
     def test_allarme_livello_2_un_calo_una_riga(self):
         from radar import allarme
         dates = [str(x.date()) for x in pd.date_range("2026-11-01", periods=3, freq="D")]
-        w = {"history": {"eq_dates": dates, "eq1": [100, 112, 86], "trades": []}}
+        w = {"history": {"eq_dates": dates, "eq1": [100, 112, 72], "trades": []}}
         msgs = []
         with mock.patch("builtins.print"):
             allarme.update({"BTC": w}, {}, None, lambda t: msgs.append(t) or True)
         m = msgs[0]
         self.assertEqual(m.count("dal massimo del 02/11/2026"), 1, m)
-        self.assertIn("• Calo del conto del modello dal massimo del 02/11/2026: −23,2% (soglia −15%, peggiore storico −21,1%)", m)
+        self.assertIn("• Calo del conto del modello dal massimo del 02/11/2026: −35,7% (soglia −15%, peggiore storico −21,1%)", m)
         self.assertNotIn("quity", m)
         msgs.clear()
         with mock.patch("builtins.print"):
