@@ -13,3 +13,9 @@
 
 ## Vincoli
 Nessun segnale, nessun avviso Telegram, W3.2 e Infraday invariati. Niente parametri riservati di Popeye nel repository.
+
+## Avanzamento
+- Criteri e motore salvati prima degli esiti (commit babb41b3); studio storico: 0 prove su 3 (`research/mercati/RISULTATI-DIARIO.md`, Lezione 204).
+- Pagina: `radar/pages/mercati.{js,css}`, `radar/dashboard_template.html` (scCam, scDia, mkGiro); motore `radar/diario_range.py`, `radar/mercati.py`.
+- Test: `tests/test_diario_range.py`, `tests/test_mercati_vivo.py`, `tests/test_mercati.py`. Suite completa verde: 165 moduli, 2.066 test.
+- **Prossima azione:** pubblicare sul ramo del sito e verificare.

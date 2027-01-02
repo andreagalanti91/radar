@@ -1661,7 +1661,9 @@ delle monete; chiusi in fondo la lista dei movimenti e il riepilogo con l'esposi
 <div class="scPanel" role="tabpanel" id="scP-mercati" aria-labelledby="scTb-mercati" tabindex="0" hidden>
 <p class="scIntro">Come stanno i prezzi adesso: è una descrizione, non un segnale.</p>
 <section class="k-card" id="scQua" aria-labelledby="scQuaH" hidden><header><h2 class="k-h" id="scQuaH">In sintesi</h2><span class="k-pill" id="scQuaP"></span></header><div id="scQuaB"></div></section>
-<section class="k-card" id="scMer" aria-labelledby="scMerH"><header><h2 class="k-h" id="scMerH">Tutti i mercati</h2><span class="k-pill" id="scMerP"></span></header><div id="scMerB"></div></section>
+<section class="k-card" id="scCam" aria-labelledby="scCamH" hidden><header><h2 class="k-h" id="scCamH">Che cosa è cambiato</h2><span class="k-pill">ultime 24 ore</span></header><div id="scCamB"></div></section>
+<section class="k-card" id="scMer" aria-labelledby="scMerH"><header><h2 class="k-h" id="scMerH" tabindex="-1">Tutti i mercati</h2><span class="k-pill" id="scMerP"></span></header><div id="scMerB"></div></section>
+<details class="k-card scFold" id="scDia" hidden><summary><h2 class="k-h" id="scDiaH">Che cosa succede dopo un'uscita dal range?</h2></summary><div id="scDiaB"></div></details>
 <details class="k-card scFold" id="scFlu" hidden><summary><h2 class="k-h" id="scFluH">Dove entra e dove esce il denaro?</h2></summary><p class="scIntro"><span class="k-pill" id="scFluP"></span></p><div id="scFluB"></div></details>
 </div>
 <!-- Risultati: registro dei segnali dal vivo (radar/scanner_segnali.py, dal 29/11), storico ricostruito (a posteriori, non segnali dati),
@@ -3618,10 +3620,10 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
     return `<button type="button" class="scRowB${levLow(r) ? " lev" : ""}${iP ? "" : " fl"}" data-t="${e(r.t)}" aria-haspopup="dialog">${side}` +
       `<span class="t"><b>${scPref.has(r.t) ? `<span class="scPm" title="Preferita">★<span class="k-sr"> preferita</span></span>` : ""}${e(r.t)}${nv ? `<i class="pzDot" aria-hidden="true">!</i>` : ""}${badge}</b><small>${sub}${prz}</small></span>` +
       `<span class="rv">${iP ? `<b class="${cls(mOra(r))}">${mOra(r) == null ? "nuovo" : pct(mOra(r), 1)}</b>${PS.o === "rel" ? relL(r) : PS.o === "stop" || !protL(r) ? `<small>${r.du == null ? "" : duBar(r) + "stop " + dStop(r)}</small>` : `<small>${protL(r)}</small>`}` : `<b class="scNa">–</b>`}</span></button>`; };
-  const PS = { o: "ris", f: "tutte", q: "", all: false }, PMAX = 10, ME = { f: "tutte", q: "", all: false, ord: ["scambi", -1] }, MMAX = 20;   // PS: elenco dei Segnali; ME: elenco dei Mercati
+  const PS = { o: "ris", f: "tutte", q: "", all: false }, PMAX = 10, ME = { f: "tutte", q: "", all: false, ord: ["mossa", -1] }, MMAX = 20;   // PS: elenco dei Segnali; ME: elenco dei Mercati
   const FP = [["tutte", "Tutte"], ["pos", "In corso"], ["long", "Long"], ["short", "Short"], ["flat", "Flat"], ["btc", "Nel verso di BTC"], ["pref", "Preferite"]];
   // Mercati: solo chi ha il prezzo di adesso (crypto, azioni, indici, oro); lo stato di W3.2 sta nei Segnali e nella scheda della moneta
-  const FO = () => [["tutte", "Tutti"], ...["su", "giu", "range", "bordo", "azioni"].map(k => [k, MK.FIL[k][0]]), ["pref", "Preferiti"]];
+  const FO = () => [["tutte", "Tutti"], ...["usciti", "rientrati", "insoliti", "contro", "su", "giu", "range", "azioni"].map(k => [k, MK.FIL[k][0]]), ["pref", "Preferiti"]];
   const elenco = () => elenco.L || (elenco.L = MK.tutti().map(m => ({ t: m.a, n: m.nome || (byT[m.a] || {}).n || m.a, m })));
   const passO = (x, f) => f === "tutte" || (f === "pref" ? scPref.has(x.t) : MK.FIL[f][1](x.m));
   const cerca = (x, q) => !q || (x.t + " " + (x.n || "")).toLowerCase().includes(q);
@@ -3640,9 +3642,11 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
     const grp = (h, a) => a.length ? (pv.length && ov.length ? `<p class="scGrpH">${h}</p>` : "") + a.map(coinRow).join("") : "";
     L.innerHTML = vis.length ? grp("In cima: BTC, ETH e preferite", pv) + grp("Le altre", ov) : vuoto(q, "Nessuna moneta", "Mostra tutte le monete");
     conta($("pzN"), m, vis.length, rs.length, q, ["moneta", "monete"]); m.textContent = `Mostra tutte (${rs.length})`; };
-  const drawMerL = () => { const L = $("meL"); if (!L) return;
-    const q = ME.q, m = $("meAll"), rs = MK.ordina(elenco().filter(x => passO(x, ME.f) && cerca(x, q)), ME.ord), vis = ME.all || q ? rs : rs.slice(0, MMAX), w = L.querySelector(".mkW"), sx = w ? w.scrollLeft : 0;
-    L.innerHTML = vis.length ? MK.tabella(vis, ME.ord) : vuoto(q, "Nessun mercato", "Mostra tutti i mercati"); if (sx && L.querySelector(".mkW")) L.querySelector(".mkW").scrollLeft = sx;
+  // fermo: solo i numeri (prezzi dal vivo), righe e ordine restano quelli che si stanno leggendo
+  const drawMerL = fermo => { const L = $("meL"); if (!L) return;
+    const q = ME.q, m = $("meAll"), rs = fermo === true && drawMerL.rs || MK.ordina(elenco().filter(x => passO(x, ME.f) && cerca(x, q)), ME.ord); drawMerL.rs = rs; $("meO").value = ME.ord[0];
+    const vis = ME.all || q ? rs : rs.slice(0, MK.stretto.matches ? 10 : MMAX), w = L.querySelector(".mkW"), sx = w ? w.scrollLeft : 0;
+    L.innerHTML = vis.length ? MK.elenco(vis, ME.ord) : vuoto(q, "Nessun mercato", "Mostra tutti i mercati"); if (sx && L.querySelector(".mkW")) L.querySelector(".mkW").scrollLeft = sx;
     conta($("meN"), m, vis.length, rs.length, q, ["mercato", "mercati"]); m.textContent = `Mostra tutti (${rs.length})`; };
   const counts = () => { [["pzF", FP, k => RW.filter(r => passP(r, k)).length], ["meF", $("meF") ? FO() : [], k => elenco().filter(x => passO(x, k)).length]].forEach(([id, F, n]) => { if ($(id)) F.forEach(([k]) => { $(id).querySelector(`[data-v="${k}"] small`).textContent = n(k); }); }); };
   // ricerca, filtri a pillole, contatore e «Mostra tutti»: stessa barra per i due elenchi (st = stato, d = come si ridisegna)
@@ -3662,14 +3666,23 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
   const drawMer = () => { const B = $("scMerB"); $("scMerP").textContent = "";
     if (mkSt !== "ok") { B.innerHTML = mkSt === "attesa" ? `<p class="k-note" role="status">Caricamento dei prezzi…</p>` : note(mkSt === "errore" ? `I prezzi di adesso non sono arrivati: connessione lenta o assente. <button type="button" class="scMore" data-riprova>Riprova</button>` : "I prezzi di adesso non sono arrivati nell'ultimo giro: si riprova ogni ora."); return; }
     $("scMerP").textContent = pl(elenco().length, "mercato", "mercati");
-    B.innerHTML = `<p class="k-note">${MK.quando()} ${MK.testa()}</p>` + barra2("me", FO(), ME, "un mercato", "SOL, Nvidia", "") + note(MK.piede(RW.filter(r => !mkDi(r.t)).length));
-    attiva(B, "me", ME, drawMerL); counts(); drawMerL(); };
+    B.innerHTML = `<p class="k-note scVh" id="meV">${MK.quando()}</p><p class="k-note">${MK.testa()}</p>` + barra2("me", FO(), ME, "un mercato", "SOL, Nvidia", `<label class="scOrd">Ordina per<select id="meO">${MK.ORD.map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></label>`) + note(MK.piede(RW.filter(r => !mkDi(r.t)).length));
+    attiva(B, "me", ME, drawMerL); $("meO").onchange = ev => { const k = ev.target.value; ME.ord = [k, k === "nome" ? 1 : -1]; drawMerL(); }; counts(); drawMerL(); };
+  const drawMkV = () => { $("scQuaP").textContent = MK.vivi() ? "dal vivo" : "ultima ora"; $("scQuaB").innerHTML = MK.sintesi(); $("scCamB").innerHTML = MK.cambi(); };
   // prezzi e misure di adesso (radar/pages/mercati.js e mercati/ora.json): arrivano dopo lo Scanner, che intanto è già in pagina; se mancano si dichiara
-  const drawMk = () => { const on = mkSt === "ok"; $("scQua").hidden = $("scVot").hidden = !on; elenco.L = null;
-    if (on) { $("scQuaP").textContent = "adesso"; $("scQuaB").innerHTML = MK.sintesi(); $("scVotB").innerHTML = MK.voti(); if (RW.length) drawList(); }   // le righe dei Segnali dicono se la tendenza di adesso è opposta
+  const drawMk = () => { const on = mkSt === "ok"; ["scQua", "scCam", "scDia", "scVot"].forEach(k => { $(k).hidden = !on; }); elenco.L = null;
+    if (on) { drawMkV(); $("scDiaB").innerHTML = MK.diario(); $("scVotB").innerHTML = MK.voti(); if (RW.length) drawList(); }   // le righe dei Segnali dicono se la tendenza di adesso è opposta
     drawMer(); };
   const mkVai = () => { if (!R._mercati || !(R._mercati_dati || {}).v) { mkSt = "assente"; drawMk(); return; }
-    mkSt = "attesa"; drawMk(); lazyScript(R._mercati).then(() => MK.carica()).then(() => { mkSt = "ok"; drawMk(); }).catch(x => { console.warn("[mercati]", x); mkSt = "errore"; drawMk(); }); };
+    mkSt = "attesa"; drawMk(); lazyScript(R._mercati).then(() => MK.carica()).then(() => { mkSt = "ok"; drawMk(); MK.grafici().then(() => drawMerL(true)).catch(() => {}); MK.stretto.onchange = () => drawMerL(true); mkGiro(); }).catch(x => { console.warn("[mercati]", x); mkSt = "errore"; drawMk(); }); };
+  // prezzi dal vivo dei Mercati ogni 30 secondi, solo con la scheda aperta e la pagina in vista; il fuoco resta dov'era
+  let mkIn = false; const mkVede = () => mkSt === "ok" && !document.hidden && !$("v-scanner").hidden && !$("scP-mercati").hidden;
+  const mkGiro = window.scMkGiro = async () => { if (mkIn || !mkVede()) return; mkIn = true; mkGiro.at = Date.now(); try { await MK.vivo(); } finally { mkIn = false; }
+    const f = document.activeElement, box = f && f.closest && f.closest("#scQuaB,#scCamB,#meL"), q = box && (f.closest("[data-t]") ? `[data-t="${f.closest("[data-t]").dataset.t}"]` : f.dataset.mkf ? `[data-mkf="${f.dataset.mkf}"]` : f.dataset.ord ? `[data-ord="${f.dataset.ord}"]` : ""), i = q ? [...box.querySelectorAll(q)].indexOf(f.closest(q)) : -1;
+    drawMkV(); $("meV").innerHTML = MK.quando(); counts(); drawMerL(true);
+    if (i >= 0) { const b = box.querySelectorAll(q)[i]; if (b) (b.tagName === "TR" ? b.querySelector("button") : b).focus({ preventScroll: true }); } };
+  clearInterval(window.scMkT); window.scMkT = setInterval(mkGiro, 30000);
+  if (!window.scMkOn) { window.scMkOn = true; const torna = () => setTimeout(() => { const g = window.scMkGiro; if (Date.now() - (g.at || 0) > 30000) g(); }, 60); ["visibilitychange", "click"].forEach(k => document.addEventListener(k, torna)); addEventListener("hashchange", torna); }
 
   // ---- riepilogo «a colpo d'occhio» (in fondo ai Segnali): la risposta in una frase, poi quattro numeri (long, short, flat, entrate · uscite)
   const drawSum = () => { const C = S.conteggi || {}, n = S.n || RW.length, L = P.filter(r => r.lato === "long"), Sh = P.filter(r => r.lato === "short");
@@ -3935,6 +3948,7 @@ function renderScanner() { // avviata da route() quando scanner.json è arrivato
     const g = ev.target.closest("[data-reg]"); if (g) { openReg(g.dataset.reg); return; }
     if (ev.target.closest("[data-riprova]")) { mkVai(); return; }
     if (ev.target.closest("[data-vivo]")) { vivoGiro(); return; }
+    const mf = ev.target.closest("[data-mkf]"); if (mf) { const q = $("meQ"); ME.q = q.value = ""; $("meF").querySelector(`[data-v="${mf.dataset.mkf}"]`).click(); $("scMer").scrollIntoView({ block: "start" }); $("scMerH").focus({ preventScroll: true }); return; }
     const o = ev.target.closest("[data-ord]"); if (o) { const k = o.dataset.ord; ME.ord = [k, ME.ord[0] === k ? -ME.ord[1] : k === "nome" ? 1 : -1]; drawMerL(); $("meL").querySelector(`[data-ord="${k}"]`).focus({ preventScroll: true }); return; }
     const c = ev.target.closest(".scRowB[data-t],.mvR[data-t],#mkT tr[data-t],[data-scheda]"); if (c) coin(c.dataset.t); };
   $("v-scanner").addEventListener("click", onTap);

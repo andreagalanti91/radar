@@ -87,6 +87,7 @@ def aggiorna(st: dict, H: dict, ora: int, range_, elenco, leggi=lambda nomi: {})
             if e["a"] == a and e["x7"] is None: completa(e, h)
     for e in E:
         if sosp(e) and ora - e["t"] > 30 * G: e["persa"] = True
+    st["eventi"] = [e for e in E if e["conta"] or ora - e["t"] < 40 * G]           # quelli che non si contano servono solo alla mappa degli ultimi 30 giorni
     st["visto"] = {a: t for a, t in V.items() if ora - t < 40 * G}; return st
 
 

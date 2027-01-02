@@ -10,10 +10,11 @@ import json, os, re, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import numpy as np
+from . import diario_range
 
 B, ORA, G = "https://data-api.binance.vision/api/v3/", 3_600_000, 86_400_000
 DATI = Path(__file__).resolve().parents[1] / "data"
-STATO, VISTA, SEME = "mercati.json", "mercati_ora.json", Path(__file__).with_name("mercati_seme.json")   # stato: ciò che ha imparato, una volta al giorno; vista: la fotografia oraria per il sito, fuori dal repository
+STATO, VISTA, DIARIO, STORIA, SEME = "mercati.json", "mercati_ora.json", "mercati_diario.json", Path(__file__).with_name("mercati_diario_storia.json"), Path(__file__).with_name("mercati_seme.json")   # stato: ciò che ha imparato, una volta al giorno; vista: la fotografia oraria per il sito, fuori dal repository
 FISSE = ("BTC", "ETH", "SOL", "BNB", "XRP", "DOGE", "ADA", "TRX", "LINK", "AVAX", "LTC", "BCH", "SUI", "HYPE", "XLM")
 AZIONI = {"SPYB": "S&P 500", "QQQB": "Nasdaq 100", "NVDAB": "Nvidia", "TSLAB": "Tesla", "AAPLB": "Apple", "METAB": "Meta", "MSFTB": "Microsoft", "GOOGLB": "Alphabet", "AMZNB": "Amazon", "MSTRB": "Strategy", "COINB": "Coinbase", "PAXG": "Oro"}
 QUANTE, ETA, VOL_MIN = 45, 200, .006                       # crypto in elenco; giorni minimi di storia; volatilità giornaliera sotto cui è una moneta stabile
@@ -271,6 +272,15 @@ def salva(o: dict, f: Path) -> None:
     t = f.with_name(f.name + ".tmp"); t.write_text(json.dumps(o, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"); os.replace(t, f)
 
 
+def diario(cart: Path, H: dict, elenco: list, ora: int, leggi_h) -> dict | None:
+    """Diario dei range (radar/diario_range.py): legge, aggiorna e salva data/mercati_diario.json. Se non riesce la pagina lo dichiara e il resto va avanti."""
+    try:
+        f = cart / DIARIO; prima = f.read_text(encoding="utf-8") if f.exists() else "{}"; st = diario_range.aggiorna(json.loads(prima), H, ora // ORA * ORA, range_, set(elenco), leggi_h); salva(_tondo(st, 8), f)
+        return _tondo(diario_range.vista(st, ora, json.loads(STORIA.read_text(encoding="utf-8")) if STORIA.exists() else None))
+    except Exception as e:  # noqa: BLE001
+        print(f"[mercati] diario dei range non aggiornato: {e!r}"); return None
+
+
 def main(cart: Path = DATI, ora: int | None = None, s=None) -> int:
     if s is None:
         import requests
@@ -291,7 +301,8 @@ def main(cart: Path = DATI, ora: int | None = None, s=None) -> int:
     forze(M)
     if (st["giorno"], st["lista"]["lunedi"]) != prima: salva(_tondo(st, 7), f)
     X, HX = dello_scanner(cart, s, ora, nomi); forze_altre(X, M)
-    salva(vista(st, {**M, **X}, {**H, **HX}, ora, [a for a in nomi if a not in M]), cart / VISTA)
+    v = vista(st, {**M, **X}, {**H, **HX}, ora, [a for a in nomi if a not in M]); v["diario"] = diario(cart, {a: h for a, h in {**H, **HX}.items() if a in M or a in X}, st["lista"]["monete"], ora, lambda n: tutte(lambda a: candele(s, a, "1h", ora), n)[0])
+    salva(v, cart / VISTA)
     print(f"[mercati] {len(M)} mercati su {len(nomi)}, più {len(X)} monete dello Scanner, imparato fino al giorno {st['giorno']}, giorni persi {persi}"); return 0
 
 
