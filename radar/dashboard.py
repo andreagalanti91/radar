@@ -390,8 +390,7 @@ def split(report: dict, liq_on: bool = False) -> tuple[dict, dict[str, str]]:
         lazy["grafico"]["livelli"] = {"serie": r["livelli"].pop("serie")}
     if "livelli_famiglie" in r:   # famiglie di livelli informativi (radar/livelli_famiglie.py): servono solo al Grafico
         lazy["grafico"]["livelli_famiglie"] = r.pop("livelli_famiglie")
-    if "dwell_levels" in r:   # Dwell Levels (radar/dwell_levels.py): linee orizzontali del Grafico, interruttore in grafico_famiglie.js
-        lazy["grafico"]["dwell_levels"] = r.pop("dwell_levels")
+    r.pop("dwell_levels", None)   # i Dwell Levels non si disegnano più (01/01/2027: nel Grafico solo «Dwell formula»); restano in data/ per avvisi e Infraday
     gf = PAGES / "grafico_famiglie.js"   # il loro selettore: codice a parte, scaricato da renderChart (R._gxf)
     if gf.exists():
         files[gf.name] = gf.read_text(encoding="utf-8")

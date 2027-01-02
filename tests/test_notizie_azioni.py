@@ -112,7 +112,7 @@ class NelBrowser(unittest.TestCase):
         self.assertIsNotNone(piu)
         self.assertFalse(piu.evaluate("d => d.open"))
         self.assertIn(f"Più avanti: {len(self.ea['piu_avanti'])} eventi", piu.inner_text())
-        self.assertIn("ANT: scadenza del lockup", piu.text_content())
+        self.assertIn("ANT: sblocco fino a 303 milioni di azioni", piu.text_content())      # titolo col numero di azioni (eventi_azioni.sblocchi)
         self.assertEqual(pg.eval_on_selector_all(".eaNl a", "a => a.length"), 6)  # le prime 6, poi «Mostra tutte»
         self.assertIn(f"Mostra tutte ({len(self.ea['notizie'])})", pg.inner_text("#eaAll"))
         src = pg.inner_text("#eaSrcS")

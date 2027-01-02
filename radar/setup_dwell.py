@@ -77,7 +77,7 @@ def avviso(l: float, d: int, L: list[dict], px: float, corsa: float) -> str:
                       f"BTC è a {tg.usd(px)}, " + (f"manca {quanto(manca)}: metti un ordine limite" if manca >= .0005 else f"già oltre {quanto(manca, 'de')}" if manca <= -.0005 else "sul prezzo giusto adesso"), "",
                       f"Stop: <b>{tg.usd(p['sl'])}</b> ({pc((p['sl'] / o - 1) * d)})", f"Obiettivo: <b>{tg.usd(p['tp'])}</b> ({pc((p['tp'] / o - 1) * d)})", "",
                       tg.details("Se BTC non arriva a quel prezzo non entri. Se dopo 12 ore l'ordine non è scattato, toglilo" if manca > -.0005 else "Il prezzo è già passato: chi è entrato mezzo punto più in là ha chiuso in utile 33 volte su 100, non 50", f"Livello Dwell {tg.usd(l)}, raggiunto dopo un movimento {pc(-corsa * d)} in 24 ore",
-                                 f"Dal 2018 operazioni così: {f[1]} su 100 in utile, conto da $60.000 a {tg.usd(f[2])}. Nel 2025 e 2026 in pari", "Nessun ordine è stato inviato: decidi tu"), tg.foot("palestra", "Infraday")])
+                                 f"Dal 2018 operazioni così: {f[1]} su 100 in utile, conto da $60.000 a {tg.usd(f[2])}. Nel 2025 e 2026 in pari", "Se dopo 10 giorni è ancora aperta, chiudila", "Nessun ordine è stato inviato: decidi tu"), tg.foot("palestra", "Infraday")])
 
 
 def passati(c, giorni: int = 30) -> list[list]:

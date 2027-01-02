@@ -1,6 +1,7 @@
 """Wallet reale (radar/pages/wallet.html, supabase/schema.sql, radar/dashboard.py supabase_config): voce di menu, vista senza
 configurazione, calcoli in window.WalletCalc (prezzo medio DCA, P/L, liquidazione stimata, leva massima, deriva rispetto a W3.2,
 calo massimo), anteprima demo, schema con RLS su entrambe le tabelle, nessuna chiave segreta nel repository. Niente rete esterna."""
+from datetime import datetime, timezone
 import base64
 import functools
 import http.server
@@ -452,6 +453,7 @@ class NelBrowser(unittest.TestCase):
         rates = {"2025-12-31": {"EUR": 0.86}, "2026-08-25": {"EUR": 0.85}, "2026-11-03": {"EUR": 0.88}, "2026-11-27": {"EUR": 0.9}}
         for fx in (True, False):
             pg = self.b.new_page(viewport={"width": 400, "height": 860})
+            pg.clock.set_fixed_time(datetime(2026, 12, 1, 12, tzinfo=timezone.utc))               # i cambi finti coprono il 2026: dal 2027 la pagina ne chiede anche un altro anno
             errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)))
             def route(rq, _req=None, fx=fx):   # Playwright passa (route, request)

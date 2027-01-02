@@ -354,7 +354,7 @@ def _leggi(p: Path) -> dict:
         return {}
 
 
-def ciclo(minuti: float, cart: Path, prova: bool = False, rete=None, dorme=time.sleep, adesso=time.time, livelli=None, infraday=None) -> int:
+def ciclo(minuti: float, cart: Path, prova: bool = False, rete=None, dorme=time.sleep, adesso=time.time, livelli=None, infraday=None, rottura=None) -> int:
     if os.environ.get("RADAR_SENTINELLA", "1").strip().lower() in SPENTI:
         print("[sentinella] spenta (RADAR_SENTINELLA)")
         return 0
@@ -372,6 +372,10 @@ def ciclo(minuti: float, cart: Path, prova: bool = False, rete=None, dorme=time.
     if rete is None and infra is None:
         from .infraday import Avvisi
         infra = Avvisi(s.rete.s.get, s.invia, Path(__file__).resolve().parents[1] / "data")
+    rott = rottura                                       # Rottura, in prova: un avviso all'entrata (radar/rottura.py, 01/01/2027)
+    if rete is None and rott is None:
+        from .rottura import Avvisi as AvvisiRottura
+        rott = AvvisiRottura(s.rete.s.get, s.invia, Path(__file__).resolve().parents[1] / "data")
     fine, ora = adesso() + minuti * 60, int(adesso() * 1000)
     cieche = set()                                       # monete senza la settimana di candele: non possono dare avvisi
 
@@ -410,6 +414,8 @@ def ciclo(minuti: float, cart: Path, prova: bool = False, rete=None, dorme=time.
             s._prova("livelli Dwell", vivi.passo, st, k[u][1], int(t * 1000))
         if infra:
             s._prova("Infraday", infra.passo, st, int(t * 1000))
+        if rott:
+            s._prova("Rottura", rott.passo, st, int(t * 1000))
         scrivi(f, st)
         if n % 30 == 0:
             scrivi(fk, {a: [s.k[a][x] for x in sorted(s.k[a])] for a in s.k})

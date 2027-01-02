@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "aggiornato_il": "2026-12-29T22:03:47Z",
+ "aggiornato_il": "2027-01-02T12:03:35Z",
  "solo_carta": true,
  "avvertenza": "Copia simulata sulla carta: nessun ordine reale, nessuna chiave, nessuna chiamata autenticata.",
  "regole": {
@@ -48,70 +48,70 @@
    "avvio_ms": 1797875252987,
    "avvio_il": "2026-12-21T17:47:32Z",
    "capitale_iniziale": 10000.0,
-   "contanti": 18436.946135,
-   "equity": 10240.0,
-   "rendimento_pct": 2.4,
+   "contanti": 17077.692669,
+   "equity": 10461.99,
+   "rendimento_pct": 4.62,
    "posizioni": {
     "BTC": {
-     "monete": -0.18428863185485564,
+     "monete": -0.15537794341111186,
      "ingresso": 46248.54,
-     "funding": 17.3197,
+     "funding": 24.7991,
      "aperta_il": "2026-12-21T17:47:32Z",
-     "prezzo": 48075.5,
-     "valore": -8859.77,
-     "quota_pct": -86.52,
-     "non_realizzato": -336.69
+     "prezzo": 47118.5,
+     "valore": -7321.18,
+     "quota_pct": -69.98,
+     "non_realizzato": -135.17
     },
     "ZEC": {
-     "monete": 0.7700000051664759,
-     "ingresso": 621.79574,
-     "funding": -3.5723,
+     "monete": 0.7748328867987093,
+     "ingresso": 686.62141,
+     "funding": -4.2609,
      "aperta_il": "2026-12-21T17:47:32Z",
-     "prezzo": 860.805,
-     "valore": 662.82,
-     "quota_pct": 6.47,
-     "non_realizzato": 184.04
+     "prezzo": 910.485,
+     "valore": 705.47,
+     "quota_pct": 6.74,
+     "non_realizzato": 173.46
     }
    },
-   "esposizione": 9522.59,
-   "leva": 0.93,
+   "esposizione": 8026.65,
+   "leva": 0.767,
    "totali": {
-    "commissioni": 5.5665,
-    "slittamento": 6.187,
-    "funding": 13.7481,
-    "realizzato": 384.4674,
-    "n_operazioni": 8
+    "commissioni": 6.5187,
+    "slittamento": 7.2448,
+    "funding": 20.6208,
+    "realizzato": 409.6048,
+    "n_operazioni": 13
    },
-   "picco_equity": 10317.02255454101,
-   "calo_max_pct": 5.269,
-   "calo_attuale_pct": 0.747,
+   "picco_equity": 10559.750263999853,
+   "calo_max_pct": 5.954,
+   "calo_attuale_pct": 0.926,
    "wallet": {
-    "fattore": 1.0410601430998931,
+    "fattore": 1.0896157807582114,
     "rif": {
-     "giorno": "2026-12-29",
-     "valore": 1838411.74,
-     "risultato": 1559970.52
+     "giorno": "2027-01-02",
+     "valore": 1924156.31,
+     "risultato": 1645715.09
     },
-    "rendimento_pct": 4.106,
-    "fattore_copiabile": 1.023958082059111,
+    "rendimento_pct": 8.962,
+    "fattore_copiabile": 1.0448539575004232,
     "pnl": {
      "ETH": 692677.88,
-     "BTC": 564605.94,
+     "BTC": 604673.01,
      "xyz:GOLD": 14658.72,
      "HYPE": 85520.96,
      "SOL": 49403.26,
      "xyz:SILVER": 3092.84,
      "xyz:CL": -115.46,
-     "LIT": 60131.62,
-     "ENA": 107718.29,
+     "LIT": 58441.01,
+     "ENA": 109172.99,
      "xyz:NVDA": 3075.33,
-     "ZEC": 106226.03,
-     "xyz:GOOGL": 5729.14,
+     "ZEC": 112799.88,
+     "xyz:GOOGL": 15121.68,
      "xyz:ANT": 11727.04,
-     "GRASS": -5874.78,
-     "xyz:HOOD": -25650.34,
-     "xyz:SP500": 14655.78,
-     "para:DRV": 6782.62
+     "GRASS": 6274.89,
+     "xyz:HOOD": -32666.04,
+     "xyz:SP500": 40839.68,
+     "para:DRV": 6090.23
     },
     "ammesse": [
      "BTC",
@@ -120,58 +120,58 @@
      "SOL",
      "ZEC"
     ],
-    "valore_prec": 1838411.74,
-    "scala_prec": 0.9244370023053122,
-    "rendimento_copiabile_pct": 2.396,
-    "quota_somma": 11527.271483582843,
-    "quota_n": 223
+    "valore_prec": 1924156.31,
+    "scala_prec": 1.0,
+    "rendimento_copiabile_pct": 4.485,
+    "quota_somma": 16545.865220195512,
+    "quota_n": 314
    },
    "confronto": {
     "dal": "2026-12-21T17:47:32Z",
-    "giorni": 8.18,
-    "rendimento_copia_pct": 2.4,
-    "rendimento_wallet_copiabile_pct": 2.396,
-    "rendimento_wallet_pct": 4.106,
-    "scarto_punti": 0.004,
-    "scarto_intero_wallet_punti": -1.706,
+    "giorni": 11.76,
+    "rendimento_copia_pct": 4.62,
+    "rendimento_wallet_copiabile_pct": 4.485,
+    "rendimento_wallet_pct": 8.962,
+    "scarto_punti": 0.135,
+    "scarto_intero_wallet_punti": -4.342,
     "nota_copiabile": "Rendimento del wallet sulle sole monete ammesse dalla copia, ponderato nel tempo: a ogni giro r = scala del tetto 1x del giro precedente × Σ ΔP&L delle monete ammesse (prima o adesso) / valore del conto del wallet al giro precedente. Il P&L per moneta viene dal documento seguiti (netto delle operazioni + non realizzato delle posizioni). Approssimazioni: il non realizzato è al prezzo del documento (minuti prima del mid della copia); se seguiti ricalcola le operazioni passate la differenza entra nel giro in cui accade; le monete già escluse restano fuori anche per il tratto prima dell'esclusione.",
-    "calo_max_copia_pct": 5.269,
+    "calo_max_copia_pct": 5.954,
     "ritardo_medio_ore": 0.67,
     "n_ritardi_misurati": 4,
     "costo_ritardo_medio_bp": -14.3,
-    "quota_esposizione_wallet_copiabile_pct": 55.7,
-    "quota_esposizione_wallet_copiabile_media_pct": 51.7,
-    "leva_wallet": 1.941,
-    "scala_tetto": 0.9244
+    "quota_esposizione_wallet_copiabile_pct": 48.5,
+    "quota_esposizione_wallet_copiabile_media_pct": 52.7,
+    "leva_wallet": 1.566,
+    "scala_tetto": 1.0
    },
    "giri": {
-    "n_operati": 223,
+    "n_operati": 314,
     "n_non_operati": 0,
-    "ultimo_operato_ms": 1798581827779,
-    "ultimo_operato_il": "2026-12-29T22:03:47Z",
+    "ultimo_operato_ms": 1798891415052,
+    "ultimo_operato_il": "2027-01-02T12:03:35Z",
     "buchi_oltre_6h": [],
     "buco_in_corso_ore": 0.0,
-    "ultimo_documento_ms": 1798581769451
+    "ultimo_documento_ms": 1798891356672
    },
    "ultimo_giro": {
-    "il": "2026-12-29T22:03:47Z",
+    "il": "2027-01-02T12:03:35Z",
     "esito": "operato",
     "motivo": null,
-    "documento_il": "2026-12-29T22:02:49Z",
+    "documento_il": "2027-01-02T12:02:36Z",
     "operazioni": [],
     "esclusi": {
      "xyz:SP500": "mercato fuori dal dex principale (HIP-3)",
      "xyz:GOOGL": "mercato fuori dal dex principale (HIP-3)",
-     "GRASS": "volume 24 h 2,2 M$ sotto 50 M$",
+     "GRASS": "volume 24 h 1,4 M$ sotto 50 M$",
      "xyz:HOOD": "mercato fuori dal dex principale (HIP-3)",
      "para:DRV": "mercato fuori dal dex principale (HIP-3)",
-     "ENA": "volume 24 h 10,8 M$ sotto 50 M$",
-     "LIT": "volume 24 h 36,3 M$ sotto 50 M$"
+     "ENA": "volume 24 h 22,3 M$ sotto 50 M$",
+     "LIT": "volume 24 h 17,2 M$ sotto 50 M$"
     },
-    "scala_tetto": 0.9244,
+    "scala_tetto": 1.0,
     "obiettivi": {
-     "BTC": -9608.2,
-     "ZEC": 622.08
+     "BTC": -7250.38,
+     "ZEC": 693.39
     }
    },
    "serie": {
@@ -1743,6 +1743,643 @@
       2.4,
       4.106,
       2.396
+     ],
+     [
+      "2026-12-29T23:00Z",
+      10231.83,
+      2.318,
+      4.213,
+      2.333
+     ],
+     [
+      "2026-12-30T00:03Z",
+      10234.07,
+      2.341,
+      4.052,
+      2.333
+     ],
+     [
+      "2026-12-30T01:03Z",
+      10253.84,
+      2.538,
+      4.228,
+      2.487
+     ],
+     [
+      "2026-12-30T02:03Z",
+      10233.18,
+      2.332,
+      3.901,
+      2.329
+     ],
+     [
+      "2026-12-30T03:03Z",
+      10229.61,
+      2.296,
+      3.968,
+      2.265
+     ],
+     [
+      "2026-12-30T04:03Z",
+      10289.38,
+      2.894,
+      4.582,
+      2.852
+     ],
+     [
+      "2026-12-30T05:04Z",
+      10258.81,
+      2.588,
+      4.214,
+      2.642
+     ],
+     [
+      "2026-12-30T06:01Z",
+      10185.52,
+      1.855,
+      3.238,
+      1.783
+     ],
+     [
+      "2026-12-30T07:03Z",
+      10209.11,
+      2.091,
+      3.436,
+      2.009
+     ],
+     [
+      "2026-12-30T08:03Z",
+      10210.18,
+      2.102,
+      3.528,
+      1.978
+     ],
+     [
+      "2026-12-30T09:04Z",
+      10169.51,
+      1.695,
+      3.097,
+      1.587
+     ],
+     [
+      "2026-12-30T09:48Z",
+      10195.82,
+      1.958,
+      3.347,
+      1.863
+     ],
+     [
+      "2026-12-30T11:03Z",
+      10175.55,
+      1.756,
+      2.983,
+      1.587
+     ],
+     [
+      "2026-12-30T12:03Z",
+      10198.49,
+      1.985,
+      3.3,
+      1.932
+     ],
+     [
+      "2026-12-30T13:03Z",
+      10216.69,
+      2.167,
+      3.527,
+      2.075
+     ],
+     [
+      "2026-12-30T13:27Z",
+      10222.35,
+      2.223,
+      3.607,
+      2.143
+     ],
+     [
+      "2026-12-30T14:03Z",
+      10189.92,
+      1.899,
+      3.201,
+      1.749
+     ],
+     [
+      "2026-12-30T15:03Z",
+      10146.65,
+      1.467,
+      2.654,
+      1.25
+     ],
+     [
+      "2026-12-30T16:03Z",
+      10157.19,
+      1.572,
+      2.762,
+      1.524
+     ],
+     [
+      "2026-12-30T17:03Z",
+      10209.11,
+      2.091,
+      3.24,
+      1.973
+     ],
+     [
+      "2026-12-30T17:57Z",
+      10249.64,
+      2.496,
+      3.678,
+      2.333
+     ],
+     [
+      "2026-12-30T19:03Z",
+      10263.84,
+      2.638,
+      4.004,
+      2.498
+     ],
+     [
+      "2026-12-30T20:03Z",
+      10248.11,
+      2.481,
+      3.934,
+      2.38
+     ],
+     [
+      "2026-12-30T20:44Z",
+      10261.16,
+      2.612,
+      4.038,
+      2.501
+     ],
+     [
+      "2026-12-30T22:03Z",
+      10158.74,
+      1.587,
+      2.948,
+      1.446
+     ],
+     [
+      "2026-12-30T23:03Z",
+      10018.33,
+      0.183,
+      1.159,
+      0.087
+     ],
+     [
+      "2026-12-30T23:57Z",
+      9971.84,
+      -0.282,
+      0.724,
+      -0.586
+     ],
+     [
+      "2026-12-31T01:03Z",
+      9702.73,
+      -2.973,
+      -2.432,
+      -3.073
+     ],
+     [
+      "2026-12-31T01:39Z",
+      9795.52,
+      -2.045,
+      -1.313,
+      -2.425
+     ],
+     [
+      "2026-12-31T03:03Z",
+      9820.71,
+      -1.793,
+      -0.909,
+      -2.074
+     ],
+     [
+      "2026-12-31T04:03Z",
+      9745.26,
+      -2.547,
+      -1.636,
+      -2.737
+     ],
+     [
+      "2026-12-31T05:04Z",
+      9754.28,
+      -2.457,
+      -1.268,
+      -2.672
+     ],
+     [
+      "2026-12-31T06:03Z",
+      9751.95,
+      -2.48,
+      -1.298,
+      -2.72
+     ],
+     [
+      "2026-12-31T07:03Z",
+      9844.21,
+      -1.558,
+      -0.157,
+      -1.918
+     ],
+     [
+      "2026-12-31T08:03Z",
+      9799.74,
+      -2.003,
+      -0.707,
+      -2.313
+     ],
+     [
+      "2026-12-31T09:03Z",
+      9828.22,
+      -1.718,
+      -0.209,
+      -2.001
+     ],
+     [
+      "2026-12-31T10:03Z",
+      9851.44,
+      -1.486,
+      0.027,
+      -1.765
+     ],
+     [
+      "2026-12-31T11:03Z",
+      9843.47,
+      -1.565,
+      -0.064,
+      -1.782
+     ],
+     [
+      "2026-12-31T12:03Z",
+      9826.44,
+      -1.736,
+      -0.097,
+      -1.988
+     ],
+     [
+      "2026-12-31T13:03Z",
+      9830.81,
+      -1.692,
+      0.034,
+      -2.005
+     ],
+     [
+      "2026-12-31T14:03Z",
+      9855.8,
+      -1.442,
+      0.304,
+      -1.879
+     ],
+     [
+      "2026-12-31T15:03Z",
+      9872.36,
+      -1.276,
+      0.267,
+      -1.549
+     ],
+     [
+      "2026-12-31T15:41Z",
+      9986.88,
+      -0.131,
+      1.863,
+      -0.543
+     ],
+     [
+      "2026-12-31T17:03Z",
+      10163.33,
+      1.633,
+      3.881,
+      1.309
+     ],
+     [
+      "2026-12-31T17:51Z",
+      10172.57,
+      1.726,
+      4.142,
+      1.29
+     ],
+     [
+      "2026-12-31T19:03Z",
+      10162.83,
+      1.628,
+      3.692,
+      1.237
+     ],
+     [
+      "2026-12-31T20:03Z",
+      10139.97,
+      1.4,
+      3.414,
+      0.988
+     ],
+     [
+      "2026-12-31T21:03Z",
+      10147.82,
+      1.478,
+      3.387,
+      1.058
+     ],
+     [
+      "2026-12-31T22:03Z",
+      10115.7,
+      1.157,
+      3.187,
+      0.742
+     ],
+     [
+      "2026-12-31T23:03Z",
+      10093.94,
+      0.939,
+      2.845,
+      0.526
+     ],
+     [
+      "2027-01-01T00:03Z",
+      10116.32,
+      1.163,
+      3.002,
+      0.717
+     ],
+     [
+      "2027-01-01T01:03Z",
+      10133.51,
+      1.335,
+      3.237,
+      0.879
+     ],
+     [
+      "2027-01-01T02:03Z",
+      10123.3,
+      1.233,
+      3.018,
+      0.927
+     ],
+     [
+      "2027-01-01T03:03Z",
+      10115.24,
+      1.152,
+      3.003,
+      0.675
+     ],
+     [
+      "2027-01-01T04:04Z",
+      10145.23,
+      1.452,
+      3.253,
+      1.002
+     ],
+     [
+      "2027-01-01T05:03Z",
+      10164.17,
+      1.642,
+      3.49,
+      1.19
+     ],
+     [
+      "2027-01-01T06:03Z",
+      10145.69,
+      1.457,
+      3.262,
+      1.05
+     ],
+     [
+      "2027-01-01T06:36Z",
+      10123.82,
+      1.238,
+      2.937,
+      0.787
+     ],
+     [
+      "2027-01-01T08:03Z",
+      10120.03,
+      1.2,
+      3.06,
+      0.785
+     ],
+     [
+      "2027-01-01T09:03Z",
+      10121.14,
+      1.211,
+      2.982,
+      0.81
+     ],
+     [
+      "2027-01-01T10:03Z",
+      10105.17,
+      1.052,
+      2.764,
+      0.626
+     ],
+     [
+      "2027-01-01T10:59Z",
+      10097.08,
+      0.971,
+      2.671,
+      0.579
+     ],
+     [
+      "2027-01-01T11:18Z",
+      10084.73,
+      0.847,
+      2.523,
+      0.404
+     ],
+     [
+      "2027-01-01T12:03Z",
+      10109.64,
+      1.096,
+      2.996,
+      0.663
+     ],
+     [
+      "2027-01-01T12:19Z",
+      10118.29,
+      1.183,
+      3.044,
+      0.757
+     ],
+     [
+      "2027-01-01T12:36Z",
+      10120.42,
+      1.204,
+      3.11,
+      0.768
+     ],
+     [
+      "2027-01-01T14:01Z",
+      10095.41,
+      0.954,
+      2.722,
+      0.562
+     ],
+     [
+      "2027-01-01T15:03Z",
+      10199.07,
+      1.991,
+      3.975,
+      1.612
+     ],
+     [
+      "2027-01-01T15:18Z",
+      10183.36,
+      1.834,
+      3.812,
+      1.453
+     ],
+     [
+      "2027-01-01T16:03Z",
+      10186.66,
+      1.867,
+      3.813,
+      1.407
+     ],
+     [
+      "2027-01-01T16:27Z",
+      10167.32,
+      1.673,
+      3.489,
+      1.282
+     ],
+     [
+      "2027-01-01T17:02Z",
+      10178.57,
+      1.786,
+      3.878,
+      1.341
+     ],
+     [
+      "2027-01-01T18:03Z",
+      10178.24,
+      1.782,
+      3.799,
+      1.376
+     ],
+     [
+      "2027-01-01T19:03Z",
+      10202.36,
+      2.024,
+      3.967,
+      1.629
+     ],
+     [
+      "2027-01-01T20:03Z",
+      10179.88,
+      1.799,
+      3.766,
+      1.381
+     ],
+     [
+      "2027-01-01T21:04Z",
+      10237.39,
+      2.374,
+      4.487,
+      1.91
+     ],
+     [
+      "2027-01-01T22:03Z",
+      10402.47,
+      4.025,
+      6.369,
+      3.707
+     ],
+     [
+      "2027-01-01T23:03Z",
+      10462.71,
+      4.627,
+      7.256,
+      4.317
+     ],
+     [
+      "2027-01-02T00:03Z",
+      10495.33,
+      4.953,
+      7.834,
+      4.628
+     ],
+     [
+      "2027-01-02T01:03Z",
+      10559.75,
+      5.598,
+      8.871,
+      5.479
+     ],
+     [
+      "2027-01-02T02:03Z",
+      10506.06,
+      5.061,
+      8.358,
+      4.925
+     ],
+     [
+      "2027-01-02T03:03Z",
+      10490.67,
+      4.907,
+      8.212,
+      4.701
+     ],
+     [
+      "2027-01-02T04:03Z",
+      10483.88,
+      4.839,
+      8.211,
+      4.716
+     ],
+     [
+      "2027-01-02T05:03Z",
+      10507.48,
+      5.075,
+      8.281,
+      4.947
+     ],
+     [
+      "2027-01-02T06:03Z",
+      10502.02,
+      5.02,
+      8.513,
+      4.859
+     ],
+     [
+      "2027-01-02T07:03Z",
+      10489.73,
+      4.897,
+      8.511,
+      4.767
+     ],
+     [
+      "2027-01-02T08:03Z",
+      10485.51,
+      4.855,
+      8.858,
+      4.789
+     ],
+     [
+      "2027-01-02T09:03Z",
+      10487.06,
+      4.871,
+      9.212,
+      4.726
+     ],
+     [
+      "2027-01-02T10:03Z",
+      10488.09,
+      4.881,
+      9.322,
+      4.719
+     ],
+     [
+      "2027-01-02T11:04Z",
+      10456.99,
+      4.57,
+      9.07,
+      4.446
+     ],
+     [
+      "2027-01-02T12:03Z",
+      10461.99,
+      4.62,
+      8.962,
+      4.485
      ]
     ]
    },
@@ -1878,6 +2515,81 @@
      "ritardo_ore": 0.96,
      "prezzo_wallet": 818.4,
      "costo_ritardo_bp": 108.4
+    },
+    {
+     "il": "2026-12-30T16:03:38Z",
+     "moneta": "LIT",
+     "tipo": "apertura",
+     "lato": "short",
+     "monete": -106.01453,
+     "usd": 248.21,
+     "mid": 2.34245,
+     "prezzo": 2.3412788,
+     "commissione": 0.1117,
+     "slittamento": 0.1242,
+     "costo": 0.2359,
+     "realizzato": 0.0,
+     "motivo": "wallet"
+    },
+    {
+     "il": "2026-12-31T01:03:39Z",
+     "moneta": "ZEC",
+     "tipo": "riduzione",
+     "lato": "long",
+     "monete": -0.12608901,
+     "usd": 127.29,
+     "mid": 1010.05,
+     "prezzo": 1009.545,
+     "commissione": 0.0573,
+     "slittamento": 0.0637,
+     "costo": 0.121,
+     "realizzato": 48.8909,
+     "motivo": "wallet"
+    },
+    {
+     "il": "2026-12-31T21:03:38Z",
+     "moneta": "LIT",
+     "tipo": "chiusura",
+     "lato": "short",
+     "monete": 106.01453,
+     "usd": 253.82,
+     "mid": 2.39305,
+     "prezzo": 2.3942465,
+     "commissione": 0.1142,
+     "slittamento": 0.1268,
+     "costo": 0.2411,
+     "realizzato": -5.6153,
+     "motivo": "moneta esclusa: volume 24 h 24,2 M$ sotto 25 M$"
+    },
+    {
+     "il": "2027-01-01T22:03:41Z",
+     "moneta": "ZEC",
+     "tipo": "aggiunta",
+     "lato": "long",
+     "monete": 0.13092189,
+     "usd": 131.64,
+     "mid": 1004.95,
+     "prezzo": 1005.4525,
+     "commissione": 0.0592,
+     "slittamento": 0.0658,
+     "costo": 0.125,
+     "realizzato": 0.0,
+     "motivo": "wallet"
+    },
+    {
+     "il": "2027-01-02T01:03:58Z",
+     "moneta": "BTC",
+     "tipo": "riduzione",
+     "lato": "short",
+     "monete": 0.028910688,
+     "usd": 1355.22,
+     "mid": 46852.5,
+     "prezzo": 46875.926,
+     "commissione": 0.6098,
+     "slittamento": 0.6773,
+     "costo": 1.2871,
+     "realizzato": -18.1382,
+     "motivo": "wallet"
     }
    ],
    "note": [
@@ -1889,17 +2601,17 @@
    "criteri": {
     "durata": {
      "regola": "almeno 8 settimane di copia",
-     "valore": 1.17,
+     "valore": 1.68,
      "esito": "in_corso"
     },
     "scarto": {
      "regola": "|scarto| ≤ 3 punti fra la copia e il wallet sulle sole monete copiate (fedeltà della copia)",
-     "valore": 0.004,
+     "valore": 0.135,
      "esito": "in_corso"
     },
     "calo": {
      "regola": "calo massimo della copia ≤ 20%",
-     "valore": 5.27,
+     "valore": 5.95,
      "esito": "in_corso"
     },
     "continuita": {
@@ -1910,7 +2622,7 @@
     "soddisfatti": false,
     "copertura": {
      "regola": "quota media dell'esposizione del wallet copiabile ≥ 50%",
-     "valore": 51.7,
+     "valore": 52.7,
      "esito": true,
      "bloccante": false,
      "nota": "Solo informativo: sotto il 50% la copia segue una parte minoritaria del wallet."

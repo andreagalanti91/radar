@@ -10,10 +10,10 @@ JS = (Path(__file__).resolve().parents[1] / "radar" / "pages" / "grafico_famigli
 class InTesta(unittest.TestCase):
     def test_wallet_seguiti_e_dwell_inseriti_per_primi(self):
         self.assertRegex(JS, r"sw\.insertBefore\(wb, sw\.firstChild\)")
-        self.assertRegex(JS, r"sw\.insertBefore\(dw, sw\.firstChild\)")
-        self.assertIsNone(re.search(r"sw\.appendChild\((wb|dw)\)", JS))
+        self.assertRegex(JS, r"sw\.insertBefore\(md, sw\.firstChild\)")
+        self.assertIsNone(re.search(r"sw\.appendChild\((wb|md)\)", JS))
         # Wallet seguiti è inserito dopo Dwell, quindi finisce primo
-        self.assertLess(JS.index("sw.insertBefore(dw, sw.firstChild)"), JS.index("sw.insertBefore(wb, sw.firstChild)"))
+        self.assertLess(JS.index("sw.insertBefore(md, sw.firstChild)"), JS.index("sw.insertBefore(wb, sw.firstChild)"))
 
 
 if __name__ == "__main__":
