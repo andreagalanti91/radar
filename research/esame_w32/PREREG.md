@@ -40,7 +40,8 @@ e le 94 alt. Costi, rischio e soglie importati. I 7 giorni usano `radar.weekly.s
 giorni che finiscono nel giorno scelto, flusso = media dei 3 giorni che finiscono il giorno PRIMA, esecuzione all'apertura successiva.
 
 ## 5. Domande, statistica, confronto
-**Prove che decidono: 7, corrette con Holm (m = 7, α 5%, una coda).** Tutto il resto è stima o descrizione e non decide.
+**Prove che decidono: 5 (D1, D4, D5, D6, D7), corrette con Holm (m = 5, α 5%, una coda).** D2 e D3 (flusso su BTC+ETH) restano stime: sui mercati
+finti, con 14 + 15 operazioni, non trovano nemmeno un flusso molto informato (§7). Tutto il resto è stima o descrizione e non decide.
 
 ### Q1 · Ricerca multipla
 - **Conteggio** (`es_conteggio.csv` → `conteggio_prove.txt`, ogni voce con riga di RESEARCH.md o numero di righe del file, controllata da un
@@ -51,7 +52,7 @@ giorni che finiscono nel giorno scelto, flusso = media dei 3 giorni che finiscon
   30/40/50 × EMA 15/20/26 × trailing 2/2,5/3 × MACD sì/no × flusso no/1/3/7 g × distribuzione sì/no × short sì/no; 44 regole classiche).
   Le loro esposizioni scorrono tutte insieme rispetto ai rendimenti (188 spostamenti di settimane intere, almeno 60 in ciascun verso):
   restano esposizione, durata, costi, code e correlazione fra le regole; sparisce il tempismo. p = (1 + spostamenti in cui la MIGLIORE delle
-  908 ha Sharpe ≥ W3.2)/189 (minimo 0,0053, sotto 0,05/7 = 0,0071). Le 60 settimane sono state fissate sui dati finti: con 4 lo
+  908 ha Sharpe ≥ W3.2)/189 (minimo 0,0053, sotto 0,05/5 = 0,01). Le 60 settimane sono state fissate sui dati finti: con 4 lo
   spostamento circolare anticipava le medie lente (futuro nel termine di confronto) e la prova non respingeva quasi mai.
 - **Sharpe corretto (DSR)** su rendimenti settimanali, con asimmetria e curtosi: prove 1/10/146/1.784/25.337, tutte distinte o ridotte per la
   correlazione media (N′ = ρ + (1−ρ)N), con due varianze: fra le 908 ricostruite, o di prove indipendenti senza abilità (1/anni). Anche con
@@ -87,7 +88,8 @@ volta). **D6** contro SMA40 e **D7** contro compra-e-tieni, su BTC+ETH. Si ripet
 | **Q1** D1 passa Holm e DSR (1.784 prove distinte, varianza ricostruita) ≥ 0,95 | «il vantaggio di tempismo regge alla correzione per le prove» |
 | una sola delle due | «risultato fragile: una sola correzione regge» |
 | nessuna | «non distinguibile dalla migliore fra tante regole senza abilità» (non «non funziona») |
-| **Q2** passa Holm e vero > senza flusso | «contributo dimostrato» |
+| **Q2** su BTC+ETH (D2, D3): p ≤ 0,05 e meglio di senza / p ≥ 0,95 / altrimenti | «indizio a favore, non una prova» / «indizio contrario» / «non rispondibile con così poche operazioni» |
+| **Q2** sulle alt (D4, D5): passa Holm e vero > senza flusso | «contributo dimostrato» |
 | passa Holm ma vero ≤ senza flusso | «batte un filtro casuale, non l'assenza del filtro: non serve a guadagnare di più» |
 | non passa | «contributo non dimostrato», con la potenza del §7 accanto; p ≥ 0,975: «dannoso» |
 | **Q3** domenica − 7 quote ≤ 3 / 3–10 / > 10 punti di CAGR | «non gonfia» / «in parte fortuna» / «in gran parte fortuna»; l'attesa parte comunque dalle 7 quote |
@@ -105,7 +107,17 @@ Aspettativa a priori di chi scrive: D1 e D3 incerti, D2 non dimostrato, D4/D5 no
 l'anno e calo oltre il −30%.
 
 ## 7. Falsi positivi e potenza (mercati sintetici, `sintetico.txt`)
-@@POTENZA@@
+Quota di mercati finti in cui la prova dà p ≤ 0,05 (`sintetico.txt`, 60–200 mercati per riga; la colonna «0,05/7» del file è di quando m era 7):
+
+| Mercato finto | D1 W3.2 | DSR ≥ 0,95 | D2 | D3 | D4 | D5 | D6 | D7 |
+|---|---|---|---|---|---|---|---|---|
+| senza tendenze, flusso muto | 0,005 | 0,03 | 0,07 | 0,04 | 0,03 | 0,06 | 0,00 | 0,01 |
+| tendenze moderate, flusso muto | 0,07 | 0,15 | 0,04 | 0,03 | 0,05 | 0,08 | 0,01 | 0,02 |
+| tendenze forti, flusso muto | 0,27 | 0,53 | 0,07 | 0,05 | 0,07 | 0,07 | 0,10 | 0,18 |
+| tendenze moderate, flusso molto informato | 0,05 | 0,22 | 0,32 | 0,08 | 0,48 | 0,18 | 0,03 | 0,02 |
+
+**Conseguenza, scritta prima degli esiti:** le prove sono severe e quasi cieche. Anche se W3.2 avesse un vantaggio vero moderato, D1, D5, D6 e D7
+non passerebbero quasi mai. Un «non passa» vuol dire «non dimostrabile con questi dati», mai «non funziona». Solo un «passa» sposta il giudizio.
 
 ## 8. Limiti dichiarati
 - D1 copre 908 regole ricostruite, non tutte le prove: le 25.337 entrano solo nella tabella DSR. La tabella dipende molto dalla varianza scelta:
@@ -120,4 +132,12 @@ l'anno e calo oltre il −30%.
 ## 9. Verifiche fatte
 `verifica.txt` (W3.2 al centesimo, minuti coerenti), `conteggio.txt`, `conteggio_prove.txt` (0 fonti mancanti su 74), `test_es.py`: 24 test
 (uguaglianza con radar.weekly, niente futuro per i 7 giorni e le fasce, flusso rimescolato con stessa distribuzione e nient'altro toccato,
-formule, calo dentro la giornata, rifiuto della fase 2, pipeline). Prova completa a 94 alt su dati finti: @@TEMPO@@.
+formule, calo dentro la giornata, rifiuto della fase 2, pipeline). Prova generale a 94 alt su dati finti con estrazioni ridotte: 17 secondi, tutte le tabelle scritte.
+
+## 10. Cambiamenti fra la bozza del 21/12/2026 e l'esecuzione (02/01/2027), decisi senza aver visto alcun esito
+- Studio sospeso il 21/12 dall'utente e ripreso il 02/01/2027 su sua richiesta. Dati fermi al 24/11/2026 come nella bozza.
+- Prove che decidono: 5 e non 7. Il codice era già a 5 dopo i mercati finti; qui si allinea il testo.
+- Candele a 1 minuto riscaricate (332 archivi mensili con .CHECKSUM, `es_minuti.py`) perché la cache era andata persa: impronte nuove in
+  `es_dati.py`, scarti dai frame giornalieri in `verifica.txt`.
+- Già visti nel frattempo da chi scrive, perché pubblicati il 22/12 (`research/revisione_dic22`): W3.2 senza uscita per distribuzione (BTC dal
+  2021 60.182 $ contro 102.310 $), i 7 giorni su BTC, alfa su BTC, correlazione BTC/ETH 0,37. Nessuno di questi decide qui.

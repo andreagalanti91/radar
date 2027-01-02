@@ -24,10 +24,10 @@ START = {"BTC18": "2018-01-01", "BTC21": "2021-01-01", "ETH21": "2021-01-11"}
 RIF = D.RIF_W32
 SCRATCH = Path("/tmp/claude-0/-home-user-radar/b7a8e2e4-b649-54a9-beae-979c8acc3deb/scratchpad")
 CACHE = Path(os.environ.get("ES_CACHE", str(SCRATCH / "cache_binance" / "build")))
-MINUTI = {("BTC", "spot"): ("BTCUSDT_abs_spot.npz", "992fb6999d024a890f6f67b4de0af3c93b7046b8ab739f055a41516bce03f907"),
-          ("ETH", "spot"): ("ETHUSDT_abs_spot.npz", "33298c551b6f451f2fc309049358f41337d59b2d5b2b0da7450c4473a08eba7c"),
-          ("BTC", "perp"): ("BTCUSDT_1m.npz", "9250fac3ff5a070970e4cd53147f82631114a23fbdc4c45ba987fe3816b53aaa"),
-          ("ETH", "perp"): ("ETHUSDT_1m.npz", "43e4157d0375df19a4175d67759ff031045e1cde92ebc8439d4c5ab17ee34822")}
+MINUTI = {("BTC", "spot"): ("BTCUSDT_abs_spot.npz", "003daf9841c3aa533ad3b48dab4155c7c6e5df9a3d7161a72fa03e9e839ec94d"),
+          ("ETH", "spot"): ("ETHUSDT_abs_spot.npz", "d4356ecd812ff769835a5c83ebc25764d34d4ee89a9f2681bef1a87444595cd9"),
+          ("BTC", "perp"): ("BTCUSDT_1m.npz", "d6e13ff0755b0ef1870f002dc7a889c6e3dc396fb06ebf7bdcdaeabe3fef0da7"),
+          ("ETH", "perp"): ("ETHUSDT_1m.npz", "c6546cc73adce8140b8238ba56a560b3fdf852db02620a2f2aee512048e9537c")}
 
 
 def minuti_ok() -> list:
