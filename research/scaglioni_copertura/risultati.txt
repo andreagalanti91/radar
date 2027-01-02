@@ -1,0 +1,307 @@
+SCAGLIONI, DCA E COPERTURA SU W3.2 · solo BTC · conto 60.000 $ · dati fino al 01/01/2027
+Impronte: PREREG.md 734c82926dfd2005 · DEVIAZIONI.md b2b114485c43985f · sc_motore.py 651c8fda120e73bb · sc_stat.py eeff8154e72f4f42 · dati/dvol_btc_1d.csv 91d8dbf75f1fe618
+
+RIPRODUZIONE DI W3.2 (conto 60.000 $) · motore a scaglioni con «tutto subito, tutto alla fine» contro radar.weekly.simulate
+  2018-01-01 → 2027-01-01: radar 1,712,008.68 $ · motore 1,712,008.68 $ · scarto massimo giornaliero 1.2e-10 $ · operazioni 23 (in utile 78.3%) · calo -37.3% · IDENTICO
+  2021-01-01 → 2027-01-01: radar 598,185.67 $ · motore 598,185.67 $ · scarto massimo giornaliero 4.7e-10 $ · operazioni 14 (in utile 92.9%) · calo -21.1% · IDENTICO
+  2021-03-25 → 2027-01-01: radar 393,029.47 $ · motore 393,029.47 $ · scarto massimo giornaliero 1.2e-10 $ · operazioni 13 (in utile 92.3%) · calo -21.1% · IDENTICO
+  una sola parte a tempo: scarto 0.0e+00 $
+  presa di profitto irraggiungibile: scarto 0.0e+00 $
+  uscita in una sola parte: scarto 0.0e+00 $
+  copertura irraggiungibile: scarto 0.0e+00 $
+  hedge irraggiungibile: scarto 0.0e+00 $
+
+LE 22 PROVE · CAGR a pari calo massimo (punti l'anno; + = la variante batte il riferimento ridotto allo stesso calo)
+  «quota» = parte del conto investita nel più mosso dei due perché i cali siano uguali; l'altro resta al 100%
+                                                    calo  q.var  q.rif  CAGR var  CAGR rif  vant.     IC 95%       p  p Holm  dal 2021    2026  s/migl.    4 criteri  passa
+  E1 3 parti, giorni 0-2-4                        -37.3%    99%   100%     38.5%     45.1%   -6.6     -18…+3  0.8888   1.000      -5.4    -6.2     -7.5  no/no/no/no     no
+  E2 3 parti, giorni 0-7-14                       -33.7%   100%    89%     31.8%     40.0%   -8.2     -32…+5  0.8923   1.000     -19.2   -15.9    -10.1  no/no/no/no     no
+  E3 metà + limite 0,5 ATR, poi resta metà        -26.6%   100%    68%     24.8%     30.3%   -5.4     -29…+4  0.9125   1.000     -15.0   -18.9     -5.8  no/no/no/no     no
+  E4 metà + limite 0,5 ATR, poi a mercato         -32.3%   100%    85%     32.3%     37.9%   -5.6     -31…-1  0.9828   1.000     -16.5   -18.4     -6.0  no/no/no/no     no
+  E5 metà + metà a +0,5 ATR (28 giorni)           -32.0%   100%    84%     37.9%     37.7%   +0.2    -21…+17  0.5799   1.000     -14.5   -16.9     -2.1  no/no/no/no     no
+  E6 un terzo, +0,5 ATR, +1 ATR                   -28.0%   100%    72%     32.4%     32.2%   +0.3    -31…+15  0.7631   1.000     -23.5   -28.2     -2.7  no/no/no/no     no
+  U1 un terzo a +10% e +20%                       -30.4%   100%    79%     29.4%     35.4%   -6.0    -23…+18  0.4964   1.000     +10.3    +9.0     -7.3  no/sì/sì/no     no
+  U2 metà a +1R                                   -31.3%   100%    82%     39.8%     36.6%   +3.2    -13…+18  0.3569   1.000      +3.5   +21.2     +2.0  no/sì/sì/sì     no
+  U3 un terzo a +1R e +2R                         -30.4%   100%    79%     40.7%     35.4%   +5.3    -12…+19  0.3589   1.000      +4.2   +13.9     +4.4  no/sì/sì/sì     no
+  U4 un quarto a +15, +30, +45%                   -30.4%   100%    79%     38.7%     35.4%   +3.2    -12…+23  0.2394   1.000      +5.1    +7.2     +2.2  no/sì/sì/sì     no
+  U5 metà all'uscita, metà con lo stop            -37.3%    79%   100%     32.6%     45.1%  -12.5     -27…+6  0.8885   1.000      -3.0    -5.4    -14.1  no/no/no/no     no
+  U6 uscita in 3 parti, giorni 0-2-4              -37.3%    96%   100%     43.5%     45.1%   -1.6      -8…+4  0.5909   1.000      -0.8    -0.9     -2.7  no/no/sì/no     no
+  B1 perp contrario a metà da +20%                -31.4%   100%    82%     42.4%     36.8%   +5.6     -8…+24  0.1622   1.000     +11.9   +23.1     +4.5  no/sì/sì/sì     no
+  B2 opzione 1 mese al 10%, sempre                -21.1%    84%   100%     17.9%     38.5%  -20.5    -33…-10  1.0000   1.000     -20.5   -10.4    -20.2  no/no/no/no     no
+  B3 opzione 1 mese al 10%, da +20%               -21.1%    97%   100%     27.4%     38.5%  -11.1     -27…+2  0.9548   1.000     -11.1   -13.0    -11.7  no/no/no/no     no
+  B4 hedge classico a -5%                         -29.9%   100%    78%     45.2%     34.7%  +10.4    -16…+35  0.3637   1.000     -12.0   -13.7     +3.2  no/no/no/sì     no
+  A1 short 100% se W3.2 è short                   -71.4%   100%    78%     23.5%     15.5%   +8.0    -16…+39  0.2544   1.000     +12.6   +32.0     +4.3  no/sì/sì/sì     no
+  A2 short 50% se W3.2 è short                    -72.1%   100%    79%     19.7%     15.5%   +4.2     -8…+22  0.2542   1.000      +6.1   +15.1     +2.6  no/sì/sì/sì     no
+  A3 short 100% se W3.2 non è long                -47.2%   100%    43%     44.8%     11.7%  +33.1     +4…+78  0.0115   0.253     +44.3   +41.2    +13.3  no/sì/sì/sì     no
+  A4 put 3 mesi al 20% sotto                      -70.0%   100%    85%     -3.1%      0.5%   -3.6     -21…+9  0.7446   1.000      -3.6   +11.3     -6.7  no/no/sì/no     no
+  A5 put 3 mesi al 10% sotto                      -70.5%   100%    86%     -5.1%      0.4%   -5.5     -29…+8  0.8168   1.000      -5.5   +17.5     -8.8  no/no/sì/no     no
+  A6 collar put -20% / call +30%                  -50.0%   100%    52%     -1.8%      3.0%   -4.8     -21…+7  0.7846   1.000      -4.8   +14.7    -10.5  no/no/sì/no     no
+  Accettabili: 0 su 22
+
+CLASSIFICA PER RENDIMENTO (dal 2018): 1. U6 45.4% · 2. B4 45.2% · 3. W3.2 45.1% · 4. A3 44.8% · 5. B1 42.4% · 6. U5 41.5% · 7. U3 40.7% · 8. U2 39.8% · 9. E1 38.7% · 10. U4 38.7% · 11. E5 37.9% · 12. E6 32.4% · 13. E4 32.3% · 14. E2 31.8% · 15. U1 29.4% · 16. E3 24.8% · 17. A1 23.5% · 18. A2 19.7% · 19. BTC 14.8%
+
+CLASSIFICA PER CALO (dal 2018): 1. E3 -26.6% · 2. E6 -28.0% · 3. B4 -29.9% · 4. U4 -30.4% · 5. U3 -30.4% · 6. U1 -30.4% · 7. U2 -31.3% · 8. B1 -31.4% · 9. E5 -32.0% · 10. E4 -32.3% · 11. E2 -33.7% · 12. W3.2 -37.3% · 13. E1 -37.5% · 14. U6 -38.5% · 15. U5 -45.3% · 16. A3 -47.2% · 17. A1 -71.4% · 18. A2 -72.1% · 19. BTC -81.2%
+
+CLASSIFICA PER RENDIMENTO (dal 24/03/2021): 1. W3.2 38.5% · 2. B3 28.2% · 3. B2 20.9% · 4. BTC -1.7% · 5. A6 -1.8% · 6. A4 -3.1% · 7. A5 -5.1%
+
+CLASSIFICA PER CALO (dal 24/03/2021): 1. W3.2 -21.1% · 2. B3 -21.7% · 3. B2 -25.0% · 4. A6 -50.0% · 5. A4 -70.0% · 6. A5 -70.5% · 7. BTC -76.6%
+
+
+DAL 2018 (01/01/2018 → 01/01/2027) · da 60.000 $
+                                                  oper.  utile     finale $     CAGR     calo CAGR/calo
+  Riferimento W3.2                                   23    78%    1,712,009    45.1%   -37.3%      1.21
+  Riferimento BTC tenuti                                            207,271    14.8%   -81.2%      0.18
+  E1 3 parti, giorni 0-2-4                           23    74%    1,140,890    38.7%   -37.5%      1.03
+  E2 3 parti, giorni 0-7-14                          23    65%      720,093    31.8%   -33.7%      0.94
+  E3 metà + limite 0,5 ATR, poi resta metà           23    78%      442,276    24.8%   -26.6%      0.94
+  E4 metà + limite 0,5 ATR, poi a mercato            23    65%      746,879    32.3%   -32.3%      1.00
+  E5 metà + metà a +0,5 ATR (28 giorni)              23    74%    1,080,960    37.9%   -32.0%      1.18
+  E6 un terzo, +0,5 ATR, +1 ATR                      23    65%      751,734    32.4%   -28.0%      1.16
+  U1 un terzo a +10% e +20%                          23    83%      610,588    29.4%   -30.4%      0.97
+  U2 metà a +1R                                      23    78%    1,224,100    39.8%   -31.3%      1.27
+  U3 un terzo a +1R e +2R                            23    78%    1,297,283    40.7%   -30.4%      1.34
+  U4 un quarto a +15, +30, +45%                      23    78%    1,137,862    38.7%   -30.4%      1.27
+  U5 metà all'uscita, metà con lo stop               23    78%    1,369,595    41.5%   -45.3%      0.92
+  U6 uscita in 3 parti, giorni 0-2-4                 23    78%    1,739,468    45.4%   -38.5%      1.18
+  B1 perp contrario a metà da +20%                   23    78%    1,441,990    42.4%   -31.4%      1.35
+  B4 hedge classico a -5%                            23    74%    1,719,654    45.2%   -29.9%      1.51
+  A1 short 100% se W3.2 è short                       7    86%      399,753    23.5%   -71.4%      0.33
+  A2 short 50% se W3.2 è short                        7    86%      302,665    19.7%   -72.1%      0.27
+  A3 short 100% se W3.2 non è long                   17    59%    1,683,322    44.8%   -47.2%      0.95
+
+DAL 2021 (frame del tool, 01/01/2021 → 01/01/2027) · da 60.000 $
+                                                  oper.  utile     finale $     CAGR     calo CAGR/calo
+  Riferimento W3.2                                   14    93%      598,186    46.7%   -21.1%      2.21
+  Riferimento BTC tenuti                                             98,289     8.6%   -76.6%      0.11
+  E1 3 parti, giorni 0-2-4                           14    86%      442,253    39.5%   -20.4%      1.94
+  E2 3 parti, giorni 0-7-14                          14    71%      296,044    30.5%   -23.5%      1.30
+  E3 metà + limite 0,5 ATR, poi resta metà           14    93%      238,502    25.9%   -18.7%      1.38
+  E4 metà + limite 0,5 ATR, poi a mercato            14    71%      314,489    31.8%   -22.2%      1.43
+  E5 metà + metà a +0,5 ATR (28 giorni)              14    86%      361,040    34.9%   -22.7%      1.53
+  E6 un terzo, +0,5 ATR, +1 ATR                      14    71%      245,456    26.5%   -24.1%      1.10
+  U1 un terzo a +10% e +20%                          14   100%      371,355    35.5%   -12.0%      2.97
+  U2 metà a +1R                                      14    93%      575,656    45.8%   -19.3%      2.37
+  U3 un terzo a +1R e +2R                            14    93%      593,261    46.5%   -19.3%      2.41
+  U4 un quarto a +15, +30, +45%                      14    93%      539,096    44.2%   -18.0%      2.46
+  U5 metà all'uscita, metà con lo stop               14    93%      528,272    43.7%   -21.1%      2.07
+  U6 uscita in 3 parti, giorni 0-2-4                 14    93%      579,933    45.9%   -21.1%      2.17
+  B1 perp contrario a metà da +20%                   14    93%      709,002    50.9%   -18.0%      2.84
+  B4 hedge classico a -5%                            14    86%      430,654    38.9%   -23.5%      1.66
+  A1 short 100% se W3.2 è short                       5   100%      198,231    22.0%   -71.4%      0.31
+  A2 short 50% se W3.2 è short                        5   100%      142,305    15.5%   -71.7%      0.22
+  A3 short 100% se W3.2 non è long                   10    50%      648,647    48.7%   -22.7%      2.15
+
+DAL 24/03/2021 (prove con opzioni) · da 60.000 $
+                                                  oper.  utile     finale $     CAGR     calo CAGR/calo
+  Riferimento W3.2                                   13    92%      393,029    38.5%   -21.1%      1.82
+  Riferimento BTC tenuti                                             54,353    -1.7%   -76.6%     -0.02
+  B2 opzione 1 mese al 10%, sempre                   13    62%      179,329    20.9%   -25.0%      0.84
+  B3 opzione 1 mese al 10%, da +20%                  13    85%      251,314    28.2%   -21.7%      1.30
+  A4 put 3 mesi al 20% sotto                         24    17%       50,040    -3.1%   -70.0%     -0.04
+  A5 put 3 mesi al 10% sotto                         24    21%       44,288    -5.1%   -70.5%     -0.07
+  A6 collar put -20% / call +30%                     24    17%       53,936    -1.8%   -50.0%     -0.04
+
+PER ANNO · rendimento / calo dentro l'anno, in % (opzioni: 2021 dal 24/03)
+                  2018      2019      2020      2021      2022      2023      2024      2025      2026
+  Rif. W3.2    -10/-30   +41/-19   +97/-23  +118/-14   +19/-13   +46/-18  +103/-12    +5/-19   +37/-18
+  Rif. BTC     -73/-81   +94/-49  +302/-54   +60/-53   -64/-67  +156/-20  +121/-26    -6/-32   -44/-56
+  E1            -4/-24   +31/-19   +80/-23  +100/-14   +15/-14   +34/-19   +94/-12    +5/-19   +31/-20
+  E2            +5/-17   +26/-19   +62/-18   +67/-13    +9/-17   +28/-21   +92/-12    +0/-19   +21/-21
+  E3            -4/-25   +18/-13   +52/-17    +54/-7    +10/-7   +23/-10   +77/-12    -2/-19   +18/-10
+  E4            -4/-25   +28/-19   +70/-17   +67/-13   +11/-16   +33/-20  +101/-12    -1/-19   +18/-22
+  E5            -3/-16   +38/-19   +97/-16   +96/-14   +13/-14   +34/-22   +90/-12    -1/-19   +20/-21
+  E6            +9/-11   +30/-19   +90/-11   +82/-13    +5/-18   +25/-18   +82/-12    -4/-19    +9/-24
+  U1           -17/-30    +24/-9   +52/-15    +59/-5    +19/-5   +36/-12    +52/-8    +13/-9    +46/-9
+  U2           -10/-30   +33/-12   +64/-23   +91/-14   +19/-13   +41/-18    +74/-8   +16/-11   +58/-14
+  U3           -10/-30   +35/-11   +71/-23   +90/-14   +19/-13   +41/-18    +83/-8   +16/-14   +51/-14
+  U4           -13/-30    +33/-8   +77/-18    +71/-7    +24/-6   +48/-18    +73/-8   +17/-11   +44/-15
+  U5           -15/-34   +41/-19   +86/-33   +94/-14   +38/-14   +45/-19   +85/-13    +5/-19   +31/-20
+  U6           -11/-31   +41/-19   +94/-25  +117/-14   +20/-14   +45/-19  +115/-12    +5/-19   +36/-20
+  B1           -14/-30   +32/-12   +66/-23   +102/-7    +24/-7   +50/-18    +80/-8   +17/-11   +60/-14
+  B2                 –         –         –   +14/-12    -1/-17   +23/-21   +84/-12    -8/-19   +26/-20
+  B3                 –         –         –   +17/-12    +7/-16   +34/-21   +92/-11    +3/-19   +24/-17
+  B4           +12/-13   +41/-19  +121/-14  +106/-15   +19/-13   +33/-18   +89/-13    +4/-20   +23/-20
+  A1           -54/-66   +58/-49  +177/-54   +60/-53   -46/-60  +103/-20  +121/-26    -3/-32   -12/-26
+  A2           -63/-72   +71/-49  +239/-54   +60/-53   -55/-60  +124/-20  +121/-26    -5/-32   -29/-37
+  A3           -46/-47   +51/-19  +180/-14  +233/-23     +2/-0   +61/-19  +122/-13    +3/-20    -2/-14
+  A4                 –         –         –   -19/-44   -56/-57  +122/-21   +84/-31   -13/-27   -32/-42
+  A5                 –         –         –   -19/-37   -57/-57   +99/-22   +63/-31   -10/-25   -26/-37
+  A6                 –         –         –    +9/-32   -43/-44   +58/-19   +42/-23    -7/-25   -29/-38
+
+IL 2026 (operazioni aperte almeno un giorno nell'anno; conto riportato a 60.000 $ il 01/01/2026)
+                                                  oper.  utile     finale $  rendim.     calo
+  Riferimento W3.2                                    4    75%       82,062   +36.8%   -18.3%
+  Riferimento BTC tenuti                                             33,805   -43.7%   -55.6%
+  E1 3 parti, giorni 0-2-4                            4    75%       78,346   +30.6%   -19.9%
+  E2 3 parti, giorni 0-7-14                           4    50%       72,524   +20.9%   -21.3%
+  E3 metà + limite 0,5 ATR, poi resta metà            4    75%       70,724   +17.9%   -10.1%
+  E4 metà + limite 0,5 ATR, poi a mercato             4    50%       71,020   +18.4%   -22.2%
+  E5 metà + metà a +0,5 ATR (28 giorni)               4    75%       71,932   +19.9%   -21.0%
+  E6 un terzo, +0,5 ATR, +1 ATR                       4    50%       65,122    +8.5%   -24.1%
+  U1 un terzo a +10% e +20%                           4   100%       87,437   +45.7%    -9.2%
+  U2 metà a +1R                                       4    75%       94,754   +57.9%   -13.8%
+  U3 un terzo a +1R e +2R                             4    75%       90,418   +50.7%   -13.8%
+  U4 un quarto a +15, +30, +45%                       4    75%       86,387   +44.0%   -14.9%
+  U5 metà all'uscita, metà con lo stop                4    75%       78,843   +31.4%   -20.2%
+  U6 uscita in 3 parti, giorni 0-2-4                  4    75%       81,511   +35.9%   -19.9%
+  B1 perp contrario a metà da +20%                    4    75%       95,951   +59.9%   -13.8%
+  B2 opzione 1 mese al 10%, sempre                    4    75%       75,829   +26.4%   -19.8%
+  B3 opzione 1 mese al 10%, da +20%                   4    75%       74,291   +23.8%   -16.7%
+  B4 hedge classico a -5%                             4    75%       73,870   +23.1%   -19.5%
+  A1 short 100% se W3.2 è short                       3   100%       53,035   -11.6%   -25.9%
+  A2 short 50% se W3.2 è short                        3   100%       42,887   -28.5%   -37.4%
+  A3 short 100% se W3.2 non è long                    2   100%       58,505    -2.5%   -13.7%
+  A4 put 3 mesi al 20% sotto                          5    20%       40,588   -32.4%   -42.0%
+  A5 put 3 mesi al 10% sotto                          5    40%       44,313   -26.1%   -36.8%
+  A6 collar put -20% / call +30%                      5    20%       42,606   -29.0%   -38.4%
+
+COSTI E INCASSI in dollari sul conto da 60.000 $ (funding: + pagato, − incassato; premi e incassi solo opzioni)
+                                                    commiss.     scivol.     funding       premi     incassi
+  W3.2 dal 2018                                       15,185      18,574     -30,011           0           0
+  W3.2 dal 24/03/2021                                  3,190       3,954      -6,946           0           0
+  E1 3 parti, giorni 0-2-4                            11,168      13,584     -20,832           0           0
+  E2 3 parti, giorni 0-7-14                            8,072       9,795     -13,904           0           0
+  E3 metà + limite 0,5 ATR, poi resta metà             3,338       3,921      -4,662           0           0
+  E4 metà + limite 0,5 ATR, poi a mercato              8,368      10,166     -14,577           0           0
+  E5 metà + metà a +0,5 ATR (28 giorni)               11,375      13,476     -19,085           0           0
+  E6 un terzo, +0,5 ATR, +1 ATR                        9,664      11,655     -13,120           0           0
+  U1 un terzo a +10% e +20%                            6,295       7,676      -6,693           0           0
+  U2 metà a +1R                                       10,373      12,759     -16,249           0           0
+  U3 un terzo a +1R e +2R                             11,054      13,587     -18,928           0           0
+  U4 un quarto a +15, +30, +45%                       10,285      12,663     -16,379           0           0
+  U5 metà all'uscita, metà con lo stop                12,758      15,540     -25,533           0           0
+  U6 uscita in 3 parti, giorni 0-2-4                  15,345      18,794     -30,652           0           0
+  B1 perp contrario a metà da +20%                    14,427      19,894     -61,256           0           0
+  B2 opzione 1 mese al 10%, sempre                     3,582       2,294      -3,763     121,957      38,773
+  B3 opzione 1 mese al 10%, da +20%                    3,889       2,919      -4,999     117,998      59,118
+  B4 hedge classico a -5%                             24,630      35,403     -33,325           0           0
+  A1 short 100% se W3.2 è short                        1,536       2,946     -11,935           0           0
+  A2 short 50% se W3.2 è short                           731       1,401      -5,695           0           0
+  A3 short 100% se W3.2 non è long                     9,286      17,126    -177,175           0           0
+  A4 put 3 mesi al 20% sotto                             532         103           0      62,273      40,800
+  A5 put 3 mesi al 10% sotto                             558         154           0      90,567      63,574
+  A6 collar put -20% / call +30%                       1,178         131           0     139,156     106,498
+  B4: giorni con entrambi i livelli toccati 1 · coperture aperte e chiuse nel giorno dello stop 0 · coperture aperte 16
+
+DIFFERENZA OPERAZIONE PER OPERAZIONE (punti di rendimento del conto rispetto al riferimento, stessi giorni)
+  E1: migliori 6, uguali 0, peggiori 17
+     più favorevoli:   2018-01-08 long +4.3 (-25→-21) · 2020-03-16 short +2.4 (-18→-16) · 2018-10-15 short +1.5 (+17→+18)
+     più sfavorevoli:  2019-05-13 long -12.0 (+51→+39) · 2023-10-23 long -11.1 (+40→+29) · 2020-12-14 long -9.8 (+71→+62)
+  E2: migliori 5, uguali 0, peggiori 18
+     più favorevoli:   2018-01-08 long +10.8 (-25→-14) · 2020-03-16 short +3.3 (-18→-15) · 2020-02-10 long +1.7 (-3→-1)
+     più sfavorevoli:  2020-12-14 long -25.9 (+71→+46) · 2021-02-01 long -19.2 (+52→+33) · 2019-05-13 long -16.9 (+51→+34)
+  E3: migliori 8, uguali 0, peggiori 15
+     più favorevoli:   2024-09-23 long +3.5 (+31→+34) · 2020-05-04 long +3.3 (+16→+19) · 2020-03-16 short +3.2 (-18→-15)
+     più sfavorevoli:  2020-12-14 long -35.7 (+71→+36) · 2021-02-01 long -26.1 (+52→+26) · 2019-05-13 long -25.6 (+51→+26)
+  E4: migliori 7, uguali 0, peggiori 16
+     più favorevoli:   2024-09-23 long +3.5 (+31→+34) · 2020-05-04 long +3.3 (+16→+19) · 2020-03-16 short +3.2 (-18→-15)
+     più sfavorevoli:  2020-12-14 long -23.2 (+71→+48) · 2021-02-01 long -19.7 (+52→+32) · 2019-05-13 long -14.4 (+51→+37)
+  E5: migliori 4, uguali 0, peggiori 19
+     più favorevoli:   2018-01-08 long +12.5 (-25→-13) · 2020-03-16 short +9.0 (-18→-9) · 2018-04-30 long +1.6 (-3→-2)
+     più sfavorevoli:  2020-12-14 long -8.7 (+71→+63) · 2018-10-15 short -8.3 (+17→+8) · 2019-05-13 long -8.0 (+51→+43)
+  E6: migliori 4, uguali 0, peggiori 19
+     più favorevoli:   2018-01-08 long +16.7 (-25→-8) · 2020-03-16 short +11.9 (-18→-6) · 2018-04-30 long +2.2 (-3→-1)
+     più sfavorevoli:  2020-12-14 long -11.6 (+71→+60) · 2019-05-13 long -10.7 (+51→+40) · 2023-10-23 long -8.7 (+40→+32)
+  U1: migliori 8, uguali 3, peggiori 12
+     più favorevoli:   2020-03-16 short +7.3 (-18→-11) · 2026-05-25 short +6.2 (+6→+12) · 2022-01-03 short +5.7 (+1→+7)
+     più sfavorevoli:  2020-12-14 long -37.9 (+71→+34) · 2021-02-01 long -27.8 (+52→+24) · 2019-05-13 long -24.3 (+51→+27)
+  U2: migliori 6, uguali 9, peggiori 8
+     più favorevoli:   2026-05-25 short +8.8 (+6→+15) · 2025-12-01 short +6.9 (+12→+19) · 2025-04-28 long +6.7 (+11→+18)
+     più sfavorevoli:  2020-12-14 long -25.7 (+71→+46) · 2019-05-13 long -13.8 (+51→+37) · 2021-02-01 long -13.7 (+52→+38)
+  U3: migliori 7, uguali 9, peggiori 7
+     più favorevoli:   2026-05-25 short +5.9 (+6→+12) · 2025-12-01 short +4.6 (+12→+16) · 2025-04-28 long +4.4 (+11→+16)
+     più sfavorevoli:  2020-12-14 long -27.4 (+71→+44) · 2019-05-13 long -10.4 (+51→+41) · 2024-02-12 long -10.2 (+42→+32)
+  U4: migliori 9, uguali 4, peggiori 10
+     più favorevoli:   2022-01-03 short +6.7 (+1→+8) · 2020-03-16 short +6.0 (-18→-12) · 2025-04-28 long +5.4 (+11→+17)
+     più sfavorevoli:  2020-12-14 long -31.4 (+71→+40) · 2021-02-01 long -23.2 (+52→+29) · 2019-05-13 long -16.1 (+51→+35)
+  U5: migliori 5, uguali 8, peggiori 10
+     più favorevoli:   2022-01-03 short +15.7 (+1→+17) · 2020-05-04 long +7.3 (+16→+23) · 2021-08-02 long +3.5 (+6→+9)
+     più sfavorevoli:  2021-02-01 long -12.1 (+52→+40) · 2020-02-10 long -10.2 (-3→-13) · 2021-10-04 long -9.5 (+21→+11)
+  U6: migliori 7, uguali 8, peggiori 8
+     più favorevoli:   2020-12-14 long +12.8 (+71→+84) · 2023-10-23 long +5.0 (+40→+45) · 2024-02-12 long +3.4 (+42→+46)
+     più sfavorevoli:  2021-02-01 long -13.6 (+52→+39) · 2026-08-24 long -1.9 (-4→-6) · 2020-03-16 short -1.5 (-18→-19)
+  B1: migliori 9, uguali 5, peggiori 9
+     più favorevoli:   2025-12-01 short +7.8 (+12→+20) · 2026-05-25 short +7.3 (+6→+13) · 2025-04-28 long +6.9 (+11→+18)
+     più sfavorevoli:  2020-12-14 long -24.6 (+71→+47) · 2019-05-13 long -14.2 (+51→+37) · 2020-10-26 long -10.1 (+41→+31)
+  B2: migliori 0, uguali 0, peggiori 13
+     più favorevoli:   2026-08-24 long -2.0 (-4→-6) · 2026-05-25 short -2.1 (+6→+4) · 2026-11-16 short -3.2 (+27→+24)
+     più sfavorevoli:  2023-01-23 long -16.2 (+13→-3) · 2024-09-23 long -13.0 (+31→+18) · 2022-08-15 short -9.1 (+8→-1)
+  B3: migliori 2, uguali 1, peggiori 10
+     più favorevoli:   2025-04-28 long +3.0 (+11→+14) · 2026-05-25 short +0.2 (+6→+6) · 2026-08-24 long +0.0 (-4→-4)
+     più sfavorevoli:  2024-09-23 long -9.0 (+31→+22) · 2023-01-23 long -9.0 (+13→+4) · 2026-11-16 short -8.1 (+27→+19)
+  B4: migliori 2, uguali 12, peggiori 9
+     più favorevoli:   2018-01-08 long +21.7 (-25→-3) · 2020-03-16 short +15.5 (-18→-2) · 2019-05-13 long +0.0 (+51→+51)
+     più sfavorevoli:  2023-01-23 long -9.9 (+13→+3) · 2025-12-01 short -9.6 (+12→+2) · 2024-09-23 long -9.5 (+31→+21)
+  A1: migliori 6, uguali 0, peggiori 1
+     più favorevoli:   2018-10-15 copertura +29.9 (-23→+7) · 2026-11-16 copertura +27.8 (-27→+0) · 2022-08-15 copertura +15.2 (-13→+2)
+     più sfavorevoli:  2020-03-16 copertura -45.3 (+45→-0) · 2022-01-03 copertura +1.6 (-0→+1) · 2026-05-25 copertura +5.7 (-5→+0)
+  A2: migliori 6, uguali 0, peggiori 1
+     più favorevoli:   2018-10-15 copertura +14.9 (-23→-8) · 2026-11-16 copertura +13.9 (-27→-14) · 2022-08-15 copertura +7.6 (-13→-5)
+     più sfavorevoli:  2020-03-16 copertura -22.6 (+45→+22) · 2022-01-03 copertura +0.8 (-0→+0) · 2026-05-25 copertura +2.8 (-5→-2)
+  A3: migliori 10, uguali 0, peggiori 7
+     più favorevoli:   2021-11-08 copertura +68.6 (-64→+5) · 2021-02-22 copertura +40.1 (-32→+8) · 2026-11-09 copertura +37.1 (-37→+0)
+     più sfavorevoli:  2018-01-01 copertura -17.1 (+9→-8) · 2023-08-17 copertura -15.4 (+15→-0) · 2020-08-03 copertura -14.5 (+18→+3)
+  A4: migliori 4, uguali 0, peggiori 20
+     più favorevoli:   2022-03-24 copertura +27.6 (-51→-23) · 2026-09-17 copertura +19.9 (-41→-21) · 2021-03-25 copertura +7.1 (-34→-27)
+     più sfavorevoli:  2021-06-24 copertura -16.2 (+33→+17) · 2021-09-23 copertura -11.7 (+17→+5) · 2022-06-23 copertura -11.5 (-3→-14)
+  A5: migliori 5, uguali 0, peggiori 19
+     più favorevoli:   2022-03-24 copertura +33.6 (-51→-17) · 2026-09-17 copertura +27.4 (-41→-14) · 2021-03-25 copertura +12.8 (-34→-21)
+     più sfavorevoli:  2021-06-24 copertura -21.4 (+33→+12) · 2021-09-23 copertura -16.2 (+17→+1) · 2022-06-23 copertura -15.4 (-3→-18)
+  A6: migliori 4, uguali 0, peggiori 20
+     più favorevoli:   2022-03-24 copertura +30.8 (-51→-20) · 2026-09-17 copertura +20.6 (-41→-21) · 2021-03-25 copertura +13.0 (-34→-21)
+     più sfavorevoli:  2022-12-22 copertura -38.3 (+68→+30) · 2023-09-21 copertura -33.6 (+62→+28) · 2024-09-19 copertura -32.2 (+58→+26)
+
+CONTROLLO D'INTERPRETAZIONE (non decide) · A1–A3 con il risultato della copertura lasciato in contanti invece che in BTC
+  A1: finale 375,176 $, CAGR 22.6%, calo -71.4%, vantaggio a pari calo +7.1 punti
+  A2: finale 291,224 $, CAGR 19.2%, calo -72.1%, vantaggio a pari calo +3.7 punti
+  A3: finale 685,555 $, CAGR 31.1%, calo -55.7%, vantaggio a pari calo +17.6 punti
+  BTC posseduti alla fine per ogni BTC iniziale: A1 1.39 · A2 1.23 · A3 5.12 · A4 0.90 · A5 0.78 · A6 1.01
+
+OPZIONI · sensibilità alla volatilità aggiunta alla DVOL (zero · base 5/8/0 punti · doppia), dal 24/03/2021, da 60.000 $
+                                        aggiunta    finale $     CAGR     calo      pagato   incassato  vant. punti
+  B2 opzione 1 mese al 10%, sempre          zero     208,908    24.1%   -22.7%     109,546      39,253        -15.9
+  B2 opzione 1 mese al 10%, sempre          base     179,329    20.9%   -25.0%     121,957      38,773        -20.5
+  B2 opzione 1 mese al 10%, sempre        doppia     152,836    17.6%   -27.6%     132,086      38,080        -24.7
+  B3 opzione 1 mese al 10%, da +20%         zero     276,044    30.3%   -21.0%     106,682      58,637         -8.0
+  B3 opzione 1 mese al 10%, da +20%         base     251,314    28.2%   -21.7%     117,998      59,118        -11.1
+  B3 opzione 1 mese al 10%, da +20%       doppia     227,810    26.0%   -22.5%     128,173      59,313        -14.1
+  A4 put 3 mesi al 20% sotto                zero      64,005     1.1%   -68.5%      54,639      46,680         +0.3
+  A4 put 3 mesi al 20% sotto                base      50,040    -3.1%   -70.0%      62,273      40,800         -3.6
+  A4 put 3 mesi al 20% sotto              doppia      38,645    -7.3%   -71.5%      67,762      35,823         -7.4
+  A5 put 3 mesi al 10% sotto                zero      53,796    -1.9%   -69.5%      88,705      70,715         -2.5
+  A5 put 3 mesi al 10% sotto                base      44,288    -5.1%   -70.5%      90,567      63,574         -5.5
+  A5 put 3 mesi al 10% sotto              doppia      36,458    -8.3%   -71.5%      91,513      57,489         -8.4
+  A6 collar put -20% / call +30%            zero      69,742     2.6%   -47.8%     140,183     120,335         -0.4
+  A6 collar put -20% / call +30%            base      53,936    -1.8%   -50.0%     139,156     106,498         -4.8
+  A6 collar put -20% / call +30%          doppia      41,199    -6.3%   -52.5%     136,785      94,667         -9.2
+  Collar A6: «pagato» e «incassato» sommano le due gambe (put comprata, call venduta).
+
+DCA PURO IN BTC · 60.000 $, ogni giorno d'avvio dal 01/01/2018 con l'orizzonte completo (descrittivo, non decide)
+                                            avvii  10° perc.  mediana $  90° perc.  in perdita  peggiore $  calo med.  calo pegg.
+  1 anno · tutto subito                      2924     32,046     82,236    215,168         37%      13,314       -50%        -81%
+  1 anno · 52 settimane                      2924     40,497     74,920    119,607         31%      27,350       -28%        -63%
+  1 anno · 104 settimane                     2924     50,249     67,459     89,797         31%      43,632       -17%        -38%
+  1 anno · metà W3.2 + metà 52 sett.         2924     55,554     78,050    158,871         21%      43,013       -17%        -36%
+  2 anni · tutto subito                      2559     36,659    120,471    378,249         25%      21,202       -60%        -81%
+  2 anni · 52 settimane                      2559     37,962    114,126    301,416         28%      22,006       -53%        -77%
+  2 anni · 104 settimane                     2559     45,019     96,694    207,531         30%      28,713       -43%        -70%
+  2 anni · metà W3.2 + metà 52 sett.         2559     71,482    143,131    263,711          3%      50,117       -25%        -44%
+  3 anni · tutto subito                      2194     77,093    158,518    455,680          0%      54,078       -67%        -81%
+  3 anni · 52 settimane                      2194     66,224    138,479    476,438          7%      43,692       -62%        -77%
+  3 anni · 104 settimane                     2194     65,545    135,985    399,741          5%      34,525       -53%        -77%
+  3 anni · metà W3.2 + metà 52 sett.         2194    137,943    211,870    415,570          0%     102,051       -31%        -47%
+  Gli avvii vicini si sovrappongono quasi del tutto: a 3 anni sono circa 3 periodi davvero distinti.
+  1 anno: le 52 settimane finiscono sopra il «tutto subito» nel 40% degli avvii, le 104 nel 40%
+  2 anni: le 52 settimane finiscono sopra il «tutto subito» nel 35% degli avvii, le 104 nel 31%
+  3 anni: le 52 settimane finiscono sopra il «tutto subito» nel 41% degli avvii, le 104 nel 34%
+  Solo il 2026 (avvio 01/01/2026, un anno): tutto subito 33,738 $ (calo -56%) · 52 settimane 42,071 $ (calo -46%) · 104 settimane 51,027 $ (calo -25%) · metà W3.2 + metà 52 sett. 55,387 $ (calo -18%)
+
+CONTROLLI INCROCIATI
+  U2: motore di ingressi_uscite 1,224,100.12 $ · questo 1,224,100.12 $ · scarto massimo 7.0e-10 $
+  U3: motore di ingressi_uscite 1,297,283.30 $ · questo 1,297,283.30 $ · scarto massimo 1.9e-09 $
+  storico troncato in 5 date × 22 prove: scarto relativo massimo 0.0e+00
+  A1: formula chiusa 399,752.61 $ · motore 399,752.61 $
+  A2: formula chiusa 302,665.44 $ · motore 302,665.44 $
+  A3: formula chiusa 1,683,321.78 $ · motore 1,683,321.78 $
+  B1: operazioni con copertura 17, risultato lordo delle coperture 76,941 $ (chiuse)
+  B4: operazioni con copertura 11, risultato lordo delle coperture -284,440 $ (chiuse)

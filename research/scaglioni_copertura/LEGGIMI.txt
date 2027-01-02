@@ -1,0 +1,5 @@
+Rifare tutto (circa 2 minuti, 1 core), dalla cartella dello studio:
+  python sc_dvol.py            (solo per riscaricare la DVOL; i dati usati sono in dati/)
+  python -m unittest test_sc
+  for x in identita conti "prove E" "prove U" "prove B" "prove A" opzioni dca; do python sc_run.py $x; done; python sc_verifica.py; python sc_run.py unisci
+I dati fino al 01/01/2027 vengono da data/: se la storia viene riscritta i numeri possono cambiare di poco.
