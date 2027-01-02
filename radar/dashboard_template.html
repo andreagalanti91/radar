@@ -268,18 +268,35 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 a,button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
 
-/* tab bar mobile: pillola flottante */
-.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:20;width:min(620px,calc(100% - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));padding:6px;border-radius:24px;background:var(--chrome);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--line);box-shadow:var(--shadow-lg)}
+/* tab bar mobile «Liquid Glass» (02/01/2027, richiesta dell'utente): capsula di vetro sospesa, riflesso sul bordo, lente che scorre a molla sotto la
+   voce attiva e segue il dito (TAB più sotto). Scorrendo in giù la barra si riduce alle icone (.mini), risalendo torna intera. */
+.tabbar{--on:var(--tint);--gl:rgba(255,255,255,.72);--rim1:rgba(255,255,255,.95);--rim2:rgba(255,255,255,.25);--rim3:rgba(255,255,255,.7);--ln:rgba(47,76,240,.11);--lnE:rgba(255,255,255,.9);--gsh:0 10px 34px rgba(18,24,48,.17),0 2px 8px rgba(18,24,48,.08);
+  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:20;width:min(460px,calc(100% - 28px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));padding:4px;border-radius:999px;background:var(--gl);-webkit-backdrop-filter:blur(20px) saturate(190%);backdrop-filter:blur(20px) saturate(190%);box-shadow:var(--gsh);transition:width .42s cubic-bezier(.3,1.25,.4,1),background .3s;-webkit-tap-highlight-color:transparent}
+:root[data-theme="dark"] .tabbar{--on:#9dacff;--gl:rgba(28,31,40,.7);--rim1:rgba(255,255,255,.42);--rim2:rgba(255,255,255,.06);--rim3:rgba(255,255,255,.2);--ln:rgba(140,158,255,.2);--lnE:rgba(255,255,255,.3);--gsh:0 12px 36px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.3)}
+.tabbar::before,.tabbar .lens::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(155deg,var(--rim1),var(--rim2) 38%,var(--rim2) 62%,var(--rim3));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 @media (min-width:900px){.tabbar{display:none!important}}
 /* barra a scorrimento (27/11/2026): voci a larghezza naturale, scroll-snap, sfumatura ai bordi (--fl/--fr, da tabFade), voce attiva al centro (tabCenter). Scorre solo la barra, mai la pagina. */
-.tabbar .tbs{--fl:0px;--fr:0px;display:flex;gap:2px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;border-radius:20px;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%)}
+.tabbar .tbs{--fl:0px;--fr:0px;position:relative;z-index:1;display:flex;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;border-radius:999px;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%)}
 .tabbar .tbs::-webkit-scrollbar{display:none}
 .tabbar .tbs.fl{--fl:30px}.tabbar .tbs.fr{--fr:30px}
-.tabbar a{flex:1 0 auto;min-width:44px;min-height:52px;scroll-snap-align:center;display:grid;justify-items:center;align-content:center;gap:3px;padding:7px 1px 6px;border-radius:18px;font:500 clamp(10px,2.75vw,11.5px)/1.1 var(--font);letter-spacing:-.01em;white-space:nowrap;color:var(--label2);text-decoration:none;transition:background .2s,color .2s}
+.tabbar .lens{position:absolute;z-index:0;left:0;top:4px;bottom:4px;width:60px;border-radius:999px;background:var(--ln);box-shadow:inset 0 1px 1px var(--lnE),inset 0 -6px 12px -8px var(--lnE);pointer-events:none;opacity:0;will-change:transform;transition:background .25s,box-shadow .25s}
+.tabbar.ok .lens{opacity:1}
+.tabbar.grab .lens{box-shadow:inset 0 1px 2px var(--lnE),inset 0 -10px 16px -9px var(--lnE),0 6px 18px rgba(18,24,48,.16)}
+.tabbar a{position:relative;z-index:1;flex:1 0 auto;min-width:44px;min-height:52px;scroll-snap-align:center;display:grid;grid-template-rows:auto 1.1em;justify-items:center;align-content:center;gap:3px;padding:7px 1px 6px;border-radius:999px;font:600 clamp(10px,2.75vw,11.5px)/1.1 var(--font);letter-spacing:-.01em;white-space:nowrap;color:color-mix(in srgb,var(--label) 84%,transparent);text-decoration:none;-webkit-touch-callout:none;touch-action:pan-y;transition:color .25s,min-height .36s cubic-bezier(.3,1.2,.4,1),grid-template-rows .3s,gap .3s,padding .3s,font-size .3s}
 .tabbar a:focus-visible{outline:2px solid var(--tint);outline-offset:-2px}
-.tabbar svg{width:22px;height:22px}
-.tabbar a[aria-current="page"]{color:var(--tint);background:var(--tint-bg);font-weight:600}
-@media (max-width:440px){.tabbar{padding:4px;width:calc(100% - 12px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))}.tabbar .tbs{gap:0}.tabbar a{border-radius:16px}}
+.tabbar svg{width:23px;height:23px;transition:transform .45s cubic-bezier(.3,1.7,.4,1)}
+.tabbar a[aria-current="page"]{color:var(--on)}
+.tabbar:not(.ok) a[aria-current="page"]{background:var(--ln)}
+.tabbar.grab a:not(.near){color:color-mix(in srgb,var(--label) 84%,transparent)}.tabbar.grab a.near{color:var(--on)}.tabbar.grab a.near svg{transform:scale(1.16)}
+.tabbar a.pop svg{animation:tabPop .5s cubic-bezier(.3,1.5,.4,1)}
+@keyframes tabPop{0%{transform:scale(.84)}45%{transform:scale(1.17)}100%{transform:none}}
+.tabbar.mini{width:min(316px,calc(100% - 28px))}
+.tabbar.mini a{min-height:44px;grid-template-rows:auto 0;gap:0;padding:4px 1px}
+.tabbar a>span{transition:opacity .2s,transform .3s}
+.tabbar.mini a>span{opacity:0;transform:scale(.7)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.tabbar{--gl:var(--card)}}
+@media (prefers-contrast:more){.tabbar{--gl:var(--card);outline:1px solid var(--line2)}.tabbar a{color:var(--label)}}
+@media (forced-colors:active){.tabbar{border:1px solid CanvasText}.tabbar a[aria-current="page"]{outline:2px solid Highlight;outline-offset:-3px}}
 
 /* menu (22/12/2026): sette voci, tutte in vista anche a 360 px; Wallet, CopyTrading (prima Wallet 3) e Simulatore sotto «Altro» */
 .side .navSub{display:grid;gap:2px;margin:0 0 0 21px;padding-left:12px;border-left:1px solid var(--line)}
@@ -1899,11 +1916,11 @@ radar/apprendimento.py, solo lettura: nessuna regola cambia da sola), fonti dei 
 </div>
 
 <nav class="tabbar" aria-label="Sezioni"><div class="tbs">
-<a href="#oggi" data-v="oggi"><svg><use href="#i-oggi"/></svg>Oggi</a>
-<a href="#posizioni" data-v="posizioni"><svg><use href="#i-pos"/></svg>Posizioni</a>
-<a href="#scanner" data-v="scanner"><svg><use href="#i-scan"/></svg>Scanner</a>
-<a href="#grafico" data-v="grafico"><svg><use href="#i-graf"/></svg>Grafico</a>
-<a href="#altro" data-v="altro"><svg><use href="#i-altro"/></svg>Altro</a>
+<a href="#oggi" data-v="oggi" draggable="false"><svg aria-hidden="true"><use href="#i-oggi"/></svg><span>Oggi</span></a>
+<a href="#posizioni" data-v="posizioni" draggable="false"><svg aria-hidden="true"><use href="#i-pos"/></svg><span>Posizioni</span></a>
+<a href="#scanner" data-v="scanner" draggable="false"><svg aria-hidden="true"><use href="#i-scan"/></svg><span>Scanner</span></a>
+<a href="#grafico" data-v="grafico" draggable="false"><svg aria-hidden="true"><use href="#i-graf"/></svg><span>Grafico</span></a>
+<a href="#altro" data-v="altro" draggable="false"><svg aria-hidden="true"><use href="#i-altro"/></svg><span>Altro</span></a>
 </div></nav>
 
 <script>
@@ -5358,7 +5375,7 @@ const ALTRO = ["notizie", "opzioni", "wallet", "seguiti", "simulatore", "palestr
 (function () { // Liquidazioni o Book riaccesi: la voce torna nel menu, al suo posto
   [[LIQ_ON, "liquidazioni", "liq", "Liquidazioni", "altro"], [BOOK_ON, "book", "book", "Book", "altro"]].forEach(([on, v, ic, lab, pre]) => {
     if (on && viewEl(v)) document.querySelectorAll(".side nav, .tabbar").forEach(n => { const a = document.createElement("a"); a.href = "#" + v; a.dataset.v = v;
-      a.innerHTML = `<svg><use href="#i-${ic}"/></svg>${lab}`; const ref = n.querySelector(`[data-v="${pre}"]`) || $("navA"); ref.parentNode.insertBefore(a, ref); }); });
+      a.innerHTML = `<svg><use href="#i-${ic}"/></svg>${n.classList.contains("tabbar") ? `<span>${lab}</span>` : lab}`; const ref = n.querySelector(`[data-v="${pre}"]`) || $("navA"); ref.parentNode.insertBefore(a, ref); }); });
 })();
 document.querySelectorAll('a[data-v]').forEach(a => { if (!viewEl(a.dataset.v) || !VIEWS.includes(a.dataset.v)) a.hidden = true; }); // tab senza pagina: nascosto
 // barra in basso a scorrimento: sfumatura sul bordo dove c'è altro da scorrere, voce attiva portata al centro
@@ -5370,6 +5387,58 @@ const tabCenter = smooth => { if (!TBS || !TBS.clientWidth) return; const a = TB
   if (TBS.scrollTo) TBS.scrollTo({ left: Math.max(0, left), behavior: smooth && !matchMedia("(prefers-reduced-motion:reduce)").matches ? "smooth" : "auto" }); else TBS.scrollLeft = left;
   tabFade(); };
 if (TBS) { TBS.addEventListener("scroll", tabFade, { passive: true }); window.addEventListener("resize", () => tabCenter(false)); }
+// «Liquid Glass» (02/01/2027): la lente sotto la voce attiva scorre a molla (TAB.go), si stira con la velocità e segue il dito quando si trascina
+// sulla barra; al rilascio si apre la voce sotto la lente. Scorrendo in giù la barra si riduce, risalendo o toccandola torna intera.
+// Con «riduci movimento» la lente si sposta di colpo e la barra non si riduce.
+const TAB = TBS && (() => {
+  const bar = TBS.parentNode, L = document.createElement("i"), still = matchMedia("(prefers-reduced-motion:reduce)");
+  L.className = "lens"; L.setAttribute("aria-hidden", "true"); bar.prepend(L);   // fuori da .tbs, che ritaglia: la lente alzata esce dalla capsula
+  const voci = () => [...TBS.querySelectorAll("a[data-v]")].filter(a => !a.hidden), cur = () => TBS.querySelector('a[aria-current="page"]');
+  const S = { x: 0, w: 0, z: 1 }, V = { x: 0, w: 0, z: 0 }, G = { x: 0, w: 0, z: 1 }; let raf = 0, t0 = 0, drag = null, noClick = 0;
+  const pos = a => TBS.offsetLeft + a.offsetLeft - TBS.scrollLeft;
+  const draw = () => { const k = Math.min(.16, Math.abs(V.x) / 9000); L.style.width = S.w + "px";
+    L.style.transform = `translate3d(${S.x}px,0,0) scale(${S.z * (1 + k)},${S.z * (1 - k * .7)})`; };
+  const step = t => { const dt = Math.min(.032, (t - t0) / 1000 || .016); t0 = t; let fermo = true;
+    for (const c in S) { const [f, d] = c === "z" ? [420, 24] : drag ? [900, 52] : [330, 27];   // molla: rigidità e smorzamento
+      for (let i = 0; i < 4; i++) { V[c] += (f * (G[c] - S[c]) - d * V[c]) * dt / 4; S[c] += V[c] * dt / 4; }
+      if (Math.abs(G[c] - S[c]) > (c === "z" ? .002 : .2) || Math.abs(V[c]) > (c === "z" ? .01 : 4)) fermo = false; }
+    if (fermo) { Object.assign(S, G); V.x = V.w = V.z = 0; } draw(); raf = fermo ? 0 : requestAnimationFrame(step); };
+  const run = () => { if (!raf) { t0 = performance.now(); raf = requestAnimationFrame(step); } };
+  const snap = () => { Object.assign(S, G); V.x = V.w = V.z = 0; draw(); };
+  const go = anim => { const a = cur(); bar.classList.toggle("ok", !!a && TBS.clientWidth > 0); if (!a || !TBS.clientWidth) return;
+    G.x = pos(a); G.w = a.offsetWidth; anim && S.w && !still.matches ? run() : snap(); };
+  const pop = a => { if (!a || still.matches) return; a.classList.remove("pop"); void a.offsetWidth; a.classList.add("pop"); };
+  TBS.addEventListener("animationend", e => { const a = e.target.closest("a"); a && a.classList.remove("pop"); });
+  const mini = on => { if (on !== bar.classList.contains("mini")) bar.classList.toggle("mini", on); };
+  // dito sulla barra: la lente si alza; oltre 8 px in orizzontale comincia il trascinamento (solo se le voci stanno tutte nella barra)
+  const sotto = x => voci().reduce((m, a) => { const r = a.getBoundingClientRect(), d = Math.abs(x - r.left - r.width / 2); return !m || d < m.d ? { a, d } : m; }, null).a;
+  const near = a => voci().forEach(y => y.classList.toggle("near", y === a));
+  const fine = () => { drag = null; bar.classList.remove("grab"); near(null); G.z = 1; };
+  TBS.addEventListener("pointerdown", e => { if (e.button || !e.target.closest("a")) return; noClick = 0;
+    drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, on: false }; if (!still.matches) { G.z = 1.05; run(); } });
+  window.addEventListener("pointermove", e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x0;
+    if (!drag.on) { if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - drag.y0) || TBS.scrollWidth > TBS.clientWidth + 1) return;
+      drag.on = true; mini(false); bar.classList.add("grab"); G.z = 1.1; try { TBS.setPointerCapture(drag.id); } catch (_) {} }
+    const r = TBS.getBoundingClientRect(), a = sotto(e.clientX); if (a !== drag.a) { drag.a = a; near(a); } G.w = a.offsetWidth;
+    G.x = TBS.offsetLeft + Math.max(0, Math.min(r.width - G.w, e.clientX - r.left - G.w / 2)); still.matches ? snap() : run(); });
+  window.addEventListener("pointerup", e => { if (!drag || e.pointerId !== drag.id) return; const d = drag; fine();
+    if (!d.on) { mini(false); go(true); return; } noClick = performance.now(); const a = d.a;
+    if (a && a !== cur()) location.hash = a.getAttribute("href"); else go(true); });
+  window.addEventListener("pointercancel", e => { if (drag && e.pointerId === drag.id) { fine(); go(true); } });
+  TBS.addEventListener("click", e => { if (noClick && performance.now() - noClick < 350) { e.preventDefault(); e.stopPropagation(); noClick = 0; return; } noClick = 0;
+    const a = e.target.closest("a"); if (a && a === cur() && (location.hash || "#oggi") === a.getAttribute("href")) {   // voce già aperta: si torna in cima
+      e.preventDefault(); TAB.pop(a); window.scrollTo({ top: 0, behavior: still.matches ? "auto" : "smooth" }); } }, true);
+  TBS.addEventListener("dragstart", e => e.preventDefault());
+  TBS.addEventListener("scroll", () => { const a = cur(); if (a && !(drag && drag.on) && TBS.scrollWidth > TBS.clientWidth + 1) { G.x = pos(a); snap(); } }, { passive: true });
+  // riduzione allo scorrimento: 28 px nello stesso verso; in cima e in fondo alla pagina la barra è intera
+  let y0 = 0, da = 0; window.addEventListener("scroll", () => { const y = Math.max(0, window.scrollY), fondo = document.documentElement.scrollHeight - innerHeight - y;
+    if ((y > y0) !== (y0 > da)) da = y0; const d = y - da; y0 = y; if (still.matches || drag || bar.contains(document.activeElement) && document.activeElement.matches(":focus-visible")) return;
+    if (y < 40 || fondo < 24 || d < -28) mini(false); else if (d > 28) mini(true); }, { passive: true });
+  TBS.addEventListener("focusin", e => { if (e.target.matches(":focus-visible")) mini(false); });
+  if (window.ResizeObserver) new ResizeObserver(() => { if (drag && drag.on) return; const a = cur(); if (!a || !TBS.clientWidth) return; bar.classList.add("ok");
+    const ox = G.x, ow = G.w; G.x = pos(a); G.w = a.offsetWidth; S.x += G.x - ox; S.w += G.w - ow; draw(); if (!raf) snap(); }).observe(TBS);
+  return { go, pop, mini, cur };
+})();
 const scReady = () => renderScanner();   // una funzione sola: lazyView disegna lo Scanner una volta, non a ogni ritorno
 function route() {
   if (/^#mercati\b/.test(location.hash)) history.replaceState(null, "", "#scanner/mercati"); // 29/12/2026: Mercati è una scheda dello Scanner
@@ -5398,6 +5467,7 @@ function route() {
   document.querySelectorAll("a[data-v]").forEach(a => { const v = a.dataset.v, tb = inA && v === "altro"; // dentro «Altro»: sul telefono si accende Altro, nel menu laterale la sotto-voce
     v === ok || (tb && a.closest(".tabbar")) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
   tabCenter(route._n++ > 0);
+  if (TAB) { const a = TAB.cur(); if (a !== route._a) { if (route._a) TAB.pop(a); TAB.mini(false); } TAB.go(!!route._a); route._a = a; }
   setTimeout(() => { simChart && simChart.timeScale().fitContent(); detChart && detChart.timeScale().fitContent(); }, 60);
 }
 route._n = 0;

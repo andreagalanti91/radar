@@ -16,7 +16,7 @@ CORTE = {"Liquidazioni": "Liquid."}   # etichette accorciate nella barra in bass
 
 def _nav(src, pat):
     box = re.search(pat, src, re.S).group(1)
-    return box, re.findall(r'<a href="#(\w+)" data-v="(\w+)"><svg><use href="#[\w-]+"/></svg>([^<]+)</a>', box)
+    return box, re.findall(r'<a href="#(\w+)" data-v="(\w+)"(?: draggable="false")?><svg(?: aria-hidden="true")?><use href="#[\w-]+"/></svg>(?:<span>)?([^<]+)(?:</span>)?</a>', box)
 
 
 class TestMenu(unittest.TestCase):
