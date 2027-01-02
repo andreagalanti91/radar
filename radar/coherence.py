@@ -2,7 +2,8 @@
 
 A ogni giro (radar.cli.daily, dopo la valutazione di W3.2 e prima del messaggio di salute):
 - buchi: giorni mancanti negli ultimi GAP_DAYS giorni delle fonti giornaliere di W3.2 (data.CRITICAL). L'avviso "dati vecchi"
-  guarda solo l'ultimo giorno; un buco in mezzo falsa medie e flusso senza che nessuno lo veda;
+  guarda solo l'ultimo giorno; un buco in mezzo falsa medie e flusso senza che nessuno lo veda. Dal 02/01/2027 conta come
+  mancante anche un giorno presente ma VUOTO (prezzo, funding o acquisti aggressivi senza stima): spegne i segnali lo stesso;
 - storico riscritto: un trade della simulazione W3.2 già visto in un giro precedente (per data del segnale) che sparisce, cambia
   lato o ingresso, oppure, se era chiuso, cambia uscita o motivo. Succede quando i dati provvisori (OKX) vengono sostituiti da
   quelli definitivi (archivio Binance) e una decisione passata non è più la stessa;
@@ -19,6 +20,8 @@ import pandas as pd
 from .data import CRITICAL
 
 GAP_DAYS = 60
+VUOTI_DA = 2                # gli ultimi 2 giorni possono essere ancora in arrivo (archivio Binance del giorno dopo): non si segnalano
+COLONNE = {"spot": ("open", "high", "low", "close"), "perp": ("volume",), "funding": ("funding",)}   # valori usati da W3.2
 
 
 def _g(day, rif=None) -> str:
@@ -40,8 +43,30 @@ def _why(r) -> str:
     return {"ema": "media a 21 settimane"}.get(r) or _reason(r, None) or str(r)
 
 
+def _vuoti(d: dict, k: str) -> pd.DatetimeIndex:
+    """Giorni presenti ma senza i valori che servono a W3.2. Per il perpetuo gli acquisti aggressivi mancanti non contano se le
+    metriche li stimano (stessa regola di features.build_features). Gli ultimi VUOTI_DA giorni sono esclusi."""
+    df = d[k]
+    no = pd.Series(False, index=df.index)
+    for c in COLONNE.get(k, ()):
+        if c in df:
+            no |= df[c].isna()
+    if k == "perp" and "taker_buy_volume" in df:
+        m = d.get("metrics")
+        stima = m["taker_buy_share"].reindex(df.index) if m is not None and "taker_buy_share" in m else pd.Series(float("nan"), index=df.index)
+        no |= df["taker_buy_volume"].isna() & stima.isna()
+    ix = pd.DatetimeIndex(df.index[no.to_numpy()]).normalize()
+    return ix[ix <= pd.DatetimeIndex(df.index).normalize().max() - pd.Timedelta(days=VUOTI_DA)]
+
+
+def _conseguenza(k: str, giorni: list[str]) -> str:
+    if k == "spot" and any(pd.Timestamp(x).dayofweek == 6 for x in giorni):
+        return ": manca una domenica, la decisione di quella settimana può essere saltata"
+    return ": finché manca, i segnali di W3.2 possono restare spenti" if k in ("perp", "funding") else ""
+
+
 def gaps(d: dict, names=CRITICAL, days: int = GAP_DAYS) -> dict[str, list[str]]:
-    """{fonte: [giorni mancanti]} negli ultimi `days` giorni fino all'ultimo giorno presente. Fonte assente o vuota: niente
+    """{fonte: [giorni mancanti o vuoti]} negli ultimi `days` giorni fino all'ultimo giorno presente. Fonte assente o vuota: niente
     (la segnalano gli avvisi "fonte non disponibile" e "dati vecchi")."""
     out = {}
     for k in names:
@@ -51,7 +76,7 @@ def gaps(d: dict, names=CRITICAL, days: int = GAP_DAYS) -> dict[str, list[str]]:
         ix = pd.DatetimeIndex(df.index).normalize()
         last = ix.max()
         want = pd.date_range(max(ix.min(), last - pd.Timedelta(days=days)), last, freq="D")
-        miss = want.difference(ix)
+        miss = want.difference(ix).union(want.intersection(_vuoti(d, k)))
         if len(miss):
             out[k] = [str(x.date()) for x in miss]
     return out
@@ -116,7 +141,7 @@ def update(d: dict, wcur: dict | None, prov: dict | None, st: dict, send=None, a
         n = len(miss)
         events.append((f"gapday:{k}" if gap_new[k] else f"gapold:{k}",
                        f"fonte {nome_fonte(k)}: {n} giorn{'o' if n == 1 else 'i'} mancant{'e' if n == 1 else 'i'} negli ultimi {GAP_DAYS} "
-                       f"({', '.join(_gm(x) for x in miss[-5:])}{'; i più recenti' if n > 5 else ''})"))
+                       f"({', '.join(_gm(x) for x in miss[-5:])}{'; i più recenti' if n > 5 else ''}){_conseguenza(k, miss)}"))
     sig = trades_sig(wcur)
     hist = history_changes(cs.get("trades") or {}, sig, rif) if wcur else []
     events += [(None, "storico W3.2 riscritto · " + x) for x in hist]

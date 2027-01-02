@@ -753,7 +753,7 @@ def format_event(ev: dict) -> str:
             f"🛑 Uscita in perdita: {stop_order(p.get('market'), p['stop'], 'piazza')} (circa −{usd(p['loss_usd'])})",
             _margine(p.get("market"), p.get("notional")),
             "🎯 Profitto: l'uscita segue il prezzo",
-            "Lunedì ti confermo il prezzo eseguito. Quando sei entrato scrivi /entrato &lt;prezzo&gt;; se non entri /nonentro.",
+            "Martedì mattina ti confermo il prezzo eseguito. Quando sei entrato scrivi /entrato &lt;prezzo&gt;; se non entri /nonentro.",
             tg.details(f"<b>Stop iniziale</b> {usd(p['stop'])} = {'−' if L else '+'}{tg.num(p['stop_pct'], 1)}% dal prezzo; "
                        f"perdita stimata allo stop ~{usd(p['loss_usd'])} (costi inclusi, al prezzo di domenica).",
                        "L'avviso «Stop toccato» del controllo orario resta come riserva: l'ordine sull'exchange scatta da solo.",
@@ -864,7 +864,7 @@ def format_event(ev: dict) -> str:
             f"Entrata {dm(w['entry'])} a {usd(w['entry_px'])} · ora {usd(w['price'])}",
             f"Risultato stimato: {tg.money_cap(w['capital'], est)}",
             f"Quando: a mercato {_exec_time(w['exit_date'])}; poi cancella lo stop sull'exchange.",
-            "Lunedì ti confermo prezzo eseguito e risultato. Quando sei uscito scrivi /uscito &lt;prezzo&gt;; "
+            "Martedì mattina ti confermo prezzo eseguito e risultato. Quando sei uscito scrivi /uscito &lt;prezzo&gt;; "
             "se non eri in posizione /nonentro.",
             foot)
 
