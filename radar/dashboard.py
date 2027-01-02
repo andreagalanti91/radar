@@ -23,6 +23,7 @@ SEGUITI_ANALISI = ROOT / "research" / "wallet_seguiti"   # analisi descrittive s
 WALLET_CONFIG = Path(__file__).with_name("wallet_config.json")   # Wallet reale: URL Supabase e chiave pubblica (supabase_config)
 NOTE_HTML = re.compile(r"^<!--(?!__).*?-->\n?", re.S | re.M)   # commenti a inizio riga; resta il segnaposto delle pagine
 NOTE_CSS = re.compile(r"^/\*(?:(?!\*/).)*\*/[ \t]*\n", re.S | re.M)   # commenti che occupano righe intere, solo dentro <style>
+NOTE_JS = re.compile(r"^[ \t]*//[^\n]*\n", re.M)   # righe che sono solo un commento, solo dentro <script>
 CONFRONTO_DATI = Path(__file__).with_name("confronto")   # Confronto strategie: dati fissi (research/libro_strategie/sito.py)
 POPEYE_DATI = Path(__file__).with_name("popeye_dati")   # Popeye: sue operazioni (a mano, dai post) ed esito del test; lo stato dal vivo è data/popeye_carta.json
 MANIFEST = {
@@ -57,8 +58,9 @@ _SCRIPT_ESC = {"<": "\\u003c", ">": "\\u003e", "&": "\\u0026", "\u2028": "\\u202
 
 
 def senza_note(t: str) -> str:
-    """Toglie dal file pubblicato i commenti che servono solo a chi legge il sorgente (circa 9 KB di CSS)."""
-    return re.sub(r"<style>.*?</style>", lambda m: NOTE_CSS.sub("", m.group()), NOTE_HTML.sub("", t), flags=re.S)
+    """Toglie dal file pubblicato i commenti che servono solo a chi legge il sorgente (circa 9 KB di CSS e 26 KB di JS)."""
+    t = re.sub(r"<style>.*?</style>", lambda m: NOTE_CSS.sub("", m.group()), NOTE_HTML.sub("", t), flags=re.S)
+    return re.sub(r"<script>.*?</script>", lambda m: NOTE_JS.sub("", m.group()), t, flags=re.S)
 
 
 def json_in_script(o) -> str:
