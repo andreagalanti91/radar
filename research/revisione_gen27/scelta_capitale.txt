@@ -1,0 +1,56 @@
+
+## PRUDENTE · 1 anno · conto 60.000 $
+quota  assegnati | fine anno p10/p50/p90 $ | P(perdita) | calo mediano $ / 1 su 10 $ / 1 su 20 $ | P(calo del conto >10/15/20/25/30%)
+ 40%     24k |  57.3  64.4  77.4 | 0.24 |   -5.4   -8.1   -9.0 | [0.24, 0.01, 0.0, 0.0, 0.0]
+ 60%     36k |  56.0  66.6  86.1 | 0.24 |   -8.2  -12.1  -13.6 | [0.71, 0.19, 0.03, 0.0, 0.0]
+ 80%     48k |  54.7  68.8  94.7 | 0.24 |  -10.9  -16.2  -18.1 | [0.89, 0.52, 0.15, 0.04, 0.01]
+100%     60k |  53.4  71.1 103.4 | 0.24 |  -13.6  -20.2  -22.6 | [0.96, 0.73, 0.36, 0.12, 0.04]
+arresto definitivo sul capitale assegnato (100%): soglia | P(scatta) | finale p10/p50 in k$ con arresto | senza
+  -15% | 0.73 |  51.3  62.7 |  53.4  71.1 | fermati che poi sarebbero risaliti sopra il punto d'arresto: 0.72
+  -20% | 0.36 |  50.4  67.8 |  53.4  71.1 | fermati che poi sarebbero risaliti sopra il punto d'arresto: 0.69
+  -25% | 0.12 |  51.9  70.5 |  53.4  71.1 | fermati che poi sarebbero risaliti sopra il punto d'arresto: 0.66
+  -30% | 0.04 |  53.1  71.0 |  53.4  71.1 | fermati che poi sarebbero risaliti sopra il punto d'arresto: 0.68
+  -35% | 0.01 |  53.3  71.0 |  53.4  71.1 | fermati che poi sarebbero risaliti sopra il punto d'arresto: 0.63
+  -40% | 0.00 |  53.4  71.1 |  53.4  71.1 | fermati che poi sarebbero risaliti sopra il punto d'arresto: 0.32
+
+## PRUDENTE · 3 anni · conto 60.000 $
+quota  assegnati | fine anno p10/p50/p90 $ | P(perdita) | calo mediano $ / 1 su 10 $ / 1 su 20 $ | P(calo del conto >10/15/20/25/30%)
+ 40%     24k |  60.8  78.6 114.8 | 0.09 |  -10.2  -16.7  -19.9 | [0.86, 0.28, 0.05, 0.01, 0.0]
+ 60%     36k |  61.2  87.9 142.2 | 0.09 |  -15.3  -25.0  -29.9 | [0.99, 0.75, 0.3, 0.08, 0.02]
+ 80%     48k |  61.6  97.2 169.6 | 0.09 |  -20.4  -33.4  -39.8 | [1.0, 0.95, 0.62, 0.28, 0.1]
+100%     60k |  61.9 106.5 197.0 | 0.09 |  -25.5  -41.7  -49.8 | [1.0, 0.99, 0.83, 0.49, 0.25]
+arresto definitivo sul capitale assegnato (100%): soglia | P(scatta) | finale p10/p50 in k$ con arresto | senza
+  -15% | 0.99 |  51.2  62.3 |  61.9 106.5 | fermati che poi sarebbero risaliti sopra il punto d'arresto: 0.89
+  -20% | 0.83 |  50.0  69.5 |  61.9 106.5 | fermati che poi sarebbero risaliti sopra il punto d'arresto: 0.86
+  -25% | 0.49 |  49.7  89.6 |  61.9 106.5 | fermati che poi sarebbero risaliti sopra il punto d'arresto: 0.83
+  -30% | 0.25 |  52.0 101.5 |  61.9 106.5 | fermati che poi sarebbero risaliti sopra il punto d'arresto: 0.81
+  -35% | 0.10 |  56.9 105.3 |  61.9 106.5 | fermati che poi sarebbero risaliti sopra il punto d'arresto: 0.78
+  -40% | 0.04 |  60.3 106.4 |  61.9 106.5 | fermati che poi sarebbero risaliti sopra il punto d'arresto: 0.77
+
+## ROTTA (media zero) · 1 anno · conto 60.000 $
+quota  assegnati | fine anno p10/p50/p90 $ | P(perdita) | calo mediano $ / 1 su 10 $ / 1 su 20 $ | P(calo del conto >10/15/20/25/30%)
+ 40%     24k |  53.0  58.6  69.0 | 0.59 |   -7.3  -10.3  -11.3 | [0.68, 0.14, 0.01, 0.0, 0.0]
+ 60%     36k |  49.4  57.9  73.4 | 0.59 |  -11.0  -15.5  -17.0 | [0.94, 0.64, 0.24, 0.05, 0.0]
+ 80%     48k |  45.9  57.2  77.9 | 0.59 |  -14.6  -20.7  -22.6 | [0.98, 0.88, 0.61, 0.29, 0.1]
+100%     60k |  42.4  56.5  82.4 | 0.59 |  -18.3  -25.9  -28.3 | [1.0, 0.95, 0.81, 0.58, 0.31]
+arresto definitivo sul capitale assegnato (100%): soglia | P(scatta) | finale p10/p50 in k$ con arresto | senza
+  -15% | 0.95 |  50.8  55.1 |  42.4  56.5 | fermati che poi sarebbero risaliti sopra il punto d'arresto: 0.40
+  -20% | 0.81 |  47.9  54.2 |  42.4  56.5 | fermati che poi sarebbero risaliti sopra il punto d'arresto: 0.42
+  -25% | 0.58 |  45.1  54.2 |  42.4  56.5 | fermati che poi sarebbero risaliti sopra il punto d'arresto: 0.47
+  -30% | 0.31 |  42.7  55.6 |  42.4  56.5 | fermati che poi sarebbero risaliti sopra il punto d'arresto: 0.46
+  -35% | 0.14 |  41.9  56.3 |  42.4  56.5 | fermati che poi sarebbero risaliti sopra il punto d'arresto: 0.46
+  -40% | 0.05 |  42.2  56.5 |  42.4  56.5 | fermati che poi sarebbero risaliti sopra il punto d'arresto: 0.49
+
+## ROTTA (media zero) · 3 anni · conto 60.000 $
+quota  assegnati | fine anno p10/p50/p90 $ | P(perdita) | calo mediano $ / 1 su 10 $ / 1 su 20 $ | P(calo del conto >10/15/20/25/30%)
+ 40%     24k |  48.3  57.2  75.4 | 0.61 |  -13.2  -18.9  -21.1 | [1.0, 0.84, 0.47, 0.16, 0.02]
+ 60%     36k |  42.4  55.9  83.2 | 0.61 |  -19.7  -28.3  -31.7 | [1.0, 0.99, 0.89, 0.66, 0.39]
+ 80%     48k |  36.6  54.5  90.9 | 0.61 |  -26.3  -37.7  -42.3 | [1.0, 1.0, 0.99, 0.9, 0.72]
+100%     60k |  30.7  53.1  98.6 | 0.61 |  -32.9  -47.2  -52.9 | [1.0, 1.0, 1.0, 0.98, 0.89]
+arresto definitivo sul capitale assegnato (100%): soglia | P(scatta) | finale p10/p50 in k$ con arresto | senza
+  -15% | 1.00 |  50.8  55.1 |  30.7  53.1 | fermati che poi sarebbero risaliti sopra il punto d'arresto: 0.40
+  -20% | 1.00 |  47.9  53.6 |  30.7  53.1 | fermati che poi sarebbero risaliti sopra il punto d'arresto: 0.41
+  -25% | 0.98 |  45.0  52.0 |  30.7  53.1 | fermati che poi sarebbero risaliti sopra il punto d'arresto: 0.43
+  -30% | 0.89 |  42.1  51.0 |  30.7  53.1 | fermati che poi sarebbero risaliti sopra il punto d'arresto: 0.42
+  -35% | 0.75 |  39.2  49.9 |  30.7  53.1 | fermati che poi sarebbero risaliti sopra il punto d'arresto: 0.42
+  -40% | 0.59 |  36.4  49.6 |  30.7  53.1 | fermati che poi sarebbero risaliti sopra il punto d'arresto: 0.43
