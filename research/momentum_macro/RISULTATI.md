@@ -1,4 +1,6 @@
 # Momentum macro · risultati · 02/01/2027
+
+> **Precisato dalla revisione indipendente:** leggere prima `REVISIONE.md` (M12 vive di una sola operazione; fotografia di oggi molto fragile; valori dell'epoca per 4 voci su 9).
 **Conclusione: la direzione dei dati economici non dà un segnale utilizzabile. Passano 0 prove su 14. Su BTC non si dimostra nulla, e usare il punteggio come filtro di W3.2 nel 2026 avrebbe tolto da 17 a 33 punti di rendimento.
 W3.2 resta com'è; per le regole fissate prima, strada chiusa.** Sull'S&P 500 c'è una traccia debole nella direzione attesa, che non supera la correzione e non batte né la tendenza né il compra-e-tieni.
 
